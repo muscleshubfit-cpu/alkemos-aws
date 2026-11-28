@@ -1,0 +1,613 @@
+import { FOODS } from "./foods";
+
+/**
+ * food-catalog-search.ts — F1-أ (openCalory integration review, Wave 1 item 3:
+ * "توحيد البحث خلف الكتالوج" — docs/opencalory-integration-review-2026-11-28/
+ * 04-PHASED-PLAN-AR.md §F1-أ; owner order 2026-11-29 «نفّذ البند التالي غير
+ * المنفذ حسب ترتيب الخطة المعتمدة في المستودع»).
+ *
+ * The open food catalog (147,739 rows — the ODbL `food_catalog` table, F3-ب
+ * migration 0123 + data files 0124-0132) becomes the SECOND search layer of
+ * /api/food-search, behind the private Alkemos library and ahead of live
+ * Open Food Facts:
+ *
+ *   layer 1 — Alkemos library (src/lib/foods.ts, hand-curated, wins ANY
+ *             grouping — the review's §3.3 bridge law)
+ *   layer 2 — food_catalog (this module — quality-ranked by accuracy_tier)
+ *   layer 4 — live Open Food Facts (the route's existing external half)
+ *
+ * SEPARATION LAW (D-2, migration 0123 header): the catalog table stores
+ * source rows VERBATIM and the private library stays pure commercial
+ * property — the logical merge happens HERE, at the query layer only.
+ *
+ * This module owns three things:
+ *
+ *   A. searchFoodCatalog() — the read path. Plain PostgREST over the SAME
+ *      public env the app already uses (NEXT_PUBLIC_SUPABASE_URL + the anon
+ *      key — the catalog's RLS is public read, migration 0123), one bounded
+ *      request, ILIKE against the trigram GIN index (food_catalog_name_
+ *      trgm_idx — the substrate F3-ب built for THIS frame). Silent-fail by
+ *      contract: any error/timeout returns [] so the unified route can
+ *      never 500 because of the catalog half (the same silent-fail law as
+ *      the OFF half).
+ *
+ *   B. The four-channel dedup engine (the runtime sibling of the pipeline's
+ *      dedup.ts, per the review's §3):
+ *      1. BARCODE — normalized EAN-13 equality (UPC-A zero-padded, 8-14
+ *         digits validated — the source's normalizeBarcode law).
+ *      2. CANONICAL KEY — normalized name+brand equality, gated by
+ *         cooking-state compatibility (raw never merges with cooked, dried
+ *         never merges with anything — §3.1 path B).
+ *      3. SIMILARITY — token-set Jaccard ≥ 0.75 AND macro affinity
+ *         (calories ±20 or 12% · protein/carbs/fat ±3g or 20% — §3.1
+ *         path C), same cooking gate.
+ *      4. TIER LADDER — collisions resolve to the better layer: the
+ *         Alkemos library (tier 0) beats the catalog, the catalog
+ *         (accuracy_tier 1-4) beats live OFF (tier 4); within the catalog
+ *         the DB order (accuracy_tier asc, search_rank desc) already
+ *         ranks the winner first.
+ *      A 100%-recall candidate filter (an inverted token index — the
+ *      runtime mirror of the pipeline's documented prefix filter) keeps
+ *      the Jaccard pass linear over candidates instead of the whole
+ *      8,162-row library.
+ *
+ *   C. The cached local-library index — the private library's dedup face
+ *      (canonical keys both languages + token sets + macros + cooking
+ *      state per row), built once per process from the static FOODS array.
+ *
+ * The response contract law (F1-أ acceptance criterion 1): every public
+ * field this module produces is ADDITIVE (barcode / micros /
+ * servingOptions / brand / catalogId / accuracyTier / defaultGrams) — the
+ * historical /api/food-search row shape is unchanged, pinned by the
+ * food-search canaries (food-search-lang + this frame's unification test).
+ */
+
+// ────────────────────────────────────────────────────────────────────────────
+// Public row types (ADDITIVE to the historical contract)
+// ────────────────────────────────────────────────────────────────────────────
+
+/** The catalog layer's public row — every field beyond the historical
+ * SearchResult shape is optional/additive (criterion 1). */
+export type CatalogFoodRow = {
+  name: string;
+  source: "catalog";
+  per100g: { calories: number; protein: number; carbs: number; fat: number };
+  /** additive — the normalized EAN-13 when the row carries one. */
+  barcode?: string;
+  /** additive — the parsed micronutrients object (e.g. { sodiumMg: 400 }). */
+  micros?: Record<string, number>;
+  /** additive — the parsed serving options (cup/spoon/portion, per F1-ب). */
+  servingOptions?: ServingOption[];
+  /** additive — brand, when present. */
+  brand?: string;
+  /** additive — the catalog id (stable across refreshes: source:legacy-id). */
+  catalogId?: string;
+  /** additive — 1 curated · 2 foundation/survey · 3 sr-legacy/cnf · 4 crowd. */
+  accuracyTier?: number;
+  /** additive — a sane default portion in grams (100 for per-100g rows). */
+  defaultGrams?: number;
+};
+
+export type ServingOption = {
+  id: string;
+  label: string;
+  unit: string;
+  grams: number;
+  defaultAmount: number;
+};
+
+/** The dedup face of any row from any layer — everything the four channels
+ * read. Computed from public fields (or the richer local-library index). */
+export type DedupFoodShape = {
+  keys: string[];
+  tokens: string[];
+  barcode?: string | null;
+  per100g: { calories: number; protein: number; carbs: number; fat: number };
+  cooking: CookingState;
+};
+
+export type CookingState = "raw" | "cooked" | "dried" | "other";
+
+// ────────────────────────────────────────────────────────────────────────────
+// Normalization (mirrors the route's historical law — plan-ai-validation's
+// normFood, kept dependency-free here so nothing drags a bundle along)
+// ────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The shared food-text normalizer — IDENTICAL law to the route's historical
+ * normalizeFoodText (lowercase Latin, strip Arabic diacritics + tatweel,
+ * unify alef/ya/ta-marbuta shapes, drop punctuation, collapse spaces, remove
+ * the definite article). The route now imports it from here (single copy
+ * on the route side; plan-ai-validation keeps its own zero-import copy by
+ * its own bundle law).
+ */
+export function normalizeFoodText(s: string): string {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[إأآٱا]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ـ/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\bال(?=\S)/g, "");
+}
+
+const STOP_WORDS = new Set([
+  "و", "او", "أو", "من", "مع", "في", "and", "or", "the", "of", "with",
+]);
+
+/** Normalized, stop-worded, deduped tokens of a name (search-signal law of
+ * the route's historical queryTokens). */
+export function nameTokens(name: string): string[] {
+  const norm = normalizeFoodText(name);
+  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !STOP_WORDS.has(w)))];
+}
+
+/** RAW (non-Arabic-normalized) lowercase tokens — the DB half's token law:
+ * the stored catalog names are raw strings, so the ILIKE patterns must stay
+ * raw too (the Arabic-aware normalization is an in-memory law for the local
+ * library and the dedup keys, where BOTH sides are in memory). */
+export function rawQueryTokens(q: string): string[] {
+  const norm = String(q || "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !STOP_WORDS.has(w)))];
+}
+
+/**
+ * Channel 1's barcode law (the pipeline's normalizeBarcode, verbatim):
+ * digits only, 8-14 length, UPC-A (≤12 digits) zero-padded to EAN-13.
+ * Anything else is not a barcode (null) — never a crash, never a wildcard.
+ */
+export function normalizeBarcode(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const digits = String(raw).trim();
+  if (!/^\d{8,14}$/.test(digits)) return null;
+  return digits.length <= 12 ? digits.padStart(13, "0") : digits;
+}
+
+/** Cooking-state detection (channel 2/3's gate — §3.1 path B: «دجاج نيء»
+ * لا يدمج بـ«دجاج مطبوخ»؛ و«مجفف» لا يدمج بغيره أبدًا). */
+export function cookingStateOf(name: string): CookingState {
+  const t = normalizeFoodText(name);
+  if (/(^|\s)(dried|dehydrated|مجفف)(\s|$)/.test(t)) return "dried";
+  if (/(^|\s)(raw|uncooked|نيء|غير مطبوخ)(\s|$)/.test(t)) return "raw";
+  if (
+    /(^|\s)(cooked|boiled|baked|roasted|grilled|fried|steamed|مطبوخ|مسلوق|مشوي|مقلي)(\s|$)/.test(
+      t,
+    )
+  )
+    return "cooked";
+  return "other";
+}
+
+/** Canonical key of a name+brand pair (channel 2). */
+export function canonicalKey(name: string, brand?: string | null): string {
+  return normalizeFoodText(name) + "|" + normalizeFoodText(brand || "");
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// The cached local-library index (layer 1's dedup face)
+// ────────────────────────────────────────────────────────────────────────────
+
+export type LocalFoodEntry = DedupFoodShape & {
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+};
+
+export type LocalFoodIndex = {
+  entries: LocalFoodEntry[];
+  byKey: Map<string, LocalFoodEntry>;
+  /** inverted token index — the 100%-recall candidate filter for Jaccard
+   * (any pair with J ≥ 0.75 shares ≥ 1 token by definition). */
+  byToken: Map<string, number[]>;
+};
+
+let localIndexCache: LocalFoodIndex | null = null;
+
+/**
+ * The private library's dedup index, built ONCE per process from the static
+ * FOODS array (both language names + macros + cooking state per row).
+ * Alkemos library rows are tier 0 — they win ANY grouping (§3.3), so a
+ * catalog/OFF row colliding with ANY library row (not just the current
+ * page's) is dropped: the library row remains reachable on some page of
+ * the same query, and the library's values stay canonical.
+ */
+export function getLocalFoodIndex(): LocalFoodIndex {
+  if (localIndexCache) return localIndexCache;
+  const entries: LocalFoodEntry[] = [];
+  const byKey = new Map<string, LocalFoodEntry>();
+  const byToken = new Map<string, number[]>();
+  for (const f of FOODS) {
+    const nameEn = f.nameEn || "";
+    const nameAr = f.nameAr || "";
+    const tokens = [...new Set([...nameTokens(nameEn), ...nameTokens(nameAr)])];
+    const entry: LocalFoodEntry = {
+      slug: f.slug,
+      nameAr,
+      nameEn,
+      keys: [canonicalKey(nameEn, ""), canonicalKey(nameAr, "")],
+      tokens,
+      barcode: null, // the private library carries no barcodes (measured, 535 §2.5)
+      per100g: {
+        calories: f.per100g?.calories ?? 0,
+        protein: f.per100g?.protein ?? 0,
+        carbs: f.per100g?.carbs ?? 0,
+        fat: f.per100g?.fat ?? 0,
+      },
+      cooking: cookingStateOf(nameEn + " " + nameAr),
+    };
+    const idx = entries.length;
+    entries.push(entry);
+    for (const k of entry.keys) if (!byKey.has(k)) byKey.set(k, entry);
+    for (const t of tokens) {
+      const arr = byToken.get(t);
+      if (arr) arr.push(idx);
+      else byToken.set(t, [idx]);
+    }
+  }
+  localIndexCache = { entries, byKey, byToken };
+  return localIndexCache;
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// The four-channel dedup engine
+// ────────────────────────────────────────────────────────────────────────────
+
+/** Macro affinity (§3.1 path C): calories within ±20 or 12% relative, and
+ * each of protein/carbs/fat within ±3g or 20% relative. */
+export function macroAffinity(
+  a: { calories: number; protein: number; carbs: number; fat: number },
+  b: { calories: number; protein: number; carbs: number; fat: number },
+): boolean {
+  const close = (x: number, y: number, abs: number, rel: number) =>
+    Math.abs(x - y) <= abs || Math.abs(x - y) <= rel * Math.max(Math.abs(x), Math.abs(y), 1e-9);
+  return (
+    close(a.calories, b.calories, 20, 0.12) &&
+    close(a.protein, b.protein, 3, 0.2) &&
+    close(a.carbs, b.carbs, 3, 0.2) &&
+    close(a.fat, b.fat, 3, 0.2)
+  );
+}
+
+/** Token-set Jaccard similarity (§3.1 path C's ≥ 0.75 threshold). */
+export function jaccard(a: string[], b: string[]): number {
+  if (a.length === 0 || b.length === 0) return 0;
+  const [small, large] = a.length <= b.length ? [a, b] : [b, a];
+  const largeSet = new Set(large);
+  let inter = 0;
+  for (const t of small) if (largeSet.has(t)) inter += 1;
+  return inter / (a.length + b.length - inter);
+}
+
+/** Cooking-state gate: only EQUAL states merge — raw never with cooked,
+ * dried never with anything (§3.1 path B's compatibility rule). */
+function cookingCompatible(a: CookingState, b: CookingState): boolean {
+  return a === b;
+}
+
+/** Do two rows represent the same food? Channels 1-3 (channel 4 — the tier
+ * ladder — is applied by the caller's layer order). */
+export function rowsCollide(a: DedupFoodShape, b: DedupFoodShape): boolean {
+  // Channel 1 — barcode equality (both normalized, both present).
+  if (a.barcode && b.barcode && a.barcode === b.barcode) return true;
+  // Channel 2 — canonical-key equality under the cooking gate.
+  if (cookingCompatible(a.cooking, b.cooking)) {
+    const aKeys = new Set(a.keys);
+    if (b.keys.some((k) => aKeys.has(k))) return true;
+    // Channel 3 — similarity: Jaccard ≥ 0.75 AND macro affinity.
+    if (
+      jaccard(a.tokens, b.tokens) >= 0.75 &&
+      macroAffinity(a.per100g, b.per100g)
+    )
+      return true;
+  }
+  return false;
+}
+
+/** The dedup shape of a catalog/OFF row (computed from its public fields). */
+export function dedupShapeOf(row: {
+  name: string;
+  brand?: string;
+  barcode?: string | null;
+  per100g: { calories: number; protein: number; carbs: number; fat: number };
+}): DedupFoodShape {
+  return {
+    keys: [canonicalKey(row.name, row.brand)],
+    tokens: nameTokens(row.name),
+    barcode: row.barcode ? normalizeBarcode(row.barcode) : null,
+    per100g: row.per100g,
+    cooking: cookingStateOf(row.name),
+  };
+}
+
+/**
+ * Drop the external rows that collide with the private library (tier 0 —
+ * the library wins ANY grouping) or with an already-kept row of a better
+ * layer. `keptShapes` carries the dedup faces of rows already accepted
+ * (earlier layers + earlier rows of the same layer, in winner order).
+ */
+export function dedupeExternalRows<T extends { name: string; brand?: string; barcode?: string | null; per100g: { calories: number; protein: number; carbs: number; fat: number } }>(
+  rows: T[],
+  localIndex: LocalFoodIndex,
+  keptShapes: DedupFoodShape[] = [],
+): { kept: T[]; deduped: number } {
+  const kept: T[] = [];
+  let deduped = 0;
+  for (const row of rows) {
+    const shape = dedupShapeOf(row);
+    // layer 1 — the private library (key lookup + token-filtered candidates)
+    let collides = false;
+    for (const k of shape.keys) {
+      if (localIndex.byKey.has(k)) {
+        const e = localIndex.byKey.get(k)!;
+        if (cookingCompatible(shape.cooking, e.cooking)) {
+          collides = true;
+          break;
+        }
+      }
+    }
+    if (!collides) {
+      const candidates = new Set<number>();
+      for (const t of shape.tokens) {
+        const arr = localIndex.byToken.get(t);
+        if (arr) for (const i of arr) candidates.add(i);
+      }
+      for (const i of candidates) {
+        if (rowsCollide(shape, localIndex.entries[i])) {
+          collides = true;
+          break;
+        }
+      }
+    }
+    // better layers / earlier same-layer rows (channel 4 — the ladder)
+    if (!collides) {
+      for (const s of keptShapes) {
+        if (rowsCollide(shape, s)) {
+          collides = true;
+          break;
+        }
+      }
+    }
+    if (collides) {
+      deduped += 1;
+    } else {
+      kept.push(row);
+      keptShapes.push(shape);
+    }
+  }
+  return { kept, deduped };
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// A. searchFoodCatalog — the PostgREST read path
+// ────────────────────────────────────────────────────────────────────────────
+
+/** The catalog columns this module reads (a SUBSET of the 21-column F3-a
+ * contract — everything the response mapping + dedup channels need). */
+const CATALOG_SELECT = [
+  "id",
+  "barcode",
+  "source",
+  "accuracy_tier",
+  "name",
+  "brand",
+  "basis",
+  "serving_size",
+  "serving_unit",
+  "serving_weight_grams",
+  "calories",
+  "protein",
+  "carbs",
+  "fat",
+  "micronutrients_json",
+  "serving_options_json",
+  "search_rank",
+].join(",");
+
+/** A raw PostgREST row of food_catalog (the subset we select). */
+type CatalogDbRow = {
+  id: string;
+  barcode: string | null;
+  source: string;
+  accuracy_tier: number;
+  name: string;
+  brand: string | null;
+  basis: string;
+  serving_size: number;
+  serving_unit: string;
+  serving_weight_grams: number | null;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  micronutrients_json: string;
+  serving_options_json: string;
+  search_rank: number;
+};
+
+export type SearchFoodCatalogOptions = {
+  /** max rows to return (the route passes its page limit). */
+  limit?: number;
+  /** total wall-clock budget for the catalog half. */
+  timeoutMs?: number;
+};
+
+/**
+ * Search the open food catalog through PostgREST (the public anon path —
+ * RLS public read, migration 0123) with the trigram GIN index on name.
+ *
+ * Matching law: every raw token (≥2 chars, stop-worded) must appear as a
+ * substring of the name, in any order — the same order-free token law as
+ * the local half, executed DB-side as ANDed ILIKEs (each one trigram-
+ * indexed). Queries with NO token of at least 3 trigram-effective
+ * characters are skipped entirely (a 1-2 char pattern cannot use the
+ * trigram index and only adds noise) — returns [] in that case.
+ *
+ * Ordering (the layer's internal rank): accuracy_tier asc → search_rank
+ * desc → name asc (deterministic for the canaries).
+ *
+ * Silent-fail contract: env missing / network error / timeout / non-2xx /
+ * malformed body → [] (the unified route never fails because of this half).
+ */
+export async function searchFoodCatalog(
+  q: string,
+  opts: SearchFoodCatalogOptions = {},
+): Promise<CatalogFoodRow[]> {
+  const limit = Math.min(30, Math.max(1, opts.limit ?? 10));
+  const timeoutMs = opts.timeoutMs ?? 4000;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  if (!url || !anonKey || !url.startsWith("http")) return [];
+
+  const tokens = rawQueryTokens(q);
+  // The trigram gate: at least one token long enough to extract a trigram.
+  if (!tokens.some((t) => t.length >= 3)) return [];
+
+  const params = new URLSearchParams();
+  params.set("select", CATALOG_SELECT);
+  if (tokens.length === 1) {
+    params.set("name", `ilike.*${tokens[0]}*`);
+  } else {
+    params.set(
+      "and",
+      "(" + tokens.map((t) => `name.ilike.*${t}*`).join(",") + ")",
+    );
+  }
+  params.set("order", "accuracy_tier.asc,search_rank.desc,name.asc");
+  params.set("limit", String(limit));
+
+  try {
+    const res = await fetch(`${url}/rest/v1/food_catalog?${params.toString()}`, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        Accept: "application/json",
+      },
+    });
+    if (!res.ok) return [];
+    const body: unknown = await res.json();
+    if (!Array.isArray(body)) return [];
+    const rows: CatalogFoodRow[] = [];
+    for (const raw of body) {
+      const mapped = mapCatalogRow(raw as CatalogDbRow);
+      if (mapped) rows.push(mapped);
+    }
+    return rows;
+  } catch {
+    // silent-fail law (the OFF half's contract): the catalog half NEVER
+    // fails the unified response — the library results always come through.
+    return [];
+  }
+}
+
+/** Map one DB row to the public additive shape. `basis='serving'` rows are
+ * scaled to per-100g via serving_weight_grams when it exists and SKIPPED
+ * when it does not (the response contract is per-100g — an unscaled
+ * per-serving row would lie). The measured import (0124-0132) carries ZERO
+ * serving-basis rows; the guard protects future refreshes. */
+function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
+  if (!row || typeof row.name !== "string" || !row.name) return null;
+  let calories = Number(row.calories);
+  let protein = Number(row.protein);
+  let carbs = Number(row.carbs);
+  let fat = Number(row.fat);
+  if (row.basis === "serving") {
+    const w = Number(row.serving_weight_grams);
+    if (!Number.isFinite(w) || w <= 0) return null; // unscaleable — skip honestly
+    calories = (calories / w) * 100;
+    protein = (protein / w) * 100;
+    carbs = (carbs / w) * 100;
+    fat = (fat / w) * 100;
+  }
+  const round1 = (x: number) => Math.round(x * 10) / 10;
+  const out: CatalogFoodRow = {
+    name: row.name,
+    source: "catalog",
+    per100g: {
+      calories: Math.round(calories),
+      protein: round1(protein),
+      carbs: round1(carbs),
+      fat: round1(fat),
+    },
+  };
+  const barcode = normalizeBarcode(row.barcode);
+  if (barcode) out.barcode = barcode;
+  if (row.brand) out.brand = row.brand;
+  if (typeof row.id === "string" && row.id) out.catalogId = row.id;
+  if (Number.isFinite(row.accuracy_tier)) out.accuracyTier = row.accuracy_tier;
+  // defaultGrams: the honest default portion — the serving weight when the
+  // row carries one, else 100 for per-100g rows (the library's fallback law).
+  const w = Number(row.serving_weight_grams);
+  if (row.basis !== "serving" && Number.isFinite(w) && w > 0) out.defaultGrams = Math.round(w);
+  else if (row.basis === "per100g") out.defaultGrams = 100;
+  const micros = parseMicros(row.micronutrients_json);
+  if (micros) out.micros = micros;
+  const servingOptions = parseServingOptions(row.serving_options_json);
+  if (servingOptions) out.servingOptions = servingOptions;
+  return out;
+}
+
+/** Parse micronutrients_json → a finite-number record ({} → null: omitted,
+ * not an empty object — the additive law: absent means absent). */
+function parseMicros(json: string | null | undefined): Record<string, number> | null {
+  if (!json) return null;
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const out: Record<string, number> = {};
+    let any = false;
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      const n = Number(v);
+      if (Number.isFinite(n)) {
+        out[k] = n;
+        any = true;
+      }
+    }
+    return any ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Parse serving_options_json → the validated option array ([] → null). */
+function parseServingOptions(
+  json: string | null | undefined,
+): ServingOption[] | null {
+  if (!json) return null;
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    const out: ServingOption[] = [];
+    for (const o of parsed) {
+      if (!o || typeof o !== "object") continue;
+      const opt = o as Record<string, unknown>;
+      const grams = Number(opt.grams);
+      const amount = Number(opt.defaultAmount);
+      if (
+        typeof opt.id === "string" &&
+        typeof opt.label === "string" &&
+        Number.isFinite(grams) &&
+        grams > 0
+      ) {
+        out.push({
+          id: opt.id,
+          label: opt.label,
+          unit: typeof opt.unit === "string" ? opt.unit : "",
+          grams,
+          defaultAmount: Number.isFinite(amount) ? amount : 1,
+        });
+      }
+    }
+    return out.length > 0 ? out : null;
+  } catch {
+    return null;
+  }
+}

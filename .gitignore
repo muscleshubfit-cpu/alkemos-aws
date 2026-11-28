@@ -107,6 +107,12 @@ scripts/qa/**/__pycache__/
 !/scripts/generate-search-indexes.ts
 !/scripts/v1_contrast_matrix.py
 !/scripts/visual-dup-baseline.py
+#   scripts/food-search-f1a-p95.mjs → F1-أ's committed p95 measurement harness
+#   (OPENCALORY-F1A-FOOD-SEARCH-UNIFICATION-541, 2026-11-29 — the read-only
+#   /api/food-search latency battery the closure report cites, ≤120 requests,
+#   no secrets; hit the same /scripts/* blanket trap as worklog_rotate in 288
+#   — exception added in the same frame)
+!/scripts/food-search-f1a-p95.mjs
 !/scripts/worklog_rotate.py
 #   scripts/repro/ → REGEN-ROOTCAUSE-2 (2026-10-26) committed evidence instruments: regen-repro.mts replays the EXACT production ai_jobs payloads through the real engine (the plan-regeneration job-killer reproduction) + fetch-ai-job-fixtures.py (READ-ONLY payload fetcher). Hit the same /scripts/* blanket trap as geo/ — exception added in the same frame. The fixtures themselves (scripts/repro/repro-fixtures/) stay IGNORED — real client data, never committed.
 !/scripts/repro/

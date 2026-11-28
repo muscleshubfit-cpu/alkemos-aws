@@ -57,7 +57,9 @@ type Per100g = {
 type MealItem = {
   id: string;
   name: string;
-  source: "local" | "openfoodfacts";
+  // F1-أ (2026-11-29): "catalog" = the open food catalog layer of
+  // /api/food-search (additive source value — pinned by the route canary).
+  source: "local" | "catalog" | "openfoodfacts";
   grams: number;
   per100g: Per100g;
 };
@@ -70,7 +72,7 @@ type Meal = {
 
 type SearchResult = {
   name: string;
-  source: "local" | "openfoodfacts";
+  source: "local" | "catalog" | "openfoodfacts";
   per100g: Per100g;
 };
 
@@ -693,6 +695,8 @@ function ItemRow({
         <p className="text-xs text-[var(--muted-foreground)]">
           {item.source === "local"
             ? isAr ? "محلي" : "Local"
+            : item.source === "catalog"
+            ? isAr ? "كتالوج" : "Catalog"
             : isAr ? "منتج" : "Product"}
           {" · "}
           {isAr ? `${item.per100g.calories} سعرة / 100 جم` : `${item.per100g.calories} kcal / 100g`}
@@ -842,6 +846,8 @@ function FoodSearchInput({
                 <p className="text-xs text-[var(--muted-foreground)]">
                   {r.source === "local"
                     ? isAr ? "محلي" : "Local"
+                    : r.source === "catalog"
+                    ? isAr ? "كتالوج" : "Catalog"
                     : isAr ? "منتج" : "Product"}
                   {" · "}
                   {r.per100g.calories} {isAr ? "سعرة" : "kcal"} · P{r.per100g.protein} C{r.per100g.carbs} F{r.per100g.fat}

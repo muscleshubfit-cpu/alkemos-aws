@@ -6,16 +6,46 @@ import { searchQuerySchema } from "@/lib/validation/schemas";
 // same constraint law the generation/swap gates use, imported from the
 // PURE gate module (zero imports — no bundle concern).
 import { checkItemConstraints } from "@/lib/plan-ai-validation";
+// F1-أ (openCalory review Wave 1 item 3 — owner order 2026-11-29): the
+// unified search's catalog layer + the four-channel dedup engine. The
+// shared normalizer now lives THERE (single copy on the route side).
+import {
+  nameTokens,
+  normalizeFoodText,
+  normalizeBarcode,
+  searchFoodCatalog,
+  dedupeExternalRows,
+  dedupShapeOf,
+  getLocalFoodIndex,
+} from "@/lib/food-catalog-search";
 
 /**
  * GET /api/food-search?q=chicken+breast[&lang=ar|en][&limit=10][&offset=0]
  *
  * Unified food search combining:
  *   1. Our local food database (FOODS array — hand-curated + USDA import)
- *   2. Open Food Facts (for commercial products with images)
+ *   2. The open food catalog (food_catalog — F1-أ, 2026-11-29: 147,739
+ *      ODbL rows via PostgREST, public-read RLS, trigram-indexed names)
+ *   3. Open Food Facts (for commercial products with images)
  *
- * Returns unified results with consistent format.
- * Open Food Facts results include product images.
+ * LAYER ORDER (F1-أ criterion 3): local library (1) → catalog (2) → OFF
+ * live (4) — the library wins any duplicate (the review's §3.3 bridge
+ * law), the catalog's own rows are pre-deduplicated by the F3-a build,
+ * and OFF rows colliding with either layer are dropped by the four-
+ * channel engine (barcode / canonical key / Jaccard+macros / tier
+ * ladder — src/lib/food-catalog-search.ts). External layers ride the
+ * FIRST page only (offset=0), like OFF always has: offset pages are a
+ * LOCAL-library concern (external rows would repeat on every page).
+ *
+ * The response contract is UNCHANGED for every existing consumer
+ * (criterion 1 — the canaries pin it): the envelope keeps
+ * results/count/localCount/offCount/totalLocal/nextOffset and gains the
+ * ADDITIVE catalogCount; local rows keep their exact shape; catalog rows
+ * carry the same core shape (name/source/per100g) plus ADDITIVE optional
+ * fields (barcode/micros/servingOptions/brand/catalogId/accuracyTier/
+ * defaultGrams); OFF rows additionally carry barcode. A Server-Timing
+ * header decomposes the wall clock (local/catalog/off/total) so the
+ * p95 criterion stays measurable in production (criterion 2).
  *
  * LANG PARAM (FOOD-ARABIZATION Phase 0, 2026-09-19): ?lang=ar returns the
  * local row's `nameAr` (real MSA Arabic for the curated 80 + the 481-slug
@@ -24,8 +54,9 @@ import { checkItemConstraints } from "@/lib/plan-ai-validation";
  * already searches BOTH nameAr and nameEn (lines below), so Arabic queries
  * now reach the translated band. Pinned by food-search-lang.test.ts.
  * Consumers: meal-planner FoodSearchInput (lang from useI18n) +
- * CoachClientView auto-calc. Open Food Facts names are out of scope
- * (external product names, not our data).
+ * CoachClientView auto-calc. External names (catalog/OFF) are out of
+ * scope for the language law (external dataset names, not our data) —
+ * the catalog is ~99.99% Latin-script by the measured import.
  *
  * BUG HISTORY (Phase 99, 2026-09-02): commit 00d6dfa ("remove source
  * names") find-replaced the REAL domain world.openfoodfacts.org into the
@@ -56,7 +87,7 @@ import { checkItemConstraints } from "@/lib/plan-ai-validation";
 
 type SearchResult = {
   name: string;
-  source: "local" | "openfoodfacts";
+  source: "local" | "catalog" | "openfoodfacts";
   slug?: string;
   url?: string;
   per100g: {
@@ -67,6 +98,26 @@ type SearchResult = {
   };
   image?: string;
   brand?: string;
+  /** F1-أ (additive): the normalized EAN-13 for catalog/OFF rows that
+   * carry one (the dedup engine's channel 1; consumers may ignore it). */
+  barcode?: string;
+  /** F1-أ (additive — catalog rows only): parsed micronutrients record
+   * (e.g. { sodiumMg: 400 }) when the row carries one. */
+  micros?: Record<string, number>;
+  /** F1-أ (additive — catalog rows only): parsed serving options
+   * (cup/spoon/portion — the F1-ب contract) when present. */
+  servingOptions?: Array<{
+    id: string;
+    label: string;
+    unit: string;
+    grams: number;
+    defaultAmount: number;
+  }>;
+  /** F1-أ (additive — catalog rows only): the catalog row id. */
+  catalogId?: string;
+  /** F1-أ (additive — catalog rows only): 1 curated · 2 foundation/survey
+   * · 3 sr-legacy/cnf · 4 crowd data. */
+  accuracyTier?: number;
   /** KETO-LAW 2026-10-25: present only under ?diet=keto — false = this row
    * breaches the keto limits at a reference 150g portion (the drawer
    * badges it «غير كيتو» and the ranking sinks it). */
@@ -75,7 +126,8 @@ type SearchResult = {
    * the LOCAL row's default serving size (grams + Arabic/English label)
    * so the editor can prefill "150 جرام" on pick. Open Food Facts rows
    * carry no serving — consumers fall back to 100g. Additive + optional:
-   * the historical contract is unchanged. */
+   * the historical contract is unchanged. F1-أ: catalog rows carry a
+   * plain defaultGrams (100 for per-100g rows) when applicable. */
   defaultGrams?: number;
   servingAr?: string;
   servingEn?: string;
@@ -89,35 +141,6 @@ type OffProduct = {
   image_front_small_url?: string | null;
   nutriments?: Record<string, number> | null;
 };
-
-/**
- * FOOD-LIBRARY-COMPLETENESS 2026-10-25 — the shared normalizer. Mirrors
- * plan-ai-validation's normFood law (kept LOCAL so this route never
- * imports the gate's bundle): lowercase Latin, strip Arabic diacritics +
- * tatweel, unify alef/ya/ta-marbuta shapes, drop punctuation, collapse
- * spaces, and remove the definite article so «العيش» meets «عيش».
- */
-function normalizeFoodText(s: string): string {
-  return String(s || "")
-    .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    .replace(/[إأآٱا]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/ـ/g, "")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/\bال(?=\S)/g, "");
-}
-
-/** Query tokens: normalized, stop-worded (single Arabic/English letters
- * and filler words carry no search signal), duplicates collapsed. */
-function queryTokens(q: string): string[] {
-  const norm = normalizeFoodText(q);
-  const STOP = new Set(["و", "او", "أو", "من", "مع", "في", "and", "or", "the", "of", "with"]);
-  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !STOP.has(w)))];
-}
 
 /** Relevance score for one normalized name against the query tokens.
  * Higher wins: exact (100) > starts-with (80) > all tokens anywhere (60)
@@ -168,7 +191,61 @@ function rowKetoOk(nameA: string, nameB: string, carbsPer100g: number): boolean 
   );
 }
 
+/**
+ * F1-أ — the OFF half, extracted verbatim from the historical inline block
+ * (same URL, same UA policy, same 8s timeout, same nutrition filter) so it
+ * can run IN PARALLEL with the catalog half: the unified response waits
+ * max(catalog, off), never catalog+off. Now maps the product barcode too
+ * (additive) so the dedup engine's channel 1 can catch OFF↔catalog
+ * duplicates of the same commercial product.
+ */
+async function fetchOffResults(query: string): Promise<SearchResult[]> {
+  const offUrl = `https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(
+    query,
+  )}&page_size=10&fields=product_name,brands,nutriments,image_front_small_url,code`;
+
+  // Open Food Facts API policy REQUIRES an identifying User-Agent —
+  // the default undici UA gets blocked (503/403) by their bot shield.
+  const offRes = await fetch(offUrl, {
+    signal: AbortSignal.timeout(8000),
+    headers: {
+      "User-Agent": "Alkemos/1.0 (https://alkemos.com; contact via site support)",
+      Accept: "application/json",
+    },
+  });
+
+  if (!offRes.ok) return [];
+  const offData = await offRes.json();
+  const products: OffProduct[] = offData.products || [];
+  return products
+    .filter((p) => {
+      // Only include products with nutrition data
+      const n = p.nutriments || {};
+      return n["energy-kcal_100g"] || n["proteins_100g"];
+    })
+    .map((p) => {
+      const n = p.nutriments || {};
+      const row: SearchResult = {
+        name: p.product_name || p.code || "Unknown",
+        source: "openfoodfacts" as const,
+        brand: p.brands || undefined,
+        image: p.image_front_small_url || undefined,
+        per100g: {
+          calories: Math.round(n["energy-kcal_100g"] || 0),
+          protein: Math.round((n["proteins_100g"] || 0) * 10) / 10,
+          carbs: Math.round((n["carbohydrates_100g"] || 0) * 10) / 10,
+          fat: Math.round((n["fat_100g"] || 0) * 10) / 10,
+        },
+      };
+      const barcode = normalizeBarcode(p.code);
+      if (barcode) row.barcode = barcode;
+      return row;
+    })
+    .slice(0, 10);
+}
+
 export async function GET(request: NextRequest) {
+  const t0 = performance.now();
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q") || "";
 
@@ -201,7 +278,7 @@ export async function GET(request: NextRequest) {
   }
 
   const q = qParsed.data.toLowerCase();
-  const tokens = queryTokens(qParsed.data);
+  const tokens = nameTokens(qParsed.data);
 
   // 1. Search local database — matching checks BOTH language fields with
   // Arabic-aware normalization + order-free token matching, then ranks by
@@ -246,69 +323,105 @@ export async function GET(request: NextRequest) {
         ? { ketoOk: rowKetoOk(f.nameAr, f.nameEn, f.per100g?.carbs ?? 0) }
         : {}),
     }));
+  const tLocal = performance.now();
 
-  // 2. Search Open Food Facts (if query is long enough) — first page only
-  // (offset pages are a LOCAL-library concern; OFF rows would repeat).
+  // 2. External layers (F1-أ): the open catalog + live OFF, fetched IN
+  // PARALLEL on the FIRST page only (offset pages are a local-library
+  // concern — external rows would repeat on every page). Both halves are
+  // silent-fail by contract, so the unified response can never fail
+  // because of an external half.
+  let catalogResults: SearchResult[] = [];
   let offResults: SearchResult[] = [];
-  if (q.length >= 3 && offset === 0) {
-    try {
-      const offUrl = `https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(
-        query,
-      )}&page_size=10&fields=product_name,brands,nutriments,image_front_small_url,code`;
+  if (offset === 0) {
+    // DEDUP COMPENSATION: the catalog fetches 2× the page limit because the
+    // top catalog matches for common staples are often USDA rows the private
+    // library already carries (by design — the library wins any grouping),
+    // so the visible layer would starve without headroom; the kept rows are
+    // then capped at the page limit so the response stays bounded.
+    const catalogBudget = Math.min(30, limit * 2);
+    const [catalogRaw, offRaw] = await Promise.all([
+      // The catalog half: trigram-indexed names, tier-ranked, bounded.
+      searchFoodCatalog(qParsed.data, { limit: catalogBudget }).catch(
+        () => [] as Awaited<ReturnType<typeof searchFoodCatalog>>,
+      ),
+      // The OFF half: unchanged law (q ≥ 3 chars, same 8s timeout).
+      q.length >= 3
+        ? fetchOffResults(query).catch(() => [] as SearchResult[])
+        : Promise.resolve([] as SearchResult[]),
+    ]);
 
-      // Open Food Facts API policy REQUIRES an identifying User-Agent —
-      // the default undici UA gets blocked (503/403) by their bot shield.
-      const offRes = await fetch(offUrl, {
-        signal: AbortSignal.timeout(8000),
-        headers: {
-          "User-Agent": "Alkemos/1.0 (https://alkemos.com; contact via site support)",
-          Accept: "application/json",
-        },
-      });
+    // The four-channel dedup (criterion 4): the private library (tier 0)
+    // wins any grouping — a catalog row duplicating ANY library food is
+    // dropped (the library row stays reachable on its own page of this
+    // same query), then OFF rows are checked against the library AND the
+    // kept catalog rows. Within-layer winner order comes from the layers
+    // themselves (the catalog arrives accuracy_tier-ranked; the library
+    // page is relevance-ranked).
+    const localIndex = getLocalFoodIndex();
+    const catalogKept = dedupeExternalRows(catalogRaw, localIndex).kept.slice(0, limit);
+    const offKept = dedupeExternalRows(
+      offRaw,
+      localIndex,
+      catalogKept.map((r) =>
+        dedupShapeOf({
+          name: r.name,
+          brand: r.brand,
+          barcode: r.barcode ?? null,
+          per100g: r.per100g,
+        }),
+      ),
+    ).kept;
 
-      if (offRes.ok) {
-        const offData = await offRes.json();
-        const products: OffProduct[] = offData.products || [];
-
-        offResults = products
-          .filter((p) => {
-            // Only include products with nutrition data
-            const n = p.nutriments || {};
-            return n["energy-kcal_100g"] || n["proteins_100g"];
-          })
-          .map((p) => {
-            const n = p.nutriments || {};
-            return {
-              name: p.product_name || p.code || "Unknown",
-              source: "openfoodfacts" as const,
-              brand: p.brands || undefined,
-              image: p.image_front_small_url || undefined,
-              per100g: {
-                calories: Math.round(n["energy-kcal_100g"] || 0),
-                protein: Math.round((n["proteins_100g"] || 0) * 10) / 10,
-                carbs: Math.round((n["carbohydrates_100g"] || 0) * 10) / 10,
-                fat: Math.round((n["fat_100g"] || 0) * 10) / 10,
-              },
-            };
-          })
-          .slice(0, 10);
+    catalogResults = catalogKept.map((r) => {
+      const row: SearchResult = {
+        name: r.name,
+        source: "catalog" as const,
+        per100g: r.per100g,
+        ...(r.barcode ? { barcode: r.barcode } : {}),
+        ...(r.brand ? { brand: r.brand } : {}),
+        ...(r.micros ? { micros: r.micros } : {}),
+        ...(r.servingOptions ? { servingOptions: r.servingOptions } : {}),
+        ...(r.catalogId ? { catalogId: r.catalogId } : {}),
+        ...(r.accuracyTier !== undefined ? { accuracyTier: r.accuracyTier } : {}),
+        ...(r.defaultGrams !== undefined ? { defaultGrams: r.defaultGrams } : {}),
+      };
+      // KETO-LAW honesty on the new layer: under ?diet=keto the drawer
+      // badges ketoOk:false rows — catalog rows get the same verdict so
+      // the badge never lies by omission (additive, diet-gated only).
+      if (keto) {
+        row.ketoOk = rowKetoOk(r.name, r.name, r.per100g?.carbs ?? 0);
       }
-    } catch (e) {
-      console.error("[api/food-search] Open Food Facts failed:", e);
-    }
+      return row;
+    });
+    offResults = offKept;
   }
+  const tExternal = performance.now();
 
-  // 3. Merge results — local first, then Open Food Facts
-  const all = [...localResults, ...offResults];
+  // 3. Merge results — layer order (criterion 3): local library first,
+  // then the catalog, then Open Food Facts.
+  const all = [...localResults, ...catalogResults, ...offResults];
 
-  return NextResponse.json({
-    results: all,
-    count: all.length,
-    localCount: localResults.length,
-    offCount: offResults.length,
-    totalLocal,
-    // Progressive-loading contract: the NEXT page's query string the
-    // consumer can issue verbatim (null when the library page is spent).
-    nextOffset: offset + limit < totalLocal ? offset + limit : null,
-  });
+  // Server-Timing (criterion 2's measurement surface): the wall clock of
+  // each half, decomposable at the edge — local / catalog+off (parallel)
+  // / total. Standard header, additive, ignored by every consumer.
+  const timing =
+    `local;dur=${Math.round(tLocal - t0)}, ` +
+    `external;dur=${Math.round(tExternal - tLocal)}, ` +
+    `total;dur=${Math.round(tExternal - t0)}`;
+
+  return NextResponse.json(
+    {
+      results: all,
+      count: all.length,
+      localCount: localResults.length,
+      // F1-أ (additive): the catalog layer's kept-row count.
+      catalogCount: catalogResults.length,
+      offCount: offResults.length,
+      totalLocal,
+      // Progressive-loading contract: the NEXT page's query string the
+      // consumer can issue verbatim (null when the library page is spent).
+      nextOffset: offset + limit < totalLocal ? offset + limit : null,
+    },
+    { headers: { "Server-Timing": timing } },
+  );
 }

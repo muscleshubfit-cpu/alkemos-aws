@@ -22,7 +22,7 @@ import { savedMealPlanBodySchema } from "@/lib/validation/schemas";
  *         name: string,
  *         items: Array<{
  *           name: string,
- *           source: "local" | "openfoodfacts",
+ *           source: "local" | "catalog" | "openfoodfacts",
  *           grams: number,
  *           per100g: { calories, protein, carbs, fat }
  *         }>

@@ -3653,7 +3653,9 @@ function PlanViewerModal({
  *  badge it without re-implementing the gate's tables client-side. */
 type FoodSearchRow = {
  name: string;
- source: "local" | "openfoodfacts";
+ // F1-أ (2026-11-29): "catalog" = the open food catalog layer of
+ // /api/food-search (additive source value — the unified search's layer 2).
+ source: "local" | "catalog" | "openfoodfacts";
  per100g: { calories: number; protein: number; carbs: number; fat: number };
  defaultGrams?: number;
  servingAr?: string;
@@ -3828,7 +3830,11 @@ function FoodPickerCell({
  )}
  </span>
  <span className="text-[11px] text-muted-foreground">
- {r.source === "local" ? (isAr ? "المكتبة" : "Library") : isAr ? "منتج" : "Product"}
+ {r.source === "local"
+ ? isAr ? "المكتبة" : "Library"
+ : r.source === "catalog"
+ ? isAr ? "كتالوج" : "Catalog"
+ : isAr ? "منتج" : "Product"}
  {" · "}
  {r.per100g.calories} {isAr ? "سعرة/١٠٠جم" : "kcal/100g"}
  {` · P${r.per100g.protein} C${r.per100g.carbs} F${r.per100g.fat}`}

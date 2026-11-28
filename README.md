@@ -206,6 +206,22 @@ a 7-day conditional refund (no-features-used, ledger-based —
   recompute chain for every edit (`src/lib/nutrition-totals.ts`), a separate
   calorie-target control that regenerates the plan when the change exceeds
   the consistency band, and verified draft/plan deletion
+- **Unified food search** (`/api/food-search` — openCalory review Wave-1 item
+  F1-أ) — the search behind the meal planner, the coach plan editor and the
+  free tools reads THREE layers in a strict tier order: the private Alkemos
+  library first, then the open food catalog (`food_catalog` — 147k ODbL rows,
+  trigram-indexed names via PostgREST public read), then live Open Food
+  Facts. A four-channel dedup engine (barcode / canonical name key /
+  token-similarity + macro affinity / tier ladder —
+  `src/lib/food-catalog-search.ts`) guarantees the merged results carry no
+  duplicate food: a catalog or OFF row that duplicates ANY library food is
+  dropped (the library's values stay canonical). The external layers ride
+  the first page only, run in parallel (the response waits
+  max(catalog, off), never the sum), fail silently (a down external source
+  never breaks the search), and expose their timing per half through a
+  `Server-Timing` header (local/external/total). Catalog rows carry additive
+  optional fields (barcode, micronutrients, serving options, brand, tier) —
+  the historical response contract is unchanged for existing consumers
 - **Wallet system** — fixed per-client activation pricing paid to the
   platform, receipt-reviewed top-ups (InstaPay / Vodafone Cash / PayPal),
   activation gated on sufficient balance
@@ -370,7 +386,7 @@ alkemos/
   reports for the import frame. See
   [`scripts/food-catalog/README.md`](./scripts/food-catalog/README.md)
 - **Open food catalog tables (`food_catalog` + `food_catalog_aliases`,
-  migrations 0123-0133 — Wave-1 item F3-ب)** — the ODbL open catalog, SEPARATE from
+  migrations 0123-0134 — Wave-1 items F3-ب + F1-أ)** — the ODbL open catalog, SEPARATE from
   the private Alkemos library by storage law (source rows verbatim; the
   logical merge happens at the query layer, never inside storage). RLS:
   public read, zero client write policies — the data lands through the
@@ -385,7 +401,10 @@ alkemos/
   then. A service-role-only size RPC enforces the ≤150 MB cap on BOTH
   catalog tables summed (heap+indexes, migration 0134) as a standing
   migration-state-gate probe. The data licenses + per-source attribution ledger:
-  [`LICENSES-DATA.md`](./LICENSES-DATA.md)
+  [`LICENSES-DATA.md`](./LICENSES-DATA.md). The catalog's QUERY layer is
+  the unified food search above (F1-أ — `src/lib/food-catalog-search.ts`):
+  the logical merge with the private library happens at query time ONLY,
+  never inside storage
 - Daily automated JSON backups run to a **private** repository
   (`.github/workflows/db-backup.yml`) — user data never lands in this repo
 
