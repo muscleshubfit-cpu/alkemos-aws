@@ -135,24 +135,28 @@ jobs:
             -v ON_ERROR_STOP=1 \
             -f catalog-artifact/food-catalog.sql
 
-      - name: Size gate (F3-ب criterion 3 — table ≤ 150 MB with indexes)
+      # 0134 (owner order 2026-11-29): the cap is on BOTH tables SUMMED —
+      # the criterion covers food_catalog + food_catalog_aliases together
+      # with their indexes. Same rule as the corrected RPC
+      # get_food_catalog_size() (migration 0134).
+      - name: Size gate (F3-ب criterion 3 — both tables, summed ≤ 150 MB with indexes)
         if: env.HAS_DB_URL == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           ROW="$(psql "$SUPABASE_DB_URL" -tA -F'|' -c "select
-                    pg_size_pretty(pg_total_relation_size('public.food_catalog')),
+                    pg_size_pretty(pg_total_relation_size('public.food_catalog') + pg_total_relation_size('public.food_catalog_aliases')),
                     pg_total_relation_size('public.food_catalog'),
-                    pg_size_pretty(pg_total_relation_size('public.food_catalog_aliases')),
-                    pg_total_relation_size('public.food_catalog_aliases');")"
-          echo "food_catalog total (heap+indexes): $(echo "$ROW" | cut -d'|' -f1) · aliases: $(echo "$ROW" | cut -d'|' -f3)"
-          BYTES="$(echo "$ROW" | cut -d'|' -f2)"
+                    pg_total_relation_size('public.food_catalog_aliases'),
+                    pg_total_relation_size('public.food_catalog') + pg_total_relation_size('public.food_catalog_aliases');")"
+          echo "food_catalog (heap+indexes): $(echo "$ROW" | cut -d'|' -f2) · aliases: $(echo "$ROW" | cut -d'|' -f3) · SUM: $(echo "$ROW" | cut -d'|' -f1)"
+          BYTES="$(echo "$ROW" | cut -d'|' -f4)"
           LIMIT=$((150 * 1024 * 1024))
           if [ "$BYTES" -gt "$LIMIT" ]; then
-            echo "::error::food_catalog is $BYTES bytes (> 150 MB cap $LIMIT) — acceptance criterion 3 breached."
+            echo "::error::food_catalog + food_catalog_aliases sum to $BYTES bytes (> 150 MB cap $LIMIT) — acceptance criterion 3 breached."
             exit 1
           fi
-          echo "size cap OK — $BYTES ≤ $LIMIT bytes"
+          echo "size cap OK — both tables sum to $BYTES ≤ $LIMIT bytes"
 
       # ==============================================================
       # SHARED LIVE VERIFICATION — both tracks end here: the counts are
@@ -243,9 +247,11 @@ jobs:
           [ "$STATUS" = "200" ] && [ "$COUNT" = "1" ] || { echo "::error::public read failed (HTTP $STATUS, rows $COUNT)"; exit 1; }
 
       # F3-ب criterion 3 — MEASURED on both tracks: the admin-channel size
-      # RPC (migration 0133, service-role only) reports the live
-      # heap+indexes size of both tables + the ≤150 MB verdict. The DIRECT
-      # track's psql step gates on the same cap with pg_total_relation_size.
+      # RPC (migrations 0133→0134, service-role only) reports the live
+      # heap+indexes size of both tables + the ≤150 MB verdict on their
+      # SUM (0134 — the corrected rule: the criterion covers BOTH tables
+      # together with their indexes). The DIRECT track's psql step gates
+      # on the same summed cap.
       - name: Size measurement (F3-ب criterion 3 — the 150 MB gate, measured)
         env:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

@@ -198,7 +198,7 @@ describe("F3-b (540) — the migration-law objects ship in the same commit", () 
   it("INDEX.md carries the 0123 + data rows and the heading is bumped to the newest file", () => {
     const index = read(INDEX_MD);
     expect(index).toContain("| 0123 |");
-    expect(index).toMatch(/الترقيم 0001 → 0133/);
+    expect(index).toMatch(/الترقيم 0001 → 0134/);
   });
 
   it("types.ts carries both new tables (the migration-law regeneration)", () => {
@@ -297,6 +297,11 @@ describe("F3-b (540) — the data files (the channel pivot: the validated artifa
 });
 
 describe("F3-b (540) — the measured size gate (criterion 3 — table ≤ 150 MB with indexes)", () => {
+  // 0133 shipped the RPC with total_ok gating on the MAIN TABLE ALONE —
+  // superseded by 0134 (below). The file stays verbatim: it is recorded
+  // by the production ledger and the immutable-after-landing law
+  // (AGENTS §6) forbids editing it — its assertions below still pin the
+  // RPC's existence, cap constant, and access posture.
   const MIG_0133 = "supabase/migrations/20261128191000_0133_food_catalog_size_rpc.sql";
 
   it("the size RPC migration exists and pins the 150 MB cap (157,286,400 bytes)", () => {
@@ -322,5 +327,140 @@ describe("F3-b (540) — the measured size gate (criterion 3 — table ≤ 150 M
     const types = read("src/lib/supabase/types.ts");
     expect(types).toContain("get_food_catalog_size: {");
     expect(types).toContain("total_ok: boolean;");
+  });
+});
+
+describe("F3-b (540) — 0134: the corrected size gate (criterion 3 — BOTH tables summed ≤ 150 MB)", () => {
+  // Owner order 2026-11-29 («راجع وأصلح خطأ قياس حجم كتالوج الأغذية في
+  // get_food_catalog_size()»): the criterion caps the TWO tables TOGETHER
+  // with their indexes, but 0133's total_ok compared the main table
+  // ALONE — an aliases-table bloat past the cap left the gate GREEN as
+  // long as the main table stayed under it. The fix ships as a NEW
+  // migration (the 0107 pattern — 0133 is applied and immutable).
+  const MIG_0133 = "supabase/migrations/20261128191000_0133_food_catalog_size_rpc.sql";
+  const MIG_0134 = "supabase/migrations/20261128195500_0134_food_catalog_size_total_fix.sql";
+
+  /** Substitutes scenario sizes into the migration's own SQL text, then
+   *  evaluates the file's `… <= cap` gate comparison — the RPC's own
+   *  verdict under the scenario, extracted (never re-implemented). */
+  const gateVerdictFromSql = (
+    sql: string,
+    mainBytes: number,
+    aliasesBytes: number
+  ): boolean => {
+    const substituted = sql
+      .replace(
+        /pg_total_relation_size\(\s*'public\.food_catalog_aliases'\s*\)/g,
+        String(aliasesBytes)
+      )
+      .replace(
+        /pg_total_relation_size\(\s*'public\.food_catalog'\s*\)/g,
+        String(mainBytes)
+      );
+    const gates = substituted.match(/\d+(?:\s*\+\s*\d+)?\s*<=\s*\d+/g);
+    if (!gates || gates.length !== 1) {
+      throw new Error(
+        `expected exactly one gate comparison in the SQL, found ${gates?.length ?? 0}`
+      );
+    }
+    const [left, right] = gates[0].split("<=").map((s) => s.trim());
+    const sum = left
+      .replace(/\s+/g, "")
+      .split("+")
+      .reduce((a, b) => a + Number(b), 0);
+    return sum <= Number(right);
+  };
+
+  it("replaces the function with the corrected SUM gate (0133 untouched — the 0107 pattern)", () => {
+    const sql = read(MIG_0134);
+    expect(sql).toMatch(/create or replace function public\.get_food_catalog_size\(\)/i);
+    // THE FIX: the verdict is the SUM of BOTH tables' heap+indexes bytes
+    expect(sql).toMatch(
+      /pg_total_relation_size\('public\.food_catalog'\)\s*\n\s*\+\s*pg_total_relation_size\('public\.food_catalog_aliases'\)\s*\n\s*<=\s*157286400/
+    );
+    // the buggy single-table gate form is GONE from 0134 — total_ok no
+    // longer compares the main table alone against the cap
+    expect(sql).not.toMatch(/pg_total_relation_size\('public\.food_catalog'\)\s*<=/i);
+    // the shape is UNCHANGED (types.ts regeneration is byte-identical)
+    expect(sql).toContain("food_catalog_bytes");
+    expect(sql).toContain("food_catalog_aliases_bytes");
+    expect(sql).toContain("total_ok");
+    // access posture re-asserted: service-role only + SECURITY DEFINER
+    expect(sql).toMatch(/revoke all on function public\.get_food_catalog_size\(\) from anon/i);
+    expect(sql).toMatch(/revoke all on function public\.get_food_catalog_size\(\) from authenticated/i);
+    expect(sql).toMatch(/security definer/i);
+    expect(sql).toMatch(/set search_path = public/i);
+    // 0133 stays verbatim WITH its original single-table expression —
+    // the immutable-after-landing law (the applied history)
+    const old = read(MIG_0133);
+    expect(old).toMatch(
+      /pg_total_relation_size\('public\.food_catalog'\)\s*<=\s*157286400/
+    );
+  });
+
+  it("PROOF: aliases-table bloat ALONE turns the gate RED while the main table alone stays under the cap — and 0133's expression wrongly stayed GREEN (the bug this fix closes)", () => {
+    // The scenario, from the LIVE-measured sizes (the RPC's own numbers,
+    // measured on production 2026-11-28): the main table at
+    // 104,939,520 bytes is under the 157,286,400-byte cap BY ITSELF;
+    // the aliases table bloated to 60,000,000 bytes (~10x its live 6 MB)
+    // pushes the SUM over the cap — the criterion is BREACHED.
+    const MAIN_LIVE = 104_939_520;
+    const ALIASES_BLOAT = 60_000_000;
+    expect(MAIN_LIVE).toBeLessThan(157_286_400); // main alone: under the cap
+    expect(MAIN_LIVE + ALIASES_BLOAT).toBeGreaterThan(157_286_400); // sum: over
+
+    // 0134 (the fix): the RPC's own expression, extracted and evaluated
+    // with the scenario sizes — the gate goes RED:
+    expect(gateVerdictFromSql(read(MIG_0134), MAIN_LIVE, ALIASES_BLOAT)).toBe(false);
+    // 0133 (the bug): the SAME scenario under the old expression
+    // wrongly stays GREEN — the main table alone was never over the cap:
+    expect(gateVerdictFromSql(read(MIG_0133), MAIN_LIVE, ALIASES_BLOAT)).toBe(true);
+
+    // the chain to the RED state gate: total_ok=false → the probe's
+    // food_catalog_size_ok transform returns 0 ≠ its expect 1 → the
+    // migration-state gate goes RED (the transform's logic, replicated):
+    const rpcRow = [
+      { total_ok: gateVerdictFromSql(read(MIG_0134), MAIN_LIVE, ALIASES_BLOAT) },
+    ];
+    expect(rpcRow[0].total_ok).toBe(false);
+    expect(rpcRow[0].total_ok === true ? 1 : 0).toBe(0);
+
+    // the green mirror: both tables small — the fixed gate stays GREEN
+    expect(gateVerdictFromSql(read(MIG_0134), 10_000_000, 10_000_000)).toBe(true);
+    // and the fixed gate still greens the LIVE measured state itself
+    // (104,939,520 + 6,209,536 = 111,149,056 ≤ 157,286,400):
+    expect(gateVerdictFromSql(read(MIG_0134), 104_939_520, 6_209_536)).toBe(true);
+  });
+
+  it("the state gate carries the 0134 probe row with the BOTH-TABLES consistency transform", () => {
+    const probes = read(PROBES_PY);
+    expect(probes).toContain('"20261128195500_0134_food_catalog_size_total_fix.sql"');
+    expect(probes).toContain('"label": "0134 FOOD-CATALOG-SIZE-TOTAL-FIX"');
+    // check 1: the standing green gate (total_ok true)
+    expect(probes).toContain('"transform": "food_catalog_size_ok"');
+    // check 2: the consistency transform — total_ok must AGREE with the
+    // sum rule recomputed from the RPC's own reported bytes, so a
+    // reverted single-table RPC disagrees the moment an aliases bloat
+    // pushes the sum over the cap (RED under either expression)
+    expect(probes).toContain('"transform": "food_catalog_size_total_ok"');
+    expect(probes).toContain("def food_catalog_size_total_ok(rows:");
+    expect(probes).toContain("(int(main) + int(aliases)) <= 157286400");
+    // the types mirror is UNCHANGED (no shape change → no types diff)
+    const types = read("src/lib/supabase/types.ts");
+    expect(types).toContain("get_food_catalog_size: {");
+    expect(types).toContain("total_ok: boolean;");
+  });
+
+  it("the import workflow's DIRECT-track size gate caps the SUM of both tables (0134's rule)", () => {
+    const wf = read(IMPORT_WORKFLOW);
+    // the psql step now selects the SUM as its gated field…
+    expect(wf).toMatch(
+      /pg_total_relation_size\('public\.food_catalog'\) \+ pg_total_relation_size\('public\.food_catalog_aliases'\)/
+    );
+    // …and BYTES is that summed field (f4), no longer the main table alone
+    expect(wf).toContain("BYTES=\"$(echo \"$ROW\" | cut -d'|' -f4)\"");
+    // the gate still hard-fails past the cap
+    expect(wf).toContain('if [ "$BYTES" -gt "$LIMIT" ]; then');
+    expect(wf).toContain("acceptance criterion 3 breached");
   });
 });

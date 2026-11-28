@@ -382,7 +382,9 @@ alkemos/
   (artifact integrity sha256-gate → migrations-first → single-transaction
   import → live verification + table-size cap) available once
   `SUPABASE_DB_URL` is provisioned, running read-only verification until
-  then. A service-role-only size RPC enforces the ≤150 MB table cap as a standing migration-state-gate probe. The data licenses + per-source attribution ledger:
+  then. A service-role-only size RPC enforces the ≤150 MB cap on BOTH
+  catalog tables summed (heap+indexes, migration 0134) as a standing
+  migration-state-gate probe. The data licenses + per-source attribution ledger:
   [`LICENSES-DATA.md`](./LICENSES-DATA.md)
 - Daily automated JSON backups run to a **private** repository
   (`.github/workflows/db-backup.yml`) — user data never lands in this repo

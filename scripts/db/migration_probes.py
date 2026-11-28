@@ -912,7 +912,9 @@ PROBES: list[dict] = [
     # admin-channel size RPC (service-role only). The probe asserts the
     # measured catalog size (heap+indexes) is within the plan's 150 MB
     # cap — bloat past the cap turns the state gate RED by itself, the
-    # same observability law as every other probe.
+    # same observability law as every other probe. (0133 shipped the RPC
+    # gating on the main table ALONE — the 0134 row below carries the
+    # corrected both-tables rule.)
     {
         "file": "20261128191000_0133_food_catalog_size_rpc.sql",
         "label": "0133 FOOD-CATALOG-SIZE-RPC",
@@ -921,6 +923,29 @@ PROBES: list[dict] = [
             {"type": "rest_rows",
              "path": "/rest/v1/rpc/get_food_catalog_size",
              "transform": "food_catalog_size_ok",
+             "expect": 1},
+        ],
+    },
+    # 0134 — the corrected size gate (owner order 2026-11-29: total_ok is
+    # the SUM of BOTH tables' heap+indexes against the 150 MB cap — the
+    # acceptance criterion covers the two tables together). Check 1 is
+    # the standing green gate; check 2 recomputes the sum rule from the
+    # RPC's own reported bytes and requires total_ok to AGREE with it —
+    # so an aliases-table bloat that pushes the sum over the cap turns
+    # the state gate RED under EITHER expression (the verdict itself, or
+    # the disagreement a reverted single-table RPC would show).
+    {
+        "file": "20261128195500_0134_food_catalog_size_total_fix.sql",
+        "label": "0134 FOOD-CATALOG-SIZE-TOTAL-FIX",
+        "strength": "strong",
+        "checks": [
+            {"type": "rest_rows",
+             "path": "/rest/v1/rpc/get_food_catalog_size",
+             "transform": "food_catalog_size_ok",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": "/rest/v1/rpc/get_food_catalog_size",
+             "transform": "food_catalog_size_total_ok",
              "expect": 1},
         ],
     },
@@ -957,8 +982,32 @@ def food_catalog_size_ok(rows: list[dict]) -> int:
     """0133's invariant: the MEASURED catalog size (heap+indexes, from the
     admin-only get_food_catalog_size RPC) is within the plan's 150 MB cap
     (F3-ب acceptance criterion 3) — enforced as a standing gate, not a
-    one-time check. Returns 1 only when the live row says total_ok."""
+    one-time check. Since 0134 the verdict is the SUM of BOTH tables'
+    sizes, per the criterion's actual scope. Returns 1 only when the live
+    row says total_ok."""
     return 1 if rows and rows[0].get("total_ok") is True else 0
+
+
+def food_catalog_size_total_ok(rows: list[dict]) -> int:
+    """0134's invariant: the RPC's total_ok verdict MATCHES the corrected
+    rule — the SUM of both tables' measured heap+indexes bytes within the
+    150 MB cap (157,286,400). Returns 1 only when the reported verdict and
+    the recomputed sum rule agree (and all three fields are present); a
+    reverted single-table RPC disagrees the moment an aliases-table bloat
+    pushes the sum over the cap, so the state gate goes RED either way —
+    by this check or by the total_ok check itself."""
+    if not rows:
+        return 0
+    r = rows[0]
+    main, aliases, verdict = (
+        r.get("food_catalog_bytes"),
+        r.get("food_catalog_aliases_bytes"),
+        r.get("total_ok"),
+    )
+    if main is None or aliases is None or not isinstance(verdict, bool):
+        return 0
+    recomputed = (int(main) + int(aliases)) <= 157286400
+    return 1 if verdict is recomputed else 0
 
 
 TRANSFORMS = {
@@ -966,4 +1015,5 @@ TRANSFORMS = {
     "at_least_one_admin": at_least_one_admin,
     "count_rows": count_rows,
     "food_catalog_size_ok": food_catalog_size_ok,
+    "food_catalog_size_total_ok": food_catalog_size_total_ok,
 }
