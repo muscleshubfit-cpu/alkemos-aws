@@ -209,9 +209,13 @@ describe("F1-أ (3) — layer order: local → catalog → openfoodfacts (criter
     expect(body.offCount).toBe(1);
   });
 
-  it("the dedup compensation law: 2× fetch headroom, kept rows capped at the page limit", async () => {
-    // five UNIQUE catalog rows, page limit 2 → the layer shows exactly 2
-    // (the response stays bounded even with full headroom)
+  it("the dedup compensation law: 2× fetch headroom; kept rows capped at the page limit (OFF healthy) / at the budget (OFF failed — F1-ج)", async () => {
+    // five UNIQUE catalog rows, page limit 2. Two caps by OFF outcome
+    // (F1-ج's fallback law — the F1-أ-era single cap evolved with it):
+    //   OFF healthy → cap = page limit 2 (the historical bounded page);
+    //   OFF failed  → cap = the full budget min(30, 2×2) = 4 (OFF's share
+    //                 flows to the catalog — the F1-ج canary owns the
+    //                 compensating-fetch law in detail).
     CATALOG_ROWS.set("butter", [
       catalogRow({ name: "Unique Butter Product One", barcode: "1111111111111" }),
       catalogRow({ name: "Unique Butter Product Two", barcode: "2222222222222" }),
@@ -219,14 +223,31 @@ describe("F1-أ (3) — layer order: local → catalog → openfoodfacts (criter
       catalogRow({ name: "Unique Butter Product Four", barcode: "4444444444444" }),
       catalogRow({ name: "Unique Butter Product Five", barcode: "5555555555555" }),
     ]);
-    const { body } = await getBody("/api/food-search?q=butter&limit=2");
-    expect(body.catalogCount).toBe(2);
-    expect(body.results.filter((r: Row) => r.source === "catalog").length).toBe(2);
+    // OFF healthy (a real 2xx answer — the cap stays the page limit)
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ products: [] }),
+      }),
+    );
+    const healthy = await getBody("/api/food-search?q=butter&limit=2");
+    expect(healthy.body.catalogCount).toBe(2);
+    expect(healthy.body.results.filter((r: Row) => r.source === "catalog").length).toBe(2);
+    // OFF failed (transport — the beforeEach default stub): the cap widens
+    // to the budget 4; the mock (flat, ignores the budget arg) still has
+    // all 5 rows in hand, so the layer fills to the widened cap
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline-test")));
+    const failed = await getBody("/api/food-search?q=butter&limit=2");
+    expect(failed.body.catalogCount).toBe(4);
+    // the envelope stays bounded by the healthy page shape either way:
+    // local ≤ limit + catalog ≤ budget (2 + 4 here, never more)
+    expect(failed.body.localCount + failed.body.catalogCount).toBeLessThanOrEqual(2 + 4);
     // and library rows that duplicate the top of the catalog do not starve
     // the layer: the headroom lets unique rows surface past the duplicates
-    // (pinned indirectly — the mocked catalog returns 5, dedup drops none,
-    // the cap keeps 2; the live battery in the closure report measures the
-    // real dedup losses on common staples)
+    // (pinned indirectly — the mocked catalog returns 5, dedup drops none;
+    // the live battery in the closure report measures the real dedup
+    // losses on common staples)
   });
 
   it("(5) external layers ride the FIRST page only — offset pages stay local-only (the historical contract)", async () => {

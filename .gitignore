@@ -113,6 +113,13 @@ scripts/qa/**/__pycache__/
 #   no secrets; hit the same /scripts/* blanket trap as worklog_rotate in 288
 #   — exception added in the same frame)
 !/scripts/food-search-f1a-p95.mjs
+#   scripts/food-search-f1g-off-hardening.mjs → F1-ج's committed live
+#   verification harness (OPENCALORY-F1G-OFF-HARDENING-542, 2026-11-29 —
+#   the OFF-hardening measurement the closure report cites: off/fallback
+#   Server-Timing decomposition + OFF failure rate via ;desc="failed",
+#   read-only ≤140 requests, no secrets; hit the same /scripts/* blanket
+#   trap as its F1-أ sibling — exception added in the same frame)
+!/scripts/food-search-f1g-off-hardening.mjs
 !/scripts/worklog_rotate.py
 #   scripts/repro/ → REGEN-ROOTCAUSE-2 (2026-10-26) committed evidence instruments: regen-repro.mts replays the EXACT production ai_jobs payloads through the real engine (the plan-regeneration job-killer reproduction) + fetch-ai-job-fixtures.py (READ-ONLY payload fetcher). Hit the same /scripts/* blanket trap as geo/ — exception added in the same frame. The fixtures themselves (scripts/repro/repro-fixtures/) stay IGNORED — real client data, never committed.
 !/scripts/repro/

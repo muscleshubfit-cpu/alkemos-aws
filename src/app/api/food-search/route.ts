@@ -47,6 +47,20 @@ import {
  * header decomposes the wall clock (local/catalog/off/total) so the
  * p95 criterion stays measurable in production (criterion 2).
  *
+ * F1-ج (Wave 1 item 4 — owner order 2026-11-29 «تحصين OFF الحي»): the
+ * live OFF half is HARDENED. A strict CLOSED 2.5s window (ONE
+ * AbortController over connect + headers + body parse, cleared in
+ * finally — zero pending timers) replaces the historical loose 8s
+ * (which owned the whole p95/p99 tail: F1-أ closure §5 measured
+ * external p95=651ms vs local p95=79ms, all of it OFF); and a FAILED
+ * OFF (transport error / non-2xx / the deadline — never an honest
+ * empty 200) lets the catalog stand in for it: the catalog's kept cap
+ * widens from the page limit to the full over-fetched budget, plus one
+ * bounded compensating fetch when the first budget was the binding
+ * constraint. OFF failure can never lose LOCAL results (they never
+ * depended on OFF) and can never hang the response past the window.
+ * Server-Timing gains the additive `off` and `fallback` metrics.
+ *
  * LANG PARAM (FOOD-ARABIZATION Phase 0, 2026-09-19): ?lang=ar returns the
  * local row's `nameAr` (real MSA Arabic for the curated 80 + the 481-slug
  * SEO_FOOD_BAND pilot) — anything else, INCLUDING the default (no param),
@@ -133,6 +147,17 @@ type SearchResult = {
   servingEn?: string;
 };
 
+/** The OFF half's outcome (F1-ج). "ok" = a 2xx answer — including an
+ * HONEST empty one (0 products is a legitimate "not found", never the
+ * fallback's trigger); "failed" = transport error / non-2xx / the closed
+ * deadline — the catalog fallback's trigger. durMs feeds the additive
+ * Server-Timing `off` metric (the hardening's live measurement face). */
+type OffHalfResult = {
+  status: "ok" | "failed";
+  rows: SearchResult[];
+  durMs: number;
+};
+
 /** Shape of an Open Food Facts product row that this endpoint consumes. */
 type OffProduct = {
   product_name?: string | null;
@@ -192,56 +217,100 @@ function rowKetoOk(nameA: string, nameB: string, carbsPer100g: number): boolean 
 }
 
 /**
- * F1-أ — the OFF half, extracted verbatim from the historical inline block
- * (same URL, same UA policy, same 8s timeout, same nutrition filter) so it
- * can run IN PARALLEL with the catalog half: the unified response waits
- * max(catalog, off), never catalog+off. Now maps the product barcode too
- * (additive) so the dedup engine's channel 1 can catch OFF↔catalog
- * duplicates of the same commercial product.
+ * F1-ج — the OFF half's STRICT CLOSED timeout (the hardening this frame
+ * is named for). The historical 8s AbortSignal.timeout owned the whole
+ * response tail (F1-أ closure §5: every slow sample was OFF) and left an
+ * un-cancellable internal timer alive for the full window. The hardened
+ * law, pinned by the F1-ج canary:
+ *
+ *   · ONE AbortController for the WHOLE operation — connect + headers +
+ *     BODY PARSE all live inside the same hard window, so a headers-fast,
+ *     body-dripping response is aborted at the deadline, not after it;
+ *   · the window is 2.5s — roughly 2× the worst HEALTHY OFF latency ever
+ *     measured (700-1200ms typical, 1072ms max observed in the F1-أ
+ *     measurement): a healthy response is never cut, a pathological one
+ *     cannot hang the search for 8 seconds;
+ *   · clearTimeout() in `finally` — ZERO pending timeouts the moment
+ *     this half returns, in every outcome (acceptance «صفر مهلات معلقة»).
+ *
+ * The URL, page size, field list, nutrition filter and UA policy are the
+ * HISTORICAL values, unchanged (the UA string is pinned verbatim by the
+ * canary — OFF's bot shield policy). The half still maps the product
+ * barcode (additive, F1-أ) for the dedup engine's channel 1.
  */
-async function fetchOffResults(query: string): Promise<SearchResult[]> {
+const OFF_TIMEOUT_MS = 2500;
+
+async function fetchOffResults(query: string): Promise<OffHalfResult> {
   const offUrl = `https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(
     query,
   )}&page_size=10&fields=product_name,brands,nutriments,image_front_small_url,code`;
+  const startedAt = performance.now();
+  // The closed window: one controller, one timer, cleared in finally.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), OFF_TIMEOUT_MS);
+  try {
+    // Open Food Facts API policy REQUIRES an identifying User-Agent —
+    // the default undici UA gets blocked (503/403) by their bot shield.
+    // F1-ج: the policy is preserved VERBATIM (canary-pinned).
+    const offRes = await fetch(offUrl, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "Alkemos/1.0 (https://alkemos.com; contact via site support)",
+        Accept: "application/json",
+      },
+    });
 
-  // Open Food Facts API policy REQUIRES an identifying User-Agent —
-  // the default undici UA gets blocked (503/403) by their bot shield.
-  const offRes = await fetch(offUrl, {
-    signal: AbortSignal.timeout(8000),
-    headers: {
-      "User-Agent": "Alkemos/1.0 (https://alkemos.com; contact via site support)",
-      Accept: "application/json",
-    },
-  });
-
-  if (!offRes.ok) return [];
-  const offData = await offRes.json();
-  const products: OffProduct[] = offData.products || [];
-  return products
-    .filter((p) => {
-      // Only include products with nutrition data
-      const n = p.nutriments || {};
-      return n["energy-kcal_100g"] || n["proteins_100g"];
-    })
-    .map((p) => {
-      const n = p.nutriments || {};
-      const row: SearchResult = {
-        name: p.product_name || p.code || "Unknown",
-        source: "openfoodfacts" as const,
-        brand: p.brands || undefined,
-        image: p.image_front_small_url || undefined,
-        per100g: {
-          calories: Math.round(n["energy-kcal_100g"] || 0),
-          protein: Math.round((n["proteins_100g"] || 0) * 10) / 10,
-          carbs: Math.round((n["carbohydrates_100g"] || 0) * 10) / 10,
-          fat: Math.round((n["fat_100g"] || 0) * 10) / 10,
-        },
-      };
-      const barcode = normalizeBarcode(p.code);
-      if (barcode) row.barcode = barcode;
-      return row;
-    })
-    .slice(0, 10);
+    // A non-2xx (the shield's intermittent 503s) is a FAILURE — the
+    // catalog fallback's trigger — not an honest empty answer.
+    if (!offRes.ok) {
+      return { status: "failed", rows: [], durMs: performance.now() - startedAt };
+    }
+    // Still inside the SAME abort window: a slow-dripping body is cut at
+    // the same 2.5s deadline (the closed-window law — the canary pins a
+    // headers-fast/body-hanging response aborting on schedule).
+    const offData = await offRes.json();
+    const products: OffProduct[] = offData.products || [];
+    return {
+      status: "ok",
+      durMs: performance.now() - startedAt,
+      rows: products
+        .filter((p) => {
+          // Only include products with nutrition data
+          const n = p.nutriments || {};
+          return n["energy-kcal_100g"] || n["proteins_100g"];
+        })
+        .map((p) => {
+          const n = p.nutriments || {};
+          const row: SearchResult = {
+            name: p.product_name || p.code || "Unknown",
+            source: "openfoodfacts" as const,
+            brand: p.brands || undefined,
+            image: p.image_front_small_url || undefined,
+            per100g: {
+              calories: Math.round(n["energy-kcal_100g"] || 0),
+              protein: Math.round((n["proteins_100g"] || 0) * 10) / 10,
+              carbs: Math.round((n["carbohydrates_100g"] || 0) * 10) / 10,
+              fat: Math.round((n["fat_100g"] || 0) * 10) / 10,
+            },
+          };
+          const barcode = normalizeBarcode(p.code);
+          if (barcode) row.barcode = barcode;
+          return row;
+        })
+        .slice(0, 10),
+    };
+  } catch {
+    // Transport error / the closed deadline — the silent-fail law holds
+    // (the unified response never fails because of this half); the F1-ج
+    // difference is the half now REPORTS the failure so the catalog can
+    // stand in (the fallback below), instead of just returning [].
+    return { status: "failed", rows: [], durMs: performance.now() - startedAt };
+  } finally {
+    // ZERO pending timeouts the moment this half ends — success, failure
+    // or abort (acceptance «صفر مهلات معلقة» — canary-pinned via
+    // vi.getTimerCount()).
+    clearTimeout(timer);
+  }
 }
 
 export async function GET(request: NextRequest) {
@@ -329,26 +398,37 @@ export async function GET(request: NextRequest) {
   // PARALLEL on the FIRST page only (offset pages are a local-library
   // concern — external rows would repeat on every page). Both halves are
   // silent-fail by contract, so the unified response can never fail
-  // because of an external half.
+  // because of an external half. F1-ج added: the OFF half now REPORTS its
+  // outcome, so a FAILED OFF (transport/non-2xx/closed-timeout — never
+  // an honest empty 200) lets the catalog stand in for it below.
   let catalogResults: SearchResult[] = [];
   let offResults: SearchResult[] = [];
+  let offHalf: OffHalfResult | null = null;
+  let fallbackDurMs: number | null = null;
   if (offset === 0) {
     // DEDUP COMPENSATION: the catalog fetches 2× the page limit because the
     // top catalog matches for common staples are often USDA rows the private
     // library already carries (by design — the library wins any grouping),
     // so the visible layer would starve without headroom; the kept rows are
-    // then capped at the page limit so the response stays bounded.
+    // then capped (F1-ج: at the page limit when OFF is healthy, at the FULL
+    // budget when OFF failed — the fallback law below) so the response
+    // stays bounded.
     const catalogBudget = Math.min(30, limit * 2);
-    const [catalogRaw, offRaw] = await Promise.all([
+    const offEnabled = q.length >= 3; // the historical OFF gate (q ≥ 3 chars)
+    const [catalogRaw, offResult] = await Promise.all([
       // The catalog half: trigram-indexed names, tier-ranked, bounded.
       searchFoodCatalog(qParsed.data, { limit: catalogBudget }).catch(
         () => [] as Awaited<ReturnType<typeof searchFoodCatalog>>,
       ),
-      // The OFF half: unchanged law (q ≥ 3 chars, same 8s timeout).
-      q.length >= 3
-        ? fetchOffResults(query).catch(() => [] as SearchResult[])
-        : Promise.resolve([] as SearchResult[]),
+      // The OFF half (F1-ج: strict closed window + outcome reporting;
+      // skipped entirely for short queries — skipped is not failed).
+      offEnabled
+        ? fetchOffResults(query).catch(
+            (): OffHalfResult => ({ status: "failed", rows: [], durMs: 0 }),
+          )
+        : Promise.resolve(null),
     ]);
+    offHalf = offResult;
 
     // The four-channel dedup (criterion 4): the private library (tier 0)
     // wins any grouping — a catalog row duplicating ANY library food is
@@ -358,19 +438,57 @@ export async function GET(request: NextRequest) {
     // themselves (the catalog arrives accuracy_tier-ranked; the library
     // page is relevance-ranked).
     const localIndex = getLocalFoodIndex();
-    const catalogKept = dedupeExternalRows(catalogRaw, localIndex).kept.slice(0, limit);
-    const offKept = dedupeExternalRows(
-      offRaw,
-      localIndex,
-      catalogKept.map((r) =>
-        dedupShapeOf({
-          name: r.name,
-          brand: r.brand,
-          barcode: r.barcode ?? null,
-          per100g: r.per100g,
-        }),
-      ),
-    ).kept;
+
+    // F1-ج — THE CATALOG FALLBACK («fallback للكتالوج عند فشل OFF»): a
+    // FAILED OFF half widens the catalog layer's kept cap from the page
+    // limit to the full over-fetched budget, so OFF's share of the page
+    // flows to the catalog instead of vanishing. An honest empty 200 is
+    // NOT a failure (status "ok") and never triggers this. The envelope
+    // stays bounded by the healthy three-layer shape: local ≤ limit plus
+    // catalog ≤ min(30, 2×limit) — never more rows than a healthy page.
+    const offFailed = offHalf !== null && offHalf.status === "failed";
+    const catalogCap = offFailed ? catalogBudget : limit;
+
+    let catalogKept = dedupeExternalRows(catalogRaw, localIndex).kept;
+
+    // The compensating fetch: OFF failed AND the dedup starved the layer
+    // below the widened cap AND the first budget was the binding
+    // constraint (a 30-budget already fetched everything there is) → ONE
+    // more bounded catalog query at the max budget. Same query, same
+    // deterministic order → the bigger page is a superset of the first,
+    // re-deduped by the SAME four-channel engine (the non-duplicate
+    // merge law holds in the fallback path too — canary-pinned).
+    // Silent-fail: a failed/empty compensating fetch keeps the first
+    // result (never trades it for nothing).
+    if (offFailed && catalogKept.length < catalogCap && catalogBudget < 30) {
+      const tFallback = performance.now();
+      const bigger = await searchFoodCatalog(qParsed.data, { limit: 30 }).catch(
+        () => [] as Awaited<ReturnType<typeof searchFoodCatalog>>,
+      );
+      fallbackDurMs = performance.now() - tFallback;
+      if (bigger.length > 0) {
+        catalogKept = dedupeExternalRows(bigger, localIndex).kept;
+      }
+    }
+    catalogKept = catalogKept.slice(0, catalogCap);
+
+    // OFF rows join only on an OK half (a failed half contributes
+    // nothing — its share went to the catalog above), deduped against
+    // the library AND the kept catalog rows (the tier ladder).
+    if (offHalf !== null && offHalf.status === "ok") {
+      offResults = dedupeExternalRows(
+        offHalf.rows,
+        localIndex,
+        catalogKept.map((r) =>
+          dedupShapeOf({
+            name: r.name,
+            brand: r.brand,
+            barcode: r.barcode ?? null,
+            per100g: r.per100g,
+          }),
+        ),
+      ).kept;
+    }
 
     catalogResults = catalogKept.map((r) => {
       const row: SearchResult = {
@@ -393,7 +511,6 @@ export async function GET(request: NextRequest) {
       }
       return row;
     });
-    offResults = offKept;
   }
   const tExternal = performance.now();
 
@@ -402,12 +519,29 @@ export async function GET(request: NextRequest) {
   const all = [...localResults, ...catalogResults, ...offResults];
 
   // Server-Timing (criterion 2's measurement surface): the wall clock of
-  // each half, decomposable at the edge — local / catalog+off (parallel)
-  // / total. Standard header, additive, ignored by every consumer.
-  const timing =
-    `local;dur=${Math.round(tLocal - t0)}, ` +
-    `external;dur=${Math.round(tExternal - tLocal)}, ` +
-    `total;dur=${Math.round(tExternal - t0)}`;
+  // each half, decomposable at the edge — local / catalog+off (parallel,
+  // plus any F1-ج compensating fetch) / total. F1-ج adds the OFF half's
+  // own clock (`off` — healthy latency vs deadline cuts, measurable
+  // live) whenever it ran, and the compensating fetch's cost (`fallback`)
+  // whenever it fired. Standard header, additive, ignored by consumers.
+  const timingParts = [
+    `local;dur=${Math.round(tLocal - t0)}`,
+    `external;dur=${Math.round(tExternal - tLocal)}`,
+  ];
+  if (offHalf !== null) {
+    // desc="failed" marks a FAILED half (transport/non-2xx/deadline) — the
+    // externally observable failure flag for the live measurement tool
+    // (an honest empty 200 carries NO desc: ok, just no products).
+    timingParts.push(
+      `off;dur=${Math.round(offHalf.durMs)}` +
+        (offHalf.status === "failed" ? ';desc="failed"' : ""),
+    );
+  }
+  if (fallbackDurMs !== null) {
+    timingParts.push(`fallback;dur=${Math.round(fallbackDurMs)}`);
+  }
+  timingParts.push(`total;dur=${Math.round(tExternal - t0)}`);
+  const timing = timingParts.join(", ");
 
   return NextResponse.json(
     {

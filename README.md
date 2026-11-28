@@ -206,8 +206,8 @@ a 7-day conditional refund (no-features-used, ledger-based —
   recompute chain for every edit (`src/lib/nutrition-totals.ts`), a separate
   calorie-target control that regenerates the plan when the change exceeds
   the consistency band, and verified draft/plan deletion
-- **Unified food search** (`/api/food-search` — openCalory review Wave-1 item
-  F1-أ) — the search behind the meal planner, the coach plan editor and the
+- **Unified food search** (`/api/food-search` — openCalory review Wave-1 items
+  F1-أ + F1-ج) — the search behind the meal planner, the coach plan editor and the
   free tools reads THREE layers in a strict tier order: the private Alkemos
   library first, then the open food catalog (`food_catalog` — 147k ODbL rows,
   trigram-indexed names via PostgREST public read), then live Open Food
@@ -219,9 +219,19 @@ a 7-day conditional refund (no-features-used, ledger-based —
   the first page only, run in parallel (the response waits
   max(catalog, off), never the sum), fail silently (a down external source
   never breaks the search), and expose their timing per half through a
-  `Server-Timing` header (local/external/total). Catalog rows carry additive
-  optional fields (barcode, micronutrients, serving options, brand, tier) —
-  the historical response contract is unchanged for existing consumers
+  `Server-Timing` header (local/external/off/fallback/total). Catalog rows
+  carry additive optional fields (barcode, micronutrients, serving options,
+  brand, tier) — the historical response contract is unchanged for existing
+  consumers. The live OFF half is hardened (F1-ج): its whole operation —
+  connect, headers and body parse — lives inside ONE closed 2.5s window that
+  leaves zero pending timers, and when OFF FAILS (transport error, non-2xx,
+  or the deadline — never an honest empty answer) the catalog stands in for
+  it: the catalog layer's kept cap widens to the full over-fetched budget,
+  plus one bounded compensating fetch when the first budget was the binding
+  constraint — an OFF outage can never thin a search page, lose local
+  results, or hang the response past the window. The OFF User-Agent policy
+  is preserved verbatim, and a failed half is observable live via
+  `off;dur=…;desc="failed"` in Server-Timing
 - **Wallet system** — fixed per-client activation pricing paid to the
   platform, receipt-reviewed top-ups (InstaPay / Vodafone Cash / PayPal),
   activation gated on sufficient balance
