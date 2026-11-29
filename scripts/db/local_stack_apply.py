@@ -7,6 +7,23 @@ Used by db-migrate.yml's validate job (owner order 2026-10-27: «اختبر آل
 platform roles, extensions — so executing the files here is an honest
 rehearsal of what production will run.
 
+FRESH-STACK PROFILES PRECONDITION (F2-أ frame 543, 2026-11-29):
+  The `profiles` table PREDATES the repo (production created it in the
+  pre-repo dashboard era; 0001_init.sql mirrors it with `create table
+  if not exists` — but 0001's own PREAMBLE queries profiles (the
+  is_coach() SECURITY DEFINER function) BEFORE that create, so under
+  ON_ERROR_STOP + --single-transaction a fresh stack rolls the whole
+  file back and profiles never exists. Every migration whose FK or
+  policy depends on profiles (and, transitively, on the 0030/0072
+  coach functions) then fails the NEW-file gate for a reason that is
+  pure test-fidelity gap, not SQL error — first exposed by 0135
+  (food_logs). The precondition below materializes 0001's OWN DDL
+  (enum do-block + table + RLS enable, verbatim) ONCE before the
+  families run, so the fresh stack is faithful to what production
+  actually has. Later migrations add the columns 0001 doesn't know
+  about (0067 coach_kind · 0099 invite_adopted_at · …) exactly as in
+  production.
+
 ATTRIBUTION LAW:
   Files listed in $CHANGED_FILES (added/modified by this PR/push) are
   HARD-GATED — any failure is RED.
@@ -74,6 +91,53 @@ def manual_family() -> list[str]:
     return [n for _c, n in sorted(out, key=key)]
 
 
+# The fresh-stack precondition — 0001_init.sql's OWN profiles DDL,
+# verbatim (enum do-block + table + RLS enable). See the module
+# docstring: 0001's preamble queries profiles before its own create,
+# so a fresh stack never gets the table without this materialization.
+FRESH_STACK_PRECONDITION = r"""
+do $$ begin
+  create type user_role as enum ('client', 'coach');
+exception when duplicate_object then null; end $$;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  full_name text,
+  phone text,
+  role user_role not null default 'client',
+  avatar_url text,
+  created_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+"""
+
+
+def apply_precondition(container: str) -> bool:
+    """Materialize the pre-repo `profiles` table on a fresh stack (0001's
+    own DDL). Returns True when it ran (fresh stack), False when the
+    table already exists (re-run). A failure here is FATAL: without
+    profiles nothing downstream can be validated honestly."""
+    probe = subprocess.run(
+        ["docker", "exec", container, "psql", "-U", "postgres", "-d",
+         "postgres", "-tAc", "select to_regclass('public.profiles')"],
+        capture_output=True, text=True)
+    if probe.returncode == 0 and probe.stdout.strip():
+        print("fresh-stack precondition: profiles already present — skipped")
+        return False
+    p = subprocess.run(
+        ["docker", "exec", "-i", container, "psql", "-U", "postgres",
+         "-d", "postgres", "-v", "ON_ERROR_STOP=1", "--single-transaction"],
+        input=FRESH_STACK_PRECONDITION, capture_output=True, text=True)
+    if p.returncode != 0:
+        print(f"::error::fresh-stack precondition FAILED (profiles DDL):\n"
+              f"{(p.stdout + p.stderr)[-500:]}")
+        raise SystemExit(1)
+    print("fresh-stack precondition: profiles materialized (0001's own "
+          "DDL — the pre-repo table production has always had)")
+    return True
+
+
 def main() -> int:
     container = container_name()
     probe = subprocess.run(["docker", "inspect", container],
@@ -93,6 +157,7 @@ def main() -> int:
           f"(best-effort — the auto family alone cannot bootstrap a fresh "
           f"database; production was built from the manual era: "
           f"docs/DB-MIGRATION-PIPELINE-2026-10-27.md §4)")
+    apply_precondition(container)
     for name in manual_family():
         path = os.path.join(MIGRATIONS_DIR, name)
         rc, out = psql_in_container(container, path)
