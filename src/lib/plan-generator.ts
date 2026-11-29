@@ -497,10 +497,28 @@ export type MealAlternative = {
 
 /** Lazy grounding loader — the 3.6MB FOODS array is only paid when an
  * actual generation/regeneration runs, and a failed load degrades to
- * no-grounding (never blocks generation). */
+ * no-grounding (never blocks generation).
+ *
+ * F4-أ (2026-11-29 — openCalory integration review Wave 3 item 3, owner
+ * order «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة»): the loader
+ * first tries the MERGED grounding callback (plan-food-grounding-v2 —
+ * library v1 verbatim, then the warmed in-memory open-catalog index for
+ * names the curated library misses). Bounded best-effort by law: any load
+ * failure, missing env or GROUNDING_V2_ENABLED=0 degrades to the proven
+ * v1 callback — grounding is a defense, never a failure mode. */
 let groundingFnCache: GroundItemFn | null | undefined;
 async function getGroundItemFn(): Promise<GroundItemFn | null> {
   if (groundingFnCache !== undefined) return groundingFnCache;
+  try {
+    const v2 = await import("./plan-food-grounding-v2");
+    const merged = await v2.getMergedGroundItemFn();
+    if (merged) {
+      groundingFnCache = merged;
+      return groundingFnCache;
+    }
+  } catch (e) {
+    console.warn("[plan-generator] grounding v2 unavailable (v1 fallback):", e instanceof Error ? e.message : e);
+  }
   try {
     const mod = await import("./plan-food-grounding");
     groundingFnCache = mod.groundItemToLibrary;

@@ -647,8 +647,11 @@ function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
 }
 
 /** Parse micronutrients_json → a finite-number record ({} → null: omitted,
- * not an empty object — the additive law: absent means absent). */
-function parseMicros(json: string | null | undefined): Record<string, number> | null {
+ * not an empty object — the additive law: absent means absent). Exported
+ * since F4-أ (2026-11-29): the grounding-v2 enrichment bridge reuses this
+ * single parser law for the catalog counterpart rows (additive export —
+ * zero behavior change). */
+export function parseMicros(json: string | null | undefined): Record<string, number> | null {
   if (!json) return null;
   try {
     const parsed: unknown = JSON.parse(json);
@@ -668,8 +671,9 @@ function parseMicros(json: string | null | undefined): Record<string, number> | 
   }
 }
 
-/** Parse serving_options_json → the validated option array ([] → null). */
-function parseServingOptions(
+/** Parse serving_options_json → the validated option array ([] → null).
+ * Exported since F4-أ (2026-11-29) — same additive-export law as parseMicros. */
+export function parseServingOptions(
   json: string | null | undefined,
 ): ServingOption[] | null {
   if (!json) return null;

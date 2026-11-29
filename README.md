@@ -250,7 +250,10 @@ a 7-day conditional refund (no-features-used, ledger-based —
   (calorie targets, bounded real numbers, recomputed totals,
   food-library-grounded estimates) with one named-reason repair retry before
   an honest fallback (`src/lib/plan-ai-validation.ts`,
-  `src/lib/plan-food-grounding.ts`). The coach picks the diet type
+  `src/lib/plan-food-grounding.ts` + its merged successor
+  `src/lib/plan-food-grounding-v2.ts` — F4-أ: the curated library stays the
+  tier-0 anchor, and names it misses now anchor to the warmed in-memory
+  open-catalog index through the same ranked tiers). The coach picks the diet type
   (balanced / keto / low-carb / vegetarian / vegan) before generating —
   `src/lib/diet-types.ts` is the shared contract. Every meal may carry up to
   two validated whole-meal alternatives (owner directive #2 — same item
@@ -511,14 +514,34 @@ alkemos/
   affinity, cooking-gated) over the exact imported artifact
   (sha256-verified) — so the map and the runtime dedup never disagree.
   Two additive row families: `kind='id'` maps each merged library slug
-  to its best catalog counterpart (the enrichment bridge the future
-  grounding-v2 reads) and `kind='barcode'` routes an absorbed product's
+  to its best catalog counterpart (the enrichment bridge grounding-v2
+  reads — F4-أ, `src/lib/plan-food-grounding-v2.ts`) and `kind='barcode'`
+  routes an absorbed product's
   barcode to its tier-0 LIBRARY winner (the no-barcode-loss law). Zero
   rows of the library or the catalog change — the library's values stay
   canonical by construction (the map is INSERTs only). Measured
   intersection + channel attribution live in the migration header and
   the closure report; grounding full-regression canaries pin that every
   library name keeps resolving
+- **Merged grounding engine (F4-أ — `src/lib/plan-food-grounding-v2.ts`)** —
+  the plan validator's food anchoring reads the MERGED catalog: the curated
+  private library first (tier 0, v1 verbatim — its values win any collision,
+  the zero-source-replacement law), then, only when the library misses, the
+  open catalog through a compact in-memory index warmed ONCE per process
+  over the same public PostgREST read channel the unified search uses
+  (silent-fail: warm failure degrades to v1 byte-identically — grounding is
+  a defense, never a failure mode). The catalog tier runs the SAME three
+  ranked tiers (specialization/generalization/containment) with the density
+  guard (dried/dry/ground/concentrated forms never win a query that didn't
+  ask for them), plus the 0136 id-map as the enrichment bridge: a library
+  anchor carries its catalog counterpart id and `enrichGroundedAnchor`
+  fetches that counterpart's micros + serving options lazily (bounded,
+  cached, silent-fail). Zero new tables/routes/dependencies and zero
+  migrations — the frame reads what F3-ب/F3-د landed. Rollback without a
+  deploy: `GROUNDING_V2_ENABLED=0`. Measured on the live catalog: every
+  timing corpus within +9% of v1 (criterion ≤ +20%), coverage +225% on a
+  1,000-name live sample — the instrument:
+  [`scripts/food-grounding/grounding-v2-bench.ts`](./scripts/food-grounding/grounding-v2-bench.ts)
 - **Member food diary table (`food_logs`, migration 0135 — Wave-2 item
   F2-أ)** — one row per logged food with a jsonb `nutrition_snapshot`
   frozen at logging time (acceptance law: library/catalog edits never
