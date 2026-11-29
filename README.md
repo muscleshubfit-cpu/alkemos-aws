@@ -530,16 +530,24 @@ alkemos/
   open catalog through a compact in-memory index warmed ONCE per process
   over the same public PostgREST read channel the unified search uses
   (silent-fail: warm failure degrades to v1 byte-identically — grounding is
-  a defense, never a failure mode). The catalog tier runs the SAME three
-  ranked tiers (specialization/generalization/containment) with the density
-  guard (dried/dry/ground/concentrated forms never win a query that didn't
-  ask for them), plus the 0136 id-map as the enrichment bridge: a library
-  anchor carries its catalog counterpart id and `enrichGroundedAnchor`
-  fetches that counterpart's micros + serving options lazily (bounded,
-  cached, silent-fail). Zero new tables/routes/dependencies and zero
-  migrations — the frame reads what F3-ب/F3-د landed. Rollback without a
-  deploy: `GROUNDING_V2_ENABLED=0`. Measured on the live catalog: every
-  timing corpus within +9% of v1 (criterion ≤ +20%), coverage +225% on a
+  a defense, never a failure mode; the warm is all-or-nothing BY
+  VERIFICATION — full pages + assembled count === total + zero duplicate
+  ids — so a truncated page can never install a partial index). The catalog
+  tier runs the SAME three ranked tiers
+  (specialization/generalization/containment) with the density guard
+  (dried/dry/ground/concentrated forms never win a query that didn't ask
+  for them) plus the T3 GLUED PROBE (the 2026-11-30 independent-review
+  fix): v1's substring reach for glued compounds ("whiterice"), stems and
+  plurals restored through indexed binary searches over the de-spaced row
+  forms — no linear scan, criterion ≤ +20% still governing. The 0136
+  id-map is the enrichment bridge, and since the review fix it is actually
+  WIRED into plan generation: the FINAL validated plan's items carry their
+  anchored counterpart's micros + serving options as additive jsonb
+  (bounded, cached, silent-fail — never a failure mode). Zero new
+  tables/routes/dependencies and zero migrations — the frame reads what
+  F3-ب/F3-د landed. Rollback without a deploy: `GROUNDING_V2_ENABLED=0`.
+  Measured on the live catalog: every timing corpus within +6% of v1
+  (criterion ≤ +20%; the glued-probe corpus −0.3%), coverage +225% on a
   1,000-name live sample — the instrument:
   [`scripts/food-grounding/grounding-v2-bench.ts`](./scripts/food-grounding/grounding-v2-bench.ts)
 - **Member food diary table (`food_logs`, migration 0135 — Wave-2 item

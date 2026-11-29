@@ -137,6 +137,28 @@ function bench(catalogSize: number, warmLabel: string, catalogSample: string[]) 
   const tiered_v1 = timeLookups(tieredQueries, findFoodForAIItem, 3);
   const tiered_v2 = timeLookups(tieredQueries, findMergedFoodForAIItem, 3);
 
+  // (e) the GLUED corpus — REVIEW-FIX 2 (2026-11-30): the probe path the
+  // review wired in. Sample names with every space/comma removed (the
+  // AI-emitted glued-compound class «whiterice»); v1's substring scan cannot
+  // bridge the space (near-uniformly null), the merged engine resolves them
+  // through the indexed glued probes — this corpus measures the probes'
+  // marginal cost on the rarest (post-T1/T2/T3-window) path.
+  const gluedQueries = catalogSample
+    .slice(0, 200)
+    .map((n) => n.replace(/[,\s]+/g, ""))
+    .filter((g) => g.length >= 4);
+  const glued_v1: number[] = [];
+  const glued_v2: number[] = [];
+  const gluedCoverage = { v1Resolved: 0, v2Resolved: 0 };
+  for (const q of gluedQueries) {
+    let t0 = performance.now();
+    if (findFoodForAIItem(q)) gluedCoverage.v1Resolved += 1;
+    glued_v1.push(performance.now() - t0);
+    t0 = performance.now();
+    if (findMergedFoodForAIItem(q)) gluedCoverage.v2Resolved += 1;
+    glued_v2.push(performance.now() - t0);
+  }
+
   const report = {
     mode: warmLabel,
     libraryRows: FOODS.length,
@@ -165,6 +187,15 @@ function bench(catalogSize: number, warmLabel: string, catalogSample: string[]) 
         v2: stats(tiered_v2),
         meanRatioV2OverV1: ratio(tiered_v1, tiered_v2),
         law: "the marginal layer-C cost on non-exact queries (T1/T2 token-window passes) — the criterion-relevant path",
+      },
+      gluedCorpus: {
+        queries: gluedQueries.length,
+        v1: stats(glued_v1),
+        v2: stats(glued_v2),
+        meanRatioV2OverV1: ratio(glued_v1, glued_v2),
+        v1Resolved: gluedCoverage.v1Resolved,
+        v2Resolved: gluedCoverage.v2Resolved,
+        law: "REVIEW-FIX 2's indexed glued probes (exact de-glued + longest-prefix + query-prefix) — v1's substring reach restored without the linear scan",
       },
     },
     coverage: {

@@ -110,6 +110,9 @@ import {
   type NutritionAuditReport,
   type WorkoutAuditReport,
 } from "@/lib/plan-audit";
+// F4-أ review fix (2026-11-30): the enrichment fields' shape — F1-ب's
+// ServingOption (type-only import, zero runtime cost).
+import type { ServingOption } from "@/lib/food-catalog-search";
 
 // Plan generator uses callFreeAIFallbackChain (interleaved OpenRouter + Groq)
 // for all AI calls — strongest free models first, with Groq for speed.
@@ -260,6 +263,14 @@ export type NutritionPlanContent = {
       carbs_g?: number; // produced by the coach editor's auto-calc + meal totals
       fat_g?: number;
       alternatives?: string; // "أو 180 جم سمك مشوي / 150 جم لحم أحمر"
+      /** F4-أ review fix (2026-11-30 — the enrichment bridge wired into the
+       * plan generation flow): the anchored catalog counterpart's per-100g
+       * micronutrients, frozen at save (additive jsonb — the same law the
+       * diary's nutrition_snapshot follows; no migration). */
+      micros?: Record<string, number>;
+      /** F4-أ review fix (2026-11-30): the anchored counterpart's serving
+       * options (additive jsonb — F1-ب's ServingOption shape). */
+      servingOptions?: ServingOption[];
     }>;
     total_calories?: number;
     total_protein_g?: number;
@@ -470,7 +481,17 @@ export function buildVarietyBlock(
  */
 export type MealAlternative = {
   name: string;
-  items: Array<{ food: string; amount: string; calories: number }>;
+  items: Array<{
+    food: string;
+    amount: string;
+    calories: number;
+    /** F4-أ review fix (2026-11-30): the anchored catalog counterpart's
+     * per-100g micros, frozen at save (additive jsonb — no migration). */
+    micros?: Record<string, number>;
+    /** F4-أ review fix (2026-11-30): the anchored counterpart's serving
+     * options (additive jsonb — F1-ب's ServingOption shape). */
+    servingOptions?: ServingOption[];
+  }>;
   total_calories?: number;
 };
 
@@ -527,6 +548,41 @@ async function getGroundItemFn(): Promise<GroundItemFn | null> {
     groundingFnCache = null;
   }
   return groundingFnCache;
+}
+
+/** F4-أ review fix (2026-11-30 — independent review, wiring): the enrichment
+ * bridge actually CALLED in the plan generation flow. The bridge (micros +
+ * serving options off the anchored catalog counterpart) existed since F4-أ
+ * with no plan consumer; this pass decorates the FINAL validated content's
+ * items (meals + meal alternatives, both the AI and local-fallback paths)
+ * before it is returned/saved. Purely additive jsonb (no migration — the same
+ * frozen per-100g micros law the diary's nutrition_snapshot follows); never
+ * touches the gate-validated numbers; bounded + silent-fail by law (a
+ * cold/paused catalog tier or a failed fetch leaves the plan exactly as
+ * validated — enrichment is metadata, never a failure mode). */
+async function attachCatalogEnrichment(content: NutritionPlanContent): Promise<void> {
+  try {
+    const meals = content?.meals;
+    if (!Array.isArray(meals) || meals.length === 0) return;
+    const items: Array<{
+      food: string;
+      micros?: Record<string, number>;
+      servingOptions?: ServingOption[];
+    }> = [];
+    for (const meal of meals) {
+      if (meal && Array.isArray(meal.items)) items.push(...meal.items);
+      if (meal && Array.isArray(meal.meal_alternatives)) {
+        for (const alt of meal.meal_alternatives) {
+          if (alt && Array.isArray(alt.items)) items.push(...alt.items);
+        }
+      }
+    }
+    if (items.length === 0) return;
+    const v2 = await import("./plan-food-grounding-v2");
+    await v2.enrichPlanItemsWithCatalogMetadata(items);
+  } catch {
+    /* silent-fail law — enrichment never blocks or fails a save */
+  }
 }
 
 /** The repair directive appended to the SECOND attempt — names the exact
@@ -787,6 +843,10 @@ export async function generateNutritionPlanAI(
       // model/provider are persisted for the first time (previously the
       // source string lived only in the transient job result).
       content.generation = { qualityTier, model, provider };
+      // F4-أ review fix (2026-11-30): the enrichment pass on the FINAL
+      // validated content — micros + serving options ride the saved items
+      // (additive jsonb, bounded, silent-fail — see attachCatalogEnrichment).
+      await attachCatalogEnrichment(content);
       return {
         title: `خطة تغذية - ${name}`,
         content,
@@ -875,6 +935,10 @@ export async function generateNutritionPlanAI(
       note: localContent.needs_review?.note ?? "التدقيق المستقل وجد ملاحظات جوهرية — راجع الأرقام قبل الاعتماد.",
     };
   }
+  // F4-أ review fix (2026-11-30): the SAME enrichment pass on the
+  // local-fallback path — the generated plan carries the enrichment
+  // whichever path produced it.
+  await attachCatalogEnrichment(localContent);
   return {
     title: `خطة تغذية - ${name}`,
     content: localContent,

@@ -69,9 +69,20 @@ const CATALOG_PAGE_SIZE = 1000; // the Supabase PostgREST per-request row cap
 const CATALOG_PAGE_TIMEOUT_MS = 10_000;
 const WARM_TOTAL_BUDGET_MS = 120_000; // wall-clock budget for the whole warm
 const WARM_CONCURRENCY = 8; // concurrent page fetches inside the budget
-const WARM_WAIT_DEFAULT_MS = 8_000; // how long a loader may wait for the warm
+
+/** REVIEW-FIX 1 (independent review, 2026-11-30): how long a cold loader
+ * waits for the warm before proceeding. Raised 8s → 30s to COVER the
+ * measured live warm (21.0-23.4s for 147,739+3,232) so the FIRST plan
+ * generation of a process grounds every item through ONE consistent engine
+ * state (before: the 8s race let the warm complete mid-generation — items
+ * grounded before completion silently missed the catalog tier). The warm
+ * still runs in the background when the wait expires (self-upgrade law
+ * unchanged); env override GROUNDING_V2_WARM_WAIT_MS respected as before. */
+export const GROUNDING_V2_WARM_WAIT_DEFAULT_MS = 30_000;
 const WARM_RETRY_COOLDOWN_MS = 5 * 60_000; // failed warm → retry at most 5min later
 const ENRICH_TIMEOUT_MS = 2_500; // one catalog-row enrichment fetch
+const ENRICH_PLAN_BUDGET_MS = 8_000; // REVIEW-FIX 3: the plan-flow enrichment pass's wall-clock budget
+const ENRICH_PLAN_CONCURRENCY = 6; // REVIEW-FIX 3: bounded concurrent enrichment fetches
 
 /* ─────────────── The matching law (same three tiers, v1 verbatim) ───── */
 
@@ -115,6 +126,12 @@ type CatalogIndex = {
   exact: Map<string, number>;
   /** inverted token index — the candidate window for T1/T2/T3. */
   byToken: Map<string, number[]>;
+  /** REVIEW-FIX 2 (independent review, 2026-11-30): the UNIQUE glued
+   * (de-spaced) row forms ≥4 chars, sorted lexicographically — one structure
+   * serving the T3 glued probe's three lookups (exact de-glued equality,
+   * longest glued-prefix of the query, rows starting with the query). One
+   * row per form: the best accuracy tier wins (ties: first). */
+  glued: Array<{ g: string; i: number }>;
 };
 
 let catalogIndex: CatalogIndex | null = null;
@@ -153,8 +170,9 @@ async function restGet(
   pathAndQuery: string,
   timeoutMs: number,
   prefer?: string,
+  fetcher: typeof fetch = fetch,
 ): Promise<{ ok: boolean; body: unknown; total?: number }> {
-  const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+  const res = await fetcher(`${url}/rest/v1/${pathAndQuery}`, {
     signal: AbortSignal.timeout(timeoutMs),
     headers: {
       apikey: anonKey,
@@ -201,10 +219,13 @@ function isWarmRow(raw: unknown): raw is CatalogDbWarmRow {
   );
 }
 
-async function fetchCatalogPages(env: {
-  url: string;
-  anonKey: string;
-}): Promise<CatalogIndexRow[]> {
+async function fetchCatalogPages(
+  env: {
+    url: string;
+    anonKey: string;
+  },
+  fetcher: typeof fetch = fetch,
+): Promise<CatalogIndexRow[]> {
   const started = Date.now();
   // page 0 also discovers the total via Prefer: count=exact.
   const first = await restGet(
@@ -213,14 +234,19 @@ async function fetchCatalogPages(env: {
     `food_catalog?select=${CATALOG_WARM_SELECT}&order=id.asc&limit=${CATALOG_PAGE_SIZE}&offset=0`,
     CATALOG_PAGE_TIMEOUT_MS,
     "count=exact",
+    fetcher,
   );
   if (!first.ok || !Array.isArray(first.body) || !first.total) {
     throw new Error("catalog page 0 failed");
   }
   const total = first.total;
   const pages = Math.ceil(total / CATALOG_PAGE_SIZE);
-  const pageRows: Array<CatalogDbWarmRow[]> = new Array(pages);
-  pageRows[0] = (first.body as unknown[]).filter(isWarmRow);
+  // REVIEW-FIX 1 (independent review, 2026-11-30): pages are kept RAW
+  // (pre-isWarmRow) so the completeness verification below measures what the
+  // CHANNEL actually delivered — isWarmRow skips remain a per-row data-
+  // quality matter, never a silent coverage lie about a whole page.
+  const pageRaw: Array<unknown[]> = new Array(pages);
+  pageRaw[0] = first.body as unknown[];
 
   // concurrent bounded page fan-out (the budget is wall-clock, enforced below).
   let next = 1;
@@ -235,19 +261,57 @@ async function fetchCatalogPages(env: {
         env.anonKey,
         `food_catalog?select=${CATALOG_WARM_SELECT}&order=id.asc&limit=${CATALOG_PAGE_SIZE}&offset=${p * CATALOG_PAGE_SIZE}`,
         CATALOG_PAGE_TIMEOUT_MS,
+        undefined,
+        fetcher,
       );
       if (!res.ok || !Array.isArray(res.body)) throw new Error(`page ${p} failed`);
-      pageRows[p] = (res.body as unknown[]).filter(isWarmRow);
+      pageRaw[p] = res.body as unknown[];
     }
   };
   await Promise.all(
     Array.from({ length: WARM_CONCURRENCY }, () => worker()),
   );
 
+  /* REVIEW-FIX 1 (independent review, 2026-11-30) — the all-or-nothing
+   * completeness law, made STRUCTURAL (a truncated middle page used to
+   * install a silently incomplete index — the old check only caught fully
+   * EMPTY pages). Four independent guards, any violation → throw → NOTHING
+   * installs → v1 verbatim (never a partial index lying about coverage):
+   *   (1) every non-final page must be FULL (page truncation);
+   *   (2) the assembled RAW count must EQUAL the count=exact total from
+   *       page 0 (deletion drift / short final page);
+   *   (3) no row id may appear twice (insertion drift duplicates one row
+   *       while another silently vanishes — the count alone would pass);
+   *   (4) every page must be non-empty (the pre-existing law, kept). */
+  const seenIds = new Set<string>();
+  let assembled = 0;
+  for (let p = 0; p < pages; p++) {
+    const raw = pageRaw[p];
+    if (!raw || raw.length === 0) throw new Error(`empty warm page ${p}`);
+    if (p < pages - 1 && raw.length !== CATALOG_PAGE_SIZE) {
+      throw new Error(`short warm page ${p} (${raw.length} rows)`);
+    }
+    assembled += raw.length;
+    for (const rawRow of raw) {
+      const id =
+        rawRow && typeof rawRow === "object" && typeof (rawRow as { id?: unknown }).id === "string"
+          ? (rawRow as { id: string }).id
+          : null;
+      if (id) {
+        if (seenIds.has(id)) throw new Error(`duplicate row id ${id} (warm drift)`);
+        seenIds.add(id);
+      }
+    }
+  }
+  if (assembled !== total) {
+    throw new Error(`warm count mismatch (assembled ${assembled} != total ${total})`);
+  }
+
   const out: CatalogIndexRow[] = [];
-  for (const rows of pageRows) {
-    if (!rows || rows.length === 0) throw new Error("empty warm page");
-    for (const r of rows) out.push(toIndexRow(r));
+  for (const raw of pageRaw) {
+    for (const r of raw) {
+      if (isWarmRow(r)) out.push(toIndexRow(r));
+    }
   }
   return out;
 }
@@ -273,32 +337,63 @@ function toIndexRow(r: CatalogDbWarmRow): CatalogIndexRow {
   };
 }
 
-/** The 0136 kind='id' map (alkemos:<slug> → catalog id), best-effort. */
-async function fetchAliasIdMap(env: {
-  url: string;
-  anonKey: string;
-}): Promise<Map<string, string> | null> {
+/** The 0136 kind='id' map (alkemos:<slug> → catalog id), best-effort.
+ *
+ * REVIEW-FIX 1 (independent review, 2026-11-30): the map now rides the SAME
+ * all-or-nothing completeness law as the catalog pages — the query filters
+ * SERVER-SIDE to the alkemos:<slug> rows (legacy_id=like.alkemos:* — the
+ * table's kind='id' rows also carry ~61k internal usda:/off: id aliases
+ * that are NOT ours to map), count=exact on page 0, every non-final page
+ * FULL, assembled count === total, and zero duplicate slugs. Any violation
+ * → null → the enrichment bridge is honestly ABSENT (never a partial map). */
+async function fetchAliasIdMap(
+  env: {
+    url: string;
+    anonKey: string;
+  },
+  fetcher: typeof fetch = fetch,
+): Promise<Map<string, string> | null> {
   try {
-    const map = new Map<string, string>();
-    for (let offset = 0; offset < 40_000; offset += CATALOG_PAGE_SIZE) {
+    const first = await restGet(
+      env.url,
+      env.anonKey,
+      `food_catalog_aliases?select=legacy_id,canonical_id&kind=eq.id&legacy_id=like.alkemos%3A*&order=legacy_id.asc&limit=${CATALOG_PAGE_SIZE}&offset=0`,
+      CATALOG_PAGE_TIMEOUT_MS,
+      "count=exact",
+      fetcher,
+    );
+    if (!first.ok || !Array.isArray(first.body) || !first.total) return null;
+    const total = first.total;
+    const pages = Math.ceil(total / CATALOG_PAGE_SIZE);
+    const pageRaw: unknown[][] = [first.body as unknown[]];
+    for (let p = 1; p < pages; p++) {
       const res = await restGet(
         env.url,
         env.anonKey,
-        `food_catalog_aliases?select=legacy_id,canonical_id&kind=eq.id&order=legacy_id.asc&limit=${CATALOG_PAGE_SIZE}&offset=${offset}`,
+        `food_catalog_aliases?select=legacy_id,canonical_id&kind=eq.id&legacy_id=like.alkemos%3A*&order=legacy_id.asc&limit=${CATALOG_PAGE_SIZE}&offset=${p * CATALOG_PAGE_SIZE}`,
         CATALOG_PAGE_TIMEOUT_MS,
+        undefined,
+        fetcher,
       );
       if (!res.ok || !Array.isArray(res.body)) return null;
-      const page = res.body as unknown[];
-      for (const raw of page) {
-        if (!raw || typeof raw !== "object") continue;
-        const r = raw as { legacy_id?: unknown; canonical_id?: unknown };
+      pageRaw[p] = res.body as unknown[];
+    }
+    const map = new Map<string, string>();
+    let assembled = 0;
+    for (let p = 0; p < pages; p++) {
+      const raw = pageRaw[p];
+      if (!raw || raw.length === 0) return null;
+      if (p < pages - 1 && raw.length !== CATALOG_PAGE_SIZE) return null;
+      assembled += raw.length;
+      for (const rawRow of raw) {
+        if (!rawRow || typeof rawRow !== "object") continue;
+        const r = rawRow as { legacy_id?: unknown; canonical_id?: unknown };
         if (typeof r.legacy_id !== "string" || typeof r.canonical_id !== "string") continue;
         if (!r.legacy_id.startsWith("alkemos:")) continue;
         map.set(r.legacy_id.slice("alkemos:".length), r.canonical_id);
       }
-      // the last page returns fewer rows than the page size — stop there.
-      if (page.length < CATALOG_PAGE_SIZE) break;
     }
+    if (assembled !== total || map.size !== assembled) return null;
     return map;
   } catch {
     return null; // best-effort — the enrichment bridge degrades to absent
@@ -364,6 +459,12 @@ function ensureWarm(): Promise<WarmOutcome> {
 function installCatalogIndex(rows: CatalogIndexRow[]): void {
   const exact = new Map<string, number>();
   const byToken = new Map<string, number[]>();
+  // REVIEW-FIX 2 (independent review, 2026-11-30): the glued (de-spaced)
+  // forms of every row — one row per unique form (best tier, ties: first),
+  // sorted for the T3 glued probe's binary searches. Built in the same single
+  // pass as the exact/token indexes (a few ms for 147k rows, measured).
+  const gluedBest = new Map<string, number>();
+  const glueNorm = (norm: string): string => norm.replace(/ /g, "");
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const prev = exact.get(row.norm);
@@ -374,8 +475,28 @@ function installCatalogIndex(rows: CatalogIndexRow[]): void {
       if (arr) arr.push(i);
       else byToken.set(t, [i]);
     }
+    const g = glueNorm(row.norm);
+    if (g.length >= 4) {
+      const gp = gluedBest.get(g);
+      if (gp === undefined || row.tier < rows[gp].tier) gluedBest.set(g, i);
+    }
   }
-  catalogIndex = { rows, exact, byToken };
+  const glued = Array.from(gluedBest.entries(), ([g, i]) => ({ g, i })).sort((a, b) =>
+    a.g < b.g ? -1 : a.g > b.g ? 1 : 0,
+  );
+  catalogIndex = { rows, exact, byToken, glued };
+}
+
+/** lower_bound over the sorted glued forms (first entry with g >= target). */
+function gluedLowerBound(glued: Array<{ g: string; i: number }>, target: string): number {
+  let lo = 0;
+  let hi = glued.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (glued[mid].g < target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 /** The candidate window: rows sharing ≥1 token with the query (100%-recall
@@ -484,14 +605,62 @@ function lookupCatalogAnchor(q: string): CatalogIndexRow | null {
   // ── T3 CONTAINMENT: raw substring containment, first match in index ──
   // order — bounded to the token-overlap window, and only reached for the
   // rarest class (no T1 candidate, no T2 row: otherwise the checks above
-  // already returned). The glued-compound reach of v1's linear scan is the
-  // honest documented limit here: a query sharing NO token with a row
-  // cannot reach it through an indexed tier.
+  // already returned).
   for (const i of window) {
     const row = catalogIndex!.rows[i];
     if (row.norm.length >= 4 && (row.norm.includes(nq) || nq.includes(row.norm))) {
       return row;
     }
+  }
+
+  /* ── T3 GLUED PROBE (REVIEW-FIX 2 — independent review, 2026-11-30): ──
+   * v1's linear scan reached queries sharing NO token with their row through
+   * raw substring containment — glued compounds («whiterice»), stems and
+   * plurals («salmons»→«salmon»), and glued Arabic («شوفانمطبوخ»→«شوفان»,
+   * which layer L still resolves by delegation). The windowed pass above
+   * cannot reach those rows; these INDEXED probes restore v1's reach over
+   * 147k rows WITHOUT a linear scan (criterion 3 keeps governing — every
+   * probe is a binary search over the sorted glued-form array):
+   *   (a) exact de-glued equality — «whiterice» anchors the «White Rice» row
+   *       (strictly beyond v1 itself: the glued compound resolves to its own
+   *       spaced row);
+   *   (b) the LONGEST glued form that prefixes the query's glued form — v1's
+   *       row-⊆-query direction («salmons»→«salmon»-shaped rows);
+   *   (c) rows whose glued form STARTS WITH the query — v1's query-⊆-row
+   *       direction («romanesc»→«Romanesco»); the shortest (closest) row
+   *       wins, ties by accuracy tier. The density guard does NOT apply —
+   *       v1's T3 never carried it (a query naming the dried form anchors the
+   *       dried row). */
+  const nqGlued = nq.replace(/ /g, "");
+  if (nqGlued.length >= 4) {
+    const glued = catalogIndex!.glued;
+    // (a) exact de-glued equality.
+    const exactPos = gluedLowerBound(glued, nqGlued);
+    if (exactPos < glued.length && glued[exactPos].g === nqGlued) {
+      return catalogIndex!.rows[glued[exactPos].i];
+    }
+    // (b) the longest glued form that PREFIXES the query's glued form.
+    for (let len = nqGlued.length - 1; len >= 4; len--) {
+      const cand = nqGlued.slice(0, len);
+      const pos = gluedLowerBound(glued, cand);
+      if (pos < glued.length && glued[pos].g === cand) {
+        return catalogIndex!.rows[glued[pos].i];
+      }
+    }
+    // (c) rows whose glued form STARTS WITH the query's glued form.
+    let best: { i: number; len: number } | null = null;
+    for (let p = exactPos; p < glued.length && glued[p].g.startsWith(nqGlued); p++) {
+      const rowIdx = glued[p].i;
+      const len = glued[p].g.length;
+      if (
+        !best ||
+        len < best.len ||
+        (len === best.len && catalogIndex!.rows[rowIdx].tier < catalogIndex!.rows[best.i].tier)
+      ) {
+        best = { i: rowIdx, len };
+      }
+    }
+    if (best) return catalogIndex!.rows[best.i];
   }
   return null;
 }
@@ -564,20 +733,16 @@ export type GroundingEnrichment = {
 const enrichmentCache = new Map<string, GroundingEnrichment | null>();
 
 /**
- * Fetch the anchor's catalog counterpart row (micros + serving options,
- * the "بمايكرو وخيارات وجبة" half of the plan text) — bounded, cached per
- * process, silent-fail. For a library anchor this reads its 0136 id-map
- * counterpart; for a catalog anchor the row it anchored to. Purely
- * additive metadata — the plan-validator callback never calls this.
+ * Fetch one catalog row's enrichment (micros + serving options, the
+ * "بمايكرو وخيارات وجبة" half of the plan text) by id — bounded, cached per
+ * process, silent-fail. REVIEW-FIX 3 (independent review, 2026-11-30): the
+ * cache/fetch law extracted to its own function so the plan-flow enrichment
+ * pass below reuses the SAME single-copy law.
  */
-export async function enrichGroundedAnchor(
-  anchor: GroundedAnchorV2,
-  timeoutMs: number = ENRICH_TIMEOUT_MS,
+async function fetchEnrichmentById(
+  catalogId: string,
+  timeoutMs: number,
 ): Promise<GroundingEnrichment | null> {
-  const catalogId =
-    anchor.catalogCounterpartId ??
-    (anchor.source === "catalog" ? anchor.id : undefined);
-  if (!catalogId) return null;
   const cached = enrichmentCache.get(catalogId);
   if (cached !== undefined) return cached;
   const env = publicRestEnv();
@@ -621,6 +786,104 @@ export async function enrichGroundedAnchor(
   }
 }
 
+/**
+ * Fetch the anchor's catalog counterpart row (micros + serving options) —
+ * bounded, cached per process, silent-fail. For a library anchor this reads
+ * its 0136 id-map counterpart; for a catalog anchor the row it anchored to.
+ * The plan-flow pass below is the actual consumer since REVIEW-FIX 3.
+ */
+export async function enrichGroundedAnchor(
+  anchor: GroundedAnchorV2,
+  timeoutMs: number = ENRICH_TIMEOUT_MS,
+): Promise<GroundingEnrichment | null> {
+  const catalogId =
+    anchor.catalogCounterpartId ??
+    (anchor.source === "catalog" ? anchor.id : undefined);
+  if (!catalogId) return null;
+  return fetchEnrichmentById(catalogId, timeoutMs);
+}
+
+/* ── REVIEW-FIX 3 (independent review, 2026-11-30): the plan-flow ────── */
+/* ── enrichment pass — the wiring the review asked for. The enrichment ─ */
+/* ── bridge existed since F4-أ but had NO plan consumer; this pass is ─── */
+/* ── called by plan-generator's generateNutritionPlanAI on the FINAL ──── */
+/* ── validated content (both the AI and the local-fallback paths), so the */
+/* ── anchored counterpart's micros + serving options ride the SAVED plan */
+/* ── items as additive jsonb (the same frozen per-100g micros law the ── */
+/* ── diary's nutrition_snapshot follows — no migration). Bounded and ─── */
+/* ── silent-fail by law: a cold/paused catalog tier or a failed fetch ─── */
+/* ── leaves the plan exactly as the gate validated it. ────────────────── */
+
+/** A plan item the enrichment pass can decorate — the saved content's item
+ * shape plus the two additive enrichment fields. */
+export type EnrichablePlanItem = {
+  food: string;
+  micros?: Record<string, number>;
+  servingOptions?: ServingOption[];
+};
+
+/**
+ * Enrich plan items with their anchored catalog counterpart's micros +
+ * serving options. Anchors are resolved in-memory through the merged
+ * engine (cheap); the counterpart fetches run bounded (concurrency 6,
+ * per-fetch timeout 2.5s, whole-pass wall-clock budget 8s — the rest stay
+ * un-enriched, honestly) and cached per process. Returns how many items
+ * actually got enrichment attached. Never throws.
+ */
+export async function enrichPlanItemsWithCatalogMetadata(
+  items: EnrichablePlanItem[],
+  opts: {
+    budgetMs?: number;
+    concurrency?: number;
+    timeoutMs?: number;
+  } = {},
+): Promise<number> {
+  try {
+    if (!groundingV2Enabled()) return 0; // the kill switch governs the whole tier
+    if (!catalogIndex) return 0; // cold — zero network, v1-only behavior
+    if (!Array.isArray(items) || items.length === 0) return 0;
+    const targets: Array<{ item: EnrichablePlanItem; catalogId: string }> = [];
+    for (const item of items) {
+      if (!item || typeof item.food !== "string" || !item.food.trim()) continue;
+      const anchor = findMergedFoodForAIItem(item.food);
+      if (!anchor) continue; // no anchor → nothing to enrich (honest)
+      const catalogId =
+        anchor.catalogCounterpartId ??
+        (anchor.source === "catalog" ? anchor.id : undefined);
+      if (catalogId) targets.push({ item, catalogId });
+    }
+    if (targets.length === 0) return 0;
+    const ids = [...new Set(targets.map((t) => t.catalogId))];
+    const deadline = Date.now() + (opts.budgetMs ?? ENRICH_PLAN_BUDGET_MS);
+    const concurrency = Math.max(
+      1,
+      Math.min(opts.concurrency ?? ENRICH_PLAN_CONCURRENCY, ids.length),
+    );
+    const timeoutMs = opts.timeoutMs ?? ENRICH_TIMEOUT_MS;
+    const results = new Map<string, GroundingEnrichment | null>();
+    let next = 0;
+    const worker = async (): Promise<void> => {
+      while (next < ids.length) {
+        if (Date.now() >= deadline) return; // budget spent — skip the rest silently
+        const id = ids[next++];
+        results.set(id, await fetchEnrichmentById(id, timeoutMs));
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    let enriched = 0;
+    for (const t of targets) {
+      const e = results.get(t.catalogId);
+      if (!e) continue;
+      if (e.micros) t.item.micros = e.micros;
+      if (e.servingOptions) t.item.servingOptions = e.servingOptions;
+      enriched += 1;
+    }
+    return enriched;
+  } catch {
+    return 0; // enrichment is a defense, never a failure mode
+  }
+}
+
 /* ─────────────── The GroundItemFn callback (the v1 contract, merged) ─── */
 
 /**
@@ -650,15 +913,17 @@ export const groundItemToMergedLibrary: GroundItemFn = ({ food, amount, calories
 
 /**
  * The lazy loader's entry — starts the warm (background) and waits for it
- * bounded (the loader is called BEFORE the model call, so the warm usually
- * completes during generation; the closure self-upgrades the moment it
- * does). Returns null when the tier is paused (GROUNDING_V2_ENABLED=0) so
- * the loader falls back to v1.
+ * bounded (REVIEW-FIX 1: the default now COVERS the measured live warm
+ * 21.0-23.4s — see GROUNDING_V2_WARM_WAIT_DEFAULT_MS — so the first
+ * generation of a process grounds through ONE consistent engine state;
+ * the warm still completes in the background when the wait expires and the
+ * closure self-upgrades per call). Returns null when the tier is paused
+ * (GROUNDING_V2_ENABLED=0) so the loader falls back to v1.
  */
 export async function getMergedGroundItemFn(
   warmWaitMs: number = Number(process.env.GROUNDING_V2_WARM_WAIT_MS) > 0
     ? Number(process.env.GROUNDING_V2_WARM_WAIT_MS)
-    : WARM_WAIT_DEFAULT_MS,
+    : GROUNDING_V2_WARM_WAIT_DEFAULT_MS,
 ): Promise<GroundItemFn | null> {
   if (!groundingV2Enabled()) return null;
   const warm = ensureWarm();
@@ -717,4 +982,18 @@ export function clearGroundingV2ForTests(): void {
   aliasIdMap = null;
   enrichmentCache.clear();
   groundingV2Stats.catalogTierLookups = 0;
+}
+
+/** TEST SEAM (REVIEW-FIX 1 canary) — run the REAL page pipeline (page fetch
+ * → completeness verification → install) against an injected fetcher,
+ * bypassing the vitest/cooldown gates so the all-or-nothing warm law itself
+ * is under test. Throwing = NOTHING installed (the same law the live
+ * ensureWarm enforces). Never used by any production path. */
+export async function warmGroundingV2WithFetcherForTests(
+  fetcher: typeof fetch,
+): Promise<{ rows: number }> {
+  const env = { url: "https://grounding-v2-canary.invalid", anonKey: "canary" };
+  const rows = await fetchCatalogPages(env, fetcher);
+  installCatalogIndex(rows);
+  return { rows: rows.length };
 }

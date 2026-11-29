@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest";
 
 import { FOODS } from "@/lib/foods";
 import {
@@ -10,10 +10,13 @@ import {
   groundItemToMergedLibrary,
   getMergedGroundItemFn,
   enrichGroundedAnchor,
+  enrichPlanItemsWithCatalogMetadata,
   groundingV2WarmState,
   groundingV2Stats,
   setGroundingV2CatalogForTests,
   clearGroundingV2ForTests,
+  warmGroundingV2WithFetcherForTests,
+  GROUNDING_V2_WARM_WAIT_DEFAULT_MS,
 } from "@/lib/plan-food-grounding-v2";
 
 /**
@@ -58,6 +61,9 @@ const FIXTURE_ROWS = [
   // realistic canihua-style rows (the density-guard pair: cooked vs dried)
   { id: "usda:169741", name: "Kaniwa (Cooked)", calories: 149, protein: 5.5, carbs: 30.2, fat: 1.4, accuracy_tier: 2 },
   { id: "off:2090000000001", name: "Kaniwa, Dried", calories: 360, protein: 13, carbs: 68, fat: 2.2, accuracy_tier: 4 },
+  // REVIEW-FIX 2 (2026-11-30): the glued-probe pins — a realistic
+  // cooked-white-rice «White Rice» row (glued-exact + longest-prefix probes).
+  { id: "cnf:1186", name: "White Rice", calories: 130, protein: 2.7, carbs: 28.2, fat: 0.3, accuracy_tier: 2 },
 ];
 
 const FIXTURE_ALIASES = [
@@ -386,5 +392,289 @@ describe("F4-أ — the 0136 enrichment bridge (micros + serving options)", () =
     const anchor = findMergedFoodForAIItem("Kaniwa (Cooked)")!;
     expect(anchor.id).toBe("usda:169741");
     await expect(enrichGroundedAnchor(anchor, 200)).resolves.toBeNull();
+  });
+});
+
+/* ════════════════════════════════════════════════════════════════════════
+ * THE INDEPENDENT-REVIEW FIXES (2026-11-30) — three regression blocks:
+ *   fix 1 — the warm's all-or-nothing COMPLETENESS law made structural
+ *           (full pages + assembled === total + zero duplicate ids) and the
+ *           loader's default wait covering the measured live warm.
+ *   fix 2 — T3's glued probe: v1's substring reach (glued compounds, stems,
+ *           plurals, glued Arabic) restored over the catalog tier, indexed.
+ *   fix 3 — the enrichment pass actually consumable from the plan flow
+ *           (engine-level law here; the generateNutritionPlanAI wiring is
+ *           pinned in plan-grounding-enrichment-wiring.test.ts).
+ * ════════════════════════════════════════════════════════════════════ */
+
+describe("F4-أ review fix 1 — the warm's all-or-nothing completeness law (structural)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearGroundingV2ForTests();
+  });
+
+  /** A page-serving stub: `total` rows across full 1,000-row pages; the
+   * per-offset overrides simulate channel truncation / drift. */
+  const pageServer = (
+    total: number,
+    override: Record<number, number> = {},
+    duplicateAt: Record<number, number> = {},
+  ) => {
+    const mkPage = (off: number, count: number) => {
+      const rows = Array.from({ length: count }, (_, i) => ({
+        id: `syn:${off + i}`,
+        name: `Row ${off + i}`,
+        calories: 50,
+        protein: 5,
+        carbs: 5,
+        fat: 1,
+        accuracy_tier: 2,
+      }));
+      for (const [index, dupOf] of Object.entries(duplicateAt)) {
+        if (Number(index) + off < rows.length && rows[Number(index)]) {
+          rows[Number(index)] = { ...rows[Number(index)], id: `syn:${dupOf}` };
+        }
+      }
+      return new Response(JSON.stringify(rows), {
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+          "content-range": `0-${rows.length - 1}/${total}`,
+        },
+      });
+    };
+    return vi.fn(async (url: string | URL) => {
+      const off = Number(/offset=(\d+)/.exec(String(url))?.[1] ?? 0);
+      const pages = Math.ceil(total / 1000);
+      const isFinal = off / 1000 === pages - 1;
+      const count = override[off] ?? (isFinal ? total - off : 1000);
+      return mkPage(off, count);
+    });
+  };
+
+  it("a COMPLETE page set installs the verified index (assembled === total)", async () => {
+    clearGroundingV2ForTests();
+    const fetcher = pageServer(2500);
+    const res = await warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch);
+    expect(res.rows).toBe(2500);
+    const state = groundingV2WarmState();
+    expect(state.warm).toBe(true);
+    expect(state.rows).toBe(2500);
+  });
+
+  it("a TRUNCATED middle page installs NOTHING (v1 verbatim — never a partial index)", async () => {
+    clearGroundingV2ForTests();
+    // page at offset 1000 delivers only 600 rows — the channel truncated it.
+    const fetcher = pageServer(2500, { 1000: 600 });
+    await expect(
+      warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch),
+    ).rejects.toThrow(/short warm page 1/);
+    expect(groundingV2WarmState().warm).toBe(false); // all-or-nothing
+  });
+
+  it("a COUNT drift (assembled != total) installs NOTHING", async () => {
+    clearGroundingV2ForTests();
+    // the final page delivers 499 of the promised 500 — the count no longer closes.
+    const fetcher = pageServer(2500, { 2000: 499 });
+    await expect(
+      warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch),
+    ).rejects.toThrow(/warm count mismatch/);
+    expect(groundingV2WarmState().warm).toBe(false);
+  });
+
+  it("a DUPLICATE row id across pages (insertion drift) installs NOTHING", async () => {
+    clearGroundingV2ForTests();
+    // page at offset 1000 repeats row 500's id — pagination drift duplicated
+    // one row while another silently vanished (the count alone would pass).
+    const fetcher = pageServer(2500, {}, { 0: 500 });
+    await expect(
+      warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch),
+    ).rejects.toThrow(/duplicate row id/);
+    expect(groundingV2WarmState().warm).toBe(false);
+  });
+
+  it("an EMPTY page installs NOTHING (the pre-existing law, kept)", async () => {
+    clearGroundingV2ForTests();
+    const fetcher = pageServer(2500, { 1000: 0 });
+    await expect(
+      warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch),
+    ).rejects.toThrow(/empty warm page/);
+    expect(groundingV2WarmState().warm).toBe(false);
+  });
+
+  it("the loader's default wait COVERS the measured live warm (21.0-23.4s) — one consistent engine state per generation", () => {
+    // REVIEW-FIX 1: raised 8s → 30s so the first plan generation of a process
+    // grounds every item through the COMPLETED index (no mid-plan tier switch).
+    expect(GROUNDING_V2_WARM_WAIT_DEFAULT_MS).toBeGreaterThanOrEqual(25_000);
+  });
+});
+
+describe("F4-أ review fix 2 — T3's glued probe restores v1's substring reach (indexed)", () => {
+  beforeAll(() => {
+    clearGroundingV2ForTests();
+    setGroundingV2CatalogForTests(FIXTURE_ROWS, FIXTURE_ALIASES);
+  });
+  afterAll(() => {
+    clearGroundingV2ForTests();
+  });
+
+  it("honest baseline: the glued/stemmed queries are v1-null FIRST (no fixture lies about new coverage)", () => {
+    for (const q of ["whiterice", "romanesc", "romanescos", "whitericeflour", "kaniwadried", "speltflour"]) {
+      expect(findFoodForAIItem(q), `v1 must miss «${q}»`).toBeNull();
+    }
+  });
+
+  it("glued exact: «whiterice» anchors the spaced «White Rice» row — beyond v1 itself", () => {
+    const anchor = findMergedFoodForAIItem("whiterice")!;
+    expect(anchor.source).toBe("catalog");
+    expect(anchor.id).toBe("cnf:1186");
+    expect(anchor.per100g.calories).toBe(130);
+  });
+
+  it("glued plural: «romanescos» anchors «Romanesco» via the longest-prefix probe (v1's row ⊆ query direction)", () => {
+    const anchor = findMergedFoodForAIItem("romanescos")!;
+    expect(anchor.source).toBe("catalog");
+    expect(anchor.id).toBe("off:8414532030107");
+  });
+
+  it("glued compound extension: «whitericeflour» anchors «White Rice» (the longest glued form prefixing the query)", () => {
+    const anchor = findMergedFoodForAIItem("whitericeflour")!;
+    expect(anchor.source).toBe("catalog");
+    expect(anchor.id).toBe("cnf:1186");
+  });
+
+  it("query-prefix range: «romanesc» anchors «Romanesco» (v1's query ⊆ row direction — shortest/closest row wins)", () => {
+    const anchor = findMergedFoodForAIItem("romanesc")!;
+    expect(anchor.source).toBe("catalog");
+    expect(anchor.id).toBe("off:8414532030107");
+  });
+
+  it("a glued query naming the density form anchors the DRIED row (T3 carries no density guard — v1's own law)", () => {
+    const anchor = findMergedFoodForAIItem("kaniwadried")!;
+    expect(anchor.id).toBe("off:2090000000001");
+    expect(anchor.per100g.calories).toBe(360);
+  });
+
+  it("glued Arabic through the MERGED engine = v1's own resolution (layer L delegation — the library tier keeps its reach)", () => {
+    const v1 = findFoodForAIItem("شوفانمطبوخ"); // v1's T3 substring scan: «شوفان» ⊂ «شوفانمطبوخ»
+    expect(v1).not.toBeNull();
+    const merged = findMergedFoodForAIItem("شوفانمطبوخ")!;
+    expect(merged.source).toBe("library");
+    expect(merged.id).toBe(v1!.slug);
+  });
+
+  it("a glued query with NO glued relation still resolves to nothing (no hallucinated anchoring)", () => {
+    expect(findMergedFoodForAIItem("speltflour")).toBeNull();
+  });
+});
+
+describe("F4-أ review fix 3 — the plan-flow enrichment pass (engine-level law)", () => {
+  const stubEnv = () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://test-alkemos.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "test-anon");
+  };
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    clearGroundingV2ForTests();
+  });
+
+  it("enriches the ANCHORED items (library-with-counterpart + catalog anchors) and touches nothing else", async () => {
+    clearGroundingV2ForTests();
+    setGroundingV2CatalogForTests(FIXTURE_ROWS, FIXTURE_ALIASES);
+    stubEnv();
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL) => {
+        calls += 1;
+        const u = String(url);
+        const id = u.includes("usda%3A2708403")
+          ? "usda:2708403"
+          : "off:8414532030107";
+        return new Response(
+          JSON.stringify([
+            {
+              id,
+              name: id === "usda:2708403" ? "Rice, white, cooked" : "Romanesco",
+              micronutrients_json: `{"sodiumMg": ${id === "usda:2708403" ? 1 : 12}}`,
+              serving_options_json:
+                id === "usda:2708403"
+                  ? '[{"id":"cup","label":"كوب مطبوخ","unit":"cup","grams":158,"defaultAmount":1}]'
+                  : "[]",
+            },
+          ]),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }),
+    );
+    const items: Array<{ food: string; calories?: number; micros?: Record<string, number>; servingOptions?: Array<{ id: string; label: string; unit: string; grams: number; defaultAmount: number }> }> = [
+      { food: "أرز أبيض مطبوخ", calories: 260 }, // library anchor + 0136 counterpart
+      { food: "Romanesco", calories: 37 }, // catalog anchor (its own row id)
+      { food: "طبق خيالي غير موجود إطلاقاً xyz123", calories: 500 }, // no anchor
+    ];
+    const enriched = await enrichPlanItemsWithCatalogMetadata(items);
+    expect(enriched).toBe(2);
+    expect(items[0].micros).toEqual({ sodiumMg: 1 });
+    expect(items[0].servingOptions).toEqual([
+      { id: "cup", label: "كوب مطبوخ", unit: "cup", grams: 158, defaultAmount: 1 },
+    ]);
+    expect(items[1].micros).toEqual({ sodiumMg: 12 });
+    expect(items[1].servingOptions).toBeUndefined(); // [] → omitted
+    expect(items[2].micros).toBeUndefined(); // honest: no anchor → untouched
+    // the pass is ADDITIVE — pre-existing keys survive untouched
+    expect(items[2].calories).toBe(500);
+    // one fetch per unique counterpart id, cached per process
+    const second = await enrichPlanItemsWithCatalogMetadata(items);
+    expect(second).toBe(2);
+    expect(calls).toBe(2); // the second pass served from cache — zero refetch
+  });
+
+  it("a spent budget skips the fetches silently (bounded by law)", async () => {
+    clearGroundingV2ForTests();
+    setGroundingV2CatalogForTests(FIXTURE_ROWS, FIXTURE_ALIASES);
+    stubEnv();
+    const fetchSpy = vi.fn(async () => {
+      throw new Error("must not be called");
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const items: Array<{ food: string; calories?: number; micros?: Record<string, number>; servingOptions?: Array<{ id: string; label: string; unit: string; grams: number; defaultAmount: number }> }> = [{ food: "أرز أبيض مطبوخ", calories: 260 }];
+    await expect(enrichPlanItemsWithCatalogMetadata(items, { budgetMs: 0 })).resolves.toBe(0);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(items[0].micros).toBeUndefined();
+  });
+
+  it("a COLD index means ZERO network and zero noise (v1-only behavior)", async () => {
+    clearGroundingV2ForTests();
+    stubEnv();
+    const fetchSpy = vi.fn(async () => {
+      throw new Error("must not be called");
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const items: Array<{ food: string; calories?: number; micros?: Record<string, number>; servingOptions?: Array<{ id: string; label: string; unit: string; grams: number; defaultAmount: number }> }> = [{ food: "أرز أبيض مطبوخ", calories: 260 }];
+    await expect(enrichPlanItemsWithCatalogMetadata(items)).resolves.toBe(0);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(items[0].micros).toBeUndefined();
+  });
+
+  it("GROUNDING_V2_ENABLED=0 pauses the enrichment pass too (one switch, whole tier)", async () => {
+    clearGroundingV2ForTests();
+    setGroundingV2CatalogForTests(FIXTURE_ROWS, FIXTURE_ALIASES);
+    stubEnv();
+    const fetchSpy = vi.fn(async () => {
+      throw new Error("must not be called");
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const prev = process.env.GROUNDING_V2_ENABLED;
+    process.env.GROUNDING_V2_ENABLED = "0";
+    try {
+      const items: Array<{ food: string; calories?: number; micros?: Record<string, number>; servingOptions?: Array<{ id: string; label: string; unit: string; grams: number; defaultAmount: number }> }> = [{ food: "أرز أبيض مطبوخ", calories: 260 }];
+      await expect(enrichPlanItemsWithCatalogMetadata(items)).resolves.toBe(0);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(items[0].micros).toBeUndefined();
+    } finally {
+      if (prev === undefined) delete process.env.GROUNDING_V2_ENABLED;
+      else process.env.GROUNDING_V2_ENABLED = prev;
+    }
   });
 });
