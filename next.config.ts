@@ -311,13 +311,14 @@ const nextConfig: NextConfig = {
         // response stays Set-Cookie-free and cacheable.
         // PRIVATE surfaces are EXCLUDED via the lookahead (api, admin,
         // auth, checkout, dashboard, questionnaires, progress, plans,
-        // profile, support, referral, preview, coach — segment-exact
-        // so /coaching and /coaches/* stay public) and keep no-store.
+        // profile, support, referral, preview, coach, diary — segment-exact
+        // so /coaching and /coaches/* stay public; diary = the F2-أ member
+        // food diary, 2026-11-29) and keep no-store.
         // (The former `embed` segment was the EVO-6 partner surface —
         // removed 2026-09-10 by owner order.) The [^.]* tail keeps file
         // paths (robots.txt, sitemaps, llms.txt, rss.xml, assets) out —
         // they have their own rules above.
-        source: "/((?!(?:api|admin|auth|checkout|dashboard|questionnaires|progress|plans|profile|support|referral|preview|coach)(?:/|$))[^.]*)",
+        source: "/((?!(?:api|admin|auth|checkout|dashboard|questionnaires|progress|plans|profile|support|referral|preview|coach|diary)(?:/|$))[^.]*)",
         headers: [
           {
             key: "Cache-Control",

@@ -118,6 +118,7 @@ export const SPECIAL_LOCALE_PREFIXES = [
   "/questionnaires",
   "/referral",
   "/support",
+  "/diary",
 ] as const;
 
 /** The Arabic-path predicate — the middleware's exact rule (2026-09-01

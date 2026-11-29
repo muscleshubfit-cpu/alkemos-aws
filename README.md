@@ -122,6 +122,26 @@ is **proprietary and confidential** (see [License](#-license)).
 - Dispatch telemetry, a frequent-question cache, and a weekly automated AR/EN
   quality eval, surfaced read-only at `/admin/evo-analytics`
 
+### Member food diary
+- **Food diary** (`/diary`, signed-in members — the retention engine of
+  the nutrition roadmap) — log meals across four periods (breakfast /
+  lunch / dinner / snack) with day-by-day navigation and per-day calorie
+  + macro totals. Every entry stores its own **frozen nutrition
+  snapshot** (the per-100g values the member saw at logging time), so
+  later edits to the food library or the open catalog never rewrite a
+  logged day — history stays what the member actually ate. The add flow
+  rides the unified food search (private library → open catalog → live
+  products) and equally accepts a **raw hand-typed food** with no search
+  at all; three quick actions: raw add, **copy a full day** onto the
+  navigated date, and **frequent-food pins** (the member's own most
+  logged foods as one-tap chips, computed from his history only).
+  Fully bilingual AR/EN. Storage: `food_logs` (migration 0135) behind
+  RLS — the member fully owns his rows (insert/select/update/delete),
+  coaches get read-only access over their assigned clients through
+  `is_coach_over`, anonymous visitors get nothing (revoked). Data
+  layer `src/lib/data/food-logs.ts`; view
+  `src/components/views/DiaryView.tsx`
+
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI
 quotas, a subscriber feature (the 2026-11-14 orders): plan generations
@@ -415,6 +435,17 @@ alkemos/
   the unified food search above (F1-أ — `src/lib/food-catalog-search.ts`):
   the logical merge with the private library happens at query time ONLY,
   never inside storage
+- **Member food diary table (`food_logs`, migration 0135 — Wave-2 item
+  F2-أ)** — one row per logged food with a jsonb `nutrition_snapshot`
+  frozen at logging time (acceptance law: library/catalog edits never
+  rewrite history) plus denormalized macros computed from that same
+  snapshot, so day totals are plain indexed column sums. Two hot-path
+  indexes: `(user_id, log_date)` for the day read and `(user_id,
+  created_at)` for the frequent-items recency scan. RLS: the member owns
+  his rows (full CRUD under `auth.uid() = user_id`); coaches read their
+  assigned clients through `is_coach_over` with zero write policies;
+  `anon` is revoked entirely. The table is born empty — members create
+  their rows through the app, never a seed
 - Daily automated JSON backups run to a **private** repository
   (`.github/workflows/db-backup.yml`) — user data never lands in this repo
 

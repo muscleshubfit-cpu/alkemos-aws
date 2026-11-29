@@ -949,6 +949,30 @@ PROBES: list[dict] = [
              "expect": 1},
         ],
     },
+    # 0135 — OPENCALORY-F2A-FOOD-DIARY (Wave 2 item 1 of
+    # docs/opencalory-integration-review-2026-11-28/ — owner order
+    # 2026-11-29): the member food_logs table. The table is BORN EMPTY
+    # (members create their own rows through the app — no seed), so the
+    # strong probes are STRUCTURAL: the table + the snapshot/day/macro
+    # columns that define the diary's honest-history contract (the
+    # nutrition_snapshot jsonb frozen at logging time + the denormalized
+    # day-total macros + the navigated log_date). Behavior (RLS owner
+    # CRUD + coach read) is proven live by the frame's test-account
+    # battery + pinned by the SQL canary, not by probes.
+    {
+        "file": "20261129080000_0135_food_logs_diary_foundation.sql",
+        "label": "0135 FOOD-LOGS-DIARY-FOUNDATION",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "food_logs"},
+            {"type": "swagger_column", "table": "food_logs",
+             "column": "nutrition_snapshot"},
+            {"type": "swagger_column", "table": "food_logs",
+             "column": "log_date"},
+            {"type": "swagger_column", "table": "food_logs",
+             "column": "calories"},
+        ],
+    },
 ]# fmt on
 
 

@@ -10,6 +10,19 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
+/** 0135 (F2-أ) — the nutrition snapshot stored in food_logs.
+ * nutrition_snapshot jsonb: the per100g record the member saw at
+ * logging time, FROZEN into the row (the four macros are required;
+ * fiber/sugar ride along when the picked row carried them). */
+export type NutritionSnapshotJson = {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber?: number;
+  sugar?: number;
+};
+
 export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.5";
@@ -2985,6 +2998,84 @@ export type Database = {
         };
         Relationships: [];
       };
+      // 0135 — OPENCALORY-F2A-FOOD-DIARY: one row per logged food. The
+      // nutrition_snapshot jsonb is the per100g record FROZEN at logging
+      // time (later library/catalog edits never rewrite history), and
+      // the macros columns are denormalized from that same snapshot ×
+      // grams so day totals never parse jsonb or join any food table.
+      // Member-owned (RLS full CRUD on own rows); coach read-only via
+      // is_coach_over; anon gets nothing.
+      food_logs: {
+        Row: {
+          id: string;
+          user_id: string;
+          // the diary day the member navigated to (a plain DATE — no tz).
+          log_date: string;
+          meal: "breakfast" | "lunch" | "dinner" | "snack";
+          // food identity, frozen at logging time.
+          name: string;
+          name_ar: string | null;
+          source: "library" | "catalog" | "openfoodfacts" | "manual";
+          source_id: string | null;
+          barcode: string | null;
+          grams: number;
+          // THE nutrition snapshot (per100g at logging time).
+          nutrition_snapshot: NutritionSnapshotJson;
+          // denormalized from the row's OWN snapshot × grams.
+          calories: number;
+          protein: number;
+          carbs: number;
+          fat: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          log_date: string;
+          meal?: "breakfast" | "lunch" | "dinner" | "snack";
+          name: string;
+          name_ar?: string | null;
+          source?: "library" | "catalog" | "openfoodfacts" | "manual";
+          source_id?: string | null;
+          barcode?: string | null;
+          grams: number;
+          nutrition_snapshot: NutritionSnapshotJson;
+          calories: number;
+          protein: number;
+          carbs: number;
+          fat: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          log_date?: string;
+          meal?: "breakfast" | "lunch" | "dinner" | "snack";
+          name?: string;
+          name_ar?: string | null;
+          source?: "library" | "catalog" | "openfoodfacts" | "manual";
+          source_id?: string | null;
+          barcode?: string | null;
+          grams?: number;
+          nutrition_snapshot?: NutritionSnapshotJson;
+          calories?: number;
+          protein?: number;
+          carbs?: number;
+          fat?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "food_logs_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {};
     Functions: {
@@ -3314,3 +3405,5 @@ export type AffiliateStoreImpressionEvent = Database["public"]["Tables"]["affili
 // 0123 (OPENCALORY-F3B-FOOD-CATALOG-IMPORT) row types
 export type FoodCatalogItem = Database["public"]["Tables"]["food_catalog"]["Row"];
 export type FoodCatalogAlias = Database["public"]["Tables"]["food_catalog_aliases"]["Row"];
+// 0135 (OPENCALORY-F2A-FOOD-DIARY) row type
+export type FoodLog = Database["public"]["Tables"]["food_logs"]["Row"];

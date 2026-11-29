@@ -55,6 +55,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
     { to: "chat", label: t("nav.coach"), emoji: "💬", action: "evo-chat" },
     { to: "questionnaires", label: t("nav.questionnaires"), emoji: "📋" },
     { to: "progress", label: t("nav.progress"), emoji: "📊" },
+    // F2-أ (food diary — 2026-11-29): the daily retention engine, fed by
+    // the unified food search (Wave 1). Sits right after Progress.
+    { to: "diary", label: t("nav.diary"), emoji: "🍽️" },
     { to: "plans", label: t("nav.plans"), emoji: "📄" },
     { to: "support", label: t("nav.support"), emoji: "🔧" },
     { to: "referral", label: t("nav.referral"), emoji: "🎁" },

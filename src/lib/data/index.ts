@@ -15,6 +15,8 @@ export * from "./subscriptions";
 export * from "./chat";
 export * from "./questionnaires";
 export * from "./referrals";
+// F2-أ (food diary — 0135 food_logs): member-owned diary rows.
+export * from "./food-logs";
 // NOTE (Phase 171 — blog-audit proposal أ): "./blog" is GONE. The legacy
 // client-side blog data layer (listBlogPosts/getBlogPost WITHOUT language)
 // was deleted — it collided by name with the LIVE lang-aware versions in

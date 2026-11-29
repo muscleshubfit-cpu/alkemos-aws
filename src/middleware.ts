@@ -71,9 +71,9 @@ function isArabicPath(pathname: string): boolean {
  * is URL-pinned by the route groups.
  *
  * The PRIVATE-path exclusion list (api/admin/auth/checkout/dashboard/
- * questionnaires/progress/plans/profile/support/referral/preview/coach)
- * lives in next.config.ts's SEO-GEO-4 headers rule — the single layer
- * that wins over the framework's dynamic Cache-Control default.
+ * questionnaires/progress/plans/profile/support/referral/preview/coach/
+ * diary) lives in next.config.ts's SEO-GEO-4 headers rule — the single
+ * layer that wins over the framework's dynamic Cache-Control default.
  */
 
 export async function middleware(request: NextRequest) {
