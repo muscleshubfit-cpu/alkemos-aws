@@ -107,7 +107,10 @@ describe("root cause 4 — pick/grams recalcs every calorie + macro of the plan"
 
   it("session bindings are bound per pick and invalidated on AI swap / meal regen / item removal", () => {
     const s = src("components/views/CoachClientView.tsx");
-    expect(s).toContain("useState<Record<string, BoundFood>>");
+    // F1-ب (2026-11-29): the binding type widened additively (BoundFood &
+    // {servingOptions/micros/accuracyTier}) — the pin tracks the widened
+    // shape; the binding/invalidation LAW below is unchanged.
+    expect(s).toContain("useState<Record<string, BoundFood & {");
     expect(s).toContain("delete next[`${mealIdx}:${itemIdx}`];");
     expect(s).toContain("if (k.startsWith(`${mealIdx}:`)) continue;");
     // the removal re-keys later indices (index-shifted bindings would

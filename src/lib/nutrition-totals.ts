@@ -1,4 +1,127 @@
 /**
+ * F1-ب (openCalory integration review Wave 2 item 2 — owner order
+ * 2026-11-29 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في
+ * المستودع»: docs/opencalory-integration-review-2026-11-28/04-PHASED-PLAN-AR.md
+ * §F1-ب «خيارات التقديم والمغذيات الدقيقة»).
+ *
+ * This section adds the item's TWO pure-math leaves WITHOUT touching any
+ * existing symbol (acceptance criterion 1 — `defaultGrams` القائم لا يُمس،
+ * توافق خلفي كامل):
+ *
+ *   A. The serving-option resolver — a household serving (cup/spoon/
+ *      piece…) is EXACTLY a grams quantity (option.grams × amount); every
+ *      macro number downstream is then produced by the SAME per-100g
+ *      scaling law that already exists (criterion 2 — «خيار التقديم يُطبَّق
+ *      بتحجيم per-100g الحالي»). A serving option never carries its own
+ *      nutrition numbers — it only names a gram weight, so the catalog
+ *      row's per-100g truth stays the single source.
+ *
+ *   B. The 18-micronutrient table + scaler — the micronutrients the open
+ *      catalog carries (micronutrients_json, keys identical to the build
+ *      pipeline's Micronutrients interface — scripts/food-catalog/src/
+ *      types.ts), each with its bilingual label and unit. Values are
+ *      per-100g and scale with the SAME ×grams/100 law (fiber/sugar
+ *      precedent of F2-أ). DATA HONESTY (criterion 4 — «مصدر كل قيمة
+ *      موثق — لا اختلاق»): this table is labels ONLY — it never
+ *      produces a VALUE; a nutrient absent from the row's micros
+ *      record is absent from the display; unknown keys are ignored, not
+ *      guessed.
+ */
+
+/** One micronutrient of the 18 the catalog carries — label + unit, no value. */
+export type MicroNutrientMeta = {
+  /** the catalog's micronutrients_json key (never remapped, never invented). */
+  key: string;
+  labelAr: string;
+  labelEn: string;
+  /** display unit (mg / mcg / g). */
+  unit: "mg" | "mcg" | "g";
+};
+
+/**
+ * The 18 micronutrients — the exact key set of the catalog's
+ * Micronutrients interface (scripts/food-catalog/src/types.ts, measured
+ * import 0124-0132). Bilingual labels are the only thing owned here;
+ * every VALUE flows from the row's own micros record.
+ */
+export const MICROS_18: MicroNutrientMeta[] = [
+  { key: "sodiumMg", labelAr: "صوديوم", labelEn: "Sodium", unit: "mg" },
+  { key: "potassiumMg", labelAr: "بوتاسيوم", labelEn: "Potassium", unit: "mg" },
+  { key: "calciumMg", labelAr: "كالسيوم", labelEn: "Calcium", unit: "mg" },
+  { key: "ironMg", labelAr: "حديد", labelEn: "Iron", unit: "mg" },
+  { key: "magnesiumMg", labelAr: "مغنيسيوم", labelEn: "Magnesium", unit: "mg" },
+  { key: "zincMg", labelAr: "زنك", labelEn: "Zinc", unit: "mg" },
+  { key: "vitaminAMcg", labelAr: "فيتامين أ", labelEn: "Vitamin A", unit: "mcg" },
+  { key: "vitaminCMg", labelAr: "فيتامين ج", labelEn: "Vitamin C", unit: "mg" },
+  { key: "vitaminDMcg", labelAr: "فيتامين د", labelEn: "Vitamin D", unit: "mcg" },
+  { key: "vitaminB6Mg", labelAr: "فيتامين ب6", labelEn: "Vitamin B6", unit: "mg" },
+  { key: "vitaminB12Mcg", labelAr: "فيتامين ب12", labelEn: "Vitamin B12", unit: "mcg" },
+  { key: "folateMcg", labelAr: "فولات", labelEn: "Folate", unit: "mcg" },
+  { key: "sugarG", labelAr: "سكر", labelEn: "Sugar", unit: "g" },
+  { key: "addedSugarG", labelAr: "سكر مضاف", labelEn: "Added sugar", unit: "g" },
+  { key: "saturatedFatG", labelAr: "دهون مشبعة", labelEn: "Saturated fat", unit: "g" },
+  { key: "cholesterolMg", labelAr: "كوليسترول", labelEn: "Cholesterol", unit: "mg" },
+  { key: "caffeineMg", labelAr: "كافيين", labelEn: "Caffeine", unit: "mg" },
+  { key: "alcoholG", labelAr: "كحول", labelEn: "Alcohol", unit: "g" },
+];
+
+/** The label meta of a catalog micro key, when it is one of the 18. */
+export function microMeta(key: string): MicroNutrientMeta | null {
+  return MICROS_18.find((m) => m.key === key) ?? null;
+}
+
+/**
+ * Scale a per-100g micronutrient record to a gram quantity — the SAME
+ * linear law the macros use (×grams/100). Honesty laws (criterion 4):
+ *   - a missing/invalid nutrient is DROPPED (absent means absent — never
+ *     a 0 that reads as "measured zero");
+ *   - unknown keys (outside the 18) are dropped — no invented labels;
+ *   - rounding: 1 decimal (micro values are small — the fiber/sugar
+ *     precedent rounds to 1 decimal at F2-أ).
+ */
+export function scaleMicros(
+  micros: Record<string, number> | null | undefined,
+  grams: number,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!micros || !Number.isFinite(grams) || grams <= 0) return out;
+  const factor = grams / 100;
+  for (const m of MICROS_18) {
+    const raw = micros[m.key];
+    const n = typeof raw === "number" ? raw : Number(raw);
+    if (Number.isFinite(n)) {
+      out[m.key] = Math.round(n * factor * 10) / 10;
+    }
+  }
+  return out;
+}
+
+/** The serving-option shape as /api/food-search returns it (additive F1-أ). */
+export type ServingOptionLike = {
+  grams: number;
+  defaultAmount?: number;
+};
+
+/**
+ * Resolve a household serving into grams: option.grams × amount
+ * (criterion 2 — the ONLY thing a serving option does is name a gram
+ * weight; macros still come from the per-100g row through the existing
+ * scaling). Honest bounds: a non-positive/non-finite option or amount
+ * yields null (the caller keeps its current grams — never a guessed 0).
+ */
+export function servingGramsFor(
+  option: ServingOptionLike | null | undefined,
+  amount: number,
+): number | null {
+  if (!option) return null;
+  const g = Number(option.grams);
+  const a = Number(amount);
+  if (!Number.isFinite(g) || g <= 0) return null;
+  if (!Number.isFinite(a) || a <= 0) return null;
+  return Math.round(g * a * 10) / 10;
+}
+
+/**
  * NUTRITION-TOTALS — the coach plan editor's pure math leaf.
  *
  * PLAN-EDIT-2026-10-24 (owner order — «اضافة صنف… اختيارات من مكتبة

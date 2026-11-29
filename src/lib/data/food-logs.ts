@@ -27,7 +27,11 @@ export const MEAL_KEYS: MealKey[] = ["breakfast", "lunch", "dinner", "snack"];
 
 /** The frozen per100g record (nutrition_snapshot jsonb). The four
  * macros are required; fiber/sugar ride along when the picked row
- * carried them. */
+ * carried them — and F1-ب (2026-11-29) added `micros`: the per-100g
+ * micronutrient record the picked row carried, FROZEN the same law (a
+ * later catalog edit never rewrites a logged row). The jsonb column
+ * accepts it with NO schema change — the F2-أ closure report's §6.2
+ * promise ("اللقطة jsonb قابلة للتوسعة بلا ميجريشن"). */
 export type NutritionSnapshot = {
   calories: number;
   protein: number;
@@ -35,6 +39,9 @@ export type NutritionSnapshot = {
   fat: number;
   fiber?: number;
   sugar?: number;
+  /** F1-ب: the row's own per-100g micronutrients (18-key record),
+   * frozen at logging time when the picked row carried them. */
+  micros?: Record<string, number>;
 };
 
 const LS_FOOD_LOGS = LS_PREFIX + "food_logs";
@@ -85,6 +92,17 @@ export function buildLogInsert(input: {
   // Freeze a private copy — the caller's object may be a live library
   // row that changes afterwards; the log never follows it. Zero fiber/
   // sugar are HONEST values (the picked row said so) and ride along.
+  // F1-ب: micros freeze the same law — a private copy of the picked
+  // row's own record, carried only when the row had one (absent means
+  // absent — the data-honesty law), never re-derived later.
+  const micros =
+    input.snapshot.micros && typeof input.snapshot.micros === "object"
+      ? Object.fromEntries(
+          Object.entries(input.snapshot.micros).filter(
+            ([, v]) => Number.isFinite(Number(v)),
+          ),
+        )
+      : undefined;
   const snapshot: NutritionSnapshot = {
     calories: num(input.snapshot.calories),
     protein: num(input.snapshot.protein),
@@ -96,6 +114,7 @@ export function buildLogInsert(input: {
     ...(typeof input.snapshot.sugar === "number" && Number.isFinite(input.snapshot.sugar)
       ? { sugar: input.snapshot.sugar }
       : {}),
+    ...(micros && Object.keys(micros).length ? { micros } : {}),
   };
   const macros = macrosFromSnapshot(snapshot, input.grams);
   return {

@@ -141,6 +141,24 @@ is **proprietary and confidential** (see [License](#-license)).
   `is_coach_over`, anonymous visitors get nothing (revoked). Data
   layer `src/lib/data/food-logs.ts`; view
   `src/components/views/DiaryView.tsx`
+- **Serving options + micronutrients (Wave-2 item F1-ب)** — when a picked
+  search row carries household servings (cup / spoon / piece / pack —
+  the catalog's own `servingOptions`), the add dialog shows a serving
+  selector that resolves the choice into grams and feeds the SAME
+  per-100g scaling; the prefill law is untouched (`defaultGrams ?? 100` —
+  full backward compat). Rows carrying micronutrients render a **neutral
+  micros panel** (the 18 nutrients the open catalog carries — values as
+  the row said them, units attached, source + accuracy tier documented,
+  and zero judgmental warnings — adherence stays the member's own
+  judgment); the panel scales live with the gram amount, the picked
+  record freezes into the log's snapshot (jsonb, no schema change), and
+  every logged row with frozen micros has an info peek. Components
+  `src/components/foods/ServingOptionsPicker.tsx` +
+  `src/components/foods/MicrosPanel.tsx`; engine `src/lib/nutrition-totals.ts`
+  (`MICROS_18` / `scaleMicros` / `servingGramsFor`). The coach plan editor
+  gets the same pair: serving chips under the amount cell (one tap writes
+  the grams through the existing recalc path) and a per-item micros peek
+  — display only, nothing persists into the plan item
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI
@@ -445,7 +463,10 @@ alkemos/
   his rows (full CRUD under `auth.uid() = user_id`); coaches read their
   assigned clients through `is_coach_over` with zero write policies;
   `anon` is revoked entirely. The table is born empty — members create
-  their rows through the app, never a seed
+  their rows through the app, never a seed. The snapshot jsonb is
+  schemaless and extends WITHOUT migrations: F1-ب added the picked row's
+  micronutrient record (`micros`, frozen by the same law) with zero
+  schema change
 - Daily automated JSON backups run to a **private** repository
   (`.github/workflows/db-backup.yml`) — user data never lands in this repo
 

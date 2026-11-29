@@ -24,6 +24,7 @@ import {
   Search,
   CalendarDays,
   Pencil,
+  Info,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -54,6 +55,8 @@ import {
   type NutritionSnapshot,
 } from "@/lib/data/food-logs";
 import type { FoodLog } from "@/lib/supabase/types";
+import { ServingOptionsPicker } from "@/components/foods/ServingOptionsPicker";
+import { MicrosPanel } from "@/components/foods/MicrosPanel";
 import { toast } from "sonner";
 
 type SearchResult = {
@@ -65,6 +68,17 @@ type SearchResult = {
   barcode?: string;
   brand?: string;
   catalogId?: string;
+  /** F1-ب (additive): the row's serving options (cup/spoon/portion) and
+   * micronutrients — carried by catalog rows that have them. */
+  servingOptions?: Array<{
+    id: string;
+    label: string;
+    unit: string;
+    grams: number;
+    defaultAmount: number;
+  }>;
+  micros?: Record<string, number>;
+  accuracyTier?: number;
 };
 
 const localToday = () => {
@@ -115,6 +129,13 @@ export function DiaryView() {
   const [composeBarcode, setComposeBarcode] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "" });
   const [saving, setSaving] = useState(false);
+  // F1-ب: the picked row's serving options + micronutrients (catalog rows
+  // that carry them — the additive search fields) ride the compose form:
+  // the picker resolves a serving into grams, and the micros preview
+  // scales with the CURRENT grams (live, from the row's per-100g record).
+  const [composeServingOptions, setComposeServingOptions] = useState<SearchResult["servingOptions"]>(undefined);
+  const [composeMicros, setComposeMicros] = useState<SearchResult["micros"]>(undefined);
+  const [composeTier, setComposeTier] = useState<number | undefined>(undefined);
 
   // search (debounced — the meal-planner pattern)
   const [query, setQuery] = useState("");
@@ -126,6 +147,10 @@ export function DiaryView() {
   // edit-grams dialog
   const [editRow, setEditRow] = useState<FoodLog | null>(null);
   const [editGrams, setEditGrams] = useState("");
+
+  // F1-ب: the frozen-micros dialog of a logged row (its own snapshot,
+  // scaled to its own grams — the history's truth, never the live catalog).
+  const [microsRow, setMicrosRow] = useState<FoodLog | null>(null);
 
   // copy-day dialog
   const [copyOpen, setCopyOpen] = useState(false);
@@ -216,6 +241,12 @@ export function DiaryView() {
       carbs: prefill?.snapshot ? String(prefill.snapshot.carbs) : "",
       fat: prefill?.snapshot ? String(prefill.snapshot.fat) : "",
     });
+    // F1-ب: a pin prefill carries its own frozen micros (the row's own
+    // record) — surfaced with the same panel; serving options are NOT
+    // re-attached on a pin (the row's grams are the portion of record).
+    setComposeServingOptions(undefined);
+    setComposeMicros(prefill?.snapshot?.micros);
+    setComposeTier(undefined);
     setQuery("");
     setResults([]);
     setShowResults(false);
@@ -228,6 +259,14 @@ export function DiaryView() {
     setComposeSource(r.source === "local" ? "library" : r.source);
     setComposeSourceId(r.catalogId ?? r.slug ?? null);
     setComposeBarcode(r.barcode ?? null);
+    // F1-ب: the row's serving options + micronutrients ride the pick —
+    // the default prefill stays defaultGrams ?? 100 (criterion 1: the
+    // historical law untouched; a serving option is applied only when
+    // the member actually picks one), and the micros preview scales with
+    // whatever grams the form holds (the row's per-100g record).
+    setComposeServingOptions(r.servingOptions);
+    setComposeMicros(r.micros);
+    setComposeTier(r.accuracyTier);
     setForm({
       name: r.name,
       grams: String(r.defaultGrams ?? 100),
@@ -275,6 +314,11 @@ export function DiaryView() {
             protein: parseFloat(form.protein) || 0,
             carbs: parseFloat(form.carbs) || 0,
             fat: parseFloat(form.fat) || 0,
+            // F1-ب: freeze the picked row's own micros record at logging
+            // time (absent for rows without them — the data-honesty law).
+            ...(composeMicros && Object.keys(composeMicros).length
+              ? { micros: composeMicros }
+              : {}),
           },
         }),
       );
@@ -527,6 +571,19 @@ export function DiaryView() {
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
+                        {/* F1-ب: the row's FROZEN micronutrients (snapshot
+                            micros) — an honest info peek, never a verdict. */}
+                        {row.nutrition_snapshot?.micros &&
+                          Object.keys(row.nutrition_snapshot.micros).length > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={isAr ? "المغذيات الدقيقة" : "Micronutrients"}
+                              onClick={() => setMicrosRow(row)}
+                            >
+                              <Info className="h-3.5 w-3.5 text-[var(--muted-2)]" />
+                            </Button>
+                          )}
                         <Button
                           variant="ghost"
                           size="icon"
@@ -610,6 +667,19 @@ export function DiaryView() {
                 onChange={(e) => setForm({ ...form, grams: e.target.value })}
               />
             </div>
+            {/* F1-ب: serving options of the picked row (cup/spoon/portion) —
+                renders ONLY when the row carries them; resolving a serving
+                writes the grams above (the per-100g scaling law downstream
+                is unchanged — criterion 2). */}
+            {composeServingOptions && composeServingOptions.length > 0 && (
+              <div className="col-span-2">
+                <ServingOptionsPicker
+                  isAr={isAr}
+                  options={composeServingOptions}
+                  onGrams={(grams) => setForm({ ...form, grams: String(grams) })}
+                />
+              </div>
+            )}
             <div>
               <Label htmlFor="diary-cal">
                 {isAr ? "سعرات / 100جم" : "Calories / 100g"}
@@ -653,7 +723,27 @@ export function DiaryView() {
               />
             </div>
           </div>
-          <p className="text-xs text-[var(--muted-foreground)]">
+          {/* F1-ب: the picked row's micronutrients, previewed live for the
+              CURRENT grams (the row's per-100g record × grams/100) — neutral
+              values only (حياد الالتزام), source-documented (no invention). */}
+          {composeMicros && (
+            <div className="mt-3">
+              <MicrosPanel
+                isAr={isAr}
+                micros={composeMicros}
+                grams={parseFloat(form.grams) || 0}
+                source={
+                  composeSource === "catalog"
+                    ? {
+                        source: "catalog",
+                        ...(composeTier !== undefined ? { accuracyTier: composeTier } : {}),
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          )}
+          <p className="mt-3 text-xs text-[var(--muted-foreground)]">
             {isAr
               ? "القيم تُحفظ لحظة التسجيل — أي تحديث لاحق لقاعدة الأغذية لا يغيّر ما سجّلته."
               : "Values are frozen at logging time — later food-database updates never change what you logged."}
@@ -667,6 +757,36 @@ export function DiaryView() {
               {isAr ? "تسجيل" : "Log it"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── frozen-micros dialog (F1-ب) ─────────────────────────── */}
+      <Dialog open={!!microsRow} onOpenChange={(o) => !o && setMicrosRow(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {isAr ? "المغذيات الدقيقة" : "Micronutrients"}
+            </DialogTitle>
+          </DialogHeader>
+          {microsRow && (
+            <>
+              <p className="text-sm text-[var(--muted-foreground)]">
+                {isAr && microsRow.name_ar ? microsRow.name_ar : microsRow.name}
+                {" · "}
+                {n1(microsRow.grams)} {isAr ? "جم" : "g"}
+              </p>
+              <MicrosPanel
+                isAr={isAr}
+                micros={microsRow.nutrition_snapshot?.micros}
+                grams={microsRow.grams}
+              />
+              <p className="text-xs text-[var(--muted-foreground)]">
+                {isAr
+                  ? "القيم مجمَّدة لحظة التسجيل — تُعرض من لقطة الصف نفسه بلا أي تقييم."
+                  : "Frozen at logging time — shown from the row's own snapshot, no verdicts."}
+              </p>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 

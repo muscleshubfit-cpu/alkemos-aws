@@ -28,7 +28,11 @@ import {
  Target,
  X,
  Stethoscope,
+ Info,
 } from "lucide-react";
+// F1-ب: the neutral micronutrients panel (the same bilingual,
+// source-documented component the member diary surfaces).
+import { MicrosPanel } from "@/components/foods/MicrosPanel";
 // #5 fix: lazy-load recharts (~600KB) — only loaded when progress tab is opened
 import dynamic from "next/dynamic";
 // Phase 247: ONE weight chart (WeightChart variant="client") — the old
@@ -44,7 +48,7 @@ import { Modal } from "@/components/ui/modal";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 // MOBILE-DRAWER 2026-10-25: the food picker's phone surface — a portal
 // bottom sheet (Radix Dialog) that no clipping container can trap.
-import { Dialog, DialogContent, DialogClose, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogClose, DialogTitle, DialogHeader } from "@/components/ui/dialog";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Card } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -2290,7 +2294,24 @@ function PlanViewerModal({
  // per-100g rows: gram edits recompute from the food the coach actually
  // chose; unbound items keep their numbers until a pick (honesty over
  // guessing — the NOTIF→PLAN lesson).
- const [boundFoods, setBoundFoods] = useState<Record<string, BoundFood>>({});
+ const [boundFoods, setBoundFoods] = useState<Record<string, BoundFood & {
+  // F1-ب: the picked row's serving options + micronutrients ride the
+  // session binding — the chips render from the binding, and the micros
+  // peek scales to the item's CURRENT grams (never persisted into the
+  // plan — display-only, the plan item keeps its historical shape).
+  servingOptions?: FoodSearchRow["servingOptions"];
+  micros?: Record<string, number>;
+  accuracyTier?: number;
+ }>>({});
+
+ // F1-ب: the coach's micros peek (the bound row's own record, scaled to
+ // the item's current grams — neutral display, no verdicts).
+ const [microsPeek, setMicrosPeek] = useState<{
+  name: string;
+  micros: Record<string, number>;
+  grams: number;
+  accuracyTier?: number;
+ } | null>(null);
 
  const pickLibraryFood = (mealIdx: number, itemIdx: number, row: FoodSearchRow) => {
   if (!content || !("meals" in content) || !content.meals[mealIdx]) return;
@@ -2308,7 +2329,18 @@ function PlanViewerModal({
   item.protein_g = scaled.protein_g;
   item.carbs_g = scaled.carbs_g;
   item.fat_g = scaled.fat_g;
-  setBoundFoods((prev) => ({ ...prev, [`${mealIdx}:${itemIdx}`]: { name: row.name, per100g: row.per100g } }));
+  // F1-ب: the pick law is UNCHANGED (parseGrams ?? defaultGrams ?? 100 —
+  // criterion 1); the row's serving options + micros ride the session
+  // binding so the coach can apply a serving with ONE tap below the
+  // amount cell (which writes grams and recalcs through the same
+  // per-100g path — criterion 2).
+  setBoundFoods((prev) => ({ ...prev, [`${mealIdx}:${itemIdx}`]: {
+  name: row.name,
+  per100g: row.per100g,
+  ...(row.servingOptions ? { servingOptions: row.servingOptions } : {}),
+  ...(row.micros ? { micros: row.micros } : {}),
+  ...(row.accuracyTier !== undefined ? { accuracyTier: row.accuracyTier } : {}),
+  } }));
   setContent(recomputeNutritionTotals(newContent));
   toast.success(isAr
    ? "تم اختيار الصنف من المكتبة ✅ — عدّل الجرامات وستُعاد حسابات الخطة كلها تلقائيًا (اضغط «حفظ» للتثبيت)"
@@ -3193,6 +3225,40 @@ function PlanViewerModal({
  </div>
  )}
 
+ {/* F1-ب: the coach's micronutrients peek — the bound row's own record
+     scaled to the item's current grams, shown through the SAME neutral
+     bilingual panel the member diary surfaces (no verdicts — حياد
+     الالتزام). */}
+ <Dialog open={!!microsPeek} onOpenChange={(o) => !o && setMicrosPeek(null)}>
+ <DialogContent className="max-w-md">
+ <DialogHeader>
+ <DialogTitle>{isAr ? "المغذيات الدقيقة" : "Micronutrients"}</DialogTitle>
+ </DialogHeader>
+ {microsPeek && (
+ <>
+ <p className="text-sm text-muted-foreground">
+ {microsPeek.name} · {Math.round(microsPeek.grams)} {isAr ? "جم" : "g"}
+ </p>
+ <MicrosPanel
+ isAr={isAr}
+ micros={microsPeek.micros}
+ grams={microsPeek.grams}
+ source={
+ microsPeek.accuracyTier !== undefined
+ ? { source: "catalog", accuracyTier: microsPeek.accuracyTier }
+ : undefined
+ }
+ />
+ <p className="text-xs text-muted-foreground">
+ {isAr
+ ? "من صف الصنف المختار — عرض فقط ولا يُخزَّن بالخطة (خطة التدريب تحفظ الماكروز)."
+ : "From the picked row — display only, nothing persists into the plan item."}
+ </p>
+ </>
+ )}
+ </DialogContent>
+ </Dialog>
+
  {/* Meals table — PDF-style with numbered items, alternatives, and per-meal totals */}
  {!isWorkout && content && "meals" in content && content.meals?.map((m, mealIdx: number) => (
  <div key={mealIdx} className="rounded-xl border border-border p-4">
@@ -3281,7 +3347,28 @@ function PlanViewerModal({
  <span className="font-medium">{it.food}</span>
  )}
  </td>
- <td className="p-2"><EditCell value={it.amount} onChange={(v) => updateMealItem(mealIdx, itemIdx, "amount", v)} /></td>
+ <td className="p-2">
+ <EditCell value={it.amount} onChange={(v) => updateMealItem(mealIdx, itemIdx, "amount", v)} />
+ {/* F1-ب: serving options of the BOUND row (cup/spoon/portion) — one
+     tap writes the option's grams into the amount cell and the
+     EXISTING recalc path applies the per-100g scaling (criterion 2);
+     renders only when the picked row actually carried them. */}
+ {editMode && boundFoods[`${mealIdx}:${itemIdx}`]?.servingOptions?.length ? (
+ <div className="mt-1 flex flex-wrap gap-1">
+ {boundFoods[`${mealIdx}:${itemIdx}`].servingOptions!.slice(0, 4).map((o) => (
+ <button
+ key={o.id}
+ type="button"
+ onClick={() => updateMealItem(mealIdx, itemIdx, "amount", `${Math.round(o.grams)} ${isAr ? "جرام" : "g"}`)}
+ className="rounded-full border border-input px-2 py-0.5 text-[10px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+ title={isAr ? `تطبيق ${o.label} (${o.grams} جم)` : `Apply ${o.label} (${o.grams}g)`}
+ >
+ {o.label}
+ </button>
+ ))}
+ </div>
+ ) : null}
+ </td>
  <td className="p-2">
  <EditCell value={it.calories} onChange={(v) => updateMealItem(mealIdx, itemIdx, "calories", v)} type="number" />
  {it.protein_g && !editMode && (
@@ -3302,6 +3389,27 @@ function PlanViewerModal({
  </td>
  <td className="p-2">
  <div className="flex items-center gap-1.5">
+ {/* F1-ب: the bound row's micronutrients — an info peek scaled to
+     the item's CURRENT grams (neutral display, no verdicts; never
+     persisted into the plan item). */}
+ {editMode && boundFoods[`${mealIdx}:${itemIdx}`]?.micros && (
+ <button
+ type="button"
+ onClick={() => {
+ const bound = boundFoods[`${mealIdx}:${itemIdx}`]!;
+ setMicrosPeek({
+ name: bound.name,
+ micros: bound.micros!,
+ grams: parseGrams(it.amount) ?? 100,
+ ...(bound.accuracyTier !== undefined ? { accuracyTier: bound.accuracyTier } : {}),
+ });
+ }}
+ className="text-muted-foreground transition-colors hover:text-primary"
+ title={isAr ? "المغذيات الدقيقة للصنف المختار" : "Micronutrients of the picked food"}
+ >
+ <Info className="h-3.5 w-3.5" />
+ </button>
+ )}
  {/* PLAN-EDIT-2026-10-24: the AI item swap rides INSIDE edit mode
      too (it was view-only before) — swap + delete side by side,
      the same cluster the workout editor has. */}
@@ -3661,6 +3769,19 @@ type FoodSearchRow = {
  servingAr?: string;
  servingEn?: string;
  ketoOk?: boolean;
+ // F1-ب (2026-11-29): the row's serving options (cup/spoon/portion) and
+ // micronutrients — additive search fields carried by catalog rows that
+ // have them; the coach's pick surface renders them (serving chips +
+ // micros peek) without touching the historical prefill law.
+ servingOptions?: Array<{
+  id: string;
+  label: string;
+  unit: string;
+  grams: number;
+  defaultAmount: number;
+ }>;
+ micros?: Record<string, number>;
+ accuracyTier?: number;
 };
 
 /**

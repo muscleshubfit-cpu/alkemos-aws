@@ -13,7 +13,11 @@ export type Json =
 /** 0135 (F2-أ) — the nutrition snapshot stored in food_logs.
  * nutrition_snapshot jsonb: the per100g record the member saw at
  * logging time, FROZEN into the row (the four macros are required;
- * fiber/sugar ride along when the picked row carried them). */
+ * fiber/sugar ride along when the picked row carried them).
+ * F1-ب (2026-11-29): `micros` — the picked row's own per-100g
+ * micronutrient record, frozen by the same law. The jsonb column is
+ * schemaless — NO schema change needed (the F2-أ closure report §6.2
+ * promise: the snapshot extends without a migration). */
 export type NutritionSnapshotJson = {
   calories: number;
   protein: number;
@@ -21,6 +25,7 @@ export type NutritionSnapshotJson = {
   fat: number;
   fiber?: number;
   sugar?: number;
+  micros?: Record<string, number>;
 };
 
 export type Database = {
