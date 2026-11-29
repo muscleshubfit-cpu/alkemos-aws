@@ -6,6 +6,7 @@ import {
   callFreeAIFallbackChain,
   INTERLEAVED_FAST_CHAIN,
   INTERLEAVED_STRONGEST_CHAIN,
+  INTERLEAVED_VISION_CHAIN,
   __resetChainRotationForTests,
 } from "@/lib/ai-provider";
 import { __resetCooldownForTests } from "@/lib/ai-provider-cooldown";
@@ -158,9 +159,22 @@ describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () =
         expect(e.tier, `${chain === INTERLEAVED_FAST_CHAIN ? "fast" : "strongest"} gemini`).toBe("tail");
       }
     }
-    // registry mirror: every non-fast spec's declared tail is gemini with role "tail"
+    // F2-ج (owner order 2026-11-30): the VISION chain is the scoped,
+    // owner-ordered exception — gemini LEADS it (the only free vision
+    // transport in the key bundle, cost study §6); every OTHER gemini
+    // entry everywhere stays tail. Pinned here so the exception can
+    // never silently spread.
+    expect(INTERLEAVED_VISION_CHAIN[0]).toMatchObject({
+      provider: "gemini",
+      tier: "strong",
+    });
+    expect(
+      INTERLEAVED_VISION_CHAIN.filter((e) => e.provider === "gemini").every((e) => e.tier === "strong"),
+    ).toBe(true);
+    // registry mirror: every non-fast, non-vision spec's declared tail is
+    // gemini with role "tail"
     for (const [id, spec] of Object.entries(AI_FUNCTION_REGISTRY)) {
-      if (spec.policy.chain === "fast") continue;
+      if (spec.policy.chain === "fast" || spec.policy.chain === "vision") continue;
       const declared = spec.ladder.filter((e) => e.role === "tail");
       expect(declared.map((t) => t.provider), `${id} declared tail`).toEqual(["gemini"]);
     }

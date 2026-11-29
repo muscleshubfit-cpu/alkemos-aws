@@ -191,11 +191,15 @@ describe("ت2 — golden canaries: registry ≡ legacy snapshot ≡ live call-si
     }
   });
 
-  it("every spec's declared chain matches reality: only the evo family rides fast", () => {
+  it("every spec's declared chain matches reality: evo rides fast, the diary vision function rides vision, everything else rides the strongest default", () => {
     for (const [baseId, spec] of Object.entries(AI_FUNCTION_REGISTRY)) {
       const chain = spec.policy.chain;
       if (spec.family === "evo") {
         expect(chain, `${baseId} (evo) must ride fast`).toBe("fast");
+      } else if (spec.family === "diary") {
+        // F2-ج (owner order 2026-11-30): the vision family — the only
+        // ladder an image may ride (gemini inlineData + scout twins).
+        expect(chain, `${baseId} (diary) must ride vision`).toBe("vision");
       } else {
         expect(chain, `${baseId} must not declare a chain (engine strongest default)`).toBeUndefined();
       }
@@ -355,7 +359,7 @@ describe("ت3 — specialization canaries (structural laws)", () => {
 
   it("rotated leads + gemini tail: the declared strongest ladder mirrors the engine's head structure", () => {
     for (const [id, spec] of Object.entries(AI_FUNCTION_REGISTRY)) {
-      if (spec.policy.chain === "fast") continue;
+      if (spec.policy.chain === "fast" || spec.policy.chain === "vision") continue;
       const leadProviders = spec.ladder.filter((e) => e.role === "lead-rotated").map((e) => e.provider);
       expect(
         new Set(leadProviders),

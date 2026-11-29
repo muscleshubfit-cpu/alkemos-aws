@@ -3163,6 +3163,20 @@ export type Database = {
           total_ok: boolean;
         }[];
       };
+      // 0138 (OPENCALORY-F2C-MEAL-SCAN) — the ATOMIC enqueue door for the
+      // meal-scan quota: advisory-locked daily(2/day/member)+monthly(900)
+      // accounting + twin dedup + the ai_jobs insert, one transaction.
+      // Service-role only (revoked from anon/authenticated/public — the
+      // TS route's eligibility gate + sanitizer stand before it).
+      enqueue_meal_scan: {
+        Args: {
+          p_user_id: string;
+          p_daily_limit: number;
+          p_global_cap: number;
+          p_payload: unknown;
+        };
+        Returns: unknown;
+      };
       affiliate_store_track_impressions: {
         Args: {
           p_product_id: string;

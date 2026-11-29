@@ -500,12 +500,29 @@ export function getStatus(override?: Partial<AIConfig> | null): AIConfigStatus {
   };
 }
 
+/** One inline image for VISION calls (F2-ج meal scan — owner order
+ *  2026-11-30 «نفّذ دعم الصور في المحول المناسب مع الحفاظ على توافق بقية
+ *  مزودي الذكاء الاصطناعي»). Raw base64 payload, NO data: URL prefix —
+ *  the native gemini arm maps it to `inlineData` parts and the
+ *  OpenAI-compatible arm maps it to `image_url` content parts. Text-only
+ *  callers (every existing consumer) never set it and their request
+ *  bodies are byte-identical to before. */
+export type AIImageInput = { mimeType: string; data: string };
+
 export type CallAIOptions = {
   systemPrompt?: string;
   temperature?: number;
   maxTokens?: number;
   jsonMode?: boolean;
   timeoutMs?: number;
+  /** F2-ج VISION: inline images riding the call. Only meaningful on the
+   *  vision chain (see INTERLEAVED_VISION_CHAIN) — the chain walk THROWS
+   * on images without chain:"vision" (a vision payload on a text-only
+   * ladder would let a non-vision model hallucinate over an image it
+   *  never saw — a mislabeled-transport class the honest-completion law
+   *  forbids). The single-config callAI accepts it for any provider
+   *  (exact-call semantics, the caller owns the choice). */
+  images?: AIImageInput[];
   /** UNIVERSAL SWITCHER COVERAGE (observational only): labels the calling
    *  subsystem so gemini attempts land in per-feature usage counters
    *  ([gemini-usage] logs + Upstash → weekly report). NEVER changes model
@@ -630,11 +647,25 @@ function geminiBuildBody(
     // (unlike Groq's json_object 400s, Phase 177); parseJSON still guards.
     generationConfig.responseMimeType = "application/json";
   }
+  // F2-ج VISION (2026-11-30): images ride the user turn as `inlineData`
+  // parts AFTER the text part — the generativelanguage REST contract the
+  // MEAL-SCAN-COST-STUDY (§3) identified as the ONLY zero-cost vision
+  // transport in the current key bundle. Text-only calls (no images)
+  // build the exact same body as before — byte-identical, canary-pinned.
+  const textParts: Array<Record<string, unknown>> = [{ text: prompt }];
+  const imageParts = (options.images ?? []).map((img) => ({
+    inlineData: { mimeType: img.mimeType, data: img.data },
+  }));
   return {
     ...(options.systemPrompt
       ? { systemInstruction: { parts: [{ text: options.systemPrompt }] } }
       : {}),
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [
+      {
+        role: "user",
+        parts: imageParts.length > 0 ? [...textParts, ...imageParts] : textParts,
+      },
+    ],
     generationConfig,
     ...(options.googleSearch ? { tools: [{ googleSearch: {} }] } : {}),
   };
@@ -2902,11 +2933,31 @@ export async function callAI(
     return text;
   }
 
-  const messages: Array<{ role: string; content: string }> = [];
+  // F2-ج VISION (2026-11-30): the OpenAI-compatible chat-completions
+  // multimodal content shape — when images ride the call, the user turn
+  // becomes a parts array (text + image_url data URLs). Text-only calls
+  // keep the plain string content (byte-identical to before). Only
+  // vision-capable models should ever receive this (the vision chain's
+  // law — groq llama-4-scout / openrouter :free vision ids).
+  const hasImages = Array.isArray(options.images) && options.images.length > 0;
+  const messages: Array<{ role: string; content: unknown }> = [];
   if (options.systemPrompt) {
     messages.push({ role: "system", content: options.systemPrompt });
   }
-  messages.push({ role: "user", content: prompt });
+  if (hasImages) {
+    messages.push({
+      role: "user",
+      content: [
+        { type: "text", text: prompt },
+        ...options.images!.map((img) => ({
+          type: "image_url",
+          image_url: { url: `data:${img.mimeType};base64,${img.data}` },
+        })),
+      ],
+    });
+  } else {
+    messages.push({ role: "user", content: prompt });
+  }
 
   const body: Record<string, unknown> = {
     model: cfg.model,
@@ -3287,8 +3338,13 @@ export type FallbackChainOptions = CallAIOptions & {
   /** Max entries of the interleaved chain to try (default 2). */
   maxModels?: number;
   /** "strongest" (default) = quality-first interleave.
-   *  "fast"      = speed-first order for interactive streaming chat. */
-  chain?: "strongest" | "fast";
+   *  "fast"      = speed-first order for interactive streaming chat.
+   *  "vision"    = F2-ج (2026-11-30): the vision-capable ladder — the ONLY
+   *               chain images may ride (gemini inlineData native + groq
+   *               llama-4-scout + openrouter :free vision twins). Static
+   *   order like "fast" (no 3-way rotation — the rotated leads are
+   *   text-only models that would hallucinate over an image). */
+  chain?: "strongest" | "fast" | "vision";
   /** UNIVERSAL SWITCHER COVERAGE (2026-08-27 owner directive "نظام التبديل
    *  يتعمل لكل منظومة"): every subsystem labels its own chain calls so any
    *  log line always proves WHICH system used WHICH provider/model/key —
@@ -3480,6 +3536,46 @@ export const INTERLEAVED_FAST_CHAIN: AIChainEntry[] = [
   { provider: "gemini", model: "gemini-3.5-flash", tier: "tail" },
 ];
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * F2-ج VISION CHAIN (2026-11-30 — owner order «نفّذ دعم الصور في المحول
+ * المناسب مع الحفاظ على توافق بقية مزودي الذكاء الاصطناعي» adopting the
+ * MEAL-SCAN-COST-STUDY §6 recommendation): the ONLY ladder an image may
+ * ride. Every entry is a VISION-capable model on a FREE key already in
+ * the bundle:
+ *   1. gemini-3.5-flash — the native inlineData arm, the study's primary
+ *      path (free tier key, no card; per-project rate limits are the
+ *      measured unknown the F2-ج live measurement frame resolves).
+ *   2. groq llama-4-scout-17b-16e-instruct — the study's documented backup
+ *      (multimodal up to 5 images; free tier 1,000 RPD / 500k TPD SHARED
+ *      with the text chain's groq entries — the study §4 conditioning).
+ *   3. openrouter meta-llama/llama-4-scout:free — the study's documented
+ *      contingency (50 req/day per free account, no card; failed requests
+ *      burn the daily allowance — it rides LAST on purpose).
+ * The vision chain NEVER rotates (the 3-way rotated leads are text-only
+ * models — sending an image to a non-vision model is the hallucination
+ * class the guard below throws on), never carries CF entries (§8 agile
+ * roles only), and rides gemini FIRST by the owner's F2-ج order — a
+ * scoped exception to the cancelled gemini-first law, documented in the
+ * registry spec (ai-registry.ts diary:meal-scan) with its evidence.
+ * ───────────────────────────────────────────────────────────────────────── */
+export const INTERLEAVED_VISION_CHAIN: AIChainEntry[] = [
+  {
+    provider: "gemini",
+    model: "gemini-3.5-flash",
+    tier: "strong",
+  },
+  {
+    provider: "groq",
+    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    tier: "strong",
+  },
+  {
+    provider: "openrouter",
+    model: "meta-llama/llama-4-scout:free",
+    tier: "tail",
+  },
+];
+
 export async function callFreeAIFallbackChain(
   prompt: string,
   options: FallbackChainOptions = {},
@@ -3525,13 +3621,18 @@ export async function callFreeAIFallbackChain(
     promptTokens + (options.maxTokens ?? DEFAULT_CHAIN_MODELS * 1024) + 800;
   const groqWindow = GROQ_TPM_WINDOW - promptTokens - GROQ_TPM_RESERVE;
   const groqClampOn = process.env.GROQ_MAX_TOKENS_CLAMP !== "0";
+  // F2-ج: the vision chain's groq entry (llama-4-scout) is NOT subject to
+  // the text-platform 8k window law — scout carries its own model-level
+  // 30k TPM window and a meal-scan payload is ~2-3.5k est (never clamped
+  // in practice). The guard stays for the text chains unchanged.
   const skipGroq =
     options.chain !== "fast" &&
+    options.chain !== "vision" &&
     estTokens > GROQ_TPM_WINDOW &&
     (!groqClampOn || groqWindow < GROQ_CLAMP_FLOOR);
   // Per-entry max_tokens for surviving groq entries (undefined = caller's own).
   const groqClampTokens =
-    options.chain !== "fast" && !skipGroq && estTokens > GROQ_TPM_WINDOW
+    options.chain !== "fast" && options.chain !== "vision" && !skipGroq && estTokens > GROQ_TPM_WINDOW
       ? groqWindow
       : undefined;
   if (skipGroq) {
@@ -3548,13 +3649,26 @@ export async function callFreeAIFallbackChain(
   // the winning attempt can tag the result (untagged → "strong" — the CF
   // agile-role leads' measured default).
   type ChainEntry = { provider: AIProvider; model: string; maxTokens?: number; tier?: AIQualityTier };
+  // F2-ج VISION GUARD: an image payload MUST ride the vision chain — a
+  // text-only ladder would hand the image to a non-vision model (silent
+  // hallucination over an image the model never processed). Loud throw,
+  // never a silent text-only send.
+  if (Array.isArray(options.images) && options.images.length > 0 && options.chain !== "vision") {
+    throw new Error(
+      '[ai-fallback-chain] images require chain:"vision" — a text-only ladder must never receive an image payload (F2-ج vision law)',
+    );
+  }
   let activeChain0: ChainEntry[] =
-    options.chain === "fast" ? INTERLEAVED_FAST_CHAIN : INTERLEAVED_STRONGEST_CHAIN;
+    options.chain === "fast"
+      ? INTERLEAVED_FAST_CHAIN
+      : options.chain === "vision"
+        ? INTERLEAVED_VISION_CHAIN
+        : INTERLEAVED_STRONGEST_CHAIN;
   // Unconditional (pre-343 verbatim): the counter advances on EVERY chain
   // call — fast-chain calls included — so the strongest-chain rotation
   // resumes in phase across mixed call types.
   chainCallSeq += 1;
-  if (options.chain !== "fast") {
+  if (options.chain !== "fast" && options.chain !== "vision") {
     // ── PROVIDER-LEAD ROTATION (2026-08-27 owner directive "parallel or
     // alternating"; 3-way since 2026-09-09; RESTORED on every call by the
     // Phase 5-A Gemini-first cancellation, owner order 2026-10-31) ──

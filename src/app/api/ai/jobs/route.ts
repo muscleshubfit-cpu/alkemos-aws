@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser, requireCoach, authRequired } from "@/lib/auth-server";
-import { checkSwapQuota, checkUnifiedPlanQuota } from "@/lib/tier-limits";
+import { checkSwapQuota, checkUnifiedPlanQuota, checkMealScanQuota } from "@/lib/tier-limits";
 import {
   isAiJobType,
   JOB_GATE,
   JOB_ETA_MINUTES,
   MAX_PAYLOAD_BYTES,
   enqueueAiJob,
+  sanitizeJobPayload,
 } from "@/lib/ai-jobs";
 import { dispatchAiJobsRunner } from "@/lib/ai-runner-dispatch";
 import { dispatchBlogPipeline, usableCoachTopic } from "@/lib/blog-pipeline-dispatch";
 import { aiJobEnqueueBodySchema } from "@/lib/validation/schemas";
+import {
+  MEAL_SCAN_LABELS,
+  MEAL_SCAN_DAILY_LIMIT,
+  MEAL_SCAN_GLOBAL_MONTHLY_CAP,
+} from "@/lib/meal-scan-shared";
 
 /**
  * AI Jobs API — enqueue + poll.
@@ -101,6 +107,117 @@ export async function POST(request: NextRequest) {
 
     // ── Per-type gating BEFORE any write. ──────────────────────────────
     const gate = JOB_GATE[type];
+
+    // ── F2-ج MEAL SCAN (owner order 2026-11-30 — D-3's five clauses +
+    //    the frame's operational decisions): a DEDICATED gate branch —
+    //    the paid-membership eligibility, the kill switch and the
+    //    atomic-quota RPC. This branch RETURNS: meal_scan never rides
+    //    the generic coach/swap-quota paths below, and the enqueue
+    //    itself goes through enqueue_meal_scan (migration 0138 — the
+    //    advisory-locked 2/day + 900/month atomic door), NEVER the
+    //    generic enqueueAiJob.
+    if (gate === "user_meal_scan") {
+      if (!authRequired || !userId) {
+        return NextResponse.json(
+          { error: "Not configured" },
+          { status: 501 },
+        );
+      }
+      const { mealScanEnabled } = await import("@/lib/meal-scan");
+      if (!mealScanEnabled()) {
+        return NextResponse.json(
+          {
+            error: MEAL_SCAN_LABELS.pausedAr,
+            errorEn: MEAL_SCAN_LABELS.pausedEn,
+            code: "disabled",
+          },
+          { status: 503 },
+        );
+      }
+      // D-3 بند 1 — PAID MEMBERSHIPS ONLY (fail-closed on read failure).
+      const quota = await checkMealScanQuota({ userId });
+      if (!quota.eligible) {
+        return NextResponse.json(
+          {
+            error: MEAL_SCAN_LABELS.upgradeAr,
+            errorEn: MEAL_SCAN_LABELS.upgradeEn,
+            code: "subscription_required",
+            subscriptionRequired: true,
+          },
+          { status: 402 },
+        );
+      }
+      // The sanitized payload — the storage path the /api/upload service
+      // built + the HITL prefill context (whitelist law, hostile values
+      // degrade to ""/defaults and the processor refuses an empty path).
+      const clean = sanitizeJobPayload("meal_scan", payload ?? {}) as {
+        storagePath: string;
+      };
+      if (!clean.storagePath) {
+        return NextResponse.json(
+          { error: "Bad request — no uploaded photo path" },
+          { status: 400 },
+        );
+      }
+      const { supabaseAdmin, isSupabaseAdminConfigured } = await import(
+        "@/lib/supabase/admin"
+      );
+      if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+        return NextResponse.json({ error: "Server not configured" }, { status: 501 });
+      }
+      // The atomic door: advisory-locked daily/monthly quota accounting +
+      // twin dedup + the insert — ONE transaction (migration 0138). The
+      // limits arrive from the shared constants (memberships.ts mirrors
+      // the daily number for the advertised limits — canary-pinned).
+      const { data: rpcData, error: rpcError } = await supabaseAdmin.rpc(
+        "enqueue_meal_scan",
+        {
+          p_user_id: userId,
+          p_daily_limit: MEAL_SCAN_DAILY_LIMIT,
+          p_global_cap: MEAL_SCAN_GLOBAL_MONTHLY_CAP,
+          p_payload: clean,
+        },
+      );
+      if (rpcError) {
+        console.error("[api/ai/jobs] meal_scan RPC error:", rpcError.message);
+        return NextResponse.json(
+          { error: "Something went wrong on our side. Please try again in a moment." },
+          { status: 500 },
+        );
+      }
+      const verdict = (rpcData ?? {}) as {
+        ok?: boolean;
+        id?: string;
+        code?: string;
+        used?: number;
+        limit?: number;
+        dedup?: boolean;
+      };
+      if (!verdict.ok) {
+        const daily = verdict.code === "daily_exhausted";
+        return NextResponse.json(
+          {
+            error: daily ? MEAL_SCAN_LABELS.dailyExhaustedAr : MEAL_SCAN_LABELS.globalCapAr,
+            errorEn: daily ? MEAL_SCAN_LABELS.dailyExhaustedEn : MEAL_SCAN_LABELS.globalCapEn,
+            code: daily ? "daily_exhausted" : "global_cap",
+            rateLimited: true,
+            used: verdict.used ?? 0,
+            limit: verdict.limit ?? 0,
+          },
+          { status: 429, headers: { "Retry-After": "3600" } },
+        );
+      }
+      // EVENT-DRIVEN AI DISPATCH LAW — push-trigger the runner.
+      const runnerDispatched = await dispatchAiJobsRunner();
+      return NextResponse.json({
+        jobId: verdict.id,
+        dedup: verdict.dedup === true,
+        etaMinutes: runnerDispatched ? 3 : JOB_ETA_MINUTES,
+        runnerDispatched,
+        message: MEAL_SCAN_LABELS.processingAr,
+      });
+    }
+
     if (gate === "coach") {
       if (authRequired) {
         // AI-QUOTAS 2026-11-14 — MEMBER SELF-SERVICE GENERATION: a client

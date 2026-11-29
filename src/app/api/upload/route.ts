@@ -34,6 +34,7 @@ const ALLOWED_BUCKETS = new Set([
   "questionnaire-photos",
   "progress-photos",
   "receipts",
+  "meal-scans", // F2-ج: transient meal-scan photos (deleted after processing)
 ]);
 
 const ALLOWED_MIME = new Set([
@@ -46,6 +47,15 @@ const ALLOWED_MIME = new Set([
 ]);
 
 const MAX_BYTES = 5 * 1024 * 1024; // mirrors the client-side 5MB guard
+
+/* F2-ج (owner order 2026-11-30): meal-scans photos are TRANSIENT — the
+ * client compresses to ~1024px (≈200-400KB) before uploading, so the
+ * bucket carries a TIGHTER cap (2.5MB — the 0138 bucket limit): a photo
+ * above it means client compression failed, and the vision payload must
+ * stay small (the free-tier token budget — cost study §5). */
+const BUCKET_MAX_BYTES: Record<string, number> = {
+  "meal-scans": 2.5 * 1024 * 1024,
+};
 
 /* SECURITY HARDENING (audit H2, 2026-09-07):
  *   - per-user rate limit: 30 uploads / 10 min (Upstash when configured,
@@ -117,8 +127,14 @@ export async function POST(request: NextRequest) {
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Missing file" }, { status: 400 });
   }
-  if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "File too large (max 5MB)" }, { status: 413 });
+  // F2-ج: the per-bucket cap (meal-scans is tighter than the 5MB default).
+  const bucketRaw = String(form.get("bucket") || "");
+  const sizeCap = BUCKET_MAX_BYTES[bucketRaw] ?? MAX_BYTES;
+  if (file.size > MAX_BYTES || file.size > sizeCap) {
+    return NextResponse.json(
+      { error: `File too large (max ${Math.round(sizeCap / (1024 * 1024))}MB)` },
+      { status: 413 },
+    );
   }
   const mime = (file.type || "application/octet-stream").toLowerCase();
   if (!ALLOWED_MIME.has(mime)) {

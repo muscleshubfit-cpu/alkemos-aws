@@ -60,6 +60,7 @@ export const AI_JOB_TYPES = [
   "article_tool",
   "article_generate",
   "social_post",
+  "meal_scan",
 ] as const;
 
 export type AiJobType = (typeof AI_JOB_TYPES)[number];
@@ -182,7 +183,15 @@ export type AiJobRow = {
 };
 
 /** How a job is authorized at enqueue time. */
-export type JobGate = "coach" | "user_swap_meal" | "user_swap_exercise";
+export type JobGate =
+  | "coach"
+  | "user_swap_meal"
+  | "user_swap_exercise"
+  /** F2-ج: member meal-photo scan — the dedicated eligibility + atomic-quota
+   *  branch in /api/ai/jobs (paid tiers only per D-3 بند 1 + the owner's
+   *  2026-11-30 decisions; the enqueue_meal_scan RPC owns the quota
+   *  atomicity — this gate NEVER rides the generic swap-quota path). */
+  | "user_meal_scan";
 
 export const JOB_GATE: Record<AiJobType, JobGate> = {
   plan_nutrition: "coach",
@@ -197,6 +206,7 @@ export const JOB_GATE: Record<AiJobType, JobGate> = {
   // staff (T-4PILLAR quota bypass). Clients never enqueue them.
   food_item_regenerate: "coach",
   day_regenerate: "coach",
+  meal_scan: "user_meal_scan",
 };
 
 /** UI labels (kept here so client + runner never drift apart). */
@@ -210,6 +220,7 @@ export const JOB_LABELS: Record<AiJobType, { ar: string; en: string }> = {
   article_tool: { ar: "أداة تحسين المقال", en: "Article tool" },
   article_generate: { ar: "توليد مقال كامل", en: "Generate article" },
   social_post: { ar: "منشور سوشيال ميديا", en: "Social post" },
+  meal_scan: { ar: "مسح صورة وجبة", en: "Meal photo scan" },
 };
 
 export function isAiJobType(v: unknown): v is AiJobType {
@@ -497,6 +508,29 @@ export function sanitizeJobPayload(type: AiJobType, raw: unknown): Json {
         topic: str(p.topic, 200),
         content: str(p.content, 12_000),
         articleUrl: /^https?:\/\//.test(String(p.articleUrl || "")) ? str(p.articleUrl, 300) : "",
+      };
+    }
+    case "meal_scan": {
+      // F2-ج (owner order 2026-11-30): the sanitized scan payload — the
+      // storage path the /api/upload service built (STRICT shape: one
+      // owner folder + one file segment — a hostile path degrades to ""
+      // and the processor refuses it), the member's language, the HITL
+      // prefill context (meal period + diary date) and the optional
+      // note (the injection-guard data block rides it inside the prompt
+      // builder — never raw instruction text).
+      const MEAL_KEYS = ["breakfast", "lunch", "dinner", "snack"] as const;
+      const mealKeyRaw = str(p.mealKey, 12);
+      const logDateRaw = str(p.logDate, 10);
+      return {
+        storagePath: /^[^/]+\/[^/]+$/.test(str(p.storagePath, 240))
+          ? str(p.storagePath, 240)
+          : "",
+        lang: p.lang === "en" ? "en" : "ar",
+        note: str(p.note, 400),
+        mealKey: (MEAL_KEYS as readonly string[]).includes(mealKeyRaw)
+          ? mealKeyRaw
+          : "snack",
+        logDate: /^\d{4}-\d{2}-\d{2}$/.test(logDateRaw) ? logDateRaw : "",
       };
     }
   }

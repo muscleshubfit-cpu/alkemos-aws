@@ -159,6 +159,36 @@ is **proprietary and confidential** (see [License](#-license)).
   the `custom` source. Scanner
   `src/components/foods/BarcodeScanner.tsx` (lazy-loaded); data layer
   `src/lib/data/food-custom.ts`
+- **Meal-photo scanning (Wave-3 item F2-ج — paid memberships)** — the
+  diary's add dialog carries a camera button: photograph a whole
+  meal and the AI decomposes it into editable food components. The
+  feature is **exclusive to paid memberships** (premium / pro /
+  coaching — non-eligible members see an honest upgrade card linking
+  the memberships page, never a hidden button), with an **independent
+  daily quota** that renews every day and a platform-wide monthly
+  operations cap that blocks even when individual slots remain (both
+  enforced ATOMICALLY by the `enqueue_meal_scan` RPC — migration
+  0138: an advisory lock serializes every enqueue, successful +
+  in-flight scans both count, a failed scan releases its slot, and a
+  double click returns the same job). Three anti-hallucination
+  defenses ride the pipeline: strict bounded schema validation, then
+  **grounding** (any component matching the curated library or an
+  exact catalog row gets the VERIFIED per-100g values in place of the
+  model's estimate), then a **human-in-the-loop review sheet** — the
+  member edits grams, removes or swaps any component with a
+  documented food, and nothing saves without the explicit confirm.
+  The photo is compressed on the member's device, uploaded to a
+  private transient bucket, and **deleted the moment processing
+  completes** (never stored permanently — the privacy line in the
+  sheet says exactly that). Analysis is asynchronous through the AI
+  job queue (a finished-but-unsaved scan is recovered automatically
+  on the next visit). The AI call rides a dedicated **vision chain**
+  (free-tier vision models only — the transport was extended for
+  images while every existing text path stays byte-identical). Core
+  `src/lib/meal-scan.ts`; schemas
+  `src/lib/ai/schemas-meal-scan.ts`; panel
+  `src/components/diary/MealScanPanel.tsx`; ops kill switch
+  `MEAL_SCAN_ENABLED=0` pauses the feature without a deploy
 - **Serving options + micronutrients (Wave-2 item F1-ب)** — when a picked
   search row carries household servings (cup / spoon / piece / pack —
   the catalog's own `servingOptions`), the add dialog shows a serving

@@ -1028,6 +1028,26 @@ PROBES: list[dict] = [
              "column": "user_id"},
         ],
     },
+    # 0138 — OPENCALORY-F2C-MEAL-SCAN (Wave 3 item 2 of
+    # docs/opencalory-integration-review-2026-11-28/ — owner order
+    # 2026-11-30): the meal-scans private storage bucket (service-role
+    # only, objects deleted after processing — not a PostgREST surface,
+    # unverifiable through the swagger channel) + the ATOMIC enqueue
+    # RPC (advisory-locked daily/monthly quota accounting + twin dedup
+    # + the ai_jobs insert). The RPC is service-role-revoked from every
+    # member-facing role, so the strong probe is STRUCTURAL (the 0137
+    # born-empty posture): the function present in the PostgREST spec.
+    # Quota/dedup/concurrency behavior is pinned by the SQL canary
+    # (src/lib/__tests__/meal-scan.test.ts — the migration contract
+    # block), not by probes.
+    {
+        "file": "20261130100000_0138_meal_scan_foundation.sql",
+        "label": "0138 MEAL-SCAN-FOUNDATION",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_rpc", "rpc": "enqueue_meal_scan"},
+        ],
+    },
 ]# fmt on
 
 

@@ -198,9 +198,9 @@ describe("F3-b (540) — the migration-law objects ship in the same commit", () 
   it("INDEX.md carries the 0123 + data rows and the heading is bumped to the newest file", () => {
     const index = read(INDEX_MD);
     expect(index).toContain("| 0123 |");
-    // bumped 0136 → 0137 by the F2-ب barcode-scan frame (2026-11-29):
+    // bumped 0137 → 0138 by the F2-ج meal-scan frame (2026-11-30):
     // the pin exists to force exactly this same-commit update.
-    expect(index).toMatch(/الترقيم 0001 → 0137/);
+    expect(index).toMatch(/الترقيم 0001 → 0138/);
   });
 
   it("types.ts carries both new tables (the migration-law regeneration)", () => {

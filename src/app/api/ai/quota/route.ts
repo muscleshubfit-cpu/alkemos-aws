@@ -4,6 +4,7 @@ import {
   countTodayChatUsage,
   checkUnifiedPlanQuota,
   checkSwapQuota,
+  checkMealScanQuota,
   evoChatLimitFor,
 } from "@/lib/tier-limits";
 import {
@@ -66,6 +67,16 @@ export async function GET(request: NextRequest) {
       },
       nutrition: { ...blockedQuota, weeklyUsed: 0, weeklyLimit: null },
       workout: { ...blockedQuota, weeklyUsed: 0, weeklyLimit: null },
+      // F2-ج: anonymous callers are never eligible (paid-only — D-3 بند 1).
+      mealScan: {
+        eligible: false,
+        used: 0,
+        limit: 0,
+        remaining: 0,
+        globalUsed: 0,
+        globalCap: 0,
+        subscriptionRequired: true,
+      },
     });
   }
 
@@ -88,6 +99,16 @@ export async function GET(request: NextRequest) {
       },
       nutrition: { used: 0, limit: null, unlimited: true, weeklyUsed: 0, weeklyLimit: null },
       workout: { used: 0, limit: null, unlimited: true, weeklyUsed: 0, weeklyLimit: null },
+      // F2-ج: guests are never eligible (paid-only — D-3 بند 1).
+      mealScan: {
+        eligible: false,
+        used: 0,
+        limit: 0,
+        remaining: 0,
+        globalUsed: 0,
+        globalCap: 0,
+        subscriptionRequired: true,
+      },
       staff: true,
     });
   }
@@ -142,6 +163,13 @@ export async function GET(request: NextRequest) {
     subscriptionRequired: swapReadout.subscriptionRequired,
   };
 
+  // F2-ج (owner order 2026-11-30): the meal-scan quota meter — the same
+  // counts the enqueue RPC enforces (meter == enforcement law), served
+  // so the diary can preflight BEFORE uploading a photo (never upload
+  // into a wall). Paid-members-only eligibility + 2/day + the global
+  // monthly cap, all read-only here.
+  const mealScan = await checkMealScanQuota({ userId: auth.id });
+
   return NextResponse.json({
     chat: {
       used: chatUsed,
@@ -156,5 +184,14 @@ export async function GET(request: NextRequest) {
     },
     nutrition: { ...unified, weeklyUsed: 0, weeklyLimit: null },
     workout: { ...unified, weeklyUsed: 0, weeklyLimit: null },
+    mealScan: {
+      eligible: mealScan.eligible,
+      used: mealScan.used,
+      limit: mealScan.limit,
+      remaining: mealScan.remaining,
+      globalUsed: mealScan.globalUsed,
+      globalCap: mealScan.globalCap,
+      subscriptionRequired: mealScan.reason === "subscription_required",
+    },
   });
 }

@@ -44,6 +44,8 @@ import {
   callGroundedSearch,
   INTERLEAVED_FAST_CHAIN,
   INTERLEAVED_STRONGEST_CHAIN,
+  INTERLEAVED_VISION_CHAIN,
+  type AIImageInput,
   type AIProvider,
   type AIQualityTier,
   type FallbackChainOptions,
@@ -144,13 +146,16 @@ const LEGACY_POLICIES: Record<string, LegacyPolicy> = {
 
 /** ALLOWED call-site overrides — the closed list (design §6-ج).
  *  systemPrompt / onDelta are call context; maxTokens is the payload
- *  contract (conditional variants such as social-posts linkedin 2600).
+ *  contract (conditional variants such as social-posts linkedin 2600);
+ *  images is F2-ج vision call context (the inline payload a vision
+ *  function rides — the ONLY current consumer is diary:meal-scan).
  *  Routing policy (maxModels/timeoutMs/chain/jsonMode/temperature/tag)
  *  is registry-owned and any attempt to set it throws. */
 export interface AICallOverrides {
   systemPrompt?: string;
   onDelta?: (chunk: string) => void;
   maxTokens?: number;
+  images?: AIImageInput[];
 }
 
 const FORBIDDEN_OVERRIDES = [
@@ -210,6 +215,7 @@ export function resolveFunction(
     ...(overrides?.systemPrompt !== undefined ? { systemPrompt: overrides.systemPrompt } : {}),
     ...(overrides?.onDelta !== undefined ? { onDelta: overrides.onDelta } : {}),
     ...(overrides?.maxTokens !== undefined ? { maxTokens: overrides.maxTokens } : {}),
+    ...(overrides?.images !== undefined ? { images: overrides.images } : {}),
   };
   return { effectiveId, spec, options };
 }
@@ -350,11 +356,16 @@ export function resolveEffectiveChain(
     throw new Error(`[ai-router] resolveEffectiveChain: unknown id "${id}"`);
   }
   const spec = hit.spec;
-  const chain: "strongest" | "fast" = spec.policy.chain ?? "strongest";
+  const chain: "strongest" | "fast" | "vision" = spec.policy.chain ?? "strongest";
   const configured = new Set(ctx.configuredProviders);
 
   type ChainEntry = { provider: AIProvider; model: string; maxTokens?: number; tier?: AIQualityTier };
-  let active: ChainEntry[] = chain === "fast" ? [...INTERLEAVED_FAST_CHAIN] : [...INTERLEAVED_STRONGEST_CHAIN];
+  let active: ChainEntry[] =
+    chain === "fast"
+      ? [...INTERLEAVED_FAST_CHAIN]
+      : chain === "vision"
+        ? [...INTERLEAVED_VISION_CHAIN]
+        : [...INTERLEAVED_STRONGEST_CHAIN];
 
   // R3 payload estimate + per-entry clamp decision (engine law).
   const promptTokens = Math.ceil(ctx.promptChars / 4);

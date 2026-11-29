@@ -271,6 +271,26 @@ async function main(): Promise<void> {
           failedLabels.push(label);
           console.error(`[ai-jobs] ✗ ${label} FAILED permanently: ${message}`);
           console.log(`::error::AI job ${job.job_type} failed permanently: ${message.slice(0, 180)}`);
+          // F2-ج (owner order 2026-11-30 decision 5 — no permanent image
+          // storage): a PERMANENTLY failed meal_scan deletes its photo —
+          // the retries are over, the object must not outlive the job.
+          // The member's quota was already released (failed rows never
+          // count — the success-only convention). Best-effort: the sweep
+          // below is the safety net.
+          if (job.job_type === "meal_scan") {
+            try {
+              const { deleteMealScanImage } = await import("../../src/lib/meal-scan");
+              const path = String(job.payload?.storagePath ?? "");
+              if (path) {
+                const removed = await deleteMealScanImage(path);
+                console.log(
+                  `[ai-jobs] meal-scan image ${removed ? "deleted" : "delete FAILED (sweep will retry)"}: ${path.slice(0, 60)}`,
+                );
+              }
+            } catch (e) {
+              console.warn("[ai-jobs] meal-scan image cleanup failed:", e instanceof Error ? e.message : e);
+            }
+          }
         } else if (outcome.outcome === "lost") {
           // INF-15 (P2-5): the row stopped being `processing` underneath us
           // (reaped mid-catch / re-claimed). Never counted as a permanent
@@ -303,6 +323,18 @@ async function main(): Promise<void> {
   }
 
   console.log(`\n[ai-jobs] ══ summary: done=${done} failedPermanent=${failed}`);
+
+  // F2-ج: the meal-scans orphan sweep — delete photo objects older than
+  // 24h (success + permanent-failure deletions happen first; this catches
+  // crash windows, reaped rows and never-enqueued uploads). Owner order
+  // 2026-11-30 decision 5: NO permanent image storage, structurally.
+  try {
+    const { sweepMealScanImages } = await import("../../src/lib/meal-scan");
+    await sweepMealScanImages();
+  } catch (e) {
+    console.warn("[ai-jobs] meal-scan sweep skipped:", e instanceof Error ? e.message : e);
+  }
+
   if (failed > 0) {
     // HONEST RUN COLOR: permanent failures → exit 1 → the workflow run
     // shows RED. A green run now genuinely means every claimed job landed.

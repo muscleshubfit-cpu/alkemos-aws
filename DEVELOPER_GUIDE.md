@@ -221,7 +221,7 @@ src/
 3. **Client-side tier resolution**: `useMembershipTier` يجلب المستوى من جدول الاشتراكات.
 4. **Navigation adapter**: `useNav` يحوّل `navigate("view")` إلى URL حقيقي.
 5. **AI unified layer**: كل نداء نموذج يمر عبر `src/lib/ai-provider.ts` (سلاسل متسلسلة + وضع سباق) بتوجيه من `src/lib/ai-registry.ts`.
-6. **AI jobs queue**: الأعمال الطويلة (توليد الخطط، استبدالات، مدونة) صفوف في `ai_jobs` يعالجها runner على GitHub Actions — لا توليد ثقيل داخل طلبات HTTP.
+6. **AI jobs queue**: الأعمال الطويلة (توليد الخطط، استبدالات، مدونة، مسح صور الوجبات F2-ج) صفوف في `ai_jobs` يعالجها runner على GitHub Actions — لا توليد ثقيل داخل طلبات HTTP. مسح الوجبات: بوابة استحقاق (عضويات مدفوعة) + باب حصة ذري `enqueue_meal_scan` (ميجريشن 0138) بسلسلة رؤية مخصصة (vision chain)، والصورة تُحذف فور اكتمال المعالجة.
 7. **PDF export بدون مكتبات**: Canvas 2D → JPEG → PDF 1.4 مبنية يدويًا (`result-png-export.ts`).
 8. **ISR + كاش حافة مُدار**: صفحات عامة بـ revalidate زمني + تطهير حافة Cloudflare عند التغييرات (أدمن/مدرب).
 

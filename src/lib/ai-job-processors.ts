@@ -45,6 +45,10 @@ import { supabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 // and the member's client-side apply — one definition, every swap surface.
 import { dayBudgetClosureViolation } from "@/lib/plan-ai-validation";
 import { decideSwapPlanOwnership } from "@/lib/plan-swap-ownership";
+// F2-ج (owner order 2026-11-30): the meal-scan processor core — download →
+// vision chain → strict Zod → grounding → image deletion. The processor
+// entry here is a thin wrapper (the law: one registry, thin entries).
+import { processMealScanJob } from "@/lib/meal-scan";
 
 import type { PlanContent } from "@/lib/data/plans";
 import type { SocialPlatform, SocialTone } from "@/lib/social-posts";
@@ -1625,4 +1629,10 @@ export const PROCESSORS: Record<
   },
   article_generate: runArticleGenerate,
   social_post: runSocialPost,
+  // F2-ج: paid-members meal-photo scan — eligibility + atomic quota were
+  // enforced at enqueue (the enqueue_meal_scan RPC); the processor owns
+  // the vision call, the three anti-hallucination defenses' server half
+  // (Zod + grounding) and the no-permanent-storage guarantee (the image
+  // is deleted the moment processing completes).
+  meal_scan: processMealScanJob,
 };

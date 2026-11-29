@@ -364,6 +364,120 @@ export async function GET(request: NextRequest) {
     /* advisory strip only */
   }
 
+  // ── F2-ج MEAL-SCAN LIVE MEASUREMENT STRIP (owner order 2026-11-30
+  // «نفّذ قياسًا حيًا للاستهلاك والحصص ومعدلات الفشل قبل اعتماد
+  // الإطلاق»): consumption + quota + failure-rate visibility for the
+  // meal-scan feature, read from ai_jobs truth (the SAME population the
+  // enqueue RPC counts — meter == enforcement). Advisory, degrades open
+  // (null keeps the panel honest without it).
+  let mealScan: {
+    todayDone: number;
+    todayFailed: number;
+    todayQueued: number;
+    monthDone: number;
+    monthFailed: number;
+    monthActive: number;
+    distinctMembers: number;
+    dailyLimit: number;
+    globalCap: number;
+    globalUsed: number;
+    failureRatePct: number;
+    avgItems: number;
+    groundedSharePct: number;
+    providers: Array<{ provider: string; model: string; scans: number }>;
+  } | null = null;
+  try {
+    const { MEAL_SCAN_DAILY_LIMIT, MEAL_SCAN_GLOBAL_MONTHLY_CAP } = await import(
+      "@/lib/meal-scan-shared"
+    );
+    const dayStart = new Date(
+      Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate()),
+    ).toISOString();
+    const monthStart = new Date(
+      Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), 1),
+    ).toISOString();
+    const { data: msRows, error: msErr } = await supabaseAdmin
+      .from("ai_jobs")
+      .select("status, requested_by, created_at, result")
+      .eq("job_type", "meal_scan")
+      .gte("created_at", monthStart)
+      .limit(1000);
+    if (!msErr && Array.isArray(msRows)) {
+      const monthRows = msRows as Array<{
+        status?: string | null;
+        requested_by?: string | null;
+        created_at?: string | null;
+        result?: Record<string, unknown> | null;
+      }>;
+      const dayRows = monthRows.filter(
+        (r) => (r.created_at ?? "") >= dayStart,
+      );
+      const monthDone = monthRows.filter((r) => r.status === "done").length;
+      const monthFailed = monthRows.filter((r) => r.status === "failed").length;
+      const monthActive = monthRows.filter((r) =>
+        r.status === "queued" || r.status === "processing" || r.status === "done",
+      ).length;
+      const doneResults = monthRows
+        .filter((r) => r.status === "done")
+        .map((r) => r.result)
+        .filter((r): r is Record<string, unknown> => !!r && typeof r === "object");
+      const itemCounts = doneResults.map((r) =>
+        Array.isArray(r.items) ? r.items.length : 0,
+      );
+      const groundedCounts = doneResults.map((r) =>
+        typeof r.groundedCount === "number" ? r.groundedCount : 0,
+      );
+      const totalItems = itemCounts.reduce((a, b) => a + b, 0);
+      const totalGrounded = groundedCounts.reduce((a, b) => a + b, 0);
+      const providerMap = new Map<string, number>();
+      for (const r of doneResults) {
+        const key = `${String(r.provider ?? "?")}/${String(r.model ?? "?")}`;
+        providerMap.set(key, (providerMap.get(key) ?? 0) + 1);
+      }
+      mealScan = {
+        todayDone: dayRows.filter((r) => r.status === "done").length,
+        todayFailed: dayRows.filter((r) => r.status === "failed").length,
+        todayQueued: dayRows.filter(
+          (r) => r.status === "queued" || r.status === "processing",
+        ).length,
+        monthDone,
+        monthFailed,
+        monthActive,
+        distinctMembers: new Set(
+          monthRows.map((r) => r.requested_by).filter(Boolean),
+        ).size,
+        dailyLimit: MEAL_SCAN_DAILY_LIMIT,
+        globalCap: MEAL_SCAN_GLOBAL_MONTHLY_CAP,
+        globalUsed: monthActive,
+        failureRatePct:
+          monthDone + monthFailed > 0
+            ? Math.round((monthFailed / (monthDone + monthFailed)) * 100)
+            : 0,
+        avgItems: doneResults.length > 0
+          ? Math.round((totalItems / doneResults.length) * 10) / 10
+          : 0,
+        groundedSharePct:
+          totalItems > 0 ? Math.round((totalGrounded / totalItems) * 100) : 0,
+        providers: [...providerMap.entries()]
+          .map(([key, scans]) => {
+            const [provider, model] = key.split("/");
+            return { provider, model, scans };
+          })
+          .sort((a, b) => b.scans - a.scans)
+          .slice(0, 6),
+      };
+      // The global cap is a HARD block — surface proximity loudly when
+      // the month's active population crosses 80% of it.
+      if (mealScan.globalUsed >= Math.floor(MEAL_SCAN_GLOBAL_MONTHLY_CAP * 0.8)) {
+        issues.push(
+          `⚠ مسح الصور استهلك ${mealScan.globalUsed} من السقف الشهري ${MEAL_SCAN_GLOBAL_MONTHLY_CAP} — المنصة ستوقف الميزة صادقة عند بلوغ السقف حتى نهاية الشهر`,
+        );
+      }
+    }
+  } catch {
+    /* meal-scan strip is best-effort — panel stays honest without it */
+  }
+
   return NextResponse.json({
     counts,
     oldestQueuedMinutes: oldestQueuedMinutes === null ? null : Math.round(oldestQueuedMinutes),
@@ -375,6 +489,7 @@ export async function GET(request: NextRequest) {
     providerUsage,
     tavilyQuota,
     exaQuota,
+    mealScan,
     // CLEARABLE-SCOPE CONTRACT (2026-10-30, owner order «زر مسح التنبيه يعرض
     // تم مسح 0 بينما يظل التنبيه الأحمر 0/6 pair_id ظاهرًا»): the issues array
     // mixes FAILED ai_jobs rows (transient diagnostics the DELETE actually

@@ -26,6 +26,7 @@ import {
   Pencil,
   Info,
   ScanLine,
+  Camera,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -59,6 +60,8 @@ import type { FoodLog } from "@/lib/supabase/types";
 import { ServingOptionsPicker } from "@/components/foods/ServingOptionsPicker";
 import { MicrosPanel } from "@/components/foods/MicrosPanel";
 import { BarcodeScanner } from "@/components/foods/BarcodeScanner";
+// F2-ج: the meal-photo scan panel (capture → queue → HITL review).
+import { MealScanPanel } from "@/components/diary/MealScanPanel";
 import {
   findCustomByBarcode,
   upsertCustomFood,
@@ -180,6 +183,9 @@ export function DiaryView() {
   // (his saved custom food, or a HITL completion — needsCompletion /
   // not-found — whose values save to food_custom on log).
   const [scanOpen, setScanOpen] = useState(false);
+  // F2-ج: the meal-photo scan panel state (paid-members eligibility is
+  // enforced server-side; the panel renders the honest upgrade surface).
+  const [mealScanOpen, setMealScanOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanFlow, setScanFlow] = useState<"none" | "resolved" | "custom">("none");
   const [scanTier, setScanTier] = useState<number | undefined>(undefined);
@@ -777,7 +783,7 @@ export function DiaryView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAr ? "ابحث عن صنف غذائي أو اكتب الصنف يدويًا…" : "Search foods or type your own…"}
-              className="ps-10 pe-12"
+              className="ps-10 pe-20"
               autoComplete="off"
             />
             {/* F2-ب — the scan button: one tap replaces the typing (the
@@ -795,6 +801,18 @@ export function DiaryView() {
               ) : (
                 <ScanLine className="h-4 w-4" />
               )}
+            </button>
+            {/* F2-ج — the MEAL-PHOTO scan button: one photo instead of
+                typing a whole meal (paid memberships — D-3 بند 1; the
+                server gate is the authority, this is the honest entry). */}
+            <button
+              type="button"
+              onClick={() => setMealScanOpen(true)}
+              aria-label={isAr ? "مسح صورة الوجبة" : "Scan a meal photo"}
+              title={isAr ? "مسح صورة الوجبة" : "Scan a meal photo"}
+              className="absolute end-9 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--tint)] hover:text-[var(--foreground)]"
+            >
+              <Camera className="h-4 w-4" />
             </button>
             {searching && !scanning && (
               <Loader2 className="absolute end-10 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[var(--muted-foreground)]" />
@@ -983,6 +1001,19 @@ export function DiaryView() {
         isAr={isAr}
         onCode={(raw) => void handleBarcode(raw)}
         onClose={() => setScanOpen(false)}
+      />
+
+      {/* ── meal-photo scan panel (F2-ج): capture → queue → HITL review →
+          explicit confirm → diary save. Always mounted so the recovery
+          card (a finished-but-unsaved scan) surfaces on the next visit. */}
+      <MealScanPanel
+        open={mealScanOpen}
+        onClose={() => setMealScanOpen(false)}
+        isAr={isAr}
+        profileId={profile?.id ?? ""}
+        date={date}
+        mealKey={addMeal}
+        onSaved={() => void load()}
       />
 
       {/* ── frozen-micros dialog (F1-ب) ─────────────────────────── */}

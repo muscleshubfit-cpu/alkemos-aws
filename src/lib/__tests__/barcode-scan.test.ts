@@ -605,7 +605,9 @@ describe("F2-ب — the 0137 migration contract (food_custom + CHECK extension)"
   it("INDEX.md carries the 0137 row and the heading is bumped (the migration-law pin)", () => {
     expect(INDEX_MD).toContain("| 0137 |");
     expect(INDEX_MD).toContain("0137_food_custom_barcode_foundation.sql");
-    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0137/);
+    // bumped 0137 → 0138 by the F2-ج meal-scan frame (2026-11-30):
+    // the pin exists to force exactly this same-commit update.
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0138/);
   });
 
   it("the probe registry carries the strong 0137 row (structural — the born-empty posture)", () => {

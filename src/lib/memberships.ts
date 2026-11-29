@@ -70,6 +70,15 @@ export type MembershipLimits = {
   // swaps COMBINED, success-only (plan_swaps ledger), renewed on the
   // subscription cycle window. free = 0 → subscriber-only.
   evoSwapMonthlyLimit: number;
+  // MEAL-PHOTO SCAN daily quota (F2-ج — owner order 2026-11-30 #2:
+  // «حصة كل عضو صورتان يوميًا، تتجدد يوميًا وليس شهريًا» — D-3 بند 2's
+  // independent quota, amended to DAILY renewal). FREE = 0 (paid-only —
+  // D-3 بند 1); every paid tier carries the SAME flat number (NOT
+  // aggregated per tier — a stacked member still gets exactly 2/day; the
+  // equality with MEAL_SCAN_DAILY_LIMIT in meal-scan-shared.ts is
+  // canary-pinned). The 900/month GLOBAL ops cap lives with the feature
+  // (meal-scan-shared.ts), not per-tier.
+  mealScanDailyLimit: number;
   // EVO advanced features
   evoPatternAnalysis: boolean;
   evoCrossSessionMemory: boolean;
@@ -124,6 +133,8 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       // Unified monthly swap quota (completion order §1): free = 0 —
       // swaps are subscriber-only, like generation.
       evoSwapMonthlyLimit: 0,
+      // Meal-photo scan (F2-ج): free = 0 — paid-membership-only feature.
+      mealScanDailyLimit: 0,
       evoPatternAnalysis: false,
       evoCrossSessionMemory: false,
       evoSaveBodyData: false,
@@ -184,6 +195,9 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       // Unified monthly swap quota (completion order 2026-11-14 §1: 8 —
       // meal or exercise swaps from the SAME quota, never split).
       evoSwapMonthlyLimit: 8,
+      // Meal-photo scan (F2-ج): the flat member daily quota (owner order
+      // 2026-11-30 #2 — same for every paid tier, never aggregated).
+      mealScanDailyLimit: 2,
       evoPatternAnalysis: false,
       evoCrossSessionMemory: true,
       evoSaveBodyData: true,
@@ -200,6 +214,7 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       "EVO: محادثة غير محدودة",
       "توليد 4 خطط بالذكاء الاصطناعي شهريًا (تغذية أو تمرين من الحصة نفسها)",
       "8 تبديلات شهريًا (وجبات أو تمارين من الحصة نفسها) — حصة مستقلة عن التوليد تتجدد مع دورة الاشتراك",
+      "مسح صورة الوجبة بالذكاء الاصطناعي (حصتان يوميًا — حصة مستقلة تتجدد يوميًا)",
       "إدارة أوسع لخططك ومحفوظاتك: سعة أكبر وتصدير كامل",
       "EVO: محادثتك محفوظة وتُستعاد عبر أجهزتك",
       "مخطط الوجبات (6 وجبات، حفظ 10)",
@@ -208,6 +223,7 @@ export const MEMBERSHIPS: MembershipInfo[] = [
     featuresEn: [
       "All Free features",
       "EVO: unlimited chat",
+      "AI meal-photo scan (2/day — an independent quota, renews daily)",
       "AI plans: 4 generations/month (nutrition or workout, one quota)",
       "8 swaps/month (meal or exercise, one quota) — independent from generation, renewing with your subscription cycle",
       "Broader management for your plans & saves: bigger capacity, full export",
@@ -238,6 +254,9 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       // Unified monthly swap quota (completion order 2026-11-14 §1: 16 —
       // meal or exercise swaps from the SAME quota, never split).
       evoSwapMonthlyLimit: 16,
+      // Meal-photo scan (F2-ج): the flat member daily quota (owner order
+      // 2026-11-30 #2 — same for every paid tier, never aggregated).
+      mealScanDailyLimit: 2,
       evoPatternAnalysis: true,
       evoCrossSessionMemory: true,
       evoSaveBodyData: true,
@@ -253,6 +272,7 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       "كل مميزات بريميوم",
       "توليد 8 خطط بالذكاء الاصطناعي شهريًا (تغذية أو تمرين من الحصة نفسها)",
       "16 تبديلًا شهريًا (وجبات أو تمارين من الحصة نفسها) — حصة مستقلة عن التوليد تتجدد مع دورة الاشتراك",
+      "مسح صورة الوجبة بالذكاء الاصطناعي (حصتان يوميًا — حصة مستقلة تتجدد يوميًا)",
       "مخطط الوجبات (8 وجبات، 50 جدول)",
       "200 نتيجة محفوظة + تحميل",
       "بدون إعلانات",
@@ -261,6 +281,7 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       "All Premium features",
       "AI plans: 8 generations/month (nutrition or workout, one quota)",
       "16 swaps/month (meal or exercise, one quota) — independent from generation, renewing with your subscription cycle",
+      "AI meal-photo scan (2/day — an independent quota, renews daily)",
       "Meal Planner (8 meals, 50 plans)",
       "200 saved results + export",
       "No ads",
@@ -285,6 +306,9 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       evoChatDailyLimit: null,
       aiPlanMonthlyLimit: 8,
       evoSwapMonthlyLimit: 16,
+      // Meal-photo scan (F2-ج): the flat member daily quota (owner order
+      // 2026-11-30 #2 — same for every paid tier, never aggregated).
+      mealScanDailyLimit: 2,
       evoPatternAnalysis: true,
       evoCrossSessionMemory: true,
       evoSaveBodyData: true,

@@ -62,7 +62,8 @@ export type AIFunctionFamily =
   | "social" // social post generation (social-posts.ts)
   | "recipes" // the healthy-recipes pipeline (recipe:* — HEALTHY-RECIPES-PLATFORM 2026-11-10)
   | "demo" // visitor synchronous demo surfaces (Vercel, EVO-style)
-  | "tools"; // the ai_jobs article tools (ai-job-processors.ts)
+  | "tools" // the ai_jobs article tools (ai-job-processors.ts)
+  | "diary"; // the member food-diary AI features (meal scan F2-ج — meal-scan.ts)
 
 /** One ladder slot. `role` is declared, never implied:
  *  - "lead-rotated": the strongest-chain 3-way rotation candidate
@@ -103,8 +104,10 @@ export interface AIFunctionPolicy {
   temperature?: number;
   jsonMode?: boolean;
   /** Which global chain the function rides (absent = "strongest", the
-   *  engine default). "fast" never rotates BY DESIGN (speed law). */
-  chain?: "strongest" | "fast";
+   *  engine default). "fast" never rotates BY DESIGN (speed law);
+   *  "vision" (F2-ج) is the only ladder an image may ride — static
+   *  order like "fast" (the rotated leads are text-only models). */
+  chain?: "strongest" | "fast" | "vision";
   /** The time-pocket governor the engine clamps against (52s Vercel /
    *  480–600s GHA via env — per-surface, unchanged). */
   budgetEnv?: "AI_CHAIN_TOTAL_BUDGET_MS";
@@ -479,6 +482,94 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       since: "coach normalize path",
       rationale: "Faithful text→JSON extraction (low temperature), Vercel 52s-clamped.",
       evidence: "plan-generator.ts:2027 option block (audit §3-ب row 28)",
+    },
+  },
+
+  /* ═══════════════════════ FAMILY: diary ═══════════════════════ */
+
+  "diary:meal-scan": {
+    id: "diary:meal-scan",
+    family: "diary",
+    role: {
+      json: true,
+      streaming: false,
+      language: "both",
+      // The image (~1,300 tokens) + prompt (~350) + output (~800-1,800)
+      // — the MEAL-SCAN-COST-STUDY §5 measured model (~2.4k total).
+      payloadClass: "medium",
+    },
+    // F2-ج (owner order 2026-11-30 «ابدأ تنفيذ البند F2-ج … نفّذ دعم الصور
+    // في المحول المناسب»): the ONLY vision function of the platform. The
+    // ladder IS the engine's INTERLEAVED_VISION_CHAIN (gemini first — a
+    // scoped, owner-ordered exception to the cancelled gemini-first law:
+    // gemini is the only FREE vision transport in the current key bundle
+    // per the cost study §6; groq scout + openrouter :free ride as the
+    // study's documented backup/contingency).
+    ladder: [
+      {
+        provider: "gemini",
+        model: "gemini-3.5-flash",
+        role: "fixed-lead",
+        evidence: {
+          source:
+            "MEAL-SCAN-COST-STUDY-F2C §6 recommendation (owner-adopted 2026-11-30) — inlineData on the free-tier key; per-project rate limits resolved by the F2-ج live measurement frame",
+          status: "wave-2-pending",
+        },
+      },
+      {
+        provider: "groq",
+        model: "meta-llama/llama-4-scout-17b-16e-instruct",
+        evidence: {
+          source:
+            "MEAL-SCAN-COST-STUDY-F2C §4 (multimodal ≤5 images · free 1,000 RPD / 500k TPD shared with the text chains) — the documented backup",
+          status: "wave-2-pending",
+        },
+      },
+      {
+        provider: "openrouter",
+        model: "meta-llama/llama-4-scout:free",
+        role: "tail",
+        evidence: {
+          source:
+            "MEAL-SCAN-COST-STUDY-F2C §4/§5 (50 req/day per free account, no card; failed requests burn the daily allowance — rides LAST on purpose)",
+          status: "wave-2-pending",
+        },
+      },
+    ],
+    policy: {
+      // Deterministic identification task — the audit's structured band
+      // floor (INF-9) and the source implementation's temperature 0.
+      temperature: 0.1,
+      // Source parity: 3,200 output tokens cover a 15-item decomposition
+      // with the 18-key micros record (the study §5 output model ~800-1,800).
+      maxTokens: 3200,
+      jsonMode: true,
+      // Vision inference is slower than text — 60s per model on the GHA
+      // runner (the source's 25s was a synchronous-route cap; the queue
+      // has no user waiting). Budget: 480000/3 = 160s ≫ 60s (caller-bound).
+      timeoutMs: 60_000,
+      maxModels: 3,
+      chain: "vision",
+      budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",
+    },
+    gates: [
+      "schemas-meal-scan Zod (strict positive/bounded)",
+      "grounding: library findFoodForAIItem + catalog exact-match (hallucinated macros replaced)",
+      "HITL — no save without member review + explicit confirm (D-3 بند 5)",
+    ],
+    metering: { scope: "diary:meal-scan" },
+    entry: {
+      surface: "ai_jobs",
+      trigger:
+        "member meal photo → eligibility gate (paid tiers, D-3 بند 1) + atomic daily/monthly quota RPC → ai_jobs queue (success-only, image deleted after processing)",
+    },
+    knobs: ["AI_CHAIN_TOTAL_BUDGET_MS", "GEMINI_MODEL", "MEAL_SCAN_ENABLED"],
+    doc: {
+      since: "2026-11-30 (F2-ج executive frame — owner order; D-3 five clauses + the 2026-11-30 operational decisions: paid-only · 2 scans/day/member · 900/month global cap)",
+      rationale:
+        "Meal-photo decomposition for the food diary: ONE vision call per scan on the free-tier vision chain, three anti-hallucination defenses (strict Zod + grounding to the curated library/catalog + mandatory HITL review before any save). The image never persists — deleted the moment processing completes (owner decision 5).",
+      evidence:
+        "src/lib/ai/schemas-meal-scan.ts (adapted from the MIT source — study §2) · src/lib/meal-scan.ts (processor core) · docs/archive/MEAL-SCAN-COST-STUDY-F2C-2026-11-29.md §2/§4/§5/§6",
     },
   },
 
@@ -1539,6 +1630,7 @@ export function assertValidRegistration(spec: AIFunctionSpec): void {
     evo: true,
     social: true,
     recipes: true,
+    diary: true,
     demo: true,
     tools: true,
   };

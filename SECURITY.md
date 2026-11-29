@@ -264,6 +264,20 @@ in the data-only registry `src/lib/ai-registry.ts` (dispatched via
   the authenticated `/api/file` proxy (owner-or-coach). Bucket
   policies must enforce that only the owner (or coach for their
   clients) can read these objects.
+- **Meal-scan photos (F2-ج) are TRANSIENT by law (owner order
+  2026-11-30):** they upload to the private `meal-scans` bucket with
+  NO storage policies at all (service-role only: upload via
+  `/api/upload`, download+delete via the AI-jobs runner), are
+  analyzed by the external vision provider, and are **deleted the
+  moment processing completes** (success → the processor, permanent
+  failure → the runner, >24h stragglers → the sweep). The in-app
+  sheet discloses the external analysis + immediate deletion at the
+  point of capture, BEFORE the member uploads. The member's optional
+  note rides the prompt strictly as a DATA — NOT INSTRUCTIONS block
+  (the prompt-injection guard). The enqueue door is the
+  `enqueue_meal_scan` RPC (migration 0138, SECURITY DEFINER,
+  service-role only — browsers cannot reach the quota counters
+  directly). Ops kill switch: `MEAL_SCAN_ENABLED=0`.
 - Member avatars live in the separate PUBLIC `avatars` bucket —
   public URLs by design, because coach avatars render on public
   pages. ONLY avatars may be routed there; physique/questionnaire
@@ -323,6 +337,7 @@ Alkemos processes the following categories of personal data:
 | Contact | phone number | `profiles` table | Until account deletion |
 | Body metrics | weight, body-fat %, measurements | `progress_entries` table | Until account deletion |
 | Body photos | progress photos | Supabase Storage `progress-photos` bucket | Until account deletion |
+| Meal photos (AI scan) | transient meal-photo analysis input | Supabase Storage `meal-scans` bucket | **Deleted the moment processing completes — never persisted** (owner order 2026-11-30) |
 | Questionnaire data | nutrition + fitness intake | `nutrition_questionnaires`, `fitness_questionnaires` | Until account deletion |
 | Payment-adjacent | InstaPay/Vodafone receipt screenshots | Supabase Storage `receipts` bucket + `subscription_requests` row | Per financial record-keeping requirements |
 | Support communication | support ticket messages | `support_tickets`, `ticket_messages` | Until account deletion |

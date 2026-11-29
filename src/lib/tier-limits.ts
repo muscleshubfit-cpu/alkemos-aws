@@ -1198,6 +1198,116 @@ export async function recordSwapUsage(
   return recordSwap(userId, swapType, jobRef);
 }
 
+/* ─────────────── F2-ج MEAL-SCAN QUOTA (owner order 2026-11-30 — D-3
+ * بند 1/2 + the frame's operational decisions #2/#4):
+ *
+ *   ELIGIBILITY = an effectively-active PAID subscription (premium/pro/
+ *   coaching via mappedPaidTierOf — D-3 بند 1 «حصرية العضويات المميزة»).
+ *   Deliberately NOT the display tier and NOT staff-bypassed: the
+ *   feature is paid-SUBSCRIPTION-exclusive, so a staff member with no
+ *   paid sub is honestly not eligible (the global cap exists to protect
+ *   cost — no bypass class by design).
+ *
+ *   THE QUOTA IS INDEPENDENT (D-3 بند 2 — isolation in BOTH directions):
+ *   it never reads or writes ai_plan_usage or plan_swaps, and neither of
+ *   those ever reads meal_scan rows. The single source of truth is the
+ *   ai_jobs meal_scan population itself (success + in-flight — a failed
+ *   scan releases its slot, the success-only convention), counted the
+ *   SAME way by the meter below and the enqueue_meal_scan RPC (migration
+ *   0138 — meter == enforcement law; the RPC owns the atomicity under
+ *   its advisory lock, this meter is the read-only twin).
+ *
+ *   SHAPE (owner decisions #2/#4): 2 scans/day/member (UTC day — renews
+ *   DAILY, never monthly: the 2026-11-30 order amends D-3 بند 2's
+ *   original monthly shape) + a platform-wide 900/month cap (UTC month)
+ *   that blocks even when individual daily slots remain.
+ * ─────────────────────────────────────────────────────────────────────────────── */
+
+export type MealScanQuotaVerdict = {
+  eligible: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+  globalUsed: number;
+  globalCap: number;
+  reason: "subscription_required" | null;
+};
+
+/** UTC day start (the daily-renewal window — UTC-TIME-LAW). */
+export function dayStartUtc(): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+}
+
+/** The read-only meter twin of the enqueue_meal_scan RPC counts. */
+export async function checkMealScanQuota(opts: {
+  userId: string;
+}): Promise<MealScanQuotaVerdict> {
+  const { MEAL_SCAN_DAILY_LIMIT, MEAL_SCAN_GLOBAL_MONTHLY_CAP } = await import(
+    "@/lib/meal-scan-shared"
+  );
+  const empty = (eligible: boolean, reason: MealScanQuotaVerdict["reason"]): MealScanQuotaVerdict => ({
+    eligible,
+    used: 0,
+    limit: MEAL_SCAN_DAILY_LIMIT,
+    remaining: eligible ? MEAL_SCAN_DAILY_LIMIT : 0,
+    globalUsed: 0,
+    globalCap: MEAL_SCAN_GLOBAL_MONTHLY_CAP,
+    reason,
+  });
+  // Eligibility: live paid subscription rows (the aggregated-quota core's
+  // own row fetch — same filters, same mapped-tier law).
+  const rows = await fetchQuotaSubRows(opts.userId);
+  if (rows === null) {
+    // Read failure → fail CLOSED for this feature (a paid-only surface
+    // must never open on a hiccup — the opposite fail-safe direction
+    // from the soft chat quotas, deliberately).
+    return empty(false, "subscription_required");
+  }
+  const live = liveRowsOf(rows);
+  const paid = live.some((r) => mappedPaidTierOf(r.tier) !== null);
+  if (!paid) return empty(false, "subscription_required");
+
+  const used = await countMealScanRows("user", opts.userId);
+  const globalUsed = await countMealScanRows("global", null);
+  return {
+    eligible: true,
+    used,
+    limit: MEAL_SCAN_DAILY_LIMIT,
+    remaining: Math.max(0, MEAL_SCAN_DAILY_LIMIT - used),
+    globalUsed,
+    globalCap: MEAL_SCAN_GLOBAL_MONTHLY_CAP,
+    reason: null,
+  };
+}
+
+/** The RPC's count in TS (meter == enforcement): meal_scan rows in
+ *  queued/processing/done since the window start. Best-effort read —
+ *  errors count 0 (the RPC re-verifies atomically at enqueue). */
+async function countMealScanRows(
+  scope: "user" | "global",
+  userId: string | null,
+): Promise<number> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) return 0;
+  const since =
+    scope === "user"
+      ? dayStartUtc()
+      : monthStartUtc();
+  let q = supabaseAdmin
+    .from("ai_jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("job_type", "meal_scan")
+    .in("status", ["queued", "processing", "done"])
+    .gte("created_at", since);
+  if (scope === "user" && userId) q = q.eq("requested_by", userId);
+  const { count, error } = await q;
+  if (error) {
+    console.error("[tier-limits] countMealScanRows error:", error.message);
+    return 0;
+  }
+  return count ?? 0;
+}
+
 /* ─────────────── PLAN-QUOTA ATTRIBUTION POLICY (PLAN-REGEN-CONSTRAINTS 2026-10-24
  * + AI-QUOTAS 2026-11-14 client self-service branch)
  *
