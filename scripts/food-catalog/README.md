@@ -28,7 +28,8 @@ recorded in `out/validation-report.json` (job artifact).
 | `data/curated/` | The forked curated packs (ODbL/CC0) |
 | `tools/catalog-dedup/` | The forked Rust audit/compact tool (verbatim) |
 | `export-sql.ts` | NEW: SQLite → importable data-only SQL (upserts) |
-| `validate.ts` | NEW: the acceptance-criteria gate (writes `validation-report.json`) |
+| `validate.ts` | NEW: the acceptance-criteria gate (writes `validation-report.json`) || `library-merge.ts` | NEW (F3-د, 2026-11-29): the one-time library↔catalog merge build line — runs the live engine's three paths over the FULL imported artifact and emits the `food_catalog_aliases` upserts + the measured merge report (the runner; the pure core lives in `src/lib/food-library-merge.ts` at the repo root, where the full battery covers it) |
+
 | `out/`, `.cache/` | Build outputs / download cache — gitignored, never committed |
 
 ## Upstream sources (all open, no API keys, no secrets)
@@ -63,6 +64,51 @@ comment + data-licenses doc + the approved `/data-credits` page).
 6. `build.ts`: default out/cache dirs live under this fork; emits
    `build-report.json` (per-adapter contributions + count deviation + peak RSS).
 7. NEW steps `export-sql.ts` / `validate.ts` (no source counterpart).
+
+## The library merge line (F3-د — 2026-11-29)
+
+`library-merge.ts` is the ONE-TIME merge build line of the review's Wave-2
+item F3-د (owner order 2026-11-29 «نفّذ البند التالي غير المنفذ حسب ترتيب
+الخطة المعتمدة في المستودع»). It answers, with the SAME law the live unified
+search enforces per query (the F1-أ engine — `src/lib/food-catalog-search.ts`,
+imported as the single law source): which catalog rows collide with which
+private-library rows, through which channel (barcode / canonical /
+similarity)?
+
+**Offline only** (review 01 §3.3.2): developer machine or CI — never the
+production origin, never wired into deploy. It reads the EXACT artifact
+production imported (place the artifact's `food-catalog.db` +
+`validation-report.json` under `out/`; the sha256 of a co-located
+`food-catalog.sql` is verified against the report before any computation).
+
+```bash
+cd scripts/food-catalog
+# place out/food-catalog.db (+ out/imported-validation-report.json) first:
+bun --conditions react-server library-merge.ts
+# (react-server resolves the private library's server-only guard the same
+#  way Next does; outputs land in out/ — gitignored by design)
+```
+
+Outputs: `out/library-merge-aliases.sql` (the data-only upserts that became
+migration 0136) and `out/library-merge-report.json` (the measured record:
+intersection, channels, samples, integrity checks). The merge is LOGICAL
+ONLY — zero rows of `food_catalog` or the private library change (the D-2
+separation law); the map lands as two additive alias families
+(`kind='id'`: `alkemos:<slug>` → best catalog counterpart ·
+`kind='barcode'`: absorbed barcode → `alkemos:<slug>`). Determinism is
+proven by a double run; the collision gate refuses any legacy_id that
+would overwrite an F3-a source alias. The law is pinned by
+`src/lib/__tests__/food-library-merge.test.ts` (21 canaries, incl. the
+runtime-consistency pins: a row the map absorbs is dropped by the live
+`dedupeExternalRows` engine, a row it leaves independent is kept).
+
+NOTE: `library-merge.ts` is the fork's only bridge file — it imports from
+`../../src/lib` (the library is the other half of the merge; the import
+direction IS the design). It runs under bun (no emit) like the repo's
+root scripts (`scripts/generate-search-indexes.ts` precedent) and is not
+part of the fork's own `tsc` include; the merge CORE it drives
+(`src/lib/food-library-merge.ts`) lives where the root battery
+(tsc + eslint + vitest) covers it fully.
 
 ## The data contract (owned jointly with F3-b)
 

@@ -973,6 +973,38 @@ PROBES: list[dict] = [
              "column": "calories"},
         ],
     },
+    # 0136 — OPENCALORY-F3D-LIBRARY-MERGE (Wave 2 item 3 of
+    # docs/opencalory-integration-review-2026-11-28/ — owner order
+    # 2026-11-29): the LOGICAL library↔catalog merge map, carried as
+    # data-only alias rows (kind='id': alkemos:<slug> → best catalog
+    # counterpart · kind='barcode': absorbed barcode → alkemos:<slug>).
+    # Strong probes: the merge map is LIVE past its measured threshold
+    # (3,232 id rows — the offset probe returns a row only past 3,000),
+    # the id rows actually resolve to real catalog rows (the enrichment
+    # bridge's dangling check), and a barcode row routes to its library
+    # winner (the merge-preservation law).
+    {
+        "file": "20261129140000_0136_food_catalog_library_merge.sql",
+        "label": "0136 FOOD-CATALOG-LIBRARY-MERGE",
+        "strength": "strong",
+        "checks": [
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog_aliases?select=legacy_id"
+                      "&kind=eq.id&legacy_id=like.alkemos:*"
+                      "&limit=1&offset=3000"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id&id=eq.usda:2708403"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog_aliases?select=legacy_id"
+                      "&kind=eq.barcode&legacy_id=eq.9421904679269"),
+             "transform": "count_rows",
+             "expect": 1},
+        ],
+    },
 ]# fmt on
 
 

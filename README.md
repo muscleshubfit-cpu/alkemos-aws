@@ -453,6 +453,24 @@ alkemos/
   the unified food search above (F1-أ — `src/lib/food-catalog-search.ts`):
   the logical merge with the private library happens at query time ONLY,
   never inside storage
+- **Library↔catalog merge map (`food_catalog_aliases` rows, migration
+  0136 — Wave-2 item F3-د)** — the LOGICAL merge of the private Alkemos
+  library with the imported open catalog, recorded as data-only alias
+  rows computed by a one-time OFFLINE build line
+  (`scripts/food-catalog/library-merge.ts` driving the pure core
+  `src/lib/food-library-merge.ts`) that runs the LIVE unified-search
+  engine's own three paths (barcode / canonical / Jaccard + macro
+  affinity, cooking-gated) over the exact imported artifact
+  (sha256-verified) — so the map and the runtime dedup never disagree.
+  Two additive row families: `kind='id'` maps each merged library slug
+  to its best catalog counterpart (the enrichment bridge the future
+  grounding-v2 reads) and `kind='barcode'` routes an absorbed product's
+  barcode to its tier-0 LIBRARY winner (the no-barcode-loss law). Zero
+  rows of the library or the catalog change — the library's values stay
+  canonical by construction (the map is INSERTs only). Measured
+  intersection + channel attribution live in the migration header and
+  the closure report; grounding full-regression canaries pin that every
+  library name keeps resolving
 - **Member food diary table (`food_logs`, migration 0135 — Wave-2 item
   F2-أ)** — one row per logged food with a jsonb `nutrition_snapshot`
   frozen at logging time (acceptance law: library/catalog edits never
