@@ -3020,7 +3020,9 @@ export type Database = {
           // food identity, frozen at logging time.
           name: string;
           name_ar: string | null;
-          source: "library" | "catalog" | "openfoodfacts" | "manual";
+          // 0137 (F2-ب) adds 'custom' — a row logged from the member's
+          // OWN saved custom food (source_id = the food_custom row id).
+          source: "library" | "catalog" | "openfoodfacts" | "manual" | "custom";
           source_id: string | null;
           barcode: string | null;
           grams: number;
@@ -3041,7 +3043,7 @@ export type Database = {
           meal?: "breakfast" | "lunch" | "dinner" | "snack";
           name: string;
           name_ar?: string | null;
-          source?: "library" | "catalog" | "openfoodfacts" | "manual";
+          source?: "library" | "catalog" | "openfoodfacts" | "manual" | "custom";
           source_id?: string | null;
           barcode?: string | null;
           grams: number;
@@ -3059,7 +3061,7 @@ export type Database = {
           meal?: "breakfast" | "lunch" | "dinner" | "snack";
           name?: string;
           name_ar?: string | null;
-          source?: "library" | "catalog" | "openfoodfacts" | "manual";
+          source?: "library" | "catalog" | "openfoodfacts" | "manual" | "custom";
           source_id?: string | null;
           barcode?: string | null;
           grams?: number;
@@ -3074,6 +3076,69 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "food_logs_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      // 0137 (F2-ب) — the member's OWN custom foods, born from the
+      // barcode-scan HITL completion (or hand-typed): member-completed
+      // per-100g macros + the scanned barcode when there was one.
+      // Member-owned (RLS full CRUD on own rows, NO coach policy by
+      // design — the logged diary rows are the coach-visible truth);
+      // anon revoked. UNIQUE (user_id, barcode) full index — the
+      // member's latest completion of the same product upserts over
+      // the earlier (NULLS DISTINCT keeps hand-typed rows unlimited).
+      food_custom: {
+        Row: {
+          id: string;
+          user_id: string;
+          // normalized EAN-13 (UPC-A zero-padded) or NULL for a purely
+          // hand-typed custom food.
+          barcode: string | null;
+          name: string;
+          name_ar: string | null;
+          brand: string | null;
+          // the member-completed per-100g macros (the HITL truth).
+          calories: number;
+          protein: number;
+          carbs: number;
+          fat: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          barcode?: string | null;
+          name: string;
+          name_ar?: string | null;
+          brand?: string | null;
+          calories: number;
+          protein: number;
+          carbs: number;
+          fat: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          barcode?: string | null;
+          name?: string;
+          name_ar?: string | null;
+          brand?: string | null;
+          calories?: number;
+          protein?: number;
+          carbs?: number;
+          fat?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "food_custom_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -3412,3 +3477,5 @@ export type FoodCatalogItem = Database["public"]["Tables"]["food_catalog"]["Row"
 export type FoodCatalogAlias = Database["public"]["Tables"]["food_catalog_aliases"]["Row"];
 // 0135 (OPENCALORY-F2A-FOOD-DIARY) row type
 export type FoodLog = Database["public"]["Tables"]["food_logs"]["Row"];
+// 0137 (F2-ب) — the member's own custom food row.
+export type FoodCustom = Database["public"]["Tables"]["food_custom"]["Row"];

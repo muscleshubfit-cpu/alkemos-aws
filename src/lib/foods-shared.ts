@@ -97,3 +97,24 @@ export function calculateNutrition(food: Food, grams: number) {
     sugar: Math.round(food.per100g.sugar * factor * 10) / 10,
   };
 }
+
+/**
+ * The barcode normalizer — digits only, 8-14 length, UPC-A (≤12 digits)
+ * zero-padded to EAN-13; anything else is not a barcode (null) — never a
+ * crash, never a wildcard. THE shared law of the whole barcode surface
+ * (the dedup engine's channel 1 · the F2-ب route param · the client-side
+ * manual-entry check — one law, three sides).
+ *
+ * Moved here from food-catalog-search.ts (F2-ب 2026-11-29) by the
+ * calculateNutrition precedent: that module imports the server-only
+ * FOODS array, and the client-side scanner/data layer needed the law —
+ * the client-safe slice is its home now. Re-exported from
+ * food-catalog-search for every existing server-side importer (the
+ * canary pins BOTH copies to the same behavior — one law, two exports).
+ */
+export function normalizeBarcode(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const digits = String(raw).trim();
+  if (!/^\d{8,14}$/.test(digits)) return null;
+  return digits.length <= 12 ? digits.padStart(13, "0") : digits;
+}

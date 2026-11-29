@@ -116,6 +116,16 @@ export const searchQuerySchema = z
   .min(1)
   .max(MAX_QUERY_LEN);
 
+/** F2-ب (2026-11-29): a scanned/product barcode — digits only, 8-14
+ *  length, the shared normalizeBarcode law as a schema (UPC-A ≤12 is
+ *  zero-padded to EAN-13 downstream, never rejected here — a 12-digit
+ *  scan is a LEGITIMATE UPC-A). Acceptance criterion 2's server-side
+ *  format check: anything else is a 400, never a lookup key. */
+export const barcodeQuerySchema = z
+  .string()
+  .trim()
+  .regex(/^\d{8,14}$/, "Invalid barcode — 8 to 14 digits");
+
 // ── VERCEL-USAGE cleanup (2026-09-16): exerciseNameSchema removed with
 //    its only consumer /api/exercise-image (dead route — zero callers
 //    since Batch 2 self-hosted exercise images under /images/exercises/;

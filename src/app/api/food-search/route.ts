@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FOODS } from "@/lib/foods";
-import { searchQuerySchema } from "@/lib/validation/schemas";
+import { searchQuerySchema, barcodeQuerySchema } from "@/lib/validation/schemas";
 // KETO-LAW 2026-10-25: the manual-edit drawer (التبديل اليدوي) ranks
 // keto-safe rows first when the OWNING plan is keto (?diet=keto) — the
 // same constraint law the generation/swap gates use, imported from the
@@ -17,6 +17,8 @@ import {
   dedupeExternalRows,
   dedupShapeOf,
   getLocalFoodIndex,
+  lookupBarcodeAlias,
+  lookupCatalogBarcode,
 } from "@/lib/food-catalog-search";
 
 /**
@@ -136,6 +138,12 @@ type SearchResult = {
    * breaches the keto limits at a reference 150g portion (the drawer
    * badges it «غير كيتو» and the ranking sinks it). */
   ketoOk?: boolean;
+  /** F2-ب (additive — barcode mode, OFF rows only): the product's macros
+   * are INCOMPLETE (at least one of the four per-100g values missing on
+   * the source product) — the client routes the row into the HITL mini
+   * completion interface before logging (criterion 4) and tags the
+   * accuracy tier honestly (crowd data = 4). */
+  needsCompletion?: boolean;
   /** PLAN-EDIT-2026-10-24 (owner order — coach plan-editor autocomplete):
    * the LOCAL row's default serving size (grams + Arabic/English label)
    * so the editor can prefill "150 جرام" on pick. Open Food Facts rows
@@ -166,6 +174,223 @@ type OffProduct = {
   image_front_small_url?: string | null;
   nutriments?: Record<string, number> | null;
 };
+
+/**
+ * F2-ب — the OFF PRODUCT rung of the barcode ladder: one product by
+ * barcode (`/api/v2/product/{code}.json`), through the SAME hardened
+ * closed window + UA policy as the search half (the F1-ج law — ONE
+ * AbortController over connect+headers+body, cleared in finally).
+ *
+ * An OFF product with INCOMPLETE macros is still returned, flagged
+ * `needsCompletion` (acceptance criterion 4: «منتج OFF ببيانات ناقصة →
+ * إكمال يدوي بواجهة HITL مصغرة + وسم طبقة الدقة») — the member
+ * completes the values through the client's HITL interface before
+ * logging; the row carries accuracyTier 4 (crowd data — the honest
+ * tier tag). COMPLETE = all four per-100g macro keys explicitly
+ * present on the product (an explicit 0 is a claim, a missing key is
+ * a gap — the key-presence law).
+ *
+ * Silent-fail: not found (status 0) / non-2xx / transport / deadline →
+ * { row: null } — the ladder is exhausted and the honest answer is an
+ * empty result (the client then offers the custom-food creation).
+ */
+async function fetchOffProduct(
+  barcode: string,
+): Promise<{ row: SearchResult | null; durMs: number }> {
+  const offUrl = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(
+    barcode,
+  )}.json?fields=product_name,brands,nutriments,image_front_small_url,code`;
+  const startedAt = performance.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), OFF_TIMEOUT_MS);
+  try {
+    const offRes = await fetch(offUrl, {
+      signal: controller.signal,
+      headers: {
+        // OFF bot-shield policy — pinned VERBATIM (the F1-ج canary law).
+        "User-Agent": "Alkemos/1.0 (https://alkemos.com; contact via site support)",
+        Accept: "application/json",
+      },
+    });
+    if (!offRes.ok) return { row: null, durMs: performance.now() - startedAt };
+    const offData = await offRes.json();
+    const product: OffProduct | null = offData?.product ?? null;
+    // v2 contract: status 1 + product = found; anything else = not found.
+    if (offData?.status !== 1 || !product) {
+      return { row: null, durMs: performance.now() - startedAt };
+    }
+    const n = product.nutriments || {};
+    const has = (k: string) => Number.isFinite(Number(n[k]));
+    const complete =
+      has("energy-kcal_100g") &&
+      has("proteins_100g") &&
+      has("carbohydrates_100g") &&
+      has("fat_100g");
+    const row: SearchResult = {
+      name: product.product_name || product.code || "Unknown",
+      source: "openfoodfacts" as const,
+      brand: product.brands || undefined,
+      image: product.image_front_small_url || undefined,
+      per100g: {
+        calories: Math.round(n["energy-kcal_100g"] || 0),
+        protein: Math.round((n["proteins_100g"] || 0) * 10) / 10,
+        carbs: Math.round((n["carbohydrates_100g"] || 0) * 10) / 10,
+        fat: Math.round((n["fat_100g"] || 0) * 10) / 10,
+      },
+      barcode,
+      accuracyTier: 4,
+      needsCompletion: !complete,
+    };
+    return { row, durMs: performance.now() - startedAt };
+  } catch {
+    return { row: null, durMs: performance.now() - startedAt };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * F2-ب — BARCODE MODE. `?barcode=` REPLACES the text query (the two
+ * modes are mutually exclusive; the param wins when both are present).
+ *
+ * The resolution ladder (a barcode identifies ONE product — at most one
+ * row is ever returned; the tier ladder of the review §3.1 decides the
+ * winner, no dedup engine needed):
+ *
+ *   rung 1 — the library-merge barcode map (0136 kind='barcode', 50
+ *            rows): the barcode routes to an alkemos:<slug> LIBRARY
+ *            winner — tier 0 wins any grouping (§3.3), so this rung is
+ *            checked FIRST. Falls through silently when the slug does
+ *            not resolve (impossible per 0136's dangling check, guarded
+ *            anyway).
+ *   rung 2 — the catalog's own barcode row (partial UNIQUE index,
+ *            0123) — mapped by the SAME mapCatalogRow law as a text
+ *            search row.
+ *   rung 3 — live Open Food Facts product fetch (the hardened window +
+ *            UA policy above); incomplete macros flag the row for the
+ *            client's HITL completion (criterion 4).
+ *
+ * Rungs 1+2 are two bounded PostgREST reads run IN PARALLEL; rung 3
+ * fires only when both miss. The member's OWN custom foods (food_custom,
+ * 0137) are RLS-private to him — the CLIENT checks them before calling
+ * this route (the anon channel can never read member rows, by design).
+ *
+ * Server-Timing decomposes the ladder: catalog (the parallel PostgREST
+ * rungs) / off (rung 3, when it ran) / total — the same measurement
+ * surface as the text mode.
+ */
+async function handleBarcodeLookup(
+  barcodeRaw: string,
+  lang: "ar" | "en",
+  t0: number,
+): Promise<NextResponse> {
+  // Criterion 2 — the server-side format check: 8-14 digits, digits
+  // only. Anything else is an honest 400, never a lookup key.
+  const bParsed = barcodeQuerySchema.safeParse(barcodeRaw);
+  if (!bParsed.success) {
+    return NextResponse.json(
+      { error: "Invalid barcode — 8 to 14 digits" },
+      { status: 400 },
+    );
+  }
+  // Criterion 1 — the shared normalizeBarcode law: UPC-A (≤12 digits)
+  // zero-padded to EAN-13 BEFORE every rung looks (the source's exact
+  // normalization, the dedup engine's channel-1 law).
+  const barcode = normalizeBarcode(bParsed.data);
+  if (!barcode) {
+    // Unreachable after the schema (same law twice — belt and braces).
+    return NextResponse.json(
+      { error: "Invalid barcode — 8 to 14 digits" },
+      { status: 400 },
+    );
+  }
+
+  // Rungs 1+2 in parallel (both bounded, both silent-fail).
+  const [aliases, catalogRow] = await Promise.all([
+    lookupBarcodeAlias(barcode).catch(() => []),
+    lookupCatalogBarcode(barcode).catch(() => null),
+  ]);
+  const tPostgrest = performance.now();
+
+  let row: SearchResult | null = null;
+  let offDurMs: number | null = null;
+  let offRan = false;
+
+  // Rung 1 — the library winner (tier 0 beats the catalog row the same
+  // barcode also exists on — the merge law).
+  const aliasHit = aliases.find((a) => a.canonical_id.startsWith("alkemos:"));
+  if (aliasHit) {
+    const slug = aliasHit.canonical_id.slice("alkemos:".length);
+    const food = FOODS.find((f) => f.slug === slug);
+    if (food) {
+      row = {
+        name: lang === "ar" ? food.nameAr : food.nameEn,
+        source: "local" as const,
+        slug: food.slug,
+        url: `/foods/${food.slug}`,
+        per100g: food.per100g,
+        defaultGrams: food.defaultGrams,
+        servingAr: food.defaultServingAr,
+        servingEn: food.defaultServingEn,
+        barcode,
+      };
+    }
+  }
+
+  // Rung 2 — the catalog's own row (mapped by the shared law).
+  if (!row && catalogRow) {
+    row = {
+      name: catalogRow.name,
+      source: "catalog" as const,
+      per100g: catalogRow.per100g,
+      barcode,
+      ...(catalogRow.brand ? { brand: catalogRow.brand } : {}),
+      ...(catalogRow.micros ? { micros: catalogRow.micros } : {}),
+      ...(catalogRow.servingOptions ? { servingOptions: catalogRow.servingOptions } : {}),
+      ...(catalogRow.catalogId ? { catalogId: catalogRow.catalogId } : {}),
+      ...(catalogRow.accuracyTier !== undefined ? { accuracyTier: catalogRow.accuracyTier } : {}),
+      ...(catalogRow.defaultGrams !== undefined ? { defaultGrams: catalogRow.defaultGrams } : {}),
+    };
+  }
+
+  // Rung 3 — live OFF (only when both PostgREST rungs missed).
+  if (!row) {
+    offRan = true;
+    const off = await fetchOffProduct(barcode);
+    offDurMs = off.durMs;
+    row = off.row;
+  }
+
+  const tEnd = performance.now();
+  const results = row ? [row] : [];
+  const timingParts = [
+    `catalog;dur=${Math.round(tPostgrest - t0)}`,
+  ];
+  if (offRan) timingParts.push(`off;dur=${Math.round(offDurMs ?? 0)}`);
+  timingParts.push(`total;dur=${Math.round(tEnd - t0)}`);
+
+  return NextResponse.json(
+    {
+      results,
+      count: results.length,
+      localCount: row?.source === "local" ? 1 : 0,
+      catalogCount: row?.source === "catalog" ? 1 : 0,
+      offCount: row?.source === "openfoodfacts" ? 1 : 0,
+      totalLocal: row?.source === "local" ? 1 : 0,
+      nextOffset: null,
+      // additive — the NORMALIZED EAN-13 actually searched (the client
+      // shows/saves this, never its raw UPC-A form).
+      barcode,
+    },
+    { headers: { "Server-Timing": timingParts.join(", ") } },
+  );
+}
+
+/**
+ * F2-ب — the OFF PRODUCT rung: see fetchOffProduct above (the barcode
+ * ladder's rung 3). The functions below are the TEXT-MODE halves —
+ * untouched by this frame (the canary law: byte-identical behavior).
+ */
 
 /** Relevance score for one normalized name against the query tokens.
  * Higher wins: exact (100) > starts-with (80) > all tokens anywhere (60)
@@ -317,6 +542,16 @@ export async function GET(request: NextRequest) {
   const t0 = performance.now();
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q") || "";
+
+  // F2-ب — BARCODE MODE: a scanned product code REPLACES the text
+  // query (mutually exclusive modes; the param wins when both are
+  // present). Absent/empty on every historical consumer → the text
+  // path below is byte-identical to before (the canary law).
+  const barcodeRaw = searchParams.get("barcode");
+  if (barcodeRaw !== null && barcodeRaw.trim() !== "") {
+    const barcodeLang = searchParams.get("lang") === "ar" ? "ar" : "en";
+    return handleBarcodeLookup(barcodeRaw, barcodeLang, t0);
+  }
 
   // FOOD-ARABIZATION Phase 0: explicit, deterministic language switch.
   // Default (absent/unknown value) = en = the historical contract.

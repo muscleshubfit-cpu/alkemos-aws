@@ -1,4 +1,12 @@
 import { FOODS } from "./foods";
+// F2-ب (2026-11-29): the shared barcode law moved to the client-safe
+// slice (foods-shared) by the calculateNutrition precedent — this module
+// imports the server-only FOODS array and the client scanner needed the
+// law. Imported + re-exported here so every existing server-side
+// importer (the route · the F1-أ canary · the merge pipeline) keeps
+// importing from this module unchanged.
+import { normalizeBarcode } from "./foods-shared";
+export { normalizeBarcode };
 
 /**
  * food-catalog-search.ts — F1-أ (openCalory integration review, Wave 1 item 3:
@@ -163,13 +171,9 @@ export function rawQueryTokens(q: string): string[] {
  * Channel 1's barcode law (the pipeline's normalizeBarcode, verbatim):
  * digits only, 8-14 length, UPC-A (≤12 digits) zero-padded to EAN-13.
  * Anything else is not a barcode (null) — never a crash, never a wildcard.
+ * (F2-ب: the implementation lives in foods-shared — see the re-export
+ * at the top of this file — one law, two exports, canary-pinned equal.)
  */
-export function normalizeBarcode(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const digits = String(raw).trim();
-  if (!/^\d{8,14}$/.test(digits)) return null;
-  return digits.length <= 12 ? digits.padStart(13, "0") : digits;
-}
 
 /** Cooking-state detection (channel 2/3's gate — §3.1 path B: «دجاج نيء»
  * لا يدمج بـ«دجاج مطبوخ»؛ و«مجفف» لا يدمج بغيره أبدًا). */
@@ -383,6 +387,93 @@ export function dedupeExternalRows<T extends { name: string; brand?: string; bar
     }
   }
   return { kept, deduped };
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// B2. Barcode lookups (F2-ب — the resolution ladder's two PostgREST
+//     rungs; the OFF rung lives in the route like the OFF half always has)
+// ────────────────────────────────────────────────────────────────────────────
+
+/** The barcode-alias map row (0136's kind='barcode' family): a barcode
+ * absorbed by the library merge → its LIBRARY winner (alkemos:<slug>).
+ * The library is tier 0 — it wins any grouping (§3.3), so this rung is
+ * checked BEFORE the catalog's own barcode row. */
+export type BarcodeAlias = {
+  legacy_id: string;
+  canonical_id: string;
+};
+
+/**
+ * Rung 1 — the library-merge barcode map: does this barcode route to an
+ * Alkemos library winner? One bounded PostgREST query on the public
+ * aliases table (kind='barcode', legacy_id = the normalized EAN-13 —
+ * the exact shape 0136 landed, 50 rows). Silent-fail: [] on any error.
+ */
+export async function lookupBarcodeAlias(
+  barcode: string,
+  timeoutMs = 2500,
+): Promise<BarcodeAlias[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  if (!url || !anonKey || !url.startsWith("http")) return [];
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/food_catalog_aliases?select=legacy_id,canonical_id&kind=eq.barcode&legacy_id=eq.${encodeURIComponent(barcode)}&limit=1`,
+      {
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${anonKey}`,
+          Accept: "application/json",
+        },
+      },
+    );
+    if (!res.ok) return [];
+    const body: unknown = await res.json();
+    if (!Array.isArray(body)) return [];
+    return body.filter(
+      (r): r is BarcodeAlias =>
+        !!r &&
+        typeof (r as BarcodeAlias).legacy_id === "string" &&
+        typeof (r as BarcodeAlias).canonical_id === "string",
+    );
+  } catch {
+    return []; // silent-fail law — the ladder falls through to the catalog
+  }
+}
+
+/**
+ * Rung 2 — the catalog's own barcode row: the partial UNIQUE index
+ * (0123) makes this a one-row indexed hit. Reuses mapCatalogRow so the
+ * returned shape is byte-identical to a text-search catalog row
+ * (per-100g scaling law + additive fields). Silent-fail: null.
+ */
+export async function lookupCatalogBarcode(
+  barcode: string,
+  timeoutMs = 2500,
+): Promise<CatalogFoodRow | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  if (!url || !anonKey || !url.startsWith("http")) return null;
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/food_catalog?select=${CATALOG_SELECT}&barcode=eq.${encodeURIComponent(barcode)}&limit=1`,
+      {
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${anonKey}`,
+          Accept: "application/json",
+        },
+      },
+    );
+    if (!res.ok) return null;
+    const body: unknown = await res.json();
+    if (!Array.isArray(body) || body.length === 0) return null;
+    return mapCatalogRow(body[0] as CatalogDbRow);
+  } catch {
+    return null; // silent-fail law — the ladder falls through to OFF
+  }
 }
 
 // ────────────────────────────────────────────────────────────────────────────

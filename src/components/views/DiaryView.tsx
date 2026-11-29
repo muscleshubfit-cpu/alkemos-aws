@@ -25,6 +25,7 @@ import {
   CalendarDays,
   Pencil,
   Info,
+  ScanLine,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -57,6 +58,13 @@ import {
 import type { FoodLog } from "@/lib/supabase/types";
 import { ServingOptionsPicker } from "@/components/foods/ServingOptionsPicker";
 import { MicrosPanel } from "@/components/foods/MicrosPanel";
+import { BarcodeScanner } from "@/components/foods/BarcodeScanner";
+import {
+  findCustomByBarcode,
+  upsertCustomFood,
+  buildCustomInsert,
+  customRowToSearchRow,
+} from "@/lib/data/food-custom";
 import { toast } from "sonner";
 
 type SearchResult = {
@@ -79,6 +87,10 @@ type SearchResult = {
   }>;
   micros?: Record<string, number>;
   accuracyTier?: number;
+  /** F2-ب (additive — barcode mode): the resolved product's macros are
+   * incomplete — the compose form enters the HITL completion flow and
+   * the logged source becomes the member's own custom food. */
+  needsCompletion?: boolean;
 };
 
 const localToday = () => {
@@ -107,7 +119,16 @@ const SOURCE_LABEL = (s: FoodLog["source"], isAr: boolean) =>
       ? isAr ? "الكتالوج" : "Catalog"
       : s === "openfoodfacts"
         ? isAr ? "منتج" : "Product"
-        : isAr ? "يدوي" : "Manual";
+        : s === "custom"
+          ? isAr ? "صنفك" : "Your food"
+          : isAr ? "يدوي" : "Manual";
+
+/** F2-ب — the accuracy-tier wording (the catalog's documented ladder,
+ * the MicrosPanel vocabulary — one ladder, one wording, both languages). */
+const TIER_TEXT = (tier: number, isAr: boolean) =>
+  isAr
+    ? `طبقة دقة ${tier} من 4 (1 منسّق · 2 أساسي/مسحي · 3 مرجعي · 4 جمهور)`
+    : `accuracy tier ${tier} of 4 (1 curated · 2 foundation/survey · 3 sr-legacy · 4 crowd)`;
 
 const n1 = (v: number) => Math.round(v);
 
@@ -151,6 +172,18 @@ export function DiaryView() {
   // F1-ب: the frozen-micros dialog of a logged row (its own snapshot,
   // scaled to its own grams — the history's truth, never the live catalog).
   const [microsRow, setMicrosRow] = useState<FoodLog | null>(null);
+
+  // F2-ب: the barcode-scan flow. `scanFlow` drives the banner + the
+  // custom-food save law: "resolved" = a layer resolved the product
+  // COMPLETELY (library/catalog/OFF-complete — log as-is, no custom
+  // row); "custom" = the member's own manual truth owns this barcode
+  // (his saved custom food, or a HITL completion — needsCompletion /
+  // not-found — whose values save to food_custom on log).
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanFlow, setScanFlow] = useState<"none" | "resolved" | "custom">("none");
+  const [scanTier, setScanTier] = useState<number | undefined>(undefined);
+  const [scanFound, setScanFound] = useState(false); // not-found banner flag
 
   // copy-day dialog
   const [copyOpen, setCopyOpen] = useState(false);
@@ -247,10 +280,104 @@ export function DiaryView() {
     setComposeServingOptions(undefined);
     setComposeMicros(prefill?.snapshot?.micros);
     setComposeTier(undefined);
+    // F2-ب: a plain open (per-meal + / raw add / pin) starts with NO
+    // scan flow — the banner belongs to the scan handoff only.
+    setScanFlow("none");
+    setScanTier(undefined);
+    setScanFound(false);
     setQuery("");
     setResults([]);
     setShowResults(false);
     setAddOpen(true);
+  };
+
+  /**
+   * F2-ب — the scan handoff. Resolution order (the member's private
+   * truth first, then the public ladder):
+   *   0. HIS OWN food_custom row for the barcode (RLS-private — only
+   *      the browser channel can read it; the route never can);
+   *   1. /api/food-search?barcode=… — the server ladder (library
+   *      aliases → catalog → live OFF), needsCompletion-tagged;
+   *   2. nothing anywhere → the creation banner (the member completes
+   *      the values; they save to food_custom on log — his next scan
+   *      of the same product resolves instantly from rung 0).
+   * A resolved-complete row prefills the compose form exactly like a
+   * search pick (the same pick() law); a needsCompletion/not-found row
+   * enters the HITL mini flow (criterion 4): the form carries whatever
+   * the source knew and the banner asks the member to review/complete.
+   */
+  const handleBarcode = async (raw: string) => {
+    setScanOpen(false);
+    if (!profile) return;
+    setScanning(true);
+    setScanFlow("none");
+    setScanTier(undefined);
+    setScanFound(false);
+    try {
+      // rung 0 — the member's own saved completion (client channel).
+      const own = await findCustomByBarcode(profile.id, raw).catch(() => null);
+      if (own) {
+        const row = customRowToSearchRow(own, isAr);
+        setComposeSource("custom");
+        setComposeSourceId(own.id);
+        setComposeBarcode(own.barcode);
+        setComposeServingOptions(undefined);
+        setComposeMicros(undefined);
+        setComposeTier(4);
+        setForm({
+          name: row.name,
+          grams: "100",
+          cal: String(row.per100g.calories),
+          protein: String(row.per100g.protein),
+          carbs: String(row.per100g.carbs),
+          fat: String(row.per100g.fat),
+        });
+        setScanFlow("custom");
+        setScanTier(4);
+        setScanFound(true);
+        setQuery("");
+        setResults([]);
+        setShowResults(false);
+        setAddOpen(true);
+        return;
+      }
+      // rung 1 — the server ladder.
+      const res = await fetch(
+        `/api/food-search?barcode=${encodeURIComponent(raw)}&lang=${isAr ? "ar" : "en"}`,
+      );
+      const data = res.ok ? await res.json() : null;
+      const row: SearchResult | undefined = data?.results?.[0];
+      if (res.ok && row) {
+        pick(row);
+        setScanFlow(row.needsCompletion ? "custom" : "resolved");
+        setScanTier(row.accuracyTier ?? (row.source === "openfoodfacts" ? 4 : undefined));
+        setScanFound(true);
+        setAddOpen(true);
+      } else {
+        // rung 2 — nothing anywhere: the honest creation banner.
+        setComposeSource("custom");
+        setComposeSourceId(null);
+        setComposeBarcode(raw);
+        setComposeServingOptions(undefined);
+        setComposeMicros(undefined);
+        setComposeTier(4);
+        setForm({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "" });
+        setScanFlow("custom");
+        setScanTier(4);
+        setScanFound(false);
+        setQuery("");
+        setResults([]);
+        setShowResults(false);
+        setAddOpen(true);
+      }
+    } catch (e) {
+      toast.error(
+        isAr ? "تعذّر البحث عن الباركود — حاول مجددًا" : "Barcode lookup failed — try again",
+      );
+      console.error("[DiaryView] barcode lookup failed:", e instanceof Error ? e.message : e);
+    } finally {
+      setScanning(false);
+    }
   };
 
   const pick = (r: SearchResult) => {
@@ -323,7 +450,41 @@ export function DiaryView() {
         }),
       );
       toast.success(isAr ? "تم تسجيل الصنف" : "Food logged");
+      // F2-ب — the custom-food save law: a "custom" scan flow (the
+      // member's own saved food, a needsCompletion completion, or a
+      // not-found creation) UPSERTS the reviewed values to food_custom
+      // so his next scan of the same barcode resolves instantly. The
+      // DIARY row above is already the truth of record — a failed
+      // custom save never fails the log (best-effort, honest warning).
+      if (scanFlow === "custom" && composeBarcode) {
+        try {
+          await upsertCustomFood(
+            buildCustomInsert({
+              user_id: profile.id,
+              barcode: composeBarcode,
+              name,
+              name_ar: null,
+              brand: null,
+              calories: cal,
+              protein: parseFloat(form.protein) || 0,
+              carbs: parseFloat(form.carbs) || 0,
+              fat: parseFloat(form.fat) || 0,
+            }),
+          );
+        } catch (e) {
+          console.warn("[DiaryView] custom-food save failed:", e instanceof Error ? e.message : e);
+          toast(
+            isAr
+              ? "تم التسجيل، لكن لم يُحفظ الصنف المخصص — ستحتاج إكماله مرة أخرى في المسحة القادمة"
+              : "Logged, but the custom food was not saved — you will complete it again on the next scan",
+          );
+        }
+      }
       setAddOpen(false);
+      // Reset the scan flow with the dialog it belongs to.
+      setScanFlow("none");
+      setScanTier(undefined);
+      setScanFound(false);
       await load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
@@ -616,11 +777,27 @@ export function DiaryView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAr ? "ابحث عن صنف غذائي أو اكتب الصنف يدويًا…" : "Search foods or type your own…"}
-              className="ps-10"
+              className="ps-10 pe-12"
               autoComplete="off"
             />
-            {searching && (
-              <Loader2 className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[var(--muted-foreground)]" />
+            {/* F2-ب — the scan button: one tap replaces the typing (the
+                wave's whole point — lowest daily friction). */}
+            <button
+              type="button"
+              onClick={() => setScanOpen(true)}
+              disabled={scanning}
+              aria-label={isAr ? "مسح باركود" : "Scan a barcode"}
+              title={isAr ? "مسح باركود" : "Scan a barcode"}
+              className="absolute end-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--tint)] hover:text-[var(--foreground)] disabled:opacity-50"
+            >
+              {scanning ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ScanLine className="h-4 w-4" />
+              )}
+            </button>
+            {searching && !scanning && (
+              <Loader2 className="absolute end-10 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[var(--muted-foreground)]" />
             )}
             {showResults && results.length > 0 && (
               <div className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-2xl border border-[var(--edge)] bg-[var(--card)] shadow-xl">
@@ -647,6 +824,46 @@ export function DiaryView() {
               </div>
             )}
           </div>
+          {/* F2-ب — the scan-flow banner (the HITL mini interface's face,
+              criterion 4): resolved-complete = the honest source+tier
+              line; needsCompletion = the review-and-complete ask;
+              not-found = the creation ask. Neutral wording only. */}
+          {scanFlow !== "none" && composeBarcode && (
+            <div
+              className={
+                scanFlow === "resolved"
+                  ? "rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-3 text-xs"
+                  : "rounded-2xl border border-[#8a6116]/40 bg-[#8a6116]/10 p-3 text-xs"
+              }
+            >
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <ScanLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="font-mono" dir="ltr">{composeBarcode}</span>
+                {" · "}
+                {scanFlow === "resolved" ? (
+                  <span>
+                    {isAr ? "تم التعرف على المنتج — " : "Product recognized — "}
+                    {SOURCE_LABEL(composeSource, isAr)}
+                    {scanTier !== undefined && ` · ${TIER_TEXT(scanTier, isAr)}`}
+                  </span>
+                ) : scanFound ? (
+                  <span>
+                    {isAr
+                      ? "المنتج ببيانات ناقصة — راجع وأكمل القيم قبل التسجيل، وستُحفظ كصنفك الخاص لهذا الرقم"
+                      : "The product has incomplete data — review and complete the values before logging; they save as your own food for this code"}
+                    {" · "}
+                    {TIER_TEXT(4, isAr)}
+                  </span>
+                ) : (
+                  <span>
+                    {isAr
+                      ? "لا يوجد منتج بهذا الرقم في المصادر — أكمل الاسم والقيم وسيُحفظ كصنفك الخاص"
+                      : "No product found for this code — complete the name and values and it saves as your own food"}
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <Label htmlFor="diary-name">{isAr ? "اسم الصنف" : "Food name"}</Label>
@@ -759,6 +976,14 @@ export function DiaryView() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* ── barcode scanner dialog (F2-ب) ──────────────────────── */}
+      <BarcodeScanner
+        open={scanOpen}
+        isAr={isAr}
+        onCode={(raw) => void handleBarcode(raw)}
+        onClose={() => setScanOpen(false)}
+      />
 
       {/* ── frozen-micros dialog (F1-ب) ─────────────────────────── */}
       <Dialog open={!!microsRow} onOpenChange={(o) => !o && setMicrosRow(null)}>

@@ -1005,6 +1005,29 @@ PROBES: list[dict] = [
              "expect": 1},
         ],
     },
+    # 0137 — OPENCALORY-F2B-BARCODE-SCAN (Wave 3 item 1 of
+    # docs/opencalory-integration-review-2026-11-28/ — owner order
+    # 2026-11-29): the member-owned food_custom table (HITL-completed
+    # custom foods carrying a scanned barcode) + the food_logs source
+    # CHECK extension ('custom'). The table is BORN EMPTY and RLS-private
+    # (owner-only CRUD, anon revoked — rest probes would honestly return
+    # nothing/401 for the anon channel), so the strong probes are
+    # STRUCTURAL (the 0135 born-empty posture): the table + the barcode
+    # and user_id columns that define the ownership/scan contract.
+    # Behavior (RLS owner CRUD) is pinned by the SQL canary
+    # (src/lib/__tests__/barcode-scan.test.ts), not by probes.
+    {
+        "file": "20261129160000_0137_food_custom_barcode_foundation.sql",
+        "label": "0137 FOOD-CUSTOM-BARCODE-FOUNDATION",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "food_custom"},
+            {"type": "swagger_column", "table": "food_custom",
+             "column": "barcode"},
+            {"type": "swagger_column", "table": "food_custom",
+             "column": "user_id"},
+        ],
+    },
 ]# fmt on
 
 

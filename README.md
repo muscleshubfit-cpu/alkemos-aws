@@ -141,6 +141,24 @@ is **proprietary and confidential** (see [License](#-license)).
   `is_coach_over`, anonymous visitors get nothing (revoked). Data
   layer `src/lib/data/food-logs.ts`; view
   `src/components/views/DiaryView.tsx`
+- **Barcode scanning (Wave-3 item F2-ب)** — the diary's add dialog
+  carries a scan button: point the camera at a packaged product's
+  barcode (EAN-13/EAN-8/UPC-A/UPC-E) and the lookup rides a
+  resolution ladder — the member's OWN saved completion of that
+  barcode first, then the library-merge map (the merged library
+  winner), then the open catalog's own barcode row, then live product
+  data (with a hardened closed time window) — a product with
+  incomplete data opens the **review-and-complete mini flow** (the
+  member confirms the values; they save as his own custom food for
+  that barcode, so his next scan resolves instantly). The camera is
+  gated on a secure (HTTPS) context with a manual-entry fallback
+  always available; codes are normalized UPC-A→EAN-13 on every side
+  (one shared law) and server-side format-checked (8-14 digits).
+  Custom foods live in `food_custom` (migration 0137 — member-owned
+  RLS, no coach policy, anonymous revoked); logged diary rows carry
+  the `custom` source. Scanner
+  `src/components/foods/BarcodeScanner.tsx` (lazy-loaded); data layer
+  `src/lib/data/food-custom.ts`
 - **Serving options + micronutrients (Wave-2 item F1-ب)** — when a picked
   search row carries household servings (cup / spoon / piece / pack —
   the catalog's own `servingOptions`), the add dialog shows a serving
@@ -485,6 +503,18 @@ alkemos/
   schemaless and extends WITHOUT migrations: F1-ب added the picked row's
   micronutrient record (`micros`, frozen by the same law) with zero
   schema change
+- **Member custom-foods table (`food_custom`, migration 0137 — Wave-3
+  item F2-ب)** — the member's own barcode-completed (or hand-typed)
+  foods: the per-100g macros HE reviewed and confirmed, the scanned
+  barcode when there was one (EAN-13 normalized, DB-CHECK-guarded to
+  8-14 digits), unique per (member, barcode) so a re-completion
+  upserts over the earlier (his latest manual truth wins for him).
+  RLS: the member owns his rows (full CRUD under `auth.uid() =
+  user_id`); NO coach policy by design (the logged diary rows — with
+  their frozen snapshots — are the coach-visible truth of record);
+  `anon` is revoked entirely. Born empty, no seed. The same migration
+  extends `food_logs.source` with `'custom'` (additive CHECK
+  evolution — migration 0135's file is never edited)
 - Daily automated JSON backups run to a **private** repository
   (`.github/workflows/db-backup.yml`) — user data never lands in this repo
 
