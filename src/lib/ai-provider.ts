@@ -3539,18 +3539,24 @@ export const INTERLEAVED_FAST_CHAIN: AIChainEntry[] = [
 /* ─────────────────────────────────────────────────────────────────────────
  * F2-ج VISION CHAIN (2026-11-30 — owner order «نفّذ دعم الصور في المحول
  * المناسب مع الحفاظ على توافق بقية مزودي الذكاء الاصطناعي» adopting the
- * MEAL-SCAN-COST-STUDY §6 recommendation): the ONLY ladder an image may
- * ride. Every entry is a VISION-capable model on a FREE key already in
- * the bundle:
- *   1. gemini-3.5-flash — the native inlineData arm, the study's primary
- *      path (free tier key, no card; per-project rate limits are the
- *      measured unknown the F2-ج live measurement frame resolves).
- *   2. groq llama-4-scout-17b-16e-instruct — the study's documented backup
- *      (multimodal up to 5 images; free tier 1,000 RPD / 500k TPD SHARED
- *      with the text chain's groq entries — the study §4 conditioning).
- *   3. openrouter meta-llama/llama-4-scout:free — the study's documented
- *      contingency (50 req/day per free account, no card; failed requests
- *      burn the daily allowance — it rides LAST on purpose).
+ * MEAL-SCAN-COST-STUDY §6 recommendation · **LIVE-RECALIBRATED by the F2-ج
+ * measurement frame, run 2026-11-29T17:48Z**): the ONLY ladder an image
+ * may ride. Every entry is a VISION-capable model on a FREE key in the
+ * bundle — and the LIVE measurement proved the study's backup paths are
+ * DEAD on the free tiers today:
+ *   ✗ groq meta-llama/llama-4-scout-17b-16e-instruct — 404 model_not_found
+ *     on the live account: DEPRECATED for free/developer tiers 2026-07-17
+ *     (console.groq.com/docs/deprecations — replacements are TEXT-ONLY;
+ *     the study's March-2026 documentation predated the retirement).
+ *   ✗ openrouter meta-llama/llama-4-scout:free — 404 «unavailable for free»
+ *     (the study's own conditioning: «بشرط وجود موديل رؤية :free حي وقتها»
+ *     — it is not alive).
+ *   ✓ gemini — the ONLY free vision transport left. The lead stays
+ *     gemini-3.5-flash; the tail adds the OTHER free gemini families
+ *     (3.8-flash + 3.5-flash-lite) because each family bills its OWN
+ *     quota/demand bucket (the GEMINI_GROUNDED_MODELS precedent — a 503
+ *     demand spike on one falls through to the next; the measurement
+ *     frame's first run hit exactly that 503 on 3.5-flash).
  * The vision chain NEVER rotates (the 3-way rotated leads are text-only
  * models — sending an image to a non-vision model is the hallucination
  * class the guard below throws on), never carries CF entries (§8 agile
@@ -3565,13 +3571,13 @@ export const INTERLEAVED_VISION_CHAIN: AIChainEntry[] = [
     tier: "strong",
   },
   {
-    provider: "groq",
-    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    provider: "gemini",
+    model: "gemini-3.8-flash",
     tier: "strong",
   },
   {
-    provider: "openrouter",
-    model: "meta-llama/llama-4-scout:free",
+    provider: "gemini",
+    model: "gemini-3.5-flash-lite",
     tier: "tail",
   },
 ];

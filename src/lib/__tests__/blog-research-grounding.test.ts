@@ -99,11 +99,17 @@ describe("Phase 344 — the grounded call lives in the native adapter (no consum
 });
 
 describe("Phase 344/5-A — default gemini model 3.5-flash + the CANCELLED gemini-first law", () => {
-  it("the registry default is 3.5-flash and no 3.8-flash default remains in the live code", () => {
+  it("the registry default is 3.5-flash and no 3.8-flash default/lead remains in the live code", () => {
     expect(providerSrc).toContain('defaultModel: "gemini-3.5-flash"');
     expect(providerSrc).not.toContain('defaultModel: "gemini-3.8-flash"');
-    expect(providerSrc).not.toContain('model: "gemini-3.8-flash"');
     expect(providerSrc).not.toContain('"gemini-3.8-flash" leads');
+    // F2-ج (live frame 2026-11-29): the ONLY sanctioned 3.8-flash use is
+    // the VISION chain's cross-family tail (the GEMINI_GROUNDED_MODELS
+    // precedent — a 503 demand spike on 3.5-flash falls through to the
+    // next family's own bucket). Never a default, never a lead — pinned
+    // by count: exactly ONE occurrence, inside INTERLEAVED_VISION_CHAIN.
+    const visionTailUses = providerSrc.match(/model: "gemini-3\.8-flash"/g) ?? [];
+    expect(visionTailUses.length).toBe(1);
   });
 
   it("GEMINI-FIRST CANCELLED (Phase 5-A, owner order 2026-10-31 «إلغاء قانون Gemini-First نهائيًا») — both chain gemini entries ride the TAIL, none leads", () => {

@@ -147,19 +147,25 @@ afterEach(() => {
 /* ═══════════════ 1 — The vision transport (criterion 6's contract) ═══ */
 
 describe("F2-ج — the vision transport (provider layer)", () => {
-  it("INTERLEAVED_VISION_CHAIN: gemini leads, groq scout + openrouter :free follow — vision-capable only", () => {
+  it("INTERLEAVED_VISION_CHAIN: gemini-only after the live-measured purge — the three FREE vision families, no dead ids", () => {
     expect(INTERLEAVED_VISION_CHAIN).toHaveLength(3);
-    expect(INTERLEAVED_VISION_CHAIN[0]).toMatchObject({
-      provider: "gemini",
-      model: expect.stringMatching(/^gemini-/) as unknown,
-    });
-    expect(INTERLEAVED_VISION_CHAIN.slice(1)).toMatchObject([
-      { provider: "groq", model: "meta-llama/llama-4-scout-17b-16e-instruct" },
-      { provider: "openrouter", model: "meta-llama/llama-4-scout:free" },
+    // Every entry is gemini (the live frame 2026-11-29 measured groq scout
+    // 404 [deprecated free-tier 2026-07-17] and openrouter :free 404 — the
+    // INF-5 dead-id purge precedent with live evidence).
+    expect(INTERLEAVED_VISION_CHAIN.every((e) => e.provider === "gemini")).toBe(true);
+    expect(INTERLEAVED_VISION_CHAIN[0].model).toBe("gemini-3.5-flash");
+    // the cross-family tail (each family bills its own demand bucket).
+    expect(INTERLEAVED_VISION_CHAIN.map((e) => e.model)).toEqual([
+      "gemini-3.5-flash",
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
     ]);
-    // NO text-only provider ever rides the vision ladder.
+    // NO text-only provider and NO dead vision id ever rides the ladder.
     expect(INTERLEAVED_VISION_CHAIN.some((e) => e.provider === "nvidia")).toBe(false);
     expect(INTERLEAVED_VISION_CHAIN.some((e) => e.provider === "cloudflare")).toBe(false);
+    expect(
+      INTERLEAVED_VISION_CHAIN.some((e) => e.model.includes("llama-4-scout")),
+    ).toBe(false);
   });
 
   it("gemini native arm: images ride as inlineData parts AFTER the text part", async () => {

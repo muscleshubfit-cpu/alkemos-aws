@@ -500,11 +500,12 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
     // F2-ج (owner order 2026-11-30 «ابدأ تنفيذ البند F2-ج … نفّذ دعم الصور
     // في المحول المناسب»): the ONLY vision function of the platform. The
-    // ladder IS the engine's INTERLEAVED_VISION_CHAIN (gemini first — a
-    // scoped, owner-ordered exception to the cancelled gemini-first law:
-    // gemini is the only FREE vision transport in the current key bundle
-    // per the cost study §6; groq scout + openrouter :free ride as the
-    // study's documented backup/contingency).
+    // ladder IS the engine's INTERLEAVED_VISION_CHAIN — gemini-only after
+    // the live measurement frame (2026-11-29T17:48Z) proved the study's
+    // backup paths dead on the free tiers (groq scout deprecated
+    // free-tier 2026-07-17 · openrouter :free 404): a scoped,
+    // owner-ordered exception to the cancelled gemini-first law — gemini
+    // is the ONLY free vision transport left (cost study §6 + live run).
     ladder: [
       {
         provider: "gemini",
@@ -512,26 +513,26 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         role: "fixed-lead",
         evidence: {
           source:
-            "MEAL-SCAN-COST-STUDY-F2C §6 recommendation (owner-adopted 2026-11-30) — inlineData on the free-tier key; per-project rate limits resolved by the F2-ج live measurement frame",
-          status: "wave-2-pending",
+            "MEAL-SCAN-COST-STUDY-F2C §6 (owner-adopted) + the F2-ج live frame 2026-11-29T17:48Z: the ONLY free vision transport left — groq scout 404 (deprecated free-tier 2026-07-17, console.groq.com/docs/deprecations) · openrouter :free 404 (unavailable for free); 503 demand spikes on 3.5-flash are transient (measured) and the family tail catches them",
+          status: "measured",
         },
       },
       {
-        provider: "groq",
-        model: "meta-llama/llama-4-scout-17b-16e-instruct",
+        provider: "gemini",
+        model: "gemini-3.8-flash",
         evidence: {
           source:
-            "MEAL-SCAN-COST-STUDY-F2C §4 (multimodal ≤5 images · free 1,000 RPD / 500k TPD shared with the text chains) — the documented backup",
+            "F2-ج live frame 2026-11-29: the cross-family gemini tail (GEMINI_GROUNDED_MODELS precedent — each family bills its own quota/demand bucket, a 503 on one falls through to the next)",
           status: "wave-2-pending",
         },
       },
       {
-        provider: "openrouter",
-        model: "meta-llama/llama-4-scout:free",
+        provider: "gemini",
+        model: "gemini-3.5-flash-lite",
         role: "tail",
         evidence: {
           source:
-            "MEAL-SCAN-COST-STUDY-F2C §4/§5 (50 req/day per free account, no card; failed requests burn the daily allowance — rides LAST on purpose)",
+            "F2-ج live frame 2026-11-29: the lite-family last resort (the study §4 free-model list; separate demand bucket from the flash families)",
           status: "wave-2-pending",
         },
       },

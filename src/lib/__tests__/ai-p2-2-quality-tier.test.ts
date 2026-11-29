@@ -160,17 +160,21 @@ describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () =
       }
     }
     // F2-ج (owner order 2026-11-30): the VISION chain is the scoped,
-    // owner-ordered exception — gemini LEADS it (the only free vision
-    // transport in the key bundle, cost study §6); every OTHER gemini
-    // entry everywhere stays tail. Pinned here so the exception can
-    // never silently spread.
+    // owner-ordered exception — gemini LEADS it as a STRONG entry (the
+    // only free vision transport left, live-measured 2026-11-29); its
+    // cross-family tail (3.8-flash strong · 3.5-flash-lite TAIL) is an
+    // honest degradation ladder, and every OTHER gemini entry in the
+    // text chains stays tail. Pinned so the exception never spreads.
     expect(INTERLEAVED_VISION_CHAIN[0]).toMatchObject({
       provider: "gemini",
       tier: "strong",
     });
     expect(
-      INTERLEAVED_VISION_CHAIN.filter((e) => e.provider === "gemini").every((e) => e.tier === "strong"),
-    ).toBe(true);
+      INTERLEAVED_VISION_CHAIN.filter((e) => e.provider === "gemini" && e.tier === "strong"),
+    ).toHaveLength(2);
+    expect(
+      INTERLEAVED_VISION_CHAIN.filter((e) => e.tier === "tail").map((e) => e.model),
+    ).toEqual(["gemini-3.5-flash-lite"]);
     // registry mirror: every non-fast, non-vision spec's declared tail is
     // gemini with role "tail"
     for (const [id, spec] of Object.entries(AI_FUNCTION_REGISTRY)) {
