@@ -265,7 +265,7 @@ in the data-only registry `src/lib/ai-registry.ts` (dispatched via
   policies must enforce that only the owner (or coach for their
   clients) can read these objects.
 - **Meal-scan photos (F2-ج) are TRANSIENT by law (owner order
-  2026-11-30):** they upload to the private `meal-scans` bucket with
+  2026-11-29):** they upload to the private `meal-scans` bucket with
   NO storage policies at all (service-role only: upload via
   `/api/upload`, download+delete via the AI-jobs runner), are
   analyzed by the external vision provider, and are **deleted the
@@ -337,7 +337,7 @@ Alkemos processes the following categories of personal data:
 | Contact | phone number | `profiles` table | Until account deletion |
 | Body metrics | weight, body-fat %, measurements | `progress_entries` table | Until account deletion |
 | Body photos | progress photos | Supabase Storage `progress-photos` bucket | Until account deletion |
-| Meal photos (AI scan) | transient meal-photo analysis input | Supabase Storage `meal-scans` bucket | **Deleted the moment processing completes — never persisted** (owner order 2026-11-30) |
+| Meal photos (AI scan) | transient meal-photo analysis input | Supabase Storage `meal-scans` bucket | **Deleted the moment processing completes — never persisted** (owner order 2026-11-29) |
 | Questionnaire data | nutrition + fitness intake | `nutrition_questionnaires`, `fitness_questionnaires` | Until account deletion |
 | Payment-adjacent | InstaPay/Vodafone receipt screenshots | Supabase Storage `receipts` bucket + `subscription_requests` row | Per financial record-keeping requirements |
 | Support communication | support ticket messages | `support_tickets`, `ticket_messages` | Until account deletion |
