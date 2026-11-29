@@ -536,7 +536,7 @@ alkemos/
   tier runs the SAME three ranked tiers
   (specialization/generalization/containment) with the density guard
   (dried/dry/ground/concentrated forms never win a query that didn't ask
-  for them) plus the T3 GLUED PROBE (the 2026-11-30 independent-review
+  for them) plus the T3 GLUED PROBE (the 2026-11-29 independent-review
   fix): v1's substring reach for glued compounds ("whiterice"), stems and
   plurals restored through indexed binary searches over the de-spaced row
   forms — no linear scan, criterion ≤ +20% still governing. The 0136
