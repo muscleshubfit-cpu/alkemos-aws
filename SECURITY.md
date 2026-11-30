@@ -290,7 +290,7 @@ in the data-only registry `src/lib/ai-registry.ts` (dispatched via
   language only — one less injection surface by design). Ops kill
   switch: `LABEL_SCAN_ENABLED=0` (independent from the meal-scan
   switch so either image feature can be paused alone).
-- **Meal ideas (F2-هـ, Wave 4 — 2026-12-01) touch NO image and NO
+- **Meal ideas (F2-هـ, Wave 4 — 2026-11-30) touch NO image and NO
   bucket at all:** the payload whitelist carries only
   `{logDate, mealKey, lang}` — nothing numeric, no free text, the
   smallest injection surface in the queue (the remaining macros, the
