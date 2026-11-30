@@ -1281,9 +1281,11 @@ export async function checkMealScanQuota(opts: {
   };
 }
 
-/** The RPC's count in TS (meter == enforcement): meal_scan rows in
- *  queued/processing/done since the window start. Best-effort read —
- *  errors count 0 (the RPC re-verifies atomically at enqueue). */
+/** The RPC's count in TS (meter == enforcement): the SHARED image-scan
+ * budget counts BOTH kinds — meal_scan AND label_scan rows (migration
+ * 0139's generalized door; the F2-د frame) — in queued/processing/done
+ * since the window start. Best-effort read — errors count 0 (the RPC
+ * re-verifies atomically at enqueue). */
 async function countMealScanRows(
   scope: "user" | "global",
   userId: string | null,
@@ -1296,7 +1298,7 @@ async function countMealScanRows(
   let q = supabaseAdmin
     .from("ai_jobs")
     .select("id", { count: "exact", head: true })
-    .eq("job_type", "meal_scan")
+    .in("job_type", ["meal_scan", "label_scan"])
     .in("status", ["queued", "processing", "done"])
     .gte("created_at", since);
   if (scope === "user" && userId) q = q.eq("requested_by", userId);

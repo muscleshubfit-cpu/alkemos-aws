@@ -189,6 +189,36 @@ is **proprietary and confidential** (see [License](#-license)).
   `src/lib/ai/schemas-meal-scan.ts`; panel
   `src/components/diary/MealScanPanel.tsx`; ops kill switch
   `MEAL_SCAN_ENABLED=0` pauses the feature without a deploy
+- **Nutrition-label scanning (Wave-4 item F2-د — paid memberships)** —
+  the diary's search field carries a label button: photograph a
+  packaged product's nutrition panel and the AI reads the PRINTED
+  values — the product name (Arabic + English when the label carries
+  both), brand, barcode digits, the serving line (size + g/ml unit)
+  and the macro columns (per-100g, per-serving, or both). The extracted
+  draft lands in a **human-in-the-loop review sheet** where every value
+  is editable and honestly labeled («printed on the label» vs
+  «derived from the per-serving values» when the label only prints
+  per-serving) — the member reviews, edits and explicitly confirms,
+  and the result becomes **his own custom food** (`food_custom` — the
+  barcode completion law), with the diary's add dialog opening
+  prefilled for an immediate log. Anti-hallucination defenses: strict
+  bounded schema validation (the plan's literal ranges — calories
+  ≤5,000/100g, macros ≤100g/100g, serving ≤5,000 g/ml) plus the
+  post-derivation re-check (a per-serving lie that only appears after
+  division is refused), plus the mandatory review — the label's
+  printed panel is the declared truth, so no library grounding REPLACES
+  it. The photo rides the SAME private transient bucket as meal
+  photos and is **deleted the moment processing completes**; analysis
+  is asynchronous through the AI job queue with automatic recovery of
+  a finished-but-unsaved read. Eligibility and quota: the feature is
+  exclusive to paid memberships and draws from the **shared
+  image-scan budget** (2/day + 900/month platform-wide, counting meal
+  AND label scans together — enforced atomically by the
+  `enqueue_image_scan` RPC, migration 0139). Core
+  `src/lib/label-ocr.ts`; schemas
+  `src/lib/ai/schemas-label-ocr.ts`; panel
+  `src/components/diary/LabelOcrPanel.tsx`; ops kill switch
+  `LABEL_SCAN_ENABLED=0` pauses the feature without a deploy
 - **Serving options + micronutrients (Wave-2 item F1-ب)** — when a picked
   search row carries household servings (cup / spoon / piece / pack —
   the catalog's own `servingOptions`), the add dialog shows a serving

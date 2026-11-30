@@ -574,6 +574,91 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
   },
 
+  "diary:label-ocr": {
+    id: "diary:label-ocr",
+    family: "diary",
+    role: {
+      json: true,
+      streaming: false,
+      language: "both",
+      // The label image (~1,300 tokens) + prompt (~300) + output
+      // (~400-700 — one compact object, no 15-item array) — the
+      // measured label-OCR model (~2k total, under the meal-scan's
+      // ~2.4k on the same free-tier budget).
+      payloadClass: "medium",
+    },
+    // F2-د (Wave 4 item 1 — owner order 2026-11-30 «نفّذ البند التالي
+    // غير المنفذ حسب ترتيب الخطة المعتمدة في المستودع»): «نفس خط F2-ج
+    // بمخطط مختلف (label-OCR)» — the SECOND vision function, riding the
+    // IDENTICAL gemini-only ladder VERBATIM (one transport, two functions
+    // — the canary pins the byte equality; the 2026-11-29 live-measured
+    // purge applies to the vision transport, not to one role).
+    ladder: [
+      {
+        provider: "gemini",
+        model: "gemini-3.5-flash",
+        role: "fixed-lead",
+        evidence: {
+          source:
+            "MEAL-SCAN-COST-STUDY-F2C §6 (owner-adopted) + the F2-ج live frame 2026-11-29T17:48Z: the ONLY free vision transport left — groq scout 404 (deprecated free-tier 2026-07-17, console.groq.com/docs/deprecations) · openrouter :free 404 (unavailable for free); 503 demand spikes on 3.5-flash are transient (measured) and the family tail catches them",
+          status: "measured",
+        },
+      },
+      {
+        provider: "gemini",
+        model: "gemini-3.8-flash",
+        evidence: {
+          source:
+            "F2-ج live frame 2026-11-29: the cross-family gemini tail (GEMINI_GROUNDED_MODELS precedent — each family bills its own quota/demand bucket, a 503 on one falls through to the next)",
+          status: "wave-2-pending",
+        },
+      },
+      {
+        provider: "gemini",
+        model: "gemini-3.5-flash-lite",
+        role: "tail",
+        evidence: {
+          source:
+            "F2-ج live frame 2026-11-29: the lite-family last resort (the study §4 free-model list; separate demand bucket from the flash families)",
+          status: "wave-2-pending",
+        },
+      },
+    ],
+    policy: {
+      // Deterministic extraction — printed numbers, zero creativity (the
+      // structured band floor INF-9; the source's label-OCR temperature 0
+      // spirit, the meal-scan's 0.1 letter).
+      temperature: 0.1,
+      // One compact object (name/brand/barcode/serving + one or two
+      // macro columns) — 1,600 covers it with margin.
+      maxTokens: 1600,
+      jsonMode: true,
+      timeoutMs: 60_000,
+      maxModels: 3,
+      chain: "vision",
+      budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",
+    },
+    gates: [
+      "schemas-label-ocr Zod (units g/ml/serving + printed-value ranges — the plan's criterion 1+2)",
+      "post-normalization range re-check (derived per-100g ≤ 5,000 kcal / 100g macro caps)",
+      "HITL — no custom-food save without member review + explicit confirm",
+    ],
+    metering: { scope: "diary:label-ocr" },
+    entry: {
+      surface: "ai_jobs",
+      trigger:
+        "member label photo → eligibility gate (paid tiers, D-3 بند 1 generalized) + the shared atomic image-scan budget door (enqueue_image_scan RPC, migration 0139) → ai_jobs queue (success-only, image deleted after processing)",
+    },
+    knobs: ["AI_CHAIN_TOTAL_BUDGET_MS", "GEMINI_MODEL", "LABEL_SCAN_ENABLED"],
+    doc: {
+      since: "2026-11-30 (F2-د — Wave 4 item 1 of docs/opencalory-integration-review-2026-11-28/; owner order «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في المستودع»)",
+      rationale:
+        "Nutrition-label OCR: ONE vision call per label on the free-tier vision chain, reading the printed panel into a custom-food draft. The label's printed values ARE the declared truth (no grounding — a documented decision), so the defenses are strict bounded Zod + the post-derivation range re-check + the mandatory HITL review before any save. The image never persists (the F2-ج law, same bucket, same sweep).",
+      evidence:
+        "src/lib/ai/schemas-label-ocr.ts (adapted from the MIT source's label-OCR concept — study §2 + 01 audit §4) · src/lib/label-ocr.ts (processor core) · docs/opencalory-integration-review-2026-11-28/04-PHASED-PLAN-AR.md §F2-د",
+    },
+  },
+
   /* ═══════════════════════ FAMILY: blog ═══════════════════════ */
 
   "blog:research": {

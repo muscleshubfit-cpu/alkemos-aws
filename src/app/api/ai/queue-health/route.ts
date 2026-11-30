@@ -367,8 +367,10 @@ export async function GET(request: NextRequest) {
   // ── F2-ج MEAL-SCAN LIVE MEASUREMENT STRIP (owner order 2026-11-30
   // «نفّذ قياسًا حيًا للاستهلاك والحصص ومعدلات الفشل قبل اعتماد
   // الإطلاق»): consumption + quota + failure-rate visibility for the
-  // meal-scan feature, read from ai_jobs truth (the SAME population the
-  // enqueue RPC counts — meter == enforcement). Advisory, degrades open
+  // image-scan features, read from ai_jobs truth (the SAME population
+  // the enqueue RPC counts — meter == enforcement; F2-د 2026-11-30:
+  // the strip counts BOTH kinds — meal_scan + label_scan — because
+  // they draw from ONE shared budget). Advisory, degrades open
   // (null keeps the panel honest without it).
   let mealScan: {
     todayDone: number;
@@ -399,7 +401,7 @@ export async function GET(request: NextRequest) {
     const { data: msRows, error: msErr } = await supabaseAdmin
       .from("ai_jobs")
       .select("status, requested_by, created_at, result")
-      .eq("job_type", "meal_scan")
+      .in("job_type", ["meal_scan", "label_scan"])
       .gte("created_at", monthStart)
       .limit(1000);
     if (!msErr && Array.isArray(msRows)) {

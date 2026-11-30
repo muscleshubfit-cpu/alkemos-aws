@@ -696,8 +696,13 @@ describe("F2-ج — the enqueue route branch (structural contract)", () => {
 
   it("the dedicated branch RETURNS before the generic gates (never rides swap quotas)", () => {
     expect(ROUTE).toMatch(/if \(gate === "user_meal_scan"\)/);
-    // the RPC is the enqueue door — not the generic enqueueAiJob
-    expect(ROUTE).toContain('"enqueue_meal_scan"');
+    // The RPC is the enqueue door — not the generic enqueueAiJob.
+    // F2-د (0139 — 2026-11-30): the door is the GENERALIZED
+    // enqueue_image_scan counting BOTH image kinds against the SAME
+    // 2/day + 900/month budget (0138's single-kind function stays in
+    // the DB untouched — the never-edit law; the 0107 supersession
+    // pattern). meal_scan rides it with p_kind: "meal_scan".
+    expect(ROUTE).toMatch(/"enqueue_image_scan",\s*\{\s*p_user_id: userId,\s*p_kind: "meal_scan",/);
   });
 
   it("the kill switch + paid eligibility precede the RPC (fail-closed)", () => {

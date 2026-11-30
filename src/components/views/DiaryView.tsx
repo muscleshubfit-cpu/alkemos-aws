@@ -27,6 +27,7 @@ import {
   Info,
   ScanLine,
   Camera,
+  FileText,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -62,6 +63,9 @@ import { MicrosPanel } from "@/components/foods/MicrosPanel";
 import { BarcodeScanner } from "@/components/foods/BarcodeScanner";
 // F2-ج: the meal-photo scan panel (capture → queue → HITL review).
 import { MealScanPanel } from "@/components/diary/MealScanPanel";
+// F2-د (Wave 4 item 1): the nutrition-label OCR panel (capture → queue →
+// HITL review → the member's own custom food).
+import { LabelOcrPanel } from "@/components/diary/LabelOcrPanel";
 import {
   findCustomByBarcode,
   upsertCustomFood,
@@ -186,6 +190,9 @@ export function DiaryView() {
   // F2-ج: the meal-photo scan panel state (paid-members eligibility is
   // enforced server-side; the panel renders the honest upgrade surface).
   const [mealScanOpen, setMealScanOpen] = useState(false);
+  // F2-د: the nutrition-label OCR panel state (same server-side
+  // eligibility + the shared image-scan budget; honest upgrade surface).
+  const [labelScanOpen, setLabelScanOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanFlow, setScanFlow] = useState<"none" | "resolved" | "custom">("none");
   const [scanTier, setScanTier] = useState<number | undefined>(undefined);
@@ -783,7 +790,7 @@ export function DiaryView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAr ? "ابحث عن صنف غذائي أو اكتب الصنف يدويًا…" : "Search foods or type your own…"}
-              className="ps-10 pe-20"
+              className="ps-10 pe-[6.25rem]"
               autoComplete="off"
             />
             {/* F2-ب — the scan button: one tap replaces the typing (the
@@ -814,8 +821,21 @@ export function DiaryView() {
             >
               <Camera className="h-4 w-4" />
             </button>
+            {/* F2-د (Wave 4 item 1) — the NUTRITION-LABEL scan button:
+                photograph a packaged product's label → the member's own
+                reviewed custom food (paid memberships — the same shared
+                image-scan budget; the server gate is the authority). */}
+            <button
+              type="button"
+              onClick={() => setLabelScanOpen(true)}
+              aria-label={isAr ? "قراءة ملصق التغذية" : "Scan a nutrition label"}
+              title={isAr ? "قراءة ملصق التغذية" : "Scan a nutrition label"}
+              className="absolute end-16 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--tint)] hover:text-[var(--foreground)]"
+            >
+              <FileText className="h-4 w-4" />
+            </button>
             {searching && !scanning && (
-              <Loader2 className="absolute end-10 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[var(--muted-foreground)]" />
+              <Loader2 className="absolute end-[5.75rem] top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[var(--muted-foreground)]" />
             )}
             {showResults && results.length > 0 && (
               <div className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-2xl border border-[var(--edge)] bg-[var(--card)] shadow-xl">
@@ -1014,6 +1034,44 @@ export function DiaryView() {
         date={date}
         mealKey={addMeal}
         onSaved={() => void load()}
+      />
+
+      {/* ── nutrition-label OCR panel (F2-د — Wave 4 item 1): capture →
+          queue → HITL review → the member's own custom food, then the
+          compose form opens prefilled for an immediate log (the barcode
+          flow's completion law). Always mounted so the recovery card
+          (a finished-but-unsaved read) surfaces on the next visit. */}
+      <LabelOcrPanel
+        open={labelScanOpen}
+        onClose={() => setLabelScanOpen(false)}
+        isAr={isAr}
+        profileId={profile?.id ?? ""}
+        onSaved={(row) => {
+          // The saved custom row prefills the compose form exactly like
+          // the barcode rung-0 pick (source "custom", tier 4, own row).
+          const display = customRowToSearchRow(row, isAr);
+          setComposeSource("custom");
+          setComposeSourceId(row.id);
+          setComposeBarcode(row.barcode);
+          setComposeServingOptions(undefined);
+          setComposeMicros(undefined);
+          setComposeTier(4);
+          setForm({
+            name: display.name,
+            grams: "100",
+            cal: String(display.per100g.calories),
+            protein: String(display.per100g.protein),
+            carbs: String(display.per100g.carbs),
+            fat: String(display.per100g.fat),
+          });
+          setScanFlow("custom");
+          setScanTier(4);
+          setScanFound(true);
+          setQuery("");
+          setResults([]);
+          setShowResults(false);
+          setAddOpen(true);
+        }}
       />
 
       {/* ── frozen-micros dialog (F1-ب) ─────────────────────────── */}

@@ -61,6 +61,7 @@ export const AI_JOB_TYPES = [
   "article_generate",
   "social_post",
   "meal_scan",
+  "label_scan",
 ] as const;
 
 export type AiJobType = (typeof AI_JOB_TYPES)[number];
@@ -191,7 +192,12 @@ export type JobGate =
    *  branch in /api/ai/jobs (paid tiers only per D-3 بند 1 + the owner's
    *  2026-11-30 decisions; the enqueue_meal_scan RPC owns the quota
    *  atomicity — this gate NEVER rides the generic swap-quota path). */
-  | "user_meal_scan";
+  | "user_meal_scan"
+  /** F2-د (Wave 4 item 1 — owner order 2026-11-30): member nutrition-label
+   *  OCR — the same dedicated eligibility + atomic-budget branch shape as
+   *  meal_scan (the shared image-scan budget door, enqueue_image_scan RPC
+   *  migration 0139); never the generic swap-quota path either. */
+  | "user_label_scan";
 
 export const JOB_GATE: Record<AiJobType, JobGate> = {
   plan_nutrition: "coach",
@@ -207,6 +213,7 @@ export const JOB_GATE: Record<AiJobType, JobGate> = {
   food_item_regenerate: "coach",
   day_regenerate: "coach",
   meal_scan: "user_meal_scan",
+  label_scan: "user_label_scan",
 };
 
 /** UI labels (kept here so client + runner never drift apart). */
@@ -221,6 +228,7 @@ export const JOB_LABELS: Record<AiJobType, { ar: string; en: string }> = {
   article_generate: { ar: "توليد مقال كامل", en: "Generate article" },
   social_post: { ar: "منشور سوشيال ميديا", en: "Social post" },
   meal_scan: { ar: "مسح صورة وجبة", en: "Meal photo scan" },
+  label_scan: { ar: "قراءة ملصق تغذية", en: "Nutrition label scan" },
 };
 
 export function isAiJobType(v: unknown): v is AiJobType {
@@ -531,6 +539,21 @@ export function sanitizeJobPayload(type: AiJobType, raw: unknown): Json {
           ? mealKeyRaw
           : "snack",
         logDate: /^\d{4}-\d{2}-\d{2}$/.test(logDateRaw) ? logDateRaw : "",
+      };
+    }
+    case "label_scan": {
+      // F2-د (Wave 4 item 1 — owner order 2026-11-30): the sanitized
+      // label-OCR payload — the storage path (the SAME strict shape; a
+      // hostile path degrades to "" and the processor refuses it) and
+      // the member's language. NO note field by design: the label
+      // carries the truth, so the prompt never accepts member free
+      // text (one less injection surface — the INF-20 guard never has
+      // anything to guard here).
+      return {
+        storagePath: /^[^/]+\/[^/]+$/.test(str(p.storagePath, 240))
+          ? str(p.storagePath, 240)
+          : "",
+        lang: p.lang === "en" ? "en" : "ar",
       };
     }
   }

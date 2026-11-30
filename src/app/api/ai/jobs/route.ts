@@ -17,6 +17,7 @@ import {
   MEAL_SCAN_DAILY_LIMIT,
   MEAL_SCAN_GLOBAL_MONTHLY_CAP,
 } from "@/lib/meal-scan-shared";
+import { LABEL_OCR_LABELS } from "@/lib/label-ocr-shared";
 
 /**
  * AI Jobs API — enqueue + poll.
@@ -108,14 +109,17 @@ export async function POST(request: NextRequest) {
     // ── Per-type gating BEFORE any write. ──────────────────────────────
     const gate = JOB_GATE[type];
 
-    // ── F2-ج MEAL SCAN (owner order 2026-11-30 — D-3's five clauses +
-    //    the frame's operational decisions): a DEDICATED gate branch —
-    //    the paid-membership eligibility, the kill switch and the
-    //    atomic-quota RPC. This branch RETURNS: meal_scan never rides
+    // ── F2-ج MEAL SCAN + F2-د LABEL OCR (owner orders 2026-11-30 —
+    //    D-3's five clauses + the frames' operational decisions): two
+    //    DEDICATED gate branches — the paid-membership eligibility, the
+    //    per-feature kill switch and the shared atomic image-scan
+    //    budget RPC. Both branches RETURN: neither job type ever rides
     //    the generic coach/swap-quota paths below, and the enqueue
-    //    itself goes through enqueue_meal_scan (migration 0138 — the
-    //    advisory-locked 2/day + 900/month atomic door), NEVER the
-    //    generic enqueueAiJob.
+    //    itself goes through enqueue_image_scan (migration 0139 — the
+    //    generalized advisory-locked door counting BOTH kinds against
+    //    the 2/day + 900/month budget; 0138's enqueue_meal_scan stays
+    //    in the DB untouched — the never-edit law — and is superseded
+    //    by this door), NEVER the generic enqueueAiJob.
     if (gate === "user_meal_scan") {
       if (!authRequired || !userId) {
         return NextResponse.json(
@@ -165,14 +169,18 @@ export async function POST(request: NextRequest) {
       if (!isSupabaseAdminConfigured || !supabaseAdmin) {
         return NextResponse.json({ error: "Server not configured" }, { status: 501 });
       }
-      // The atomic door: advisory-locked daily/monthly quota accounting +
-      // twin dedup + the insert — ONE transaction (migration 0138). The
-      // limits arrive from the shared constants (memberships.ts mirrors
-      // the daily number for the advertised limits — canary-pinned).
+      // The atomic door: advisory-locked daily/monthly budget accounting
+      // (counting BOTH image kinds — meal + label) + per-kind twin dedup
+      // + the insert — ONE transaction (migration 0139, the generalized
+      // door; 0138's single-kind counts are superseded, its function stays
+      // untouched in the DB). The limits arrive from the shared constants
+      // (memberships.ts mirrors the daily number for the advertised
+      // limits — canary-pinned).
       const { data: rpcData, error: rpcError } = await supabaseAdmin.rpc(
-        "enqueue_meal_scan",
+        "enqueue_image_scan",
         {
           p_user_id: userId,
+          p_kind: "meal_scan",
           p_daily_limit: MEAL_SCAN_DAILY_LIMIT,
           p_global_cap: MEAL_SCAN_GLOBAL_MONTHLY_CAP,
           p_payload: clean,
@@ -215,6 +223,116 @@ export async function POST(request: NextRequest) {
         etaMinutes: runnerDispatched ? 3 : JOB_ETA_MINUTES,
         runnerDispatched,
         message: MEAL_SCAN_LABELS.processingAr,
+      });
+    }
+
+    // ── F2-د LABEL OCR (Wave 4 item 1 — owner order 2026-11-30 «نفّذ
+    //    البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في
+    //    المستودع»): the SAME dedicated branch shape as meal_scan —
+    //    its own kill switch (LABEL_SCAN_ENABLED — per-feature
+    //    rollback), the SAME paid-membership eligibility (D-3 §2-1
+    //    generalized to every meal-image-analysis feature), and the
+    //    SAME shared atomic image-scan budget door counting BOTH
+    //    kinds. This branch RETURNS before every generic gate below.
+    if (gate === "user_label_scan") {
+      if (!authRequired || !userId) {
+        return NextResponse.json(
+          { error: "Not configured" },
+          { status: 501 },
+        );
+      }
+      const { labelOcrEnabled } = await import("@/lib/label-ocr");
+      if (!labelOcrEnabled()) {
+        return NextResponse.json(
+          {
+            error: LABEL_OCR_LABELS.pausedAr,
+            errorEn: LABEL_OCR_LABELS.pausedEn,
+            code: "disabled",
+          },
+          { status: 503 },
+        );
+      }
+      // D-3 بند 1 (generalized) — PAID MEMBERSHIPS ONLY (fail-closed on
+      // read failure; the label budget is the same scan budget).
+      const quota = await checkMealScanQuota({ userId });
+      if (!quota.eligible) {
+        return NextResponse.json(
+          {
+            error: LABEL_OCR_LABELS.upgradeAr,
+            errorEn: LABEL_OCR_LABELS.upgradeEn,
+            code: "subscription_required",
+            subscriptionRequired: true,
+          },
+          { status: 402 },
+        );
+      }
+      // The sanitized payload — the storage path + the member's language
+      // (whitelist law; hostile values degrade to "" and the processor
+      // refuses an empty path).
+      const clean = sanitizeJobPayload("label_scan", payload ?? {}) as {
+        storagePath: string;
+      };
+      if (!clean.storagePath) {
+        return NextResponse.json(
+          { error: "Bad request — no uploaded photo path" },
+          { status: 400 },
+        );
+      }
+      const { supabaseAdmin, isSupabaseAdminConfigured } = await import(
+        "@/lib/supabase/admin"
+      );
+      if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+        return NextResponse.json({ error: "Server not configured" }, { status: 501 });
+      }
+      // The SAME shared atomic door (migration 0139) with kind=
+      // label_scan — the budget counts meal + label scans together.
+      const { data: rpcData, error: rpcError } = await supabaseAdmin.rpc(
+        "enqueue_image_scan",
+        {
+          p_user_id: userId,
+          p_kind: "label_scan",
+          p_daily_limit: MEAL_SCAN_DAILY_LIMIT,
+          p_global_cap: MEAL_SCAN_GLOBAL_MONTHLY_CAP,
+          p_payload: clean,
+        },
+      );
+      if (rpcError) {
+        console.error("[api/ai/jobs] label_scan RPC error:", rpcError.message);
+        return NextResponse.json(
+          { error: "Something went wrong on our side. Please try again in a moment." },
+          { status: 500 },
+        );
+      }
+      const verdict = (rpcData ?? {}) as {
+        ok?: boolean;
+        id?: string;
+        code?: string;
+        used?: number;
+        limit?: number;
+        dedup?: boolean;
+      };
+      if (!verdict.ok) {
+        const daily = verdict.code === "daily_exhausted";
+        return NextResponse.json(
+          {
+            error: daily ? LABEL_OCR_LABELS.dailyExhaustedAr : LABEL_OCR_LABELS.globalCapAr,
+            errorEn: daily ? LABEL_OCR_LABELS.dailyExhaustedEn : LABEL_OCR_LABELS.globalCapEn,
+            code: daily ? "daily_exhausted" : "global_cap",
+            rateLimited: true,
+            used: verdict.used ?? 0,
+            limit: verdict.limit ?? 0,
+          },
+          { status: 429, headers: { "Retry-After": "3600" } },
+        );
+      }
+      // EVENT-DRIVEN AI DISPATCH LAW — push-trigger the runner.
+      const runnerDispatched = await dispatchAiJobsRunner();
+      return NextResponse.json({
+        jobId: verdict.id,
+        dedup: verdict.dedup === true,
+        etaMinutes: runnerDispatched ? 3 : JOB_ETA_MINUTES,
+        runnerDispatched,
+        message: LABEL_OCR_LABELS.processingAr,
       });
     }
 

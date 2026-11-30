@@ -1048,6 +1048,28 @@ PROBES: list[dict] = [
             {"type": "swagger_rpc", "rpc": "enqueue_meal_scan"},
         ],
     },
+    # 0139 — OPENCALORY-F2D-LABEL-SCAN (Wave 4 item 1 of
+    # docs/opencalory-integration-review-2026-11-28/ — owner order
+    # 2026-11-30 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة
+    # المعتمدة في المستودع»): the GENERALIZED atomic enqueue door for
+    # both image-analysis kinds (meal_scan + label_scan — the shared
+    # 2/day + 900/month budget counting both, per-kind twin dedup,
+    # the kind whitelist). NO new bucket: label photos ride the same
+    # private transient meal-scans bucket (not a PostgREST surface,
+    # unverifiable through the swagger channel). The RPC is
+    # service-role-revoked from every member-facing role, so the
+    # strong probe is STRUCTURAL (the 0137/0138 born-posture): the
+    # function present in the PostgREST spec. Budget/dedup/concurrency
+    # behavior is pinned by the SQL canary (src/lib/__tests__/
+    # label-ocr.test.ts — the migration contract block), not by probes.
+    {
+        "file": "20261130115000_0139_label_scan_foundation.sql",
+        "label": "0139 LABEL-SCAN-FOUNDATION",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_rpc", "rpc": "enqueue_image_scan"},
+        ],
+    },
 ]# fmt on
 
 

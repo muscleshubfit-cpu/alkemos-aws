@@ -275,9 +275,21 @@ in the data-only registry `src/lib/ai-registry.ts` (dispatched via
   point of capture, BEFORE the member uploads. The member's optional
   note rides the prompt strictly as a DATA — NOT INSTRUCTIONS block
   (the prompt-injection guard). The enqueue door is the
-  `enqueue_meal_scan` RPC (migration 0138, SECURITY DEFINER,
-  service-role only — browsers cannot reach the quota counters
-  directly). Ops kill switch: `MEAL_SCAN_ENABLED=0`.
+  `enqueue_image_scan` RPC (migration 0139 — the generalized
+  SECURITY DEFINER door counting BOTH image kinds against the shared
+  budget; 0138's single-kind `enqueue_meal_scan` stays in the DB
+  untouched and superseded, service-role only — browsers cannot reach
+  the quota counters directly). Ops kill switch:
+  `MEAL_SCAN_ENABLED=0`.
+- **Nutrition-label photos (F2-د, Wave 4 — 2026-11-30) follow the
+  SAME transient law:** they ride the same private `meal-scans`
+  bucket, the same service-role-only lifecycle, the same
+  delete-on-completion + 24h sweep, and the same shared
+  `enqueue_image_scan` budget door. NO member free text rides the
+  label-OCR prompt at all (the payload carries the storage path +
+  language only — one less injection surface by design). Ops kill
+  switch: `LABEL_SCAN_ENABLED=0` (independent from the meal-scan
+  switch so either image feature can be paused alone).
 - Member avatars live in the separate PUBLIC `avatars` bucket —
   public URLs by design, because coach avatars render on public
   pages. ONLY avatars may be routed there; physique/questionnaire

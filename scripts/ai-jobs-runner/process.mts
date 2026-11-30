@@ -277,7 +277,10 @@ async function main(): Promise<void> {
           // The member's quota was already released (failed rows never
           // count — the success-only convention). Best-effort: the sweep
           // below is the safety net.
-          if (job.job_type === "meal_scan") {
+          // F2-د (Wave 4 item 1 — 2026-11-30): label_scan rides the SAME
+          // transient bucket + lifecycle law («نفس خط F2-ج») — its photo
+          // dies with the job too.
+          if (job.job_type === "meal_scan" || job.job_type === "label_scan") {
             try {
               const { deleteMealScanImage } = await import("../../src/lib/meal-scan");
               const path = String(job.payload?.storagePath ?? "");

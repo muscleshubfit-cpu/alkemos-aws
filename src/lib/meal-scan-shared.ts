@@ -12,21 +12,30 @@
 import type { MealKey } from "@/lib/data/food-logs";
 
 /** Storage bucket for meal-scan photos (migration 0138 — private,
- *  service-role only, images deleted after processing). */
+ *  service-role only, images deleted after processing). F2-د
+ *  (2026-11-30): label-OCR photos ride the SAME transient bucket
+ *  («نفس خط F2-ج» — one transient-image pipeline, one sweep). */
 export const MEAL_SCAN_BUCKET = "meal-scans";
 
-/** The member's daily scan quota — ONE flat number for ANY paid tier
- * (owner decision 2026-11-30 #2: «حصة كل عضو صورتان يوميًا، تتجدد يوميًا
- * وليس شهريًا»). NOT aggregated per tier — a stacked member (premium+pro)
- * still gets exactly 2/day. Mirrored in memberships.ts mealScanDailyLimit
- * for the advertised limits (canary pins the equality). */
+/** The member's daily image-scan quota — ONE flat number for ANY paid
+ * tier (owner decision 2026-11-30 #2: «حصة كل عضو صورتان يوميًا، تتجدد
+ * يوميًا وليس شهريًا»). NOT aggregated per tier — a stacked member
+ * (premium+pro) still gets exactly 2/day. Mirrored in memberships.ts
+ * mealScanDailyLimit for the advertised limits (canary pins the
+ * equality). F2-د (2026-11-30): the budget is the SHARED image-scan
+ * budget — meal photos AND nutrition labels draw from the same 2/day
+ * (D-3 §2-1's generalization to every meal-image-analysis feature;
+ * enforced atomically over BOTH job kinds by enqueue_image_scan,
+ * migration 0139). */
 export const MEAL_SCAN_DAILY_LIMIT = 2;
 
 /** The platform-wide monthly operations cap (owner decision #4: «ضع سقفًا
  * إجماليًا أوليًا قدره 900 عملية تحليل شهريًا، مع منع تجاوز السقف حتى لو
  * بقيت حصص فردية») — counted in UTC calendar months over SUCCESSFUL +
  * IN-FLIGHT scans across ALL members. Enforced atomically inside the
- * enqueue_meal_scan RPC (migration 0138). */
+ * enqueue_meal_scan RPC (migration 0138). F2-د (2026-11-30): the cap is
+ * the SHARED image-scan cap — both job kinds count into the same 900
+ * (enqueue_image_scan, migration 0139). */
 export const MEAL_SCAN_GLOBAL_MONTHLY_CAP = 900;
 
 /** The kill switch env (ops rollback without a deploy — the CF_ARM

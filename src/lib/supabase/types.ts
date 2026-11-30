@@ -3177,6 +3177,24 @@ export type Database = {
         };
         Returns: unknown;
       };
+      // 0139 (OPENCALORY-F2D-LABEL-SCAN) — the GENERALIZED atomic enqueue
+      // door for BOTH image-analysis kinds (meal_scan + label_scan): the
+      // shared advisory-locked daily/monthly budget (2/day/member +
+      // 900/month, counting BOTH kinds), per-kind twin dedup, the kind
+      // whitelist and the ai_jobs insert, one transaction. Service-role
+      // only (the TS route's eligibility gate + sanitizer stand before
+      // it). 0138's single-kind function stays in the DB untouched —
+      // the never-edit law — and is superseded by this door.
+      enqueue_image_scan: {
+        Args: {
+          p_user_id: string;
+          p_kind: string;
+          p_daily_limit: number;
+          p_global_cap: number;
+          p_payload: unknown;
+        };
+        Returns: unknown;
+      };
       affiliate_store_track_impressions: {
         Args: {
           p_product_id: string;

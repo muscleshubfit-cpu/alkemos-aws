@@ -167,7 +167,11 @@ export async function GET(request: NextRequest) {
   // counts the enqueue RPC enforces (meter == enforcement law), served
   // so the diary can preflight BEFORE uploading a photo (never upload
   // into a wall). Paid-members-only eligibility + 2/day + the global
-  // monthly cap, all read-only here.
+  // monthly cap, all read-only here. F2-د (Wave 4 item 1): the meter
+  // counts the SHARED image-scan budget (meal + label kinds together —
+  // migration 0139's door), so the label panel reads the very same
+  // verdict through its own `labelScan` key (one check, one source of
+  // truth, zero drift — canary-pinned equal).
   const mealScan = await checkMealScanQuota({ userId: auth.id });
 
   return NextResponse.json({
@@ -185,6 +189,17 @@ export async function GET(request: NextRequest) {
     nutrition: { ...unified, weeklyUsed: 0, weeklyLimit: null },
     workout: { ...unified, weeklyUsed: 0, weeklyLimit: null },
     mealScan: {
+      eligible: mealScan.eligible,
+      used: mealScan.used,
+      limit: mealScan.limit,
+      remaining: mealScan.remaining,
+      globalUsed: mealScan.globalUsed,
+      globalCap: mealScan.globalCap,
+      subscriptionRequired: mealScan.reason === "subscription_required",
+    },
+    // F2-د: the label panel's own key over the SAME shared budget verdict
+    // (identical object — the two panels preflight one budget).
+    labelScan: {
       eligible: mealScan.eligible,
       used: mealScan.used,
       limit: mealScan.limit,

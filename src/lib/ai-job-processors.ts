@@ -49,6 +49,9 @@ import { decideSwapPlanOwnership } from "@/lib/plan-swap-ownership";
 // vision chain → strict Zod → grounding → image deletion. The processor
 // entry here is a thin wrapper (the law: one registry, thin entries).
 import { processMealScanJob } from "@/lib/meal-scan";
+// F2-د (Wave 4 item 1 — owner order 2026-11-30): the nutrition-label OCR
+// processor (same pipeline family, label schema + custom-food draft).
+import { processLabelOcrJob } from "@/lib/label-ocr";
 
 import type { PlanContent } from "@/lib/data/plans";
 import type { SocialPlatform, SocialTone } from "@/lib/social-posts";
@@ -1635,4 +1638,11 @@ export const PROCESSORS: Record<
   // (Zod + grounding) and the no-permanent-storage guarantee (the image
   // is deleted the moment processing completes).
   meal_scan: processMealScanJob,
+  // F2-د (Wave 4 item 1 — owner order 2026-11-30): paid-members nutrition-
+  // label OCR — eligibility + the shared atomic image-scan budget were
+  // enforced at enqueue (the enqueue_image_scan RPC, migration 0139); the
+  // processor owns the vision call, the label defenses' server half
+  // (strict Zod + the post-normalization range re-check) and the
+  // no-permanent-storage guarantee (the shared transient bucket).
+  label_scan: processLabelOcrJob,
 };
