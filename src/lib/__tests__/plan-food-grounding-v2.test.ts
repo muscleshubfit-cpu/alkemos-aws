@@ -414,11 +414,14 @@ describe("F4-أ review fix 1 — the warm's all-or-nothing completeness law (str
   });
 
   /** A page-serving stub: `total` rows across full 1,000-row pages; the
-   * per-offset overrides simulate channel truncation / drift. */
+   * per-offset overrides simulate channel truncation / drift; `corruptAt`
+   * patches rows at ABSOLUTE offsets (REVIEW-FIX 4 — isWarmRow rejects) —
+   * the channel still delivers the full count; only the row's DATA is bad. */
   const pageServer = (
     total: number,
     override: Record<number, number> = {},
     duplicateAt: Record<number, number> = {},
+    corruptAt: Record<number, Record<string, unknown>> = {},
   ) => {
     const mkPage = (off: number, count: number) => {
       const rows = Array.from({ length: count }, (_, i) => ({
@@ -433,6 +436,12 @@ describe("F4-أ review fix 1 — the warm's all-or-nothing completeness law (str
       for (const [index, dupOf] of Object.entries(duplicateAt)) {
         if (Number(index) + off < rows.length && rows[Number(index)]) {
           rows[Number(index)] = { ...rows[Number(index)], id: `syn:${dupOf}` };
+        }
+      }
+      for (const [absOff, patch] of Object.entries(corruptAt)) {
+        const idx = Number(absOff) - off;
+        if (idx >= 0 && idx < rows.length && rows[idx]) {
+          rows[idx] = { ...rows[idx], ...patch };
         }
       }
       return new Response(JSON.stringify(rows), {
@@ -500,6 +509,42 @@ describe("F4-أ review fix 1 — the warm's all-or-nothing completeness law (str
       warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch),
     ).rejects.toThrow(/empty warm page/);
     expect(groundingV2WarmState().warm).toBe(false);
+  });
+
+  it("REVIEW-FIX 4 (isWarmRow gap): accepted < total installs NOTHING — the lock REFUSES an incomplete index", async () => {
+    clearGroundingV2ForTests();
+    // row 1,500 (page 1) carries a non-finite macro: the CHANNEL delivered
+    // the full count (assembled === total — every page-level guard PASSES)
+    // but isWarmRow rejects that one row. Before the fix the index still
+    // installed and LOCKED silently shrunken (2,499 of 2,500 accepted) for
+    // the whole process lifetime; now the warm fails outright → v1 verbatim.
+    const fetcher = pageServer(2500, {}, {}, { 1500: { calories: "n/a" } });
+    await expect(
+      warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch),
+    ).rejects.toThrow(/warm accepted 2499 of 2500 rows/);
+    expect(groundingV2WarmState().warm).toBe(false); // all-or-nothing
+  });
+
+  it("REVIEW-FIX 4 (isWarmRow gap): an EMPTY-NAME row is the same refusal — every isWarmRow reject family trips the guard", async () => {
+    clearGroundingV2ForTests();
+    // the second reject family (r.name.length > 0): a name-less row is a
+    // data-quality reject, NOT a silently dropped row.
+    const fetcher = pageServer(2500, {}, {}, { 2499: { name: "" } });
+    await expect(
+      warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch),
+    ).rejects.toThrow(/warm accepted 2499 of 2500 rows/);
+    expect(groundingV2WarmState().warm).toBe(false);
+  });
+
+  it("REVIEW-FIX 4 control: a COMPLETE page set with ZERO rejects still installs (accepted === total)", async () => {
+    clearGroundingV2ForTests();
+    // the positive control — the new guard must not over-fire: a clean,
+    // fully-accepted page set installs exactly as before.
+    const fetcher = pageServer(2500, {}, {}, {});
+    const res = await warmGroundingV2WithFetcherForTests(fetcher as unknown as typeof fetch);
+    expect(res.rows).toBe(2500);
+    expect(groundingV2WarmState().warm).toBe(true);
+    expect(groundingV2WarmState().rows).toBe(2500);
   });
 
   it("the loader's default wait COVERS the measured live warm (21.0-23.4s) — one consistent engine state per generation", () => {

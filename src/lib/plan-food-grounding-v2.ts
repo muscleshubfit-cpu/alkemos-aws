@@ -243,8 +243,10 @@ async function fetchCatalogPages(
   const pages = Math.ceil(total / CATALOG_PAGE_SIZE);
   // REVIEW-FIX 1 (independent review, 2026-11-30): pages are kept RAW
   // (pre-isWarmRow) so the completeness verification below measures what the
-  // CHANNEL actually delivered — isWarmRow skips remain a per-row data-
-  // quality matter, never a silent coverage lie about a whole page.
+  // CHANNEL actually delivered — the guards below catch whole-page lies
+  // (truncation/count-drift/duplicates/emptiness); REVIEW-FIX 4 (isWarmRow
+  // gap, 2026-11-30) then closes the per-row half: a row the validator
+  // REJECTS may never silently shrink the installed index either.
   const pageRaw: Array<unknown[]> = new Array(pages);
   pageRaw[0] = first.body as unknown[];
 
@@ -308,10 +310,28 @@ async function fetchCatalogPages(
   }
 
   const out: CatalogIndexRow[] = [];
+  let accepted = 0;
   for (const raw of pageRaw) {
     for (const r of raw) {
-      if (isWarmRow(r)) out.push(toIndexRow(r));
+      if (isWarmRow(r)) {
+        out.push(toIndexRow(r));
+        accepted += 1;
+      }
     }
+  }
+  /* REVIEW-FIX 4 (isWarmRow gap, independent-review follow-up 2026-11-30):
+   * the index may only be LOCKED when the ACCEPTED row count EQUALS the
+   * count=exact total. The guards above verify what the CHANNEL delivered
+   * (raw assembled === total); this one verifies what the VALIDATOR
+   * accepted — before it, a row failing isWarmRow (empty name, null /
+   * non-finite macro) silently shrank the installed index (accepted <
+   * total) while the warm still reported ok and LOCKED for the process
+   * lifetime. Any rejection → throw → NOTHING installs → v1 verbatim
+   * (never an index lying about the coverage it claims). */
+  if (accepted !== total) {
+    throw new Error(
+      `warm accepted ${accepted} of ${total} rows — incomplete index refused`,
+    );
   }
   return out;
 }
