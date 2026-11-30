@@ -164,6 +164,11 @@ import {
   customRowToSearchRow,
 } from "@/lib/data/food-custom";
 import { buildLogInsert } from "@/lib/data/food-logs";
+// 554 round 2 (owner order «أصلح فقدان قيمة الألياف الصفرية»): the
+// sheet builder itself — a pure function, exported for this canary so
+// the ZERO-fiber chain is pinned hop by hop from the draft to the
+// frozen daily snapshot.
+import { draftToSheet } from "@/components/diary/LabelOcrPanel";
 import type { FoodCustom } from "@/lib/supabase/types";
 
 const dispatchAIMock = vi.mocked(dispatchAI);
@@ -898,10 +903,14 @@ describe("F2-د REVIEW-FIXES — defect 2: the member-reviewed fiber saves and r
   const DIARY = read("src/components/views/DiaryView.tsx");
   const FOOD_CUSTOM = read("src/lib/data/food-custom.ts");
 
-  it("fiberOrNull: the honesty coercion (positive finite → value; blank/zero/invalid → NULL)", () => {
+  it("fiberOrNull: the honesty coercion (non-negative finite → value, 0 = an HONEST zero; blank/negative/invalid → NULL)", () => {
     expect(fiberOrNull(3.5)).toBe(3.5);
     expect(fiberOrNull("2")).toBe(2);
-    expect(fiberOrNull(0)).toBeNull();
+    // 554 round 2 (owner order «أصلح فقدان قيمة الألياف الصفرية»): a
+    // fiber of 0 is an honest answer — it SAVES (and rides the whole
+    // chain to the daily snapshot), never coerced to NULL.
+    expect(fiberOrNull(0)).toBe(0);
+    expect(fiberOrNull("0")).toBe(0);
     expect(fiberOrNull(-1)).toBeNull();
     expect(fiberOrNull("")).toBeNull();
     expect(fiberOrNull("abc")).toBeNull();
@@ -922,9 +931,12 @@ describe("F2-د REVIEW-FIXES — defect 2: the member-reviewed fiber saves and r
       fiber: "2",
     });
     expect(ins.fiber).toBe(2);
-    // blank/zero/invalid fiber = NO data (NULL), never a fake zero.
+    // blank/invalid fiber = NO data (NULL), never a fake zero — but an
+    // HONEST zero ("0"/0) SAVES as 0 (554 round 2: the member's answer
+    // stands; only what was never a real answer becomes NULL).
     expect(buildCustomInsert({ user_id: "u1", barcode: null, name: "X", calories: 100, protein: 1, carbs: 1, fat: 1 }).fiber).toBeNull();
-    expect(buildCustomInsert({ user_id: "u1", barcode: null, name: "X", calories: 100, protein: 1, carbs: 1, fat: 1, fiber: 0 }).fiber).toBeNull();
+    expect(buildCustomInsert({ user_id: "u1", barcode: null, name: "X", calories: 100, protein: 1, carbs: 1, fat: 1, fiber: 0 }).fiber).toBe(0);
+    expect(buildCustomInsert({ user_id: "u1", barcode: null, name: "X", calories: 100, protein: 1, carbs: 1, fat: 1, fiber: "0" }).fiber).toBe(0);
   });
 
   it("customRowToSearchRow carries the SAVED fiber (absent when NULL)", () => {
@@ -1148,6 +1160,208 @@ describe("F2-د REVIEW-FIXES — the 0141 clean-stack guard (chain self-sufficie
     expect(INDEX_MD).toMatch(/الترقيم 0001 → 0141/);
     expect(PROBES_PY).toContain('"20261130150300_0141_food_custom_fiber_clean_stack_guard.sql"');
     expect(PROBES_PY).toContain('"0141 FOOD-CUSTOM-FIBER-CLEAN-STACK-GUARD"');
+  });
+});
+
+/* ═══════ 9.9 — 554 ROUND 2 (owner order 2026-11-30 «أصلح فقدان قيمة
+   الألياف الصفرية في draftToSheet وfiberOrNull»): the ZERO fiber value
+   rides the WHOLE chain — an extracted 0g is an HONEST answer, saved
+   with the custom food and passed through to the frozen daily snapshot.
+   The old law (fiber > 0 everywhere) silently turned «الألياف 0جم» into
+   "no fiber data" at FOUR hops: the normalize step, draftToSheet,
+   fiberOrNull, and the compose form's save. This block pins the fixed
+   law hop by hop. ═════════════════════════════════════════════════ */
+
+describe("F2-د REVIEW-FIXES round 2 — the ZERO fiber value saves and reaches the daily snapshot (حفظ الصفر وتمريره مثبت)", () => {
+  const DIARY = read("src/components/views/DiaryView.tsx");
+
+  const ZERO_LABEL_JSON = JSON.stringify({
+    productName: "Zero Fiber Crispbread",
+    productNameAr: "خبز مقرمش بلا ألياف",
+    serving: { size: 30, unit: "g" },
+    per100g: { calories: 350, protein: 11, carbs: 68, fat: 2.5, fiber: 0 },
+  });
+
+  it("hop 0 — the schema accepts a PRINTED fiber of 0 (nonnegative, not positive-only)", () => {
+    const res = validateLabelOcrText(ZERO_LABEL_JSON, parseJSON);
+    expect(res.per100g?.fiber).toBe(0);
+  });
+
+  it("hop 1 — normalizeLabelToPer100 keeps the printed 0 (undefined stays the only absent state)", () => {
+    const draft = normalizeLabelToPer100(validateLabelOcrText(ZERO_LABEL_JSON, parseJSON));
+    expect(draft.per100g.fiber).toBe(0);
+    // absent column stays absent (0 and undefined are DIFFERENT truths).
+    const noFiber = normalizeLabelToPer100(validateLabelOcrText(
+      JSON.stringify({ productName: "No Fiber Column", per100g: { calories: 100, protein: 1, carbs: 1, fat: 1 } }),
+      parseJSON,
+    ));
+    expect(noFiber.per100g.fiber).toBeUndefined();
+  });
+
+  it("hop 1-b — a DERIVED zero rides too (perServing fiber 0 ÷ serving stays 0)", () => {
+    const draft = normalizeLabelToPer100(validateLabelOcrText(
+      JSON.stringify({
+        productName: "Derived Zero",
+        serving: { size: 25, unit: "g" },
+        perServing: { calories: 75, protein: 2, carbs: 12, fat: 1, fiber: 0 },
+      }),
+      parseJSON,
+    ));
+    expect(draft.basis).toBe("derived");
+    expect(draft.per100g.fiber).toBe(0);
+  });
+
+  it("hop 2 — draftToSheet renders the zero as \"0\" (NOT blank), and blank only for an absent column", () => {
+    const draft = normalizeLabelToPer100(validateLabelOcrText(ZERO_LABEL_JSON, parseJSON));
+    const sheet = draftToSheet(draft);
+    expect(sheet.fiber).toBe("0");
+    // an absent fiber column renders blank (the honest "no data" state).
+    const noFiber = normalizeLabelToPer100(validateLabelOcrText(
+      JSON.stringify({ productName: "No Fiber Column", per100g: { calories: 100, protein: 1, carbs: 1, fat: 1 } }),
+      parseJSON,
+    ));
+    expect(draftToSheet(noFiber).fiber).toBe("");
+  });
+
+  it("hop 3 — validateCustomSheetValues accepts \"0\" (a valid value, never a violation; blank stays optional)", () => {
+    const base = { calories: "350", protein: "11", carbs: "68", fat: "2.5" };
+    expect(validateCustomSheetValues({ ...base, fiber: "0" })).toEqual([]);
+    expect(validateCustomSheetValues({ ...base, fiber: "" })).toEqual([]);
+    // and the disallowed boundaries remain refused (the round-1 law intact).
+    expect(validateCustomSheetValues({ ...base, fiber: "-1" })[0]?.kind).toBe("negative");
+    expect(validateCustomSheetValues({ ...base, fiber: "80.5" })[0]?.kind).toBe("above-max");
+  });
+
+  it("hop 4 — buildCustomInsert SAVES the zero (fiber: 0, not NULL — 0140's CHECK already allows it)", () => {
+    const ins = buildCustomInsert({
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Zero Fiber Crispbread",
+      calories: 350,
+      protein: 11,
+      carbs: 68,
+      fat: 2.5,
+      fiber: "0", // exactly what the sheet carries after hop 2
+    });
+    expect(ins.fiber).toBe(0);
+  });
+
+  it("hop 5 — the saved row (DB round-trip) maps to the search row with fiber 0 (absent only when NULL)", () => {
+    const row: FoodCustom = {
+      id: "c0",
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Zero Fiber Crispbread",
+      name_ar: null,
+      brand: null,
+      calories: 350,
+      protein: 11,
+      carbs: 68,
+      fat: 2.5,
+      fiber: 0,
+      created_at: "2026-11-30T16:00:00Z",
+      updated_at: "2026-11-30T16:00:00Z",
+    };
+    const display = customRowToSearchRow(row, false);
+    expect(display.per100g.fiber).toBe(0);
+    expect(customRowToSearchRow({ ...row, fiber: null }, false).per100g.fiber).toBeUndefined();
+  });
+
+  it("THE ZERO CHAIN — draft(0) → sheet(\"0\") → custom food(0) → search row(0) → compose form(\"0\") → frozen daily snapshot(0)", () => {
+    // 1-2. the label printed 0g → the draft keeps it → the sheet shows it.
+    const draft = normalizeLabelToPer100(validateLabelOcrText(ZERO_LABEL_JSON, parseJSON));
+    const sheet = draftToSheet(draft);
+    expect(sheet.fiber).toBe("0");
+    // 3. the member confirms → the custom-food insert SAVES the zero.
+    const ins = buildCustomInsert({
+      user_id: "u1",
+      barcode: draft.barcode ?? null,
+      name: sheet.name,
+      calories: 350,
+      protein: 11,
+      carbs: 68,
+      fat: 2.5,
+      fiber: sheet.fiber,
+    });
+    expect(ins.fiber).toBe(0);
+    // 4. the saved row prefills the compose form (DiaryView's onSaved law).
+    const row: FoodCustom = {
+      id: "c0",
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Zero Fiber Crispbread",
+      name_ar: null,
+      brand: null,
+      calories: ins.calories as number,
+      protein: ins.protein as number,
+      carbs: ins.carbs as number,
+      fat: ins.fat as number,
+      fiber: ins.fiber ?? null,
+      created_at: "2026-11-30T16:00:00Z",
+      updated_at: "2026-11-30T16:00:00Z",
+    };
+    const display = customRowToSearchRow(row, false);
+    const formFiber =
+      typeof display.per100g.fiber === "number" ? String(display.per100g.fiber) : "";
+    expect(formFiber).toBe("0");
+    // 5. the compose form's save law (DiaryView's very expression, mirrored):
+    //    0 is an honest zero → fiberVal 0 (the old >0 test died here).
+    const f = parseFloat(formFiber);
+    const fiberVal = Number.isFinite(f) && f >= 0 ? f : undefined;
+    expect(fiberVal).toBe(0);
+    // 6. the log FREEZES the zero into the daily snapshot (0135's law).
+    const log = buildLogInsert({
+      user_id: "u1",
+      log_date: "2026-11-30",
+      meal: "breakfast",
+      name: row.name,
+      name_ar: null,
+      source: "custom",
+      source_id: row.id,
+      barcode: row.barcode,
+      grams: 60,
+      snapshot: {
+        calories: row.calories,
+        protein: row.protein,
+        carbs: row.carbs,
+        fat: row.fat,
+        ...(fiberVal !== undefined ? { fiber: fiberVal } : {}),
+      },
+    });
+    expect(log.nutrition_snapshot.fiber).toBe(0);
+    // and the macros still scale from the frozen copy.
+    expect(log.calories).toBe(210);
+  });
+
+  it("source pin — DiaryView's save law keeps the zero (fiber >= 0, the round-2 fix in the view)", () => {
+    // the compose form's save path: the exact expression the view runs.
+    expect(DIARY).toMatch(/Number\.isFinite\(fiber\) && fiber >= 0 \? fiber : undefined/);
+    // and the frozen-snapshot spread + the custom-food master still ride it.
+    expect(DIARY).toMatch(/fiberVal !== undefined \? \{ fiber: fiberVal \} : \{\}/);
+    expect(DIARY).toMatch(/fiber: fiberVal,/);
+  });
+
+  it("source pin — the sheet builder keeps the zero (draft.per100g.fiber != null — the round-2 fix in the panel)", () => {
+    const PANEL = read("src/components/diary/LabelOcrPanel.tsx");
+    expect(PANEL).toMatch(/fiber: draft\.per100g\.fiber != null \? String\(draft\.per100g\.fiber\) : ""/);
+  });
+
+  it("the zero is bounded by the SAME family (0 valid · 80 valid · 80.5 refused — one law, no drift)", () => {
+    expect(CUSTOM_FOOD_BOUNDS.fiber).toBe(LABEL_OCR_BOUNDS.per100gFiber);
+    expect(validateCustomSheetValues({ calories: "1", protein: "1", carbs: "1", fat: "1", fiber: "0" })).toEqual([]);
+    expect(validateCustomSheetValues({ calories: "1", protein: "1", carbs: "1", fat: "1", fiber: "80" })).toEqual([]);
+    expect(validateCustomSheetValues({ calories: "1", protein: "1", carbs: "1", fat: "1", fiber: "80.5" })[0]?.kind).toBe("above-max");
+  });
+
+  it("the meal-scan flow is deliberately NOT this law (its schema DEFAULTS fiber to 0 = unknown; the label's fiber is optional = 0 is an answer) — documented scope boundary", () => {
+    // meal-scan's fiber defaults to 0 (schemas-meal-scan: «fiber
+    // defaulting to 0»), so 0 there is AMBIGUOUS with "not extracted" —
+    // the meal panel's >0 filter stays (F2-ج's own honesty law, out of
+    // this frame's scope). The label schema's fiber is OPTIONAL, so its
+    // 0 is UNAMBIGUOUS — this round-2 fix applies to the label/custom
+    // flow only, by the owner's exact order.
+    const MEAL_SCHEMA = read("src/lib/ai/schemas-meal-scan.ts");
+    expect(MEAL_SCHEMA).toMatch(/fiber defaulting to 0/);
   });
 });
 

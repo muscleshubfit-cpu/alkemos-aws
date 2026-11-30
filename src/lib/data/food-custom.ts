@@ -53,8 +53,10 @@ export { normalizeBarcode } from "@/lib/foods-shared";
  *  - `fiber` rides the insert (defect 2): the label's fiber — extracted,
  *    displayed and edited in the HITL sheet — is now SAVED with the
  *    member's custom food (migration 0140's column) instead of dying at
- *    this boundary. Blank/zero/invalid fiber stores NULL (no fiber data
- *    — the same honesty law the label schema applies to fiber 0).
+ *    this boundary. Blank/invalid/negative fiber stores NULL (no fiber
+ *    data); a fiber of 0 is an HONEST zero and SAVES as 0 (554 round 2 —
+ *    owner order «أصلح فقدان قيمة الألياف الصفرية»: 0140's CHECK
+ *    already allows 0 ≤ fiber, so this is a TS-law fix only).
  *  - The RECORD-BUILDING-LAYER GUARD (defect 1's additional protection):
  *    after the honest coercion (negatives/NaN → 0, the unchanged F2-ب
  *    law), the values are checked against the shared bounds family
@@ -192,8 +194,9 @@ export async function upsertCustomFood(entry: FoodCustomInsert): Promise<FoodCus
       protein: entry.protein,
       carbs: entry.carbs,
       fat: entry.fat,
-      // 0140: the saved fiber rides the demo store the same law (NULL
-      // when the completion carried no fiber data).
+      // 0140: the saved fiber rides the demo store the same law (0 is an
+      // honest zero and saves; NULL only when the completion carried no
+      // fiber data).
       fiber: entry.fiber ?? null,
       updated_at: now,
     };

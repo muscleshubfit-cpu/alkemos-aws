@@ -3107,8 +3107,10 @@ export type Database = {
           carbs: number;
           fat: number;
           // 0140 (F2-د review fixes): the member-completed per-100g
-          // fiber — NULL = no fiber data (the data-honesty law; the TS
-          // layer stores fiber only when positive).
+          // fiber — NULL = no fiber data (the data-honesty law); a fiber
+          // of 0 is an HONEST zero and SAVES as 0 (554 round 2 — the
+          // TS law keeps any finite non-negative value, 0140's CHECK
+          // already allows 0 ≤ fiber ≤ 80).
           fiber: number | null;
           created_at: string;
           updated_at: string;

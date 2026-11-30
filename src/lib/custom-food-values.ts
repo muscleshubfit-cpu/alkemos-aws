@@ -167,10 +167,14 @@ export function assertCustomFoodBounds(values: {
   }
 }
 
-/** The honest fiber coercion for the record build (the label schema's
- *  own law: fiber rides only when it is a positive finite number — a
- *  blank/zero/invalid fiber means "no fiber data", stored as NULL). */
+/** The honest fiber coercion for the record build (554 round 2 — owner
+ *  order 2026-11-30 «أصلح فقدان قيمة الألياف الصفرية»): fiber rides
+ *  when it is a finite NON-NEGATIVE number — 0 is an HONEST zero (the
+ *  label printed 0g or the member typed 0: the food verifiably has no
+ *  fiber, and that answer SAVES and flows to the daily snapshot).
+ *  Blank/unparseable/negative → NULL = "no fiber data" (the data-honesty
+ *  law — a value that was never a real answer is never stored as one). */
 export function fiberOrNull(v: number | string | null | undefined): number | null {
   const n = typeof v === "number" ? v : parseFloat(String(v ?? "").trim());
-  return Number.isFinite(n) && n > 0 ? n : null;
+  return Number.isFinite(n) && n >= 0 ? n : null;
 }

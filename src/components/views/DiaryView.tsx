@@ -456,11 +456,13 @@ export function DiaryView() {
       toast.error(isAr ? "أدخل السعرات لكل 100 جرام" : "Enter calories per 100g");
       return;
     }
-    // F2-د REVIEW-FIXES (defect 2): the member-reviewed fiber — blank
-    // stays ABSENT (data honesty), a positive value freezes into the
-    // snapshot AND rides the custom-food master below.
+    // F2-د REVIEW-FIXES (defect 2, 554 round 2 «فقدان قيمة الألياف
+    // الصفرية»): the member-reviewed fiber — blank stays ABSENT (data
+    // honesty), and 0 is an HONEST zero (the label/row said 0g — it
+    // SAVES to the custom-food master and FREEZES into the snapshot;
+    // the old >0 test silently turned a real zero into "no data").
     const fiber = parseFloat(form.fiber);
-    const fiberVal = Number.isFinite(fiber) && fiber > 0 ? fiber : undefined;
+    const fiberVal = Number.isFinite(fiber) && fiber >= 0 ? fiber : undefined;
     setSaving(true);
     try {
       await addLog(

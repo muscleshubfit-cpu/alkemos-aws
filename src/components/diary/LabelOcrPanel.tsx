@@ -108,7 +108,15 @@ type SheetDraft = {
   basis: "printed" | "derived";
 };
 
-function draftToSheet(draft: LabelOcrDraft): SheetDraft {
+/** Convert the server's validated draft into the editable sheet —
+ *  every extracted value lands in the sheet for the member's review.
+ *  554 round 2 (owner order «أصلح فقدان قيمة الألياف الصفرية»): an
+ *  extracted fiber of EXACTLY 0 renders as "0" (an honest answer the
+ *  member sees and confirms), NOT as a blank (the old truthiness test
+ *  silently turned «الألياف 0جم» into "no fiber data"). Blank stays
+ *  the honest rendering of an ABSENT fiber column (undefined ≠ 0).
+ *  Exported for the round-2 canary (a pure function, no state). */
+export function draftToSheet(draft: LabelOcrDraft): SheetDraft {
   return {
     name: draft.name ?? "",
     nameAr: draft.nameAr ?? "",
@@ -120,7 +128,7 @@ function draftToSheet(draft: LabelOcrDraft): SheetDraft {
     protein: String(draft.per100g.protein ?? 0),
     carbs: String(draft.per100g.carbs ?? 0),
     fat: String(draft.per100g.fat ?? 0),
-    fiber: draft.per100g.fiber ? String(draft.per100g.fiber) : "",
+    fiber: draft.per100g.fiber != null ? String(draft.per100g.fiber) : "",
     basis: draft.basis,
   };
 }

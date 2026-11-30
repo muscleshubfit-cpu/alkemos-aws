@@ -298,7 +298,12 @@ export function normalizeLabelToPer100(label: LabelOcrResponse): LabelOcrDraft {
       protein: round1(macros.protein),
       carbs: round1(macros.carbs),
       fat: round1(macros.fat),
-      ...(macros.fiber !== undefined && macros.fiber > 0
+      // 554 round 2 (owner order 2026-11-30 «أصلح فقدان قيمة الألياف
+      // الصفرية»): a fiber of EXACTLY 0 is an HONEST answer — the label
+      // printed «الألياف 0جم» — so it RIDES the draft (undefined remains
+      // the only "no fiber column" state; the >0 test silently turned a
+      // printed zero into "unknown", which the sheet then showed blank).
+      ...(macros.fiber !== undefined
         ? { fiber: round1(macros.fiber) }
         : {}),
     },
