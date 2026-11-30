@@ -155,7 +155,12 @@ export function DiaryView() {
   const [composeSource, setComposeSource] = useState<FoodLog["source"]>("manual");
   const [composeSourceId, setComposeSourceId] = useState<string | null>(null);
   const [composeBarcode, setComposeBarcode] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "" });
+  // F2-د REVIEW-FIXES (defect 2): the compose form carries a FIBER field
+  // (per-100g) — prefilled from the label sheet's saved custom row / the
+  // barcode rung-0 row / a pin snapshot, and FROZEN into the log's
+  // nutrition snapshot at logging time (blank = no fiber data — absent
+  // means absent, the data-honesty law).
+  const [form, setForm] = useState({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "", fiber: "" });
   const [saving, setSaving] = useState(false);
   // F1-ب: the picked row's serving options + micronutrients (catalog rows
   // that carry them — the additive search fields) ride the compose form:
@@ -286,6 +291,13 @@ export function DiaryView() {
       protein: prefill?.snapshot ? String(prefill.snapshot.protein) : "",
       carbs: prefill?.snapshot ? String(prefill.snapshot.carbs) : "",
       fat: prefill?.snapshot ? String(prefill.snapshot.fat) : "",
+      // F2-د REVIEW-FIXES (defect 2): a pin prefill carries its own
+      // FROZEN fiber — the compose form passes it through to the new
+      // row's snapshot (absent = absent, never invented).
+      fiber:
+        prefill?.snapshot && typeof prefill.snapshot.fiber === "number"
+          ? String(prefill.snapshot.fiber)
+          : "",
     });
     // F1-ب: a pin prefill carries its own frozen micros (the row's own
     // record) — surfaced with the same panel; serving options are NOT
@@ -344,6 +356,10 @@ export function DiaryView() {
           protein: String(row.per100g.protein),
           carbs: String(row.per100g.carbs),
           fat: String(row.per100g.fat),
+          // F2-د REVIEW-FIXES (defect 2): the saved custom row's fiber
+          // prefills the compose form (customRowToSearchRow carries it).
+          fiber:
+            typeof row.per100g.fiber === "number" ? String(row.per100g.fiber) : "",
         });
         setScanFlow("custom");
         setScanTier(4);
@@ -374,7 +390,7 @@ export function DiaryView() {
         setComposeServingOptions(undefined);
         setComposeMicros(undefined);
         setComposeTier(4);
-        setForm({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "" });
+        setForm({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "", fiber: "" });
         setScanFlow("custom");
         setScanTier(4);
         setScanFound(false);
@@ -414,6 +430,9 @@ export function DiaryView() {
       protein: String(r.per100g.protein),
       carbs: String(r.per100g.carbs),
       fat: String(r.per100g.fat),
+      // search rows carry no fiber field today — absent = absent (the
+      // data-honesty law; never invented from nothing).
+      fiber: "",
     });
     setQuery("");
     setResults([]);
@@ -437,6 +456,11 @@ export function DiaryView() {
       toast.error(isAr ? "أدخل السعرات لكل 100 جرام" : "Enter calories per 100g");
       return;
     }
+    // F2-د REVIEW-FIXES (defect 2): the member-reviewed fiber — blank
+    // stays ABSENT (data honesty), a positive value freezes into the
+    // snapshot AND rides the custom-food master below.
+    const fiber = parseFloat(form.fiber);
+    const fiberVal = Number.isFinite(fiber) && fiber > 0 ? fiber : undefined;
     setSaving(true);
     try {
       await addLog(
@@ -454,6 +478,11 @@ export function DiaryView() {
             protein: parseFloat(form.protein) || 0,
             carbs: parseFloat(form.carbs) || 0,
             fat: parseFloat(form.fat) || 0,
+            // F2-د REVIEW-FIXES (defect 2): the member-reviewed FIBER
+            // freezes into the daily snapshot here — carried from the
+            // label sheet / the custom row / a pin, scaled never (the
+            // per-100g law), absent when blank (data honesty).
+            ...(fiberVal !== undefined ? { fiber: fiberVal } : {}),
             // F1-ب: freeze the picked row's own micros record at logging
             // time (absent for rows without them — the data-honesty law).
             ...(composeMicros && Object.keys(composeMicros).length
@@ -482,6 +511,12 @@ export function DiaryView() {
               protein: parseFloat(form.protein) || 0,
               carbs: parseFloat(form.carbs) || 0,
               fat: parseFloat(form.fat) || 0,
+              // F2-د REVIEW-FIXES (defect 2): the fiber the member
+              // completed rides the custom-food master too (blank =
+              // NULL — no data). The record-builder guard throws on any
+              // out-of-bounds value → caught below → the honest
+              // "logged, but the custom food was not saved" warning.
+              fiber: fiberVal,
             }),
           );
         } catch (e) {
@@ -967,7 +1002,7 @@ export function DiaryView() {
                 onChange={(e) => setForm({ ...form, carbs: e.target.value })}
               />
             </div>
-            <div className="col-span-2">
+            <div>
               <Label htmlFor="diary-fat">{isAr ? "دهون / 100جم" : "Fat / 100g"}</Label>
               <Input
                 id="diary-fat"
@@ -975,6 +1010,19 @@ export function DiaryView() {
                 min={0}
                 value={form.fat}
                 onChange={(e) => setForm({ ...form, fat: e.target.value })}
+              />
+            </div>
+            {/* F2-د REVIEW-FIXES (defect 2): the fiber field — prefilled
+                from the label sheet / custom row / pin snapshot, frozen
+                into the log's nutrition snapshot; blank = no data. */}
+            <div>
+              <Label htmlFor="diary-fiber">{isAr ? "ألياف / 100جم" : "Fiber / 100g"}</Label>
+              <Input
+                id="diary-fiber"
+                type="number"
+                min={0}
+                value={form.fiber}
+                onChange={(e) => setForm({ ...form, fiber: e.target.value })}
               />
             </div>
           </div>
@@ -1063,6 +1111,14 @@ export function DiaryView() {
             protein: String(display.per100g.protein),
             carbs: String(display.per100g.carbs),
             fat: String(display.per100g.fat),
+            // F2-د REVIEW-FIXES (defect 2): the JUST-SAVED fiber (the
+            // member reviewed it on the label sheet) prefills here —
+            // and freezes into the day's log snapshot on save (the
+            // pass-through the review demanded, proven by the canary).
+            fiber:
+              typeof display.per100g.fiber === "number"
+                ? String(display.per100g.fiber)
+                : "",
           });
           setScanFlow("custom");
           setScanTier(4);

@@ -3106,6 +3106,10 @@ export type Database = {
           protein: number;
           carbs: number;
           fat: number;
+          // 0140 (F2-د review fixes): the member-completed per-100g
+          // fiber — NULL = no fiber data (the data-honesty law; the TS
+          // layer stores fiber only when positive).
+          fiber: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -3120,6 +3124,7 @@ export type Database = {
           protein: number;
           carbs: number;
           fat: number;
+          fiber?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -3133,6 +3138,7 @@ export type Database = {
           protein?: number;
           carbs?: number;
           fat?: number;
+          fiber?: number | null;
           created_at?: string;
           updated_at?: string;
         };

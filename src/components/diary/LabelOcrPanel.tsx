@@ -22,6 +22,15 @@
 // «محسوب من الحصة»), the member edits EVERY value, and NOTHING saves
 // without the explicit confirm button.
 //
+// F2-د REVIEW-FIXES (Phase 554 — owner order 2026-11-30 «أصلح العيبين
+// اللذين كشفتهما المراجعة»): the member-edited values are themselves
+// validated AFTER the edits and BEFORE the save (validateCustomSheetValues
+// — the same bounds family the Zod schema applies to the extracted
+// numbers: a typed 99,999 kcal or 300g protein dies HERE, named in both
+// languages), and the member-reviewed FIBER now SAVES with the custom
+// food (food_custom.fiber, migration 0140) and flows through to the
+// diary's frozen daily snapshot (the compose form prefills it).
+//
 // RECOVERY (the PLAN-JOB-RECOVERY law): job refs persist in
 // localStorage (24h TTL) — a dead tab never loses a finished scan the
 // member already burned budget for; the panel surfaces a one-click
@@ -60,6 +69,14 @@ import {
   upsertCustomFood,
   normalizeBarcode,
 } from "@/lib/data/food-custom";
+// F2-د REVIEW-FIXES (Phase 554 — defect 1): the shared member-edited
+// values law — validateCustomSheetValues gates EVERY nutritional value
+// AFTER the member's edits and BEFORE the save (one pure law, the same
+// bounds family the Zod schema applies to the extracted values).
+import {
+  validateCustomSheetValues,
+  violationMessage,
+} from "@/lib/custom-food-values";
 import type { FoodCustom } from "@/lib/supabase/types";
 import {
   LABEL_OCR_LABELS,
@@ -122,6 +139,14 @@ function refusalMessage(
   return (isAr && ar ? ar : en) || (isAr ? "تعذّر بدء القراءة" : "Could not start the reading");
 }
 
+/* F2-د REVIEW-FIXES (defect 1 — the review's finding): the old local
+ * num() silently coerced ANY hostile edit (99,999 kcal, "abc", -5) to a
+ * plain 0/positive number and the save accepted it — no bound ever ran
+ * after the member's modification. The shared validation law replaces
+ * it: the sheet's values are validated live (the confirm button refuses
+ * while any violation stands, with the honest bilingual message), and
+ * the record-building layer (buildCustomInsert) throws on the same law
+ * as the belt-and-braces guard. */
 const num = (v: string): number => {
   const n = parseFloat(v);
   return Number.isFinite(n) && n >= 0 ? n : 0;
@@ -369,11 +394,27 @@ export function LabelOcrPanel({
     }
   };
 
+  /* ── The live validation verdict (F2-د REVIEW-FIXES, defect 1): every
+   *  nutritional value the member edited is checked against the shared
+   *  bounds family — the confirm button refuses while ANY violation
+   *  stands, and the honest bilingual message names it. This is the
+   *  AFTER-edit/BEFORE-save gate the review demanded. ──────────────── */
+  const violations = sheet ? validateCustomSheetValues(sheet) : [];
+
   /* ── Confirm save: the reviewed values become the member's OWN custom
    *  food (the F2-ب completion law — buildCustomInsert + upsert; the
-   *  barcode rides the SHARED normalizeBarcode law when present). ──── */
+   *  barcode rides the SHARED normalizeBarcode law when present). The
+   *  member-edited values are re-validated HERE (defense in depth — the
+   *  same pure law the disabled button already enforces), the FIBER the
+   *  member reviewed/edited now SAVES with the custom food (defect 2),
+   *  and buildCustomInsert's own guard is the last belt-and-braces. ── */
   const confirmSave = async () => {
     if (!sheet || !profileId) return;
+    const errs = validateCustomSheetValues(sheet);
+    if (errs.length > 0) {
+      toast.error(violationMessage(errs[0], isAr));
+      return;
+    }
     setSaving(true);
     try {
       const barcode = normalizeBarcode(sheet.barcode);
@@ -388,6 +429,7 @@ export function LabelOcrPanel({
           protein: num(sheet.protein),
           carbs: num(sheet.carbs),
           fat: num(sheet.fat),
+          fiber: sheet.fiber.trim(),
         }),
       );
       if (jobId) dropRef(jobId);
@@ -672,6 +714,21 @@ export function LabelOcrPanel({
                   </div>
                 </div>
 
+                {/* The honest validation hints (F2-د REVIEW-FIXES, defect
+                    1): every disallowed edited value is named here, in
+                    both languages, BEFORE the save — nothing out of
+                    bounds is ever written. */}
+                {violations.length > 0 && (
+                  <ul className="space-y-1 rounded-2xl border border-[#b4451c]/40 bg-[#b4451c]/10 p-3 text-xs text-[#b4451c]">
+                    {violations.map((v, i) => (
+                      <li key={i} className="flex items-start gap-1.5">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                        {violationMessage(v, isAr)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 {/* The explicit review checkbox + confirm (the HITL law). */}
                 <label className="flex items-start gap-2 text-xs text-[var(--muted-foreground)]">
                   <input
@@ -689,8 +746,11 @@ export function LabelOcrPanel({
                   <Button variant="outline" onClick={onClose} disabled={saving}>
                     {isAr ? "لاحقًا" : "Later"}
                   </Button>
+                  {/* F2-د REVIEW-FIXES (defect 1): the confirm refuses
+                      while ANY edited nutritional value is disallowed —
+                      the save gate is live, not after-the-fact. */}
                   <Button
-                    disabled={saving || !reviewed || !sheet.name.trim()}
+                    disabled={saving || !reviewed || !sheet.name.trim() || violations.length > 0}
                     onClick={() => void confirmSave()}
                   >
                     {saving && <Loader2 className="me-1 h-4 w-4 animate-spin" />}

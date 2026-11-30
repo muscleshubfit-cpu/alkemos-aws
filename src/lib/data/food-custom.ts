@@ -23,6 +23,10 @@ import {
   LS_PREFIX,
 } from "./helpers";
 import type { Database, FoodCustom } from "@/lib/supabase/types";
+// F2-د REVIEW-FIXES (Phase 554): the shared member-edited-values law —
+// the record-building guard (assertCustomFoodBounds) + the fiber
+// coercion ride the SAME pure client-safe module every surface uses.
+import { assertCustomFoodBounds, fiberOrNull } from "@/lib/custom-food-values";
 
 /** food_custom Insert shape. */
 export type FoodCustomInsert = Database["public"]["Tables"]["food_custom"]["Insert"];
@@ -43,7 +47,22 @@ export { normalizeBarcode } from "@/lib/foods-shared";
 
 /** Build a custom-food insert from the HITL completion — the values the
  * member just reviewed and confirmed (his manual truth for this
- * barcode). */
+ * barcode).
+ *
+ *  F2-د REVIEW-FIXES (Phase 554 — the review's two defects):
+ *  - `fiber` rides the insert (defect 2): the label's fiber — extracted,
+ *    displayed and edited in the HITL sheet — is now SAVED with the
+ *    member's custom food (migration 0140's column) instead of dying at
+ *    this boundary. Blank/zero/invalid fiber stores NULL (no fiber data
+ *    — the same honesty law the label schema applies to fiber 0).
+ *  - The RECORD-BUILDING-LAYER GUARD (defect 1's additional protection):
+ *    after the honest coercion (negatives/NaN → 0, the unchanged F2-ب
+ *    law), the values are checked against the shared bounds family
+ *    (calories ≤5000 · macros ≤100g · fiber ≤80 — the plan's criterion-2
+ *    law, ONE family with the Zod schema) and an out-of-bounds value
+ *    THROWS: no caller — the label sheet, the barcode completion, or a
+ *    future surface — can smuggle an impossible value into food_custom.
+ *    (0140's DB CHECKs are the same guard's belt-and-braces twin.) */
 export function buildCustomInsert(input: {
   user_id: string;
   barcode: string | null;
@@ -54,18 +73,24 @@ export function buildCustomInsert(input: {
   protein: number;
   carbs: number;
   fat: number;
+  fiber?: number | string | null;
 }): FoodCustomInsert {
   const n = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0);
+  const values = {
+    calories: n(input.calories),
+    protein: n(input.protein),
+    carbs: n(input.carbs),
+    fat: n(input.fat),
+    fiber: fiberOrNull(input.fiber),
+  };
+  assertCustomFoodBounds(values);
   return {
     user_id: input.user_id,
     barcode: input.barcode,
     name: input.name.trim(),
     name_ar: input.name_ar?.trim() || null,
     brand: input.brand?.trim() || null,
-    calories: n(input.calories),
-    protein: n(input.protein),
-    carbs: n(input.carbs),
-    fat: n(input.fat),
+    ...values,
   };
 }
 
@@ -79,7 +104,13 @@ export function customRowToSearchRow(
 ): {
   name: string;
   source: "custom";
-  per100g: { calories: number; protein: number; carbs: number; fat: number };
+  per100g: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber?: number;
+  };
   barcode: string | null;
   brand?: string;
   accuracyTier: number;
@@ -92,6 +123,10 @@ export function customRowToSearchRow(
       protein: row.protein,
       carbs: row.carbs,
       fat: row.fat,
+      // F2-د REVIEW-FIXES (defect 2): the row's SAVED fiber rides the
+      // search-row shape — the compose form prefills it and the daily
+      // log's snapshot freezes it (the pass-through the review demanded).
+      ...(row.fiber !== null && row.fiber !== undefined ? { fiber: row.fiber } : {}),
     },
     barcode: row.barcode,
     ...(row.brand ? { brand: row.brand } : {}),
@@ -157,6 +192,9 @@ export async function upsertCustomFood(entry: FoodCustomInsert): Promise<FoodCus
       protein: entry.protein,
       carbs: entry.carbs,
       fat: entry.fat,
+      // 0140: the saved fiber rides the demo store the same law (NULL
+      // when the completion carried no fiber data).
+      fiber: entry.fiber ?? null,
       updated_at: now,
     };
     all[idx] = updated;
@@ -174,6 +212,7 @@ export async function upsertCustomFood(entry: FoodCustomInsert): Promise<FoodCus
     protein: entry.protein,
     carbs: entry.carbs,
     fat: entry.fat,
+    fiber: entry.fiber ?? null,
     created_at: now,
     updated_at: now,
   };

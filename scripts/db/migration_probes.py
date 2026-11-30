@@ -1070,6 +1070,27 @@ PROBES: list[dict] = [
             {"type": "swagger_rpc", "rpc": "enqueue_image_scan"},
         ],
     },
+    # 0140 — OPENCALORY-F2D-REVIEW-FIXES (Phase 554 — owner order
+    # 2026-11-30 «أصلح العيبين اللذين كشفتهما المراجعة في F2-د»): the
+    # food_custom.fiber column (the review's defect 2 — the label's
+    # member-reviewed fiber now SAVES with the custom food and flows to
+    # the frozen daily snapshot) + the upper-bound DB CHECKs on the
+    # nutritional columns (the TS record-building guard's twin). The
+    # table stays RLS-private and born-member-owned (the 0137 posture),
+    # so the strong probe is STRUCTURAL: the fiber column present in
+    # the PostgREST spec. Behavior (bounds + pass-through) is pinned by
+    # the SQL canary (src/lib/__tests__/label-ocr.test.ts — the
+    # review-fix contract block), not by probes.
+    {
+        "file": "20261130134700_0140_food_custom_fiber.sql",
+        "label": "0140 FOOD-CUSTOM-FIBER",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "food_custom"},
+            {"type": "swagger_column", "table": "food_custom",
+             "column": "fiber"},
+        ],
+    },
 ]# fmt on
 
 

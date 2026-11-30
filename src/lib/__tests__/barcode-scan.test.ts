@@ -402,6 +402,8 @@ describe("F2-ب (4) — منتج OFF ببيانات ناقصة → إكمال ي
       protein: 3.3,
       carbs: 5,
       fat: 1.5,
+      // 0140: the saved fiber rides the row (NULL when no fiber data).
+      fiber: null,
       created_at: "2026-11-29T10:00:00Z",
       updated_at: "2026-11-29T10:00:00Z",
     };
@@ -606,9 +608,11 @@ describe("F2-ب — the 0137 migration contract (food_custom + CHECK extension)"
     expect(INDEX_MD).toContain("| 0137 |");
     expect(INDEX_MD).toContain("0137_food_custom_barcode_foundation.sql");
     // bumped 0137 → 0138 by the F2-ج meal-scan frame (2026-11-30), then
-    // 0138 → 0139 by the F2-د label-scan frame (2026-11-30, Wave 4):
-    // the pin exists to force exactly this same-commit update.
-    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0139/);
+    // 0138 → 0139 by the F2-د label-scan frame (2026-11-30, Wave 4), then
+    // 0139 → 0140 by the F2-د review-fixes frame (Phase 554, 2026-11-30 —
+    // the food_custom fiber column): the pin exists to force exactly this
+    // same-commit update.
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0140/);
   });
 
   it("the probe registry carries the strong 0137 row (structural — the born-empty posture)", () => {

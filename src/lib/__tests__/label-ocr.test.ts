@@ -38,11 +38,35 @@ import { join } from "node:path";
  * the explicit confirm), the migration-law objects in the same commit
  * (INDEX row + probe row + types signature), and constraint 5 (zero
  * source-project reference on any user-facing surface).
- */
+
+ *
+ * F2-د REVIEW-FIXES (Phase 554 — owner order 2026-11-30 «أصلح العيبين
+ * اللذين كشفتهما المراجعة في F2-د»): the independent review found the
+ * two closure defects — (1) the member-edited nutritional values were
+ * never re-validated between the sheet and the save (the Zod bounds
+ * covered only the OCR-extracted numbers; a typed 99,999 kcal saved
+ * silently), and (2) the member-reviewed FIBER died at buildCustomInsert
+ * (never stored with the custom food, never passed to the frozen daily
+ * snapshot — the closure report §2-7ب/§7-2 documented gap). The
+ * review-fix blocks below pin BOTH repairs end-to-end: the sheet gate
+ * (validateCustomSheetValues — one shared law with the Zod bounds), the
+ * record-building-layer guard (buildCustomInsert THROWS above-bound),
+ * the disallowed boundaries (5001/5000 · 100.5/100 · 80.5/80 · negative
+ * · non-numeric), and the fiber chain proven to reach the daily log
+ * nutrition_snapshot (sheet → food_custom 0140 → search row → compose
+ * form → buildLogInsert), plus the 0140 migration contract. */
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const MIGRATION_0139 = read(
   "supabase/migrations/20261130115000_0139_label_scan_foundation.sql",
+);
+// F2-د REVIEW-FIXES (Phase 554 — defect 2): the fiber-column migration +
+// 0137's frozen file (the never-edited proof).
+const MIGRATION_0140 = read(
+  "supabase/migrations/20261130134700_0140_food_custom_fiber.sql",
+);
+const MIGRATION_0137 = read(
+  "supabase/migrations/20261129160000_0137_food_custom_barcode_foundation.sql",
 );
 
 /* ── The reference label (criterion 3) — a real-shaped bilingual
@@ -122,6 +146,21 @@ import {
   MEAL_SCAN_DAILY_LIMIT,
   MEAL_SCAN_GLOBAL_MONTHLY_CAP,
 } from "@/lib/meal-scan-shared";
+// F2-د REVIEW-FIXES (Phase 554): the shared member-edited-values law +
+// the custom-food record builders + the daily-log snapshot builder (the
+// fiber chain's every hop).
+import {
+  CUSTOM_FOOD_BOUNDS,
+  validateCustomSheetValues,
+  violationMessage,
+  fiberOrNull,
+} from "@/lib/custom-food-values";
+import {
+  buildCustomInsert,
+  customRowToSearchRow,
+} from "@/lib/data/food-custom";
+import { buildLogInsert } from "@/lib/data/food-logs";
+import type { FoodCustom } from "@/lib/supabase/types";
 
 const dispatchAIMock = vi.mocked(dispatchAI);
 
@@ -673,6 +712,369 @@ describe("F2-د — the client panel (HITL structure — the reviewable draft)",
   });
 });
 
+/* ═══════ 9.5 — F2-د REVIEW-FIXES (Phase 554): defect 1 — the
+   member-edited values validated AFTER the edit, BEFORE the save ═══ */
+
+describe("F2-د REVIEW-FIXES — defect 1: member-edited values validated after the edit, before the save", () => {
+  const PANEL = read("src/components/diary/LabelOcrPanel.tsx");
+
+  it("the shared bounds ARE the label bounds family (one law, zero drift)", () => {
+    expect(CUSTOM_FOOD_BOUNDS.calories).toBe(LABEL_OCR_BOUNDS.per100gCalories);
+    expect(CUSTOM_FOOD_BOUNDS.protein).toBe(LABEL_OCR_BOUNDS.per100gMacro);
+    expect(CUSTOM_FOOD_BOUNDS.carbs).toBe(LABEL_OCR_BOUNDS.per100gMacro);
+    expect(CUSTOM_FOOD_BOUNDS.fat).toBe(LABEL_OCR_BOUNDS.per100gMacro);
+    expect(CUSTOM_FOOD_BOUNDS.fiber).toBe(LABEL_OCR_BOUNDS.per100gFiber);
+  });
+
+  it("boundary: calories 5001 is DISALLOWED, 5000 stands (the plan's literal bound)", () => {
+    const sheet = { calories: "5001", protein: "10", carbs: "10", fat: "10", fiber: "" };
+    expect(validateCustomSheetValues(sheet)).toEqual([
+      { field: "calories", kind: "above-max", max: 5000 },
+    ]);
+    expect(
+      validateCustomSheetValues({ ...sheet, calories: "5000" }),
+    ).toEqual([]);
+  });
+
+  it("boundary: macros 100.5 disallowed, 100 stands (protein/carbs/fat — one family)", () => {
+    for (const field of ["protein", "carbs", "fat"] as const) {
+      const sheet = {
+        calories: "100",
+        protein: "10",
+        carbs: "10",
+        fat: "10",
+        fiber: "",
+        [field]: "100.5",
+      };
+      expect(validateCustomSheetValues(sheet)).toEqual([
+        { field, kind: "above-max", max: 100 },
+      ]);
+      expect(
+        validateCustomSheetValues({ ...sheet, [field]: "100" }),
+      ).toEqual([]);
+    }
+  });
+
+  it("boundary: fiber 80.5 disallowed, 80 stands — and BLANK fiber is valid (optional)", () => {
+    const sheet = { calories: "100", protein: "10", carbs: "10", fat: "10", fiber: "80.5" };
+    expect(validateCustomSheetValues(sheet)).toEqual([
+      { field: "fiber", kind: "above-max", max: 80 },
+    ]);
+    expect(validateCustomSheetValues({ ...sheet, fiber: "80" })).toEqual([]);
+    // no fiber data is HONEST — blank passes (the data-honesty law).
+    expect(validateCustomSheetValues({ ...sheet, fiber: "" })).toEqual([]);
+  });
+
+  it("negative / non-numeric / empty-required values are violations, named honestly", () => {
+    expect(
+      validateCustomSheetValues({
+        calories: "-5",
+        protein: "abc",
+        carbs: "10",
+        fat: "10",
+        fiber: "",
+      }),
+    ).toEqual([
+      { field: "calories", kind: "negative" },
+      { field: "protein", kind: "not-a-number" },
+    ]);
+    // a REQUIRED field left blank is a violation (empty ≠ zero here —
+    // the member must state the value he reviewed).
+    expect(
+      validateCustomSheetValues({
+        calories: "",
+        protein: "10",
+        carbs: "10",
+        fat: "10",
+        fiber: "",
+      }),
+    ).toEqual([{ field: "calories", kind: "empty" }]);
+    // fiber negative / non-numeric are violations too (all values law).
+    expect(
+      validateCustomSheetValues({
+        calories: "100",
+        protein: "10",
+        carbs: "10",
+        fat: "10",
+        fiber: "-1",
+      }),
+    ).toEqual([{ field: "fiber", kind: "negative" }]);
+    expect(
+      validateCustomSheetValues({
+        calories: "100",
+        protein: "10",
+        carbs: "10",
+        fat: "10",
+        fiber: "abc",
+      }),
+    ).toEqual([{ field: "fiber", kind: "not-a-number" }]);
+  });
+
+  it("violationMessage is bilingual (AR/EN name the SAME violation)", () => {
+    const v = { field: "calories" as const, kind: "above-max" as const, max: 5000 };
+    const ar = violationMessage(v, true);
+    const en = violationMessage(v, false);
+    expect(ar).toContain("السعرات");
+    expect(ar).toContain("5000");
+    expect(en).toContain("Calories");
+    expect(en).toContain("5000");
+    expect(violationMessage({ field: "fiber", kind: "negative" }, true)).toContain(
+      "الألياف",
+    );
+    expect(violationMessage({ field: "protein", kind: "empty" }, false)).toContain(
+      "Protein",
+    );
+  });
+
+  it("the RECORD-BUILDING guard: buildCustomInsert THROWS above-bound (belt-and-braces)", () => {
+    const base = {
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Rose Tea Biscuits",
+      calories: 470,
+      protein: 6.5,
+      carbs: 71,
+      fat: 16,
+    };
+    expect(() => buildCustomInsert({ ...base, calories: 5001 })).toThrow(/calories/);
+    expect(() => buildCustomInsert({ ...base, calories: 99999 })).toThrow(/5000/);
+    expect(() => buildCustomInsert({ ...base, protein: 100.5 })).toThrow(/protein/);
+    expect(() => buildCustomInsert({ ...base, carbs: 101 })).toThrow(/carbs/);
+    expect(() => buildCustomInsert({ ...base, fat: 200 })).toThrow(/fat/);
+    expect(() => buildCustomInsert({ ...base, fiber: 80.5 })).toThrow(/fiber/);
+    // AT-bound values stand (the boundaries are inclusive — .max() law).
+    expect(() => buildCustomInsert({ ...base, fiber: 80 })).not.toThrow();
+    const atBound = buildCustomInsert({
+      ...base,
+      calories: 5000,
+      protein: 100,
+      carbs: 100,
+      fat: 100,
+      fiber: 80,
+    });
+    expect(atBound.calories).toBe(5000);
+    expect(atBound.fiber).toBe(80);
+  });
+
+  it("the F2-ب clamping law is INTACT (negatives/NaN → honest 0, no throw)", () => {
+    const ins = buildCustomInsert({
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "  Milk  ",
+      calories: -5,
+      protein: NaN,
+      carbs: 5,
+      fat: 1,
+      fiber: -2,
+    });
+    expect(ins.calories).toBe(0);
+    expect(ins.protein).toBe(0);
+    expect(ins.fiber).toBeNull();
+  });
+
+  it("the panel gates the confirm on the LIVE validation (source pins — the sheet gate)", () => {
+    // the shared law is wired into the panel (not a private fork).
+    expect(PANEL).toContain("validateCustomSheetValues");
+    expect(PANEL).toContain("violationMessage");
+    // the live verdict drives the disabled confirm button.
+    expect(PANEL).toMatch(/violations\.length > 0/);
+    expect(PANEL).toMatch(/\|\| violations\.length > 0\s*\}/);
+    // the honest hints render BEFORE the save (bilingual, named).
+    expect(PANEL).toMatch(/violations\.map\(\(v, i\)/);
+    // defense in depth: confirmSave re-validates and refuses.
+    expect(PANEL).toMatch(/const errs = validateCustomSheetValues\(sheet\)/);
+  });
+});
+
+/* ═══════ 9.6 — F2-د REVIEW-FIXES (Phase 554): defect 2 — the fiber
+   SAVES with the custom food and REACHES the frozen daily snapshot ═ */
+
+describe("F2-د REVIEW-FIXES — defect 2: the member-reviewed fiber saves and reaches the daily snapshot", () => {
+  const PANEL = read("src/components/diary/LabelOcrPanel.tsx");
+  const DIARY = read("src/components/views/DiaryView.tsx");
+  const FOOD_CUSTOM = read("src/lib/data/food-custom.ts");
+
+  it("fiberOrNull: the honesty coercion (positive finite → value; blank/zero/invalid → NULL)", () => {
+    expect(fiberOrNull(3.5)).toBe(3.5);
+    expect(fiberOrNull("2")).toBe(2);
+    expect(fiberOrNull(0)).toBeNull();
+    expect(fiberOrNull(-1)).toBeNull();
+    expect(fiberOrNull("")).toBeNull();
+    expect(fiberOrNull("abc")).toBeNull();
+    expect(fiberOrNull(null)).toBeNull();
+  });
+
+  it("buildCustomInsert STORES the fiber (the review's defect: it died here before)", () => {
+    const ins = buildCustomInsert({
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Rose Tea Biscuits",
+      name_ar: "بسكويت الشاي بالفانيلا",
+      brand: "Biscotti",
+      calories: 470,
+      protein: 6.5,
+      carbs: 71,
+      fat: 16,
+      fiber: "2",
+    });
+    expect(ins.fiber).toBe(2);
+    // blank/zero/invalid fiber = NO data (NULL), never a fake zero.
+    expect(buildCustomInsert({ user_id: "u1", barcode: null, name: "X", calories: 100, protein: 1, carbs: 1, fat: 1 }).fiber).toBeNull();
+    expect(buildCustomInsert({ user_id: "u1", barcode: null, name: "X", calories: 100, protein: 1, carbs: 1, fat: 1, fiber: 0 }).fiber).toBeNull();
+  });
+
+  it("customRowToSearchRow carries the SAVED fiber (absent when NULL)", () => {
+    const row: FoodCustom = {
+      id: "c1",
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Rose Tea Biscuits",
+      name_ar: "بسكويت الشاي بالفانيلا",
+      brand: "Biscotti",
+      calories: 470,
+      protein: 6.5,
+      carbs: 71,
+      fat: 16,
+      fiber: 2,
+      created_at: "2026-11-30T13:00:00Z",
+      updated_at: "2026-11-30T13:00:00Z",
+    };
+    expect(customRowToSearchRow(row, false).per100g.fiber).toBe(2);
+    expect(customRowToSearchRow({ ...row, fiber: null }, false).per100g.fiber).toBeUndefined();
+  });
+
+  it("THE END-TO-END CHAIN: sheet fiber → custom food → search row → compose form → the frozen daily snapshot (وصولها مثبت)", () => {
+    // 1. the member reviewed/edited the label sheet's fiber value.
+    const sheetFiber = "2";
+    // 2. the save builds the custom-food record WITH it.
+    const ins = buildCustomInsert({
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Rose Tea Biscuits",
+      calories: 470,
+      protein: 6.5,
+      carbs: 71,
+      fat: 16,
+      fiber: sheetFiber,
+    });
+    expect(ins.fiber).toBe(2);
+    // 3. the saved row (the DB round-trip — 0140's column) maps to the
+    //    compose prefill shape with the fiber riding per100g.
+    const row: FoodCustom = {
+      id: "c1",
+      user_id: "u1",
+      barcode: "6221031492107",
+      name: "Rose Tea Biscuits",
+      name_ar: null,
+      brand: null,
+      calories: ins.calories as number,
+      protein: ins.protein as number,
+      carbs: ins.carbs as number,
+      fat: ins.fat as number,
+      fiber: ins.fiber ?? null,
+      created_at: "2026-11-30T13:00:00Z",
+      updated_at: "2026-11-30T13:00:00Z",
+    };
+    const display = customRowToSearchRow(row, false);
+    expect(display.per100g.fiber).toBe(2);
+    // 4. the compose form prefills the fiber field (the view's law).
+    const formFiber =
+      typeof display.per100g.fiber === "number" ? String(display.per100g.fiber) : "";
+    const f = parseFloat(formFiber);
+    const fiberVal = Number.isFinite(f) && f > 0 ? f : undefined;
+    // 5. the log freezes it into nutrition_snapshot (0135's law).
+    const log = buildLogInsert({
+      user_id: "u1",
+      log_date: "2026-11-30",
+      meal: "breakfast",
+      name: row.name,
+      name_ar: null,
+      source: "custom",
+      source_id: row.id,
+      barcode: row.barcode,
+      grams: 150,
+      snapshot: {
+        calories: row.calories,
+        protein: row.protein,
+        carbs: row.carbs,
+        fat: row.fat,
+        ...(fiberVal !== undefined ? { fiber: fiberVal } : {}),
+      },
+    });
+    expect(log.nutrition_snapshot.fiber).toBe(2);
+    // and the macros still scale from the frozen copy (the chain broke
+    // nothing).
+    expect(log.calories).toBe(705);
+  });
+
+  it("the panel passes the member-edited fiber into the save (source pin)", () => {
+    expect(PANEL).toMatch(/fiber: sheet\.fiber\.trim\(\)/);
+  });
+
+  it("the compose form carries the fiber FIELD and freezes it into the snapshot (source pins)", () => {
+    expect(DIARY).toContain('id="diary-fiber"');
+    expect(DIARY).toContain("ألياف / 100جم");
+    expect(DIARY).toContain("Fiber / 100g");
+    // the save path freezes the value into the log's snapshot.
+    expect(DIARY).toMatch(/fiberVal !== undefined \? \{ fiber: fiberVal \} : \{\}/);
+    // and the custom-food master (the barcode completion flow) carries it.
+    expect(DIARY).toMatch(/fiber: fiberVal,/);
+  });
+
+  it("every prefill surface carries the fiber (label onSaved · barcode rung-0 · pin snapshot)", () => {
+    expect(DIARY).toMatch(/display\.per100g\.fiber/);
+    expect(DIARY).toMatch(/row\.per100g\.fiber/);
+    expect(DIARY).toMatch(/prefill\.snapshot\.fiber/);
+  });
+
+  it("the demo-store upsert carries fiber (local-mode parity — the helpers law)", () => {
+    expect(FOOD_CUSTOM).toMatch(/fiber: entry\.fiber \?\? null/);
+  });
+});
+
+/* ═══════ 9.7 — F2-د REVIEW-FIXES: the 0140 migration contract ═══ */
+
+describe("F2-د REVIEW-FIXES — the 0140 migration contract (fiber column + DB guard rails)", () => {
+  const INDEX_MD = read("supabase/migrations/INDEX.md");
+  const PROBES_PY = read("scripts/db/migration_probes.py");
+  const TYPES_TS = read("src/lib/supabase/types.ts");
+
+  it("the fiber column: idempotent add + nullable + the 0-80 CHECK (the bounds family twin)", () => {
+    expect(MIGRATION_0140).toContain("add column if not exists fiber real");
+    expect(MIGRATION_0140).toContain("food_custom_fiber_check");
+    expect(MIGRATION_0140).toMatch(
+      /check \(fiber is null or \(fiber >= 0 and fiber <= 80\)\)/,
+    );
+  });
+
+  it("the four macro upper-bound CHECKs ride NOT VALID (new writes only — the honest posture)", () => {
+    expect(MIGRATION_0140).toContain("check (calories <= 5000) not valid");
+    expect(MIGRATION_0140).toContain("check (protein <= 100) not valid");
+    expect(MIGRATION_0140).toContain("check (carbs <= 100) not valid");
+    expect(MIGRATION_0140).toContain("check (fat <= 100) not valid");
+    expect(MIGRATION_0140).toMatch(/NOT VALID on\s*\n?--\s*purpose/i);
+  });
+
+  it("0137 is NEVER edited — the column and constraints evolve HERE (the 0107 pattern)", () => {
+    // the frozen 0137 file never mentions fiber — the column is 0140's.
+    expect(MIGRATION_0137).not.toContain("fiber");
+  });
+
+  it("NO new policy: the column rides 0137's owner-only RLS as-is", () => {
+    expect(MIGRATION_0140).not.toContain("create policy");
+    expect(MIGRATION_0140).not.toContain("revoke");
+    expect(MIGRATION_0140).not.toContain("grant");
+  });
+
+  it("the migration-law objects ride the SAME commit (INDEX row + probe row + types column)", () => {
+    expect(INDEX_MD).toContain("20261130134700_0140_food_custom_fiber.sql");
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0140/);
+    expect(PROBES_PY).toContain('"20261130134700_0140_food_custom_fiber.sql"');
+    expect(PROBES_PY).toMatch(/"type": "swagger_column",\s*"table": "food_custom",\s*"column": "fiber"/);
+    expect(TYPES_TS).toMatch(/fiber: number \| null;/);
+  });
+});
+
 /* ═══════ 10 — Constraint 5 (no source reference, user-facing) ════ */
 
 describe("F2-د — constraint 5: zero source-project reference on user-facing surfaces", () => {
@@ -680,6 +1082,8 @@ describe("F2-د — constraint 5: zero source-project reference on user-facing s
     "src/components/diary/LabelOcrPanel.tsx",
     "src/components/views/DiaryView.tsx",
     "src/lib/label-ocr-shared.ts",
+    // F2-د REVIEW-FIXES: the shared validation law renders in the sheet.
+    "src/lib/custom-food-values.ts",
   ];
   for (const path of USER_FACING) {
     it(`${path} carries no source-project name`, () => {

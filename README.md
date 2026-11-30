@@ -207,7 +207,13 @@ is **proprietary and confidential** (see [License](#-license)).
   post-derivation re-check (a per-serving lie that only appears after
   division is refused), plus the mandatory review — the label's
   printed panel is the declared truth, so no library grounding REPLACES
-  it. The photo rides the SAME private transient bucket as meal
+  it. The member-edited values are re-validated with the SAME bounds
+  family after the edits and before the save (a typed 99,999 kcal is
+  refused, named in both languages — belt-and-braces: the record
+  builder throws above-bound and the DB CHECKs of migration 0140 guard
+  every new write), and the member-reviewed **fiber is saved with the
+  custom food and frozen into the diary's daily nutrition snapshot**
+  (the compose form carries a fiber field, prefilled from the sheet). The photo rides the SAME private transient bucket as meal
   photos and is **deleted the moment processing completes**; analysis
   is asynchronous through the AI job queue with automatic recovery of
   a finished-but-unsaved read. Eligibility and quota: the feature is
