@@ -295,8 +295,25 @@ describe("P1-I monitoring log — the «سجل» contract", () => {
     expect(logDoc).toContain("قياس فعلي");
   });
 
-  it("starts EMPTY — readings only from the 2026-11-30 window", () => {
-    expect(logDoc).not.toMatch(/<!-- entry:(weekly|monthly):/);
+  it("weekly readings only from the 2026-11-30 window — never older; monthly stays empty until December", () => {
+    // BORN-EMPTY RETIRED (2026-12-01, frame 555's queue-unblock fix): the
+    // window opened 2026-11-30 and the FIRST automated weekly reading
+    // landed in the log that very day (commit b6a35e3a — the docs-only
+    // push that skipped the Quality/Deploy gates by the paths-ignore
+    // law, which is why the stale pin only surfaced when the next full
+    // battery ran). The LAW the pin guards is the WINDOW: every weekly
+    // entry marker is dated ON/AFTER 2026-11-30 (the script refuses
+    // earlier windows — no pre-window reading can ever exist), and the
+    // monthly section stays empty until the first December run.
+    const weeklyDates = [
+      ...logDoc.matchAll(/<!-- entry:weekly:(\d{4}-\d{2}-\d{2}) -->/g),
+    ].map((m) => m[1]);
+    expect(weeklyDates.length).toBeGreaterThan(0); // the 2026-11-30 first reading is real
+    for (const d of weeklyDates) {
+      expect(d >= "2026-11-30").toBe(true);
+    }
+    // The monthly summaries start with the first December run — still none.
+    expect(logDoc).not.toMatch(/<!-- entry:monthly:/);
     expect(logDoc).toContain("لا مدخلات بعد");
   });
 
