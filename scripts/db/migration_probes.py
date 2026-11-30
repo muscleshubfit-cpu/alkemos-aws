@@ -1091,6 +1091,25 @@ PROBES: list[dict] = [
              "column": "fiber"},
         ],
     },
+    # 0141 — OPENCALORY-F2D-REVIEW-FIXES clean-stack guard (Phase 554 —
+    # the 0111/0113 precedent class): re-asserts food_custom in its
+    # measured production shape so the chain is self-sufficient on a
+    # clean test stack (0137 rolls back there — its food_logs CHECK
+    # extension cannot parse without food_logs). On production the whole
+    # file is a verified no-op (the table, the fiber column, the indexes,
+    # the policies and the grants all exist). The strong probe is
+    # STRUCTURAL and already-true on production (the 0140 twin): the
+    # table + the fiber column in the PostgREST spec.
+    {
+        "file": "20261130150300_0141_food_custom_fiber_clean_stack_guard.sql",
+        "label": "0141 FOOD-CUSTOM-FIBER-CLEAN-STACK-GUARD",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "food_custom"},
+            {"type": "swagger_column", "table": "food_custom",
+             "column": "fiber"},
+        ],
+    },
 ]# fmt on
 
 

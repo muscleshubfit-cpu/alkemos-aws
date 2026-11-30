@@ -65,6 +65,10 @@ const MIGRATION_0139 = read(
 const MIGRATION_0140 = read(
   "supabase/migrations/20261130134700_0140_food_custom_fiber.sql",
 );
+// 0141 — the clean-stack guard (the 0111/0113 precedent; run #49 evidence).
+const MIGRATION_0141 = read(
+  "supabase/migrations/20261130150300_0141_food_custom_fiber_clean_stack_guard.sql",
+);
 const MIGRATION_0137 = read(
   "supabase/migrations/20261129160000_0137_food_custom_barcode_foundation.sql",
 );
@@ -1068,10 +1072,82 @@ describe("F2-د REVIEW-FIXES — the 0140 migration contract (fiber column + DB 
 
   it("the migration-law objects ride the SAME commit (INDEX row + probe row + types column)", () => {
     expect(INDEX_MD).toContain("20261130134700_0140_food_custom_fiber.sql");
-    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0140/);
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0141/);
     expect(PROBES_PY).toContain('"20261130134700_0140_food_custom_fiber.sql"');
     expect(PROBES_PY).toMatch(/"type": "swagger_column",\s*"table": "food_custom",\s*"column": "fiber"/);
     expect(TYPES_TS).toMatch(/fiber: number \| null;/);
+  });
+});
+
+/* ═══════ 9.8 — F2-д REVIEW-FIXES: the 0141 clean-stack guard (the
+   0111/0113 precedent — the run #49 evidence) ═══════════════════ */
+
+describe("F2-د REVIEW-FIXES — the 0141 clean-stack guard (chain self-sufficiency)", () => {
+  it("re-asserts food_custom in its MEASURED production shape (0137 + 0140) with create table if not exists", () => {
+    expect(MIGRATION_0141).toContain("create table if not exists public.food_custom");
+    // the full shape: the four macros + fiber (0140's column) + identity.
+    expect(MIGRATION_0141).toMatch(/fiber real,/);
+    expect(MIGRATION_0141).toMatch(/calories real not null check \(calories >= 0\)/);
+  });
+
+  it("NO FK to profiles in the guard's CREATE (the 0111 clean-stack law — production's FK stays 0137's)", () => {
+    // the create block carries a bare uuid, no references clause.
+    const createBlock = MIGRATION_0141.slice(
+      MIGRATION_0141.indexOf("create table if not exists public.food_custom"),
+      MIGRATION_0141.indexOf(");", MIGRATION_0141.indexOf("create table if not exists public.food_custom")),
+    );
+    expect(createBlock).not.toMatch(/references/i);
+  });
+
+  it("re-asserts 0140's body VERBATIM (the fiber column + the five CHECKs — no-op where applied)", () => {
+    expect(MIGRATION_0141).toContain("add column if not exists fiber real");
+    expect(MIGRATION_0141).toContain("food_custom_fiber_check");
+    expect(MIGRATION_0141).toContain("check (calories <= 5000) not valid");
+    expect(MIGRATION_0141).toContain("check (protein <= 100) not valid");
+    expect(MIGRATION_0141).toContain("check (carbs <= 100) not valid");
+    expect(MIGRATION_0141).toContain("check (fat <= 100) not valid");
+  });
+
+  it("re-asserts the indexes + 0137's RLS posture (owner-only CRUD, anon revoked — idempotent)", () => {
+    expect(MIGRATION_0141).toContain("create unique index if not exists food_custom_user_barcode_uniq");
+    expect(MIGRATION_0141).toContain("create index if not exists food_custom_user_created_idx");
+    expect(MIGRATION_0141).toContain("enable row level security");
+    for (const pol of [
+      "food_custom_owner_select",
+      "food_custom_owner_insert",
+      "food_custom_owner_update",
+      "food_custom_owner_delete",
+    ]) {
+      expect(MIGRATION_0141).toContain(`create policy ${pol} on public.food_custom`);
+    }
+    expect(MIGRATION_0141).toContain("revoke all on public.food_custom from anon");
+    // NO coach policy STATEMENT by design (the 0137 law carried
+    // verbatim — the header comment may say so, the SQL never does).
+    expect(MIGRATION_0141).not.toMatch(/create policy \w*coach/i);
+    expect(MIGRATION_0141).not.toMatch(/food_custom_coach/);
+  });
+
+  it("does NOT touch food_logs in any STATEMENT (the exact statement class that rolls 0137 back on a clean stack is deliberately absent — only the header's WHY mentions it)", () => {
+    expect(MIGRATION_0141).not.toMatch(/alter table\s+public\.food_logs/i);
+    expect(MIGRATION_0141).not.toMatch(/on public\.food_logs/i);
+    expect(MIGRATION_0141).not.toMatch(/from public\.food_logs/i);
+  });
+
+  it("0140 is NEVER edited — the 0107 pattern (the guard is a NEW file, 0140 stands as pushed)", () => {
+    // 0140 still carries its own body (pushed + production-applied).
+    expect(MIGRATION_0140).toContain("add column if not exists fiber real");
+    // and the guard is a SEPARATE later-numbered file.
+    expect(MIGRATION_0140.startsWith("-- ============================================================================\n-- 20261130134700_0140")).toBe(true);
+    expect(MIGRATION_0141.startsWith("-- ============================================================================\n-- 20261130150300_0141")).toBe(true);
+  });
+
+  it("the migration-law objects ride the SAME commit (INDEX row 0141 + probe row)", () => {
+    const INDEX_MD = read("supabase/migrations/INDEX.md");
+    const PROBES_PY = read("scripts/db/migration_probes.py");
+    expect(INDEX_MD).toContain("20261130150300_0141_food_custom_fiber_clean_stack_guard.sql");
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0141/);
+    expect(PROBES_PY).toContain('"20261130150300_0141_food_custom_fiber_clean_stack_guard.sql"');
+    expect(PROBES_PY).toContain('"0141 FOOD-CUSTOM-FIBER-CLEAN-STACK-GUARD"');
   });
 });
 
