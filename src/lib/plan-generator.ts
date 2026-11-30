@@ -655,8 +655,14 @@ export function constraintsFromContext(
   return hasItemConstraints(c) ? c : undefined;
 }
 
-/** The explicit prompt block carrying the constraints to the model. */
-function constraintPromptBlock(constraints?: ClientItemConstraints | null): string {
+/**
+ * The explicit prompt block carrying the constraints to the model.
+ * F2-هـ (2026-12-01): exported so the meal-ideas surface rides the
+ * IDENTICAL block — one wording, every surface (the canary pins the
+ * meal-ideas prompt literally contains this block's output, not a
+ * paraphrase).
+ */
+export function constraintPromptBlock(constraints?: ClientItemConstraints | null): string {
   // NUT-4: the halal law is PLATFORM-WIDE — the block renders even for an
   // unconstrained (balanced) client so the model's FIRST attempt already
   // complies (the gate would reject the violation either way; the prompt

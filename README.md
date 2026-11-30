@@ -225,6 +225,41 @@ is **proprietary and confidential** (see [License](#-license)).
   `src/lib/ai/schemas-label-ocr.ts`; panel
   `src/components/diary/LabelOcrPanel.tsx`; ops kill switch
   `LABEL_SCAN_ENABLED=0` pauses the feature without a deploy
+- **Meal ideas from remaining macros (Wave-4 item F2-هـ — paid
+  memberships)** — the diary's quick-actions row carries an ideas
+  button: the member picks the meal period, and the AI suggests
+  1-3 meals sized to **what's left of today's calories and macros**
+  (computed server-side from his own diary rows against his
+  committed nutrition plan's targets — or his questionnaire's
+  computed targets when no plan exists, honestly labeled in the
+  sheet). Every suggested item is **grounded to a documented
+  library/catalog row before it reaches the member** — the schema
+  does not even accept model macros (the anchored row's per-100g is
+  the only source of numbers; an unanchored item is dropped), and
+  the platform's existing dietary-constraint gate
+  (`plan-ai-validation` — halal, keto/low-carb/vegetarian/vegan
+  token tables, keto carb ceiling on the anchored row's REAL carbs,
+  allergies, clinically prohibited foods) checks every item AND
+  every idea title/reason. The ideas land in the SAME
+  human-in-the-loop review sheet (pick one idea, edit grams, remove
+  or swap items with documented rows) — **nothing saves without the
+  explicit confirm** (no direct save anywhere). Honest surfaces:
+  no nutrition targets on file → the «generate a plan first»
+  guidance; targets already met → the friendly depleted answer (no
+  job, no quota, no AI call); remaining-budget law — each idea's
+  computed calories fit `[50, min(2000, 1.25×remaining)]`. Quota:
+  the feature is **paid-membership** and draws from the **unified
+  monthly swap quota** (the meal family — one budget for meal swaps
+  AND meal ideas, success-only: a failed request never burns a
+  unit, and the depleted answer burns nothing; enforced by
+  `checkSwapQuota` at enqueue and recorded by the runner into
+  `plan_swaps` with migration 0110's UNIQUE `job_ref`). Analysis is
+  asynchronous through the AI job queue (a finished-but-unsaved
+  result is recovered automatically on the next visit) on the
+  standard rotated TEXT ladder. Core `src/lib/meal-ideas.ts`;
+  schemas `src/lib/ai/schemas-meal-ideas.ts`; panel
+  `src/components/diary/MealIdeasPanel.tsx`; ops kill switch
+  `MEAL_IDEAS_ENABLED=0` pauses the feature without a deploy
 - **Serving options + micronutrients (Wave-2 item F1-ب)** — when a picked
   search row carries household servings (cup / spoon / piece / pack —
   the catalog's own `servingOptions`), the add dialog shows a serving

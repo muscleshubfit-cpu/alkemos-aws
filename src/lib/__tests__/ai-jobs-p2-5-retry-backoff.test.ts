@@ -322,8 +322,12 @@ describe("runner source pins — the blind 70s sleep is retired, honesty took it
   });
 
   it("the success path keeps the 0110 success-only law: recording sits AFTER finishJob", () => {
+    // F2-هـ (2026-12-01): recordSwapOnSuccess now also receives the
+    // processor RESULT — the honest depleted exception (a done
+    // meal_ideas job that generated NO ideas burns no swap unit) reads
+    // it; the order law itself is unchanged (after finishJob).
     expect(src).toMatch(
-      /await finishJob\(job\.id, result\);\s*\n\s*await recordSwapOnSuccess\(job\);\s*\n\s*await recordPlanPoolOnSuccess\(job\);/,
+      /await finishJob\(job\.id, result\);\s*\n\s*await recordSwapOnSuccess\(job, result\);\s*\n\s*await recordPlanPoolOnSuccess\(job\);/,
     );
   });
 });

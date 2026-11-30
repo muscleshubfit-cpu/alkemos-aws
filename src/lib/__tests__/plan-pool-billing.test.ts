@@ -87,8 +87,10 @@ describe("the billing wiring pins (fail on revert)", () => {
   it("the runner records AFTER finishJob — success-only, single-record (no double burn on requeue)", () => {
     const s = src("scripts/ai-jobs-runner/process.mts");
     // the recording call sits after finishJob within the success path
+    // (F2-هـ 2026-12-01: recordSwapOnSuccess also receives the result —
+    // the meal_ideas depleted exception; the order law is unchanged)
     expect(s).toContain("await finishJob(job.id, result);");
-    expect(s).toMatch(/await finishJob\(job\.id, result\);\s*\n\s*await recordSwapOnSuccess\(job\);\s*\n\s*await recordPlanPoolOnSuccess\(job\);/);
+    expect(s).toMatch(/await finishJob\(job\.id, result\);\s*\n\s*await recordSwapOnSuccess\(job, result\);\s*\n\s*await recordPlanPoolOnSuccess\(job\);/);
     // role-aware: resolves the requester's profile and consults the policy
     expect(s).toContain('from("profiles")');
     expect(s).toContain("planPoolBillingForRequester(role, coachKind)");

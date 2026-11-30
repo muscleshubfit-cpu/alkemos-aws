@@ -290,6 +290,22 @@ in the data-only registry `src/lib/ai-registry.ts` (dispatched via
   language only — one less injection surface by design). Ops kill
   switch: `LABEL_SCAN_ENABLED=0` (independent from the meal-scan
   switch so either image feature can be paused alone).
+- **Meal ideas (F2-هـ, Wave 4 — 2026-12-01) touch NO image and NO
+  bucket at all:** the payload whitelist carries only
+  `{logDate, mealKey, lang}` — nothing numeric, no free text, the
+  smallest injection surface in the queue (the remaining macros, the
+  targets and the dietary constraints are computed SERVER-side from
+  the member's own rows; a hostile value degrades to `""`/`"snack"`
+  and the processor refuses an empty date). The AI call is a TEXT
+  dispatch on the standard rotated ladder; every suggested item is
+  grounded to a documented library/catalog row before it reaches the
+  member (an unanchored item is dropped — no model macros exist to
+  hallucinate, the schema refuses them). The quota is the unified
+  monthly swap quota (meal family — success-only `plan_swaps`
+  recording with migration 0110's UNIQUE `job_ref`; a failed request
+  and the honest «you've met today's targets» depleted answer both
+  burn nothing). Ops kill switch: `MEAL_IDEAS_ENABLED=0`
+  (independent from the two image switches — a text feature).
 - Member avatars live in the separate PUBLIC `avatars` bucket —
   public URLs by design, because coach avatars render on public
   pages. ONLY avatars may be routed there; physique/questionnaire

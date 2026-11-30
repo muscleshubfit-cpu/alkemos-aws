@@ -191,15 +191,21 @@ describe("ت2 — golden canaries: registry ≡ legacy snapshot ≡ live call-si
     }
   });
 
-  it("every spec's declared chain matches reality: evo rides fast, the diary vision function rides vision, everything else rides the strongest default", () => {
+  it("every spec's declared chain matches reality: evo rides fast, the diary vision functions ride vision, everything else rides the strongest default", () => {
     for (const [baseId, spec] of Object.entries(AI_FUNCTION_REGISTRY)) {
       const chain = spec.policy.chain;
       if (spec.family === "evo") {
         expect(chain, `${baseId} (evo) must ride fast`).toBe("fast");
-      } else if (spec.family === "diary") {
+      } else if (spec.family === "diary" && baseId !== "diary:meal-ideas") {
         // F2-ج (owner order 2026-11-30): the vision family — the only
         // ladder an image may ride (gemini inlineData + scout twins).
         expect(chain, `${baseId} (diary) must ride vision`).toBe("vision");
+      } else if (baseId === "diary:meal-ideas") {
+        // F2-هـ (owner order 2026-12-01): meal ideas analyze NO image —
+        // a TEXT feature on the standard rotated ladder (the
+        // plan:nutrition-alt precedent). Declaring chain "text" is not
+        // needed: undefined IS the engine's strongest-default text path.
+        expect(chain, `${baseId} must not declare a chain (TEXT — strongest default)`).toBeUndefined();
       } else {
         expect(chain, `${baseId} must not declare a chain (engine strongest default)`).toBeUndefined();
       }

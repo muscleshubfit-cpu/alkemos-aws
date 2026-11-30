@@ -95,14 +95,36 @@ async function main(): Promise<void> {
   // Migration 0110: job_ref is UNIQUE — a re-run after `done` returns
   // false here and logs the truth (no double deduction, ever).
   // Fail-soft: a ledger hiccup NEVER fails the finished job.
-  const recordSwapOnSuccess = async (job: {
-    id: string;
-    job_type: string;
-    requested_by?: string | null;
-    payload?: Record<string, unknown> | null;
-  }): Promise<void> => {
+  // F2-هـ (Wave 4 item 2 — owner order 2026-12-01): meal_ideas joins the
+  // unified swap ledger's meal family — the member's ONE monthly meal-AI
+  // budget (meal swaps + meal ideas). The attribution matrix is moot for
+  // it by construction: the payload carries no clientId (member
+  // self-service only), so targetId stays the requester. THE HONEST
+  // DEPLETED EXCEPTION: a done job whose result says depleted:true
+  // generated NO ideas (the member already met today's targets) — the
+  // swap unit is NOT burned for a polite «you're done» answer.
+  const recordSwapOnSuccess = async (
+    job: {
+      id: string;
+      job_type: string;
+      requested_by?: string | null;
+      payload?: Record<string, unknown> | null;
+    },
+    result?: Record<string, unknown> | null,
+  ): Promise<void> => {
     try {
-      if (job.job_type !== "meal_regenerate" && job.job_type !== "exercise_regenerate") return;
+      if (
+        job.job_type !== "meal_regenerate" &&
+        job.job_type !== "exercise_regenerate" &&
+        job.job_type !== "meal_ideas"
+      )
+        return;
+      if (job.job_type === "meal_ideas" && (result as { depleted?: boolean } | undefined)?.depleted === true) {
+        console.log(
+          "[ai-jobs] meal_ideas depleted answer — swap unit NOT recorded (no ideas were generated; the member pays nothing)",
+        );
+        return;
+      }
       const requesterId = String(job.requested_by || "");
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requesterId)) return;
       const { recordSwapUsage, planPoolBillingForRequester } = await import("../../src/lib/tier-limits");
@@ -134,7 +156,7 @@ async function main(): Promise<void> {
       // returns false = the job was already recorded — also logged honest).
       const recorded = await recordSwapUsage(
         targetId,
-        job.job_type === "meal_regenerate" ? "meal" : "exercise",
+        job.job_type === "exercise_regenerate" ? "exercise" : "meal",
         job.id,
       );
       if (recorded) {
@@ -250,7 +272,7 @@ async function main(): Promise<void> {
         // still run below (the work was real, and 0110's UNIQUE job_ref
         // makes a double record impossible when the re-run finishes).
         const finishLanded = await finishJob(job.id, result);
-        await recordSwapOnSuccess(job);
+        await recordSwapOnSuccess(job, result);
         await recordPlanPoolOnSuccess(job);
         done++;
         if (!finishLanded) {

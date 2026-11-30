@@ -659,6 +659,60 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
   },
 
+  "diary:meal-ideas": {
+    id: "diary:meal-ideas",
+    family: "diary",
+    role: {
+      json: true,
+      streaming: false,
+      language: "both",
+      // Prompt (~600: remaining budget + constraint block + shape) +
+      // output (~700-1000: 3 ideas × ≤6 items of name/nameEn/grams, NO
+      // macros — the schema refuses them, grounding owns every number).
+      payloadClass: "medium",
+    },
+    // F2-هـ (Wave 4 item 2 — owner order 2026-12-01 «نفّذ البند التالي
+    // غير المنفذ حسب ترتيب الخطة المعتمدة في المستودع»): the diary's
+    // TEXT chain function — the standard rotated text ladder (the
+    // plan:nutrition-alt precedent, the closest member meal-text
+    // function), NOT the vision chain: meal ideas analyze no image.
+    ladder: [...ROTATED_LEADS, GEMINI_TAIL],
+    policy: {
+      // INF-9's own exception band: ideas ARE an explicit variety goal
+      // («إبقاء 0.8 فقط حيث التنويع هدف صريح») — 0.6 matches the meal
+      // swap's difference goal (three DISTINCT ideas, never near-copies).
+      temperature: 0.6,
+      // 3 ideas × ≤6 items + why lines ≈ 700-1000 tokens — 2000 covers
+      // the repair retry's larger listing too.
+      maxTokens: 2000,
+      jsonMode: true,
+      timeoutMs: 60_000,
+      maxModels: 3,
+      budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",
+    },
+    gates: [
+      "schemas-meal-ideas Zod (ideas 1-3 · items 1-6 · grams 10-2000 · NO model macros — grounding owns every number)",
+      "grounding MANDATORY: library findFoodForAIItem + catalog exact (an unanchored item is DROPPED — plan criterion 4)",
+      "plan-ai-validation constraint gate: checkItemConstraints (halal + diet + allergy + clinical + keto-dairy, on the ANCHOR's real carbs) + constraintsTextViolation on titles/reasons",
+      "budget law: each idea's computed calories ∈ [50, min(2000, 1.25×remaining)]",
+      "HITL — no diary save without member review + explicit confirm (plan criterion 1)",
+    ],
+    metering: { scope: "diary:meal-ideas" },
+    entry: {
+      surface: "ai_jobs",
+      trigger:
+        "member diary ideas button → no-targets/depleted honest precheck + the unified monthly SWAP quota (meal family — checkSwapQuota; success-only plan_swaps recording with 0110's UNIQUE job_ref) → ai_jobs queue",
+    },
+    knobs: ["AI_CHAIN_TOTAL_BUDGET_MS", "MEAL_IDEAS_ENABLED"],
+    doc: {
+      since: "2026-12-01 (F2-هـ — Wave 4 item 2 of docs/opencalory-integration-review-2026-11-28/; owner order «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في المستودع»)",
+      rationale:
+        "Meal ideas sized to the day's remaining macros: ONE text call per job on the standard rotated ladder, with mandatory grounding (zero items outside the library/catalog — the schema refuses model macros entirely), the platform's existing dietary-constraint gate, and the mandatory HITL review before any diary save. The quota is the unified monthly swap quota (meal family) — a text feature, deliberately NOT the D-3 image-scan budget.",
+      evidence:
+        "src/lib/ai/schemas-meal-ideas.ts · src/lib/meal-ideas.ts (processor core: budget math + grounding assembly + repair retry) · docs/opencalory-integration-review-2026-11-28/04-PHASED-PLAN-AR.md §F2-هـ",
+    },
+  },
+
   /* ═══════════════════════ FAMILY: blog ═══════════════════════ */
 
   "blog:research": {

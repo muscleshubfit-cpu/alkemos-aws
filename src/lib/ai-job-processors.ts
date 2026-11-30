@@ -52,6 +52,10 @@ import { processMealScanJob } from "@/lib/meal-scan";
 // F2-د (Wave 4 item 1 — owner order 2026-11-30): the nutrition-label OCR
 // processor (same pipeline family, label schema + custom-food draft).
 import { processLabelOcrJob } from "@/lib/label-ocr";
+// F2-هـ (Wave 4 item 2 — owner order 2026-12-01): the meal-ideas processor
+// (remaining-macros budget + mandatory grounding + the constraint gate —
+// the HITL sheet owns every save; this processor NEVER writes food_logs).
+import { processMealIdeasJob } from "@/lib/meal-ideas";
 
 import type { PlanContent } from "@/lib/data/plans";
 import type { SocialPlatform, SocialTone } from "@/lib/social-posts";
@@ -1645,4 +1649,12 @@ export const PROCESSORS: Record<
   // (strict Zod + the post-normalization range re-check) and the
   // no-permanent-storage guarantee (the shared transient bucket).
   label_scan: processLabelOcrJob,
+  // F2-هـ (Wave 4 item 2 — owner order 2026-12-01): member meal ideas from
+  // the day's remaining macros — the unified swap quota was CHECKED at
+  // enqueue (checkSwapQuota, meal family); the processor owns the text
+  // call, the budget math (server-side truth from food_logs + plans +
+  // questionnaires), the mandatory grounding and the constraint gate.
+  // The runner records the swap unit on success — EXCEPT the honest
+  // depleted answer (no ideas were generated; the member pays nothing).
+  meal_ideas: processMealIdeasJob,
 };

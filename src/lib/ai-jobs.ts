@@ -62,6 +62,7 @@ export const AI_JOB_TYPES = [
   "social_post",
   "meal_scan",
   "label_scan",
+  "meal_ideas",
 ] as const;
 
 export type AiJobType = (typeof AI_JOB_TYPES)[number];
@@ -197,7 +198,15 @@ export type JobGate =
    *  OCR — the same dedicated eligibility + atomic-budget branch shape as
    *  meal_scan (the shared image-scan budget door, enqueue_image_scan RPC
    *  migration 0139); never the generic swap-quota path either. */
-  | "user_label_scan";
+  | "user_label_scan"
+  /** F2-هـ (Wave 4 item 2 — owner order 2026-12-01): member meal ideas
+   *  from the day's remaining macros — a TEXT feature (NOT the image-scan
+   *  family: D-3 §2-1 governs photo analysis only), so it rides the
+   *  UNIFIED monthly SWAP quota (the "meal" family — checkSwapQuota at
+   *  enqueue, success-only plan_swaps recording by the runner with 0110's
+   *  UNIQUE job_ref). A dedicated gate so the branch returns before every
+   *  generic path, exactly like the two scan gates. */
+  | "user_meal_ideas";
 
 export const JOB_GATE: Record<AiJobType, JobGate> = {
   plan_nutrition: "coach",
@@ -214,6 +223,7 @@ export const JOB_GATE: Record<AiJobType, JobGate> = {
   day_regenerate: "coach",
   meal_scan: "user_meal_scan",
   label_scan: "user_label_scan",
+  meal_ideas: "user_meal_ideas",
 };
 
 /** UI labels (kept here so client + runner never drift apart). */
@@ -229,6 +239,7 @@ export const JOB_LABELS: Record<AiJobType, { ar: string; en: string }> = {
   social_post: { ar: "منشور سوشيال ميديا", en: "Social post" },
   meal_scan: { ar: "مسح صورة وجبة", en: "Meal photo scan" },
   label_scan: { ar: "قراءة ملصق تغذية", en: "Nutrition label scan" },
+  meal_ideas: { ar: "أفكار للوجبات", en: "Meal ideas" },
 };
 
 export function isAiJobType(v: unknown): v is AiJobType {
@@ -554,6 +565,26 @@ export function sanitizeJobPayload(type: AiJobType, raw: unknown): Json {
           ? str(p.storagePath, 240)
           : "",
         lang: p.lang === "en" ? "en" : "ar",
+      };
+    }
+    case "meal_ideas": {
+      // F2-هـ (Wave 4 item 2 — owner order 2026-12-01): the sanitized
+      // meal-ideas payload — ONLY the three context fields. The
+      // remaining macros, the targets and the constraints are computed
+      // SERVER-side from the member's own rows (the #3 FIX law: never
+      // trust browser numbers), so there is NOTHING numeric and NO
+      // free text to whitelist — structurally the smallest injection
+      // surface in the queue. A hostile logDate/mealKey degrades to
+      // ""/"snack" and the processor refuses an empty date.
+      const MEAL_KEYS = ["breakfast", "lunch", "dinner", "snack"] as const;
+      const mealKeyRaw = str(p.mealKey, 12);
+      const logDateRaw = str(p.logDate, 10);
+      return {
+        lang: p.lang === "en" ? "en" : "ar",
+        mealKey: (MEAL_KEYS as readonly string[]).includes(mealKeyRaw)
+          ? mealKeyRaw
+          : "snack",
+        logDate: /^\d{4}-\d{2}-\d{2}$/.test(logDateRaw) ? logDateRaw : "",
       };
     }
   }

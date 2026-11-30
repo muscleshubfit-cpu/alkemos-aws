@@ -28,6 +28,7 @@ import {
   ScanLine,
   Camera,
   FileText,
+  Lightbulb,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -66,6 +67,9 @@ import { MealScanPanel } from "@/components/diary/MealScanPanel";
 // F2-د (Wave 4 item 1): the nutrition-label OCR panel (capture → queue →
 // HITL review → the member's own custom food).
 import { LabelOcrPanel } from "@/components/diary/LabelOcrPanel";
+// F2-هـ (Wave 4 item 2): the meal-ideas panel — remaining-macros budget →
+// queue → HITL review → the diary (the same sheet law; no direct save).
+import { MealIdeasPanel } from "@/components/diary/MealIdeasPanel";
 import {
   findCustomByBarcode,
   upsertCustomFood,
@@ -198,6 +202,10 @@ export function DiaryView() {
   // F2-د: the nutrition-label OCR panel state (same server-side
   // eligibility + the shared image-scan budget; honest upgrade surface).
   const [labelScanOpen, setLabelScanOpen] = useState(false);
+  // F2-هـ: the meal-ideas panel state (the swap-quota gate + the honest
+  // no-targets/depleted prechecks are server-side; the panel renders
+  // every refusal honestly).
+  const [mealIdeasOpen, setMealIdeasOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanFlow, setScanFlow] = useState<"none" | "resolved" | "custom">("none");
   const [scanTier, setScanTier] = useState<number | undefined>(undefined);
@@ -682,6 +690,13 @@ export function DiaryView() {
             {isAr ? "الأصناف المتكررة" : "Frequent foods"}
           </p>
           <div className="flex gap-2">
+            {/* F2-هـ (Wave 4 item 2): the ideas button — suggestions for
+                what's LEFT of today's targets (the server owns the
+                targets/remaining math and the swap-quota gate). */}
+            <Button variant="outline" size="sm" onClick={() => setMealIdeasOpen(true)}>
+              <Lightbulb className="me-1 h-3.5 w-3.5" />
+              {isAr ? "أفكار للوجبات" : "Meal ideas"}
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setCopyOpen(true)}>
               <Copy className="me-1 h-3.5 w-3.5" />
               {isAr ? "نسخ يوم" : "Copy day"}
@@ -1130,6 +1145,20 @@ export function DiaryView() {
           setShowResults(false);
           setAddOpen(true);
         }}
+      />
+
+      {/* ── meal-ideas panel (F2-هـ — Wave 4 item 2): remaining-macros
+          budget → queue → HITL review (pick ONE idea, edit grams, swap
+          items) → explicit confirm → diary save. Always mounted so the
+          recovery card (a finished-but-unsaved result the member already
+          paid a swap unit for) surfaces on the next visit. */}
+      <MealIdeasPanel
+        open={mealIdeasOpen}
+        onClose={() => setMealIdeasOpen(false)}
+        isAr={isAr}
+        profileId={profile?.id ?? ""}
+        date={date}
+        onSaved={() => void load()}
       />
 
       {/* ── frozen-micros dialog (F1-ب) ─────────────────────────── */}

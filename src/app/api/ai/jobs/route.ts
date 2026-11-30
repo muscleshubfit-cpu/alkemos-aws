@@ -18,6 +18,7 @@ import {
   MEAL_SCAN_GLOBAL_MONTHLY_CAP,
 } from "@/lib/meal-scan-shared";
 import { LABEL_OCR_LABELS } from "@/lib/label-ocr-shared";
+import { MEAL_IDEAS_LABELS } from "@/lib/meal-ideas-shared";
 
 /**
  * AI Jobs API — enqueue + poll.
@@ -333,6 +334,164 @@ export async function POST(request: NextRequest) {
         etaMinutes: runnerDispatched ? 3 : JOB_ETA_MINUTES,
         runnerDispatched,
         message: LABEL_OCR_LABELS.processingAr,
+      });
+    }
+
+    // ── F2-هـ MEAL IDEAS (Wave 4 item 2 — owner order 2026-12-01 «نفّذ
+    //    البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في
+    //    المستودع»): a dedicated gate branch — the diary's TEXT feature
+    //    «توليد 1-3 أفكار مخصصة للمتبقي من ماكروز اليوم». It rides the
+    //    UNIFIED MONTHLY SWAP QUOTA (the "meal" family — checkSwapQuota
+    //    here, success-only plan_swaps recording by the runner with
+    //    migration 0110's UNIQUE job_ref), NOT the image-scan budget: D-3
+    //    §2-1 governs photo analysis only and the zero-new-structure law
+    //    forbids inventing a parallel quota for a text feature. The
+    //    branch RETURNS before every generic gate below (the two scan
+    //    branches' shape).
+    if (gate === "user_meal_ideas") {
+      if (!authRequired || !userId) {
+        return NextResponse.json(
+          { error: "Not configured" },
+          { status: 501 },
+        );
+      }
+      const { mealIdeasEnabled, precheckMealIdeas } = await import("@/lib/meal-ideas");
+      if (!mealIdeasEnabled()) {
+        return NextResponse.json(
+          {
+            error: MEAL_IDEAS_LABELS.pausedAr,
+            errorEn: MEAL_IDEAS_LABELS.pausedEn,
+            code: "disabled",
+          },
+          { status: 503 },
+        );
+      }
+      // The sanitized payload — ONLY {logDate, mealKey, lang} (the
+      // whitelist law; the remaining macros / targets / constraints are
+      // computed SERVER-side from the member's own rows — #3 FIX).
+      const clean = sanitizeJobPayload("meal_ideas", payload ?? {}) as {
+        logDate: string;
+      };
+      if (!clean.logDate) {
+        return NextResponse.json(
+          { error: "Bad request — no diary date" },
+          { status: 400 },
+        );
+      }
+      // The honest precheck BEFORE any quota attention burns: no targets
+      // on file → the honest no_targets refusal; remaining under the
+      // floor → the friendly depleted answer (NO job, NO quota, NO AI
+      // call — the member already met today's targets). The processor
+      // re-checks at processing time (the truth of the moment governs).
+      const precheck = await precheckMealIdeas(userId, clean.logDate);
+      if (precheck.ok === false && precheck.code === "no_targets") {
+        return NextResponse.json(
+          {
+            error: MEAL_IDEAS_LABELS.noTargetsAr,
+            errorEn: MEAL_IDEAS_LABELS.noTargetsEn,
+            code: "no_targets",
+          },
+          { status: 400 },
+        );
+      }
+      if (precheck.ok === false && precheck.code === "depleted") {
+        return NextResponse.json(
+          {
+            depleted: true,
+            code: "depleted",
+            message: MEAL_IDEAS_LABELS.depletedAr,
+            messageEn: MEAL_IDEAS_LABELS.depletedEn,
+          },
+          { status: 200 },
+        );
+      }
+      // The unified swap quota (meal family) — CHECK-ONLY here (the
+      // AI-QUOTAS completion-order law): the unit is recorded by the
+      // runner when the job lands `done` (success-only; a failed idea
+      // request never burns a paid unit). NO staff bypass: the diary is
+      // a member surface (the F2-ج law — a staff member without a paid
+      // subscription is honestly not eligible).
+      const swapCheck = await checkSwapQuota(userId, "meal", authTier, false);
+      if (!swapCheck.allowed) {
+        return NextResponse.json(
+          {
+            error: swapCheck.subscriptionRequired
+              ? MEAL_IDEAS_LABELS.upgradeAr
+              : MEAL_IDEAS_LABELS.exhaustedAr,
+            errorEn: swapCheck.subscriptionRequired
+              ? MEAL_IDEAS_LABELS.upgradeEn
+              : MEAL_IDEAS_LABELS.exhaustedEn,
+            code: swapCheck.subscriptionRequired
+              ? "subscription_required"
+              : "swap_quota_exhausted",
+            subscriptionRequired: swapCheck.subscriptionRequired,
+            rateLimited: !swapCheck.subscriptionRequired,
+            used: swapCheck.used,
+            limit: swapCheck.limit,
+            renewsAt: swapCheck.renewsAt ?? null,
+          },
+          {
+            status: swapCheck.subscriptionRequired ? 402 : 429,
+            headers: { "Retry-After": swapCheck.subscriptionRequired ? "3600" : "86400" },
+          },
+        );
+      }
+      // The generic enqueue (sanitizeJobPayload already ran — the
+      // whitelist shape IS the stored payload; the swap quota needs no
+      // atomic door: it is check-at-enqueue + success-only recording,
+      // the documented soft convention of the swap family).
+      const { supabaseAdmin, isSupabaseAdminConfigured } = await import(
+        "@/lib/supabase/admin"
+      );
+      if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+        return NextResponse.json({ error: "Server not configured" }, { status: 501 });
+      }
+      // NUT-9 (the audit's double-click law, scoped to this surface): the
+      // generic enqueueAiJob dedup keys on payload.clientId, which this
+      // member-self-service payload never carries — so a QUEUED/PROCESSING
+      // meal_ideas job for the SAME member + diary date within the last 3
+      // minutes is returned AS-IS: one click, one job, one swap unit.
+      // Best-effort by the queue's law — a lookup error proceeds to a
+      // fresh insert (never blocks the click).
+      try {
+        const dedupWindowStart = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+        const { data: recent } = await supabaseAdmin
+          .from("ai_jobs")
+          .select("id, payload")
+          .eq("job_type", "meal_ideas")
+          .eq("requested_by", userId)
+          .in("status", ["queued", "processing"])
+          .gte("created_at", dedupWindowStart)
+          .order("created_at", { ascending: false })
+          .limit(5);
+        const twin = ((recent ?? []) as Array<{ id: string; payload?: Record<string, unknown> }>).find(
+          (r) => String(r.payload?.logDate ?? "") === clean.logDate,
+        );
+        if (twin) {
+          const runnerDispatched = await dispatchAiJobsRunner();
+          return NextResponse.json({
+            jobId: twin.id,
+            dedup: true,
+            etaMinutes: runnerDispatched ? 3 : JOB_ETA_MINUTES,
+            runnerDispatched,
+            message: MEAL_IDEAS_LABELS.processingAr,
+          });
+        }
+      } catch {
+        /* best-effort — a fresh insert below */
+      }
+      const { id } = await enqueueAiJob({
+        type,
+        payload: clean,
+        requestedBy: userId,
+      });
+      // EVENT-DRIVEN AI DISPATCH LAW — push-trigger the runner.
+      const runnerDispatched = await dispatchAiJobsRunner();
+      return NextResponse.json({
+        jobId: id,
+        etaMinutes: runnerDispatched ? 3 : JOB_ETA_MINUTES,
+        runnerDispatched,
+        message: MEAL_IDEAS_LABELS.processingAr,
       });
     }
 
