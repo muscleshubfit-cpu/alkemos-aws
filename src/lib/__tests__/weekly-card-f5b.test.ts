@@ -33,6 +33,13 @@ import { join } from "node:path";
  * the ladder's rung 0 (the accepted adjustment becomes the effective
  * target), the honest surfaces, and constraint 5 (zero source-project
  * reference on user-facing surfaces).
+ *
+ * Plus the F5-ب review-note fix (§11): the Mifflin echo's gender law —
+ * EXPLICIT known-value matching only (the platform's own keys + the
+ * documented Arabic vocabulary), null on missing / unrecognized /
+ * ambiguous gender. The male-by-default and the includes("f")
+ * substring sniff are both dead ("prefer not to say" used to answer
+ * female — the "f" lives inside "prefer").
  */
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -844,4 +851,93 @@ describe("F5-ب — constraint 5: zero source-project reference on user-facing s
       expect(read(path)).not.toMatch(/openCalory|opencalory/i);
     });
   }
+});
+
+/* ═══ 11 — The Mifflin echo's gender law (F5-ب review-note fix) ══════
+ * The review note on mifflinEchoFromQuestionnaires: the echo's gender
+ * resolution must be EXPLICIT matching of the known values ONLY —
+ * never a male-by-default when the value is missing/unrecognized, and
+ * never a substring sniff (the old includes("f") read the "f" in
+ * "prefer" and answered FEMALE for "prefer not to say"). Ambiguous or
+ * absent gender = an ABSENT echo (null) — §2-7's honest-absence law. */
+
+describe("F5-ب — the Mifflin echo's gender law (explicit matching, never a guess)", () => {
+  /** The shared fixture: a plan (rung 1 — so a baseline target exists)
+   * + the two questionnaires with everything EXCEPT gender fixed:
+   * age 30 / weight 80 / height 180 / activity "moderate" →
+   * fitness-math's own integers 2759 (male) / 2502 (female). */
+  function seedEchoFixture(gender: unknown): void {
+    seedPlan(2200, PLAN_2200);
+    tableData["nutrition_questionnaires"] = [
+      { data: { age: 30, weight: 80, height: 180, gender } },
+    ];
+    tableData["fitness_questionnaires"] = [{ data: { activity: "moderate" } }];
+  }
+
+  it("male — the platform's own key: the echo flows through fitness-math verbatim (2759)", async () => {
+    seedEchoFixture("male");
+    const card = await buildWeeklyCard("u1");
+    expect(card.status).toBe("ok");
+    expect(card.adaptive).not.toBeNull();
+    expect(card.adaptive?.mifflinTdeeEstimate).toBe(2759);
+  });
+
+  it("female — the platform's own key: the echo flows through fitness-math verbatim (2502)", async () => {
+    seedEchoFixture("female");
+    const card = await buildWeeklyCard("u1");
+    expect(card.status).toBe("ok");
+    expect(card.adaptive?.mifflinTdeeEstimate).toBe(2502);
+  });
+
+  it("a MISSING gender value: the echo is ABSENT (null) — never a guessed male", async () => {
+    // the old law would have answered MALE here (the default branch);
+    // the echo must stay honestly absent instead.
+    seedEchoFixture(undefined);
+    const card = await buildWeeklyCard("u1");
+    expect(card.status).toBe("ok");
+    expect(card.adaptive?.mifflinTdeeEstimate).toBeNull();
+    // the empty string is the same missing truth
+    seedEchoFixture("");
+    expect((await buildWeeklyCard("u1")).adaptive?.mifflinTdeeEstimate).toBeNull();
+  });
+
+  it("an UNRECOGNIZED gender value: the echo is ABSENT (null)", async () => {
+    seedEchoFixture("helicopter");
+    const card = await buildWeeklyCard("u1");
+    expect(card.status).toBe("ok");
+    expect(card.adaptive?.mifflinTdeeEstimate).toBeNull();
+  });
+
+  it("'prefer not to say': the echo is ABSENT — the old substring bug (the 'f' in 'prefer') is dead", async () => {
+    // THE review note's named case: includes("f") read the "f" inside
+    // "prefer" and answered FEMALE for a value that says NOTHING about
+    // gender — full-string matching kills the whole class.
+    expect("prefer not to say".includes("f")).toBe(true); // the old bug's premise, pinned
+    seedEchoFixture("prefer not to say");
+    const card = await buildWeeklyCard("u1");
+    expect(card.status).toBe("ok");
+    expect(card.adaptive?.mifflinTdeeEstimate).toBeNull();
+  });
+
+  it("the documented Arabic values map EXPLICITLY (ذكر male / أنثى female) — the vocabulary stays, the sniffing goes", async () => {
+    seedEchoFixture("ذكر");
+    expect((await buildWeeklyCard("u1")).adaptive?.mifflinTdeeEstimate).toBe(2759);
+    seedEchoFixture("أنثى");
+    expect((await buildWeeklyCard("u1")).adaptive?.mifflinTdeeEstimate).toBe(2502);
+    // case/whitespace drift still resolves through the explicit sets
+    seedEchoFixture("  Female ");
+    expect((await buildWeeklyCard("u1")).adaptive?.mifflinTdeeEstimate).toBe(2502);
+  });
+
+  it("the source law: NO substring sniffing for gender — the explicit known-value sets are the only door", () => {
+    const src = read("src/lib/nutrition/weekly-card.ts");
+    // the dead pattern: no includes("f") anywhere in the module
+    expect(src).not.toMatch(/includes\("f"\)/);
+    // the live law: the two explicit sets resolve the gender
+    expect(src).toContain("FEMALE_GENDER_VALUES");
+    expect(src).toContain("MALE_GENDER_VALUES");
+    // and the echo's gender is resolved ONLY through them
+    expect(src).toMatch(/FEMALE_GENDER_VALUES\.has\(genderRaw\)/);
+    expect(src).toMatch(/MALE_GENDER_VALUES\.has\(genderRaw\)/);
+  });
 });

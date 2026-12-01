@@ -57,6 +57,10 @@
  *     pin), and ONLY when the questionnaire's gender/age/weight/height
  *     are usable AND its activity text maps to a documented
  *     FitnessActivity key (plan-generator's own patterns, in order).
+ *     Gender is EXPLICIT known-value matching only (the F5-ب review
+ *     note): no default male, no substring sniffing ("prefer not to
+ *     say" contains an "f" yet says nothing about gender) — a missing,
+ *     unrecognized, or ambiguous gender is an ABSENT echo.
  *     Anything short → null (an ECHO is absent, never guessed — the
  *     plan-generation paths keep their own documented defaults).
  *   - no_targets (no plan, no questionnaire, no adjustment): the card
@@ -132,6 +136,22 @@ async function latestQuestionnaireData(
   }
 }
 
+/** The KNOWN female gender values — the platform's own questionnaire
+ * key plus its documented Arabic vocabulary. EXACT full-string
+ * matching only, after trim+lowercase (the F5-ب review note).
+ */
+const FEMALE_GENDER_VALUES = new Set([
+  "female",
+  "أنثى",
+  "بنت",
+  "امرأة",
+  "إمرأة",
+  "حرم",
+]);
+
+/** The KNOWN male gender values — the same explicit law as above. */
+const MALE_GENDER_VALUES = new Set(["male", "ذكر", "رجل"]);
+
 /**
  * The Mifflin echo — fitness-math ONLY, and only when the
  * questionnaire honestly maps (the module's documented decision). The
@@ -152,13 +172,18 @@ function mifflinEchoFromQuestionnaires(
   const heightCm = num(nutrition.height);
   if (!isValidCalculatorInput(age, weightKg, heightCm)) return null;
 
-  // Gender — the platform's own detection law (computeNutritionTargets'
-  // patterns verbatim).
-  const genderRaw = String(nutrition.gender || "").toLowerCase();
-  const gender: FitnessGender =
-    genderRaw.includes("f") || /أنثى|بنت|امرأة|إمرأة|حرم/.test(genderRaw)
-      ? "female"
-      : "male";
+  // Gender — EXPLICIT known-value matching (the F5-ب review note):
+  // NO male-by-default when the value is missing or unrecognized, and
+  // NO substring sniffing — "prefer not to say" contains an "f" yet
+  // says nothing about gender. Missing / unrecognized / ambiguous →
+  // the echo is absent (null), never guessed (§2-7's honest-absence
+  // law; the plan-generation paths keep their own documented
+  // defaults — their detection law is theirs, not this echo's).
+  const genderRaw = String(nutrition.gender ?? "").trim().toLowerCase();
+  let gender: FitnessGender | null = null;
+  if (FEMALE_GENDER_VALUES.has(genderRaw)) gender = "female";
+  else if (MALE_GENDER_VALUES.has(genderRaw)) gender = "male";
+  if (gender === null) return null;
 
   // Activity — plan-generator's own patterns, in its own order, mapped
   // to fitness-math's keys; no match → null (the echo stays absent).
