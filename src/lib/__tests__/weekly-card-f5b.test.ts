@@ -289,6 +289,24 @@ describe("F5-ب — criterion 2: the append-only audit ledger (migration 0143)",
     expect(SQL).toContain("revoke all on public.nutrition_goal_adjustments from anon");
   });
 
+  it("the clean-stack guard (0111/0141): the coach policy applies ONLY where is_coach_over exists", () => {
+    // The db-migrate test-stack gate caught the first push: the coach
+    // policy calls a MANUAL-era function a freshly bootstrapped stack
+    // lacks — the policy is created verbatim where the function exists
+    // (production, live since 0030) and skipped with a NOTICE where it
+    // does not, so the file is self-sufficient on a clean database.
+    expect(SQL).toMatch(/p\.proname = 'is_coach_over'/);
+    expect(SQL).toMatch(
+      /execute 'create policy goal_adjustments_coach_read on public\.nutrition_goal_adjustments for select to authenticated using \(public\.is_coach_over\(user_id\)\)'/,
+    );
+    expect(SQL).toMatch(/raise notice 'clean-stack guard/);
+    // the member policy has NO such dependency — it always applies
+    const ownerPolicy = SQL.slice(
+      SQL.indexOf("create policy goal_adjustments_owner_select"),
+    ).split(";")[0];
+    expect(ownerPolicy).not.toContain("pg_proc");
+  });
+
   it("the atomic door: advisory lock + rolling cooldown + floor re-check + insert, service-role ONLY", () => {
     expect(SQL).toMatch(
       /pg_advisory_xact_lock\(hashtext\('weekly_adjustment_accept'\)\)/,

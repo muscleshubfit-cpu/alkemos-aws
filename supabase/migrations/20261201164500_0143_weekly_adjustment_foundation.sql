@@ -47,6 +47,19 @@
 --      the timing gate's latest-row read AND the target ladder's rung-0
 --      effective-budget read (fetchMemberTargets, the same commit).
 --
+--   CLEAN-STACK GUARD (the 0111/0141 precedent — discovered by the
+--   db-migrate test-stack gate on the first push): the coach-read
+--   policy calls public.is_coach_over(user_id), a MANUAL-era function
+--   (0030A) that does not exist on a freshly bootstrapped test stack
+--   (the documented manual-family cascade — the same class that makes
+--   baseline 0135/0137 fail there). Production has carried the function
+--   live since 0030 (0135/0065 policies use it), so the policy is
+--      · created VERBATIM wherever the function exists (production),
+--      · skipped with an explicit NOTICE where it does not (a clean
+--        test stack) — the file stays self-sufficient on a fresh
+--        database, exactly the 0141 clean-stack-guard law. The member
+--        policy has no such dependency and always applies.
+--
 -- WHY A DEDICATED LEDGER (not a row in the 0019 audit_log): the central
 -- audit_log is the FINANCIAL-tables trigger trail, coach-readable only;
 -- a member's own goal history must be readable by HIM (and by his coach)
@@ -142,10 +155,24 @@ create policy goal_adjustments_owner_select on public.nutrition_goal_adjustments
 -- INSERT/UPDATE/DELETE policy exists for the coach — the coach SURFACES
 -- read, they never accept on a client's behalf (the explicit press is
 -- the member's alone).
-drop policy if exists goal_adjustments_coach_read on public.nutrition_goal_adjustments;
-create policy goal_adjustments_coach_read on public.nutrition_goal_adjustments
-  for select to authenticated
-  using (public.is_coach_over(user_id));
+-- CLEAN-STACK GUARD (0111/0141): the function is a manual-era object a
+-- freshly bootstrapped test stack lacks (production has it live since
+-- 0030) — the policy is created verbatim where the function exists and
+-- skipped with a NOTICE where it does not, so this file is
+-- self-sufficient on a clean database.
+do $$
+begin
+  if exists (
+    select 1 from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'is_coach_over'
+  ) then
+    execute 'drop policy if exists goal_adjustments_coach_read on public.nutrition_goal_adjustments';
+    execute 'create policy goal_adjustments_coach_read on public.nutrition_goal_adjustments for select to authenticated using (public.is_coach_over(user_id))';
+  else
+    raise notice 'clean-stack guard: public.is_coach_over does not exist here — the coach-read policy is skipped (production carries the function live since 0030; the 0141 precedent)';
+  end if;
+end $$;
 
 -- PART D — grants (belt-and-braces, the 0064/0065/0135 pattern): the
 -- ledger is private member data — anon gets NOTHING, and authenticated
