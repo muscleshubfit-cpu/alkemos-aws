@@ -1109,8 +1109,41 @@ PROBES: list[dict] = [
             {"type": "swagger_column", "table": "food_custom",
              "column": "fiber"},
         ],
+    },    # 0142 — OPENCALORY-F3G-EGYPT-ARAB-FOOD-PACK (Wave 4 item 3 of
+    # docs/opencalory-integration-review-2026-11-28/ — owner order
+    # 2026-11-30): the platform-authored Egyptian/Arab curated CC0 pack
+    # lands as data-only INSERTs into the existing food_catalog table
+    # (232 rows, source='curated_egypt-arab-foods', tier 1, region EG —
+    # the 0124-0132 data-migration pattern). Strong probes: the pack is
+    # LIVE past its documented threshold (the offset probe returns a row
+    # only past 200 — the plan's 200+ closure criterion measured live),
+    # and two sample rows prove the pack content (the computed koshari
+    # dish + the NR-verbatim regional baladi bread with its seed value).
+    {
+        "file": "20261130235000_0142_egypt_arab_food_pack.sql",
+        "label": "0142 EGYPT-ARAB-FOOD-PACK",
+        "strength": "strong",
+        "checks": [
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id"
+                      "&source=eq.curated_egypt-arab-foods"
+                      "&order=id.asc&limit=1&offset=200"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id,calories,protein,carbs"
+                      "&id=eq.eg:koshari"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id,calories"
+                      "&id=eq.eg:baladi-bread&calories=eq.240"),
+             "transform": "count_rows",
+             "expect": 1},
+        ],
     },
-]# fmt on
+]
+# fmt on
 
 
 # --- named transforms for rest_rows probes ----------------------------------

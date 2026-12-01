@@ -45,6 +45,30 @@
 | Curated regional packs (the F3-a fork's `data/curated/`) | ODbL-1.0 / CC0 — per pack | per pack | per pack (see the pack headers in `scripts/food-catalog/data/curated/`) |
 | OpenNutrition (opt-in builds only) | ODbL-1.0 | attribution + Share-Alike on distribution | "Data from OpenNutrition" (only in builds run with `--with-opennutrition`) |
 
+## 2.1) The platform-authored Egyptian/Arab curated pack (F3-ج — CC0 1.0)
+
+- **Where:** `public.food_catalog` rows with `source='curated_egypt-arab-foods'`
+  (migration `20261130235000_0142_egypt_arab_food_pack.sql`; authored in
+  `src/lib/egypt-food-pack.ts`; the pack also rides the F3-أ build line at
+  `scripts/food-catalog/data/curated/egypt-arab-foods.json`).
+- **License:** **CC0 1.0 — authored with the platform's own ownership and
+  dedicated to the public domain by us** (the plan's 05 §1.7 decision). CC0
+  rows are compatible with the ODbL aggregate (they add no obligations); the
+  pack itself stays freely reusable CC0.
+- **Sources (the plan's three documented classes):** Alkemos
+  `nutrient_reference` (migration 0108's seed — 166 rows verbatim, canary
+  pinned against the seed file) · USDA FoodData Central (CC0) published
+  figures for equivalents (semolina, tamarind, coconut, pigeon, dried
+  apricot + the USDA-derived values inside 0108's seed) · Alkemos-authored
+  Egyptian/Arab composition (curated regional tables — 58 composed dishes
+  computed ingredient-level from the two classes above + 8 regional
+  straights). **Zero rows copied from Open Food Facts** — OFF was used ONLY
+  as an independent verification reference on a live sample (the record:
+  `scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md`).
+- **Attribution statement:** "Alkemos Egyptian/Arab Curated Food Pack —
+  CC0 1.0 (platform-authored)." (Rides the migration header; nothing
+  user-facing needs attribution — CC0 imposes no obligation.)
+
 ## 3) Rules (binding on every future data import)
 
 1. **No commercial API aggregation inside repo assets** (03 §3-4 / 05 §1.6):
@@ -59,10 +83,10 @@
 4. **Any future distribution of the catalog itself** (export, download,
    dataset product) is an owner decision gated on this ledger + legal review
    (05 §2 R1) — the site serving search results is not distribution.
-5. Platform-owned authored content (e.g., the future Egyptian pack F3-ج) is
-   released **CC0 by us** — authored from documented sources
-   (`nutrient_reference`, independent verification, USDA equivalents), never
-   copied from ODbL rows.
+5. Platform-owned authored content is released **CC0 by us** — authored
+   from documented sources (`nutrient_reference`, independent verification,
+   USDA equivalents), never copied from ODbL rows. **Executed: the
+   Egyptian/Arab pack (F3-ج, §2.1 above) landed 2026-11-30 (migration 0142).**
 
 ## 4) Attribution statement (internal boilerplate)
 

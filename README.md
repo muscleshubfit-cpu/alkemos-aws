@@ -278,6 +278,31 @@ is **proprietary and confidential** (see [License](#-license)).
   gets the same pair: serving chips under the amount cell (one tap writes
   the grams through the existing recalc path) and a per-item micros peek
   — display only, nothing persists into the plan item
+- **The Egyptian/Arab curated food pack (Wave-4 item F3-ج — CC0)** — the
+  platform's own authored pack of common Egyptian/Arab foods now lives
+  inside the open catalog as tier-1 curated rows (`source=
+  curated_egypt-arab-foods`, region EG), so the diary's unified search
+  finds the iconic everyday dishes and staples the imported databases
+  never covered — koshari, foul medames, taameya, hawawshi, the mahshi
+  family, fatta, molokhia with chicken, macaroni bechamel, kofta/kebab,
+  shawarma, Alexandrian liver, mombar, feteer meshaltet, sayadia, the
+  sweets (basbousa, kunafa, umm ali, qatayef, kahk…) and the regional
+  beverages (karkade, tamar hindi, sobia) — each row carrying its
+  Arabic + English names, household serving portions, and (where the
+  source had them) micronutrients. Every value is **documented-source**
+  (never invented): verbatim rows from the platform's nutrient
+  reference, USDA-published equivalents, and ingredient-level computed
+  compositions for the dishes (the full per-row recipe ledger lives in
+  `scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md`). The pack is
+  **CC0 — authored with the platform's ownership** (zero rows copied
+  from ODbL sources; Open Food Facts served only as an independent
+  verification reference on a live sample), halal-screened with the
+  store's own forbidden-words law, and ships as a data-only migration
+  into `food_catalog` while also riding the catalog build line for
+  every future rebuild. Authored core `src/lib/egypt-food-pack.ts`
+  (the single source of truth — the pack JSON and the migration are
+  projections of it, canary-pinned); generator
+  `scripts/food-catalog/egypt-pack.ts`
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI

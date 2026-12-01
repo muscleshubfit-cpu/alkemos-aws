@@ -25,10 +25,12 @@ recorded in `out/validation-report.json` (job artifact).
 | `build.ts` | Adapted fork of the source's `scripts/build-food-catalog.ts` — six adapters → dedup → SQLite + manifest + build-report |
 | `adapters/` | The six converters (fork): `usda`, `opennutrition`, `national-tables` (CNF core), `menustat-opennosh` (cache-only), `off-foodrepo` (OFF stream + FoodRepo), `curated` |
 | `src/` | Forked engine modules: `dedup.ts`, `name-normalizer.ts`, `catalog-schema.ts`, `portion-enrichment.ts`, `scaling.ts`, `csv-food-parser.ts`, `usda-adapter.ts` (types/mappers), `types.ts`, `backup-schemas.ts` (Zod schemas extracted), `gate-core-sources.ts` (NEW 539: the pure approved-core-source liveness law the gate enforces) |
-| `data/curated/` | The forked curated packs (ODbL/CC0) |
+| `data/curated/` | The curated packs (ODbL/CC0): the four forked regional/restaurant packs **+ the platform-authored Egyptian/Arab CC0 pack (`egypt-arab-foods.json`, F3-ج 2026-11-30 — authored in `src/lib/egypt-food-pack.ts` at the repo root; its source/method/recipe ledger lives beside it as `EGYPT-ARAB-PACK.md`)** |
 | `tools/catalog-dedup/` | The forked Rust audit/compact tool (verbatim) |
 | `export-sql.ts` | NEW: SQLite → importable data-only SQL (upserts) |
-| `validate.ts` | NEW: the acceptance-criteria gate (writes `validation-report.json`) || `library-merge.ts` | NEW (F3-د, 2026-11-29): the one-time library↔catalog merge build line — runs the live engine's three paths over the FULL imported artifact and emits the `food_catalog_aliases` upserts + the measured merge report (the runner; the pure core lives in `src/lib/food-library-merge.ts` at the repo root, where the full battery covers it) |
+| `validate.ts` | NEW: the acceptance-criteria gate (writes `validation-report.json`) |
+| `library-merge.ts` | NEW (F3-د, 2026-11-29): the one-time library↔catalog merge build line — runs the live engine's three paths over the FULL imported artifact and emits the `food_catalog_aliases` upserts + the measured merge report (the runner; the pure core lives in `src/lib/food-library-merge.ts` at the repo root, where the full battery covers it) |
+| `egypt-pack.ts` + `egypt-pack-validate.ts` | NEW (F3-ج, 2026-11-30): the one-time Egyptian/Arab pack driver — projects the authored core (`src/lib/egypt-food-pack.ts`, repo root, full-battery-covered) through the SAME curated adapter transform into (a) the pack JSON above and (b) the data-only landing migration (the 0124-0132 pattern); the validate twin replays the migration twice onto SQLite (importability + idempotency) |
 
 | `out/`, `.cache/` | Build outputs / download cache — gitignored, never committed |
 
