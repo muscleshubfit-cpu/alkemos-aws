@@ -316,9 +316,16 @@ is **proprietary and confidential** (see [License](#-license)).
   **recommendation** math: a proposed calorie target clamped to the
   current baseline ± a hard weekly cap, with the member's protein pinned,
   a fat floor, fiber per-thousand-kcal, and carbs absorbing the
-  remainder — a pure value; nothing anywhere auto-applies it (the
-  member-facing card with the explicit-accept press + audit log is the
-  next wave item F5-ب). The engine is a zero-dependency, side-effect-free
+  exact remainder — the announced calories always EQUAL the macros'
+  own 4/4/9 sum, and when the pinned protein + fat floor cannot fit
+  the level the engine either lifts it (flagged, never past the weekly
+  cap) or refuses honestly with the blocking arithmetic — never a
+  fudged value. Calendar-impossible dates (Feb 30, non-leap Feb 29)
+  are refused outright, and the row feeds drop them instead of
+  normalizing them into a different real day. A pure value; nothing
+  anywhere auto-applies it (the member-facing card with the
+  explicit-accept press + audit log is the next wave item F5-ب). The
+  engine is a zero-dependency, side-effect-free
   module (`src/lib/nutrition/adaptive-tdee.ts`) fed by two pure row
   adapters over existing tables: weigh-ins from `progress_entries`
   (created_at → UTC calendar day — the repo's unified time law) and
@@ -327,8 +334,10 @@ is **proprietary and confidential** (see [License](#-license)).
   `src/lib/fitness-math.ts` stays byte-untouched. Canary
   `src/lib/__tests__/adaptive-tdee-f5a.test.ts` pins every reference
   case: calibration states, the ready equation, both clamps, time-gap
-  weighting, the partial-day bar, the same-day dedup law, and the
-  recommendation math (caps, pinning, floors, determinism, purity)
+  weighting, the partial-day bar, the same-day dedup law, the
+  recommendation math (caps, pinning, floors, the exact 4/4/9 sum,
+  the flagged lift, the honest refusals, determinism, purity), and
+  the calendar law (leap years, impossible days)
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI

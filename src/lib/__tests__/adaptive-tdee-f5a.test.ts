@@ -15,6 +15,7 @@ import {
   MIN_TARGET_CALORIES,
   FAT_FLOOR_SHARE,
   FIBER_G_PER_1000_KCAL,
+  parseIsoDay,
   weightEntriesFromProgressRows,
   foodDaysFromLogRows,
   resolveDailyWeights,
@@ -76,6 +77,17 @@ function foodDaysAt(
   }));
 }
 
+/** The feasible accessor: throws when the outcome is a refusal. */
+function propose(
+  input: Parameters<typeof buildWeeklyAdjustmentProposal>[0],
+) {
+  const outcome = buildWeeklyAdjustmentProposal(input);
+  if (outcome.status !== "feasible") {
+    throw new Error(`expected a feasible proposal, got ${JSON.stringify(outcome)}`);
+  }
+  return outcome.proposal;
+}
+
 const TODAY = "2026-12-01";
 
 describe("F5-أ — the documented constants (canary-pinned)", () => {
@@ -93,6 +105,105 @@ describe("F5-أ — the documented constants (canary-pinned)", () => {
     expect(MIN_TARGET_CALORIES).toBe(500);
     expect(FAT_FLOOR_SHARE).toBe(0.2);
     expect(FIBER_G_PER_1000_KCAL).toBe(14);
+  });
+});
+
+describe("F5-أ review round R1 — parseIsoDay refuses calendar-impossible days", () => {
+  it("accepts real calendar days — leap years included — with exact epochs", () => {
+    for (const d of ["2026-12-01", "2024-02-29", "2028-02-29", "2000-02-29"]) {
+      const t = parseIsoDay(d);
+      expect(t).not.toBeNull();
+      expect(new Date(t as number).toISOString().slice(0, 10)).toBe(d);
+    }
+    expect(parseIsoDay("2026-12-01")).toBe(Date.UTC(2026, 11, 1));
+  });
+
+  it("refuses Feb 29 on non-leap years — the 4/100/400 century law", () => {
+    // Years divisible by 4 but by 100 and not 400 are NOT leap years.
+    const refused = ["2027-02-29", "2026-02-29", "2023-02-29", "1900-02-29", "2100-02-29"]
+      .filter((d) => parseIsoDay(d) !== null);
+    expect(refused).toEqual([]);
+    expect(parseIsoDay("2000-02-29")).not.toBeNull(); // ÷400 → leap
+    expect(parseIsoDay("2024-02-29")).not.toBeNull(); // ÷4, not ÷100
+  });
+
+  it("refuses impossible months and days", () => {
+    const refused = [
+      "2026-13-01", // month 13
+      "2026-00-10", // month 0
+      "2026-01-00", // day 0
+      "2026-01-32", // day 32
+      "2026-12-32",
+      "2026-02-30", // February overflow
+      "2026-02-31",
+      "2026-04-31", // 30-day months
+      "2026-06-31",
+      "2026-09-31",
+      "2026-11-31",
+      "2026-00-00",
+    ].filter((d) => parseIsoDay(d) !== null);
+    expect(refused).toEqual([]);
+    // the REAL month-edges still pass:
+    expect(parseIsoDay("2026-04-30")).not.toBeNull();
+    expect(parseIsoDay("2026-02-28")).not.toBeNull();
+  });
+
+  it("keeps the strict shape law (anything but a real YYYY-MM-DD is null)", () => {
+    const refused = [
+      "2026-1-01",
+      "26-12-01",
+      "2026/12/01",
+      "2026-12-1",
+      "2026-12-01T00:00:00Z",
+      "2026-12-01 ",
+      " 2026-12-01",
+      "2026-12-01\n",
+      "",
+      "not-a-date",
+    ].filter((d) => parseIsoDay(d) !== null);
+    expect(refused).toEqual([]);
+  });
+
+  it("refuses years 0000-0099 (the Date.UTC 1900+year quirk)", () => {
+    // Date.UTC(50, …) means 1950 — a miscomputed epoch is worse than a
+    // rejection, so those years are refused by the round-trip guard.
+    const refused = ["0000-01-01", "0050-06-15", "0099-12-31"].filter(
+      (d) => parseIsoDay(d) !== null,
+    );
+    expect(refused).toEqual([]);
+    expect(parseIsoDay("0100-01-01")).not.toBeNull(); // the quirk's boundary
+  });
+
+  it("the feeds drop impossible-day rows honestly (no silent normalization)", () => {
+    expect(
+      weightEntriesFromProgressRows([
+        { id: "x", weight: 80, created_at: "2027-02-29T08:00:00Z" },
+        { id: "y", weight: 81, created_at: "2027-02-29T23:30:00+03:00" },
+      ]),
+    ).toEqual([]);
+    expect(
+      foodDaysFromLogRows([{ log_date: "2027-02-29", calories: 1500 }]),
+    ).toEqual([]);
+    expect(
+      foodDaysFromLogRows([{ log_date: "2028-02-29", calories: 1500 }]),
+    ).toEqual([{ date: "2028-02-29", calories: 1500 }]);
+    expect(
+      resolveDailyWeights([
+        { date: "2027-02-29", scaleKg: 80 },
+        { date: "2024-02-29", scaleKg: 79 },
+      ]),
+    ).toEqual([{ date: "2024-02-29", scaleKg: 79, trendKg: 79 }]);
+  });
+
+  it("an impossible today falls back to the last weigh-in day (the unparseable law)", () => {
+    const r = computeAdaptiveTdee({
+      weights: dailyWeights("2026-11-20", 20, 80),
+      foodDays: [{ date: "2026-11-20", calories: 2000 }],
+      targetCalories: 2500,
+      today: "2027-02-29", // calendar-impossible → unparseable
+    });
+    expect(r.avgCalories).toBe(2000);
+    expect(r.loggedFoodDays).toBe(1);
   });
 });
 
@@ -482,7 +593,7 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
     fiberG: 35,
   };
 
-  it("null on a calibrating result — no proposal on incomplete data", () => {
+  it("refuses with the reason on a calibrating result — no proposal on incomplete data", () => {
     const calibrating = computeAdaptiveTdee({
       weights: dailyWeights(TODAY, 5, 80),
       foodDays: foodDaysAt(TODAY, 5, 2000),
@@ -492,7 +603,7 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
     expect(calibrating.status).toBe("calibrating");
     expect(
       buildWeeklyAdjustmentProposal({ result: calibrating, baseline }),
-    ).toBeNull();
+    ).toEqual({ status: "infeasible", reason: "result-not-ready" });
   });
 
   it("observed above baseline → +200 kcal cap, protein pinned, carbs absorb", () => {
@@ -503,14 +614,17 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
       today: TODAY,
     });
     expect(up.observedTdee).toBe(3200);
-    const p = buildWeeklyAdjustmentProposal({ result: up, baseline })!;
+    const p = propose({ result: up, baseline });
     expect(p.proposedCalories).toBe(2700); // 2500 + 200 cap
     expect(p.deltaCalories).toBe(200);
+    expect(p.liftedForFeasibility).toBe(false); // the derived level fits as-is
     expect(p.proposedMacros.proteinG).toBe(150); // pinned — never scaled
-    // fat floor = round(2700·0.2/9) = 60; scaled = round(69·2700/2500) = 75
-    expect(p.proposedMacros.fatG).toBe(75);
-    // carbs absorb: (2700 − 150·4 − 75·9)/4 = 356
-    expect(p.proposedMacros.carbsG).toBe(356);
+    // fat floor = ceil(2700/45) = 60; scaled = round(69·2700/2500) = 75 →
+    // aligned to 76 (≡ 2700 mod 4 — only fat's 9 kcal/g closes the residue):
+    expect(p.proposedMacros.fatG).toBe(76);
+    // carbs absorb the EXACT remainder: (2700 − 600 − 684)/4 = 354 →
+    // 600 + 684 + 1416 = 2700 — the announced number, exactly.
+    expect(p.proposedMacros.carbsG).toBe(354);
     // fiber: 2700/1000 · 14 = 37.8 → 38
     expect(p.proposedMacros.fiberG).toBe(38);
     expect(p.observedTdee).toBe(3200);
@@ -524,14 +638,15 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
       targetCalories: 1800,
       today: TODAY,
     });
-    const p = buildWeeklyAdjustmentProposal({ result: down, baseline })!;
+    const p = propose({ result: down, baseline });
     expect(p.proposedCalories).toBe(2300); // 2500 − 200 cap
     expect(p.deltaCalories).toBe(-200);
     expect(p.proposedMacros.proteinG).toBe(150);
-    // floor = round(2300·0.2/9) = 51; scaled = round(69·2300/2500) = 63
-    expect(p.proposedMacros.fatG).toBe(63);
-    // (2300 − 600 − 567)/4 = 283.25 → 283
-    expect(p.proposedMacros.carbsG).toBe(283);
+    // floor = ceil(2300/45) = 52; scaled = round(69·2300/2500) = 63 →
+    // aligned to 64 (≡ 2300 mod 4): 576 kcal
+    expect(p.proposedMacros.fatG).toBe(64);
+    // (2300 − 600 − 576)/4 = 281 → 600 + 576 + 1124 = 2300 exactly
+    expect(p.proposedMacros.carbsG).toBe(281);
     expect(p.proposedMacros.fiberG).toBe(32);
   });
 
@@ -542,21 +657,21 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
       targetCalories: 3157,
       today: TODAY,
     });
-    const p = buildWeeklyAdjustmentProposal({
+    const p = propose({
       result: odd,
       baseline: { ...baseline, calories: 3150 },
-    })!;
+    });
     // target = roundTo10(3157) = 3160, inside [2950, 3350]
     expect(p.proposedCalories).toBe(3160);
     expect(p.deltaCalories).toBe(10);
   });
 
   it("folds the goal delta into the target before the ±200 clamp", () => {
-    const p = buildWeeklyAdjustmentProposal({
+    const p = propose({
       result: readyResult,
       baseline,
       goalDeltaKcal: -500,
-    })!;
+    });
     // target = roundTo10(2500 − 500) = 2000 → clamped to 2300
     expect(p.proposedCalories).toBe(2300);
     expect(p.deltaCalories).toBe(-200);
@@ -569,15 +684,17 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
       targetCalories: 1800,
       today: TODAY,
     });
-    const p = buildWeeklyAdjustmentProposal({
+    const p = propose({
       result: down,
       baseline: { ...baseline, fatG: 40 }, // 14% of calories only
-    })!;
-    // floor = round(2300·0.2/9) = 51; scaled = round(40·2300/2500) = 37
-    expect(p.proposedMacros.fatG).toBe(51);
+    });
+    // floor = ceil(2300/45) = 52 (a TRUE ≥20% share: 468 kcal); scaled
+    // = round(40·2300/2500) = 37 loses — and fat 52 ≡ 2300 mod 4 as-is.
+    expect(p.proposedMacros.fatG).toBe(52);
+    expect(p.proposedMacros.fatG * 45).toBeGreaterThanOrEqual(2300); // ≥20%
   });
 
-  it("never proposes below the 500 kcal floor", () => {
+  it("never proposes below the 500 kcal floor — and its macros now sum exactly (the discovered conflict)", () => {
     const low = computeAdaptiveTdee({
       weights: dailyWeights(TODAY, 21, 80),
       foodDays: foodDaysAt(TODAY, 15, 300),
@@ -586,28 +703,44 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
     });
     // observed is floor-clamped to 1000; with a −700 goal delta the
     // target lands at 300 → the ±200 clamp holds 400 → the 500 floor wins.
-    const p = buildWeeklyAdjustmentProposal({
+    const p = propose({
       result: low,
       baseline: { calories: 600, proteinG: 90, carbsG: 70, fatG: 20 },
       goalDeltaKcal: -700,
-    })!;
+    });
     expect(p.proposedCalories).toBe(500);
     expect(p.deltaCalories).toBe(-100);
-    // protein 90 → 360 kcal · fat 17 → 153 → carbs have nothing left: 0
-    expect(p.proposedMacros.proteinG).toBe(90);
-    expect(p.proposedMacros.fatG).toBe(17);
-    expect(p.proposedMacros.carbsG).toBe(0);
-    expect(p.proposedMacros.fiberG).toBe(7);
+    expect(p.liftedForFeasibility).toBe(false);
+    // The OLD bug: protein 90 (360) + scaled fat 17 (153) + carbs clamped
+    // at 0 = a 513-kcal sum announced as 500. Now: the scaled fat cannot
+    // fit the 140-kcal room, so fat falls to its TRUE floor
+    // ceil(500/45) = 12 g (108 kcal — a real ≥20% share) and carbs close
+    // the remainder exactly: (500 − 360 − 108)/4 = 8 g. Sum = 500. Exact.
+    expect(p.proposedMacros).toEqual({
+      calories: 500,
+      proteinG: 90, // still pinned
+      carbsG: 8,
+      fatG: 12,
+      fiberG: 7,
+    });
+    expect(p.proposedMacros.calories).toBe(
+      p.proposedMacros.proteinG * 4 +
+        p.proposedMacros.carbsG * 4 +
+        p.proposedMacros.fatG * 9,
+    );
   });
 
   it("a matched baseline proposes identity (delta 0) — pure value", () => {
-    const p = buildWeeklyAdjustmentProposal({ result: readyResult, baseline })!;
+    const p = propose({ result: readyResult, baseline });
     expect(p.proposedCalories).toBe(2500);
     expect(p.deltaCalories).toBe(0);
     expect(p.proposedMacros.proteinG).toBe(150);
-    expect(p.proposedMacros.fatG).toBe(69); // scaled = round(69·1); floor 56 loses
-    // carbs absorb the remainder: (2500 − 600 − 621)/4 = 319.75 → 320
-    expect(p.proposedMacros.carbsG).toBe(320);
+    // scaled = round(69·1) = 69 → aligned DOWN to 68 (≡ 2500 mod 4, the
+    // nearest aligned value); floor 56 loses. 612 kcal of fat.
+    expect(p.proposedMacros.fatG).toBe(68);
+    // carbs absorb the exact remainder: (2500 − 600 − 612)/4 = 322 →
+    // 600 + 612 + 1288 = 2500 exactly.
+    expect(p.proposedMacros.carbsG).toBe(322);
     expect(p.proposedMacros.fiberG).toBe(35);
   });
 
@@ -617,19 +750,162 @@ describe("F5-أ — the weekly adjustment proposal (recommendation ONLY)", () =>
     expect(JSON.stringify({ readyResult, baseline })).toBe(snapshot);
   });
 
-  it("rejects an unusable baseline (null — never a guessed proposal)", () => {
+  it("rejects an unusable baseline with the reason — never a guessed proposal", () => {
     expect(
       buildWeeklyAdjustmentProposal({
         result: readyResult,
         baseline: { ...baseline, calories: Number.NaN },
       }),
-    ).toBeNull();
+    ).toEqual({ status: "infeasible", reason: "baseline-unusable" });
     expect(
       buildWeeklyAdjustmentProposal({
         result: readyResult,
         baseline: { ...baseline, calories: 0 },
       }),
-    ).toBeNull();
+    ).toEqual({ status: "infeasible", reason: "baseline-unusable" });
+    // non-finite macros are refused too — never invented:
+    expect(
+      buildWeeklyAdjustmentProposal({
+        result: readyResult,
+        baseline: { ...baseline, proteinG: Number.NaN },
+      }),
+    ).toEqual({ status: "infeasible", reason: "baseline-unusable" });
+    expect(
+      buildWeeklyAdjustmentProposal({
+        result: readyResult,
+        baseline: { ...baseline, fatG: Number.NaN },
+      }),
+    ).toEqual({ status: "infeasible", reason: "baseline-unusable" });
+  });
+});
+
+describe("F5-أ review round R2 — announced calories == the macros sum, exactly", () => {
+  const makeReady = (kcal: number, target: number) =>
+    computeAdaptiveTdee({
+      weights: dailyWeights(TODAY, 21, 80),
+      foodDays: foodDaysAt(TODAY, 15, kcal),
+      targetCalories: target,
+      today: TODAY,
+    });
+
+  it("every feasible proposal: calories === 4·protein + 4·carbs + 9·fat, all laws held", () => {
+    const baselines: BaselineMacros[] = [
+      { calories: 2500, proteinG: 150, carbsG: 250, fatG: 69, fiberG: 35 },
+      { calories: 2500, proteinG: 120, carbsG: 280, fatG: 69 },
+      { calories: 1800, proteinG: 200, carbsG: 150, fatG: 60 },
+      { calories: 1600, proteinG: 170, carbsG: 140, fatG: 53 },
+      { calories: 3100, proteinG: 210, carbsG: 330, fatG: 86 },
+      { calories: 2200, proteinG: 195, carbsG: 180, fatG: 61 },
+    ];
+    for (const b of baselines) {
+      const result = makeReady(b.calories, b.calories);
+      expect(result.status).toBe("ready");
+      const outcome = buildWeeklyAdjustmentProposal({ result, baseline: b });
+      if (outcome.status !== "feasible") {
+        throw new Error(
+          `expected feasible for baseline ${JSON.stringify(b)}, got ${JSON.stringify(outcome)}`,
+        );
+      }
+      const p = outcome.proposal;
+      const m = p.proposedMacros;
+      // THE review-round invariant — the announced calories equal the
+      // macros' own sum, exactly, in every scenario:
+      expect(m.calories).toBe(m.proteinG * 4 + m.carbsG * 4 + m.fatG * 9);
+      // the documented limits hold on the ANNOUNCED number:
+      expect(Math.abs(p.deltaCalories)).toBeLessThanOrEqual(MAX_WEEKLY_SHIFT_KCAL);
+      expect(m.calories).toBeGreaterThanOrEqual(MIN_TARGET_CALORIES);
+      // protein pinned; the fat floor as a true share (45·f ≥ C ⟺ 9f ≥ 0.2C,
+      // integer-exact — no float rounding);
+      expect(m.proteinG).toBe(Math.round(b.proteinG));
+      expect(m.fatG * 45).toBeGreaterThanOrEqual(m.calories);
+      // integer grams only — never fractional inventions:
+      expect(Number.isInteger(m.carbsG)).toBe(true);
+      expect(Number.isInteger(m.fatG)).toBe(true);
+      expect(Number.isInteger(m.fiberG)).toBe(true);
+    }
+  });
+
+  it("lifts the level for feasibility when the pinned protein cannot fit — flagged, capped", () => {
+    const result = makeReady(1300, 1300);
+    // propose() itself throws (with the refusal JSON) unless feasible —
+    // the narrowing the battery above uses explicitly.
+    const p = propose({
+      result,
+      baseline: { calories: 1300, proteinG: 280, carbsG: 30, fatG: 40 },
+    });
+    // Desired = 1300 (the observed TDEE itself), but pinned protein
+    // 280 g (1120 kcal) + the fat floor leave no room at 1300 → the
+    // engine climbs in 10-kcal steps to the SMALLEST feasible level
+    // (1420: fat 32 g at its floor + carbs 3 g — sum exact) and never
+    // past the 1500 cap (1300 + 200).
+    expect(p.proposedCalories).toBe(1420);
+    expect(p.deltaCalories).toBe(120);
+    expect(p.liftedForFeasibility).toBe(true);
+    expect(p.proposedMacros.proteinG).toBe(280); // still pinned
+    expect(p.proposedMacros.fatG).toBe(32); // ceil(1420/45) = 32, aligned
+    expect(p.proposedMacros.carbsG).toBe(3);
+    expect(p.proposedMacros.calories).toBe(1120 + 288 + 12);
+  });
+
+  it("refuses honestly when even the ±200 cap cannot hold the pinned protein + fat floor", () => {
+    const result = makeReady(1300, 1300);
+    const outcome = buildWeeklyAdjustmentProposal({
+      result,
+      baseline: { calories: 1300, proteinG: 300, carbsG: 20, fatG: 40 },
+    });
+    // Protein 300 g = 1200 kcal; the fat floor at the 1500 cap is
+    // 9 × ceil(1500/45) = 306 kcal → the macros need ≥ 1506 > the cap.
+    // No invented values, no broken limits — the refusal carries the
+    // blocking arithmetic for F5-ب's card.
+    expect(outcome).toEqual({
+      status: "infeasible",
+      reason: "constraints-infeasible",
+      capCalories: 1500,
+      pinnedProteinKcal: 1200,
+      fatFloorKcalAtCap: 306,
+      minimumMacrosKcal: 1506,
+    });
+  });
+
+  it("refuses when the 500 floor and the ±200 cap leave an empty window", () => {
+    const result = makeReady(2500, 2500);
+    const outcome = buildWeeklyAdjustmentProposal({
+      result,
+      baseline: { calories: 250, proteinG: 30, carbsG: 20, fatG: 8 },
+    });
+    // baseline 250 + 200 = 450 < the 500 floor — neither law may be
+    // broken, so the window is honestly empty.
+    expect(outcome).toEqual({
+      status: "infeasible",
+      reason: "floor-cap-conflict",
+      capCalories: 450,
+      pinnedProteinKcal: 120,
+      fatFloorKcalAtCap: 90,
+      minimumMacrosKcal: 210,
+    });
+  });
+
+  it("determinism: the outcome union is byte-identical across runs", () => {
+    const input = () => ({
+      result: makeReady(1300, 1300),
+      baseline: { calories: 1300, proteinG: 280, carbsG: 30, fatG: 40 } as BaselineMacros,
+    });
+    expect(JSON.stringify(buildWeeklyAdjustmentProposal(input()))).toBe(
+      JSON.stringify(buildWeeklyAdjustmentProposal(input())),
+    );
+  });
+
+  it("purity: the refusal path never mutates its inputs either", () => {
+    const result = makeReady(1300, 1300);
+    const baseline: BaselineMacros = {
+      calories: 1300,
+      proteinG: 300,
+      carbsG: 20,
+      fatG: 40,
+    };
+    const snapshot = JSON.stringify({ result, baseline });
+    buildWeeklyAdjustmentProposal({ result, baseline });
+    expect(JSON.stringify({ result, baseline })).toBe(snapshot);
   });
 });
 

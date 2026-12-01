@@ -55,6 +55,46 @@
  *     adopted the math partially), so the proposal rebases the SINGLE
  *     baseline; the reference's per-weekday rebase floor (500 kcal)
  *     rides that one rebase, documented here.
+ *
+ * REVIEW ROUND (owner order 2026-12-01 UTC «راجع وأصلح المشكلتين
+ * المكتشفتين في F5-أ» — both defects exist in the reference itself;
+ * both fixes below are DELIBERATE, documented divergences):
+ *
+ *   R1 — parseIsoDay refuses calendar-impossible dates. The old shape
+ *   accepted e.g. "2026-02-30" and let Date.UTC silently normalize
+ *   it into March 2nd — a DIFFERENT real day flowing through the
+ *   window math as if real. Now the month must be 01-12 and the day
+ *   must exist in that month (leap years: the 4/100/400 law — 1900
+ *   and 2100 are NOT leap years), and a final round-trip guard
+ *   refuses years 0000-0099 (Date.UTC maps them onto 1900+year — a
+ *   miscomputed epoch is worse than an honest reject). Every feed
+ *   drops impossible-day rows instead of normalizing them.
+ *
+ *   R2 — the proposal's announced calories EQUAL its macros sum
+ *   exactly: 4·protein + 4·carbs + 9·fat == calories, by construction.
+ *   The old shape could clamp carbs at 0 and still announce the full
+ *   calorie number (the discovered conflict: 360 + 153 + 0 = 513 kcal
+ *   announced as 500). Laws kept: protein PINNED, the 20% fat floor
+ *   in TRUE integer grams (ceil — round could undercut the share by
+ *   a gram), the ±200 weekly cap, the 500 floor. Only fat (9 kcal/g
+ *   vs the macros' 4) can close the mod-4 residue of any calorie
+ *   number, so fat grams are aligned to calories mod 4 — at most ±3 g
+ *   from the scaled heuristic. When the pinned protein + the fat floor
+ *   cannot fit the desired level, the engine lifts the proposal by
+ *   10-kcal steps (never past the cap) to the SMALLEST feasible level
+ *   and flags it (liftedForFeasibility); when even the cap cannot hold
+ *   them it REFUSES with the blocking arithmetic (an explicit
+ *   infeasible outcome — never a fudged value, never a guessed macro,
+ *   never a broken limit).
+ *
+ *   500-kcal floor safety review (same owner order): the constant is
+ *   kept UNCHANGED — canary-pinned identical to the reference (the
+ *   documented-constants law; changing it is an owner decision). The
+ *   review with its medical citations lives in the closure report §9;
+ *   in brief: post-R2 the floor binds only inside a [300, 700) kcal
+ *   baseline band and the R2 feasibility guard dominates it — the
+ *   engine can never again ANNOUNCE an inconsistent 500-kcal macros
+ *   set; it either fits honestly or refuses.
  */
 
 /* -------------------------------------------------------------------------- */
@@ -205,8 +245,63 @@ export interface WeeklyAdjustmentProposal {
   proposedCalories: number;
   /** proposed − baseline (within ±200 kcal by construction). */
   deltaCalories: number;
+  /**
+   * True when the calorie level was LIFTED above the TDEE-derived
+   * target (in 10-kcal steps, never past the ±200 cap) so the pinned
+   * protein and the fat floor could fit — the honest marker F5-ب's
+   * card explains with. False: the level IS the derived target.
+   */
+  liftedForFeasibility: boolean;
   proposedMacros: ProposedMacros;
 }
+
+/**
+ * The honest reasons a weekly-adjustment recommendation is refused —
+ * a refusal is a VALUE, never a fudged or guessed proposal.
+ */
+export type ProposalRefusalReason =
+  /** The window's result is calibrating or missing its numbers. */
+  | "result-not-ready"
+  /** The baseline macros are unusable (non-finite / non-positive). */
+  | "baseline-unusable"
+  /**
+   * The 500-kcal floor sits ABOVE the ±200 cap (a current baseline
+   * below ~300 kcal) — neither law may be broken, so the window is
+   * honestly empty and no level can be proposed.
+   */
+  | "floor-cap-conflict"
+  /**
+   * The pinned protein + the 20% fat floor cannot fit even at the
+   * window's cap (baseline + 200) — the discovered conflict class;
+   * the engine refuses with the blocking arithmetic.
+   */
+  | "constraints-infeasible";
+
+/**
+ * The proposal math's outcome (review round R2): either a feasible
+ * recommendation whose announced calories EQUAL its macros sum
+ * exactly, or an explicit refusal carrying the arithmetic that
+ * blocked it. F5-ب's card renders either side — never a lie.
+ */
+export type WeeklyAdjustmentOutcome =
+  | { status: "feasible"; proposal: WeeklyAdjustmentProposal }
+  | { status: "infeasible"; reason: "result-not-ready" }
+  | { status: "infeasible"; reason: "baseline-unusable" }
+  | {
+      status: "infeasible";
+      reason: "floor-cap-conflict" | "constraints-infeasible";
+      /** The window's calorie cap (baseline + the ±200 weekly cap). */
+      capCalories: number;
+      /** The pinned protein's calorie load (grams × 4). */
+      pinnedProteinKcal: number;
+      /** The 20% fat floor's calories at the cap level. */
+      fatFloorKcalAtCap: number;
+      /**
+       * pinnedProteinKcal + fatFloorKcalAtCap — a true LOWER bound on
+       * what the macros need (the mod-4 alignment can add ≤ 3 g fat).
+       */
+      minimumMacrosKcal: number;
+    };
 
 /* -------------------------------------------------------------------------- */
 /* Pure date math (UTC — the repo time law; YYYY-MM-DD strict)                */
@@ -225,14 +320,42 @@ function roundTo10(v: number): number {
   return Math.round(v / 10) * 10;
 }
 
-/** Strict YYYY-MM-DD → epoch-ms (UTC midnight); null on any other shape. */
-function parseIsoDay(date: string): number | null {
-  const m =
-    typeof date === "string"
-      ? date.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-      : null;
+/** Days in a Gregorian month (leap-aware: the 4/100/400 law). */
+const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+function daysInMonthOf(year: number, month: number): number {
+  if (month === 2) {
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    return leap ? 29 : 28;
+  }
+  return DAYS_IN_MONTH[month - 1];
+}
+
+/**
+ * Strict YYYY-MM-DD → epoch-ms (UTC midnight); null on any other shape
+ * AND on calendar-impossible dates — the review round R1 fix. The month
+ * must be 01-12 and the day must exist in that month (leap years
+ * included); a final round-trip guard refuses years 0000-0099, where
+ * Date.UTC's 0-99 quirk maps the year onto 1900+year (year 50 → 1950) —
+ * an honest reject instead of a miscomputed epoch. Exported so the
+ * canary pins the calendar law directly (leap days, the 1900/2100
+ * non-leap centuries, month/day overflows, strict shapes).
+ */
+export function parseIsoDay(date: string): number | null {
+  if (typeof date !== "string") return null;
+  const m = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return null;
-  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12) return null;
+  if (day < 1 || day > daysInMonthOf(year, month)) return null;
+  const epoch = Date.UTC(year, month - 1, day);
+  if (!Number.isFinite(epoch)) return null;
+  // Round-trip: Date.UTC must land back on the same calendar day (it
+  // silently NORMALIZES impossible inputs into a different real day,
+  // and re-maps 0-99 years onto the 1900s — both refused here).
+  return new Date(epoch).toISOString().slice(0, 10) === date ? epoch : null;
 }
 
 /** Whole days between two strict YYYY-MM-DD values (0 when unparseable). */
@@ -540,17 +663,85 @@ export function computeAdaptiveTdee(
 /* The weekly adjustment proposal (RECOMMENDATION ONLY — never applied)      */
 /* -------------------------------------------------------------------------- */
 
+/** Positive-mod helper for the mod-4 alignment arithmetic. */
+function mod4(v: number): number {
+  return ((v % 4) + 4) % 4;
+}
+
+/**
+ * Macros for ONE calorie level with the sum EXACT (review round R2):
+ * 4·protein + 4·carbs + 9·fat == calories, by construction —
+ *   · protein is the member's PINNED target (never scaled, never cut);
+ *   · fat ≥ its 20% floor in TRUE integer grams: ceil(calories/45)
+ *     (0.2·C/9 == C/45 — a single exact division; Math.round could
+ *     undercut the share by a gram);
+ *   · only fat (9 kcal/g vs the other macros' 4) can close the
+ *     mod-4 residue of the calorie number, so fat grams are aligned
+ *     to calories mod 4 — at most ±3 g from the scaled heuristic;
+ *   · carbs absorb the exact remainder (an integer ≥ 0).
+ * null when the pinned protein + the fat floor cannot fit the level
+ * (carbs would go negative — the OLD shape clamped them to 0 and
+ * still announced the full calorie number: the discovered conflict).
+ */
+function draftMacrosAtCalories(
+  calories: number,
+  baseline: BaselineMacros,
+  proteinG: number,
+): ProposedMacros | null {
+  const proteinKcal = proteinG * 4;
+  // The smallest legal fat: the ceil'd floor, aligned to calories mod 4.
+  const fatFloorG = Math.ceil(calories / 45);
+  const fatMinG = fatFloorG + mod4(calories - fatFloorG);
+  // The largest legal fat: leaves ≥ 0 carbs, still aligned.
+  const fatMaxRaw = Math.floor((calories - proteinKcal) / 9);
+  const fatMaxG = fatMaxRaw - mod4(fatMaxRaw - calories);
+  if (fatMaxG < fatMinG) return null; // no legal fat fits → carbs < 0
+  // The scaled-fat heuristic (the reference's proportional rebase),
+  // then the NEAREST aligned value — kept as close as the alignment allows:
+  const fatScaledG = Math.round(
+    Math.max(0, baseline.fatG) * (calories / baseline.calories),
+  );
+  const fatBaseG = Math.max(fatMinG, fatScaledG);
+  const down = fatBaseG - mod4(fatBaseG - calories);
+  const up = down + 4;
+  let fatG = fatMinG;
+  for (const candidate of [down, up, fatMinG, fatMaxG]) {
+    if (candidate < fatMinG || candidate > fatMaxG) continue;
+    if (Math.abs(candidate - fatBaseG) < Math.abs(fatG - fatBaseG)) {
+      fatG = candidate;
+    }
+  }
+  return {
+    calories,
+    proteinG,
+    carbsG: (calories - proteinKcal - fatG * 9) / 4,
+    fatG,
+    fiberG: Math.max(
+      0,
+      Math.round((calories / 1000) * FIBER_G_PER_1000_KCAL),
+    ),
+  };
+}
+
 /**
  * The weekly adjustment math (the reference's suggestion, Alkemos'
  * single-baseline adaptation): target = roundTo10(observedTdee +
  * goalDelta) clamped to baseline ± 200 kcal (and never below the 500
  * floor); protein stays PINNED at the member's current target; fat
  * never drops under 20% of the proposed calories; carbs absorb the
- * remainder; fiber rides at 14 g / 1000 kcal.
+ * exact remainder; fiber rides at 14 g / 1000 kcal.
  *
- * Returns null unless the result is ready (acceptance 2's honest
- * calibrating gate — no proposal is ever built on incomplete data),
- * and returns a PURE VALUE (acceptance 3 — nothing writes it anywhere).
+ * The review round's honesty laws (owner order 2026-12-01): the
+ * returned proposal's announced calories EQUAL its macros sum EXACTLY
+ * — a recommendation never announces a calorie number its own macros
+ * do not add up to. When the pinned protein and the fat floor cannot
+ * fit the desired level, the engine lifts the level by 10-kcal steps
+ * (never past the ±200 cap) and flags it (liftedForFeasibility); when
+ * even the cap cannot hold them it REFUSES with the blocking
+ * arithmetic — an explicit infeasible outcome, never a fudged value
+ * and never a guessed macro. Still a PURE VALUE (acceptance 3 —
+ * nothing anywhere applies it; the card with the explicit press is
+ * F5-ب).
  */
 export function buildWeeklyAdjustmentProposal(input: {
   result: AdaptiveTdeeResult;
@@ -558,63 +749,82 @@ export function buildWeeklyAdjustmentProposal(input: {
   baseline: BaselineMacros;
   /** The member's goal delta (cut −500 / maintain 0 / bulk +400…) — 0 default. */
   goalDeltaKcal?: number;
-}): WeeklyAdjustmentProposal | null {
+}): WeeklyAdjustmentOutcome {
   const { result, baseline } = input;
   if (
     result.status !== "ready" ||
     !isFiniteNum(result.observedTdee) ||
     !isFiniteNum(result.weeklyRateKg)
   ) {
-    return null;
+    return { status: "infeasible", reason: "result-not-ready" };
   }
   const baselineCalories = baseline.calories;
-  if (!isFiniteNum(baselineCalories) || baselineCalories <= 0) return null;
+  if (
+    !isFiniteNum(baselineCalories) ||
+    baselineCalories <= 0 ||
+    !isFiniteNum(baseline.proteinG) ||
+    !isFiniteNum(baseline.fatG)
+  ) {
+    return { status: "infeasible", reason: "baseline-unusable" };
+  }
 
   const goalDelta = isFiniteNum(input.goalDeltaKcal) ? input.goalDeltaKcal! : 0;
   const target = roundTo10(result.observedTdee + goalDelta);
-  const proposedCalories = Math.max(
+  const windowLo = Math.max(
     MIN_TARGET_CALORIES,
-    clampNum(
-      target,
-      baselineCalories - MAX_WEEKLY_SHIFT_KCAL,
-      baselineCalories + MAX_WEEKLY_SHIFT_KCAL,
-    ),
+    baselineCalories - MAX_WEEKLY_SHIFT_KCAL,
   );
-  const deltaCalories = proposedCalories - baselineCalories;
+  const windowHi = baselineCalories + MAX_WEEKLY_SHIFT_KCAL;
 
-  // Protein is pinned (the reference law «تثبيت البروتين»): the member's
-  // current protein target is held, never scaled, never cut.
+  const refusal = () => {
+    const capCalories = windowHi;
+    const pinnedProteinKcal = Math.max(0, Math.round(baseline.proteinG)) * 4;
+    const fatFloorKcalAtCap = 9 * Math.ceil(capCalories / 45);
+    return {
+      status: "infeasible" as const,
+      capCalories,
+      pinnedProteinKcal,
+      fatFloorKcalAtCap,
+      minimumMacrosKcal: pinnedProteinKcal + fatFloorKcalAtCap,
+    };
+  };
+
+  if (windowLo > windowHi) {
+    // The 500 floor sits above the ±200 cap — the window is EMPTY;
+    // neither law may be broken to manufacture a level.
+    return { reason: "floor-cap-conflict", ...refusal() };
+  }
+
   const proteinG = Math.max(0, Math.round(baseline.proteinG));
-  // Fat: never below the 20% floor, otherwise scaled with the rebase.
-  const fatFloorG = Math.round((proposedCalories * FAT_FLOOR_SHARE) / 9);
-  const fatScaledG = Math.round(
-    baseline.calories > 0
-      ? Math.max(0, baseline.fatG) * (proposedCalories / baseline.calories)
-      : fatFloorG,
-  );
-  const fatG = Math.max(fatFloorG, fatScaledG);
-  // Carbs absorb whatever calories remain (never negative).
-  const carbsG = Math.max(
-    0,
-    Math.round((proposedCalories - proteinG * 4 - fatG * 9) / 4),
-  );
-  const proposedMacros: ProposedMacros = {
-    calories: proposedCalories,
-    proteinG,
-    carbsG,
-    fatG,
-    fiberG: Math.max(
-      0,
-      Math.round((proposedCalories / 1000) * FIBER_G_PER_1000_KCAL),
-    ),
-  };
+  const desired = clampNum(target, windowLo, windowHi);
 
-  return {
-    observedTdee: result.observedTdee,
-    weeklyRateKg: result.weeklyRateKg,
-    currentBaselineCalories: baselineCalories,
-    proposedCalories,
-    deltaCalories,
-    proposedMacros,
-  };
+  // The feasibility lift (R2): only when the pinned protein + the fat
+  // floor cannot fit the desired level does the engine climb by
+  // 10-kcal steps to the SMALLEST feasible level — never past the cap —
+  // and flag the lift so F5-ب's card explains it.
+  let proposedCalories = desired;
+  let liftedForFeasibility = false;
+  let macros = draftMacrosAtCalories(proposedCalories, baseline, proteinG);
+  while (macros === null && proposedCalories < windowHi) {
+    proposedCalories = Math.min(proposedCalories + 10, windowHi);
+    liftedForFeasibility = true;
+    macros = draftMacrosAtCalories(proposedCalories, baseline, proteinG);
+  }
+  if (macros !== null) {
+    return {
+      status: "feasible",
+      proposal: {
+        observedTdee: result.observedTdee,
+        weeklyRateKg: result.weeklyRateKg,
+        currentBaselineCalories: baselineCalories,
+        proposedCalories,
+        deltaCalories: proposedCalories - baselineCalories,
+        liftedForFeasibility,
+        proposedMacros: macros,
+      },
+    };
+  }
+  // Even the cap cannot hold the pinned protein + the fat floor —
+  // the honest refusal with the blocking arithmetic.
+  return { reason: "constraints-infeasible", ...refusal() };
 }
