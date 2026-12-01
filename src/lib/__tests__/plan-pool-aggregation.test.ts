@@ -443,7 +443,14 @@ describe("B) checkUnifiedPlanQuota — the aggregated verdict", () => {
 
   it("FAIL-SAFE: rows unreadable (admin client down) → the single-tier hint quota at most — never unlimited, never above the entitlement", async () => {
     h.adminDown.down = true;
-    setUsage(9);
+    // The fail-safe path fetches usage from the REAL current month start
+    // (monthStartUtc) — a fixed October NOW here was a month-boundary time
+    // bomb that exploded on 2026-12-01 UTC (proven pre-existing on clean
+    // main; the 555 cd519a0f guard precedent). The rows ride the live
+    // clock so they always land inside the fail-safe window.
+    h.usage[`ai_plan_usage:${MEMBER}`] = Array.from({ length: 9 }, (_, i) => ({
+      created_at: new Date(Date.now() - i * 60_000).toISOString(),
+    }));
     // tierHint pro (auth-resolved) → the per-tier quota 8 — the stacked
     // member is briefly UNDER-granted (9 ≥ 8 → blocked), never over.
     const v = await checkUnifiedPlanQuota({ userId: MEMBER, tierHint: "pro" });

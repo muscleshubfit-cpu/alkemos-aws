@@ -455,7 +455,11 @@ describe("tier-limits", () => {
         mk("2026-11-05T00:00:00Z", 8, "2026-12-20T00:00:00Z"),
       ];
       expect(earliestBucketWindowStart(buckets)).toBe("2026-10-20T00:00:00Z");
-      expect(earliestBucketWindowStart([])).toBe(monthStartLike(NOW));
+      // EMPTY buckets → the REAL current month start (monthStartUtc's own
+      // law). Pinned to the live clock — a fixed past date here was a
+      // month-boundary time bomb that exploded on 2026-12-01 UTC (proven
+      // pre-existing on clean main; the 555 cd519a0f guard precedent).
+      expect(earliestBucketWindowStart([])).toBe(monthStartLike(new Date()));
     });
   });
 
