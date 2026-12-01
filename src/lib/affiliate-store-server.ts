@@ -92,6 +92,10 @@ export type AffiliateStoreProductCard = {
   /** The MAIN category slug (the store's filter dimension). */
   mainCategorySlug: string | null;
   mainCategoryName: string | null;
+  /** The row's REAL creation timestamp — products are BORN PUBLISHED on
+   * create (admin law 527-L2), so this is the honest publication date;
+   * the product feed maps it to published_at (FEED 2026-12-02). */
+  createdAt?: string | null;
   updatedAt: string;
 };
 
@@ -140,13 +144,13 @@ type CategoryRow = Pick<
 type ProductRow = Pick<
   AffiliateStoreProduct,
   | "id" | "slug" | "title" | "summary" | "brand" | "image_url"
-  | "editorial_rating" | "is_featured" | "content" | "asin" | "updated_at"
+  | "editorial_rating" | "is_featured" | "content" | "asin" | "created_at" | "updated_at"
   | "category_id" | "price_usd"
 >;
 
 const CATEGORY_COLUMNS = "id,slug,name,description,icon_key,image_url,parent_id,is_active";
 const PRODUCT_COLUMNS =
-  "id,slug,title,summary,brand,image_url,editorial_rating,is_featured,content,asin,updated_at,category_id,price_usd";
+  "id,slug,title,summary,brand,image_url,editorial_rating,is_featured,content,asin,created_at,updated_at,category_id,price_usd";
 
 /**
  * 527-L3: the public shelf predicate — a product needs BOTH a real
@@ -262,6 +266,7 @@ function toCard(
     categoryIconKey: category.icon_key,
     mainCategorySlug: parent?.slug ?? null,
     mainCategoryName: parent?.name ?? null,
+    createdAt: row.created_at ?? null,
     updatedAt: row.updated_at,
   };
 }
@@ -526,6 +531,7 @@ export async function getAffiliateStoreProductBySlug(
     categoryIconKey: leaf.iconKey,
     mainCategorySlug: parent?.slug ?? null,
     mainCategoryName: parent?.name ?? null,
+    createdAt: row.created_at ?? null,
     updatedAt: row.updated_at,
     content: row.content,
     asin: row.asin,

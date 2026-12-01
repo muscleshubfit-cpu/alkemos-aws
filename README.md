@@ -109,6 +109,24 @@ is **proprietary and confidential** (see [License](#-license)).
   `deploy-aws.yml`'s env-sync as a public literal (the
   `NEXT_PUBLIC_SITE_URL` precedent — it is not a secret; see
   `SECURITY.md` §2.1).
+- **Public product feed (2026-12-02)** — `GET /affiliate-store/feed.json`
+  is the machine-readable product feed (public, no auth, hourly ISR):
+  `{ generated_at, count, products[] }` with exactly the ten fields
+  per product (`id, title, brand, category, category_slug, summary,
+  alkemos_score, url, image_url, published_at`), built from the SAME
+  cached store snapshot every public store surface renders from
+  (`src/lib/affiliate-store-feed.ts` — no parallel data source, canary-
+  enforced). Stable row-UUID ids, internal Alkemos product-page urls,
+  the stored Alkemos editorial score as `alkemos_score`, published-at
+  descending (missing dates stay null, never fabricated), and
+  `image_url` only ever carries alkemos.com-hosted images — anything
+  else (today's Amazon-CDN shelf photos included) is the honest empty
+  string, never a hotlink. No prices, no Amazon links, no tracking, no
+  Amazon ratings anywhere in the feed. An RSS 2.0 mirror of the same
+  document lives at `/affiliate-store/feed.xml` (the optional clause —
+  one data source, zero duplication). Response headers:
+  `Content-Type: application/json; charset=utf-8` +
+  `Cache-Control: public, max-age=3600`.
 
 ### EVO — the AI coach
 - Floating chat widget on every page + a dedicated `/evo` experience, with
