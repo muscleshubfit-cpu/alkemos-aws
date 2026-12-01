@@ -303,6 +303,32 @@ is **proprietary and confidential** (see [License](#-license)).
   (the single source of truth — the pack JSON and the migration are
   projections of it, canary-pinned); generator
   `scripts/food-catalog/egypt-pack.ts`
+- **Adaptive TDEE engine (Wave-5 item F5-أ — the analytics wave opens)** —
+  the pure math behind honest calorie adaptation: a time-adjusted
+  **weight-trend EMA** over the member's own weigh-ins (a gap of days
+  weighs MORE than a single day), and an **observed TDEE** computed from
+  what he actually logged — average calories minus the trend's energy
+  equivalent — over a trailing 21-day window, clamped to a safe band.
+  The engine reports an honest **«calibrating»** state with its exact
+  missing counters (logged food days / weigh-in days / span) until the
+  documented readiness thresholds are all met — it never fabricates a
+  TDEE below them. It also computes the weekly adjustment
+  **recommendation** math: a proposed calorie target clamped to the
+  current baseline ± a hard weekly cap, with the member's protein pinned,
+  a fat floor, fiber per-thousand-kcal, and carbs absorbing the
+  remainder — a pure value; nothing anywhere auto-applies it (the
+  member-facing card with the explicit-accept press + audit log is the
+  next wave item F5-ب). The engine is a zero-dependency, side-effect-free
+  module (`src/lib/nutrition/adaptive-tdee.ts`) fed by two pure row
+  adapters over existing tables: weigh-ins from `progress_entries`
+  (created_at → UTC calendar day — the repo's unified time law) and
+  calorie days summed from `food_logs` (the frozen snapshots'
+  denormalized calories); the general calculator
+  `src/lib/fitness-math.ts` stays byte-untouched. Canary
+  `src/lib/__tests__/adaptive-tdee-f5a.test.ts` pins every reference
+  case: calibration states, the ready equation, both clamps, time-gap
+  weighting, the partial-day bar, the same-day dedup law, and the
+  recommendation math (caps, pinning, floors, determinism, purity)
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI
