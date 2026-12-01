@@ -5,8 +5,8 @@
  * ترتيب الخطة المعتمدة في المستودع» 2026-11-30).
  *
  * THE AUTHORED EGYPTIAN/ARAB FOOD PACKAGE — the platform's own CC0-licensed
- * curated pack (~233 items: 58 composed dishes + 8 authored/USDA-equivalent
- * straights + 167 nutrient_reference-verbatim staples), authored per the plan's
+ * curated pack (232 items: 58 composed dishes + 8 authored/USDA-equivalent
+ * straights + 166 nutrient_reference-verbatim staples), authored per the plan's
  * three documented source classes (04 §F3-ج + 05 §1.7):
  *   1. nutrient_reference (migration 0108's 169-row seed — the platform's
  *      documented analysis; values transcribed VERBATIM here and pinned by
@@ -48,6 +48,18 @@
  *       landing migration (the 0124-0132 pattern: INSERT … ON CONFLICT (id)
  *       DO UPDATE, one BEGIN/COMMIT, idempotent), applied to production by
  *       the repo-owned migration pipeline, never by an agent session.
+ *
+ * ON CONFLICT semantics (review 2026-12-01 — documented precisely, the
+ * migration file itself is applied and immutable): the DO UPDATE arm is an
+ * idempotent RE-RUN guard, not a merge of foreign rows. Every pack id is
+ * 'eg:'-prefixed and the 'eg:' namespace did not exist in food_catalog before
+ * 0142 (pre-0142 migrations mint only off:/usda:/staple:/cnf:/alkemos:/
+ * curated: ids), so on FIRST application every statement is a pure INSERT —
+ * the update arm never fires against a pre-existing row (proven live:
+ * non-'eg:' rows = 147,739 exactly the pre-0142 baseline; the 232 'eg:' rows
+ * all carry source='curated_egypt-arab-foods'). On a re-run the arm fires only
+ * against the pack's OWN rows with values regenerated from this same
+ * deterministic core (canary-pinned), landing identical values.
  *
  * The canary pins BOTH artifacts to this core (buildEgyptPack() output must
  * equal the committed pack JSON, and the migration must carry exactly the
@@ -904,7 +916,8 @@ function computeDish(dish: EgyptDishRow) {
 export function buildEgyptPack(): EgyptPackRow[] {
   const rows: EgyptPackRow[] = [];
 
-  // (A) nutrient_reference-verbatim rows (167 — the excluded 2 documented).
+  // (A) nutrient_reference-verbatim rows (166 — the excluded 3 documented
+  // in EGYPT_NR_EXCLUDED below: 169-row seed − 3 = 166).
   for (const [slug, nr] of Object.entries(EGYPT_NR_TABLE)) {
     if ((EGYPT_NR_EXCLUDED as readonly string[]).includes(slug)) continue;
     const micros: Record<string, number> = {};
