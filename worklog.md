@@ -12,7 +12,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: **F5-أ منفذ وبه تُفتح الموجة 5** — نواة نقية كاملة لمحرك TDEE التكيفي بتغذيتين من جداول قائمة + توصية أسبوعية نقيمة بلا أي تطبيق تلقائي + صفر مساس بfitness-math — البطارية الكاملة خضراء وكوميت واحد (one-task-one-commit). التقرير: docs/archive/ADAPTIVE-TDEE-F5A-2026-12-01.md.
-- Push status: pushed (البوابات الخمس تعمل بالكوميت — سيُوثق التحقق بتقرير المالك النهائي).
+- Push status: pushed — **البوابات الخمس خضراء**: quality #291 بالبطارية الكاملة 7,835/7,835 · anti-regression #647 · docs-parity #647 · migration-state #606 · deploy #307 (بمحاولته الثالثة — المحاولتان 1-2 حجبهما المتقلب المسبق plan-grounding-enrichment-wiring بجذر موثق §6-1: pickRandom بالمولد المحلي + fixture أحادي — صفر علاقة بالتغيير) + build-info بالإنتاج مطابق للـHEAD (قراءة-فقط 14:39Z).
 - Commit SHA (optional, post-push): بقانون Phase 288 — الكوميت لا يحوي SHA خاصته؛ git log هو السجل الموثوق.
 ---
 Task ID: OPENCALORY-F3G-CLOSURE-REVIEW3-556-2026-12-01
