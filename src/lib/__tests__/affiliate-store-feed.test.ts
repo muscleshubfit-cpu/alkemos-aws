@@ -38,7 +38,10 @@ import {
  *     exact header pair — application/json (rss+xml) ; charset=utf-8
  *     and Cache-Control: public, max-age=3600.
  *  9. RSS MIRROR (optional clause): feed.xml serializes the SAME
- *     document — one data source, zero duplication.
+ *     document — one data source, zero duplication. <link> is the
+ *     internal product page; <guid isPermaLink="false"> is the STABLE
+ *     product id (never the page URL — a slug edit changes the link,
+ *     never the guid).
  */
 
 /* The snapshot mock: every test shapes the store's one data source. */
@@ -340,7 +343,7 @@ describe("GET /affiliate-store/feed.xml — the RSS mirror (the optional clause)
     expect(res.headers.get("cache-control")).toBe("public, max-age=3600");
   });
 
-  it("serializes the SAME document: item count, internal links, permalinks, XML escaping", async () => {
+  it("serializes the SAME document: item count, internal links, stable-id guids, XML escaping", async () => {
     snapshotMock.mockResolvedValue({ mains: [], subs: [], cards: FIXTURES, brands: [] });
     const { GET } = await import("../../app/(en)/affiliate-store/feed.xml/route");
     const xml = await (await GET()).text();
@@ -348,7 +351,11 @@ describe("GET /affiliate-store/feed.xml — the RSS mirror (the optional clause)
     expect(xml).toContain('<rss version="2.0"');
     expect((xml.match(/<item>/g) ?? []).length).toBe(2);
     expect(xml).toContain("<title>Whey &amp; Isolate &lt;2 lb&gt; — &quot;Cold Filtered&quot;</title>");
-    expect(xml).toContain(`<guid isPermaLink="true">${ORIGIN}/affiliate-store/whey-protein/whey-isolate-2lb</guid>`);
+    // guid = the STABLE product id (never the page URL) with isPermaLink="false" per RSS 2.0
+    expect(xml).toContain(`<guid isPermaLink="false">id-0001</guid>`);
+    expect(xml).toContain(`<guid isPermaLink="false">id-0002</guid>`);
+    expect(xml).not.toContain(`isPermaLink="true"`);
+    expect(xml).not.toContain(`<guid isPermaLink="false">${ORIGIN}`); // the URL lives in <link>, never in <guid>
     expect(xml).toContain(`<link>${ORIGIN}/affiliate-store/whey-protein/whey-isolate-2lb</link>`);
     expect(xml).toContain('<atom:link rel="self" href="https://alkemos.com/affiliate-store/feed.xml" />');
   });

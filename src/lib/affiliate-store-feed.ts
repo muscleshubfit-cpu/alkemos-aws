@@ -18,7 +18,10 @@
  *  - STABLE IDS (clause 5): id is the affiliate_store_products.id UUID
  *    exactly as stored — never derived from the title, never regenerated
  *    on update. A title edit keeps the id; the row id survives every
- *    admin edit and every automation sync pass.
+ *    admin edit and every automation sync pass. The RSS mirror keys
+ *    every <item> by this same stable id (<guid isPermaLink="false">),
+ *    never by the page URL — a slug or category edit may change the
+ *    link, never the guid.
  *  - INTERNAL URLS ONLY (clauses 6+7): url is the product page on
  *    alkemos.com (/affiliate-store/{leaf-category}/{slug}). NO prices,
  *    NO Amazon links, NO affiliate tracking, NO Amazon ratings appear
@@ -171,10 +174,14 @@ export async function getAffiliateStoreFeed(): Promise<AffiliateStoreFeed> {
 /**
  * RSS 2.0 serialization of the SAME feed document (no second data
  * path — /affiliate-store/feed.xml reuses this on the JSON builder's
- * output). Internal product URLs only; <pubDate> only where a real
- * published_at exists; no prices, no Amazon URLs, no images (the image
- * law would allow an alkemos.com <enclosure>, but the current shelf
- * has none — omitted rather than faked).
+ * output). <link> carries the internal product URL only, while <guid>
+ * carries the STABLE PRODUCT ID (clause 5 — the row UUID, not the page
+ * URL) with isPermaLink="false": readers key items by the identity that
+ * survives slug/category edits, and a guid that is not a URL must say
+ * so per RSS 2.0. <pubDate> only where a real published_at exists; no
+ * prices, no Amazon URLs, no images (the image law would allow an
+ * alkemos.com <enclosure>, but the current shelf has none — omitted
+ * rather than faked).
  */
 export function buildAffiliateStoreFeedRssXml(
   feed: AffiliateStoreFeed,
@@ -185,7 +192,7 @@ export function buildAffiliateStoreFeedRssXml(
       const parts = [
         `<title>${xmlEscape(p.title)}</title>`,
         `<link>${xmlEscape(p.url)}</link>`,
-        `<guid isPermaLink="true">${xmlEscape(p.url)}</guid>`,
+        `<guid isPermaLink="false">${xmlEscape(p.id)}</guid>`,
         `<description>${xmlEscape(p.summary)}</description>`,
         `<category>${xmlEscape(p.category)}</category>`,
       ];

@@ -11,9 +11,10 @@ import { siteUrl } from "@/lib/sitemap-xml";
  *
  * Same laws as feed.json: public, hourly ISR (revalidate, NO
  * force-static — the sitemap-child pattern that keeps the custom
- * Cache-Control in production), internal Alkemos product URLs only,
- * no prices / Amazon links / tracking, honest pubDate only where a
- * real published_at exists.
+ * Cache-Control in production), internal Alkemos product URLs only in
+ * <link> (<guid> is the STABLE product id with isPermaLink="false" —
+ * never the page URL), no prices / Amazon links / tracking, honest
+ * pubDate only where a real published_at exists.
  */
 export const revalidate = 3600;
 
