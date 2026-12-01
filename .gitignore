@@ -120,6 +120,15 @@ scripts/qa/**/__pycache__/
 #   read-only ≤140 requests, no secrets; hit the same /scripts/* blanket
 #   trap as its F1-أ sibling — exception added in the same frame)
 !/scripts/food-search-f1g-off-hardening.mjs
+#   scripts/feed-live-verify-559.py → the AFFILIATE-STORE-FEED (559) committed
+#   live acceptance battery (2026-12-02 — the nine-point owner-order
+#   verification the closure report cites: HTTP/headers, the ten-field
+#   contract, count-vs-shelf, sitemap set equality, duplicate ids, all
+#   product URLs, Amazon/tracking artifacts, published_at order, the
+#   image law; read-only, ≤210 requests, no secrets; hit the same
+#   /scripts/* blanket trap as its F1-أ/F1-ج siblings — exception added
+#   in the same frame)
+!/scripts/feed-live-verify-559.py
 #   scripts/food-grounding/ → F4-أ's committed grounding-v2 measurement
 #   harness (OPENCALORY-F4A-GROUNDING-V2-550, 2026-11-29 — the two-mode
 #   bench the closure report cites: a synthetic 150k-row offline mode
