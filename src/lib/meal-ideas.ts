@@ -391,11 +391,15 @@ export function mealIdeasRepairNote(o: AssembleMealIdeasOutcome): string {
 
 /* ─────────────────── Server-side member truth ──────────────────── */
 
-/** The member's daily targets + the diet the constraints enforce. */
+/** The member's daily targets + the diet the constraints enforce.
+ * F5-ب (this same commit): source gains "adjustment" — rung 0, the
+ * member's latest ACCEPTED weekly adjustment (his own explicit press),
+ * which overrides the budget while the diet still resolves from the
+ * lower rungs. */
 export type MemberTargets = {
   budget: MacroBudget;
   dietType: DietType;
-  source: "plan" | "questionnaire";
+  source: "adjustment" | "plan" | "questionnaire";
 };
 
 function numOr(v: unknown, d: number): number {
@@ -439,7 +443,11 @@ async function memberContext(userId: string): Promise<ClientContext | null> {
 }
 
 /**
- * The member's targets — SERVER-SIDE truth, two rungs:
+ * The member's targets — SERVER-SIDE truth. F5-ب (this same commit)
+ * adds RUNG 0 on top of the F2-هـ ladder:
+ *   0. his latest ACCEPTED weekly adjustment (nutrition_goal_adjustments,
+ *      migration 0143 — the member's own explicit press) overrides the
+ *      budget; the diet still resolves from the lower rungs below;
  *   1. his latest meal plan row (is_current first, then newest — the
  *      COMMITTED truth: daily_calories + macros; missing macros derive
  *      via the platform's own computeMacrosForDiet on the resolved diet);
@@ -451,6 +459,44 @@ async function memberContext(userId: string): Promise<ClientContext | null> {
 export async function fetchMemberTargets(userId: string): Promise<MemberTargets | null> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
   const nutritionQ = await latestQuestionnaire(userId, "nutrition_questionnaires");
+  // Rung 0 — F5-ب: the latest ACCEPTED weekly adjustment. His goals
+  // changed by his own explicit press; the effective budget IS the
+  // adjusted one until the next acceptance replaces it. Best-effort
+  // read: any failure falls through to the ladder below unchanged.
+  let adjustmentBudget: MacroBudget | null = null;
+  try {
+    const { data: adj } = await supabaseAdmin
+      .from("nutrition_goal_adjustments")
+      .select("applied_calories, applied_macros")
+      .eq("user_id", userId)
+      .order("accepted_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const a = adj as
+      | { applied_calories?: unknown; applied_macros?: unknown }
+      | null;
+    const adjMacros = (a?.applied_macros ?? {}) as {
+      protein?: unknown;
+      carbs?: unknown;
+      fat?: unknown;
+    };
+    if (
+      a &&
+      numOr(a.applied_calories, 0) > 0 &&
+      numOr(adjMacros.protein, 0) > 0 &&
+      numOr(adjMacros.carbs, 0) > 0 &&
+      numOr(adjMacros.fat, 0) > 0
+    ) {
+      adjustmentBudget = {
+        calories: Math.round(numOr(a.applied_calories, 0)),
+        protein: Math.round(numOr(adjMacros.protein, 0)),
+        carbs: Math.round(numOr(adjMacros.carbs, 0)),
+        fat: Math.round(numOr(adjMacros.fat, 0)),
+      };
+    }
+  } catch {
+    /* adjustment read failed — the ladder below is the honest truth */
+  }
   // Rung 1 — the latest committed meal plan.
   try {
     const { data: plans } = await supabaseAdmin
@@ -490,15 +536,18 @@ export async function fetchMemberTargets(userId: string): Promise<MemberTargets 
             fat_g: Math.round(numOr(rawMacros!.fat_g, 0)),
           }
         : computeMacrosForDiet(diet, dailyCalories, numOr(nutritionQ?.weight, 80));
+      // Rung 0 override: the accepted adjustment replaces the BUDGET;
+      // the diet keeps resolving from this rung (the adjustment changes
+      // calories/macros, never the diet).
       return {
-        budget: {
+        budget: adjustmentBudget ?? {
           calories: Math.round(dailyCalories),
           protein: macros.protein_g,
           carbs: macros.carbs_g,
           fat: macros.fat_g,
         },
         dietType: diet,
-        source: "plan",
+        source: adjustmentBudget ? "adjustment" : "plan",
       };
     }
   } catch {
@@ -506,18 +555,30 @@ export async function fetchMemberTargets(userId: string): Promise<MemberTargets 
   }
   // Rung 2 — questionnaire fallback (computeNutritionTargets' own law).
   const ctx = await memberContext(userId);
-  if (!ctx) return null;
+  const dietFallback = classifyDietText(nutritionQ?.diet);
+  if (!ctx) {
+    // No plan and no questionnaire — but an ACCEPTED adjustment proves
+    // the member once had targets; his applied budget stays the truth
+    // (the diet honestly falls to the balanced default).
+    return adjustmentBudget
+      ? { budget: adjustmentBudget, dietType: dietFallback, source: "adjustment" }
+      : null;
+  }
   const t = computeNutritionTargets(ctx);
-  if (!(t.dailyCalories > 0)) return null;
+  if (!(t.dailyCalories > 0)) {
+    return adjustmentBudget
+      ? { budget: adjustmentBudget, dietType: dietFallback, source: "adjustment" }
+      : null;
+  }
   return {
-    budget: {
+    budget: adjustmentBudget ?? {
       calories: Math.round(t.dailyCalories),
       protein: t.macros.protein_g,
       carbs: t.macros.carbs_g,
       fat: t.macros.fat_g,
     },
     dietType: t.dietType,
-    source: "questionnaire",
+    source: adjustmentBudget ? "adjustment" : "questionnaire",
   };
 }
 

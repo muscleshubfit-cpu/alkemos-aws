@@ -3154,6 +3154,78 @@ export type Database = {
           },
         ];
       };
+      // 0143 (OPENCALORY-F5B-WEEKLY-CARD) — the APPEND-ONLY audit ledger
+      // of accepted weekly goal adjustments: one row per explicit member
+      // press, carrying the full provenance (baseline before / applied
+      // after / delta / the window's TDEE + rate + counters / the whole
+      // WeeklyAdjustmentOutcome snapshot). RLS: member reads his own
+      // history, coach reads via is_coach_over, NOBODY writes through
+      // RLS (writes only via the service-role accept_weekly_adjustment
+      // RPC after the route's verified recomputation); anon gets nothing.
+      nutrition_goal_adjustments: {
+        Row: {
+          id: string;
+          user_id: string;
+          accepted_at: string;
+          baseline_calories: number;
+          baseline_macros: Record<string, unknown>;
+          applied_calories: number;
+          applied_macros: Record<string, unknown>;
+          // enforced at rest: |delta| ≤ 200 (the F5-أ weekly cap).
+          delta_calories: number;
+          // enforced at rest: 1000 ≤ observed_tdee ≤ 6000.
+          observed_tdee: number;
+          weekly_rate_kg: number;
+          window_counters: Record<string, unknown>;
+          outcome_snapshot: Record<string, unknown>;
+          goal_delta_kcal: number;
+          // the only legal value: 'member_press' (CHECK-enforced).
+          source: "member_press";
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          accepted_at?: string;
+          baseline_calories: number;
+          baseline_macros: Record<string, unknown>;
+          applied_calories: number;
+          applied_macros: Record<string, unknown>;
+          delta_calories: number;
+          observed_tdee: number;
+          weekly_rate_kg: number;
+          window_counters: Record<string, unknown>;
+          outcome_snapshot: Record<string, unknown>;
+          goal_delta_kcal?: number;
+          source?: "member_press";
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          accepted_at?: string;
+          baseline_calories?: number;
+          baseline_macros?: Record<string, unknown>;
+          applied_calories?: number;
+          applied_macros?: Record<string, unknown>;
+          delta_calories?: number;
+          observed_tdee?: number;
+          weekly_rate_kg?: number;
+          window_counters?: Record<string, unknown>;
+          outcome_snapshot?: Record<string, unknown>;
+          goal_delta_kcal?: number;
+          source?: "member_press";
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_goal_adjustments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {};
     Functions: {
@@ -3200,6 +3272,32 @@ export type Database = {
           p_daily_limit: number;
           p_global_cap: number;
           p_payload: unknown;
+        };
+        Returns: unknown;
+      };
+      // 0143 (OPENCALORY-F5B-WEEKLY-CARD) — the ATOMIC acceptance door for
+      // the weekly goal adjustment: advisory-locked once-a-week rolling
+      // cooldown (the policy number arrives from the TS single source) +
+      // the adoptable-calorie floor re-check (defense in depth under the
+      // same lock) + the append-only ledger insert, one transaction.
+      // Service-role only (revoked from anon/authenticated/public — the
+      // member route's session gate + full server-side recomputation +
+      // bilingual honest refusals stand before it).
+      accept_weekly_adjustment: {
+        Args: {
+          p_user_id: string;
+          p_cooldown_days: number;
+          p_min_adoptable_calories: number;
+          p_baseline_calories: number;
+          p_baseline_macros: unknown;
+          p_applied_calories: number;
+          p_applied_macros: unknown;
+          p_delta_calories: number;
+          p_observed_tdee: number;
+          p_weekly_rate_kg: number;
+          p_window_counters: unknown;
+          p_outcome_snapshot: unknown;
+          p_goal_delta_kcal: number;
         };
         Returns: unknown;
       };

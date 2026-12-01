@@ -613,7 +613,7 @@ describe("F2-ب — the 0137 migration contract (food_custom + CHECK extension)"
     // the food_custom fiber column), then 0140 → 0141 by the same frame's
     // clean-stack guard (the 0111/0113 precedent — run #49 evidence): the
     // pin exists to force exactly this same-commit update.
-    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0142/);
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0143/);
   });
 
   it("the probe registry carries the strong 0137 row (structural — the born-empty posture)", () => {

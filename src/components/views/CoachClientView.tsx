@@ -33,6 +33,10 @@ import {
 // F1-ب: the neutral micronutrients panel (the same bilingual,
 // source-documented component the member diary surfaces).
 import { MicrosPanel } from "@/components/foods/MicrosPanel";
+// F5-ب (Wave 5 item 2): the SAME weekly adjustment card the member
+// sees — read-only here (the acceptance press stays the member's
+// alone; plan 04 §F5-ب criterion 3).
+import { WeeklyAdjustmentCard } from "@/components/diary/WeeklyAdjustmentCard";
 // #5 fix: lazy-load recharts (~600KB) — only loaded when progress tab is opened
 import dynamic from "next/dynamic";
 // Phase 247: ONE weight chart (WeightChart variant="client") — the old
@@ -971,6 +975,10 @@ export function CoachClientView({ clientId }: { clientId: string }) {
  questionnaire={(nutriQ?.data ?? null) as Record<string, unknown> | null}
  lang={lang}
  />
+
+ {/* F5-ب: the client's weekly adjustment card — the SAME card the
+     member sees on his diary, read-only for the coach (criterion 3). */}
+ <WeeklyAdjustmentCard isAr={lang === "ar"} mode="coach" clientId={clientId} />
  </div>
  )}
 

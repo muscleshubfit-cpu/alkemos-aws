@@ -70,6 +70,10 @@ import { LabelOcrPanel } from "@/components/diary/LabelOcrPanel";
 // F2-هـ (Wave 4 item 2): the meal-ideas panel — remaining-macros budget →
 // queue → HITL review → the diary (the same sheet law; no direct save).
 import { MealIdeasPanel } from "@/components/diary/MealIdeasPanel";
+// F5-ب (Wave 5 item 2): the weekly adjustment card — the adaptive-TDEE
+// recommendation with the explicit-press acceptance (read-only for the
+// coach's copy on his client page; nothing applies automatically).
+import { WeeklyAdjustmentCard } from "@/components/diary/WeeklyAdjustmentCard";
 import {
   findCustomByBarcode,
   upsertCustomFood,
@@ -681,6 +685,10 @@ export function DiaryView() {
           </div>
         ))}
       </div>
+
+      {/* ── F5-ب: the weekly adjustment card (the member's explicit-press
+          recommendation surface — zero auto-application) ───────── */}
+      <WeeklyAdjustmentCard isAr={isAr} mode="member" />
 
       {/* ── quick actions: frequent pins + copy day + raw add ───── */}
       <div className="mt-6 rounded-2xl border border-[var(--edge)] bg-[var(--card)] p-4">

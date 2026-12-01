@@ -338,6 +338,41 @@ is **proprietary and confidential** (see [License](#-license)).
   recommendation math (caps, pinning, floors, the exact 4/4/9 sum,
   the flagged lift, the honest refusals, determinism, purity), and
   the calendar law (leap years, impossible days)
+- **The weekly goal-adjustment card (Wave-5 item F5-ب)** — the member's
+  weekly check-in surface over the adaptive engine: a recommendation
+  card on the diary that proposes adjusting his daily calorie/macro
+  targets (±200 kcal) from what he ACTUALLY logged and weighed, and
+  absorbs every side of the engine's outcome honestly — the valid
+  proposal (protein pinned, the exact-sum macros), the flagged
+  feasibility lift (explained, never past the weekly cap), the four
+  refusal reasons with their blocking arithmetic, and the honest
+  «قيد المعايرة» state with the exact missing counters. **Nothing is
+  ever applied automatically**: acceptance takes TWO explicit presses
+  (the button, then a confirm dialog restating the exact numbers), the
+  POST body carries no numbers (everything is recomputed server-side
+  at the moment of the press), and the accepted change lands in an
+  append-only audit ledger (`nutrition_goal_adjustments`, migration
+  0143) with its full provenance — baseline before, applied target
+  after, the window's TDEE and trend, the readiness counters, and the
+  whole outcome snapshot. Acceptance is gated to **once a week at
+  most** (a rolling 7-day cooldown, enforced atomically by an
+  advisory-locked RPC so parallel presses can never race through), and
+  a **calorie-safety law** rides the whole path: a recommendation
+  below 800 kcal/day is never presented as an ordinary adoptable
+  recommendation — the card shows it read-only with the
+  specialist-supervision guidance, and both the route and the atomic
+  door refuse it structurally. An accepted adjustment becomes the
+  member's effective target (the target ladder's new rung 0 — the
+  diary, the meal-ideas budget and next week's proposal all rebase
+  from it), and his coach sees the very same card, read-only, on the
+  client page. Server core `src/lib/nutrition/weekly-card.ts` + the
+  client-safe slice `weekly-card-shared.ts` (the single source for the
+  7-day cooldown and the 800-kcal floor), routes
+  `/api/my/weekly-adjustment` (GET card + POST accept) and
+  `/api/coach/weekly-adjustment` (the coach's read-only copy). Canary
+  `src/lib/__tests__/weekly-card-f5b.test.ts` pins all four
+  acceptance criteria, the outcome absorption, the safety law, the
+  ladder rung and the zero-auto-application proofs.
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI

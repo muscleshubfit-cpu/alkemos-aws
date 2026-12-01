@@ -1142,6 +1142,38 @@ PROBES: list[dict] = [
              "expect": 1},
         ],
     },
+    # 0143 — OPENCALORY-F5B-WEEKLY-CARD (Wave 5 item 2 of
+    # docs/opencalory-integration-review-2026-11-28/ — owner order
+    # 2026-12-01/02 «انتقل إلى البند التالي F5-ب (البطاقة الأسبوعية)
+    # … نفّذه كاملاً»): the append-only audit ledger of accepted weekly
+    # goal adjustments (nutrition_goal_adjustments — member reads his own
+    # history, coach reads via is_coach_over, ZERO write policies for any
+    # role, anon revoked; writes only through the service-role RPC after
+    # the route's verified recomputation) + the ATOMIC acceptance door
+    # (accept_weekly_adjustment — advisory-locked once-a-week rolling
+    # cooldown + the adoptable-calorie floor re-check + the ledger insert;
+    # service-role-revoked from every member-facing role). The table is
+    # BORN EMPTY (rows are born ONLY from the member's own explicit
+    # press), so the strong probes are STRUCTURAL (the 0135/0137/0138
+    # born-empty posture): the table + the delta/outcome columns that
+    # define the audit contract + the RPC present in the PostgREST spec.
+    # Timing/safety/concurrency behavior is pinned by the SQL canary
+    # (src/lib/__tests__/weekly-card-f5b.test.ts — the migration
+    # contract block), not by probes.
+    {
+        "file": "20261201164500_0143_weekly_adjustment_foundation.sql",
+        "label": "0143 WEEKLY-ADJUSTMENT-FOUNDATION",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table",
+             "table": "nutrition_goal_adjustments"},
+            {"type": "swagger_column", "table": "nutrition_goal_adjustments",
+             "column": "delta_calories"},
+            {"type": "swagger_column", "table": "nutrition_goal_adjustments",
+             "column": "outcome_snapshot"},
+            {"type": "swagger_rpc", "rpc": "accept_weekly_adjustment"},
+        ],
+    },
 ]
 # fmt on
 
