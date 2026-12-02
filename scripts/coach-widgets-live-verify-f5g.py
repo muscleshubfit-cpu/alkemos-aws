@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """coach-widgets-live-verify-f5g.py — COACH-WIDGETS-F5G (stage 560)
-review-round LIVE battery (owner order 2026-12-02 «راجع ملاحظات المراجعة
-المستقلة للمرحلة 560 داخل المستودع، وعالجها قبل طلب الإغلاق… أعد
-الاختبارات والفحوص والقياسات الحية، وحدّث تقرير المرحلة 560 بأدلة
-قابلة لإعادة التشغيل»).
+closure-completion LIVE battery (owner order 2026-12-02 «نفّذ استكمال إصلاح
+تحفظات إغلاق المرحلة 560 (F5-ج) في مستودع "muscleshubfit-cpu/alkemos-aws"،
+دون البدء في F5-د… (1) إثبات معيار الأداء على زمن الطلب الكامل، وليس
+"Server-Timing" وحده، مع قياس زمن ظهور اللوحة فعليًا في المتصفح. (2) توثيق
+"p50" و"p95" لكل قياس، والتحقق من شرط ≤500ms وفق تعريف الخطة الأصلي؛ لا
+تغيّر تعريف المعيار لتجاوز الإخفاق. (3) إذا تعذر إثبات الشرط، أصلح سبب
+البطء وأعد القياس، أو وثّق بوضوح أن الشرط لم يتحقق؛ لا تعلن نجاحًا غير
+مثبت…» — the SECOND review round on the 560 closure).
 
 Drives the REAL production surface (alkemos.com/api/coach/widgets) with
 the sanctioned QA test-accounts channel (@alkemos-test.com — AGENTS
@@ -15,20 +19,46 @@ the sanctioned QA test-accounts channel (@alkemos-test.com — AGENTS
      against the member's OWN rows (read with HIS session — RLS-scoped,
      so the parity baseline is exactly what the member can see)
   4. the same coach, an UNASSIGNED client       → 404 (the coach-over gate)
-  5. PERFORMANCE (the review-round note 1 — the original ≤500ms
-     criterion, MEASURED): every response carries the route's
-     Server-Timing decomposition (auth/gate/widgets/total — the F1-أ
-     measurement-surface law). The criterion is judged on the route's
-     OWN processing (the `total` metric, live on production); the wall
-     clock from THIS measurement point is reported alongside with its
-     honest decomposition (the platform floor + the auth+gate floor),
-     because no code can remove the measuring channel's own network.
+  5. PERFORMANCE — the owner's judgment surfaces (order §1/§2): the plan
+     criterion «أداء: تحميل اللوحة ≤500ms» (04 §F5-ج criterion 3) is
+     measured and judged HONESTLY, with p50 AND p95 documented for every
+     surface, and the threshold is NOT redefined in either direction:
+
+       6b · the FULL REQUEST time of the API (the complete GET, wall
+            clock from this client — a fresh TCP+TLS connection per
+            request, i.e. the conservative cold-connection bound);
+       7a · the FULL REQUEST time AS THE REAL BROWSER MEASURES IT (the
+            panel's own fetch on the warm HTTP/2 connection — Chromium
+            resource timing, startTime→responseEnd);
+       7b · the panel's ACTUAL DISPLAY time in the browser (navigation
+            → the panel section visible — a real headless Chromium with
+            the coach's session cookie, the exact bytes the browser
+            client would send).
+
+     The route's Server-Timing decomposition (auth/gate/widgets/total)
+     stays as the DIAGNOSTIC of the route's own server-side processing
+     (the F1-أ measurement-surface law) — reported with its own p50/p95,
+     but it is no longer the surface the criterion is judged on
+     (the owner's order: «وليس Server-Timing وحده»).
+
+     A criterion check FAILS when p50 OR p95 exceeds 500ms — the honest
+     verdict; an unproven success is never reported (order §3).
+
+  6. build-info evidence (the deployed commit the numbers were measured
+     against — the closure report cites it).
 
 Session transport: the app route reads the Supabase session from
 COOKIES, so this battery builds the exact @supabase/ssr 0.12 cookie
 (`sb-<ref>-auth-token` = "base64-" + unpadded base64url of the session
 JSON, chunked at 3180 chars) from a GoTrue password-grant login — the
-same bytes the browser client would send.
+same bytes the browser client would send. The BROWSER phase sets the
+same cookie on a real Chromium context (NOT httpOnly — @supabase/ssr's
+browser client reads the session back from document.cookie).
+
+Browser dependency (phase 7): python3 -m pip install playwright &&
+python3 -m playwright install chromium — the battery FAILS loudly if
+it is missing (the browser measurement is the owner's requirement, not
+an optional extra).
 
 Parity math mirrors the shared pure functions VERBATIM, including the
 review-round laws: a day is LOGGED when ≥1 diary row exists (never the
@@ -70,8 +100,40 @@ MEMBER_EMAIL = "qa.diaryf2a-a@alkemos-test.com"
 UNASSIGNED_EMAIL = "qa.diaryf2a-b@alkemos-test.com"
 
 WIDGET_URL = f"{BASE}/api/coach/widgets"
-N_PERF_ITERATIONS = 7
+N_PERF_ITERATIONS = 12
+N_BROWSER_RUNS = 7
 PERF_CRITERION_MS = 500  # the plan's original threshold (04 §F5-ج criterion 3)
+
+# the F5-ج panel section (the success state — the loading/error cards
+# render plain Cards, never this section; English default surface + the
+# Arabic /ar twin, so the selector is locale-proof)
+PANEL_SELECTOR = (
+    'section[aria-label="Client analytics"], '
+    'section[aria-label="لوحة متابعة العميل"]'
+)
+
+# in-page recorder: the exact moment the panel section enters the DOM
+# (performance.now() is ms since the navigation start — timeOrigin).
+# The 10ms interval is the fallback; the MutationObserver is the primary
+# detector. documentElement may not exist at init-script time, so the
+# observer is guarded (the interval always runs).
+PANEL_OBSERVER_JS = """
+(() => {
+  if (window.__panelSeenAt !== undefined) return;
+  window.__panelSeenAt = null;
+  const SEL = 'section[aria-label="Client analytics"], section[aria-label="لوحة متابعة العميل"]';
+  const probe = () => {
+    if (document.querySelector(SEL)) { window.__panelSeenAt = performance.now(); return true; }
+    return false;
+  };
+  if (probe()) return;
+  const iv = setInterval(() => { if (probe()) clearInterval(iv); }, 10);
+  try {
+    const obs = new MutationObserver(() => { if (probe()) obs.disconnect(); });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) { /* documentElement not ready yet — the interval is the fallback */ }
+})();
+"""
 
 failures: list[str] = []
 
@@ -143,23 +205,31 @@ def login(email: str, password: str) -> dict:
 
 
 def session_cookie(session: dict) -> str:
-    """The exact @supabase/ssr 0.12 cookie the app route reads: the session
-    JSON, unpadded base64url, `base64-` prefixed, chunked at 3180 chars
-    (MAX_CHUNK_SIZE) with the `.N` suffix names."""
+    """The exact @supabase/ssr 0.12 cookie header the app route reads."""
+    return "; ".join(f"{n}={v}" for n, v in session_cookie_pairs(session))
+
+
+def session_cookie_pairs(session: dict) -> list[tuple[str, str]]:
+    """The @supabase/ssr 0.12 cookie(s): the session JSON, unpadded
+    base64url, `base64-` prefixed, chunked at 3180 chars (MAX_CHUNK_SIZE)
+    with the `.N` suffix names."""
     raw = json.dumps(session, separators=(",", ":"))
     enc = "base64-" + base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
     name = f"sb-{PROJECT_REF}-auth-token"
     if len(enc) <= 3180:
-        return f"{name}={enc}"
+        return [(name, enc)]
     chunks = [enc[i:i + 3180] for i in range(0, len(enc), 3180)]
-    return "; ".join(f"{name}.{i}={c}" for i, c in enumerate(chunks))
+    return [(f"{name}.{i}", c) for i, c in enumerate(chunks)]
 
 
 # ── HTTP helpers ─────────────────────────────────────────────────────────
 
 def app_get(url: str, cookie: str | None) -> tuple[int, dict | str, dict, float]:
     """One GET against the app surface. Returns (status, body, headers,
-    elapsed_ms)."""
+    elapsed_ms). NOTE: urllib opens a FRESH TCP+TLS connection per call —
+    this is the CONSERVATIVE cold-connection bound of the full request
+    time; the realistic warm-connection number is the browser's own
+    resource timing (phase 7)."""
     headers = {"User-Agent": "alkemos-coach-widgets-verify/560"}
     if cookie:
         headers["Cookie"] = cookie
@@ -285,12 +355,130 @@ def pctl(values: list[float], p: float) -> float:
     return s[f] + (s[c] - s[f]) * (k - f)
 
 
+def ms(v: float) -> str:
+    return f"{v:.0f}ms"
+
+
+def p5095(values: list[float]) -> str:
+    return f"p50={ms(pctl(values, 0.5))} p95={ms(pctl(values, 0.95))}"
+
+
+def samples(values: list[float]) -> str:
+    return "samples=[" + ", ".join(f"{v:.0f}" for v in values) + "]"
+
+
+# ── the browser phase (the panel's ACTUAL display in a real Chromium) ────
+
+def browser_panel_phase(coach_session: dict, member_id: str) -> None:
+    """The owner's order §1: measure the panel's actual appearance time
+    in a REAL browser — navigation → panel visible — plus the panel's own
+    fetch duration as the browser itself measured it (resource timing,
+    startTime→responseEnd). Fresh context per run = the cold first-visit
+    experience (no cache, no service worker carry-over)."""
+    print("\n— the browser phase (a real headless Chromium, cold context "
+          "per run) —")
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        check("7 · the browser phase can run (playwright + chromium)", False,
+              "python3 -m pip install playwright && python3 -m playwright "
+              "install chromium — the owner's order requires the browser "
+              "measurement")
+        return
+
+    nav_to_panel: list[float] = []   # navigation → panel section visible
+    browser_req: list[float] = []    # the panel's own fetch, resource timing
+    mount_at: list[float] = []       # when the fetch started (page mounted)
+    dcls: list[float] = []
+    loads: list[float] = []
+    run_failures = 0
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        for i in range(N_BROWSER_RUNS):
+            ctx = browser.new_context()
+            # NOT httpOnly: @supabase/ssr's BROWSER client reads the
+            # session back from document.cookie — httpOnly would leave
+            # the app unauthenticated (login redirect, no panel).
+            for name, value in session_cookie_pairs(coach_session):
+                ctx.add_cookies([{
+                    "name": name, "value": value, "domain": ".alkemos.com",
+                    "path": "/", "secure": True, "httpOnly": False,
+                    "sameSite": "Lax",
+                }])
+            page = ctx.new_page()
+            page.add_init_script(PANEL_OBSERVER_JS)
+            try:
+                page.goto(f"{BASE}/coach/{member_id}", wait_until="commit",
+                          timeout=90_000)
+                page.wait_for_selector(PANEL_SELECTOR, state="visible",
+                                       timeout=90_000)
+                seen = page.evaluate("() => window.__panelSeenAt")
+                nav = page.evaluate(
+                    "() => { const n = performance.getEntriesByType("
+                    "'navigation')[0];"
+                    " return {dcl: n.domContentLoadedEventEnd,"
+                    " load: n.loadEventEnd}; }")
+                entries = page.evaluate(
+                    "() => performance.getEntriesByType('resource')"
+                    ".filter(e => e.name.includes('/api/coach/widgets'))"
+                    ".map(e => ({start: e.startTime, dur: e.duration}))")
+                if seen is None:
+                    raise RuntimeError(
+                        "the panel rendered but the in-page recorder never "
+                        "fired (observer regression)")
+                nav_to_panel.append(float(seen))
+                dcls.append(float(nav["dcl"]))
+                loads.append(float(nav["load"]))
+                if entries:
+                    browser_req.append(float(entries[-1]["dur"]))
+                    mount_at.append(float(entries[-1]["start"]))
+                print(f"  run {i + 1}/{N_BROWSER_RUNS}: panel visible "
+                      f"at {seen:.0f}ms · panel fetch {entries[-1]['dur']:.0f}ms "
+                      f"(started {entries[-1]['start']:.0f}ms) · "
+                      f"DCL {nav['dcl']:.0f}ms")
+            except Exception as e:
+                run_failures += 1
+                print(f"  run {i + 1}/{N_BROWSER_RUNS}: FAILED — {e}")
+            finally:
+                ctx.close()
+        browser.close()
+
+    check("7 · every browser run rendered the panel", run_failures == 0,
+          f"{N_BROWSER_RUNS - run_failures}/{N_BROWSER_RUNS} runs")
+
+    if browser_req:
+        ok = (pctl(browser_req, 0.5) <= PERF_CRITERION_MS
+              and pctl(browser_req, 0.95) <= PERF_CRITERION_MS)
+        check("7a · CRITERION 3 (≤500ms) on the FULL REQUEST time as the "
+              "REAL BROWSER measures it (resource timing: the panel's own "
+              "fetch, warm HTTP/2 connection)", ok,
+              f"{p5095(browser_req)} (threshold {PERF_CRITERION_MS}ms) · "
+              f"{samples(browser_req)}")
+
+    if nav_to_panel:
+        ok = (pctl(nav_to_panel, 0.5) <= PERF_CRITERION_MS
+              and pctl(nav_to_panel, 0.95) <= PERF_CRITERION_MS)
+        check("7b · CRITERION 3 (≤500ms) on the panel's ACTUAL display in "
+              "the browser (navigation → panel section visible)", ok,
+              f"{p5095(nav_to_panel)} (threshold {PERF_CRITERION_MS}ms) · "
+              f"{samples(nav_to_panel)}")
+
+    # the honest decomposition: what the browser's time is made of
+    if nav_to_panel and browser_req and dcls:
+        print("  decomposition (p50): page load (DCL) "
+              f"{ms(pctl(dcls, 0.5))} → panel mounts + fetch starts at "
+              f"{ms(pctl(mount_at, 0.5))} (after hydration + the page's own "
+              "data fetches) → the panel's own fetch takes "
+              f"{ms(pctl(browser_req, 0.5))} → the section renders")
+
+
 # ── the battery ──────────────────────────────────────────────────────────
 
 def main() -> None:
     if not SERVICE_KEY or not ANON_KEY:
         die("SUPABASE_SERVICE_ROLE_KEY and SUPABASE_ANON_KEY env vars are required")
-    print(f"COACH-WIDGETS-F5G review-round live battery — {BASE}")
+    print(f"COACH-WIDGETS-F5G closure-completion live battery — {BASE}")
     print(f"QA channel: {COACH_EMAIL} (coach) → {MEMBER_EMAIL} (member) · "
           f"{UNASSIGNED_EMAIL} (unassigned)\n")
 
@@ -317,7 +505,7 @@ def main() -> None:
     check("0b · the three QA sessions log in and build app cookies", True,
           "GoTrue password grants + the @supabase/ssr cookie format")
 
-    # ── 1. the unauthorized-access gates (review-round note 2, live)
+    # ── 1. the unauthorized-access gates (live)
     st, _, _, _ = app_get(WIDGET_URL, None)
     check("1 · anonymous → 401 (the session gate)", st == 401, f"HTTP {st}")
 
@@ -396,52 +584,65 @@ def main() -> None:
           abs((trend.get("latestScaleKg") or 0) - latest) < 0.01,
           f"widget={trend.get('latestScaleKg')} own={latest}")
 
-    # ── 6. PERFORMANCE (review-round note 1 — the original ≤500ms, measured)
-    print("\n— performance (the original criterion ≤500ms, measured live) —")
+    # ── 6. PERFORMANCE (the owner's judgment surfaces, p50 AND p95 each)
+    print("\n— performance: the full request time (the criterion) + the "
+          "Server-Timing decomposition (the diagnostic) —")
     walls, totals, auths, gates, widgets_phases = [], [], [], [], []
     walls_404, floors = [], []
     for _ in range(N_PERF_ITERATIONS):
-        st, _, h, ms = app_get(f"{WIDGET_URL}?clientId={member_id}", coach_cookie)
+        st, _, h, w = app_get(f"{WIDGET_URL}?clientId={member_id}", coach_cookie)
         if st == 200:
+            walls.append(w)
             t = parse_server_timing(h)
-            walls.append(ms)
             if "total" in t:
                 totals.append(t["total"])
                 auths.append(t.get("auth", 0.0))
                 gates.append(t.get("gate", 0.0))
                 widgets_phases.append(t.get("widgets", 0.0))
-        st4, _, h4, ms4 = app_get(f"{WIDGET_URL}?clientId={unassigned_id}", coach_cookie)
+        st4, _, h4, w4 = app_get(f"{WIDGET_URL}?clientId={unassigned_id}", coach_cookie)
         if st4 == 404:
-            walls_404.append(ms4)
+            walls_404.append(w4)
         _, _, _, msb = app_get(f"{BASE}/api/build-info", None)
         floors.append(msb)
 
     has_timing = len(totals) == N_PERF_ITERATIONS
-    check("6 · every 200 carries the full Server-Timing decomposition "
-          "(auth/gate/widgets/total)", has_timing,
+    check("6a · every 200 carries the full Server-Timing decomposition "
+          "(auth/gate/widgets/total) — the permanent diagnostic surface",
+          has_timing,
           f"{len(totals)}/{N_PERF_ITERATIONS} responses carried the header")
 
-    if totals:
-        t50, t95 = pctl(totals, 0.5), pctl(totals, 0.95)
-        verdict = t50 <= PERF_CRITERION_MS
-        check("6b · CRITERION 3 (≤500ms) on the route's OWN processing "
-              "(Server-Timing total, live on production)", verdict,
-              f"p50={t50:.0f}ms p95={t95:.0f}ms (threshold {PERF_CRITERION_MS}ms)")
-
-    print("\n— the honest wall-clock decomposition (from THIS measurement "
-          "point) —")
+    # THE CRITERION (order §2): the FULL REQUEST time, honest p50 AND p95 —
+    # the threshold is the plan's original ≤500ms, unchanged.
     if walls:
-        print(f"  widgets wall clock     p50={pctl(walls, 0.5):.0f}ms  "
-              f"p95={pctl(walls, 0.95):.0f}ms")
+        ok = (pctl(walls, 0.5) <= PERF_CRITERION_MS
+              and pctl(walls, 0.95) <= PERF_CRITERION_MS)
+        check("6b · CRITERION 3 (≤500ms) on the FULL REQUEST time — the "
+              "complete GET from this client (cold connection per request: "
+              "fresh TCP+TLS — the conservative bound)", ok,
+              f"{p5095(walls)} (threshold {PERF_CRITERION_MS}ms) · "
+              f"{samples(walls)}")
+
+    # the honest decomposition of the full request (all measured, not assumed)
     if walls_404:
-        print(f"  auth+gate floor (404)  p50={pctl(walls_404, 0.5):.0f}ms  "
-              f"p95={pctl(walls_404, 0.95):.0f}ms")
+        print(f"  auth+gate floor (404 path, cold)   {p5095(walls_404)}")
     if floors:
-        print(f"  platform floor (build-info) p50={pctl(floors, 0.5):.0f}ms")
+        print(f"  platform floor (build-info, cold) {p5095(floors)}")
+    if totals:
+        print(f"  route's OWN processing (Server-Timing total — DIAGNOSTIC) "
+              f"{p5095(totals)}")
     if auths and gates and widgets_phases:
-        print(f"  server-side phases     auth p50={pctl(auths, 0.5):.0f}ms · "
-              f"gate p50={pctl(gates, 0.5):.0f}ms · "
-              f"widgets p50={pctl(widgets_phases, 0.5):.0f}ms")
+        print(f"    server phases (p50): auth {ms(pctl(auths, 0.5))} · "
+              f"gate {ms(pctl(gates, 0.5))} · "
+              f"widgets {ms(pctl(widgets_phases, 0.5))}")
+
+    # ── 7. the browser phase (the panel's ACTUAL display in a real browser)
+    browser_panel_phase(coach_session, member_id)
+
+    # ── 8. build-info evidence (the deployed commit these numbers measured)
+    st, bi, _, _ = app_get(f"{BASE}/api/build-info", None)
+    if st == 200 and isinstance(bi, dict):
+        print(f"\n— measured against production build-info: commit "
+              f"{bi.get('commit', '?')[:8]} checkedAt {bi.get('checkedAt')} —")
 
     print()
     print("RESULT:", "ALL GREEN" if not failures else
