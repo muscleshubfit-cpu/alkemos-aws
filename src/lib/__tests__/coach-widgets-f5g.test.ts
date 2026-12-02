@@ -557,9 +557,11 @@ describe("F5-ج — criterion 2: RLS قراءة مدرب فقط لعملائه �
 /* ═══ 9 — Criterion 3: أداء — تحميل اللوحة ≤500ms ═══════════════════ */
 
 describe("F5-ج — criterion 3: the ≤500ms load rails + the measured bench", () => {
-  it("the two feeds are issued in PARALLEL (no sequential round-trips)", () => {
+  it("the ladder AND the two feeds are issued in PARALLEL (no sequential round-trips in the core's own orchestration)", () => {
     const src = read("src/lib/nutrition/coach-widgets.ts");
-    expect(src).toMatch(/Promise\.all\(\[\s*\n\s*readWeightRows\(/);
+    expect(src).toMatch(
+      /Promise\.all\(\[\s*\n\s*fetchMemberTargets\(userId\),\s*\n\s*readWeightRows\(/,
+    );
   });
 
   it("the reads are capped (a hostile history can never balloon the load)", () => {

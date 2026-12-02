@@ -136,10 +136,20 @@ export async function buildCoachWidgets(
   const sinceIso = new Date(nowMs - COACH_WIDGETS_FEED_DAYS * 86_400_000).toISOString();
   const sinceDay = sinceIso.slice(0, 10);
 
-  // The effective target FIRST (the F5-ب ladder): no target → the
-  // honest no_targets guidance — the window is not computed without
-  // its bar (the F5-ب §2-8 documented decision, applied verbatim).
-  const targets = await fetchMemberTargets(userId);
+  // The target ladder AND the two feeds in PARALLEL (criterion 3: the
+  // load is the ladder + two capped indexed reads — no sequential
+  // round-trips anywhere in this core's own orchestration; the feeds
+  // need no target to be READ, only the window math does).
+  const [targets, weightRows, widgetRows] = await Promise.all([
+    fetchMemberTargets(userId),
+    readWeightRows(userId, sinceIso),
+    readWidgetRows(userId, sinceDay),
+  ]);
+
+  // No target → the honest no_targets guidance — the window is not
+  // computed without its bar (the F5-ب §2-8 documented decision,
+  // applied verbatim). The feeds were still read in parallel with the
+  // ladder (zero waste either way).
   if (!targets) {
     return {
       status: "no_targets",
@@ -149,13 +159,6 @@ export async function buildCoachWidgets(
       micros: null,
     };
   }
-
-  // The two feeds, in PARALLEL (criterion 3: the load is two indexed
-  // capped reads — no joins, no sequential round-trips).
-  const [weightRows, widgetRows] = await Promise.all([
-    readWeightRows(userId, sinceIso),
-    readWidgetRows(userId, sinceDay),
-  ]);
 
   // The window math (pure shared functions — the client-safe module
   // owns every number the browser renders; this core never invents one).
