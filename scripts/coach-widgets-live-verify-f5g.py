@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """coach-widgets-live-verify-f5g.py — COACH-WIDGETS-F5G (stage 560)
-closure-completion LIVE battery (owner order 2026-12-02 «نفّذ استكمال إصلاح
-تحفظات إغلاق المرحلة 560 (F5-ج) في مستودع "muscleshubfit-cpu/alkemos-aws"،
-دون البدء في F5-د… (1) إثبات معيار الأداء على زمن الطلب الكامل، وليس
-"Server-Timing" وحده، مع قياس زمن ظهور اللوحة فعليًا في المتصفح. (2) توثيق
-"p50" و"p95" لكل قياس، والتحقق من شرط ≤500ms وفق تعريف الخطة الأصلي؛ لا
-تغيّر تعريف المعيار لتجاوز الإخفاق. (3) إذا تعذر إثبات الشرط، أصلح سبب
-البطء وأعد القياس، أو وثّق بوضوح أن الشرط لم يتحقق؛ لا تعلن نجاحًا غير
-مثبت…» — the SECOND review round on the 560 closure).
+closure-completion LIVE battery (owner orders 2026-12-02 — SECOND round
+«نفّذ استكمال إصلاح تحفظات إغلاق المرحلة 560 (F5-ج)… (1) إثبات معيار
+الأداء على زمن الطلب الكامل، وليس "Server-Timing" وحده، مع قياس زمن ظهور
+اللوحة فعليًا في المتصفح. (2) توثيق "p50" و"p95" لكل قياس، والتحقق من شرط
+≤500ms وفق تعريف الخطة الأصلي؛ لا تغيّر تعريف المعيار لتجاوز الإخفاق…»
+and THIRD round «استكمل مراجعة وإصلاح تحفظات الجولة الأخيرة… (1) أصلح قياس
+ظهور اللوحة: لا تعتبر وجود عنصر "section" في DOM دليلًا على ظهوره. استخدم
+تحققًا فعليًا من ظهوره المرئي في Chromium، مع التحقق من "visibility"
+و"display" والأبعاد المرئية، ثم أعد القياس الحي ووثّق p50 وp95. (2) لا
+تغيّر عتبة 500ms ولا تعريف معيار الخطة…» — this file carries both rounds'
+judgment surfaces; the third round replaced the appearance surface: DOM
+presence no longer counts as appearance).
 
 Drives the REAL production surface (alkemos.com/api/coach/widgets) with
 the sanctioned QA test-accounts channel (@alkemos-test.com — AGENTS
@@ -30,10 +34,18 @@ the sanctioned QA test-accounts channel (@alkemos-test.com — AGENTS
        7a · the FULL REQUEST time AS THE REAL BROWSER MEASURES IT (the
             panel's own fetch on the warm HTTP/2 connection — Chromium
             resource timing, startTime→responseEnd);
-       7b · the panel's ACTUAL DISPLAY time in the browser (navigation
-            → the panel section visible — a real headless Chromium with
-            the coach's session cookie, the exact bytes the browser
-            client would send).
+       7b · the panel's ACTUAL VISUAL appearance time in the browser
+            (navigation → the panel section VISIBLY RENDERED in real
+            Chromium). DOM presence is NOT appearance (owner's order
+            2026-12-02 «لا تعتبر وجود عنصر "section" في DOM دليلًا على
+            ظهوره»): the in-page recorder only fires when the section is
+            RENDERED — computed `visibility` not hidden/collapse, computed
+            `display` not none, and a REAL visible box (both dimensions
+            ≥1 CSS px via getBoundingClientRect) — and the timestamp is
+            taken at the NEXT PAINT FRAME (requestAnimationFrame), the
+            frame Chromium actually paints the visible panel. The DOM
+            insertion moment is kept as a DIAGNOSTIC only, and every run
+            is cross-checked natively (locator.is_visible + bounding box).
 
      The route's Server-Timing decomposition (auth/gate/widgets/total)
      stays as the DIAGNOSTIC of the route's own server-side processing
@@ -112,26 +124,79 @@ PANEL_SELECTOR = (
     'section[aria-label="لوحة متابعة العميل"]'
 )
 
-# in-page recorder: the exact moment the panel section enters the DOM
-# (performance.now() is ms since the navigation start — timeOrigin).
-# The 10ms interval is the fallback; the MutationObserver is the primary
-# detector. documentElement may not exist at init-script time, so the
-# observer is guarded (the interval always runs).
+# in-page recorder — THIRD review round (owner's order 2026-12-02 «لا تعتبر
+# وجود عنصر "section" في DOM دليلًا على ظهوره»): the OLD §10 observer fired
+# on querySelector alone (DOM insertion), which is NOT visual appearance —
+# an element can sit in the DOM display:none / visibility:hidden / with a
+# zero-size box. The recorder now fires ONLY on ACTUAL visual appearance:
+# computed visibility (not hidden/collapse) + computed display (not none) +
+# a real visible box (getBoundingClientRect, both dimensions ≥1 CSS px), and
+# the timestamp is taken at the NEXT PAINT FRAME (requestAnimationFrame) —
+# the frame Chromium actually paints the visible section. The DOM insertion
+# moment (__panelDomAt) stays as a DIAGNOSTIC, and the visible box at record
+# time is kept as EVIDENCE (__panelVisibleRect). MutationObserver is the
+# primary detector (childList + style/class/hidden attributes — visibility
+# can change without a DOM insertion); the 10ms interval is the fallback.
+# documentElement may not exist at init-script time, so the observer is
+# guarded (the interval always runs).
 PANEL_OBSERVER_JS = """
 (() => {
-  if (window.__panelSeenAt !== undefined) return;
-  window.__panelSeenAt = null;
+  if (window.__panelVisibleAt !== undefined) return;
+  window.__panelVisibleAt = null;   // navigation → the panel VISIBLY rendered
+  window.__panelDomAt = null;      // diagnostic: the section enters the DOM
+  window.__panelVisibleRect = null; // evidence: the visible box when recorded
   const SEL = 'section[aria-label="Client analytics"], section[aria-label="لوحة متابعة العميل"]';
-  const probe = () => {
-    if (document.querySelector(SEL)) { window.__panelSeenAt = performance.now(); return true; }
-    return false;
+  // ACTUAL visual-appearance check — DOM presence alone proves nothing.
+  const visibleEl = () => {
+    for (const el of document.querySelectorAll(SEL)) {
+      if (!el.isConnected) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none') continue;               // not rendered
+      if (cs.visibility === 'hidden' || cs.visibility === 'collapse') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;        // no visible box
+      return el;
+    }
+    return null;
   };
-  if (probe()) return;
-  const iv = setInterval(() => { if (probe()) clearInterval(iv); }, 10);
+  let rafPending = false;
+  const tryRecord = () => {
+    if (window.__panelDomAt === null && document.querySelector(SEL)) {
+      window.__panelDomAt = performance.now();          // diagnostic only
+    }
+    if (window.__panelVisibleAt !== null) {
+      clearInterval(iv); try { obs.disconnect(); } catch (e) {}
+      return;
+    }
+    const el = visibleEl();
+    if (!el || rafPending) return;
+    rafPending = true;
+    // record at the NEXT PAINT FRAME — the moment Chromium paints the
+    // visible panel; if it flipped back hidden before the frame, keep waiting.
+    requestAnimationFrame(() => {
+      rafPending = false;
+      const el2 = visibleEl();
+      if (!el2 || window.__panelVisibleAt !== null) return;
+      const r = el2.getBoundingClientRect();
+      const vw = innerWidth, vh = innerHeight;
+      window.__panelVisibleAt = performance.now();
+      window.__panelVisibleRect = {
+        w: Math.round(r.width), h: Math.round(r.height),
+        inViewport: r.top < vh && r.bottom > 0 && r.left < vw && r.right > 0,
+      };
+      clearInterval(iv); try { obs.disconnect(); } catch (e) {}
+    });
+  };
+  let obs = { disconnect: () => {} };
   try {
-    const obs = new MutationObserver(() => { if (probe()) obs.disconnect(); });
-    obs.observe(document.documentElement, { childList: true, subtree: true });
+    obs = new MutationObserver(tryRecord);
+    obs.observe(document.documentElement, {
+      childList: true, subtree: true, attributes: true,
+      attributeFilter: ['style', 'class', 'hidden'],
+    });
   } catch (e) { /* documentElement not ready yet — the interval is the fallback */ }
+  const iv = setInterval(tryRecord, 10);
+  tryRecord();
 })();
 """
 
@@ -367,16 +432,21 @@ def samples(values: list[float]) -> str:
     return "samples=[" + ", ".join(f"{v:.0f}" for v in values) + "]"
 
 
-# ── the browser phase (the panel's ACTUAL display in a real Chromium) ────
+# ── the browser phase (the panel's ACTUAL VISUAL appearance in Chromium) ──
 
 def browser_panel_phase(coach_session: dict, member_id: str) -> None:
-    """The owner's order §1: measure the panel's actual appearance time
-    in a REAL browser — navigation → panel visible — plus the panel's own
-    fetch duration as the browser itself measured it (resource timing,
-    startTime→responseEnd). Fresh context per run = the cold first-visit
-    experience (no cache, no service worker carry-over)."""
+    """The owner's orders §1 (2026-12-02): measure the panel's actual
+    appearance time in a REAL browser — navigation → the panel section
+    VISIBLY rendered (NOT its mere presence in the DOM: the in-page
+    recorder verifies computed visibility + display + a real visible box
+    and timestamps the NEXT PAINT FRAME), cross-checked natively
+    (locator.is_visible + bounding_box, non-degenerate box enforced) —
+    plus the panel's own fetch duration as the browser itself measured
+    it (resource timing, startTime→responseEnd). Fresh context per run =
+    the cold first-visit experience (no cache, no service worker
+    carry-over)."""
     print("\n— the browser phase (a real headless Chromium, cold context "
-          "per run) —")
+          "per run — appearance = VISIBLY RENDERED, never DOM presence) —")
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -386,7 +456,10 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
               "measurement")
         return
 
-    nav_to_panel: list[float] = []   # navigation → panel section visible
+    nav_to_panel: list[float] = []   # navigation → panel VISIBLY rendered
+    dom_to_visible: list[float] = []  # diagnostic: DOM insertion → visible
+    boxes: list[tuple[int, int]] = [] # evidence: the visible box per run
+    in_vp = 0                         # evidence: runs with box∩viewport ≠ ∅
     browser_req: list[float] = []    # the panel's own fetch, resource timing
     mount_at: list[float] = []       # when the fetch started (page mounted)
     dcls: list[float] = []
@@ -411,9 +484,25 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
             try:
                 page.goto(f"{BASE}/coach/{member_id}", wait_until="commit",
                           timeout=90_000)
+                # Playwright's OWN visibility gate (non-empty box, not
+                # visibility:hidden) — the wait surface stays native.
                 page.wait_for_selector(PANEL_SELECTOR, state="visible",
                                        timeout=90_000)
-                seen = page.evaluate("() => window.__panelSeenAt")
+                # the recorder stamps the NEXT PAINT FRAME, which can
+                # land a frame AFTER Playwright's poll returns — poll for
+                # it briefly (it is already visible, so the frame is due).
+                seen = page.evaluate("() => window.__panelVisibleAt")
+                deadline = time.monotonic() + 10
+                while seen is None and time.monotonic() < deadline:
+                    page.wait_for_timeout(50)
+                    seen = page.evaluate("() => window.__panelVisibleAt")
+                dom_at = page.evaluate("() => window.__panelDomAt")
+                rect = page.evaluate("() => window.__panelVisibleRect")
+                # NATIVE cross-check — independent of the in-page recorder:
+                # Chromium's own visibility + the real bounding box.
+                loc = page.locator(PANEL_SELECTOR).first
+                native_visible = loc.is_visible()
+                native_box = loc.bounding_box()
                 nav = page.evaluate(
                     "() => { const n = performance.getEntriesByType("
                     "'navigation')[0];"
@@ -425,16 +514,41 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
                     ".map(e => ({start: e.startTime, dur: e.duration}))")
                 if seen is None:
                     raise RuntimeError(
-                        "the panel rendered but the in-page recorder never "
-                        "fired (observer regression)")
+                        "the panel is natively visible but the in-page "
+                        "visual-appearance recorder never fired (observer "
+                        "regression)")
+                if not native_visible:
+                    raise RuntimeError(
+                        "the in-page recorder fired but Chromium's native "
+                        "is_visible() disagrees — appearance NOT proven")
+                # the box must be a REAL rendered panel, not a degenerate
+                # sliver that merely satisfies the ≥1px observer floor.
+                bw = int(round((native_box or {}).get("width", 0)))
+                bh = int(round((native_box or {}).get("height", 0)))
+                if bw < 100 or bh < 50:
+                    raise RuntimeError(
+                        f"the panel box is degenerate ({bw}×{bh}px) — "
+                        "rendered but not visibly usable")
                 nav_to_panel.append(float(seen))
+                if dom_at is not None:
+                    dom_to_visible.append(float(seen) - float(dom_at))
+                boxes.append((bw, bh))
+                if rect and rect.get("inViewport"):
+                    in_vp += 1
                 dcls.append(float(nav["dcl"]))
                 loads.append(float(nav["load"]))
-                if entries:
-                    browser_req.append(float(entries[-1]["dur"]))
-                    mount_at.append(float(entries[-1]["start"]))
-                print(f"  run {i + 1}/{N_BROWSER_RUNS}: panel visible "
-                      f"at {seen:.0f}ms · panel fetch {entries[-1]['dur']:.0f}ms "
+                if not entries:
+                    raise RuntimeError(
+                        "the panel rendered but no /api/coach/widgets "
+                        "resource entry was recorded")
+                browser_req.append(float(entries[-1]["dur"]))
+                mount_at.append(float(entries[-1]["start"]))
+                in_vp_run = " in viewport" if (rect and rect.get("inViewport")) else ""
+                dom_str = "n/a" if dom_at is None else f"{float(dom_at):.0f}"
+                print(f"  run {i + 1}/{N_BROWSER_RUNS}: panel VISIBLE at "
+                      f"{seen:.0f}ms (box {bw}×{bh}px{in_vp_run}) · "
+                      f"DOM at {dom_str}ms · "
+                      f"panel fetch {entries[-1]['dur']:.0f}ms "
                       f"(started {entries[-1]['start']:.0f}ms) · "
                       f"DCL {nav['dcl']:.0f}ms")
             except Exception as e:
@@ -444,8 +558,21 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
                 ctx.close()
         browser.close()
 
-    check("7 · every browser run rendered the panel", run_failures == 0,
-          f"{N_BROWSER_RUNS - run_failures}/{N_BROWSER_RUNS} runs")
+    check("7 · every browser run VISIBLY rendered the panel (in-page "
+          "visibility/display/box recorder + native is_visible cross-check "
+          "+ non-degenerate box)", run_failures == 0,
+          f"{N_BROWSER_RUNS - run_failures}/{N_BROWSER_RUNS} runs · "
+          + (f"boxes {min(b[0] for b in boxes)}×{min(b[1] for b in boxes)}–"
+             f"{max(b[0] for b in boxes)}×{max(b[1] for b in boxes)}px · "
+             f"{in_vp}/{len(boxes)} in viewport" if boxes else "no boxes"))
+
+    if dom_to_visible:
+        # the honest diagnostic: how much later than DOM insertion the
+        # panel became VISIBLY rendered (the old §10 surface measured
+        # only the DOM moment — this gap is what that number hid).
+        print(f"  DOM insertion → visually rendered (diagnostic, p50): "
+              f"{ms(pctl(dom_to_visible, 0.5))} "
+              f"(p95 {ms(pctl(dom_to_visible, 0.95))})")
 
     if browser_req:
         ok = (pctl(browser_req, 0.5) <= PERF_CRITERION_MS
@@ -459,8 +586,11 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
     if nav_to_panel:
         ok = (pctl(nav_to_panel, 0.5) <= PERF_CRITERION_MS
               and pctl(nav_to_panel, 0.95) <= PERF_CRITERION_MS)
-        check("7b · CRITERION 3 (≤500ms) on the panel's ACTUAL display in "
-              "the browser (navigation → panel section visible)", ok,
+        check("7b · CRITERION 3 (≤500ms) on the panel's ACTUAL VISUAL "
+              "appearance in the browser (navigation → section VISIBLY "
+              "rendered: visibility+display+visible box verified, stamped "
+              "at the paint frame — DOM presence alone counts for nothing)",
+              ok,
               f"{p5095(nav_to_panel)} (threshold {PERF_CRITERION_MS}ms) · "
               f"{samples(nav_to_panel)}")
 
@@ -470,7 +600,8 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
               f"{ms(pctl(dcls, 0.5))} → panel mounts + fetch starts at "
               f"{ms(pctl(mount_at, 0.5))} (after hydration + the page's own "
               "data fetches) → the panel's own fetch takes "
-              f"{ms(pctl(browser_req, 0.5))} → the section renders")
+              f"{ms(pctl(browser_req, 0.5))} → the section renders and is "
+              "VISIBLY painted")
 
 
 # ── the battery ──────────────────────────────────────────────────────────
