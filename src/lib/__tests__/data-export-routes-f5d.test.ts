@@ -9,7 +9,13 @@ import type { NextRequest } from "next/server";
  * frame: owner order 2026-12-02 «راجع ونفّذ معالجة الملاحظات
  * المكتشفة في F5-د» (the byte-measured cap with the pre-read
  * Content-Length guard — remark 1; a failed DB read answers 502
- * JSON and NEVER a success file — remark 2).
+ * JSON and NEVER a success file — remark 2) — and the
+ * review-CONTINUATION frame: owner order 2026-12-02 «واصل معالجة
+ * مراجعة F5-د» (the import's conflict reads are FAIL-CLOSED: an
+ * errored id/barcode check refuses the whole import with 502 and
+ * ZERO inserts — unverified is not conflict-free; and a malformed
+ * CSV is refused 422 with the strict scanner's line-numbered
+ * error, zero inserts).
  *
  * THE SECURITY MODEL, pinned here behaviorally: both export routes
  * read member data through the SERVICE-ROLE client (which bypasses
@@ -23,9 +29,12 @@ import type { NextRequest } from "next/server";
  *                        (the honest 404; admins pass) → rate limit →
  *                        build(clientId);
  *   /api/coach/food-import: requireCoach → rate limit → body caps →
- *                        parse (422 on ANY error) → id/barcode
- *                        conflict check (422) → ONE atomic insert into
- *                        food_catalog.
+ *                        parse (422 on ANY error — including the
+ *                        strict RFC-4180 structural refusals) →
+ *                        id/barcode conflict check (422 on a real
+ *                        conflict; 502 conflict_check_failed when the
+ *                        CHECK ITSELF cannot be read — fail-closed) →
+ *                        ONE atomic insert into food_catalog.
  *
  * Every test drives the REAL route handler with one caller identity
  * and proves the export build / the insert are NEVER reached on any
@@ -44,6 +53,15 @@ vi.mock("@/lib/rate-limit", () => ({
 const tableData: Record<string, Array<Record<string, unknown>>> = {};
 const tableReads: string[] = [];
 const writeAttempts: string[] = [];
+// review-continuation — surgical read-failure injection for the
+// conflict-check reads: keyed by "<table>.<in-column>" (food_catalog.id
+// vs food_catalog.barcode), so a test can fail EXACTLY one of the two
+// conflict queries and prove the other was never reached
+const readFailures: Record<string, string> = {};
+// review-continuation — the .in()-column recorder (which conflict
+// query ran — proves the barcode check never executes after the ids
+// check fails)
+const inCalls: string[] = [];
 
 vi.mock("@/lib/supabase/admin", () => ({
   isSupabaseAdminConfigured: true,
@@ -68,13 +86,28 @@ function makeTableChain(table: string): Record<string, unknown> {
   chain.then = (
     onFulfilled: (v: unknown) => unknown,
     onRejected?: (r: unknown) => unknown,
-  ) => Promise.resolve({ data: rows(), error: null }).then(onFulfilled, onRejected);
+  ) => {
+    // review-continuation — a read whose .in()-column carries an
+    // injected failure resolves with the DB error (data: null):
+    // the conflict check that the route destructures `error` from
+    const failed = inCalls.filter((c) => readFailures[c]).map((c) => readFailures[c])[0];
+    const outcome =
+      failed !== undefined
+        ? { data: null, error: { message: failed } }
+        : { data: rows(), error: null };
+    return Promise.resolve(outcome).then(onFulfilled, onRejected);
+  };
   chain.select = vi.fn(() => chain);
   chain.eq = vi.fn((column: string, value: unknown) => {
     filters.push([column, value]);
     return chain;
   });
-  for (const m of ["in", "order", "limit", "gte"]) {
+  // review-continuation — the .in() recorder (the conflict-query key)
+  chain.in = vi.fn((column: string) => {
+    inCalls.push(`${table}.${column}`);
+    return chain;
+  });
+  for (const m of ["order", "limit", "gte"]) {
     (chain as Record<string, unknown>)[m] = vi.fn(() => chain);
   }
   chain.maybeSingle = vi.fn(async () => ({ data: rows()[0] ?? null, error: null }));
@@ -131,6 +164,8 @@ beforeEach(() => {
   for (const k of Object.keys(tableData)) delete tableData[k];
   tableReads.length = 0;
   writeAttempts.length = 0;
+  for (const k of Object.keys(readFailures)) delete readFailures[k];
+  inCalls.length = 0;
 });
 
 const res401 = new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
@@ -412,5 +447,111 @@ describe("F5-د route — /api/coach/food-import (staff, atomic, conflict-honest
     const body = (await res.json()) as { errors: string[] };
     expect(body.errors[0]).not.toContain("size cap");
     expect(writeAttempts).toEqual([]);
+  });
+
+  /* ── review-CONTINUATION (owner order 2026-12-02 «واصل معالجة مراجعة
+   * F5-د») — fail-closed conflict reads + malformed-CSV refusals: the
+   * REAL route handler with a DB read that ERRORS and files that are
+   * structurally broken; every case proves ZERO inserts. ── */
+
+  it("review-continuation — a FAILED id-conflict read → 502 conflict_check_failed, ZERO inserts, and the barcode query never ran (fail-closed: unverified ≠ conflict-free)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    readFailures["food_catalog.id"] = "connection reset"; // the ids check dies
+    const res = await foodImportPOST(req("https://alkemos.com/api/coach/food-import", VALID_BODY));
+    expect(res.status).toBe(502);
+    const body = (await res.json()) as {
+      ok: boolean;
+      code: string;
+      error: string;
+      errorEn: string;
+      errors: string[];
+    };
+    expect(body.ok).toBe(false);
+    expect(body.code).toBe("conflict_check_failed");
+    expect(body.errorEn).toContain("no rows were inserted");
+    expect(body.errors[0]).toContain("Conflict check (ids) failed: connection reset");
+    // the import was refused BEFORE the write — unverified conflict-freedom
+    // never became a green light (the old `?? []` swallowed exactly this)
+    expect(writeAttempts).toEqual([]);
+    // the route returned at the FIRST failed check — the barcode query
+    // was never even issued
+    expect(inCalls).toEqual(["food_catalog.id"]);
+  });
+
+  it("review-continuation — a FAILED barcode-conflict read → 502 conflict_check_failed, ZERO inserts (the second check is fail-closed too)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    readFailures["food_catalog.barcode"] = "statement timeout";
+    const res = await foodImportPOST(
+      req("https://alkemos.com/api/coach/food-import", {
+        format: "csv",
+        content: "name,calories,protein,carbs,fat,barcode\nRice,130,2.8,28,0.4,6291234567890",
+      }),
+    );
+    expect(res.status).toBe(502);
+    const body = (await res.json()) as { ok: boolean; code: string; errors: string[] };
+    expect(body.ok).toBe(false);
+    expect(body.code).toBe("conflict_check_failed");
+    expect(body.errors[0]).toContain("Conflict check (barcodes) failed: statement timeout");
+    expect(writeAttempts).toEqual([]);
+    // both checks ran (the ids one succeeded) — the failure is surgical
+    expect(inCalls).toEqual(["food_catalog.id", "food_catalog.barcode"]);
+  });
+
+  it("review-continuation — a file whose conflict reads BOTH succeed still imports (the failure injection is surgical — a healthy read must not block)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    tableData["food_catalog"] = []; // no conflicts, no failures injected
+    const res = await foodImportPOST(req("https://alkemos.com/api/coach/food-import", VALID_BODY));
+    expect(res.status).toBe(200);
+    expect(writeAttempts).toEqual(["food_catalog.insert"]);
+  });
+
+  it("review-continuation — a malformed CSV (unclosed quote) → 422 with the scanner's line-numbered structural error, ZERO inserts (the real parse path)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    const res = await foodImportPOST(
+      req("https://alkemos.com/api/coach/food-import", {
+        format: "csv",
+        content: "name,calories,protein,carbs,fat\n\"Rice,130,2.8,28,0.4",
+      }),
+    );
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { ok: boolean; errors: string[] };
+    expect(body.ok).toBe(false);
+    expect(body.errors[0]).toContain("Line 2: unclosed quoted field");
+    expect(body.errors[0]).toContain("RFC 4180");
+    expect(writeAttempts).toEqual([]); // corrupted data never reaches the DB
+    // the conflict queries never ran either — the file never parsed
+    expect(inCalls).toEqual([]);
+  });
+
+  it("review-continuation — a misplaced-quote CSV → 422 with the honest structural error, ZERO inserts", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    const res = await foodImportPOST(
+      req("https://alkemos.com/api/coach/food-import", {
+        format: "csv",
+        content: "name,calories,protein,carbs,fat\nRi\"ce,130,2.8,28,0.4",
+      }),
+    );
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { errors: string[] };
+    expect(body.errors[0]).toContain("Line 2: misplaced quote inside an unquoted field");
+    expect(writeAttempts).toEqual([]);
+    expect(inCalls).toEqual([]);
+  });
+
+  it("review-continuation — one invalid ROW in an otherwise-parsing file → 422, ZERO inserts (validation failure is atomic at the route: the parser's partial preview is never written)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    // the parser HONESTLY reports the two rows it would import alongside
+    // the row error (pinned in the canary) — the route must refuse the
+    // whole file: the insert is never reached
+    const res = await foodImportPOST(
+      req("https://alkemos.com/api/coach/food-import", {
+        format: "csv",
+        content: "name,calories,protein,carbs,fat\nRice,130,2.8,28,0.4\nOats,389,16.9,66,6.9\nBad,-5,1,1,1",
+      }),
+    );
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { errors: string[] };
+    expect(body.errors[0]).toContain("Row 4: invalid or negative required macro(s)");
+    expect(writeAttempts).toEqual([]); // ZERO of the 3 rows (not even the 2 valid ones)
   });
 });

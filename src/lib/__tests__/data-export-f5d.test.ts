@@ -11,7 +11,10 @@ import { join } from "node:path";
  * معالجة الملاحظات المكتشفة في F5-د» — section 8 below pins the five
  * detected remarks: byte-measured caps · DB read errors never yield
  * a success file · paged full export · the Excel formula-injection
- * guard · the UTC stamp law).
+ * guard · the UTC stamp law) — and the review-CONTINUATION frame:
+ * owner order 2026-12-02 «واصل معالجة مراجعة F5-د» (section 9 below
+ * pins the strict RFC-4180 quote law — unclosed/misplaced quotes are
+ * structural refusals — and the route's fail-closed conflict reads).
  *
  * Pins the THREE acceptance criteria of 04-PHASED-PLAN-AR.md §F5-د
  * («النطاق: تصدير CSV لبيانات العميل (يوميات + قياسات) من سطح
@@ -919,5 +922,129 @@ describe("F5-د review-fixes — the five detected remarks (owner order 2026-12-
     const staleStamp = ["owner", "order", "2026-12-03"].join(" ");
     expect(read("src/lib/__tests__/data-export-f5d.test.ts")).not.toContain(staleStamp);
     expect(read("src/lib/__tests__/data-export-routes-f5d.test.ts")).not.toContain(staleStamp);
+  });
+});
+
+describe("F5-د review-continuation — strict RFC-4180 quotes + fail-closed conflict reads (owner order 2026-12-02)", () => {
+  /* ── the STRICT quote law: malformed structure is a structural
+   * refusal with the line number — never silently repaired into
+   * truncated/garbled rows (the old scanner accepted all three
+   * malformations; each pinned here through the REAL parse path). ── */
+
+  it("an UNCLOSED quote at end-of-file → the file is rejected with its line number (the old scanner emitted the truncated field as a row)", () => {
+    const csv = "name,calories,protein,carbs,fat\n\"Rice,130,2.8,28,0.4";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]); // atomic: zero rows survive a structural break
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Line 2: unclosed quoted field");
+    expect(errors[0]).toContain("RFC 4180");
+  });
+
+  it("an unclosed quote on a LATER line carries THAT line's number (the accounting survives multi-line files)", () => {
+    const csv = "name,calories,protein,carbs,fat\nRice,130,2.8,28,0.4\nOats,389,16.9,66,6.9\n\"Milk,61,3.2,4.8,3.3";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors[0]).toContain("Line 4: unclosed quoted field");
+  });
+
+  it("a MISPLACED quote inside an unquoted field → rejected (a bare quote is not literal data — RFC 4180 requires the whole field quoted and inner quotes doubled)", () => {
+    const csv = 'name,calories,protein,carbs,fat\nRi"ce,130,2.8,28,0.4';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Line 2: misplaced quote inside an unquoted field");
+    expect(errors[0]).toContain('doubled ("")');
+  });
+
+  it("a leading space before an opening quote → rejected the same way (a quoted field must start at the field's very start)", () => {
+    const csv = 'name,calories,protein,carbs,fat\n "Rice",130,2.8,28,0.4';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors[0]).toContain("Line 2: misplaced quote inside an unquoted field");
+  });
+
+  it("STRAY content after a closing quote → rejected ('\"Rice\"x' is neither a quoted nor a plain field)", () => {
+    const csv = 'name,calories,protein,carbs,fat\n"Rice"x,130,2.8,28,0.4';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Line 2: stray content after a closing quote");
+  });
+
+  it("a quoted field spanning lines is STILL legal (the strict machine did not tighten the legal quoted cases)", () => {
+    const csv = 'name,calories,protein,carbs,fat\n"Multi\nline food",10,1,1,1';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows[0].name).toBe("Multi\nline food");
+  });
+
+  it("REGRESSION — well-formed quoted fields parse EXACTLY as before: embedded commas, doubled quotes, a fully-quoted header", () => {
+    const csv = [
+      '"name","calories","protein","carbs","fat"',
+      '"Yogurt, greek",59,10,3.6,0.4',
+      '"Say ""pure"" honey",304,0.3,82,0',
+    ].join("\n");
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].name).toBe("Yogurt, greek");
+    expect(rows[1].name).toBe('Say "pure" honey');
+  });
+
+  it("CRLF records and a quoted multi-line field keep the honest ROW numbering for later per-row errors (the line accounting is unchanged)", () => {
+    const csv =
+      "name,calories,protein,carbs,fat\r\nRice,130,2.8,28,0.4\r\n\"Milk,\r\nwhole\",61,3.2,4.8,3.3\r\nBad,-5,1,1,1\r\n";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    // the structural scan passes (the file IS well-formed RFC 4180)…
+    expect(errors).toHaveLength(1);
+    // …and the per-row validation keeps its honest number: the Milk record
+    // spans lines 3-4 (its embedded newline counts), so Bad is record 5
+    expect(errors[0]).toContain("Row 5: invalid or negative required macro(s)");
+    // the parser reports the two VALID rows it would import — the ROUTE is
+    // the atomic surface: one bad row → 422 with the full list, zero inserts
+    expect(rows).toHaveLength(2);
+    expect(rows[1].name).toBe("Milk,\r\nwhole");
+  });
+
+  it("the structural refusal wins BEFORE any row validation (a broken file never reaches per-row checks)", () => {
+    // unclosed quote AND an invalid negative macro later in the same file —
+    // the scanner's structural error is the verdict, rows stay zero
+    const csv = 'name,calories,protein,carbs,fat\n"Rice,130,2.8,28,0.4\nBad,-5,1,1,1';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("unclosed quoted field");
+    expect(errors[0]).not.toContain("macro");
+  });
+
+  it("the scanner's rejection is surfaced by the ROUTE contract (422, error list, zero inserts — pinned in the route suite) and the parser never repairs: source pin", () => {
+    const src = read("src/lib/food-import-parser.ts");
+    // the scanner returns an ERROR CHANNEL (never a silently-repaired row set)
+    expect(src).toContain("errors: string[]");
+    expect(src.match(/return \{ rows: \[\], errors \};/g)?.length).toBe(3); // unclosed · misplaced · stray
+    // the three structural verdicts exist verbatim
+    expect(src).toContain("unclosed quoted field");
+    expect(src).toContain("misplaced quote inside an unquoted field");
+    expect(src).toContain("stray content after a closing quote");
+    // the CSV importer short-circuits on the scanner's errors
+    expect(src).toContain("if (scanErrors.length > 0)");
+  });
+
+  /* ── the route: FAIL-CLOSED conflict reads (source pin — the
+   * behavioral proof lives in the route suite) ── */
+
+  it("the route is FAIL-CLOSED on conflict reads: both queries destructure error and answer conflict_check_failed BEFORE the insert (source pin)", () => {
+    const src = read("src/app/api/coach/food-import/route.ts");
+    expect(src).toContain("conflict_check_failed");
+    expect(src.match(/error: (?:idCheckError|barcodeCheckError)/g)?.length).toBe(2);
+    // both 502 fail-closed returns sit BEFORE the single batch insert
+    const insertAt = src.indexOf(".insert(rows)");
+    const firstFailAt = src.indexOf("conflict_check_failed");
+    const lastFailAt = src.lastIndexOf("conflict_check_failed");
+    expect(firstFailAt).toBeGreaterThan(-1);
+    expect(lastFailAt).toBeLessThan(insertAt);
+    // the swallowed-read shape is gone (the `?? []`-on-error defect)
+    expect(src).not.toMatch(/const \{ data: existingIds \} =/);
+    expect(src).not.toMatch(/const \{ data: existingBarcodes \} =/);
   });
 });

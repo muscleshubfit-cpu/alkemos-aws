@@ -453,8 +453,15 @@ is **proprietary and confidential** (see [License](#-license)).
   catalog schema (the build pipeline's own csv-food-parser laws adapted
   into `src/lib/food-import-parser.ts`) and imports ATOMICALLY: any
   row error, id conflict or barcode conflict → the whole file is
-  rejected with the full honest error list and ZERO rows inserted; a
-  fully-valid file lands as ONE batch into `food_catalog` tagged
+  rejected with the full honest error list and ZERO rows inserted; the
+  CSV scanner is STRICT RFC 4180 (an unclosed quote, a quote inside an
+  unquoted field or stray content after a closing quote is a structural
+  refusal with its line number — malformed files are rejected, never
+  silently repaired into garbled rows), and the conflict checks are
+  FAIL-CLOSED (a conflict query that itself ERRS answers 502
+  `conflict_check_failed` with zero inserts — unverified conflict-freedom
+  is never assumed). A fully-valid file lands as ONE batch into
+  `food_catalog` tagged
   `source='staff_import'`, `accuracy_tier=1` (hand-curated), default
   region `EG` (per-row overridable). `perServing`-basis rows are
   honestly REJECTED (the runtime catalog reader treats every
@@ -463,12 +470,14 @@ is **proprietary and confidential** (see [License](#-license)).
   (the accepted schema is food columns only — decision 03 §1-14). The
   admin UI home is `/admin/food-import` (bilingual, with the file
   picker + the honest accept/reject outcome panel). Canaries
-  `src/lib/__tests__/data-export-f5d.test.ts` (61) +
-  `src/lib/__tests__/data-export-routes-f5d.test.ts` (22) pin all
+  `src/lib/__tests__/data-export-f5d.test.ts` (72) +
+  `src/lib/__tests__/data-export-routes-f5d.test.ts` (28) pin all
   three acceptance criteria (owner-exclusivity + rate limits · zero
   user-record imports · the honest accept/reject) plus the five
   review-fix rounds (byte caps · read-error honesty · paged full
-  export · the Excel injection guard · the UTC stamp law).
+  export · the Excel injection guard · the UTC stamp law) and the
+  review-continuation round (strict RFC-4180 quotes · fail-closed
+  conflict reads).
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI

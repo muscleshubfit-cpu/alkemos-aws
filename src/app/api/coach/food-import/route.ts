@@ -21,7 +21,11 @@ import {
  * المكتشفة في F5-د» (the size cap is measured in UTF-8 BYTES —
  * the pre-read guard rejects a guaranteed-overflow body BEFORE the
  * request body is read, the exact byte check runs before any
- * parsing — remark 1).
+ * parsing — remark 1) — and the review-CONTINUATION frame: owner
+ * order 2026-12-02 «واصل معالجة مراجعة F5-د» (the conflict-check
+ * reads are FAIL-CLOSED: an errored read is an explicit 502 with
+ * ZERO inserts — conflict-freedom that could not be verified is
+ * never assumed).
  *
  * POST /api/coach/food-import  body: { format: "csv" | "json", content: string }
  *   → 200 { ok: true, inserted, rows } — every parsed row inserted into
@@ -187,16 +191,34 @@ export async function POST(request: NextRequest) {
   const rows = parsed.rows;
 
   // 2) conflict check — honest id/barcode rejections (an import never
-  //    overwrites an existing catalog row)
+  //    overwrites an existing catalog row) — and FAIL-CLOSED (the
+  //    review-continuation frame's law): a conflict query that
+  //    ERRORS means conflict-freedom is UNVERIFIED, and unverified is
+  //    NOT conflict-free — the import is refused outright with an
+  //    explicit 502 and ZERO rows inserted. The old shape swallowed
+  //    the read error (`data ?? []`) and treated a dead read as an
+  //    all-clear — the exact inversion this round removes.
   const conflictErrors: string[] = [];
   const ids = rows.map((r) => r.id);
   const barcodes = rows.map((r) => r.barcode).filter((b): b is string => b !== null);
 
   if (ids.length > 0) {
-    const { data: existingIds } = await supabaseAdmin
+    const { data: existingIds, error: idCheckError } = await supabaseAdmin
       .from("food_catalog")
       .select("id")
       .in("id", ids);
+    if (idCheckError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "conflict_check_failed",
+          error: "تعذّر التحقق من تعارض المعرفات — لم يُدرَج أي صف",
+          errorEn: "Id-conflict check could not be verified — no rows were inserted",
+          errors: [`Conflict check (ids) failed: ${idCheckError.message}`],
+        },
+        { status: 502 },
+      );
+    }
     for (const hit of existingIds ?? []) {
       conflictErrors.push(
         `id "${hit.id}" already exists in the catalog — an import never overwrites an existing row`,
@@ -204,10 +226,22 @@ export async function POST(request: NextRequest) {
     }
   }
   if (barcodes.length > 0) {
-    const { data: existingBarcodes } = await supabaseAdmin
+    const { data: existingBarcodes, error: barcodeCheckError } = await supabaseAdmin
       .from("food_catalog")
       .select("id,barcode")
       .in("barcode", barcodes);
+    if (barcodeCheckError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "conflict_check_failed",
+          error: "تعذّر التحقق من تعارض الباركود — لم يُدرَج أي صف",
+          errorEn: "Barcode-conflict check could not be verified — no rows were inserted",
+          errors: [`Conflict check (barcodes) failed: ${barcodeCheckError.message}`],
+        },
+        { status: 502 },
+      );
+    }
     for (const hit of existingBarcodes ?? []) {
       conflictErrors.push(
         `barcode "${hit.barcode}" already exists in the catalog (row ${hit.id}) — an import never overwrites an existing row`,

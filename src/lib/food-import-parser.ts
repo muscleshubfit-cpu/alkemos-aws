@@ -6,7 +6,13 @@
  * CSV/JSON للإدارة/المدرب (بتحقق مخطط — csv-food-parser مكيّف)»] —
  * review-fixes frame: owner order 2026-12-02 «راجع ونفّذ معالجة
  * الملاحظات المكتشفة في F5-د» (the size caps are measured in
- * UTF-8 BYTES before any content is parsed — remark 1).
+ * UTF-8 BYTES before any content is parsed — remark 1) — and the
+ * review-CONTINUATION frame: owner order 2026-12-02 «واصل معالجة
+ * مراجعة F5-د» (the RFC-4180 scanner is STRICT about quotes — an
+ * unclosed quote, a quote inside an unquoted field or stray content
+ * after a closing quote is a STRUCTURAL error and the whole file is
+ * rejected with its line number, never parsed into truncated or
+ * garbled rows).
  *
  * The build pipeline's own csv-food-parser (scripts/food-catalog/src/
  * csv-food-parser.ts — the F3-أ frame's repo-owned code) ADAPTED to
@@ -251,11 +257,33 @@ function toCatalogRow(input: {
   };
 }
 
-/* ── RFC 4180 (the build parser's parser, verbatim) ───────────────── */
+/* ── RFC 4180 — the STRICT quote law (review-continuation frame) ──── */
 
-function parseRfc4180Rows(text: string): Array<{ rowNumber: number; fields: string[] }> {
+/** Scan CSV text per RFC 4180 with the STRICT quote discipline:
+ * a double quote is legal ONLY as (a) the OPENING of a quoted field
+ * at the field's very start, (b) the doubled "" escape inside a
+ * quoted field, or (c) the CLOSING of the quoted field — and after
+ * a closing quote only the comma, a record separator or end-of-file
+ * may follow. Everything else is a STRUCTURAL error and the whole
+ * file is rejected with its line number:
+ *   - an UNCLOSED quote at end-of-file (the old scanner emitted the
+ *     truncated field as if the file were well-formed — accepting
+ *     corrupted data as a valid row);
+ *   - a MISPLACED quote inside an unquoted field (the old scanner
+ *     appended it as a literal character — garbling the field and
+ *     shifting every column after it);
+ *   - STRAY content after a closing quote (the old scanner glued it
+ *     onto the field — `"a"x` read as `ax`).
+ * The scanner returns errors instead of silently repairing: a file
+ * that is not RFC-4180-shaped never reaches row validation at all
+ * (the route answers 422 with these messages and inserts NOTHING). */
+function parseRfc4180Rows(text: string): {
+  rows: Array<{ rowNumber: number; fields: string[] }>;
+  errors: string[];
+} {
   const cleanText = text.startsWith("\uFEFF") ? text.slice(1) : text;
   const rows: Array<{ rowNumber: number; fields: string[] }> = [];
+  const errors: string[] = [];
 
   let fields: string[] = [];
   let field = "";
@@ -263,16 +291,39 @@ function parseRfc4180Rows(text: string): Array<{ rowNumber: number; fields: stri
   let currentRowNumber = 1;
   let rowStartLine = 1;
 
+  const endRecord = () => {
+    fields.push(field);
+    if (fields.some((f) => f.trim().length > 0)) {
+      rows.push({ rowNumber: rowStartLine, fields });
+    }
+    fields = [];
+    field = "";
+    currentRowNumber++;
+    rowStartLine = currentRowNumber;
+  };
+
   for (let i = 0; i < cleanText.length; i++) {
     const ch = cleanText[i];
 
     if (inQuotes) {
       if (ch === '"') {
         if (cleanText[i + 1] === '"') {
+          // the RFC-4180 doubled-quote escape: "" inside a quoted
+          // field is ONE literal quote character
           field += '"';
           i++;
         } else {
+          // the closing quote — only the delimiter, a record
+          // separator or end-of-file may follow it
           inQuotes = false;
+          const next = cleanText[i + 1];
+          if (next !== undefined && next !== "," && next !== "\r" && next !== "\n") {
+            errors.push(
+              `Line ${currentRowNumber}: stray content after a closing quote — ` +
+                `RFC 4180 allows only a comma or a record separator after a quoted field closes`,
+            );
+            return { rows: [], errors };
+          }
         }
       } else {
         if (ch === "\n") currentRowNumber++;
@@ -281,9 +332,19 @@ function parseRfc4180Rows(text: string): Array<{ rowNumber: number; fields: stri
       continue;
     }
 
-    if (ch === '"' && field.length === 0) {
-      inQuotes = true;
-      continue;
+    if (ch === '"') {
+      // a quote is legal ONLY as the opening of a quoted field at
+      // the field's very start (field.length === 0); a quote in the
+      // middle of an unquoted field is the RFC-4180 violation
+      if (field.length === 0) {
+        inQuotes = true;
+        continue;
+      }
+      errors.push(
+        `Line ${currentRowNumber}: misplaced quote inside an unquoted field — ` +
+          `RFC 4180 requires the whole field to be quoted and inner quotes doubled ("")`,
+      );
+      return { rows: [], errors };
     }
 
     if (ch === ",") {
@@ -296,18 +357,21 @@ function parseRfc4180Rows(text: string): Array<{ rowNumber: number; fields: stri
       if (ch === "\r" && cleanText[i + 1] === "\n") {
         i++;
       }
-      fields.push(field);
-      if (fields.some((f) => f.trim().length > 0)) {
-        rows.push({ rowNumber: rowStartLine, fields });
-      }
-      fields = [];
-      field = "";
-      currentRowNumber++;
-      rowStartLine = currentRowNumber;
+      endRecord();
       continue;
     }
 
     field += ch;
+  }
+
+  if (inQuotes) {
+    // the file ended INSIDE a quoted field — every field after the
+    // opening quote was swallowed as field content: unrecoverable
+    errors.push(
+      `Line ${rowStartLine}: unclosed quoted field — ` +
+        `RFC 4180 requires every opening quote to be closed before end-of-file`,
+    );
+    return { rows: [], errors };
   }
 
   if (field.length > 0 || fields.length > 0) {
@@ -317,7 +381,7 @@ function parseRfc4180Rows(text: string): Array<{ rowNumber: number; fields: stri
     }
   }
 
-  return rows;
+  return { rows, errors };
 }
 
 /* ── the CSV importer ─────────────────────────────────────────────── */
@@ -336,7 +400,13 @@ export function parseFoodImportCsv(csvText: string): FoodImportParseResult {
     };
   }
 
-  const parsedRows = parseRfc4180Rows(csvText);
+  // the STRICT scan comes FIRST: a structurally-malformed file is
+  // rejected with its line number before any row validation — the
+  // scanner's errors short-circuit the whole parse (rows: [])
+  const { rows: parsedRows, errors: scanErrors } = parseRfc4180Rows(csvText);
+  if (scanErrors.length > 0) {
+    return { rows, errors: scanErrors };
+  }
   if (parsedRows.length === 0) {
     return { rows, errors: ["CSV input contains no rows"] };
   }
