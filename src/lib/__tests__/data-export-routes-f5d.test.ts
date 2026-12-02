@@ -4,8 +4,12 @@ import type { NextRequest } from "next/server";
 /**
  * data-export-routes-f5d.test.ts — the F5-د route suite (the F5-ج
  * review-round route-suite precedent, applied to this item's three
- * surfaces on owner order 2026-12-03 «نفّذ البند التالي غير المنفذ
- * حسب ترتيب الخطة المعتمدة في المستودع»).
+ * surfaces on owner order 2026-12-02 «نفّذ البند التالي غير المنفذ
+ * حسب ترتيب الخطة المعتمدة في المستودع») — and the review-fixes
+ * frame: owner order 2026-12-02 «راجع ونفّذ معالجة الملاحظات
+ * المكتشفة في F5-د» (the byte-measured cap with the pre-read
+ * Content-Length guard — remark 1; a failed DB read answers 502
+ * JSON and NEVER a success file — remark 2).
  *
  * THE SECURITY MODEL, pinned here behaviorally: both export routes
  * read member data through the SERVICE-ROLE client (which bypasses
@@ -104,6 +108,7 @@ import { POST as foodImportPOST } from "@/app/api/coach/food-import/route";
 import { requireUser, requireCoach } from "@/lib/auth-server";
 import { rateLimit } from "@/lib/rate-limit";
 import { buildDataExport } from "@/lib/nutrition/data-export";
+import { FOOD_IMPORT_MAX_BYTES } from "@/lib/food-import-parser";
 
 const AUTHED = { id: "staff-1", role: "coach", email: "c@alkemos.com" };
 const ADMIN = { id: "admin-1", role: "admin", email: "a@alkemos.com" };
@@ -166,6 +171,31 @@ describe("F5-د route — /api/my/export (the member's own rows)", () => {
       expect.any(Number),
     );
   });
+
+  // review-fixes remark 2 — a failed DB read answers 502 JSON, NEVER a
+  // success file (a header-only CSV with 200 would claim «your export
+  // is empty» about data the server could not even read)
+  it("review-fixes remark 2 — a failed build → 502 JSON: no CSV, no attachment, no X-Export-Rows — just the honest bilingual error", async () => {
+    vi.mocked(requireUser).mockResolvedValue(MEMBER as never);
+    vi.mocked(buildDataExport).mockRejectedValueOnce(new Error("connection closed"));
+    const res = await myExportGET(req("https://alkemos.com/api/my/export"));
+    expect(res.status).toBe(502);
+    expect(res.headers.get("Content-Type")).toContain("application/json");
+    // NO file was created for the failed read
+    expect(res.headers.get("Content-Disposition")).toBeNull();
+    expect(res.headers.get("X-Export-Rows")).toBeNull();
+    const body = (await res.json()) as {
+      ok: boolean;
+      code: string;
+      error: string;
+      errorEn: string;
+      detail: string;
+    };
+    expect(body.ok).toBe(false);
+    expect(body.code).toBe("export_read_failed");
+    expect(body.errorEn).toContain("no file was created");
+    expect(body.detail).toContain("connection closed");
+  });
 });
 
 /* ── /api/coach/export ───────────────────────────────────────────── */
@@ -213,6 +243,22 @@ describe("F5-د route — /api/coach/export (the coach-over gate)", () => {
     const res = await coachExportGET(req(`https://alkemos.com/api/coach/export?clientId=${CLIENT}`));
     expect(res.status).toBe(200);
     expect(vi.mocked(buildDataExport)).toHaveBeenCalledWith(CLIENT);
+  });
+
+  // review-fixes remark 2 — the same honest 502 on the coach surface
+  it("review-fixes remark 2 — a failed build on the coach surface → 502 JSON, no file", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    tableData["coach_assignments"] = [];
+    vi.mocked(buildDataExport).mockRejectedValueOnce(new Error("statement timeout"));
+    const res = await coachExportGET(req(`https://alkemos.com/api/coach/export?clientId=${CLIENT}`));
+    expect(res.status).toBe(502);
+    expect(res.headers.get("Content-Type")).toContain("application/json");
+    expect(res.headers.get("Content-Disposition")).toBeNull();
+    expect(res.headers.get("X-Export-Rows")).toBeNull();
+    const body = (await res.json()) as { ok: boolean; code: string; errorEn: string };
+    expect(body.ok).toBe(false);
+    expect(body.code).toBe("export_read_failed");
+    expect(body.errorEn).toContain("no file was created");
   });
 
   it("the assignment gate is queried with BOTH ids (the coach-over relation, both directions)", async () => {
@@ -313,5 +359,58 @@ describe("F5-د route — /api/coach/food-import (staff, atomic, conflict-honest
     await foodImportPOST(req("https://alkemos.com/api/coach/food-import", VALID_BODY));
     const writtenTables = writeAttempts.map((w) => w.split(".")[0]);
     expect(new Set(writtenTables)).toEqual(new Set(["food_catalog"]));
+  });
+
+  // review-fixes remark 1 — the size cap measured in UTF-8 BYTES, with
+  // the PRE-READ guard: a guaranteed-overflow body is refused BEFORE the
+  // request body is read into memory
+  it("review-fixes remark 1 — a body whose Content-Length is guaranteed overflow (beyond 6×cap + 4KB) → 413 BEFORE the body is read (request.json never called)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    const jsonSpy = vi.fn(async () => ({ format: "csv", content: "x" }));
+    const request = {
+      nextUrl: new URL("https://alkemos.com/api/coach/food-import"),
+      headers: new Headers({
+        "content-length": String(FOOD_IMPORT_MAX_BYTES * 6 + 4096 + 1),
+      }),
+      json: jsonSpy,
+    } as unknown as NextRequest;
+    const res = await foodImportPOST(request);
+    expect(res.status).toBe(413);
+    expect(jsonSpy).not.toHaveBeenCalled(); // the body was NEVER read
+    expect(writeAttempts).toEqual([]);
+  });
+
+  it("review-fixes remark 1 — a body whose Content-Length fits the worst-case legal envelope falls through to the exact byte check (no early false rejection)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    // a legal 42-byte body — the pre-read guard must NOT fire
+    const res = await foodImportPOST(req("https://alkemos.com/api/coach/food-import", VALID_BODY));
+    expect(res.status).toBe(200);
+  });
+
+  it("review-fixes remark 1 — the exact cap is measured in UTF-8 BYTES: a 131,073-char Arabic content (262,146 bytes) is refused 413 under the 256KB byte cap (the old char check passed it)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    // 131,073 Arabic chars = 262,146 UTF-8 bytes > 262,144 — while the
+    // character count (131,073) is well under the old character check
+    const arabic = "ب".repeat(FOOD_IMPORT_MAX_BYTES / 2 + 1);
+    const res = await foodImportPOST(
+      req("https://alkemos.com/api/coach/food-import", { format: "csv", content: arabic }),
+    );
+    expect(res.status).toBe(413);
+    const body = (await res.json()) as { ok: boolean; errors: string[] };
+    expect(body.ok).toBe(false);
+    expect(body.errors[0]).toContain("size cap");
+    expect(writeAttempts).toEqual([]);
+  });
+
+  it("review-fixes remark 1 — the boundary: content of EXACTLY 262,144 bytes passes the byte gate (refused later only by the honest parse errors, never by size)", async () => {
+    vi.mocked(requireCoach).mockResolvedValue(ADMIN as never);
+    const exactlyCap = "ب".repeat(FOOD_IMPORT_MAX_BYTES / 2); // exactly 262,144 bytes
+    const res = await foodImportPOST(
+      req("https://alkemos.com/api/coach/food-import", { format: "csv", content: exactlyCap }),
+    );
+    expect(res.status).toBe(422); // the size gate passed → the honest parse verdict
+    const body = (await res.json()) as { errors: string[] };
+    expect(body.errors[0]).not.toContain("size cap");
+    expect(writeAttempts).toEqual([]);
   });
 });

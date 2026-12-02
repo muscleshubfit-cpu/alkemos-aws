@@ -1,9 +1,12 @@
 /**
- * FOOD-IMPORT PARSER — F5-د (Wave-5 item 4 — owner order 2026-12-03
+ * FOOD-IMPORT PARSER — F5-د (Wave-5 item 4 — owner order 2026-12-02
  * «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في
  * المستودع»
  * [04-PHASED-PLAN-AR.md §F5-د «النطاق: … استيراد جداول أطعمة
- * CSV/JSON للإدارة/المدرب (بتحقق مخطط — csv-food-parser مكيّف)»]).
+ * CSV/JSON للإدارة/المدرب (بتحقق مخطط — csv-food-parser مكيّف)»] —
+ * review-fixes frame: owner order 2026-12-02 «راجع ونفّذ معالجة
+ * الملاحظات المكتشفة في F5-د» (the size caps are measured in
+ * UTF-8 BYTES before any content is parsed — remark 1).
  *
  * The build pipeline's own csv-food-parser (scripts/food-catalog/src/
  * csv-food-parser.ts — the F3-أ frame's repo-owned code) ADAPTED to
@@ -82,6 +85,17 @@ export const FOOD_IMPORT_ID_PREFIX = "imp:";
 /** File-level caps — the operational bounds (route-enforced too). */
 export const FOOD_IMPORT_MAX_ROWS = 500;
 export const FOOD_IMPORT_MAX_BYTES = 256 * 1024;
+
+/** The honest file size in UTF-8 BYTES (review-fixes remark 1) — the
+ * cap's own unit. A character count (string.length — UTF-16 code
+ * units) under-counts bilingual content: every Arabic letter is TWO
+ * UTF-8 bytes, so a 400,000-BYTE Arabic file can carry only ~200,000
+ * characters and pass a 256KB character check. Both the route and
+ * the parsers measure the content in BYTES, BEFORE any row is parsed
+ * (JSON.parse / the RFC-4180 scanner never runs on an over-cap file). */
+export function foodImportByteLength(text: string): number {
+  return Buffer.byteLength(text, "utf8");
+}
 
 /** The CSV micro columns (the build parser's 7-key map, verbatim). */
 const MICRO_COLUMN_MAP: Record<string, string> = {
@@ -315,7 +329,7 @@ export function parseFoodImportCsv(csvText: string): FoodImportParseResult {
   if (!csvText || !csvText.trim()) {
     return { rows, errors: ["CSV input is empty"] };
   }
-  if (csvText.length > FOOD_IMPORT_MAX_BYTES) {
+  if (foodImportByteLength(csvText) > FOOD_IMPORT_MAX_BYTES) {
     return {
       rows,
       errors: [`File exceeds the import size cap (${FOOD_IMPORT_MAX_BYTES} bytes)`],
@@ -502,7 +516,7 @@ export function parseFoodImportJson(jsonText: string): FoodImportParseResult {
   if (!jsonText || !jsonText.trim()) {
     return { rows, errors: ["JSON input is empty"] };
   }
-  if (jsonText.length > FOOD_IMPORT_MAX_BYTES) {
+  if (foodImportByteLength(jsonText) > FOOD_IMPORT_MAX_BYTES) {
     return {
       rows,
       errors: [`File exceeds the import size cap (${FOOD_IMPORT_MAX_BYTES} bytes)`],

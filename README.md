@@ -437,10 +437,19 @@ is **proprietary and confidential** (see [License](#-license)).
   exported EXACTLY as stored (the row's own denormalized macros —
   never re-derived from any food table, so history stays what was
   eaten). No bulk/admin-wide export surface exists anywhere (one owner
-  per file — the risk-R11 law). The **staff food-table import** rides
+  per file — the risk-R11 law). The export reads are PAGED through
+  the server's response cap (`.range()` pages of 1000 with the uuid
+  tie-breaker — a member with rows beyond Supabase's default max-rows
+  loses ZERO records), a failed DB read answers an honest 502 JSON
+  (never a header-only "success" file), and every TEXT cell carries
+  the Excel formula-injection guard (a leading `= + - @` tab/CR gets
+  the apostrophe prefix at CSV-render time ONLY — the stored data is
+  never modified). The **staff food-table import** rides
   the same wave: `/api/coach/food-import` (POST, staff-gated:
   admin + coach — the plan's «للإدارة/المدرب», rate-limited 5/hour,
-  500-row and 256KB caps) validates every CSV/JSON row against the
+  500-row and 256KB caps — the size measured in UTF-8 BYTES before any
+  parsing, with a pre-read Content-Length guard on guaranteed-overflow
+  bodies) validates every CSV/JSON row against the
   catalog schema (the build pipeline's own csv-food-parser laws adapted
   into `src/lib/food-import-parser.ts`) and imports ATOMICALLY: any
   row error, id conflict or barcode conflict → the whole file is
@@ -454,10 +463,12 @@ is **proprietary and confidential** (see [License](#-license)).
   (the accepted schema is food columns only — decision 03 §1-14). The
   admin UI home is `/admin/food-import` (bilingual, with the file
   picker + the honest accept/reject outcome panel). Canaries
-  `src/lib/__tests__/data-export-f5d.test.ts` (45) +
-  `src/lib/__tests__/data-export-routes-f5d.test.ts` (16) pin all
+  `src/lib/__tests__/data-export-f5d.test.ts` (61) +
+  `src/lib/__tests__/data-export-routes-f5d.test.ts` (22) pin all
   three acceptance criteria (owner-exclusivity + rate limits · zero
-  user-record imports · the honest accept/reject).
+  user-record imports · the honest accept/reject) plus the five
+  review-fix rounds (byte caps · read-error honesty · paged full
+  export · the Excel injection guard · the UTC stamp law).
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI

@@ -4,9 +4,14 @@ import { join } from "node:path";
 
 /**
  * data-export-f5d.test.ts — F5-د canary (openCalory integration review
- * Wave-5 item 4 «تقارير قابلة للتصدير» — owner order 2026-12-03
+ * Wave-5 item 4 «تقارير قابلة للتصدير» — owner order 2026-12-02
  * «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في
- * المستودع: docs/opencalory-integration-review-2026-11-28/»).
+ * المستودع: docs/opencalory-integration-review-2026-11-28/» — and
+ * the review-fixes frame: owner order 2026-12-02 «راجع ونفّذ
+ * معالجة الملاحظات المكتشفة في F5-د» — section 8 below pins the five
+ * detected remarks: byte-measured caps · DB read errors never yield
+ * a success file · paged full export · the Excel formula-injection
+ * guard · the UTC stamp law).
  *
  * Pins the THREE acceptance criteria of 04-PHASED-PLAN-AR.md §F5-د
  * («النطاق: تصدير CSV لبيانات العميل (يوميات + قياسات) من سطح
@@ -50,6 +55,12 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 // ownership-scoping recorder proves every read is eq-bound to the
 // requested userId on the table's own owner column. ──────────────────
 const tableData: Record<string, Array<Record<string, unknown>>> = {};
+// review-fixes remark 2 — injectable read failures (a failed read must
+// REJECT the build, never yield a header-only "success" file)
+const tableErrors: Record<string, { message: string } | null> = {};
+// review-fixes remark 3 — the pagination recorder (which .range() pages
+// each paged read walked — the full-export proof)
+const rangeLog: Array<{ table: string; from: number; to: number }> = [];
 const writeAttempts: string[] = [];
 const eqLog: Array<{ table: string; column: string; value: unknown }> = [];
 const tableReads: string[] = [];
@@ -74,6 +85,10 @@ vi.mock("@/lib/supabase/admin", () => ({
 function makeTableChain(table: string): Record<string, unknown> {
   const rows = () => tableData[table] ?? [];
   const chain: Record<string, unknown> = {};
+  // review-fixes remark 3 — the range window the query asked for (no
+  // .range() call = the whole table: the pre-pagination behavior)
+  let rangeFrom = 0;
+  let rangeTo = Number.MAX_SAFE_INTEGER;
   const recordWrite = (m: string) => () => {
     writeAttempts.push(`${table}.${m}`);
     return Promise.resolve({ data: null, error: null });
@@ -81,7 +96,13 @@ function makeTableChain(table: string): Record<string, unknown> {
   chain.then = (
     onFulfilled: (v: unknown) => unknown,
     onRejected?: (r: unknown) => unknown,
-  ) => Promise.resolve({ data: rows(), error: null }).then(onFulfilled, onRejected);
+  ) =>
+    Promise.resolve({
+      // remark 2 — an injected read failure answers error (never data);
+      // remark 3 — the page is the .range() slice of the table
+      data: tableErrors[table] ? null : rows().slice(rangeFrom, rangeTo + 1),
+      error: tableErrors[table] ?? null,
+    }).then(onFulfilled, onRejected);
   chain.select = vi.fn((columns: string) => {
     selectColumns.push({ table, columns });
     return chain;
@@ -89,6 +110,14 @@ function makeTableChain(table: string): Record<string, unknown> {
   for (const m of ["in", "gte", "order", "limit"]) {
     (chain as Record<string, unknown>)[m] = vi.fn(() => chain);
   }
+  // remark 3 — the .range() page recorder (PostgREST ranges are
+  // inclusive: .range(from, to) serves rows from..to)
+  chain.range = vi.fn((from: number, to: number) => {
+    rangeFrom = from;
+    rangeTo = to;
+    rangeLog.push({ table, from, to });
+    return chain;
+  });
   // the ownership-scoping recorder (criterion 1's core proof)
   chain.eq = vi.fn((column: string, value: unknown) => {
     eqLog.push({ table, column, value });
@@ -106,19 +135,23 @@ import {
   EXPORT_CSV_COLUMNS,
   MEMBER_EXPORT_FILENAME_PREFIX,
   CLIENT_EXPORT_FILENAME_PREFIX,
+  EXPORT_PAGE_SIZE,
   csvEscape,
+  csvFormulaGuard,
   csvLine,
   utcDateOf,
   buildCsvText,
   buildDataExport,
   memberExportFilename,
   clientExportFilename,
+  DataExportReadError,
   type FoodLogExportRow,
   type ProgressEntryExportRow,
 } from "@/lib/nutrition/data-export";
 import {
   parseFoodImportCsv,
   parseFoodImportJson,
+  foodImportByteLength,
   FOOD_IMPORT_SOURCE,
   FOOD_IMPORT_ACCURACY_TIER,
   FOOD_IMPORT_DEFAULT_REGION,
@@ -166,10 +199,12 @@ function measureRow(over: Partial<ProgressEntryExportRow> = {}): ProgressEntryEx
 
 beforeEach(() => {
   for (const k of Object.keys(tableData)) delete tableData[k];
+  for (const k of Object.keys(tableErrors)) delete tableErrors[k];
   writeAttempts.length = 0;
   eqLog.length = 0;
   tableReads.length = 0;
   selectColumns.length = 0;
+  rangeLog.length = 0;
 });
 
 /* ═══ 1 — Criterion 1: the export core (owner-exclusive, read-only) ══ */
@@ -698,5 +733,191 @@ describe("F5-د — bilingual surfaces + constraint 5", () => {
     expect(src).toContain('href: "/admin/food-import"');
     expect(src).toContain('ar: "استيراد أطعمة"');
     expect(src).toContain('en: "Food import"');
+  });
+});
+
+/* ═══ 8 — the review-fixes frame: the five detected remarks ═════════ */
+
+describe("F5-د review-fixes — the five detected remarks (owner order 2026-12-02)", () => {
+  /* ── remark 1 — the size caps measured in UTF-8 BYTES, before any parsing ── */
+
+  it("remark 1 — foodImportByteLength measures UTF-8 BYTES (an Arabic letter = 2 bytes: the char-count under-counter)", () => {
+    expect(foodImportByteLength("")).toBe(0);
+    expect(foodImportByteLength("a")).toBe(1);
+    expect(foodImportByteLength("ab")).toBe(2);
+    expect(foodImportByteLength("ب")).toBe(2);
+    expect(foodImportByteLength("aب")).toBe(3); // mixed: 1 + 2
+    expect(foodImportByteLength("صدور دجاج")).toBe(17); // 8 Arabic letters (16) + 1 space
+  });
+
+  it("remark 1 — a CSV whose CHAR count passes the cap but whose BYTES exceed it is refused (the Arabic under-count case)", () => {
+    // 131,073 chars (< 262,144) but 262,146 UTF-8 BYTES (> 262,144):
+    // the old character check passed this file; the byte check refuses it.
+    const arabic = "ب".repeat(FOOD_IMPORT_MAX_BYTES / 2 + 1);
+    const { rows, errors } = parseFoodImportCsv(arabic);
+    expect(rows).toEqual([]);
+    expect(errors[0]).toContain("size cap");
+  });
+
+  it("remark 1 — the boundary: content of EXACTLY 262,144 bytes passes the size gate (proceeds to the honest parse errors)", () => {
+    const exactly = "ب".repeat(FOOD_IMPORT_MAX_BYTES / 2); // exactly the cap in bytes
+    const { errors } = parseFoodImportCsv(exactly);
+    expect(errors[0]).not.toContain("size cap");
+    expect(errors[0]).toContain("missing required column");
+  });
+
+  it("remark 1 — the same byte law on the JSON importer (over-cap Arabic refused; at-cap passes the gate to JSON.parse)", () => {
+    const over = parseFoodImportJson("ب".repeat(FOOD_IMPORT_MAX_BYTES / 2 + 1));
+    expect(over.rows).toEqual([]);
+    expect(over.errors[0]).toContain("size cap");
+    const atCap = parseFoodImportJson("ب".repeat(FOOD_IMPORT_MAX_BYTES / 2));
+    expect(atCap.errors[0]).not.toContain("size cap");
+    expect(atCap.errors[0]).toContain("Invalid JSON");
+  });
+
+  it("remark 1 — the route measures in BYTES and refuses BEFORE parsing: the byte helper is the cap's law (source pin)", () => {
+    const src = read("src/app/api/coach/food-import/route.ts");
+    expect(src).toContain("foodImportByteLength(content)");
+    expect(src).not.toContain("content.length > FOOD_IMPORT_MAX_BYTES");
+    // the PRE-READ guard: a guaranteed-overflow body is refused before request.json()
+    expect(src).toContain("IMPORT_BODY_PRE_READ_REJECT_BYTES");
+    expect(src.indexOf("IMPORT_BODY_PRE_READ_REJECT_BYTES")).toBeLessThan(
+      src.indexOf("await request.json()"),
+    );
+  });
+
+  /* ── remark 2 — a failed DB read is an error, never a success file ── */
+
+  it("remark 2 — a food_logs read failure REJECTS the build (DataExportReadError carrying the DB message)", async () => {
+    tableData["progress_entries"] = [measureRow() as unknown as Record<string, unknown>];
+    tableErrors["food_logs"] = { message: "connection closed" };
+    await expect(buildDataExport("user-e1")).rejects.toThrow(DataExportReadError);
+    await expect(buildDataExport("user-e2")).rejects.toThrow("connection closed");
+  });
+
+  it("remark 2 — a progress_entries read failure REJECTS the build too (either read failing = no file)", async () => {
+    tableData["food_logs"] = [logRow() as unknown as Record<string, unknown>];
+    tableErrors["progress_entries"] = { message: "statement timeout" };
+    await expect(buildDataExport("user-e3")).rejects.toThrow("statement timeout");
+  });
+
+  it("remark 2 — the routes translate the failure into 502 JSON, never a CSV (source pin)", () => {
+    for (const p of ["src/app/api/my/export/route.ts", "src/app/api/coach/export/route.ts"]) {
+      const src = read(p);
+      expect(src).toContain("export_read_failed");
+      expect(src).toContain("502");
+      // the error return sits INSIDE the catch that guards the build
+      expect(src.indexOf("catch")).toBeGreaterThan(src.indexOf("await buildDataExport"));
+      expect(src.indexOf("export_read_failed")).toBeGreaterThan(src.indexOf("catch"));
+    }
+  });
+
+  /* ── remark 3 — the paged full export (zero records lost) ────────── */
+
+  it("remark 3 — EXPORT_PAGE_SIZE is 1000 and both reads ride .range() with the deterministic uuid tie-breaker", () => {
+    expect(EXPORT_PAGE_SIZE).toBe(1000);
+    const src = read("src/lib/nutrition/data-export.ts");
+    expect(src).toContain(".range(from, to)");
+    expect(src.match(/\.order\("id"/g)?.length).toBe(2); // both paged queries tie-break
+  });
+
+  it("remark 3 — a member with 2,500 diary rows + 1,000 measurements exports EVERY row (no silent truncation at the server's page cap)", async () => {
+    tableData["food_logs"] = Array.from({ length: 2500 }, (_, i) =>
+      logRow({ name: `Food ${i}`, grams: 100 + i }) as unknown as Record<string, unknown>,
+    );
+    tableData["progress_entries"] = Array.from({ length: 1000 }, (_, i) =>
+      measureRow({ weight: 80 + i }) as unknown as Record<string, unknown>,
+    );
+    const out = await buildDataExport("user-paged");
+    expect(out.foodLogs).toBe(2500);
+    expect(out.measurements).toBe(1000);
+    // the CSV carries every row: header + 2,500 diary + 1,000 measurements
+    expect(out.csv.split("\r\n").length).toBe(2500 + 1000 + 1 + 1);
+    // the pages each read walked: food_logs 3 pages, progress_entries 2
+    expect(rangeLog.filter((r) => r.table === "food_logs").map(({ from, to }) => [from, to])).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [2000, 2999],
+    ]);
+    expect(
+      rangeLog.filter((r) => r.table === "progress_entries").map(({ from, to }) => [from, to]),
+    ).toEqual([
+      [0, 999],
+      [1000, 1999], // exactly-at-cap tail: the empty follow-up page ends the walk
+    ]);
+    // ordering stays chronological across the pages: first and last both present
+    expect(out.csv).toContain("food_log,2026-12-01,breakfast,Food 0");
+    expect(out.csv).toContain(`food_log,2026-12-01,breakfast,Food ${2499}`);
+  });
+
+  it("remark 3 — an EXACT page multiple ends the walk on the empty follow-up page (2500→3 pages documented above; 2000 rows = 2 full + 1 empty)", async () => {
+    tableData["food_logs"] = Array.from({ length: 2000 }, (_, i) =>
+      logRow({ name: `Row ${i}` }) as unknown as Record<string, unknown>,
+    );
+    tableData["progress_entries"] = [];
+    const out = await buildDataExport("user-exact");
+    expect(out.foodLogs).toBe(2000);
+    expect(rangeLog.filter((r) => r.table === "food_logs").length).toBe(3); // 2 full + the empty confirm page
+  });
+
+  /* ── remark 4 — the Excel formula-injection guard ───────────────── */
+
+  it("remark 4 — csvFormulaGuard neutralizes the Excel formula triggers (= + - @ tab CR) with the apostrophe prefix", () => {
+    expect(csvFormulaGuard("=SUM(1+1)")).toBe("'=SUM(1+1)");
+    expect(csvFormulaGuard("+1|cmd")).toBe("'+1|cmd");
+    expect(csvFormulaGuard("-2+3")).toBe("'-2+3");
+    expect(csvFormulaGuard("@x")).toBe("'@x");
+    expect(csvFormulaGuard("\tdde")).toBe("'\tdde");
+    expect(csvFormulaGuard("\rcrlf")).toBe("'\rcrlf");
+    // plain text is untouched: ASCII, Arabic, digits, empty
+    expect(csvFormulaGuard("plain")).toBe("plain");
+    expect(csvFormulaGuard("أسبوع جيد")).toBe("أسبوع جيد");
+    expect(csvFormulaGuard("2026-12-01")).toBe("2026-12-01");
+    expect(csvFormulaGuard("")).toBe("");
+  });
+
+  it("remark 4 — csvLine guards TEXT cells only: numbers stay numbers (a negative macro is an honest number, never a formula)", () => {
+    expect(csvLine(["=cmd", -5, null, "+x", 3.5])).toBe("'=cmd,-5,,'+x,3.5\r\n");
+  });
+
+  it("remark 4 — buildCsvText guards the stored user text (food names, Arabic names, notes) at CSV render time", () => {
+    const csv = buildCsvText(
+      [logRow({ name: "=SUM(1+1)", name_ar: "@محارب" })],
+      [measureRow({ notes: "+cmd" })],
+    );
+    expect(csv).toContain("food_log,2026-12-01,breakfast,'=SUM(1+1)");
+    expect(csv).toContain(",'@محارب,");
+    expect(csv).toContain(",'+cmd");
+    // the raw payload never appears at a cell start
+    expect(csv).not.toContain(",=SUM(1+1)");
+    expect(csv).not.toContain(",@محارب,");
+    expect(csv).not.toContain(",+cmd");
+  });
+
+  it("remark 4 — the guard is render-time ONLY: the import channel still ACCEPTS a formula-looking name verbatim (stored data is never rewritten)", () => {
+    const { rows, errors } = parseFoodImportCsv("name,calories,protein,carbs,fat\n=SUM(1+1),40,2,6,1.2");
+    expect(errors).toEqual([]);
+    expect(rows[0].name).toBe("=SUM(1+1)"); // stored EXACTLY as provided
+  });
+
+  /* ── remark 5 — the UTC stamp law (git is the governor) ─────────── */
+
+  it("remark 5 — the frame's owner-order stamps are 2026-12-02 UTC on every F5-د surface (no stale next-day stamp remains)", () => {
+    for (const p of [
+      "src/lib/nutrition/data-export.ts",
+      "src/lib/food-import-parser.ts",
+      "src/app/api/my/export/route.ts",
+      "src/app/api/coach/export/route.ts",
+      "src/app/api/coach/food-import/route.ts",
+      "src/components/coach/ClientExportButton.tsx",
+      "src/components/views/AdminFoodImportView.tsx",
+    ]) {
+      expect(read(p), p).not.toContain("2026-12-03");
+    }
+    // the two test files: no stale frame STAMP (built dynamically so this
+    // assertion's own literals cannot satisfy it)
+    const staleStamp = ["owner", "order", "2026-12-03"].join(" ");
+    expect(read("src/lib/__tests__/data-export-f5d.test.ts")).not.toContain(staleStamp);
+    expect(read("src/lib/__tests__/data-export-routes-f5d.test.ts")).not.toContain(staleStamp);
   });
 });

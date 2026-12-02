@@ -5,17 +5,23 @@ import { rateLimit } from "@/lib/rate-limit";
 import {
   parseFoodImportCsv,
   parseFoodImportJson,
+  foodImportByteLength,
   FOOD_IMPORT_MAX_ROWS,
   FOOD_IMPORT_MAX_BYTES,
   type FoodImportCatalogRow,
 } from "@/lib/food-import-parser";
 
 /**
- * STAFF FOOD-TABLE IMPORT — F5-д (Wave-5 item 4 — owner order
- * 2026-12-03 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة
+ * STAFF FOOD-TABLE IMPORT — F5-د (Wave-5 item 4 — owner order
+ * 2026-12-02 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة
  * في المستودع»
  * [04-PHASED-PLAN-AR.md §F5-د «استيراد جداول أطعمة CSV/JSON للإدارة/
- * المدرب (بتحقق مخطط — csv-food-parser مكيّف)»]).
+ * المدرب (بتحقق مخطط — csv-food-parser مكيّف)»] — review-fixes
+ * frame: owner order 2026-12-02 «راجع ونفّذ معالجة الملاحظات
+ * المكتشفة في F5-د» (the size cap is measured in UTF-8 BYTES —
+ * the pre-read guard rejects a guaranteed-overflow body BEFORE the
+ * request body is read, the exact byte check runs before any
+ * parsing — remark 1).
  *
  * POST /api/coach/food-import  body: { format: "csv" | "json", content: string }
  *   → 200 { ok: true, inserted, rows } — every parsed row inserted into
@@ -33,9 +39,10 @@ import {
  *      channel, NEVER a user-record channel: the accepted schema has
  *      no user field anywhere and the only table ever written is
  *      food_catalog);
- *   2. rate-limited per staff member (5/hour) + file size cap (256KB)
- *      + row cap (500) — risk R9's «قصر الاستيراد على الأعمدة
- *      المستخدمة» bounded operationally;
+ *   2. rate-limited per staff member (5/hour) + file size cap (256KB
+ *      — measured in UTF-8 BYTES, with a pre-read Content-Length
+ *      guard on guaranteed-overflow bodies) + row cap (500) — risk
+ *      R9's «قصر الاستيراد على الأعمدة المستخدمة» bounded operationally;
  *   3. id/barcode conflicts are HONEST errors: an id that already
  *      exists in the catalog, or a barcode already owned by another
  *      catalog row (the partial unique barcode index's own law), is
@@ -47,6 +54,16 @@ import {
 
 const IMPORT_RATE_MAX = 5;
 const IMPORT_RATE_WINDOW = 60 * 60 * 1000;
+
+/** The pre-read body bound (review-fixes remark 1): a request body
+ * whose declared Content-Length ALREADY exceeds this can NEVER carry
+ * a legal file — JSON string escaping's worst case is 6 output bytes
+ * per input byte (a control char becomes "\\u0000"), so a ≤256KB
+ * file can never exceed 6×cap + envelope bytes. Bodies beyond it are
+ * rejected 413 BEFORE request.json() reads anything into memory (an
+ * absent/chunked Content-Length simply falls through to the exact
+ * byte check after the read). */
+const IMPORT_BODY_PRE_READ_REJECT_BYTES = FOOD_IMPORT_MAX_BYTES * 6 + 4096;
 
 export async function POST(request: NextRequest) {
   const auth = await requireCoach(request);
@@ -81,6 +98,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // review-fixes remark 1, first half — the PRE-READ guard: a body
+  // that is guaranteed too large (see IMPORT_BODY_PRE_READ_REJECT_BYTES)
+  // is refused BEFORE request.json() reads it into memory.
+  const declaredBodyBytes = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredBodyBytes) && declaredBodyBytes > IMPORT_BODY_PRE_READ_REJECT_BYTES) {
+    return NextResponse.json(
+      {
+        ok: false,
+        errors: [`File exceeds the import size cap (${FOOD_IMPORT_MAX_BYTES} bytes)`],
+      },
+      { status: 413 },
+    );
+  }
+
   let body: { format?: string; content?: string };
   try {
     body = await request.json();
@@ -109,7 +140,11 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
-  if (content.length > FOOD_IMPORT_MAX_BYTES) {
+  // review-fixes remark 1, second half — the exact byte measurement:
+  // UTF-8 BYTES (an Arabic/bilingual file carries 2 bytes per Arabic
+  // letter — a character count would under-count it and let a
+  // 400KB-byte file pass a 256KB cap), checked BEFORE any parsing.
+  if (foodImportByteLength(content) > FOOD_IMPORT_MAX_BYTES) {
     return NextResponse.json(
       {
         ok: false,

@@ -5,8 +5,7 @@ import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
- * CLIENT DATA EXPORT BUTTON — F5-د (Wave-5 item 4 — owner order
- * 2026-12-03 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة
+ * CLIENT DATA EXPORT BUTTON — F5-د (Wave-5 item 4 — owner order 2026-12-02 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة
  * في المستودع»
  * [04-PHASED-PLAN-AR.md §F5-د «تصدير CSV لبيانات العميل (يوميات +
  * قياسات) من سطح المدرب»]).

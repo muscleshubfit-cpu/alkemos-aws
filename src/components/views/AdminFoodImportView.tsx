@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 /**
- * ADMIN FOOD-IMPORT VIEW — F5-د (Wave-5 item 4 — owner order
- * 2026-12-03 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة
+ * ADMIN FOOD-IMPORT VIEW — F5-د (Wave-5 item 4 — owner order 2026-12-02 «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة
  * في المستودع»
  * [04-PHASED-PLAN-AR.md §F5-د «استيراد جداول أطعمة CSV/JSON للإدارة/
  * المدرب (بتحقق مخطط — csv-food-parser مكيّف)»]).

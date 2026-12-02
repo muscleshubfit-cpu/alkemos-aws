@@ -8,9 +8,12 @@ import {
 } from "@/lib/nutrition/data-export";
 
 /**
- * MY DATA EXPORT — F5-д (Wave-5 item 4 — owner order 2026-12-03 «نفّذ
+ * MY DATA EXPORT — F5-د (Wave-5 item 4 — owner order 2026-12-02 «نفّذ
  * البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في المستودع»
- * [04-PHASED-PLAN-AR.md §F5-د «+ تصدير عضو لبياناته الخاصة»]).
+ * [04-PHASED-PLAN-AR.md §F5-د «+ تصدير عضو لبياناته الخاصة»] —
+ * review-fixes frame: owner order 2026-12-02 «راجع ونفّذ معالجة
+ * الملاحظات المكتشفة في F5-د» (a failed DB read answers an honest
+ * 502 JSON — NEVER a success file — remark 2).
  *
  * GET /api/my/export → the member's OWN data as ONE RFC-4180 CSV
  * (UTF-8 + BOM, CRLF): every food-diary row + every measurement, as
@@ -60,13 +63,30 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { csv, foodLogs, measurements } = await buildDataExport(auth.id);
-  return new NextResponse(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${memberExportFilename()}"`,
-      "Cache-Control": "no-store",
-      "X-Export-Rows": String(foodLogs + measurements),
-    },
-  });
+  // review-fixes remark 2 — a failed DB read is an ERROR: the honest
+  // 502 JSON below, NEVER a success file (a header-only "success"
+  // CSV would claim «your export is empty» about data the server
+  // could not even read — a lying export).
+  try {
+    const { csv, foodLogs, measurements } = await buildDataExport(auth.id);
+    return new NextResponse(csv, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${memberExportFilename()}"`,
+        "Cache-Control": "no-store",
+        "X-Export-Rows": String(foodLogs + measurements),
+      },
+    });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "export_read_failed",
+        error: "تعذّرت قراءة بيانات التصدير — لم يُنشَأ ملف",
+        errorEn: "Export data could not be read — no file was created",
+        detail: err instanceof Error ? err.message : "read error",
+      },
+      { status: 502 },
+    );
+  }
 }
