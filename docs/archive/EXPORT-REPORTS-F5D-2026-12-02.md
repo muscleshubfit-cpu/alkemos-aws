@@ -218,7 +218,19 @@
 
 ### §8-7 — النشر والتحقق بعد الدفع (يُستكمل بالكوميت المستندي اللاحق — الكوميت لا يحوي حالة بواباته نفسه)
 
-> **يُستكمل بعد الدفع:** بوابات CI الخمس + التحقق الحي على الإنتاج — بنمط §7-8 حرفيًا (build-info مطابق للـHEAD المدفوع + دخان 401/405/200 قراءة-فقط).
+| البوابة | التشغيل | النتيجة | الرابط |
+|---|---|---|---|
+| Quality gate (tsc · eslint · vitest) | run **#304** (المحاولة الثانية) | ✓ خضراء بالبطارية الكاملة 8,090/8,090 — المحاولة الأولى حجبها المتقلب المسبق `plan-grounding-enrichment-wiring` نفسه (جذر §6-1 الموثق بتقارير 557/558 و§6 بالتقرير هذا: pickRandom بالمولد المحلي + fixture أحادٌ — صفر علاقة بالتغيير؛ أعيد تشغيل الوظيفة الفاشلة نفسها — سابقة 557/558 الحرفية) | https://github.com/muscleshubfit-cpu/alkemos-aws/actions/runs/46994512781 |
+| Anti-regression guard (stale refs) | run **#677** | ✓ خضراء من المحاولة الأولى | https://github.com/muscleshubfit-cpu/alkemos-aws/actions/runs/46994512739 |
+| Docs & schema parity gate | run **#677** | ✓ خضراء من المحاولة الأولى | https://github.com/muscleshubfit-cpu/alkemos-aws/actions/runs/46994512728 |
+| Migration state audit | run **#637** | ✓ خضراء من المحاولة الأولى (لا ميجريشن بالجولة) | https://github.com/muscleshubfit-cpu/alkemos-aws/actions/runs/46994512808 |
+| Deploy to AWS origin | run **#321** | ✓ خضراء من المحاولة الأولى بمهامها الأربع (gate · db migrate · build-and-deploy · verify battery) | https://github.com/muscleshubfit-cpu/alkemos-aws/actions/runs/46994512769 |
+
+**التحقق الحي على الإنتاج (قراءة-فقط، 2026-12-02T23:38:56Z — checkedAt بالاستجابة نفسها):**
+- `/api/build-info` بالإنتاج = `9d1a85c330763184ba85e07f1462bf50b8fb6cf6` **مطابق للـHEAD المدفوع بالضبط** — إصلاحات الجولة تعيش بالبنية الحية.
+- دخان الجلسة (فشل مغلق): `/api/my/export` = **401 للمجهول** · `/api/coach/export` = **401 للمجهول** · `/api/coach/food-import` بGET = **405 الصادقة** (POST وحده حي) · `/api/coach/widgets` = **401** (جرس انحدار F5-ج سليم بعد إصلاحات الجولة) · `/admin/food-import` = **200** بالقشرة الحية — 6 طلبات قراءة-فقط مجهولة الهوية ضمن سقف الجلسة (≤30/مسار، بلا كسر كاش).
+
+> **فريم الجولة:** كوميتان بقانون one-task-one-commit كما سابقة جولتي البند: كوميت الإصلاح 9d1a85c3 (كود+اختبارات+توثيق §8-1→§8-6) ثم هذا الكوميت المستندي (استكمال §8-7 + STATE + مدخل worklog بتدويره + صف الفهرس) — دفعة مستندية بحتة تخضع للبوابات الثلاث docs-only بقانون المسارات، تحقق الوكيل من بواباتها بعد الدفع (الكوميت لا يحوي حالة بواباته نفسه).
 
 ---
 
