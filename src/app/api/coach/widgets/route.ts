@@ -25,11 +25,24 @@ import { buildCoachWidgets } from "@/lib/nutrition/coach-widgets";
  *      exist on the service-role client — so the same membership is
  *      queried directly, mirroring the function's own definition).
  *      A coach over nobody's client gets the honest 404.
+ *
+ * MEASUREMENT (the F5-ج review round, owner order 2026-12-02 «تحقيق شرط
+ * الأداء الأصلي ≤500ms بقياس حقيقي موثق»): every response carries a
+ * Server-Timing header (the F1-أ precedent — a permanent, standard,
+ * consumer-ignored measurement surface) decomposing the route's OWN
+ * processing — auth / gate / widgets / total — so the plan's criterion
+ * 3 «تحميل اللوحة ≤500ms» is measured LIVE on production by the
+ * committed battery (scripts/coach-widgets-live-verify-f5g.py): the
+ * code's own processing (the total metric) is the criterion's real
+ * measured value, and the wall clock from any measurement POINT is
+ * additionally reported with its honest network decomposition.
  */
 
 export async function GET(request: NextRequest) {
+  const t0 = performance.now();
   const auth = await requireCoach(request);
   if (auth instanceof Response) return auth;
+  const tAuth = performance.now();
 
   if (!isSupabaseAdminConfigured || !supabaseAdmin) {
     return NextResponse.json({ error: "Server not configured" }, { status: 500 });
@@ -50,10 +63,36 @@ export async function GET(request: NextRequest) {
       .limit(1)
       .maybeSingle();
     if (!assignment?.coach_id) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      // the honest 404 — carrying the auth+gate decomposition (the
+      // live battery measures THIS route's own auth floor on it)
+      return NextResponse.json(
+        { error: "Not found" },
+        {
+          status: 404,
+          headers: {
+            "Server-Timing": [
+              `auth;dur=${Math.round(tAuth - t0)}`,
+              `gate;dur=${Math.round(performance.now() - tAuth)}`,
+              `total;dur=${Math.round(performance.now() - t0)}`,
+            ].join(", "),
+          },
+        },
+      );
     }
   }
+  const tGate = performance.now();
 
   const payload = await buildCoachWidgets(clientId);
-  return NextResponse.json(payload);
+  const tWidgets = performance.now();
+
+  // Server-Timing (criterion 3's REAL live measurement surface — the
+  // F1-أ law): the route's own processing, decomposed and permanently
+  // measurable at the edge. total = the panel's server-side load time.
+  const timing = [
+    `auth;dur=${Math.round(tAuth - t0)}`,
+    `gate;dur=${Math.round(tGate - tAuth)}`,
+    `widgets;dur=${Math.round(tWidgets - tGate)}`,
+    `total;dur=${Math.round(tWidgets - t0)}`,
+  ].join(", ");
+  return NextResponse.json(payload, { headers: { "Server-Timing": timing } });
 }

@@ -19,10 +19,14 @@
 //
 // HONESTY LAWS riding this module (the F5-أ/F5-ب line):
 //   - the adherence/bank/micros window is the trailing 7 UTC days —
-//     a day with NO logged row is an EMPTY day (never a zero that
-//     reads as "measured zero"); the bank counts unlogged days as zero
-//     CONSUMPTION with the explicit honest note (read next to the
-//     adherence widget, which explains it);
+//     a day is LOGGED when ≥1 diary ROW EXISTS that day (the F5-ج
+//     review-round law, owner order 2026-12-02: the member's actual
+//     record — a logged zero-calorie item still proves he opened and
+//     logged that day; the flag is NEVER inferred from the calorie
+//     sum being > 0). The day's calories stay the honest denormalized
+//     sum (0 when nothing measurable was logged); the bank counts
+//     unlogged days as zero CONSUMPTION with the explicit honest note
+//     (read next to the adherence widget, which explains it);
 //   - the weight trend rides the F5-أ engine's OWN series (EMA) — no
 //     separate math exists (the F5-ب «same core» law); weeklyRateKg
 //     surfaces ONLY when the engine is ready (honest null otherwise);
@@ -54,13 +58,14 @@ export const COACH_WIDGETS_SERIES_POINTS = 30;
 /* ── The payload contract (GET /api/coach/widgets?clientId=…) ─────────── */
 
 /** One window day: the diary day + its logged calories + the honest
- * logged flag (≥1 row). */
+ * logged flag — TRUE when ≥1 row EXISTS that day (the record itself,
+ * never the calorie sum: a logged 0-kcal item still logs the day). */
 export type CoachWidgetDay = {
   /** YYYY-MM-DD (UTC law). */
   date: string;
   /** The day's total logged calories (0 when nothing was logged). */
   calories: number;
-  /** True when the member logged ≥1 row that day. */
+  /** True when the member logged ≥1 row that day (row existence). */
   logged: boolean;
 };
 
@@ -145,15 +150,22 @@ export type FoodLogWidgetRow = {
 
 /** The trailing 7 UTC days (today−6 … today), each with the day's logged
  * calories and the honest logged flag. Rows outside the window are
- * ignored; a day with no row is an empty day (logged=false, 0 kcal). */
+ * ignored; a day is LOGGED when ≥1 row EXISTS (the F5-ج review-round
+ * law — record existence, never the calorie sum: a logged 0-kcal or
+ * null-calorie row still proves the member logged that day, and the
+ * day's calories stay the honest sum 0); a day with no row is an
+ * empty day (logged=false, 0 kcal). */
 export function windowDaysFromRows(
   rows: readonly FoodLogWidgetRow[],
   today: string,
   windowDays: number = COACH_WIDGETS_WINDOW_DAYS,
 ): CoachWidgetDay[] {
   const byDay = new Map<string, number>();
+  const daysWithRows = new Set<string>();
   for (const r of rows ?? []) {
     if (!r || typeof r.log_date !== "string" || r.log_date.length !== 10) continue;
+    // the RECORD EXISTS — the day is logged (the review-round law)
+    daysWithRows.add(r.log_date);
     const c = typeof r.calories === "number" && Number.isFinite(r.calories) && r.calories > 0
       ? r.calories
       : 0;
@@ -165,7 +177,7 @@ export function windowDaysFromRows(
   for (let i = windowDays - 1; i >= 0; i--) {
     const d = new Date(todayMs - i * 86_400_000).toISOString().slice(0, 10);
     const calories = byDay.get(d) ?? 0;
-    out.push({ date: d, calories, logged: calories > 0 });
+    out.push({ date: d, calories, logged: daysWithRows.has(d) });
   }
   return out;
 }
@@ -198,10 +210,14 @@ export function bankFromDays(
  * The micronutrient averages over the window: every row's OWN frozen
  * snapshot scaled by the ×grams/100 law (the nutrition-totals law —
  * per-100g values scale linearly), summed per key, then averaged over
- * the LOGGED days. Absent means absent (never a 0 that reads as
- * measured); unknown micro keys are dropped (no invented labels).
- * Fiber and sugar ride the snapshot's own top-level fields (the two
- * nutrients the 18-key catalog record does not own).
+ * the LOGGED days (≥1 row that day — the SAME record-existence law as
+ * the adherence widget, so both widgets on the panel agree on what a
+ * logged day is; a day whose rows carry no usable grams contributes
+ * nothing to the sums but still counts as logged — honest dilution,
+ * never a fabricated denominator). Absent means absent (never a 0 that
+ * reads as measured); unknown micro keys are dropped (no invented
+ * labels). Fiber and sugar ride the snapshot's own top-level fields
+ * (the two nutrients the 18-key catalog record does not own).
  */
 export function microAveragesFromRows(
   rows: readonly FoodLogWidgetRow[],
@@ -219,6 +235,9 @@ export function microAveragesFromRows(
       if (!Number.isFinite(dayMs)) continue;
       const age = Math.round((todayMs - dayMs) / 86_400_000);
       if (age < 0 || age > windowDays - 1) continue;
+      // the RECORD EXISTS inside the window — the day is logged (the
+      // record-existence law, same as the adherence window above)
+      loggedDays.add(r.log_date);
       const grams =
         typeof r.grams === "number" && Number.isFinite(r.grams) && r.grams > 0
           ? r.grams
@@ -309,6 +328,35 @@ export function signedKg1(rateKg: number | null): string {
   if (rateKg === null || !Number.isFinite(rateKg)) return "—";
   const r = Math.round(rateKg * 10) / 10;
   return r > 0 ? `+${r}` : `${r}`;
+}
+
+/* ── The weekday strip letters (the review-round correction) ────────── */
+
+/** The ARABIC weekday abbreviations, indexed by getUTCDay()
+ * (0=الأحد … 6=السبت) EXACTLY like the Latin "SMTWTFS" lookup: the
+ * calendar-standard DISTINCTIVE letter of each day name — ح (الأحد) ·
+ * ن (الإثنين) · ث (الثلاثاء) · ر (الأربعاء) · خ (الخميس) · ج (الجمعة) ·
+ * س (السبت). Every date shows ITS OWN day's letter in both locales
+ * (the F5-ج review round, owner order 2026-12-02 «تصحيح اختصارات أيام
+ * الأسبوع العربية وترتيبها»: the previous lookup string was a
+ * scrambled 8-letter run whose index mapping showed the wrong letter
+ * for every day — Sunday rendered ج, Tuesday ح …; this table is the
+ * corrected, one-letter-per-day mapping in the SAME getUTCDay()
+ * order as the Latin lookup, and the strips it feeds read RTL in
+ * Arabic — oldest day at the right, today at the left). */
+export const WEEKDAYS_AR = "حنثرخجس" as const;
+
+/** The LATIN weekday abbreviations, indexed by getUTCDay()
+ * (0=Sun … 6=Sat) — the historical lookup, unchanged. */
+export const WEEKDAYS_EN = "SMTWTFS" as const;
+
+/** A short weekday letter for the day strips (locale-aware — pure,
+ * unit-tested: every ISO date resolves to its OWN day's letter). */
+export function weekdayAbbrev(iso: string, isAr: boolean): string {
+  const t = Date.parse(`${iso}T00:00:00Z`);
+  if (!Number.isFinite(t)) return "·";
+  const d = new Date(t).getUTCDay(); // 0=Sun … 6=Sat
+  return (isAr ? WEEKDAYS_AR : WEEKDAYS_EN).charAt(d);
 }
 
 /* ── The bilingual labels (every user-facing string of the widgets) ──── */

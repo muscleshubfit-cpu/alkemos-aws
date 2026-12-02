@@ -129,6 +129,19 @@ scripts/qa/**/__pycache__/
 #   /scripts/* blanket trap as its F1-أ/F1-ج siblings — exception added
 #   in the same frame)
 !/scripts/feed-live-verify-559.py
+#   scripts/coach-widgets-live-verify-f5g.py → the COACH-WIDGETS (F5-ج — 560)
+#   committed live battery, REVIEW ROUND (2026-12-02 — the owner's independent
+#   review of the 560 closure: «أعد الاختبارات والفحوص والقياسات الحية، وحدّث
+#   تقرير المرحلة 560 بأدلة قابلة لإعادة التشغيل»). Drives the real production
+#   widgets route through the QA test-accounts channel: the four access gates
+#   (401/403/404/200) + payload parity against the member's OWN RLS-scoped rows
+#   + the Server-Timing ≤500ms live measurement (the route's own processing,
+#   the F1-أ measurement-surface law) + the honest wall-clock decomposition.
+#   Read-only against production; env-only secrets; hit the SAME /scripts/*
+#   blanket trap as feed-live-verify-559 (the original closure claimed the
+#   script was uploaded but the blanket swallowed it — the review round both
+#   recreates it and adds this exception in the same frame).
+!/scripts/coach-widgets-live-verify-f5g.py
 #   scripts/food-grounding/ → F4-أ's committed grounding-v2 measurement
 #   harness (OPENCALORY-F4A-GROUNDING-V2-550, 2026-11-29 — the two-mode
 #   bench the closure report cites: a synthetic 150k-row offline mode

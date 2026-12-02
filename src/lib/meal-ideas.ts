@@ -443,8 +443,8 @@ async function memberContext(userId: string): Promise<ClientContext | null> {
 }
 
 /**
- * The member's targets — SERVER-SIDE truth. F5-ب (this same commit)
- * adds RUNG 0 on top of the F2-هـ ladder:
+ * The member's targets — SERVER-SIDE truth. F5-ب adds RUNG 0 on top of
+ * the F2-هـ ladder:
  *   0. his latest ACCEPTED weekly adjustment (nutrition_goal_adjustments,
  *      migration 0143 — the member's own explicit press) overrides the
  *      budget; the diet still resolves from the lower rungs below;
@@ -455,24 +455,40 @@ async function memberContext(userId: string): Promise<ClientContext | null> {
  *      the same server math plan generation uses, flagged honestly in
  *      the result so the sheet says «computed from your questionnaire»).
  *   Neither → null (the route answers the honest no_targets refusal).
+ *
+ * READ SCHEDULE (the F5-ج review round, owner order 2026-12-02 «تحقيق
+ * شرط الأداء الأصلي ≤500ms بقياس حقيقي موثق»): the ladder's four reads
+ * (the nutrition questionnaire, rung 0's adjustment, rung 1's plans and
+ * the fitness questionnaire rung 2 may need) now issue in ONE parallel
+ * wave instead of the historical three-to-four stacked sequential
+ * round-trips — the ladder was the coach-widgets route's critical path
+ * after the auth+gate floor. The RESOLUTION PRECEDENCE above is
+ * unchanged and byte-equivalent (pinned by the F5-ب/F2-هـ canaries over
+ * the same fixtures); each read keeps its own best-effort catch and
+ * falls through exactly as before. Cost: the fitness questionnaire is
+ * now always read (one extra indexed single-row lookup on the
+ * plan-present path — the standard latency-for-parallelism trade,
+ * documented here).
  */
 export async function fetchMemberTargets(userId: string): Promise<MemberTargets | null> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
-  const nutritionQ = await latestQuestionnaire(userId, "nutrition_questionnaires");
+
+  // ONE parallel wave: every rung's feed read at once (each read is
+  // best-effort — a failed read falls through its rung exactly as the
+  // sequential ladder did: null for the single-row reads, [] for plans).
+  const [nutritionQ, adjustmentRow, planRows, fitnessQ] = await Promise.all([
+    latestQuestionnaire(userId, "nutrition_questionnaires"),
+    readLatestAdjustment(userId),
+    readLatestPlans(userId),
+    latestQuestionnaire(userId, "fitness_questionnaires"),
+  ]);
+
   // Rung 0 — F5-ب: the latest ACCEPTED weekly adjustment. His goals
   // changed by his own explicit press; the effective budget IS the
-  // adjusted one until the next acceptance replaces it. Best-effort
-  // read: any failure falls through to the ladder below unchanged.
+  // adjusted one until the next acceptance replaces it.
   let adjustmentBudget: MacroBudget | null = null;
-  try {
-    const { data: adj } = await supabaseAdmin
-      .from("nutrition_goal_adjustments")
-      .select("applied_calories, applied_macros")
-      .eq("user_id", userId)
-      .order("accepted_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const a = adj as
+  {
+    const a = adjustmentRow as
       | { applied_calories?: unknown; applied_macros?: unknown }
       | null;
     const adjMacros = (a?.applied_macros ?? {}) as {
@@ -494,19 +510,10 @@ export async function fetchMemberTargets(userId: string): Promise<MemberTargets 
         fat: Math.round(numOr(adjMacros.fat, 0)),
       };
     }
-  } catch {
-    /* adjustment read failed — the ladder below is the honest truth */
   }
   // Rung 1 — the latest committed meal plan.
-  try {
-    const { data: plans } = await supabaseAdmin
-      .from("plans")
-      .select("id, content, is_current, status, created_at")
-      .eq("client_id", userId)
-      .eq("type", "meal")
-      .order("created_at", { ascending: false })
-      .limit(10);
-    const rows = (plans ?? []) as Array<{
+  {
+    const rows = planRows as Array<{
       content?: unknown;
       is_current?: boolean | null;
       status?: string | null;
@@ -550,11 +557,12 @@ export async function fetchMemberTargets(userId: string): Promise<MemberTargets 
         source: adjustmentBudget ? "adjustment" : "plan",
       };
     }
-  } catch {
-    /* plan read failed — fall through to the questionnaire rung */
   }
   // Rung 2 — questionnaire fallback (computeNutritionTargets' own law).
-  const ctx = await memberContext(userId);
+  const ctx: ClientContext | null =
+    nutritionQ || fitnessQ
+      ? { nutrition: nutritionQ ?? {}, fitness: fitnessQ ?? {} }
+      : null;
   const dietFallback = classifyDietText(nutritionQ?.diet);
   if (!ctx) {
     // No plan and no questionnaire — but an ACCEPTED adjustment proves
@@ -580,6 +588,46 @@ export async function fetchMemberTargets(userId: string): Promise<MemberTargets 
     dietType: t.dietType,
     source: adjustmentBudget ? "adjustment" : "questionnaire",
   };
+}
+
+/** Rung 0's single-row feed read (best-effort — null on any failure,
+ * the same fall-through the sequential ladder had inside its try). */
+async function readLatestAdjustment(
+  userId: string,
+): Promise<Record<string, unknown> | null> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
+  try {
+    const { data: adj } = await supabaseAdmin
+      .from("nutrition_goal_adjustments")
+      .select("applied_calories, applied_macros")
+      .eq("user_id", userId)
+      .order("accepted_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return (adj ?? null) as Record<string, unknown> | null;
+  } catch {
+    return null; // adjustment read failed — the ladder below is the truth
+  }
+}
+
+/** Rung 1's feed read (best-effort — [] on any failure, the same
+ * fall-through the sequential ladder had inside its try). */
+async function readLatestPlans(
+  userId: string,
+): Promise<Array<Record<string, unknown>>> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) return [];
+  try {
+    const { data: plans } = await supabaseAdmin
+      .from("plans")
+      .select("id, content, is_current, status, created_at")
+      .eq("client_id", userId)
+      .eq("type", "meal")
+      .order("created_at", { ascending: false })
+      .limit(10);
+    return (plans ?? []) as Array<Record<string, unknown>>;
+  } catch {
+    return []; // plan read failed — fall through to the questionnaire rung
+  }
 }
 
 /** The member's consumed macros for one diary date (food_logs column

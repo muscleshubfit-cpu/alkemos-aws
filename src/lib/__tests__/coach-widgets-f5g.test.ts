@@ -40,6 +40,26 @@ import { join } from "node:path";
  * unlogged day is an EMPTY day (never a measured zero), and
  * constraint 5 (zero source-project reference on user-facing
  * surfaces).
+ *
+ * REVIEW ROUND (owner order 2026-12-02 «راجع ملاحظات المراجعة
+ * المستقلة للمرحلة 560 داخل المستودع، وعالجها قبل طلب الإغلاق»):
+ *   - note 1 (performance): the target ladder's four reads now ride ONE
+ *     parallel wave (meal-ideas.ts) + the route carries the
+ *     Server-Timing measurement surface (auth/gate/widgets/total) —
+ *     both pinned here, measured live by the committed battery;
+ *   - note 2 (security): the read-path CENSUS (exactly the six member
+ *     tables) + the ownership-scoping recorder (every read eq-bound to
+ *     the requested userId on its owner column — the service-role
+ *     bypass is safe ONLY through this scoping) + the route-level
+ *     unauthorized-access suite (coach-widgets-route-f5g.test.ts);
+ *   - note 3 (streak): a day is logged when ≥1 diary ROW EXISTS (never
+ *     inferred from the calorie sum being > 0) — the adherence flag and
+ *     the micros denominator ride the SAME law (a logged 0-kcal row
+ *     still logs the day; an unlogged day stays EMPTY, never a zero);
+ *   - note 4 (weekday): the corrected Arabic distinctive letters
+ *     ح ن ث ر خ ج س indexed by getUTCDay() exactly like the Latin
+ *     SMTWTFS (every date shows ITS OWN day's letter), and the two day
+ *     strips mirror RTL in Arabic (the calendar order law).
  */
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -48,14 +68,26 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 // feeds + ladder run against controllable rows and EVERY write attempt
 // (insert/update/upsert/delete on any table) is RECORDED — criterion 1
 // + criterion 2's behavioral proof. The mock's chain is THENABLE; the
-// maybeSingle terminator returns the FIRST row of the table's list. ──
+// maybeSingle terminator returns the FIRST row of the table's list.
+//
+// REVIEW-ROUND RECORDERS (owner order 2026-12-02, note 2 «أثبت سلامة
+// عزل بيانات العملاء عبر جميع مسارات القراءة»): eq() filters and
+// from() table reads are RECORDED too — the ownership-scoping proof:
+// every member-table read the core performs must be eq-bound to the
+// requested userId on the table's owner column (the service-role
+// client bypasses RLS by design; the eq scoping IS the isolation). ──
 const tableData: Record<string, Array<Record<string, unknown>>> = {};
 const rpcCalls: Array<{ fn: string; args: Record<string, unknown> }> = [];
 const writeAttempts: string[] = [];
+const eqLog: Array<{ table: string; column: string; value: unknown }> = [];
+const tableReads: string[] = [];
 
 vi.mock("@/lib/supabase/admin", () => ({
   supabaseAdmin: {
-    from: vi.fn((table: string) => makeTableChain(table)),
+    from: vi.fn((table: string) => {
+      tableReads.push(table);
+      return makeTableChain(table);
+    }),
     rpc: vi.fn((fn: string, args: Record<string, unknown>) => {
       rpcCalls.push({ fn, args });
       return Promise.resolve({ data: null, error: null });
@@ -80,9 +112,14 @@ function makeTableChain(table: string): Record<string, unknown> {
     onFulfilled: (v: unknown) => unknown,
     onRejected?: (r: unknown) => unknown,
   ) => Promise.resolve({ data: rows(), error: null }).then(onFulfilled, onRejected);
-  for (const m of ["select", "eq", "in", "gte", "order", "limit"]) {
+  for (const m of ["select", "in", "gte", "order", "limit"]) {
     chain[m] = vi.fn(() => chain);
   }
+  // the ownership-scoping recorder (the review-round note-2 proof)
+  chain.eq = vi.fn((column: string, value: unknown) => {
+    eqLog.push({ table, column, value });
+    return chain;
+  });
   chain.maybeSingle = vi.fn(async () => ({ data: rows()[0] ?? null, error: null }));
   chain.insert = vi.fn(recordWrite("insert"));
   chain.update = vi.fn(recordWrite("update"));
@@ -97,8 +134,11 @@ import {
   COACH_WIDGETS_ROW_CAP,
   COACH_WIDGETS_SERIES_POINTS,
   COACH_WIDGETS_LABELS,
+  WEEKDAYS_AR,
+  WEEKDAYS_EN,
   fillWindow,
   signedKg1,
+  weekdayAbbrev,
   windowDaysFromRows,
   bankFromDays,
   microAveragesFromRows,
@@ -135,6 +175,8 @@ beforeEach(() => {
   for (const k of Object.keys(tableData)) delete tableData[k];
   rpcCalls.length = 0;
   writeAttempts.length = 0;
+  eqLog.length = 0;
+  tableReads.length = 0;
 });
 
 /* ═══ 1 — The shared slice (the single-source constants) ═════════════ */
@@ -180,6 +222,37 @@ describe("F5-ج — widget 1: the trailing-7 adherence window", () => {
     expect(days.filter((d) => d.logged)).toHaveLength(2);
   });
 
+  it("REVIEW ROUND (note 3): a logged 0-calorie row still logs its day — record existence, never the calorie sum", () => {
+    const days = windowDaysFromRows(
+      [logRow(dayAgo(0), 0, 100), logRow("not-a-date", 500, 100)],
+      dayAgo(0),
+    );
+    // the row EXISTS → the day is logged (the member opened and logged
+    // that day); the honest calorie sum stays 0
+    expect(days[6].logged).toBe(true);
+    expect(days[6].calories).toBe(0);
+  });
+
+  it("REVIEW ROUND (note 3): a null-calories row logs its day too (the member's record, not the sum)", () => {
+    const rows: FoodLogWidgetRow[] = [
+      { log_date: dayAgo(1), calories: null, grams: 100, nutrition_snapshot: null },
+    ];
+    const days = windowDaysFromRows(rows, dayAgo(0));
+    expect(days[5]).toMatchObject({ logged: true, calories: 0 });
+    expect(days[6].logged).toBe(false);
+  });
+
+  it("REVIEW ROUND (note 3): a water-only logged day counts in adherence with an honest 0 kcal", () => {
+    const rows = [logRow(dayAgo(2), 1800, 200), logRow(dayAgo(1), 0, 250)];
+    const days = windowDaysFromRows(rows, dayAgo(0));
+    expect(days.filter((d) => d.logged)).toHaveLength(2);
+    expect(days[5]).toMatchObject({ logged: true, calories: 0 });
+    // and the empty-day flag stays honest for a day with NO row at all
+    // (today−3 has no row; today−2 carries the 1800-kcal row)
+    expect(days[3].logged).toBe(false);
+    expect(days[4]).toMatchObject({ logged: true, calories: 1800 });
+  });
+
   it("the window starts today−6 and ends today (ascending, 7 cells)", () => {
     const days = windowDaysFromRows([], dayAgo(0));
     expect(days[0].date).toBe(dayAgo(6));
@@ -190,15 +263,6 @@ describe("F5-ج — widget 1: the trailing-7 adherence window", () => {
   it("rows outside the window are ignored (an 8-days-ago row never counts)", () => {
     const days = windowDaysFromRows([logRow(dayAgo(8), 3000, 300)], dayAgo(0));
     expect(days.every((d) => !d.logged)).toBe(true);
-  });
-
-  it("unusable rows (null calories / bad date) are dropped, never guessed", () => {
-    const days = windowDaysFromRows(
-      [logRow(dayAgo(0), 0, 100), logRow("not-a-date", 500, 100)],
-      dayAgo(0),
-    );
-    expect(days[6].logged).toBe(false); // calories 0 = nothing logged
-    expect(days[6].calories).toBe(0);
   });
 });
 
@@ -299,11 +363,22 @@ describe("F5-ج — widget 4: the micronutrient summary", () => {
     expect(microAveragesFromRows(rows, dayAgo(0)).micros).toHaveLength(0);
   });
 
-  it("a row with unusable grams is skipped honestly (nothing scalable)", () => {
+  it("a row with unusable grams contributes nothing but still logs its day (the record-existence denominator)", () => {
     const rows = [logRow(dayAgo(0), 300, 0, { micros: { sodiumMg: 2 } })];
     const out = microAveragesFromRows(rows, dayAgo(0));
-    expect(out.loggedDays).toBe(0);
-    expect(out.micros).toHaveLength(0);
+    expect(out.loggedDays).toBe(1); // the row EXISTS → the day is logged
+    expect(out.micros).toHaveLength(0); // nothing scalable — honest empty
+  });
+
+  it("REVIEW ROUND (note 3): widget 1 and widget 4 agree on what a logged day is (the same record-existence law)", () => {
+    const rows = [
+      logRow(dayAgo(0), 500, 200, { micros: { sodiumMg: 2 } }),
+      logRow(dayAgo(1), 0, 0), // water-only day: counts in BOTH widgets
+    ];
+    const days = windowDaysFromRows(rows, dayAgo(0));
+    const micros = microAveragesFromRows(rows, dayAgo(0));
+    expect(days.filter((d) => d.logged).length).toBe(2);
+    expect(micros.loggedDays).toBe(2);
   });
 
   it("the display order: fiber + sugar first, then the 18 catalog keys in table order", () => {
@@ -463,6 +538,28 @@ describe("F5-ج — the server core: buildCoachWidgets", () => {
     // on the source (gte + the 60-day constant) in section 8 below.
     expect(tableData["food_logs"] ?? []).toEqual([]);
   });
+
+  it("REVIEW ROUND (note 3): a 0-calorie logged day counts in adherence AND in the micros denominator (the full payload)", async () => {
+    // rung-1 target 2200 (the F5-ب ladder)
+    tableData["plans"] = [
+      { content: { daily_calories: 2200 }, is_current: true },
+    ];
+    tableData["food_logs"] = [
+      { log_date: dayAgo(0), calories: 1800, grams: 200, nutrition_snapshot: { fiber: 3 } },
+      { log_date: dayAgo(1), calories: 0, grams: 0, nutrition_snapshot: null }, // logged water-only day
+    ];
+    const payload = await buildCoachWidgets("user-1");
+    expect(payload.status).toBe("ok");
+    expect(payload.adherence?.loggedDays).toBe(2); // the record EXISTS both days
+    expect(payload.adherence?.days[6]).toMatchObject({ logged: true, calories: 1800 });
+    expect(payload.adherence?.days[5]).toMatchObject({ logged: true, calories: 0 });
+    // consumed = 1800 only (the honest sum); bank = 15400 − 1800
+    expect(payload.calorieBank?.consumedWeeklyCalories).toBe(1800);
+    expect(payload.calorieBank?.bankCalories).toBe(13600);
+    // the micros denominator rides the SAME law (2 logged days)
+    expect(payload.micros?.loggedDays).toBe(2);
+    expect(payload.micros?.micros.find((m) => m.key === "fiber")?.value).toBe(3); // 3×2/2
+  });
 });
 
 /* ═══ 7 — Criterion 1: additions only (the coach-surface law) ════════ */
@@ -552,6 +649,53 @@ describe("F5-ج — criterion 2: RLS قراءة مدرب فقط لعملائه �
     expect(src).not.toMatch(/\.insert\(|\.update\(|\.upsert\(|\.delete\(/);
     expect(src).not.toMatch(/supabaseAdmin\.rpc\(/);
   });
+
+  it("REVIEW ROUND (note 2): the READ-PATH CENSUS — the core reads EXACTLY the six member tables, no unknown path", async () => {
+    // a full rung-1 resolution so every ladder read fires
+    tableData["plans"] = [{ content: { daily_calories: 2200 }, is_current: true }];
+    tableData["food_logs"] = [{ log_date: dayAgo(0), calories: 100, grams: 50 }];
+    await buildCoachWidgets("user-1");
+    // the complete, enumerated read set (the feeds + the ladder's rungs):
+    // anything else appearing here is an UNDECLARED read path
+    expect(new Set(tableReads)).toEqual(
+      new Set([
+        "progress_entries", // widget 2's feed
+        "food_logs", // widgets 1/3/4's feed
+        "nutrition_questionnaires", // the ladder's diet/weight resolution
+        "fitness_questionnaires", // the ladder's rung-2 fallback
+        "nutrition_goal_adjustments", // the ladder's rung 0
+        "plans", // the ladder's rung 1
+      ]),
+    );
+  });
+
+  it("REVIEW ROUND (note 2): EVERY member-table read is eq-scoped to the requested userId on its owner column (the isolation law)", async () => {
+    // the service-role client bypasses RLS BY DESIGN — the eq scoping on
+    // the gate-verified id IS the customer-data isolation. This test
+    // fails if ANY read path ever loses its ownership filter.
+    tableData["plans"] = [{ content: { daily_calories: 2200 }, is_current: true }];
+    tableData["food_logs"] = [{ log_date: dayAgo(0), calories: 100, grams: 50 }];
+    tableData["progress_entries"] = [{ weight: 90, created_at: isoAgo(1) }];
+    await buildCoachWidgets("user-A");
+    const OWNER: Record<string, string> = {
+      progress_entries: "client_id",
+      food_logs: "user_id",
+      nutrition_questionnaires: "client_id",
+      fitness_questionnaires: "client_id",
+      nutrition_goal_adjustments: "user_id",
+      plans: "client_id",
+    };
+    for (const [table, ownerCol] of Object.entries(OWNER)) {
+      const scopes = eqLog.filter((e) => e.table === table && e.column === ownerCol);
+      expect(
+        scopes.length,
+        `${table} must be eq-scoped on ${ownerCol} (an unscoped read is a data-isolation breach)`,
+      ).toBeGreaterThan(0);
+      for (const s of scopes) {
+        expect(s.value).toBe("user-A"); // never another member's id
+      }
+    }
+  });
 });
 
 /* ═══ 9 — Criterion 3: أداء — تحميل اللوحة ≤500ms ═══════════════════ */
@@ -562,6 +706,27 @@ describe("F5-ج — criterion 3: the ≤500ms load rails + the measured bench", 
     expect(src).toMatch(
       /Promise\.all\(\[\s*\n\s*fetchMemberTargets\(userId\),\s*\n\s*readWeightRows\(/,
     );
+  });
+
+  it("REVIEW ROUND (note 1): the target ladder's FOUR reads issue in ONE parallel wave (the critical-path fix)", () => {
+    const src = read("src/lib/meal-ideas.ts");
+    // the F5-ب ladder rungs (adjustment/plans/questionnaires) ride ONE
+    // parallel wave — resolution precedence unchanged (behavior pinned
+    // by the F5-ب/F2-هـ canaries over the same fixtures)
+    expect(src).toMatch(
+      /Promise\.all\(\[\s*\n\s*latestQuestionnaire\(userId, "nutrition_questionnaires"\),\s*\n\s*readLatestAdjustment\(userId\),\s*\n\s*readLatestPlans\(userId\),\s*\n\s*latestQuestionnaire\(userId, "fitness_questionnaires"\),/,
+    );
+  });
+
+  it("REVIEW ROUND (note 1): the route carries the Server-Timing measurement surface (auth/gate/widgets/total)", () => {
+    const src = read("src/app/api/coach/widgets/route.ts");
+    // the F1-أ law — a permanent, standard, live-measurable decomposition
+    // of the route's OWN processing (the ≤500ms criterion's real surface)
+    expect(src).toContain('"Server-Timing"');
+    expect(src).toMatch(/auth;dur=/);
+    expect(src).toMatch(/gate;dur=/);
+    expect(src).toMatch(/widgets;dur=/);
+    expect(src).toMatch(/total;dur=/);
   });
 
   it("the reads are capped (a hostile history can never balloon the load)", () => {
@@ -658,8 +823,45 @@ describe("F5-ج — criterion 4: ثنائية اللغة", () => {
     const d = new Date(t).getUTCDay();
     expect(d).toBe(3);
     const src = read("src/components/coach/CoachWidgets.tsx");
-    expect(src).toContain("SMTWTFS");
-    expect(src).toContain("احإثأخجس");
+    // the letters come from the shared module (single source, unit-tested
+    // below) — the component consumes weekdayAbbrev, no local table
+    expect(src).toContain("weekdayAbbrev(d.date, isAr)");
+  });
+
+  it("REVIEW ROUND (note 4): every date shows ITS OWN day's letter in BOTH locales (the corrected mapping)", () => {
+    // 2026-11-29 is a SUNDAY — walk the full week day by day and assert
+    // each date's letter against the standard distinctive letters
+    const base = Date.parse("2026-11-29T00:00:00Z"); // Sunday
+    const AR = "حنثرخجس".split(""); // ح ن ث ر خ ج س — one per day
+    const EN = "SMTWTFS".split("");
+    for (let i = 0; i < 7; i++) {
+      const iso = new Date(base + i * 86_400_000).toISOString().slice(0, 10);
+      expect(new Date(Date.parse(`${iso}T00:00:00Z`)).getUTCDay()).toBe(i);
+      expect(weekdayAbbrev(iso, true)).toBe(AR[i]);
+      expect(weekdayAbbrev(iso, false)).toBe(EN[i]);
+    }
+  });
+
+  it("REVIEW ROUND (note 4): the Arabic letters are the seven distinctive day initials, no duplicates, in getUTCDay() order", () => {
+    expect(WEEKDAYS_AR).toBe("حنثرخجس");
+    expect(WEEKDAYS_AR).toHaveLength(7);
+    expect(new Set(WEEKDAYS_AR.split("")).size).toBe(7);
+    expect(WEEKDAYS_EN).toBe("SMTWTFS");
+    // spot-proof on the exact letters the OLD scrambled lookup got wrong:
+    // Sunday must be ح (الأحد), Wednesday ر (الأربعاء), Saturday س (السبت)
+    expect(weekdayAbbrev("2026-11-29", true)).toBe("ح");
+    expect(weekdayAbbrev("2026-12-02", true)).toBe("ر");
+    expect(weekdayAbbrev("2026-12-05", true)).toBe("س");
+  });
+
+  it("REVIEW ROUND (note 4): the day strips read RTL in Arabic and LTR in English (the calendar order law)", () => {
+    const src = read("src/components/coach/CoachWidgets.tsx");
+    // the adherence cells strip + the bank per-day bars strip — both
+    // calendar surfaces mirror with the locale (oldest day at the right
+    // in Arabic, today at the left)
+    const mirrored = src.match(/dir=\{isAr \? "rtl" : "ltr"\}/g) ?? [];
+    expect(mirrored.length).toBe(2);
+    expect(src).not.toContain("احإثأخجس"); // the scrambled lookup is gone
   });
 
   it("the numbers render with dir=ltr guards (tabular-nums, the bilingual law)", () => {

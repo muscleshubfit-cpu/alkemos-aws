@@ -38,6 +38,7 @@ import {
   COACH_WIDGETS_LABELS,
   fillWindow,
   signedKg1,
+  weekdayAbbrev,
   type CoachWidgetsPayload,
 } from "@/lib/nutrition/coach-widgets-shared";
 
@@ -49,13 +50,10 @@ const n0 = (v: number | null | undefined) =>
 const n1 = (v: number | null | undefined) =>
   v === null || v === undefined || !Number.isFinite(v) ? "—" : `${Math.round(v * 10) / 10}`;
 
-/** A short weekday letter for the day strip (locale-aware). */
-const weekday = (iso: string, isAr: boolean) => {
-  const t = Date.parse(`${iso}T00:00:00Z`);
-  if (!Number.isFinite(t)) return "·";
-  const d = new Date(t).getUTCDay(); // 0=Sun … 6=Sat
-  return isAr ? "احإثأخجس".charAt(d === 0 ? 6 : d - 1) : "SMTWTFS".charAt(d);
-};
+// The weekday letters come from the shared module's weekdayAbbrev (the
+// F5-ج review-round correction: the calendar-standard distinctive
+// Arabic letters ح ن ث ر خ ج س, every date showing its OWN day's letter
+// in both locales — unit-tested in the canary, single source here).
 
 /** The pure-SVG EMA sparkline (trendKg polyline + scale dots). */
 function TrendSparkline({
@@ -230,8 +228,15 @@ export function CoachWidgets({ isAr, clientId }: { isAr: boolean; clientId: stri
                   </>
                 )}
               </p>
-              {/* the 7-day strip: filled = logged, hollow = empty */}
-              <div className="mt-3 flex items-center gap-1.5" dir="ltr">
+              {/* the 7-day strip: filled = logged, hollow = empty.
+
+                  DIRECTION (the review-round order fix): the strip is a
+                  CALENDAR surface — it mirrors with the locale: ltr in
+                  English (oldest→today, left→right) and rtl in Arabic
+                  (oldest at the RIGHT, today at the LEFT — the natural
+                  reading order of an Arabic day strip). The cell content
+                  itself (one letter) is direction-neutral. */}
+              <div className="mt-3 flex items-center gap-1.5" dir={isAr ? "rtl" : "ltr"}>
                 {payload.adherence.days.map((d) => (
                   <span
                     key={d.date}
@@ -242,7 +247,7 @@ export function CoachWidgets({ isAr, clientId }: { isAr: boolean; clientId: stri
                         : "border border-dashed border-[#d2d2d7] text-[#c7c7cc]"
                     }`}
                   >
-                    {weekday(d.date, isAr)}
+                    {weekdayAbbrev(d.date, isAr)}
                   </span>
                 ))}
               </div>
@@ -390,8 +395,11 @@ export function CoachWidgets({ isAr, clientId }: { isAr: boolean; clientId: stri
                   </span>
                 </div>
               </div>
-              {/* the per-day bars: fill = the day's logged share of the daily target */}
-              <div className="mt-3 flex items-end gap-1.5" dir="ltr">
+              {/* the per-day bars: fill = the day's logged share of the
+                  daily target — the SAME calendar mirroring as the
+                  adherence strip above (rtl in Arabic: oldest at the
+                  right, today at the LEFT). */}
+              <div className="mt-3 flex items-end gap-1.5" dir={isAr ? "rtl" : "ltr"}>
                 {payload.calorieBank.days.map((d) => {
                   const ratio =
                     payload.calorieBank!.targetDailyCalories > 0
