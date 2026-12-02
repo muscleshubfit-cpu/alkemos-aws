@@ -11,7 +11,15 @@ and THIRD round «استكمل مراجعة وإصلاح تحفظات الجول
 و"display" والأبعاد المرئية، ثم أعد القياس الحي ووثّق p50 وp95. (2) لا
 تغيّر عتبة 500ms ولا تعريف معيار الخطة…» — this file carries both rounds'
 judgment surfaces; the third round replaced the appearance surface: DOM
-presence no longer counts as appearance).
+presence no longer counts as appearance) — and FOURTH round «استكمل مراجعة
+F5-ج فقط… (1) القياس الحالي يسجل اللوحة باعتبارها مرئية رغم أن التقرير
+يثبت أنها داخل مساحة العرض في 0 من 7 تشغيلات. افصل بين ظهور العنصر وفق
+CSS وظهوره داخل مساحة العرض فعلًا. لا تصف الأول بأنه ظهور مرئي
+للمستخدم. أضف قياسًا صريحًا للظهور داخل الشاشة، ووثّق زمنه ونتائجه دون
+تغيير معيار الخطة أو إخفاء النتائج السلبية…» — the fourth round SPLIT the
+appearance measurement into two explicitly separated surfaces: DOM presence
+(§10) → rendered-per-CSS (§11) → in-viewport (§12) are three DIFFERENT
+things, and only the LAST one is what the user can actually see.
 
 Drives the REAL production surface (alkemos.com/api/coach/widgets) with
 the sanctioned QA test-accounts channel (@alkemos-test.com — AGENTS
@@ -34,18 +42,34 @@ the sanctioned QA test-accounts channel (@alkemos-test.com — AGENTS
        7a · the FULL REQUEST time AS THE REAL BROWSER MEASURES IT (the
             panel's own fetch on the warm HTTP/2 connection — Chromium
             resource timing, startTime→responseEnd);
-       7b · the panel's ACTUAL VISUAL appearance time in the browser
-            (navigation → the panel section VISIBLY RENDERED in real
-            Chromium). DOM presence is NOT appearance (owner's order
-            2026-12-02 «لا تعتبر وجود عنصر "section" في DOM دليلًا على
-            ظهوره»): the in-page recorder only fires when the section is
-            RENDERED — computed `visibility` not hidden/collapse, computed
-            `display` not none, and a REAL visible box (both dimensions
-            ≥1 CSS px via getBoundingClientRect) — and the timestamp is
-            taken at the NEXT PAINT FRAME (requestAnimationFrame), the
-            frame Chromium actually paints the visible panel. The DOM
-            insertion moment is kept as a DIAGNOSTIC only, and every run
-            is cross-checked natively (locator.is_visible + bounding box).
+       7b · the panel's RENDERED-appearance time per CSS (navigation →
+            the section RENDERED: computed `visibility` not hidden/collapse,
+            computed `display` not none, a real box with both dimensions
+            ≥1 CSS px, stamped at the NEXT PAINT FRAME). This is the CSS
+            surface — it is NOT described as "visual appearance to the
+            user" (the owner's round-4 order): an element rendered BELOW
+            THE FOLD satisfies every CSS check yet the user sees NOTHING.
+            The DOM insertion moment stays a DIAGNOSTIC only, and every
+            run is cross-checked natively (locator.is_visible + bounding
+            box, non-degenerate box enforced);
+       7c · the panel's IN-VIEWPORT appearance — the surface the user can
+            ACTUALLY see (the owner's round-4 order: «افصل بين ظهور
+            العنصر وفق CSS وظهوره داخل مساحة العرض فعلًا»): the rendered
+            box must INTERSECT the viewport (any-pixel overlap, stamped
+            at the paint frame). Measured explicitly on TWO sub-surfaces,
+            both documented honestly whatever they say:
+              (a) NATURAL LOAD — no scrolling at all: does the panel ever
+                  enter the viewport as the page loads? (the §11 evidence
+                  said 0/7 — below the fold; this battery now measures it
+                  as a first-class surface with a post-render observation
+                  window, recording the honest negative when it happens);
+              (b) the EARLIEST USER SCROLL — a user-style scrollIntoView
+                  issued right after the natural-load window: the browser's
+                  scroll→in-viewport latency, and navigation→in-viewport
+                  (documented WITH the protocol window it includes; the
+                  floor for any user sight is the render time itself).
+            The panel being below the fold is REPORTED, never hidden, and
+            the plan's threshold/definition are NOT touched in any way.
 
      The route's Server-Timing decomposition (auth/gate/widgets/total)
      stays as the DIAGNOSTIC of the route's own server-side processing
@@ -125,67 +149,117 @@ PANEL_SELECTOR = (
 )
 
 # in-page recorder — THIRD review round (owner's order 2026-12-02 «لا تعتبر
-# وجود عنصر "section" في DOM دليلًا على ظهوره»): the OLD §10 observer fired
-# on querySelector alone (DOM insertion), which is NOT visual appearance —
-# an element can sit in the DOM display:none / visibility:hidden / with a
-# zero-size box. The recorder now fires ONLY on ACTUAL visual appearance:
-# computed visibility (not hidden/collapse) + computed display (not none) +
-# a real visible box (getBoundingClientRect, both dimensions ≥1 CSS px), and
-# the timestamp is taken at the NEXT PAINT FRAME (requestAnimationFrame) —
-# the frame Chromium actually paints the visible section. The DOM insertion
-# moment (__panelDomAt) stays as a DIAGNOSTIC, and the visible box at record
-# time is kept as EVIDENCE (__panelVisibleRect). MutationObserver is the
-# primary detector (childList + style/class/hidden attributes — visibility
-# can change without a DOM insertion); the 10ms interval is the fallback.
-# documentElement may not exist at init-script time, so the observer is
-# guarded (the interval always runs).
+# وجود عنصر "section" في DOM دليلًا على ظهوره») made the recorder require
+# real CSS rendering (display/visibility/box) instead of DOM presence —
+# and FOURTH round (owner's order 2026-12-02 «افصل بين ظهور العنصر وفق CSS
+# وظهوره داخل مساحة العرض فعلًا. لا تصف الأول بأنه ظهور مرئي للمستخدم»)
+# SPLIT that surface in two, because a section rendered per CSS BELOW THE
+# FOLD passes every CSS check yet the USER SEES NOTHING (the §11 battery
+# itself recorded 0/7 runs with the panel inside the viewport):
+#   __panelRenderedAt     — navigation → the section RENDERED per CSS
+#                           (display≠none · visibility∉{hidden,collapse} ·
+#                           getBoundingClientRect both dimensions ≥1px),
+#                           stamped at the NEXT PAINT FRAME. THE CSS SURFACE —
+#                           explicitly NOT "visual appearance to the user".
+#   __panelInVpAt         — navigation → the rendered box actually INTERSECTS
+#                           the viewport (any-pixel overlap), stamped at the
+#                           paint frame. THE USER-VISIBLE SURFACE — fires on
+#                           natural load OR on a user scroll, whichever first.
+#   __panelDomAt          — diagnostic only: the section enters the DOM.
+#   __panelRenderedRect / __panelInVpRect — evidence boxes (rect + viewport
+#                           + overlap at each moment).
+# Both recorders fire independently; the interval/observer keep running
+# until the IN-VIEWPORT moment is recorded (a scroll may come long after
+# the render — MutationObserver watches style/class/hidden too because
+# visibility can change without a DOM insertion; the 10ms interval is the
+# fallback; documentElement may not exist at init-script time so the
+# observer setup is guarded).
 PANEL_OBSERVER_JS = """
 (() => {
-  if (window.__panelVisibleAt !== undefined) return;
-  window.__panelVisibleAt = null;   // navigation → the panel VISIBLY rendered
-  window.__panelDomAt = null;      // diagnostic: the section enters the DOM
-  window.__panelVisibleRect = null; // evidence: the visible box when recorded
+  if (window.__panelRenderedAt !== undefined) return;
+  window.__panelRenderedAt = null;    // navigation → panel RENDERED per CSS
+  window.__panelRenderedRect = null;  // evidence: the rendered box at that moment
+  window.__panelInVpAt = null;        // navigation → panel INSIDE THE VIEWPORT
+  window.__panelInVpRect = null;      // evidence: rect + viewport + overlap then
+  window.__panelDomAt = null;         // diagnostic: the section enters the DOM
   const SEL = 'section[aria-label="Client analytics"], section[aria-label="لوحة متابعة العميل"]';
-  // ACTUAL visual-appearance check — DOM presence alone proves nothing.
-  const visibleEl = () => {
+  // RENDERED per CSS — display/visibility + a real box. This is the CSS
+  // surface only: it says NOTHING about the user actually seeing anything.
+  const renderedEl = () => {
     for (const el of document.querySelectorAll(SEL)) {
       if (!el.isConnected) continue;
       const cs = getComputedStyle(el);
       if (cs.display === 'none') continue;               // not rendered
       if (cs.visibility === 'hidden' || cs.visibility === 'collapse') continue;
       const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) continue;        // no visible box
+      if (r.width < 1 || r.height < 1) continue;        // no rendered box
       return el;
     }
     return null;
   };
-  let rafPending = false;
+  // viewport overlap of a box — the USER-VISIBLE predicate (any-pixel
+  // intersection with the viewport; px = the overlapping height).
+  const vpOverlap = (r) => {
+    const vw = innerWidth, vh = innerHeight;
+    const top = Math.max(r.top, 0), bottom = Math.min(r.bottom, vh);
+    const left = Math.max(r.left, 0), right = Math.min(r.right, vw);
+    return { overlaps: bottom > top && right > left,
+             px: Math.max(0, bottom - top) };
+  };
+  let rafR = false, rafV = false;
+  const done = () => window.__panelRenderedAt !== null
+                  && window.__panelInVpAt !== null;
   const tryRecord = () => {
     if (window.__panelDomAt === null && document.querySelector(SEL)) {
       window.__panelDomAt = performance.now();          // diagnostic only
     }
-    if (window.__panelVisibleAt !== null) {
+    if (done()) {
       clearInterval(iv); try { obs.disconnect(); } catch (e) {}
       return;
     }
-    const el = visibleEl();
-    if (!el || rafPending) return;
-    rafPending = true;
-    // record at the NEXT PAINT FRAME — the moment Chromium paints the
-    // visible panel; if it flipped back hidden before the frame, keep waiting.
-    requestAnimationFrame(() => {
-      rafPending = false;
-      const el2 = visibleEl();
-      if (!el2 || window.__panelVisibleAt !== null) return;
-      const r = el2.getBoundingClientRect();
-      const vw = innerWidth, vh = innerHeight;
-      window.__panelVisibleAt = performance.now();
-      window.__panelVisibleRect = {
-        w: Math.round(r.width), h: Math.round(r.height),
-        inViewport: r.top < vh && r.bottom > 0 && r.left < vw && r.right > 0,
-      };
-      clearInterval(iv); try { obs.disconnect(); } catch (e) {}
-    });
+    const el = renderedEl();
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    // (1) the CSS surface — stamped at the NEXT PAINT FRAME; if the element
+    // flips back unrendered before the frame, keep waiting.
+    if (window.__panelRenderedAt === null && !rafR) {
+      rafR = true;
+      requestAnimationFrame(() => {
+        rafR = false;
+        const el2 = renderedEl();
+        if (!el2 || window.__panelRenderedAt !== null) return;
+        const r2 = el2.getBoundingClientRect();
+        window.__panelRenderedAt = performance.now();
+        window.__panelRenderedRect = {
+          w: Math.round(r2.width), h: Math.round(r2.height),
+          top: Math.round(r2.top), left: Math.round(r2.left),
+          vw: innerWidth, vh: innerHeight,
+          inViewport: vpOverlap(r2).overlaps,
+        };
+      });
+    }
+    // (2) the USER-VISIBLE surface — the rendered box INTERSECTS the
+    // viewport, stamped at the paint frame. Fires on natural load OR on a
+    // user scroll (the recorder keeps watching after the render for
+    // exactly that reason — layout shifts and scrolling both count).
+    if (window.__panelInVpAt === null && vpOverlap(r).overlaps && !rafV) {
+      rafV = true;
+      requestAnimationFrame(() => {
+        rafV = false;
+        const el3 = renderedEl();
+        if (!el3) return;
+        const r3 = el3.getBoundingClientRect();
+        const ov = vpOverlap(r3);
+        if (!ov.overlaps || window.__panelInVpAt !== null) return;
+        window.__panelInVpAt = performance.now();
+        window.__panelInVpRect = {
+          top: Math.round(r3.top), w: Math.round(r3.width),
+          h: Math.round(r3.height), vw: innerWidth, vh: innerHeight,
+          overlapPx: Math.round(ov.px),
+          overlapFrac: Math.round(100 * ov.px / Math.max(1, r3.height)) / 100,
+        };
+      });
+    }
   };
   let obs = { disconnect: () => {} };
   try {
@@ -432,21 +506,43 @@ def samples(values: list[float]) -> str:
     return "samples=[" + ", ".join(f"{v:.0f}" for v in values) + "]"
 
 
-# ── the browser phase (the panel's ACTUAL VISUAL appearance in Chromium) ──
+# ── the browser phase (RENDERED per CSS ≠ IN VIEWPORT — two surfaces) ────
+
+# the post-render natural-load observation window: how long the battery
+# watches (WITHOUT any scrolling) for the panel to enter the viewport on
+# its own — late layout shifts count. The user-style scroll is issued only
+# AFTER this window, so the navigation→in-viewport number it produces
+# includes this protocol window (documented honestly in every report;
+# the floor for ANY user sight is the render time itself).
+NATURAL_WINDOW_MS = 2500
 
 def browser_panel_phase(coach_session: dict, member_id: str) -> None:
-    """The owner's orders §1 (2026-12-02): measure the panel's actual
-    appearance time in a REAL browser — navigation → the panel section
-    VISIBLY rendered (NOT its mere presence in the DOM: the in-page
-    recorder verifies computed visibility + display + a real visible box
-    and timestamps the NEXT PAINT FRAME), cross-checked natively
-    (locator.is_visible + bounding_box, non-degenerate box enforced) —
-    plus the panel's own fetch duration as the browser itself measured
-    it (resource timing, startTime→responseEnd). Fresh context per run =
-    the cold first-visit experience (no cache, no service worker
-    carry-over)."""
+    """The owner's orders §1 (2026-12-02, rounds 3+4): measure the panel's
+    appearance in a REAL browser on TWO EXPLICITLY SEPARATED surfaces —
+
+      7b · RENDERED per CSS (navigation → the section rendered:
+      computed visibility + display + a real box, stamped at the NEXT
+      PAINT FRAME), cross-checked natively (locator.is_visible +
+      bounding_box, non-degenerate box enforced). THE CSS SURFACE — it is
+      NEVER described as "visual appearance to the user" (round-4 order):
+      a section rendered below the fold passes every CSS check yet the
+      user sees nothing.
+
+      7c · IN VIEWPORT — the surface the user can ACTUALLY see (round-4
+      order «افصل بين ظهور العنصر وفق CSS وظهوره داخل مساحة العرض
+      فعلًا»): the rendered box must INTERSECT the viewport. Measured
+      (a) at NATURAL LOAD (no scrolling at all — an honest negative is
+      recorded if the panel never enters the viewport) and (b) with the
+      EARLIEST USER SCROLL (a user-style scrollIntoView issued right
+      after the natural window: the scroll→in-viewport latency and the
+      navigation→in-viewport total).
+
+    Plus the panel's own fetch duration as the browser itself measured
+    it (resource timing). Fresh context per run = the cold first-visit
+    experience (no cache, no service worker carry-over)."""
     print("\n— the browser phase (a real headless Chromium, cold context "
-          "per run — appearance = VISIBLY RENDERED, never DOM presence) —")
+          "per run — TWO separated surfaces: RENDERED per CSS (7b) vs "
+          "IN VIEWPORT (7c, the user-visible one)) —")
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -456,12 +552,19 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
               "measurement")
         return
 
-    nav_to_panel: list[float] = []   # navigation → panel VISIBLY rendered
-    dom_to_visible: list[float] = []  # diagnostic: DOM insertion → visible
-    boxes: list[tuple[int, int]] = [] # evidence: the visible box per run
-    in_vp = 0                         # evidence: runs with box∩viewport ≠ ∅
-    browser_req: list[float] = []    # the panel's own fetch, resource timing
-    mount_at: list[float] = []       # when the fetch started (page mounted)
+    nav_to_rendered: list[float] = []  # navigation → panel RENDERED per CSS
+    dom_to_rendered: list[float] = []  # diagnostic: DOM insertion → rendered
+    boxes: list[tuple[int, int]] = []  # evidence: the rendered box per run
+    tops: list[int] = []               # evidence: the rendered top edge (px)
+    viewports: set[tuple[int, int]] = set()
+    natural_in_vp = 0                  # runs whose panel entered the viewport
+                                       # WITHOUT any scrolling
+    natural_nav_to_invp: list[float] = []  # their navigation→in-viewport
+    scroll_to_invp: list[float] = []   # user scroll → in-viewport (latency)
+    nav_to_invp: list[float] = []      # navigation → in-viewport with scroll
+    invp_overlap_fracs: list[float] = []  # overlap fraction at that moment
+    browser_req: list[float] = []      # the panel's own fetch, resource timing
+    mount_at: list[float] = []         # when the fetch started (page mounted)
     dcls: list[float] = []
     loads: list[float] = []
     run_failures = 0
@@ -485,24 +588,94 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
                 page.goto(f"{BASE}/coach/{member_id}", wait_until="commit",
                           timeout=90_000)
                 # Playwright's OWN visibility gate (non-empty box, not
-                # visibility:hidden) — the wait surface stays native.
+                # visibility:hidden) — the RENDER wait surface stays native.
                 page.wait_for_selector(PANEL_SELECTOR, state="visible",
                                        timeout=90_000)
                 # the recorder stamps the NEXT PAINT FRAME, which can
                 # land a frame AFTER Playwright's poll returns — poll for
-                # it briefly (it is already visible, so the frame is due).
-                seen = page.evaluate("() => window.__panelVisibleAt")
+                # it briefly (it is already rendered, so the frame is due).
+                rendered = page.evaluate("() => window.__panelRenderedAt")
                 deadline = time.monotonic() + 10
-                while seen is None and time.monotonic() < deadline:
+                while rendered is None and time.monotonic() < deadline:
                     page.wait_for_timeout(50)
-                    seen = page.evaluate("() => window.__panelVisibleAt")
+                    rendered = page.evaluate("() => window.__panelRenderedAt")
                 dom_at = page.evaluate("() => window.__panelDomAt")
-                rect = page.evaluate("() => window.__panelVisibleRect")
+                rrect = page.evaluate("() => window.__panelRenderedRect")
                 # NATIVE cross-check — independent of the in-page recorder:
-                # Chromium's own visibility + the real bounding box.
+                # Chromium's own CSS visibility + the real bounding box.
                 loc = page.locator(PANEL_SELECTOR).first
                 native_visible = loc.is_visible()
                 native_box = loc.bounding_box()
+                if rendered is None:
+                    raise RuntimeError(
+                        "the panel is natively rendered (CSS) but the in-page "
+                        "RENDER recorder never fired (observer regression)")
+                if not native_visible:
+                    raise RuntimeError(
+                        "the in-page RENDER recorder fired but Chromium's "
+                        "native is_visible() disagrees — render NOT proven")
+                # the box must be a REAL rendered panel, not a degenerate
+                # sliver that merely satisfies the ≥1px observer floor.
+                bw = int(round((native_box or {}).get("width", 0)))
+                bh = int(round((native_box or {}).get("height", 0)))
+                if bw < 100 or bh < 50:
+                    raise RuntimeError(
+                        f"the panel box is degenerate ({bw}×{bh}px) — "
+                        "rendered but not visibly usable")
+                vw, vh = page.evaluate("() => [innerWidth, innerHeight]")
+                viewports.add((int(vw), int(vh)))
+                top_px = int(round((rrect or {}).get(
+                    "top", (native_box or {}).get("y", 0))))
+
+                # ── 7c-a · the NATURAL-LOAD in-viewport observation: NO
+                # scrolling — does the panel EVER enter the viewport as the
+                # page loads? (the round-4 owner's order; the honest
+                # negative — below the fold — is a RESULT, never hidden)
+                nat_deadline = time.monotonic() + NATURAL_WINDOW_MS / 1000
+                invp = page.evaluate("() => window.__panelInVpAt")
+                while invp is None and time.monotonic() < nat_deadline:
+                    page.wait_for_timeout(100)
+                    invp = page.evaluate("() => window.__panelInVpAt")
+                natural = invp is not None
+                if natural:
+                    natural_in_vp += 1
+                    natural_nav_to_invp.append(float(invp))
+
+                # ── 7c-b · the EARLIEST USER SCROLL: the panel is not in
+                # the viewport at natural load — the ONLY way a user sees
+                # it is scrolling. A user-style scrollIntoView measures the
+                # browser's scroll→in-viewport latency (and proves the
+                # panel is genuinely viewable content, not clipped away).
+                scroll_note = "n/a (already in viewport at natural load)"
+                if not natural:
+                    t_scroll = page.evaluate(
+                        "() => { const el = document.querySelector("
+                        "'section[aria-label=\"Client analytics\"], "
+                        "section[aria-label=\"لوحة متابعة العميل\"]'); "
+                        "const t0 = performance.now(); "
+                        "el.scrollIntoView({block: 'center'}); return t0; }")
+                    invp = page.evaluate("() => window.__panelInVpAt")
+                    s_deadline = time.monotonic() + 5
+                    while invp is None and time.monotonic() < s_deadline:
+                        page.wait_for_timeout(25)
+                        invp = page.evaluate("() => window.__panelInVpAt")
+                    if invp is None:
+                        raise RuntimeError(
+                            "the user-style scroll completed but the panel "
+                            "never entered the viewport — the in-viewport "
+                            "surface is NOT measurable")
+                    scroll_to_invp.append(float(invp) - float(t_scroll))
+                    nav_to_invp.append(float(invp))
+                    irect = page.evaluate("() => window.__panelInVpRect")
+                    if irect:
+                        invp_overlap_fracs.append(
+                            float(irect.get("overlapFrac", 0)))
+                    scroll_note = (f"user scroll → in viewport "
+                                   f"+{float(invp) - float(t_scroll):.0f}ms "
+                                   f"(nav→in-viewport {float(invp):.0f}ms, "
+                                   f"overlap {irect.get('overlapFrac') if irect else '?'}"
+                                   f" of the panel)")
+
                 nav = page.evaluate(
                     "() => { const n = performance.getEntriesByType("
                     "'navigation')[0];"
@@ -512,29 +685,11 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
                     "() => performance.getEntriesByType('resource')"
                     ".filter(e => e.name.includes('/api/coach/widgets'))"
                     ".map(e => ({start: e.startTime, dur: e.duration}))")
-                if seen is None:
-                    raise RuntimeError(
-                        "the panel is natively visible but the in-page "
-                        "visual-appearance recorder never fired (observer "
-                        "regression)")
-                if not native_visible:
-                    raise RuntimeError(
-                        "the in-page recorder fired but Chromium's native "
-                        "is_visible() disagrees — appearance NOT proven")
-                # the box must be a REAL rendered panel, not a degenerate
-                # sliver that merely satisfies the ≥1px observer floor.
-                bw = int(round((native_box or {}).get("width", 0)))
-                bh = int(round((native_box or {}).get("height", 0)))
-                if bw < 100 or bh < 50:
-                    raise RuntimeError(
-                        f"the panel box is degenerate ({bw}×{bh}px) — "
-                        "rendered but not visibly usable")
-                nav_to_panel.append(float(seen))
+                nav_to_rendered.append(float(rendered))
                 if dom_at is not None:
-                    dom_to_visible.append(float(seen) - float(dom_at))
+                    dom_to_rendered.append(float(rendered) - float(dom_at))
                 boxes.append((bw, bh))
-                if rect and rect.get("inViewport"):
-                    in_vp += 1
+                tops.append(top_px)
                 dcls.append(float(nav["dcl"]))
                 loads.append(float(nav["load"]))
                 if not entries:
@@ -543,10 +698,14 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
                         "resource entry was recorded")
                 browser_req.append(float(entries[-1]["dur"]))
                 mount_at.append(float(entries[-1]["start"]))
-                in_vp_run = " in viewport" if (rect and rect.get("inViewport")) else ""
+                nat_str = (f"YES at {float(invp):.0f}ms" if natural
+                           else "NO — below the fold "
+                                f"(top {top_px}px ≥ viewport {vh}px)")
                 dom_str = "n/a" if dom_at is None else f"{float(dom_at):.0f}"
-                print(f"  run {i + 1}/{N_BROWSER_RUNS}: panel VISIBLE at "
-                      f"{seen:.0f}ms (box {bw}×{bh}px{in_vp_run}) · "
+                print(f"  run {i + 1}/{N_BROWSER_RUNS}: panel RENDERED (CSS) "
+                      f"at {float(rendered):.0f}ms (box {bw}×{bh}px at top "
+                      f"{top_px}px · viewport {vw}×{vh}) · in-viewport at "
+                      f"natural load: {nat_str} · {scroll_note} · "
                       f"DOM at {dom_str}ms · "
                       f"panel fetch {entries[-1]['dur']:.0f}ms "
                       f"(started {entries[-1]['start']:.0f}ms) · "
@@ -558,21 +717,26 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
                 ctx.close()
         browser.close()
 
-    check("7 · every browser run VISIBLY rendered the panel (in-page "
-          "visibility/display/box recorder + native is_visible cross-check "
-          "+ non-degenerate box)", run_failures == 0,
+    vp_str = (f"{','.join(f'{w}×{h}' for w, h in sorted(viewports))}"
+              if viewports else "?")
+    check("7 · every browser run RENDERED the panel per CSS (in-page "
+          "display/visibility/box recorder + native is_visible cross-check "
+          "+ non-degenerate box — THE CSS SURFACE, not user visibility)",
+          run_failures == 0,
           f"{N_BROWSER_RUNS - run_failures}/{N_BROWSER_RUNS} runs · "
           + (f"boxes {min(b[0] for b in boxes)}×{min(b[1] for b in boxes)}–"
              f"{max(b[0] for b in boxes)}×{max(b[1] for b in boxes)}px · "
-             f"{in_vp}/{len(boxes)} in viewport" if boxes else "no boxes"))
+             f"viewport {vp_str} · "
+             f"in-viewport at natural load {natural_in_vp}/{len(boxes)}"
+             if boxes else "no boxes"))
 
-    if dom_to_visible:
+    if dom_to_rendered:
         # the honest diagnostic: how much later than DOM insertion the
-        # panel became VISIBLY rendered (the old §10 surface measured
+        # panel became RENDERED per CSS (the old §10 surface measured
         # only the DOM moment — this gap is what that number hid).
-        print(f"  DOM insertion → visually rendered (diagnostic, p50): "
-              f"{ms(pctl(dom_to_visible, 0.5))} "
-              f"(p95 {ms(pctl(dom_to_visible, 0.95))})")
+        print(f"  DOM insertion → rendered per CSS (diagnostic, p50): "
+              f"{ms(pctl(dom_to_rendered, 0.5))} "
+              f"(p95 {ms(pctl(dom_to_rendered, 0.95))})")
 
     if browser_req:
         ok = (pctl(browser_req, 0.5) <= PERF_CRITERION_MS
@@ -583,25 +747,76 @@ def browser_panel_phase(coach_session: dict, member_id: str) -> None:
               f"{p5095(browser_req)} (threshold {PERF_CRITERION_MS}ms) · "
               f"{samples(browser_req)}")
 
-    if nav_to_panel:
-        ok = (pctl(nav_to_panel, 0.5) <= PERF_CRITERION_MS
-              and pctl(nav_to_panel, 0.95) <= PERF_CRITERION_MS)
-        check("7b · CRITERION 3 (≤500ms) on the panel's ACTUAL VISUAL "
-              "appearance in the browser (navigation → section VISIBLY "
-              "rendered: visibility+display+visible box verified, stamped "
-              "at the paint frame — DOM presence alone counts for nothing)",
-              ok,
-              f"{p5095(nav_to_panel)} (threshold {PERF_CRITERION_MS}ms) · "
-              f"{samples(nav_to_panel)}")
+    if nav_to_rendered:
+        ok = (pctl(nav_to_rendered, 0.5) <= PERF_CRITERION_MS
+              and pctl(nav_to_rendered, 0.95) <= PERF_CRITERION_MS)
+        check("7b · CRITERION 3 (≤500ms) on the panel's RENDERED appearance "
+              "per CSS (navigation → section rendered: display+visibility+"
+              "real box verified, stamped at the paint frame — THE CSS "
+              "SURFACE, explicitly NOT the user-visible surface: an element "
+              "rendered below the fold passes every CSS check while the "
+              "user sees nothing; the user-visible surface is 7c)", ok,
+              f"{p5095(nav_to_rendered)} (threshold {PERF_CRITERION_MS}ms) · "
+              f"{samples(nav_to_rendered)}")
+
+    # 7c — the IN-VIEWPORT surface: what the user can ACTUALLY see. The
+    # honest verdict on BOTH sub-surfaces, negative results included and
+    # the plan's threshold/definition untouched (the round-4 order).
+    if boxes:
+        n_runs = len(boxes)
+        fold_ev = (f"panel top {min(tops)}–{max(tops)}px vs viewport "
+                   f"{vp_str}" if tops else "")
+        parts: list[str] = []
+        ok_7c = True
+        if natural_in_vp < n_runs:
+            # the honest negative: at natural load the panel does NOT
+            # appear on the user's screen (no in-viewport time even exists)
+            ok_7c = False
+            parts.append(
+                f"NATURAL LOAD: {natural_in_vp}/{n_runs} runs — the panel "
+                "NEVER enters the viewport without scrolling "
+                + (f"({fold_ev} — below the fold)" if fold_ev else ""))
+        else:
+            ok_nat = (pctl(natural_nav_to_invp, 0.5) <= PERF_CRITERION_MS
+                      and pctl(natural_nav_to_invp, 0.95) <= PERF_CRITERION_MS)
+            ok_7c = ok_7c and ok_nat
+            parts.append(
+                f"NATURAL LOAD: {natural_in_vp}/{n_runs} runs, "
+                f"navigation→in-viewport {p5095(natural_nav_to_invp)}")
+        if scroll_to_invp:
+            ok_scroll = (pctl(nav_to_invp, 0.5) <= PERF_CRITERION_MS
+                         and pctl(nav_to_invp, 0.95) <= PERF_CRITERION_MS)
+            ok_7c = ok_7c and ok_scroll
+            parts.append(
+                f"EARLIEST USER SCROLL (issued at render+"
+                f"{NATURAL_WINDOW_MS}ms, the natural-load window): "
+                f"scroll→in-viewport {p5095(scroll_to_invp)} · "
+                f"navigation→in-viewport {p5095(nav_to_invp)} "
+                f"(includes the protocol window; the floor for ANY user "
+                "sight is the render time itself, 7b)"
+                + (f" · overlap at sight "
+                   f"{min(invp_overlap_fracs):.0%}–"
+                   f"{max(invp_overlap_fracs):.0%} of the panel"
+                   if invp_overlap_fracs else ""))
+        check("7c · CRITERION 3 (≤500ms) on the panel's IN-VIEWPORT "
+              "appearance — the surface the user can ACTUALLY see "
+              "(rendered box ∩ viewport; the round-4 order's explicit "
+              "in-screen measurement — the CSS-rendered surface 7b is "
+              "NOT user visibility)", ok_7c, " · ".join(parts))
 
     # the honest decomposition: what the browser's time is made of
-    if nav_to_panel and browser_req and dcls:
+    if nav_to_rendered and browser_req and dcls:
+        tail = (" → RENDERED (CSS) — and NOT on the user's screen at "
+                "natural load (below the fold) → the user's sight needs a "
+                "scroll (+ the 7c latency)"
+                if natural_in_vp < len(boxes) else
+                " → RENDERED (CSS) → IN VIEWPORT")
         print("  decomposition (p50): page load (DCL) "
               f"{ms(pctl(dcls, 0.5))} → panel mounts + fetch starts at "
               f"{ms(pctl(mount_at, 0.5))} (after hydration + the page's own "
               "data fetches) → the panel's own fetch takes "
-              f"{ms(pctl(browser_req, 0.5))} → the section renders and is "
-              "VISIBLY painted")
+              f"{ms(pctl(browser_req, 0.5))} → the section is painted"
+              + tail)
 
 
 # ── the battery ──────────────────────────────────────────────────────────
