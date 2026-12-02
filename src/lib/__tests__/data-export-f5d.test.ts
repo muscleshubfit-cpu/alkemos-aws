@@ -1,0 +1,702 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/**
+ * data-export-f5d.test.ts — F5-د canary (openCalory integration review
+ * Wave-5 item 4 «تقارير قابلة للتصدير» — owner order 2026-12-03
+ * «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في
+ * المستودع: docs/opencalory-integration-review-2026-11-28/»).
+ *
+ * Pins the THREE acceptance criteria of 04-PHASED-PLAN-AR.md §F5-د
+ * («النطاق: تصدير CSV لبيانات العميل (يوميات + قياسات) من سطح
+ * المدرب + تصدير عضو لبياناته الخاصة + استيراد جداول أطعمة
+ * CSV/JSON للإدارة/المدرب (بتحقق مخطط — csv-food-parser مكيّف)»):
+ *
+ *   (1) «التصدير بمالك الصف حصرًا + حد معدل طلبات» — the ONE
+ *       builder takes exactly one userId and eq-scopes every read to
+ *       it on the tables' own owner columns (zero writes anywhere);
+ *       both export routes carry their rate limits (source pins),
+ *       and NO bulk/wildcard surface exists (the member route has no
+ *       client parameter at all; the coach route exports ONE
+ *       coach-over-verified client per call — R11's «صفر تصدير
+ *       جماعي للأدمن بلا سجل»);
+ *   (2) «صفر استيراد سجلات مستخدمين (قرار 03 §1-14)» — the import
+ *       parser's accepted schema is FOOD columns only (no user field
+ *       exists anywhere in it), and the import route's only write is
+ *       food_catalog (source pins);
+ *   (3) «كاناري: ملف CSV مستورد يفحص ويقبل/يرفض بصدق» — the parser
+ *       accepts a fully-valid file into exact catalog rows and
+ *       rejects EVERY dishonest case honestly: missing required
+ *       columns (file-level), per-row errors with row numbers, the
+ *       perServing basis refusal (the runtime reader's per-100g law
+ *       — never a silently distorted row), invalid barcodes, the row
+ *       and size caps, and the in-file id dedupe.
+ *
+ * Plus the export's own laws: RFC 4180 escaping (quotes doubled,
+ * commas/quotes/newlines quoted), UTF-8 BOM + CRLF (Arabic opens
+ * correctly in Excel), the frozen-history export (the row's OWN
+ * denormalized macros — never re-derived from any food table), the
+ * unified one-file contract (record_type column covering «يوميات +
+ * قياسات»), and constraint 5 (zero source-project reference on
+ * user-facing surfaces).
+ */
+
+const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+
+// ── the admin client: module-mocked (the F5-ب/F5-ج canary pattern) so
+// buildDataExport runs against controllable rows and EVERY write
+// attempt is RECORDED (criterion 1's behavioral half) — and the
+// ownership-scoping recorder proves every read is eq-bound to the
+// requested userId on the table's own owner column. ──────────────────
+const tableData: Record<string, Array<Record<string, unknown>>> = {};
+const writeAttempts: string[] = [];
+const eqLog: Array<{ table: string; column: string; value: unknown }> = [];
+const tableReads: string[] = [];
+const selectColumns: Array<{ table: string; columns: string }> = [];
+
+vi.mock("@/lib/supabase/admin", () => ({
+  supabaseAdmin: {
+    from: vi.fn((table: string) => {
+      tableReads.push(table);
+      return makeTableChain(table);
+    }),
+    rpc: vi.fn(() => Promise.resolve({ data: null, error: null })),
+    storage: {
+      from: vi.fn(() => {
+        throw new Error("storage not exercised by this canary");
+      }),
+    },
+  },
+  isSupabaseAdminConfigured: true,
+}));
+
+function makeTableChain(table: string): Record<string, unknown> {
+  const rows = () => tableData[table] ?? [];
+  const chain: Record<string, unknown> = {};
+  const recordWrite = (m: string) => () => {
+    writeAttempts.push(`${table}.${m}`);
+    return Promise.resolve({ data: null, error: null });
+  };
+  chain.then = (
+    onFulfilled: (v: unknown) => unknown,
+    onRejected?: (r: unknown) => unknown,
+  ) => Promise.resolve({ data: rows(), error: null }).then(onFulfilled, onRejected);
+  chain.select = vi.fn((columns: string) => {
+    selectColumns.push({ table, columns });
+    return chain;
+  });
+  for (const m of ["in", "gte", "order", "limit"]) {
+    (chain as Record<string, unknown>)[m] = vi.fn(() => chain);
+  }
+  // the ownership-scoping recorder (criterion 1's core proof)
+  chain.eq = vi.fn((column: string, value: unknown) => {
+    eqLog.push({ table, column, value });
+    return chain;
+  });
+  chain.maybeSingle = vi.fn(async () => ({ data: rows()[0] ?? null, error: null }));
+  chain.insert = vi.fn(recordWrite("insert"));
+  chain.update = vi.fn(recordWrite("update"));
+  chain.upsert = vi.fn(recordWrite("upsert"));
+  chain.delete = vi.fn(recordWrite("delete"));
+  return chain;
+}
+
+import {
+  EXPORT_CSV_COLUMNS,
+  MEMBER_EXPORT_FILENAME_PREFIX,
+  CLIENT_EXPORT_FILENAME_PREFIX,
+  csvEscape,
+  csvLine,
+  utcDateOf,
+  buildCsvText,
+  buildDataExport,
+  memberExportFilename,
+  clientExportFilename,
+  type FoodLogExportRow,
+  type ProgressEntryExportRow,
+} from "@/lib/nutrition/data-export";
+import {
+  parseFoodImportCsv,
+  parseFoodImportJson,
+  FOOD_IMPORT_SOURCE,
+  FOOD_IMPORT_ACCURACY_TIER,
+  FOOD_IMPORT_DEFAULT_REGION,
+  FOOD_IMPORT_ID_PREFIX,
+  FOOD_IMPORT_MAX_ROWS,
+  FOOD_IMPORT_MAX_BYTES,
+} from "@/lib/food-import-parser";
+
+/* ── fixture helpers ───────────────────────────────────────────────── */
+
+function logRow(over: Partial<FoodLogExportRow> = {}): FoodLogExportRow {
+  return {
+    log_date: "2026-12-01",
+    meal: "breakfast",
+    name: "Chicken Breast",
+    name_ar: "صدور دجاج",
+    source: "library",
+    source_id: null,
+    barcode: null,
+    grams: 150,
+    calories: 247.5,
+    protein: 46.5,
+    carbs: 0,
+    fat: 5.4,
+    created_at: "2026-12-01T07:15:30.000Z",
+    ...over,
+  };
+}
+
+function measureRow(over: Partial<ProgressEntryExportRow> = {}): ProgressEntryExportRow {
+  return {
+    weight: 82.5,
+    waist: 95,
+    chest: 102,
+    hips: null,
+    arm: 36,
+    neck: 40,
+    energy: 8,
+    adherence: 9,
+    notes: "أسبوع جيد",
+    created_at: "2026-12-02T18:00:00.000Z",
+    ...over,
+  };
+}
+
+beforeEach(() => {
+  for (const k of Object.keys(tableData)) delete tableData[k];
+  writeAttempts.length = 0;
+  eqLog.length = 0;
+  tableReads.length = 0;
+  selectColumns.length = 0;
+});
+
+/* ═══ 1 — Criterion 1: the export core (owner-exclusive, read-only) ══ */
+
+describe("F5-د — criterion 1 «التصدير بمالك الصف حصرًا + حد معدل طلبات»", () => {
+  it("the member route has NO client parameter — the exported identity is the session's own auth.id, and no bulk surface exists", () => {
+    const src = read("src/app/api/my/export/route.ts");
+    expect(src).toContain("requireUser(request)");
+    expect(src).not.toMatch(/clientId|searchParams\.get/);
+    expect(src).toContain('rateLimit(`export:user:${auth.id}`');
+    expect(src).toContain("429");
+  });
+
+  it("the coach route: staff + coach-over + rate limit + the honest 404 (the F5-ب/F5-ج gates' law)", () => {
+    const src = read("src/app/api/coach/export/route.ts");
+    expect(src).toContain("requireCoach(request)");
+    expect(src).toContain('from("coach_assignments")');
+    expect(src).toContain(".eq");
+    expect(src).toContain("404");
+    expect(src).toContain('rateLimit(`export:coach:${auth.id}`');
+    expect(src).toContain("429");
+    // read-only by design: an export surface has no POST anywhere
+    expect(src).not.toContain("export async function POST");
+    expect(src).toContain("const auth = await requireCoach(request)");
+  });
+
+  it("buildDataExport eq-scopes EVERY read to the one requested userId on the tables' own owner columns (the ownership recorder)", async () => {
+    tableData["food_logs"] = [logRow() as unknown as Record<string, unknown>];
+    tableData["progress_entries"] = [
+      measureRow() as unknown as Record<string, unknown>,
+    ];
+    const out = await buildDataExport("user-111");
+    expect(out.foodLogs).toBe(1);
+    expect(out.measurements).toBe(1);
+    // the ownership scoping: food_logs on user_id, progress_entries on client_id
+    expect(eqLog).toContainEqual({ table: "food_logs", column: "user_id", value: "user-111" });
+    expect(eqLog).toContainEqual({
+      table: "progress_entries",
+      column: "client_id",
+      value: "user-111",
+    });
+    // no other table is read
+    expect(new Set(tableReads)).toEqual(new Set(["food_logs", "progress_entries"]));
+  });
+
+  it("the export path performs ZERO writes of ANY kind (the behavioral write-recorder)", async () => {
+    tableData["food_logs"] = [logRow() as unknown as Record<string, unknown>];
+    tableData["progress_entries"] = [];
+    await buildDataExport("user-222");
+    expect(writeAttempts).toEqual([]);
+  });
+
+  it("the diary read carries the row's OWN denormalized macro columns — never nutrition_snapshot (the frozen-history export law)", () => {
+    const src = read("src/lib/nutrition/data-export.ts");
+    const diarySelect = src.match(/from\("food_logs"\)[\s\S]{0,400}?\.select\(\s*"([^"]+)"/)?.[1] ?? "";
+    expect(diarySelect).toContain("calories");
+    expect(diarySelect).toContain("protein");
+    expect(diarySelect).toContain("carbs");
+    expect(diarySelect).toContain("fat");
+    expect(diarySelect).not.toContain("nutrition_snapshot");
+    // both feeds ride one parallel wave (the F5-г structural rails)
+    expect(src).toContain("Promise.all");
+  });
+
+  it("file names: the member's own prefix and the coach's client prefix, UTC-dated", () => {
+    expect(MEMBER_EXPORT_FILENAME_PREFIX).toBe("alkemos-my-data-");
+    expect(CLIENT_EXPORT_FILENAME_PREFIX).toBe("alkemos-client-export-");
+    expect(memberExportFilename()).toMatch(/^alkemos-my-data-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(clientExportFilename()).toMatch(/^alkemos-client-export-\d{4}-\d{2}-\d{2}\.csv$/);
+  });
+
+  it("the export route's response headers: the RFC-4180 contract, attachment, no-store", () => {
+    const src = read("src/app/api/my/export/route.ts");
+    expect(src).toContain("text/csv; charset=utf-8");
+    expect(src).toContain("attachment; filename=");
+    expect(src).toContain("no-store");
+  });
+});
+
+/* ═══ 2 — the CSV contract (RFC 4180 + BOM + CRLF) ═══════════════════ */
+
+describe("F5-د — the CSV contract (one file covering «يوميات + قياسات»)", () => {
+  it("csvEscape: plain fields untouched; commas, quotes and newlines force quoting; embedded quotes are doubled", () => {
+    expect(csvEscape("plain")).toBe("plain");
+    expect(csvEscape("a,b")).toBe('"a,b"');
+    expect(csvEscape('say "hi"')).toBe('"say ""hi"""');
+    expect(csvEscape("line1\nline2")).toBe('"line1\nline2"');
+    expect(csvEscape("cr\r lf")).toBe('"cr\r lf"');
+  });
+
+  it("csvLine joins by comma and terminates with CRLF", () => {
+    expect(csvLine(["a", 1, null])).toBe("a,1,\r\n");
+  });
+
+  it("utcDateOf: the UTC calendar day of the ISO timestamp (the UTC-TIME-LAW)", () => {
+    expect(utcDateOf("2026-12-02T23:59:59.999Z")).toBe("2026-12-02");
+    expect(utcDateOf("2026-12-03T00:00:00.000Z")).toBe("2026-12-03");
+  });
+
+  it("the unified header contract — record_type + the diary columns + the measurement columns, in order", () => {
+    expect(EXPORT_CSV_COLUMNS).toEqual([
+      "record_type",
+      "date",
+      "meal",
+      "name",
+      "name_ar",
+      "source",
+      "source_id",
+      "barcode",
+      "grams",
+      "calories",
+      "protein",
+      "carbs",
+      "fat",
+      "created_at",
+      "weight_kg",
+      "waist_cm",
+      "chest_cm",
+      "hips_cm",
+      "arm_cm",
+      "neck_cm",
+      "energy",
+      "adherence",
+      "notes",
+    ]);
+  });
+
+  it("buildCsvText: BOM + header + every diary row + every measurement row, values EXACTLY as stored (nulls empty, Arabic intact)", () => {
+    const csv = buildCsvText([logRow()], [measureRow()]);
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    const lines = csv.split("\r\n");
+    expect(lines[0]).toBe("\uFEFF" + EXPORT_CSV_COLUMNS.join(","));
+    // the diary row: record_type/date/meal/name/name_ar/macros/created_at + the 9
+    // measurement columns empty
+    expect(lines[1]).toBe(
+      "food_log,2026-12-01,breakfast,Chicken Breast,صدور دجاج,library,,,150,247.5,46.5,0,5.4,2026-12-01T07:15:30.000Z,,,,,,,,,",
+    );
+    // the measurement row: record_type/date + the 11 food columns empty +
+    // created_at + the measurement columns
+    expect(lines[2]).toBe(
+      "measurement,2026-12-02,,,,,,,,,,,,2026-12-02T18:00:00.000Z,82.5,95,102,,36,40,8,9,أسبوع جيد",
+    );
+    expect(lines[3]).toBe(""); // final CRLF
+  });
+
+  it("empty data exports the BOM + header alone — an honest empty export, never an error", () => {
+    const csv = buildCsvText([], []);
+    expect(csv).toBe("\uFEFF" + EXPORT_CSV_COLUMNS.join(",") + "\r\n");
+  });
+
+  it("a field containing a comma/quote/newline is honestly escaped (RFC 4180 through the whole builder)", () => {
+    const csv = buildCsvText(
+      [logRow({ name: 'Dinner "special", 300g' })],
+      [measureRow({ notes: "قيد, ملاحظة" })],
+    );
+    expect(csv).toContain('"Dinner ""special"", 300g"');
+    expect(csv).toContain('"قيد, ملاحظة"');
+  });
+
+  it("buildDataExport assembles the whole file through the same builder (the routes' one core)", async () => {
+    tableData["food_logs"] = [
+      logRow({ name: "Rice", name_ar: "أرز", grams: 200, calories: 260 }) as unknown as Record<
+        string,
+        unknown
+      >,
+    ];
+    tableData["progress_entries"] = [
+      measureRow({ weight: 80, notes: null }) as unknown as Record<string, unknown>,
+    ];
+    const out = await buildDataExport("user-333");
+    expect(out.foodLogs).toBe(1);
+    expect(out.measurements).toBe(1);
+    expect(out.csv).toContain("food_log,2026-12-01,breakfast,Rice,أرز");
+    expect(out.csv).toContain("measurement,2026-12-02,,,,,,,,,,,,2026-12-02T18:00:00.000Z,80");
+  });
+});
+
+/* ═══ 3 — Criterion 2: zero user-record imports ══════════════════════ */
+
+describe("F5-د — criterion 2 «صفر استيراد سجلات مستخدمين» (decision 03 §1-14)", () => {
+  it("the accepted import schema is FOOD columns only — no user field exists anywhere in it", () => {
+    const src = read("src/lib/food-import-parser.ts");
+    const interfaceMatch = src.match(
+      /export interface FoodImportCatalogRow \{([\s\S]*?)\n\}/,
+    )?.[1] ?? "";
+    const fields = interfaceMatch
+      .split("\n")
+      .map((l) => l.trim().split(":")[0])
+      .filter((f) => f && !f.startsWith("//"));
+    for (const forbidden of ["user", "user_id", "client", "client_id", "member", "profile", "email"]) {
+      expect(fields.some((f) => f.includes(forbidden))).toBe(false);
+    }
+    expect(fields).toContain("name");
+    expect(fields).toContain("calories");
+  });
+
+  it("the import route's ONLY write is food_catalog — no member table is ever written by the import channel", () => {
+    const src = read("src/app/api/coach/food-import/route.ts");
+    const inserts = src.match(/\.from\("([^"]+)"\)\s*\n?\s*\.insert/g) ?? [];
+    for (const ins of inserts) {
+      expect(ins).toContain('from("food_catalog")');
+    }
+    expect(inserts.length).toBeGreaterThan(0);
+    expect(src).not.toMatch(/from\("(food_logs|progress_entries|profiles|nutrition_goal_adjustments)"\)/);
+  });
+
+  it("the import gate is STAFF (admin + coach — the plan's «للإدارة/المدرب»): requireCoach, never the member session", () => {
+    const src = read("src/app/api/coach/food-import/route.ts");
+    expect(src).toContain("requireCoach(request)");
+    expect(src).not.toContain("requireUser(request)");
+    expect(src).toContain('rateLimit(`food-import:${auth.id}`');
+  });
+});
+
+/* ═══ 4 — Criterion 3: the imported file is checked + accepted/ ═══════
+   ═══ rejected HONESTLY (the adapted csv-food-parser) ═══════════════ */
+
+describe("F5-د — criterion 3 «ملف CSV مستورد يفحص ويقبل/يرفض بصدق»", () => {
+  const VALID_CSV = [
+    "name,calories,protein,carbs,fat,fiber,basis,brand,barcode,region,category,aliases",
+    "Chicken Breast,165,31,0,3.6,0,per100g,,,EG,protein,دجاج | chicken",
+    "Milk 3.25%,61,3.2,4.8,3.3,0,per100ml,BrandA,6291234567890,EG,dairy,لبن",
+  ].join("\n");
+
+  it("a fully-valid CSV is ACCEPTED into exact catalog rows (the F3-b contract)", () => {
+    const { rows, errors } = parseFoodImportCsv(VALID_CSV);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(2);
+    const first = rows[0];
+    expect(first.name).toBe("Chicken Breast");
+    expect(first.basis).toBe("per100g");
+    expect(first.calories).toBe(165);
+    expect(first.protein).toBe(31);
+    expect(first.carbs).toBe(0);
+    expect(first.fat).toBe(3.6);
+    expect(first.fiber).toBe(0);
+    expect(first.source).toBe(FOOD_IMPORT_SOURCE);
+    expect(first.accuracy_tier).toBe(FOOD_IMPORT_ACCURACY_TIER);
+    expect(first.region).toBe("EG");
+    expect(first.category).toBe("protein");
+    expect(first.aliases).toBe("دجاج | chicken");
+    expect(first.id.startsWith(FOOD_IMPORT_ID_PREFIX)).toBe(true);
+    expect(JSON.parse(first.micronutrients_json)).toEqual({});
+    expect(JSON.parse(first.serving_options_json)).toEqual([]);
+    const second = rows[1];
+    expect(second.basis).toBe("per100ml");
+    expect(second.barcode).toBe("6291234567890");
+    expect(second.serving_unit).toBe("ml");
+    expect(second.brand).toBe("BrandA");
+  });
+
+  it("the single-source constants (provenance, tier, region, caps) are pinned", () => {
+    expect(FOOD_IMPORT_SOURCE).toBe("staff_import");
+    expect(FOOD_IMPORT_ACCURACY_TIER).toBe(1);
+    expect(FOOD_IMPORT_DEFAULT_REGION).toBe("EG");
+    expect(FOOD_IMPORT_ID_PREFIX).toBe("imp:");
+    expect(FOOD_IMPORT_MAX_ROWS).toBe(500);
+    expect(FOOD_IMPORT_MAX_BYTES).toBe(256 * 1024);
+  });
+
+  it("missing required columns → the FILE is rejected with the named columns (Row 1)", () => {
+    const { rows, errors } = parseFoodImportCsv("name,calories\nRice,130");
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toBe("Row 1: missing required column(s): protein, carbs, fat");
+  });
+
+  it("per-row honest rejections, each with its row number: missing name, negative macros, bad fiber, bad servingSize, bad barcode", () => {
+    const csv = [
+      "name,calories,protein,carbs,fat,fiber,servingsize,barcode",
+      ",100,10,10,10,0,100,", // missing name
+      "Rice,130,2.8,28,0.4,0,100,", // valid row between errors
+      "Bad,-5,10,10,10,0,100,", // negative calories
+      "FiberBad,100,10,10,10,-1,100,", // negative fiber
+      "SizeBad,100,10,10,10,0,abc,", // invalid servingSize
+      "BarBad,100,10,10,10,0,100,12345", // barcode not 8-14 digits
+    ].join("\n");
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toHaveLength(1); // Rice survives — errors are per-row, honest
+    expect(errors).toHaveLength(5);
+    expect(errors[0]).toContain('Row 2: missing required "name"');
+    expect(errors[1]).toContain("Row 4: invalid or negative required macro(s): calories");
+    expect(errors[2]).toContain('Row 5: invalid or negative "fiber"');
+    expect(errors[3]).toContain('Row 6: invalid "servingSize"');
+    expect(errors[4]).toContain('Row 7: invalid "barcode"');
+  });
+
+  it("the perServing basis is REFUSED with the honest reason — never a silently distorted row (the runtime reader's per-100g law)", () => {
+    const csv = "name,calories,protein,carbs,fat,basis\nPizza slice,470,22,56,17,perServing";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Row 2");
+    expect(errors[0]).toContain("perServing");
+    expect(errors[0]).toContain("per-100g");
+    // JSON path: the SAME refusal
+    const json = JSON.stringify([
+      { name: "Pizza slice", calories: 470, protein: 22, carbs: 56, fat: 17, basis: "perServing" },
+    ]);
+    const jsonResult = parseFoodImportJson(json);
+    expect(jsonResult.rows).toEqual([]);
+    expect(jsonResult.errors[0]).toContain("perServing");
+  });
+
+  it("unknown/invalid basis values are refused (not silently defaulted)", () => {
+    const csv = "name,calories,protein,carbs,fat,basis\nRice,130,2.8,28,0.4,perLiter";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors[0]).toContain("perServing");
+  });
+
+  it("in-file duplicate ids are deduped with a suffix; an explicit id is honored", () => {
+    const csv =
+      "name,calories,protein,carbs,fat,id\nRice,130,2.8,28,0.4,same:1\nRice again,130,2.8,28,0.4,same:1";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows[0].id).toBe("same:1");
+    expect(rows[1].id).toBe("same:1-2");
+  });
+
+  it("the row cap: a file beyond 500 rows is rejected file-level (zero rows parsed)", () => {
+    const header = "name,calories,protein,carbs,fat";
+    const many = [header, ...Array.from({ length: 501 }, (_, i) => `Food ${i},1,1,1,1`)].join("\n");
+    const { rows, errors } = parseFoodImportCsv(many);
+    expect(rows).toEqual([]);
+    expect(errors[0]).toContain("row cap");
+  });
+
+  it("the size cap: content beyond 256KB is rejected file-level", () => {
+    const huge = "name,calories,protein,carbs,fat\n" + "x".repeat(FOOD_IMPORT_MAX_BYTES + 1);
+    const { rows, errors } = parseFoodImportCsv(huge);
+    expect(rows).toEqual([]);
+    expect(errors[0]).toContain("size cap");
+  });
+
+  it("empty input is rejected honestly ('CSV input is empty' — never a silent zero)", () => {
+    expect(parseFoodImportCsv("   ").errors).toEqual(["CSV input is empty"]);
+  });
+
+  it("RFC 4180 quoted fields parse correctly (embedded commas, escaped quotes, newlines)", () => {
+    const csv = [
+      'name,calories,protein,carbs,fat',
+      '"Yogurt, greek",59,10,3.6,0.4',
+      '"Say ""pure"" honey",304,0.3,82,0,',
+    ].join("\n");
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows[0].name).toBe("Yogurt, greek");
+    expect(rows[1].name).toBe('Say "pure" honey');
+  });
+
+  it("a UTF-8 BOM on the file header is handled (Excel-saved files)", () => {
+    const { rows, errors } = parseFoodImportCsv("\uFEFF" + VALID_CSV);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(2);
+  });
+
+  it("the micronutrient columns land in micronutrients_json; an invalid micro column is a per-row honest error", () => {
+    const csv = [
+      "name,calories,protein,carbs,fat,sodiummg,sugarg,ironmg",
+      "Soup,40,2,6,1.2,320,1.5,0.4",
+      "BadMicro,40,2,6,1.2,-5,1,1",
+    ].join("\n");
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('Row 3: invalid or negative "sodiummg"');
+    expect(JSON.parse(rows[0].micronutrients_json)).toEqual({
+      sodiumMg: 320,
+      sugarG: 1.5,
+      ironMg: 0.4,
+    });
+  });
+
+  it("an explicit servingWeightGrams + custom unit builds ONE serving option; nothing is ever invented without it", () => {
+    const csv = [
+      "name,calories,protein,carbs,fat,servingunit,servingsize,servingweightgrams",
+      "Cookie,480,6,60,22,pc,1,30",
+    ].join("\n");
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    const options = JSON.parse(rows[0].serving_options_json);
+    expect(options).toEqual([
+      { id: "pc", label: "pc (30g)", unit: "pc", grams: 30, defaultAmount: 1 },
+    ]);
+    // without an explicit weight: no invented options
+    const plain = parseFoodImportCsv("name,calories,protein,carbs,fat\nRice,130,2.8,28,0.4");
+    expect(JSON.parse(plain.rows[0].serving_options_json)).toEqual([]);
+  });
+});
+
+/* ═══ 5 — the JSON importer (the same laws, JSON shape) ═══════════════ */
+
+describe("F5-د — the JSON importer", () => {
+  it("an array root of valid items is accepted; nutrientsPerBasis or flat macros both work", () => {
+    const json = JSON.stringify([
+      {
+        name: "Chicken Breast",
+        nutrientsPerBasis: { calories: 165, protein: 31, carbs: 0, fat: 3.6, fiber: 0 },
+        basis: "per100g",
+      },
+      { name: "Rice", calories: 130, protein: 2.8, carbs: 28, fat: 0.4 },
+    ]);
+    const { rows, errors } = parseFoodImportJson(json);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].calories).toBe(165);
+    expect(rows[1].basis).toBe("per100g");
+    expect(rows[1].fiber).toBe(0);
+  });
+
+  it('an object root with a "foods" (or "items") array is accepted; any other root is refused', () => {
+    const foods = parseFoodImportJson(JSON.stringify({ foods: [{ name: "Milk", calories: 61, protein: 3.2, carbs: 4.8, fat: 3.3 }] }));
+    expect(foods.errors).toEqual([]);
+    expect(foods.rows).toHaveLength(1);
+    const items = parseFoodImportJson(JSON.stringify({ items: [{ name: "Milk", calories: 61, protein: 3.2, carbs: 4.8, fat: 3.3 }] }));
+    expect(items.rows).toHaveLength(1);
+    const bad = parseFoodImportJson(JSON.stringify({ data: [] }));
+    expect(bad.rows).toEqual([]);
+    expect(bad.errors[0]).toContain('"foods" or "items"');
+  });
+
+  it("invalid JSON is refused with the parse error; per-item honest errors carry their item numbers", () => {
+    const broken = parseFoodImportJson("{ not json");
+    expect(broken.rows).toEqual([]);
+    expect(broken.errors[0]).toContain("Invalid JSON");
+    const badItems = parseFoodImportJson(
+      JSON.stringify([
+        { calories: 100, protein: 1, carbs: 1, fat: 1 }, // missing name
+        { name: "Rice", calories: 130, protein: 2.8, carbs: 28, fat: 0.4 },
+        { name: "Bad", calories: "abc", protein: 1, carbs: 1, fat: 1 },
+      ]),
+    );
+    expect(badItems.rows).toHaveLength(1);
+    expect(badItems.errors).toHaveLength(2);
+    expect(badItems.errors[0]).toContain('Item 1: missing required "name"');
+    expect(badItems.errors[1]).toContain("Item 3: invalid or negative required macro(s): calories");
+  });
+
+  it("the row cap applies to JSON too (501 items → file-level refusal)", () => {
+    const many = JSON.stringify(
+      Array.from({ length: 501 }, () => ({ name: "x", calories: 1, protein: 1, carbs: 1, fat: 1 })),
+    );
+    const { rows, errors } = parseFoodImportJson(many);
+    expect(rows).toEqual([]);
+    expect(errors[0]).toContain("row cap");
+  });
+});
+
+/* ═══ 6 — the import route's atomic + conflict laws (source pins) ════ */
+
+describe("F5-د — the import route: atomic, conflict-honest, capped", () => {
+  it("the import is ATOMIC: parse errors → 422 BEFORE any insert (the insert is never reached)", () => {
+    const src = read("src/app/api/coach/food-import/route.ts");
+    const errorReturn = src.indexOf("status: 422");
+    const insertCall = src.indexOf(".insert(");
+    expect(errorReturn).toBeGreaterThan(-1);
+    expect(insertCall).toBeGreaterThan(errorReturn);
+    // the conflict checks ride BEFORE the insert too
+    const conflictCheck = src.indexOf('.in("id"');
+    expect(conflictCheck).toBeGreaterThan(-1);
+    expect(insertCall).toBeGreaterThan(conflictCheck);
+  });
+
+  it("id and barcode conflicts are honest errors (an import never overwrites an existing catalog row)", () => {
+    const src = read("src/app/api/coach/food-import/route.ts");
+    expect(src).toContain('already exists in the catalog');
+    expect(src).toContain('.in("id", ids)');
+    expect(src).toContain('.in("barcode", barcodes)');
+  });
+
+  it("the body contract: { format, content } with the size cap (413) and the row cap (422)", () => {
+    const src = read("src/app/api/coach/food-import/route.ts");
+    expect(src).toContain("413");
+    expect(src).toContain("FOOD_IMPORT_MAX_BYTES");
+    expect(src).toContain("FOOD_IMPORT_MAX_ROWS");
+  });
+});
+
+/* ═══ 7 — bilingual UI + constraint 5 (zero source-project reference) ═ */
+
+describe("F5-د — bilingual surfaces + constraint 5", () => {
+  it("the member's export button exists on the diary in BOTH languages (distinct)", () => {
+    const src = read("src/components/views/DiaryView.tsx");
+    expect(src).toContain('isAr ? "تصدير CSV" : "Export CSV"');
+    expect(src).toContain("/api/my/export");
+  });
+
+  it("the coach's export button exists on the client page in BOTH languages (distinct)", () => {
+    const src = read("src/components/coach/ClientExportButton.tsx");
+    expect(src).toContain('isAr ? "تصدير تقرير CSV" : "Export CSV report"');
+    expect(src).toContain("/api/coach/export?clientId=");
+  });
+
+  it("the admin import page is bilingual (distinct titles, errors, success)", () => {
+    const src = read("src/components/views/AdminFoodImportView.tsx");
+    expect(src).toContain('isAr ? "استيراد أطعمة (CSV/JSON)" : "Food import (CSV/JSON)"');
+    expect(src).toContain('isAr ? "رُفض الملف — الأخطاء" : "File rejected — the errors"');
+    expect(src).toContain("Imported");
+  });
+
+  it("constraint 5 — zero source-project reference on the four user-facing surfaces", () => {
+    for (const p of [
+      "src/components/views/DiaryView.tsx",
+      "src/components/coach/ClientExportButton.tsx",
+      "src/components/views/AdminFoodImportView.tsx",
+      "src/app/api/my/export/route.ts",
+      "src/app/api/coach/export/route.ts",
+      "src/app/api/coach/food-import/route.ts",
+    ]) {
+      const src = read(p);
+      expect(src.toLowerCase()).not.toContain("opencalory");
+    }
+  });
+
+  it("the coach client page change is addition-only: one import + one mount after the F5-г widgets", () => {
+    const src = read("src/components/views/CoachClientView.tsx");
+    expect(src.match(/import \{ ClientExportButton \}/g)?.length).toBe(1);
+    expect(src.match(/<ClientExportButton /g)?.length).toBe(1);
+    const widgetsMount = src.indexOf("<CoachWidgets ");
+    const exportMount = src.indexOf("<ClientExportButton ");
+    expect(exportMount).toBeGreaterThan(widgetsMount);
+  });
+
+  it("the admin nav carries the import entry (bilingual)", () => {
+    const src = read("src/components/admin/AdminShell.tsx");
+    expect(src).toContain('href: "/admin/food-import"');
+    expect(src).toContain('ar: "استيراد أطعمة"');
+    expect(src).toContain('en: "Food import"');
+  });
+});

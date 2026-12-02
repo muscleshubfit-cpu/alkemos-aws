@@ -116,6 +116,9 @@ const SECTIONS: AdminNavSection[] = [
       // HEALTHY-RECIPES-PLATFORM (2026-11-10): the daily bilingual
       // recipes pipeline dashboard (plan §11-10).
       { href: "/admin/recipes", emoji: "🥗", ar: "الوصفات", en: "Recipes" },
+      // F5-د (Wave-5 item 4): the staff food-table CSV/JSON import —
+      // schema-validated, atomic, into the food catalog.
+      { href: "/admin/food-import", emoji: "📥", ar: "استيراد أطعمة", en: "Food import" },
       // SITE-CONTENT-281: the static marketing-copy editor — homepage
       // sections + about/privacy/terms/FAQ, bilingual, saves straight to
       // the site_content table (ISR picks it up within ~5 min).

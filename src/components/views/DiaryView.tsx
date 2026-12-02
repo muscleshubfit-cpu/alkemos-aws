@@ -29,6 +29,7 @@ import {
   Camera,
   FileText,
   Lightbulb,
+  Download,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -157,6 +158,10 @@ export function DiaryView() {
   const [recent, setRecent] = useState<FoodLog[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // F5-د: the member's own-data CSV export (one button, one rate-limited
+  // route — /api/my/export; failure surfaces the honest bilingual error)
+  const [exporting, setExporting] = useState(false);
+
   // add dialog (search pick / raw add / pin prefill — one compose form)
   const [addOpen, setAddOpen] = useState(false);
   const [addMeal, setAddMeal] = useState<MealKey>("breakfast");
@@ -280,6 +285,39 @@ export function DiaryView() {
 
   const totals = useMemo(() => dayTotals(logs), [logs]);
   const frequent = useMemo(() => frequentItems(recent, 8), [recent]);
+
+  // F5-د: the member's own-data export — fetch + blob download (the
+  // route streams the RFC-4180 CSV; the rate limit's 429 surfaces the
+  // honest bilingual message, never a broken download)
+  const downloadMyExport = useCallback(async () => {
+    setExporting(true);
+    try {
+      const res = await fetch("/api/my/export");
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as
+          | { error?: string; errorEn?: string }
+          | null;
+        const message =
+          body?.[isAr ? "error" : "errorEn"] ??
+          (isAr ? "تعذر التصدير — حاول لاحقًا" : "Export failed — try again later");
+        alert(message);
+        return;
+      }
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const match = disposition.match(/filename="([^"]+)"/);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = match?.[1] ?? "alkemos-my-data.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
+  }, [isAr]);
 
   const openAdd = (
     meal: MealKey,
@@ -708,6 +746,23 @@ export function DiaryView() {
             <Button variant="outline" size="sm" onClick={() => setCopyOpen(true)}>
               <Copy className="me-1 h-3.5 w-3.5" />
               {isAr ? "نسخ يوم" : "Copy day"}
+            </Button>
+            {/* F5-د (Wave 5 item 4): the member's own-data CSV export —
+                one rate-limited button (the whole diary + measurements,
+                exactly as stored). */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={downloadMyExport}
+              disabled={exporting}
+              title={isAr ? "تصدير بياناتك (اليوميات + القياسات) بملف CSV" : "Export your data (diary + measurements) as a CSV file"}
+            >
+              {exporting ? (
+                <Loader2 className="me-1 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="me-1 h-3.5 w-3.5" />
+              )}
+              {isAr ? "تصدير CSV" : "Export CSV"}
             </Button>
             <Button size="sm" onClick={() => openAdd("breakfast")}>
               <Plus className="me-1 h-3.5 w-3.5" />

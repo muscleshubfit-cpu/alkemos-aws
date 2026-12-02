@@ -420,6 +420,44 @@ is **proprietary and confidential** (see [License](#-license)).
   the coach client page (zero modification of any existing coach
   surface). Canary `src/lib/__tests__/coach-widgets-f5g.test.ts` pins
   all four acceptance criteria.
+- **Data export + food-table import (Wave-5 item F5-د)** — the
+  platform's data-ownership surfaces, all built on ONE export core
+  (`src/lib/nutrition/data-export.ts` — the same builder for every
+  caller, no separate math): the **member's own-data CSV export** (one
+  button on the diary's quick actions — `/api/my/export` exports the
+  session's OWN rows only: no client parameter exists on the path at
+  all, rate-limited 10/hour) and the **coach's client report** (one
+  button under the analytics widgets on the coach client page —
+  `/api/coach/export` behind the same server-side coach-over gate as
+  the F5-ب/F5-ج routes, rate-limited 30/hour). Both answer ONE
+  RFC-4180 CSV (UTF-8 + BOM so Arabic opens correctly in Excel, CRLF,
+  every field honestly escaped) covering the whole food diary + every
+  progress measurement in a single file — a unified `record_type`
+  column distinguishes the two record families, and the values are
+  exported EXACTLY as stored (the row's own denormalized macros —
+  never re-derived from any food table, so history stays what was
+  eaten). No bulk/admin-wide export surface exists anywhere (one owner
+  per file — the risk-R11 law). The **staff food-table import** rides
+  the same wave: `/api/coach/food-import` (POST, staff-gated:
+  admin + coach — the plan's «للإدارة/المدرب», rate-limited 5/hour,
+  500-row and 256KB caps) validates every CSV/JSON row against the
+  catalog schema (the build pipeline's own csv-food-parser laws adapted
+  into `src/lib/food-import-parser.ts`) and imports ATOMICALLY: any
+  row error, id conflict or barcode conflict → the whole file is
+  rejected with the full honest error list and ZERO rows inserted; a
+  fully-valid file lands as ONE batch into `food_catalog` tagged
+  `source='staff_import'`, `accuracy_tier=1` (hand-curated), default
+  region `EG` (per-row overridable). `perServing`-basis rows are
+  honestly REJECTED (the runtime catalog reader treats every
+  non-'serving' basis as per-100g — a per-serving row would display
+  its per-serving macros as per-100g). Zero user-record import exists
+  (the accepted schema is food columns only — decision 03 §1-14). The
+  admin UI home is `/admin/food-import` (bilingual, with the file
+  picker + the honest accept/reject outcome panel). Canaries
+  `src/lib/__tests__/data-export-f5d.test.ts` (45) +
+  `src/lib/__tests__/data-export-routes-f5d.test.ts` (16) pin all
+  three acceptance criteria (owner-exclusivity + rate limits · zero
+  user-record imports · the honest accept/reject).
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI

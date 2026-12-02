@@ -1,0 +1,700 @@
+/**
+ * FOOD-IMPORT PARSER — F5-د (Wave-5 item 4 — owner order 2026-12-03
+ * «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة المعتمدة في
+ * المستودع»
+ * [04-PHASED-PLAN-AR.md §F5-د «النطاق: … استيراد جداول أطعمة
+ * CSV/JSON للإدارة/المدرب (بتحقق مخطط — csv-food-parser مكيّف)»]).
+ *
+ * The build pipeline's own csv-food-parser (scripts/food-catalog/src/
+ * csv-food-parser.ts — the F3-أ frame's repo-owned code) ADAPTED to
+ * the RUNTIME import channel: same parsing laws (RFC 4180 quoting,
+ * header normalization, per-row honest errors, in-file id dedupe),
+ * mapped onto the ACTUAL food_catalog row contract the runtime reader
+ * consumes (the F3-b column set, foodItemToCatalogRow's shape).
+ *
+ * THE ADAPTATIONS (each a deliberate, documented decision — report §2):
+ *   1. basis: ONLY 'per100g' | 'per100ml' are accepted. The runtime
+ *      catalog reader (mapCatalogRow — the F1-أ unified search layer)
+ *      scales ONLY basis='serving' rows and treats every other basis
+ *      as per-100g; importing a perServing-basis row as-is would make
+ *      the search display per-serving macros as if they were per-100g
+ *      (a lying row). The honest refusal is the criterion-3 law:
+ *      «ملف CSV مستورد يفحص ويقبل/يرفض بصدق» — perServing rows are
+ *      REJECTED with the reason, never silently distorted.
+ *   2. serving options: only EXPLICIT data builds options (the
+ *      parser's buildInitialServingOptions — a custom unit with
+ *      servingWeightGrams); the build pipeline's portion-enrichment
+ *      heuristics (cup/spoon guessing) are NOT ported — the runtime
+ *      import never invents serving options that were not provided.
+ *   3. caps: file size + row count caps (the route enforces both) —
+ *      the operational bounds the build pipeline never needed.
+ *   4. provenance: every imported row carries source='staff_import'
+ *      + accuracy_tier=1 (hand-curated by the importing staff member
+ *      — the tier-1 «curated» definition) — and NO user-record field
+ *      exists anywhere in the accepted schema (criterion 2: «صفر
+ *      استيراد سجلات مستخدمين» — decision 03 §1-14: the accepted
+ *      columns are FOOD columns only).
+ */
+
+import type { MicronutrientKey } from "@/lib/food-import-types";
+
+/* ── the runtime catalog row contract (the F3-b column set) ────────── */
+
+export interface FoodImportCatalogRow {
+  id: string;
+  barcode: string | null;
+  source: string;
+  accuracy_tier: number;
+  region: string;
+  category: string;
+  name: string;
+  brand: string;
+  aliases: string;
+  basis: string;
+  serving_size: number;
+  serving_unit: string;
+  serving_weight_grams: number | null;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+  micronutrients_json: string;
+  serving_options_json: string;
+  search_rank: number;
+}
+
+export interface FoodImportParseResult {
+  rows: FoodImportCatalogRow[];
+  errors: string[];
+}
+
+/* ── the single-source constants (the canary pins these) ───────────── */
+
+/** The provenance tag every staff-imported row carries. */
+export const FOOD_IMPORT_SOURCE = "staff_import";
+/** Hand-curated by the importing staff member — the tier-1 definition. */
+export const FOOD_IMPORT_ACCURACY_TIER = 1;
+/** The default region: the platform's market (override per row/column). */
+export const FOOD_IMPORT_DEFAULT_REGION = "EG";
+/** The generated-id prefix (the pipeline's usda:/eg: prefix precedent). */
+export const FOOD_IMPORT_ID_PREFIX = "imp:";
+/** File-level caps — the operational bounds (route-enforced too). */
+export const FOOD_IMPORT_MAX_ROWS = 500;
+export const FOOD_IMPORT_MAX_BYTES = 256 * 1024;
+
+/** The CSV micro columns (the build parser's 7-key map, verbatim). */
+const MICRO_COLUMN_MAP: Record<string, string> = {
+  sodiummg: "sodiumMg",
+  sugarg: "sugarG",
+  saturatedfatg: "saturatedFatG",
+  cholesterolmg: "cholesterolMg",
+  potassiummg: "potassiumMg",
+  calciummg: "calciumMg",
+  ironmg: "ironMg",
+};
+
+const REQUIRED_COLUMNS = ["name", "calories", "protein", "carbs", "fat"];
+
+/* ── the parsing helpers (the build parser's own laws) ─────────────── */
+
+function normalizeHeaderKey(header: string): string {
+  return header.trim().toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+function slugifyId(name: string, brand?: string): string {
+  const base = [brand, name]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return base || "food";
+}
+
+function parseNonNegativeNumber(raw: unknown): number | null {
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) && raw >= 0 ? raw : null;
+  }
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  }
+  return null;
+}
+
+function parsePositiveNumber(raw: unknown): number | null {
+  const n = parseNonNegativeNumber(raw);
+  return n !== null && n > 0 ? n : null;
+}
+
+/** basis: ONLY per-100 bases accepted (adaptation 1 — the runtime
+ * reader treats non-'serving' as per-100g; perServing would lie). */
+function parseBasis(raw: unknown): "per100g" | "per100ml" | "invalid" {
+  if (typeof raw !== "string" || !raw.trim()) return "per100g";
+  const normalized = raw.trim().toLowerCase().replace(/[\s_-]+/g, "");
+  if (normalized === "per100g" || normalized === "100g") return "per100g";
+  if (normalized === "per100ml" || normalized === "100ml") return "per100ml";
+  return "invalid";
+}
+
+/** The parser's buildInitialServingOptions (verbatim law): a custom
+ * non-metric unit with an explicit servingWeightGrams builds ONE
+ * option; nothing else is ever invented (adaptation 2). */
+function buildInitialServingOptions(
+  basis: "per100g" | "per100ml",
+  servingSize: number,
+  servingUnit: string,
+  servingWeightGrams: number | undefined,
+): Array<{
+  id: string;
+  label: string;
+  unit: string;
+  grams: number;
+  defaultAmount: number;
+}> {
+  const unitClean = servingUnit.trim();
+  const isMetricOrImperial =
+    unitClean === "g" ||
+    unitClean === "ml" ||
+    unitClean === "oz" ||
+    unitClean === "fl oz";
+  if (
+    unitClean &&
+    !isMetricOrImperial &&
+    typeof servingWeightGrams === "number" &&
+    Number.isFinite(servingWeightGrams) &&
+    servingWeightGrams > 0
+  ) {
+    const baseUnit = basis === "per100ml" ? "ml" : "g";
+    const divisor = servingSize > 0 ? servingSize : 1;
+    const gramsPerUnit =
+      Math.round((servingWeightGrams / divisor + Number.EPSILON) * 100) / 100;
+    if (gramsPerUnit > 0) {
+      return [
+        {
+          id: unitClean.toLowerCase(),
+          label: `${unitClean} (${gramsPerUnit}${baseUnit})`,
+          unit: unitClean,
+          grams: gramsPerUnit,
+          defaultAmount: servingSize > 0 ? servingSize : 1,
+        },
+      ];
+    }
+  }
+  return [];
+}
+
+/** One catalog row from the validated fields. */
+function toCatalogRow(input: {
+  id: string;
+  name: string;
+  barcode?: string | null;
+  region?: string;
+  category?: string;
+  brand?: string;
+  aliases?: string[];
+  basis: "per100g" | "per100ml";
+  servingSize: number;
+  servingUnit: string;
+  servingWeightGrams?: number;
+  macros: { calories: number; protein: number; carbs: number; fat: number; fiber: number };
+  micros: MicronutrientKey;
+}): FoodImportCatalogRow {
+  const servingOptions = buildInitialServingOptions(
+    input.basis,
+    input.servingSize,
+    input.servingUnit,
+    input.servingWeightGrams,
+  );
+  return {
+    id: input.id,
+    barcode: input.barcode ?? null,
+    source: FOOD_IMPORT_SOURCE,
+    accuracy_tier: FOOD_IMPORT_ACCURACY_TIER,
+    region: input.region?.trim() || FOOD_IMPORT_DEFAULT_REGION,
+    category: input.category ?? "",
+    name: input.name,
+    brand: input.brand ?? "",
+    aliases: (input.aliases ?? []).join(" | "),
+    basis: input.basis,
+    serving_size: input.servingSize,
+    serving_unit: input.servingUnit,
+    serving_weight_grams: input.servingWeightGrams ?? null,
+    calories: input.macros.calories,
+    protein: input.macros.protein,
+    carbs: input.macros.carbs,
+    fat: input.macros.fat,
+    fiber: input.macros.fiber,
+    micronutrients_json: JSON.stringify(input.micros),
+    serving_options_json: JSON.stringify(servingOptions),
+    search_rank: 0,
+  };
+}
+
+/* ── RFC 4180 (the build parser's parser, verbatim) ───────────────── */
+
+function parseRfc4180Rows(text: string): Array<{ rowNumber: number; fields: string[] }> {
+  const cleanText = text.startsWith("\uFEFF") ? text.slice(1) : text;
+  const rows: Array<{ rowNumber: number; fields: string[] }> = [];
+
+  let fields: string[] = [];
+  let field = "";
+  let inQuotes = false;
+  let currentRowNumber = 1;
+  let rowStartLine = 1;
+
+  for (let i = 0; i < cleanText.length; i++) {
+    const ch = cleanText[i];
+
+    if (inQuotes) {
+      if (ch === '"') {
+        if (cleanText[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        if (ch === "\n") currentRowNumber++;
+        field += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"' && field.length === 0) {
+      inQuotes = true;
+      continue;
+    }
+
+    if (ch === ",") {
+      fields.push(field);
+      field = "";
+      continue;
+    }
+
+    if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && cleanText[i + 1] === "\n") {
+        i++;
+      }
+      fields.push(field);
+      if (fields.some((f) => f.trim().length > 0)) {
+        rows.push({ rowNumber: rowStartLine, fields });
+      }
+      fields = [];
+      field = "";
+      currentRowNumber++;
+      rowStartLine = currentRowNumber;
+      continue;
+    }
+
+    field += ch;
+  }
+
+  if (field.length > 0 || fields.length > 0) {
+    fields.push(field);
+    if (fields.some((f) => f.trim().length > 0)) {
+      rows.push({ rowNumber: rowStartLine, fields });
+    }
+  }
+
+  return rows;
+}
+
+/* ── the CSV importer ─────────────────────────────────────────────── */
+
+export function parseFoodImportCsv(csvText: string): FoodImportParseResult {
+  const rows: FoodImportCatalogRow[] = [];
+  const errors: string[] = [];
+
+  if (!csvText || !csvText.trim()) {
+    return { rows, errors: ["CSV input is empty"] };
+  }
+  if (csvText.length > FOOD_IMPORT_MAX_BYTES) {
+    return {
+      rows,
+      errors: [`File exceeds the import size cap (${FOOD_IMPORT_MAX_BYTES} bytes)`],
+    };
+  }
+
+  const parsedRows = parseRfc4180Rows(csvText);
+  if (parsedRows.length === 0) {
+    return { rows, errors: ["CSV input contains no rows"] };
+  }
+  // header row + data rows
+  if (parsedRows.length - 1 > FOOD_IMPORT_MAX_ROWS) {
+    return {
+      rows,
+      errors: [
+        `File exceeds the import row cap (${parsedRows.length - 1} rows > ${FOOD_IMPORT_MAX_ROWS})`,
+      ],
+    };
+  }
+
+  const headerRow = parsedRows[0].fields;
+  const colIndex = new Map<string, number>();
+  headerRow.forEach((rawHeader, idx) => {
+    const key = normalizeHeaderKey(rawHeader);
+    if (key && !colIndex.has(key)) {
+      colIndex.set(key, idx);
+    }
+  });
+
+  const missingCols = REQUIRED_COLUMNS.filter((col) => !colIndex.has(col));
+  if (missingCols.length > 0) {
+    return {
+      rows,
+      errors: [`Row 1: missing required column(s): ${missingCols.join(", ")}`],
+    };
+  }
+
+  const usedIds = new Set<string>();
+
+  const getCell = (fields: string[], key: string): string => {
+    const idx = colIndex.get(key);
+    if (idx === undefined || idx >= fields.length) return "";
+    return fields[idx].trim();
+  };
+
+  for (let r = 1; r < parsedRows.length; r++) {
+    const { rowNumber, fields } = parsedRows[r];
+    const name = getCell(fields, "name");
+    if (!name) {
+      errors.push(`Row ${rowNumber}: missing required "name"`);
+      continue;
+    }
+
+    const calories = parseNonNegativeNumber(getCell(fields, "calories"));
+    const protein = parseNonNegativeNumber(getCell(fields, "protein"));
+    const carbs = parseNonNegativeNumber(getCell(fields, "carbs"));
+    const fat = parseNonNegativeNumber(getCell(fields, "fat"));
+
+    const badMacros: string[] = [];
+    if (calories === null) badMacros.push("calories");
+    if (protein === null) badMacros.push("protein");
+    if (carbs === null) badMacros.push("carbs");
+    if (fat === null) badMacros.push("fat");
+    if (badMacros.length > 0) {
+      errors.push(
+        `Row ${rowNumber}: invalid or negative required macro(s): ${badMacros.join(", ")}`,
+      );
+      continue;
+    }
+
+    const fiberRaw = getCell(fields, "fiber");
+    let fiber = 0;
+    if (fiberRaw !== "") {
+      const parsedFiber = parseNonNegativeNumber(fiberRaw);
+      if (parsedFiber === null) {
+        errors.push(`Row ${rowNumber}: invalid or negative "fiber"`);
+        continue;
+      }
+      fiber = parsedFiber;
+    }
+
+    const basis = parseBasis(getCell(fields, "basis"));
+    if (basis === "invalid") {
+      errors.push(
+        `Row ${rowNumber}: basis "perServing" is not importable — the runtime catalog ` +
+          `reader treats every non-'serving' basis as per-100g, so a per-serving row ` +
+          `would display its per-serving macros as per-100g (a lying row). Enter the ` +
+          `values per 100g or per 100ml.`,
+      );
+      continue;
+    }
+
+    const servingUnitRaw = getCell(fields, "servingunit");
+    const servingUnit = servingUnitRaw || (basis === "per100ml" ? "ml" : "g");
+
+    const servingSizeRaw = getCell(fields, "servingsize");
+    const servingSize = servingSizeRaw !== "" ? parsePositiveNumber(servingSizeRaw) : 100;
+    if (servingSize === null) {
+      errors.push(`Row ${rowNumber}: invalid "servingSize"`);
+      continue;
+    }
+
+    const servingWeightRaw = getCell(fields, "servingweightgrams");
+    let servingWeightGrams: number | undefined;
+    if (servingWeightRaw !== "") {
+      const parsedWeight = parsePositiveNumber(servingWeightRaw);
+      if (parsedWeight === null) {
+        errors.push(`Row ${rowNumber}: invalid "servingWeightGrams"`);
+        continue;
+      }
+      servingWeightGrams = parsedWeight;
+    }
+
+    const barcode = getCell(fields, "barcode") || undefined;
+    if (barcode !== undefined && !/^[0-9]{8,14}$/.test(barcode)) {
+      errors.push(
+        `Row ${rowNumber}: invalid "barcode" ("${barcode}") — 8-14 digits expected`,
+      );
+      continue;
+    }
+
+    const brand = getCell(fields, "brand") || undefined;
+    const region = getCell(fields, "region") || undefined;
+    const category = getCell(fields, "category") || undefined;
+
+    const aliasesRaw = getCell(fields, "aliases");
+    const aliases = aliasesRaw
+      ? aliasesRaw
+          .split(/[;|]/)
+          .map((a) => a.trim())
+          .filter(Boolean)
+      : undefined;
+
+    const micros: MicronutrientKey = {};
+    for (const [colKey, microKey] of Object.entries(MICRO_COLUMN_MAP)) {
+      const rawVal = getCell(fields, colKey);
+      if (rawVal !== "") {
+        const parsedMicro = parseNonNegativeNumber(rawVal);
+        if (parsedMicro === null) {
+          errors.push(`Row ${rowNumber}: invalid or negative "${colKey}"`);
+          continue;
+        }
+        micros[microKey] = parsedMicro;
+      }
+    }
+
+    const rawId = getCell(fields, "id");
+    let id = rawId || `${FOOD_IMPORT_ID_PREFIX}${slugifyId(name, brand)}`;
+    if (usedIds.has(id)) {
+      let suffix = 2;
+      while (usedIds.has(`${id}-${suffix}`)) suffix++;
+      id = `${id}-${suffix}`;
+    }
+    usedIds.add(id);
+
+    rows.push(
+      toCatalogRow({
+        id,
+        name,
+        barcode,
+        region,
+        category,
+        brand,
+        aliases,
+        basis,
+        servingSize,
+        servingUnit,
+        servingWeightGrams,
+        macros: { calories: calories!, protein: protein!, carbs: carbs!, fat: fat!, fiber },
+        micros,
+      }),
+    );
+  }
+
+  return { rows, errors };
+}
+
+/* ── the JSON importer ────────────────────────────────────────────── */
+
+export function parseFoodImportJson(jsonText: string): FoodImportParseResult {
+  const rows: FoodImportCatalogRow[] = [];
+  const errors: string[] = [];
+
+  if (!jsonText || !jsonText.trim()) {
+    return { rows, errors: ["JSON input is empty"] };
+  }
+  if (jsonText.length > FOOD_IMPORT_MAX_BYTES) {
+    return {
+      rows,
+      errors: [`File exceeds the import size cap (${FOOD_IMPORT_MAX_BYTES} bytes)`],
+    };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch (err) {
+    return {
+      rows,
+      errors: [`Invalid JSON: ${err instanceof Error ? err.message : "parse error"}`],
+    };
+  }
+
+  let rawList: unknown[];
+  if (Array.isArray(parsed)) {
+    rawList = parsed;
+  } else if (parsed && typeof parsed === "object") {
+    const obj = parsed as Record<string, unknown>;
+    if (Array.isArray(obj.foods)) {
+      rawList = obj.foods;
+    } else if (Array.isArray(obj.items)) {
+      rawList = obj.items;
+    } else {
+      return {
+        rows,
+        errors: ['JSON root must be an array or an object with a "foods" or "items" array'],
+      };
+    }
+  } else {
+    return {
+      rows,
+      errors: ['JSON root must be an array or an object with a "foods" or "items" array'],
+    };
+  }
+
+  if (rawList.length > FOOD_IMPORT_MAX_ROWS) {
+    return {
+      rows,
+      errors: [`File exceeds the import row cap (${rawList.length} rows > ${FOOD_IMPORT_MAX_ROWS})`],
+    };
+  }
+
+  const usedIds = new Set<string>();
+
+  for (let i = 0; i < rawList.length; i++) {
+    const entry = rawList[i];
+    const label = `Item ${i + 1}`;
+
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      errors.push(`${label}: expected a food object`);
+      continue;
+    }
+
+    const rec = entry as Record<string, unknown>;
+    const name = typeof rec.name === "string" ? rec.name.trim() : "";
+    if (!name) {
+      errors.push(`${label}: missing required "name"`);
+      continue;
+    }
+
+    const nutrientObj =
+      rec.nutrientsPerBasis &&
+      typeof rec.nutrientsPerBasis === "object" &&
+      !Array.isArray(rec.nutrientsPerBasis)
+        ? (rec.nutrientsPerBasis as Record<string, unknown>)
+        : rec;
+
+    const calories = parseNonNegativeNumber(nutrientObj.calories);
+    const protein = parseNonNegativeNumber(nutrientObj.protein);
+    const carbs = parseNonNegativeNumber(nutrientObj.carbs);
+    const fat = parseNonNegativeNumber(nutrientObj.fat);
+
+    const badMacros: string[] = [];
+    if (calories === null) badMacros.push("calories");
+    if (protein === null) badMacros.push("protein");
+    if (carbs === null) badMacros.push("carbs");
+    if (fat === null) badMacros.push("fat");
+    if (badMacros.length > 0) {
+      errors.push(
+        `${label}: invalid or negative required macro(s): ${badMacros.join(", ")}`,
+      );
+      continue;
+    }
+
+    const fiber =
+      nutrientObj.fiber !== undefined && nutrientObj.fiber !== null && nutrientObj.fiber !== ""
+        ? parseNonNegativeNumber(nutrientObj.fiber)
+        : 0;
+    if (fiber === null) {
+      errors.push(`${label}: invalid or negative "fiber"`);
+      continue;
+    }
+
+    const basis = parseBasis(rec.basis);
+    if (basis === "invalid") {
+      errors.push(
+        `${label}: basis "perServing" is not importable — the runtime catalog ` +
+          `reader treats every non-'serving' basis as per-100g, so a per-serving row ` +
+          `would display its per-serving macros as per-100g (a lying row). Enter the ` +
+          `values per 100g or per 100ml.`,
+      );
+      continue;
+    }
+
+    const servingUnit =
+      typeof rec.servingUnit === "string" && rec.servingUnit.trim()
+        ? rec.servingUnit.trim()
+        : basis === "per100ml"
+          ? "ml"
+          : "g";
+
+    const servingSize =
+      rec.servingSize !== undefined ? parsePositiveNumber(rec.servingSize) : 100;
+    if (servingSize === null) {
+      errors.push(`${label}: invalid "servingSize"`);
+      continue;
+    }
+
+    const servingWeightGrams =
+      rec.servingWeightGrams !== undefined
+        ? (parsePositiveNumber(rec.servingWeightGrams) ?? undefined)
+        : undefined;
+
+    const brand =
+      typeof rec.brand === "string" && rec.brand.trim() ? rec.brand.trim() : undefined;
+    const region =
+      typeof rec.region === "string" && rec.region.trim() ? rec.region.trim() : undefined;
+    const category =
+      typeof rec.category === "string" && rec.category.trim()
+        ? rec.category.trim()
+        : undefined;
+
+    const barcode =
+      typeof rec.barcode === "string" && rec.barcode.trim() ? rec.barcode.trim() : undefined;
+    if (barcode !== undefined && !/^[0-9]{8,14}$/.test(barcode)) {
+      errors.push(`${label}: invalid "barcode" — 8-14 digits expected`);
+      continue;
+    }
+
+    const aliases = Array.isArray(rec.aliases)
+      ? rec.aliases
+          .filter((a): a is string => typeof a === "string" && a.trim().length > 0)
+          .map((a) => a.trim())
+      : undefined;
+
+    const micros: MicronutrientKey = {};
+    if (
+      rec.micronutrientsPerBasis &&
+      typeof rec.micronutrientsPerBasis === "object" &&
+      !Array.isArray(rec.micronutrientsPerBasis)
+    ) {
+      for (const [k, v] of Object.entries(rec.micronutrientsPerBasis as Record<
+        string,
+        unknown
+      >)) {
+        const parsedVal = parseNonNegativeNumber(v);
+        if (parsedVal !== null) {
+          micros[k] = parsedVal;
+        }
+      }
+    }
+
+    const rawId = typeof rec.id === "string" && rec.id.trim() ? rec.id.trim() : "";
+    let id = rawId || `${FOOD_IMPORT_ID_PREFIX}${slugifyId(name, brand)}`;
+    if (usedIds.has(id)) {
+      let suffix = 2;
+      while (usedIds.has(`${id}-${suffix}`)) suffix++;
+      id = `${id}-${suffix}`;
+    }
+    usedIds.add(id);
+
+    rows.push(
+      toCatalogRow({
+        id,
+        name,
+        barcode,
+        region,
+        category,
+        brand,
+        aliases,
+        basis,
+        servingSize,
+        servingUnit,
+        servingWeightGrams,
+        macros: { calories: calories!, protein: protein!, carbs: carbs!, fat: fat!, fiber },
+        micros,
+      }),
+    );
+  }
+
+  return { rows, errors };
+}

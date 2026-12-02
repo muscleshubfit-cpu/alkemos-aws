@@ -43,6 +43,10 @@ import { WeeklyAdjustmentCard } from "@/components/diary/WeeklyAdjustmentCard";
 // touch of any existing coach surface; this mount is the whole change
 // to this file).
 import { CoachWidgets } from "@/components/coach/CoachWidgets";
+// F5-د (Wave-5 item 4): the client-data CSV export button (diary +
+// measurements — /api/coach/export behind the coach-over gate). One
+// import + one mount, the F5-ج addition-only pattern.
+import { ClientExportButton } from "@/components/coach/ClientExportButton";
 // #5 fix: lazy-load recharts (~600KB) — only loaded when progress tab is opened
 import dynamic from "next/dynamic";
 // Phase 247: ONE weight chart (WeightChart variant="client") — the old
@@ -990,6 +994,11 @@ export function CoachClientView({ clientId }: { clientId: string }) {
      EMA trend, weekly calorie bank and micronutrients (plan 04 §F5-ج —
      an ADDITION to this tab; zero modification of anything above). */}
  <CoachWidgets isAr={lang === "ar"} clientId={clientId} />
+
+ {/* F5-د: the client-data CSV export — one button under the analytics
+     widgets (the route re-verifies coach-over server-side; this mount is
+     the whole change to this tab for this item). */}
+ <ClientExportButton isAr={lang === "ar"} clientId={clientId} />
  </div>
  )}
 
