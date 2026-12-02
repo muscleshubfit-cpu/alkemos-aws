@@ -37,6 +37,12 @@ import { MicrosPanel } from "@/components/foods/MicrosPanel";
 // sees — read-only here (the acceptance press stays the member's
 // alone; plan 04 §F5-ب criterion 3).
 import { WeeklyAdjustmentCard } from "@/components/diary/WeeklyAdjustmentCard";
+// F5-ج (Wave 5 item 3): the coach's read-only client-analytics
+// widgets (adherence / weight EMA trend / weekly calorie bank /
+// micronutrients) — plan 04 §F5-ج, ADDITION ONLY (criterion 1: zero
+// touch of any existing coach surface; this mount is the whole change
+// to this file).
+import { CoachWidgets } from "@/components/coach/CoachWidgets";
 // #5 fix: lazy-load recharts (~600KB) — only loaded when progress tab is opened
 import dynamic from "next/dynamic";
 // Phase 247: ONE weight chart (WeightChart variant="client") — the old
@@ -979,6 +985,11 @@ export function CoachClientView({ clientId }: { clientId: string }) {
  {/* F5-ب: the client's weekly adjustment card — the SAME card the
      member sees on his diary, read-only for the coach (criterion 3). */}
  <WeeklyAdjustmentCard isAr={lang === "ar"} mode="coach" clientId={clientId} />
+
+ {/* F5-ج: the coach's read-only analytics widgets — adherence, weight
+     EMA trend, weekly calorie bank and micronutrients (plan 04 §F5-ج —
+     an ADDITION to this tab; zero modification of anything above). */}
+ <CoachWidgets isAr={lang === "ar"} clientId={clientId} />
  </div>
  )}
 

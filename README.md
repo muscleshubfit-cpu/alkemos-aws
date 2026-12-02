@@ -391,6 +391,35 @@ is **proprietary and confidential** (see [License](#-license)).
   `src/lib/__tests__/weekly-card-f5b.test.ts` pins all four
   acceptance criteria, the outcome absorption, the safety law, the
   ladder rung and the zero-auto-application proofs.
+- **Coach client analytics (Wave-5 item F5-ج)** — the coach's client
+  page (`/coach/[clientId]`, overview tab) gains a read-only analytics
+  panel of four widgets, all computed from the client's OWN logged
+  data: **logging adherence** (distinct logged days out of the
+  trailing 7, with a 7-cell weekday strip — an unlogged day renders as
+  an empty day, never a measured zero), the **weight EMA trend** (the
+  adaptive engine's own series with a pure-SVG sparkline, latest scale
+  and smoothed trend, and the weekly kg rate surfaced only once the
+  engine's readiness thresholds are met), the **weekly calorie bank**
+  (the trailing 7-day balance vs the target × 7, with per-day bars and
+  the honest note that unlogged days count as zero consumption — read
+  next to adherence), and a **micronutrient summary** (per logged day
+  averages from each logged row's own frozen snapshot, scaled by the
+  ×grams/100 law — a nutrient no logged row carries is absent from the
+  display, values neutral with no verdicts). The panel writes nothing
+  anywhere: the coach route `/api/coach/widgets` (GET only — no POST
+  exists) verifies the coach-over relation server-side before the
+  first read, the feeds are two parallel capped indexed queries (60-day
+  window, row cap 5000), and the effective target rides the same
+  ladder as the weekly card (an accepted adjustment overrides the
+  plan/questionnaire rungs; no target → the honest guidance state, no
+  window math). Fully bilingual AR/EN. Server core
+  `src/lib/nutrition/coach-widgets.ts` + client-safe slice
+  `src/lib/nutrition/coach-widgets-shared.ts` (the pure
+  window/bank/micros math) + view
+  `src/components/coach/CoachWidgets.tsx` — an addition-only mount on
+  the coach client page (zero modification of any existing coach
+  surface). Canary `src/lib/__tests__/coach-widgets-f5g.test.ts` pins
+  all four acceptance criteria.
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI
