@@ -12,7 +12,16 @@
  * unclosed quote, a quote inside an unquoted field or stray content
  * after a closing quote is a STRUCTURAL error and the whole file is
  * rejected with its line number, never parsed into truncated or
- * garbled rows).
+ * garbled rows) — and the separator-law frame §9: owner order
+ * 2026-12-03 «جولة تصحيح محدودة للملاحظة المكتشفة في محلل CSV»
+ * (record separators are judged against the RFC-4180 grammar:
+ * CRLF is the ONE separator the ABNF defines; a BARE CR outside a
+ * quoted field — `file = [header CRLF] record *(CRLF record) [CRLF]`
+ * and TEXTDATA excludes CR — is now a STRUCTURAL refusal with its
+ * line number, the same honest-refusal class as the quote law,
+ * instead of the old silent split; lone LF stays accepted as the
+ * DOCUMENTED real-world compatibility deviation — see
+ * parseRfc4180Rows' separator law below).
  *
  * The build pipeline's own csv-food-parser (scripts/food-catalog/src/
  * csv-food-parser.ts — the F3-أ frame's repo-owned code) ADAPTED to
@@ -257,8 +266,38 @@ function toCatalogRow(input: {
   };
 }
 
-/* ── RFC 4180 — the STRICT quote law (review-continuation frame) ──── */
+/* ── RFC 4180 — the STRICT quote law + the separator law (§9) ──── */
 
+/** THE SEPARATOR LAW (§9, owner order 2026-12-03) — measured against
+ * the RFC-4180 grammar itself
+ * (`file = [header CRLF] record *(CRLF record) [CRLF]`,
+ * `TEXTDATA = %x20-21 / %x23-2B / %x2D-7E` — no CR, no LF outside
+ * quoted fields, `escaped = DQUOTE *(TEXTDATA / COMMA / CR / LF /
+ * 2DQUOTE) DQUOTE` — CR and LF ARE legal content inside quotes):
+ *
+ *   CRLF    the ONE record separator the grammar defines → accepted
+ *           (unchanged — the repo's own CSV exports are CRLF).
+ *   LF      NOT a separator per the ABNF → ACCEPTED anyway as a
+ *           deliberate, DOCUMENTED real-world compatibility deviation
+ *           (Unix-produced CSV files are LF-only; every current file
+ *           and fixture of this channel parses as before — removing
+ *           it would break compatible existing files). This is a
+ *           deviation FROM RFC 4180, honestly labeled, never a
+ *           «strict RFC-4180» claim: the report's honesty ledger
+ *           (§9-1) states the parser is RFC-conformant on the quote
+ *           law and CRLF separators, and lenient-by-design on LF.
+ *   bare CR NOT a separator per the ABNF and NOT field content
+ *           (TEXTDATA excludes CR) → STRUCTURAL REFUSAL with its
+ *           line number. The old scanner silently accepted it as a
+ *           record separator (splitting records the author never
+ *           wrote — the same silent-repair class the quote law
+ *           refuses); a lone CR is far more often corruption (a
+ *           stripped \n, a truncated CRLF) than a genuine classic-Mac
+ *           file, and the honest behavior is the line-numbered
+ *           refusal, never a guess.
+ *   CR/LF INSIDE quoted fields: preserved VERBATIM as field content
+ *           (RFC-4180 legal — unchanged).
+ */
 /** Scan CSV text per RFC 4180 with the STRICT quote discipline:
  * a double quote is legal ONLY as (a) the OPENING of a quoted field
  * at the field's very start, (b) the doubled "" escape inside a
@@ -274,6 +313,12 @@ function toCatalogRow(input: {
  *     shifting every column after it);
  *   - STRAY content after a closing quote (the old scanner glued it
  *     onto the field — `"a"x` read as `ax`).
+ *   - a BARE CR outside a quoted field (§9: the old scanner silently
+ *     split the record there — `a,b\rc` read as two records — while
+ *     the RFC-4180 grammar defines CRLF as the one separator and
+ *     TEXTDATA excludes CR, so a lone CR is neither a separator nor
+ *     content: corruption or legacy-Mac, refused with its line
+ *     number rather than guessed at).
  * The scanner returns errors instead of silently repairing: a file
  * that is not RFC-4180-shaped never reaches row validation at all
  * (the route answers 422 with these messages and inserts NOTHING). */
@@ -354,8 +399,28 @@ function parseRfc4180Rows(text: string): {
     }
 
     if (ch === "\r" || ch === "\n") {
-      if (ch === "\r" && cleanText[i + 1] === "\n") {
-        i++;
+      if (ch === "\r") {
+        if (cleanText[i + 1] === "\n") {
+          // the RFC-4180 record separator itself: CRLF — one
+          // separator, two characters, consumed together
+          i++;
+        } else {
+          // §9 — a BARE CR outside a quoted field: not a record
+          // separator (the grammar's one separator is CRLF) and not
+          // field content (TEXTDATA excludes CR). The old scanner
+          // silently ended the record here, manufacturing rows the
+          // author never wrote — the same silent-repair class the
+          // quote law refuses; the honest verdict is the structural
+          // refusal with its line number (this also catches a
+          // truncated trailing CRLF: a file ending in a bare CR is
+          // not note-2-legal either — the optional final break must
+          // be CRLF)
+          errors.push(
+            `Line ${currentRowNumber}: bare CR outside a quoted field — ` +
+              `RFC 4180 separates records with CRLF (a lone CR is neither a record separator nor field content)`,
+          );
+          return { rows: [], errors };
+        }
       }
       endRecord();
       continue;

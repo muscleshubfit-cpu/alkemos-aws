@@ -12,9 +12,16 @@ import { join } from "node:path";
  * detected remarks: byte-measured caps · DB read errors never yield
  * a success file · paged full export · the Excel formula-injection
  * guard · the UTC stamp law) — and the review-CONTINUATION frame:
- * owner order 2026-12-02 «واصل معالجة مراجعة F5-د» (section 9 below
- * pins the strict RFC-4180 quote law — unclosed/misplaced quotes are
- * structural refusals — and the route's fail-closed conflict reads).
+ * owner order 2026-12-02 «واصل معالجة مراجعة F5-د» (the quote law
+ * describe pins the strict RFC-4180 quote discipline — unclosed/
+ * misplaced quotes are structural refusals — and the route's
+ * fail-closed conflict reads) — and the separator-law frame: owner
+ * order 2026-12-03 «جولة تصحيح محدودة للملاحظة المكتشفة في محلل
+ * CSV» (the FINAL describe below pins the record-separator law
+ * against the RFC-4180 grammar: CRLF the one legal separator · LF
+ * the documented real-world deviation kept for compatibility · bare
+ * CR a line-numbered structural refusal · CR/LF inside quotes
+ * verbatim content).
  *
  * Pins the THREE acceptance criteria of 04-PHASED-PLAN-AR.md §F5-د
  * («النطاق: تصدير CSV لبيانات العميل (يوميات + قياسات) من سطح
@@ -905,23 +912,44 @@ describe("F5-د review-fixes — the five detected remarks (owner order 2026-12-
 
   /* ── remark 5 — the UTC stamp law (git is the governor) ─────────── */
 
-  it("remark 5 — the frame's owner-order stamps are 2026-12-02 UTC on every F5-د surface (no stale next-day stamp remains)", () => {
+  it("remark 5 — the UTC stamp law (git is the governor): the 2026-12-02 frames stay 2026-12-02 on every F5-د surface, and the §9 separator-law frame alone carries 2026-12-03 — that round's order truly IS 2026-12-03 UTC (the law is each frame's TRUE order date, never a stale next-day stamp)", () => {
+    // the six production surfaces §9 did not touch: every frame in
+    // them belongs to a 2026-12-02 order, so the §9 date must not
+    // appear in them at all (built dynamically so this assertion's
+    // own literals cannot satisfy it)
+    const later = ["2026-12", "03"].join("-");
     for (const p of [
       "src/lib/nutrition/data-export.ts",
-      "src/lib/food-import-parser.ts",
       "src/app/api/my/export/route.ts",
       "src/app/api/coach/export/route.ts",
       "src/app/api/coach/food-import/route.ts",
       "src/components/coach/ClientExportButton.tsx",
       "src/components/views/AdminFoodImportView.tsx",
     ]) {
-      expect(read(p), p).not.toContain("2026-12-03");
+      expect(read(p), p).not.toContain(later);
     }
-    // the two test files: no stale frame STAMP (built dynamically so this
-    // assertion's own literals cannot satisfy it)
-    const staleStamp = ["owner", "order", "2026-12-03"].join(" ");
-    expect(read("src/lib/__tests__/data-export-f5d.test.ts")).not.toContain(staleStamp);
-    expect(read("src/lib/__tests__/data-export-routes-f5d.test.ts")).not.toContain(staleStamp);
+    // the route suite: no FRAME stamp may carry the §9 date (its own
+    // mocked export FILENAMES legitimately use a fixture date — they
+    // are data, not stamps; the dynamic phrase keeps this honest)
+    const staleFrame = ["owner", "order", later].join(" ");
+    expect(read("src/lib/__tests__/data-export-routes-f5d.test.ts")).not.toContain(staleFrame);
+    // the two §9-touched files — the parser (the production source)
+    // and this canary: the earlier 2026-12-02 frames remain stamped
+    // 2026-12-02 (§7-5's fix intact), and every line bearing the
+    // later date is a §9-frame line, its pin, or the utc-engine DATA
+    // tests (a date VALUE is not a frame stamp)
+    for (const p of [
+      "src/lib/food-import-parser.ts",
+      "src/lib/__tests__/data-export-f5d.test.ts",
+    ]) {
+      const src = read(p);
+      expect(src, p).toContain("owner order 2026-12-02");
+      for (const line of src.split("\n")) {
+        if (line.includes(later)) {
+          expect(line, p).toMatch(/§9|جولة تصحيح|later|utcDateOf/);
+        }
+      }
+    }
   });
 });
 
@@ -1021,8 +1049,10 @@ describe("F5-د review-continuation — strict RFC-4180 quotes + fail-closed con
     const src = read("src/lib/food-import-parser.ts");
     // the scanner returns an ERROR CHANNEL (never a silently-repaired row set)
     expect(src).toContain("errors: string[]");
-    expect(src.match(/return \{ rows: \[\], errors \};/g)?.length).toBe(3); // unclosed · misplaced · stray
-    // the three structural verdicts exist verbatim
+    // §9 widened the channel to FOUR structural verdicts (the §9
+    // describe below pins the bare-CR behavior itself)
+    expect(src.match(/return \{ rows: \[\], errors \};/g)?.length).toBe(4); // unclosed · misplaced · stray · bare CR
+    // the structural verdicts exist verbatim
     expect(src).toContain("unclosed quoted field");
     expect(src).toContain("misplaced quote inside an unquoted field");
     expect(src).toContain("stray content after a closing quote");
@@ -1046,5 +1076,141 @@ describe("F5-د review-continuation — strict RFC-4180 quotes + fail-closed con
     // the swallowed-read shape is gone (the `?? []`-on-error defect)
     expect(src).not.toMatch(/const \{ data: existingIds \} =/);
     expect(src).not.toMatch(/const \{ data: existingBarcodes \} =/);
+  });
+});
+
+describe("F5-د §9 — the record-separator law (owner order 2026-12-03 «جولة تصحيح محدودة للملاحظة المكتشفة في محلل CSV»)", () => {
+  /* ── THE INTENDED BEHAVIOR, documented and pinned. The RFC-4180
+   * grammar (rfc-editor.org/rfc/rfc4180 §2 + ABNF):
+   *   file = [header CRLF] record *(CRLF record) [CRLF]
+   *   TEXTDATA = %x20-21 / %x23-2B / %x2D-7E   (no CR, no LF)
+   *   escaped  = DQUOTE *(TEXTDATA / COMMA / CR / LF / 2DQUOTE) DQUOTE
+   * → CRLF is the ONE record separator; a lone CR outside a quoted
+   * field is neither a separator nor content. The parser's law:
+   *   CRLF  → accepted (unchanged — the repo's own exports are CRLF)
+   *   LF    → accepted — a DOCUMENTED real-world compatibility
+   *           deviation (NOT an RFC-legal case; kept so every
+   *           existing LF file keeps parsing as before)
+   *   bare CR → structural refusal with its line number (was a
+   *           silent record split — the confirmed violation)
+   *   CR/LF inside quotes → verbatim field content (RFC-legal) ── */
+
+  it("CRLF — the RFC-4180 separator: a full file parses row-for-row, and note 2 holds BOTH ways (trailing CRLF and no trailing break on the last record)", () => {
+    const withTrailing =
+      "name,calories,protein,carbs,fat\r\nRice,130,2.8,28,0.4\r\nOats,389,16.9,66,6.9\r\n";
+    const withoutTrailing =
+      "name,calories,protein,carbs,fat\r\nRice,130,2.8,28,0.4\r\nOats,389,16.9,66,6.9";
+    const a = parseFoodImportCsv(withTrailing);
+    const b = parseFoodImportCsv(withoutTrailing);
+    expect(a.errors).toEqual([]);
+    expect(b.errors).toEqual([]);
+    expect(a.rows.map((r) => r.name)).toEqual(["Rice", "Oats"]);
+    expect(b.rows.map((r) => r.name)).toEqual(["Rice", "Oats"]);
+    // no phantom empty record from the trailing CRLF
+    expect(a.rows).toHaveLength(2);
+  });
+
+  it("LF — the documented real-world deviation: an LF-only file parses EXACTLY as before (existing files keep working — the compatibility constraint of the round)", () => {
+    const csv = "name,calories,protein,carbs,fat\nRice,130,2.8,28,0.4\nOats,389,16.9,66,6.9\n";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows.map((r) => r.name)).toEqual(["Rice", "Oats"]);
+    // the §8-2 legal LF cases are untouched too: a quoted field with
+    // an embedded LF stays ONE field with the LF preserved verbatim
+    const multi = 'name,calories,protein,carbs,fat\n"Multi\nline food",10,1,1,1';
+    const m = parseFoodImportCsv(multi);
+    expect(m.errors).toEqual([]);
+    expect(m.rows[0].name).toBe("Multi\nline food");
+  });
+
+  it("a BARE CR between records → the file is REFUSED with its line number, zero rows (the confirmed violation: the old scanner silently split the record the author never wrote)", () => {
+    const csv = "name,calories,protein,carbs,fat\rRice,130,2.8,28,0.4";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]); // atomic: zero rows survive a structural break
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Line 1: bare CR outside a quoted field");
+    expect(errors[0]).toContain("RFC 4180 separates records with CRLF");
+  });
+
+  it("a CR-only (classic-Mac line endings) file → refused the same honest way (never guessed into rows)", () => {
+    const csv =
+      "name,calories,protein,carbs,fat\rRice,130,2.8,28,0.4\rOats,389,16.9,66,6.9\r";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Line 1: bare CR outside a quoted field");
+  });
+
+  it("a truncated trailing CRLF (the file ENDS with a bare CR) → refused (the optional final break of note 2 must be CRLF, not its first half)", () => {
+    const csv = "name,calories,protein,carbs,fat\nRice,130,2.8,28,0.4\r";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Line 2: bare CR outside a quoted field");
+  });
+
+  it("a bare CR right AFTER a closing quote → refused by the separator law (the quote check admits the CRLF's CR — then the separator law judges the lone CR)", () => {
+    const csv = 'name,calories,protein,carbs,fat\n"Rice"\r130,2.8,28,0.4';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(rows).toEqual([]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Line 2: bare CR outside a quoted field");
+    // the quote law's own verdicts stay distinguishable: "Rice"x is
+    // still the stray-content refusal, NOT the separator one
+    const stray = 'name,calories,protein,carbs,fat\n"Rice"x,130,2.8,28,0.4';
+    const s = parseFoodImportCsv(stray);
+    expect(s.errors[0]).toContain("stray content after a closing quote");
+  });
+
+  it("mixed CRLF + LF separators in ONE file → both accepted (each separator is judged on its own — the LF deviation is per-separator, not all-or-nothing)", () => {
+    const csv =
+      "name,calories,protein,carbs,fat\r\nRice,130,2.8,28,0.4\nOats,389,16.9,66,6.9\r\n";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows.map((r) => r.name)).toEqual(["Rice", "Oats"]);
+  });
+
+  it("CR and CRLF INSIDE quoted fields stay VERBATIM field content (RFC-4180 escaped content — never a separator, byte-for-byte preserved)", () => {
+    const csv =
+      'name,calories,protein,carbs,fat\r\n"Milk,\r\nwhole",61,3.2,4.8,3.3\r\n"Cr\ronly",61,3.2,4.8,3.3\r\n';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].name).toBe("Milk,\r\nwhole"); // CRLF inside quotes: preserved
+    expect(rows[1].name).toBe("Cr\ronly"); // lone CR inside quotes: preserved (legal content)
+  });
+
+  it("REGRESSION — the §8 CRLF legal case with a multi-line quoted field is UNCHANGED (honest row numbers, exact field bytes)", () => {
+    const csv =
+      "name,calories,protein,carbs,fat\r\nRice,130,2.8,28,0.4\r\n\"Milk,\r\nwhole\",61,3.2,4.8,3.3\r\nBad,-5,1,1,1\r\n";
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("Row 5: invalid or negative required macro(s)");
+    expect(rows).toHaveLength(2);
+    expect(rows[1].name).toBe("Milk,\r\nwhole");
+  });
+
+  it("the repo's OWN export shape is importable as before: fully-quoted CRLF header + quoted fields round-trip (the export→import compatibility constraint)", () => {
+    const csv =
+      '"name","calories","protein","carbs","fat"\r\n"Yogurt, greek",59,10,3.6,0.4\r\n"Say ""pure"" honey",304,0.3,82,0\r\n';
+    const { rows, errors } = parseFoodImportCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].name).toBe("Yogurt, greek");
+    expect(rows[1].name).toBe('Say "pure" honey');
+  });
+
+  it("source pin — the separator law lives in the scanner: the fourth refusal verbatim + this round's owner-order frame date + the old silent CR-split shape gone", () => {
+    const src = read("src/lib/food-import-parser.ts");
+    expect(src).toContain("bare CR outside a quoted field");
+    // the separator-law frame is dated with THIS round's owner order
+    // (dynamically built so this assertion's own literal cannot
+    // satisfy the remark-5 line filter)
+    const later = ["2026-12", "03"].join("-");
+    expect(src).toContain(later);
+    // the old silent shape (CR-or-LF both end the record, CRLF pair
+    // skipped) must not return: the separator branch now checks the
+    // CR's follower BEFORE ending the record
+    expect(src).not.toContain('if (ch === "\\r" && cleanText[i + 1] === "\\n") {');
   });
 });
