@@ -109,7 +109,7 @@ describe("GET /api/my/nutrition-profile", () => {
     expect(timing).toContain("total;dur=");
   });
 
-  // The read-failure law (the F5-هـ review round 2026-12-04): a failed
+  // The read-failure law (the F5-هـ review round 2026-12-03): a failed
   // feed read NEVER becomes a fake empty profile — the core throws and
   // the route answers a SAFE 500 (generic body, no internals leaked,
   // Server-Timing still riding) instead of fabricated analytics.

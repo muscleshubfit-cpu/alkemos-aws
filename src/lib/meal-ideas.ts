@@ -483,7 +483,7 @@ async function memberContext(userId: string): Promise<ClientContext | null> {
  * plan-present path — the standard latency-for-parallelism trade,
  * documented here).
  *
- * READ HEALTH (the F5-هـ review round 2026-12-04 — member-profile
+ * READ HEALTH (the F5-هـ review round 2026-12-03 — member-profile
  * read-failure law): the fall-through semantics are UNCHANGED, but the
  * rung readers now report whether their query FAILED, so a null result
  * can be told apart from a genuinely empty ladder at the surfaces that

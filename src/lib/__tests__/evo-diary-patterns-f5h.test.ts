@@ -138,19 +138,19 @@ describe("buildE1DraftsWithDiaries — the diary feed (criterion 2)", () => {
         { date: "2026-12-01", calories: 1800, foodNames: [] },
         { date: "2026-12-02", calories: 0, foodNames: ["شاي"] },
         { date: "2026-12-03", calories: 1800, foodNames: [] },
-        { date: "2026-12-04", calories: 1800, foodNames: [] },
+        { date: "2026-12-03", calories: 1800, foodNames: [] },
       ]),
       diaryMember("خسارة وزن", [
         { date: "2026-12-01", calories: 1900, foodNames: [] },
         { date: "2026-12-02", calories: 0, foodNames: ["قهوة"] },
         { date: "2026-12-03", calories: 1900, foodNames: [] },
-        { date: "2026-12-04", calories: 1900, foodNames: [] },
+        { date: "2026-12-03", calories: 1900, foodNames: [] },
       ]),
       diaryMember("خسارة وزن", [
         { date: "2026-12-01", calories: 2000, foodNames: [] },
         { date: "2026-12-02", calories: 0, foodNames: [] },
         { date: "2026-12-03", calories: 2000, foodNames: [] },
-        { date: "2026-12-04", calories: 2000, foodNames: [] },
+        { date: "2026-12-03", calories: 2000, foodNames: [] },
       ]),
     ];
     const drafts = buildE1DraftsWithDiaries([], diaries);
@@ -209,7 +209,7 @@ describe("buildE1DraftsWithDiaries — the diary feed (criterion 2)", () => {
         { date: "2026-12-02", calories: 1500, foodNames: [] },
         { date: "2026-12-03", calories: 1500, foodNames: [] },
       ]),
-      diaryMember(null, [{ date: "2026-12-04", calories: 1600, foodNames: ["عدس"] }]),
+      diaryMember(null, [{ date: "2026-12-03", calories: 1600, foodNames: ["عدس"] }]),
     ];
     const drafts = buildE1DraftsWithDiaries(plans, diaries);
     const lentils = drafts.find(
@@ -505,7 +505,7 @@ describe("runEvoWeeklyLearning — the diary feed end-to-end (criterion 2)", () 
   });
 });
 
-/* ── the read-failure law (the F5-هـ review round 2026-12-04): the
+/* ── the read-failure law (the F5-هـ review round 2026-12-03): the
  * wholesale E1 refresh is FAIL-CLOSED — a read failure on ANY required
  * source aborts the cycle BEFORE the delete/insert, so the existing
  * patterns are NEVER replaced with results computed from incomplete

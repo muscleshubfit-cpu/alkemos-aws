@@ -26,7 +26,7 @@
  * WRITE SEMANTICS (0080):
  *   - E1 buckets are RECOMPUTED WHOLESALE (delete family → insert fresh) —
  *     stale keys can never survive a refresh;
- *   - FAIL-CLOSED READS (the F5-هـ review round 2026-12-04): a wholesale
+ *   - FAIL-CLOSED READS (the F5-هـ review round 2026-12-03): a wholesale
  *     refresh computed from INCOMPLETE reads would REPLACE good rows with
  *     partial results — so a read failure on ANY required E1 source
  *     (plans · meal_plans · external_plans · food_logs · the goal map) now

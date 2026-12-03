@@ -10,7 +10,7 @@
  * REAL prompt + validation + audit path (generateNutritionPlanAI),
  * never a mock.
  *
- * THE F5-هـ REVIEW ROUND (2026-12-04) restructure: the pure core (the
+ * THE F5-هـ REVIEW ROUND (2026-12-03) restructure: the pure core (the
  * committed sample, the pattern fixture, the path-separated statistics)
  * moved to src/lib/nutrition/diary-knowledge-harness.ts (type-checked
  * by the repo's tsc gate + pinned by the canary

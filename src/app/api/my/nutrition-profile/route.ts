@@ -31,7 +31,7 @@ import { buildMemberProfile } from "@/lib/nutrition/member-profile";
  * Server-Timing header (auth / profile / total) — the route's own
  * processing, decomposed and permanently measurable at the edge.
  *
- * READ-FAILURE LAW (the F5-هـ review round 2026-12-04): a failed feed
+ * READ-FAILURE LAW (the F5-هـ review round 2026-12-03): a failed feed
  * read NEVER becomes a fake empty profile — buildMemberProfile throws
  * MemberProfileReadError on any failed read and this route answers a
  * SAFE 500 (the raw reasons stay in the server log; the response body

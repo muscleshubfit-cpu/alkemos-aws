@@ -28,7 +28,7 @@
  *   - READ-ONLY: ZERO writes of ANY kind on this path (the diary's
  *     rows are the member's own record — this module only reads; the
  *     canary pins it with a behavioral write-recorder).
- *   - FAIL-CLOSED READS (the F5-هـ review round 2026-12-04): a Supabase
+ *   - FAIL-CLOSED READS (the F5-هـ review round 2026-12-03): a Supabase
  *     read failure is NEVER silently converted to empty data. The
  *     feeds answer a discriminated result ({ok:true,rows} |
  *     {ok:false,reason}) and the target ladder rides its new read-health

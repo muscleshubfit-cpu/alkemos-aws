@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 
 /**
  * diary-knowledge-sample-harness.test.ts — the F5-هـ review round canary
- * (2026-12-04, the independent review of the F5-هـ/F4-هـ findings).
+ * (2026-12-03, the independent review of the F5-هـ/F4-هـ findings).
  *
  * Pins the measurement harness's HONESTY CORE (the review finding 3 —
  * src/lib/nutrition/diary-knowledge-harness.ts, the pure core the CLI

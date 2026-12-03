@@ -2,7 +2,7 @@
  * DIARY-KNOWLEDGE SAMPLE HARNESS CORE — F4-هـ criterion 3 (the F5-هـ
  * frame, plan 04 §F4-هـ: «الحقن يُحسّن جودة الخطط مقيسًا بعينة»), made a
  * PURE, type-checked src module by the F5-هـ review round
- * (2026-12-04).
+ * (2026-12-03).
  *
  * The measurement CLI (scripts/nutrition/diary-knowledge-sample.mts —
  * the dispatch-only workflow's entry) imports THIS core and runs the

@@ -327,7 +327,7 @@ describe("buildMemberProfile — the four-section payload", () => {
   });
 });
 
-/* ── the read-failure law (the F5-هـ review round 2026-12-04): a Supabase
+/* ── the read-failure law (the F5-هـ review round 2026-12-03): a Supabase
  * read failure is NEVER silently converted to empty data — "no data
  * exists" and "the query failed" are told apart. A failed feed read (or
  * an indeterminate ladder null) throws MemberProfileReadError; the
