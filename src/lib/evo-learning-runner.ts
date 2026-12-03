@@ -6,6 +6,16 @@
  * aggregators from evo-nutrition-learning.ts, and refreshes
  * evo_nutrition_patterns (migration 0080).
  *
+ * F4-هـ (the F5-هـ frame — plan 04 §F4-هـ «تعلم الأنماط من اليوميات»):
+ * the diaries (food_logs — F2-أ) join the E1 feed. The runner reads the
+ * member diary rows (per member per day, newest-first capped at
+ * EVO_DIARY_ROWS_MAX), groups them into DiarySource[] and the pure
+ * buildE1DraftsWithDiaries merges plans + diaries into the E1 buckets
+ * (food_frequency carries `logs` = distinct member-days;
+ * calories_by_goal blends member mean logged-day calories under the
+ * same honesty floors). ZERO PII ever enters the patterns (the 0080
+ * aggregate-only posture, pinned by the canary).
+ *
  * CALLED BY (documented callers):
  *   1. The weekly GHA workflow (.github/workflows/evo-weekly-learning.yml)
  *      via scripts/ai-jobs-runner/evo-learning.mts — the primary, automatic
@@ -24,13 +34,15 @@
 import { supabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/types";
 import {
-  aggregateNutritionPatterns,
+  buildE1DraftsWithDiaries,
   buildExemplarSkeleton,
   pickExemplarSource,
+  type DiarySource,
   type EvoPatternBucket,
   type NutritionPlanSource,
   type NutritionPatternDraft,
   EVO_AGG_SOURCES_MAX,
+  EVO_DIARY_ROWS_MAX,
 } from "@/lib/evo-nutrition-learning";
 
 export type EvoLearningSummary = {
@@ -39,6 +51,9 @@ export type EvoLearningSummary = {
   plans_read: number;
   meal_plans_read: number;
   external_plans_read: number;
+  /** F4-هـ (the F5-هـ frame): diary rows/members that fed the merged E1. */
+  diary_rows_read: number;
+  diary_members: number;
   drafts_upserted: number;
   exemplar: boolean;
   swap_volume_rows: number;
@@ -97,6 +112,8 @@ export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
     plans_read: 0,
     meal_plans_read: 0,
     external_plans_read: 0,
+    diary_rows_read: 0,
+    diary_members: 0,
     drafts_upserted: 0,
     exemplar: false,
     swap_volume_rows: 0,
@@ -106,7 +123,7 @@ export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
   /* ── load sources (newest-first; E2 recency ties break on this order) ── */
   const goalMap = await loadGoalMap();
 
-  const [plansRes, mealPlansRes, externalRes] = await Promise.all([
+  const [plansRes, mealPlansRes, externalRes, diaryRes] = await Promise.all([
     supabaseAdmin
       .from("plans")
       .select("id, client_id, content, approved_at, created_at")
@@ -126,11 +143,21 @@ export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
       .eq("status", "final")
       .order("created_at", { ascending: false })
       .limit(EVO_AGG_SOURCES_MAX),
+    // F4-هـ (the F5-هـ frame): the DIARY feed — food_logs rows per member
+    // per day (the denormalized calories — the F2-أ indexed-read law, no
+    // jsonb parse; name_ar ?? name as the display form). Newest-first
+    // capped read, reversed in memory for deterministic ascending order.
+    supabaseAdmin
+      .from("food_logs")
+      .select("user_id, log_date, calories, name, name_ar")
+      .order("log_date", { ascending: false })
+      .limit(EVO_DIARY_ROWS_MAX),
   ]);
 
   if (plansRes.error) summary.errors.push(`plans: ${plansRes.error.message}`);
   if (mealPlansRes.error) summary.errors.push(`meal_plans: ${mealPlansRes.error.message}`);
   if (externalRes.error) summary.errors.push(`external_plans: ${externalRes.error.message}`);
+  if (diaryRes.error) summary.errors.push(`food_logs: ${diaryRes.error.message}`);
 
   const sources: NutritionPlanSource[] = [];
 
@@ -171,8 +198,58 @@ export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
   }
   summary.sources_read = sources.length;
 
-  /* ── E1: aggregate (pure, zero-LLM) ── */
-  const drafts: NutritionPatternDraft[] = aggregateNutritionPatterns(sources);
+  /* ── F4-هـ: the diary sources — one per member, his days grouped, the
+   * goal from the SAME fitness-survey map the plans use. ZERO PII: the
+   * member identity/dates stay HERE (bookkeeping for the per-member-day
+   * dedup); only goal classes, normalized food names and numbers enter
+   * the drafts (the 0080 aggregate-only posture). ── */
+  const diarySources: DiarySource[] = [];
+  {
+    type DiaryRow = {
+      user_id: string;
+      log_date: string;
+      calories: number | null;
+      name: string;
+      name_ar: string | null;
+    };
+    const rows = ((diaryRes.data ?? []) as DiaryRow[]).slice().reverse();
+    summary.diary_rows_read = rows.length;
+    const byMember = new Map<
+      string,
+      Map<string, { calories: number; names: Set<string> }>
+    >();
+    for (const row of rows) {
+      const userId = String(row?.user_id ?? "");
+      const date = String(row?.log_date ?? "");
+      if (!userId || !date) continue;
+      const days = byMember.get(userId) ?? new Map<string, { calories: number; names: Set<string> }>();
+      const day = days.get(date) ?? { calories: 0, names: new Set<string>() };
+      const c = Number(row?.calories);
+      if (Number.isFinite(c) && c > 0) day.calories += c; // unusable rows add 0 (honest)
+      const raw = String(row?.name_ar ?? row?.name ?? "").trim();
+      if (raw) day.names.add(raw);
+      days.set(date, day);
+      byMember.set(userId, days);
+    }
+    for (const [userId, days] of byMember) {
+      diarySources.push({
+        goalText: goalMap.get(userId) ?? null,
+        days: [...days.entries()]
+          .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+          .map(([date, day]) => ({
+            date,
+            calories: day.calories,
+            foodNames: [...day.names],
+          })),
+      });
+    }
+    summary.diary_members = diarySources.length;
+  }
+
+  /* ── E1: aggregate (pure, zero-LLM) — plans AND diaries in ONE merged
+   * pass (F4-هـ); with zero diary rows the emission is EXACTLY the
+   * previous aggregateNutritionPatterns output (the canary pins it). ── */
+  const drafts: NutritionPatternDraft[] = buildE1DraftsWithDiaries(sources, diarySources);
 
   /* ── E2: pick + skeletonize the exemplar (deterministic, anonymous) ── */
   const exemplarSource = pickExemplarSource(sources);

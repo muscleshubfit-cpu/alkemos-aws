@@ -13,6 +13,7 @@
 // nutrition snapshot is frozen into every row at logging time.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Plus,
   Trash2,
@@ -30,6 +31,7 @@ import {
   FileText,
   Lightbulb,
   Download,
+  UserRound,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -736,6 +738,15 @@ export function DiaryView() {
             {isAr ? "الأصناف المتكررة" : "Frequent foods"}
           </p>
           <div className="flex gap-2">
+            {/* F5-هـ (Wave 5 item 5): the member's nutrition profile —
+                the summary page (trend · adherence · frequent foods ·
+                notes) linking the next plan and the coach chat. */}
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/nutrition-profile" title={isAr ? "ملفك الغذائي — ملخص من بياناتك المسجّلة" : "Your nutrition profile — a summary from your own logged data"}>
+                <UserRound className="me-1 h-3.5 w-3.5" />
+                {isAr ? "ملفك الغذائي" : "Nutrition profile"}
+              </Link>
+            </Button>
             {/* F2-هـ (Wave 4 item 2): the ideas button — suggestions for
                 what's LEFT of today's targets (the server owns the
                 targets/remaining math and the swap-quota gate). */}

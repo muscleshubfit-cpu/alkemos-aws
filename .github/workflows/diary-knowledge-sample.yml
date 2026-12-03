@@ -1,0 +1,51 @@
+name: Diary-knowledge sample measurement (F4-هـ criterion 3)
+
+# ============================================================
+# F4-هـ (the F5-هـ frame — plan 04 §F4-هـ criterion 3 «الحقن يُحسّن
+# جودة الخطط مقيسًا بعينة»): a DISPATCH-ONLY live sample measurement
+# (the grounded-failover-test precedent: REAL calls, REAL provider
+# keys, NO code changes, NO deploy, NO schedule).
+#
+# Measures scripts/nutrition/diary-knowledge-sample.mts: a FIXED
+# sample of 6 member contexts × 2 draws per arm — baseline WITHOUT the
+# diary-fed knowledge block vs treatment WITH it — through the REAL
+# generateNutritionPlanAI prompt + validation + audit path. Reports
+# mean |targetDriftPct|, critical findings and the familiar-food share
+# per arm. NOTHING is written to any database (measurement only).
+#
+# The verdict is the OWNER's read of the printed table — the harness
+# reports, it does not gate.
+# ============================================================
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: diary-knowledge-sample
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the sample measurement
+        env:
+          OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: npx --no-install tsx scripts/nutrition/diary-knowledge-sample.mts

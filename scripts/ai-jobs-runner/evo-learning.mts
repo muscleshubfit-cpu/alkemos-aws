@@ -42,6 +42,8 @@ async function main(): Promise<void> {
 
   console.log("=== EVO weekly learning summary ===");
   console.log(`sources read: ${summary.sources_read} (plans ${summary.plans_read} · meal_plans ${summary.meal_plans_read} · external_plans ${summary.external_plans_read})`);
+  // F4-هـ (the F5-هـ frame): the diary feed merged into E1.
+  console.log(`diary feed: ${summary.diary_rows_read} rows · ${summary.diary_members} members (F4-هـ diary patterns)`);
   console.log(`drafts upserted: ${summary.drafts_upserted}`);
   console.log(`exemplar refreshed: ${summary.exemplar ? "yes" : "no qualifying plan yet"}`);
   console.log(`swap_volume rows: ${summary.swap_volume_rows}`);

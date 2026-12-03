@@ -55,8 +55,13 @@ const n1 = (v: number | null | undefined) =>
 // Arabic letters ح ن ث ر خ ج س, every date showing its OWN day's letter
 // in both locales — unit-tested in the canary, single source here).
 
-/** The pure-SVG EMA sparkline (trendKg polyline + scale dots). */
-function TrendSparkline({
+/** The pure-SVG EMA sparkline (trendKg polyline + scale dots).
+ *
+ * EXPORTED (F5-هـ — the member nutrition profile view): the SAME
+ * sparkline renders the member's own trend on his profile page — one
+ * visual, one implementation (the rendering; the NUMBERS stay the
+ * F5-أ engine's own series on every surface). */
+export function TrendSparkline({
   series,
 }: {
   series: Array<{ date: string; scaleKg: number; trendKg: number }>;

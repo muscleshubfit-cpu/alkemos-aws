@@ -333,6 +333,256 @@ export function aggregateNutritionPatterns(
   return drafts;
 }
 
+/* ──────────── F4-هـ (Wave 5 · the F5-هـ frame) — diary patterns ─────────── */
+/*
+ * OWNER ORDER (the F5-هـ frame opener, same wording family that opened
+ * F5-أ/F5-ب/F5-ج/F5-د): «نفّذ البند التالي غير المنفذ حسب ترتيب الخطة
+ * المعتمدة في المستودع» — plan 04 §F4-هـ «تعلم الأنماط من اليوميات»:
+ * «تغذية جدول evo_nutrition_patterns (E1 القائم بميجريشن 0080) من
+ * اليوميات — تجميع نقي بلا LLM (تكرار الأغذية/توزيع السعرات حسب
+ * الهدف) يُحقن بمولد الخطط» + §F5-هـ «ملف المشترك الغذائي … مع تغذية
+ * F4-هـ».
+ *
+ * LAWS RIDING THIS SECTION:
+ *   - ZERO PII (criterion 1): the output drafts carry ONLY goal classes,
+ *     normalized food names and aggregate numbers. Member identity and
+ *     dates enter as INPUT bookkeeping (per-member-day dedup sets) and
+ *     NEVER leave this function — the 0080 table's own aggregate-only
+ *     posture, proven by the canary.
+ *   - PURE, NO LLM (the plan's «تجميع نقي بلا LLM»): deterministic
+ *     arithmetic over the caller's rows — zero provider calls, zero cost.
+ *   - ZERO REGRESSION: with NO diary sources the emission is EXACTLY
+ *     aggregateNutritionPatterns' own (pinned by the canary's
+ *     equivalence test) — the plan half's logic is mirrored verbatim
+ *     below, and the food payload only ADDS the `logs` key (0 when no
+ *     diary signal).
+ *   - THE SAME HONESTY FLOORS: EVO_MIN_GOAL_SAMPLE applies to the
+ *     COMBINED calorie samples (plans + contributing members);
+ *     EVO_MIN_FOOD_PLANS applies to plans + member-days; a member needs
+ *     EVO_MIN_DIARY_DAYS usable logged days before his average earns
+ *     ONE calorie sample (one logged day is a mood, not a habit — the
+ *     EVO_SWAP_MIN_COUNT law applied to diaries).
+ *   - THE SAME UNKNOWN-GOAL GUARD: a member without a real goal text
+ *     contributes foods, NEVER a goal-keyed sample.
+ */
+
+/** A member needs ≥ this many usable logged days (>0 calories) before
+ * his average logged-day calories earn ONE calorie sample. */
+export const EVO_MIN_DIARY_DAYS = 3;
+
+/** The weekly runner's food_logs read cap (the EVO_AGG_SOURCES_MAX
+ * belt-and-braces posture applied to diary rows). */
+export const EVO_DIARY_ROWS_MAX = 5000;
+
+/** One member's diary contribution — a PURE input shape. The runner
+ * groups food_logs rows per member per day; identity NEVER enters the
+ * aggregation output (the zero-PII law). */
+export type DiarySource = {
+  /** The member's latest fitness-survey goal text (null = the
+   * unknown-goal lane: he contributes foods, NEVER a goal-keyed
+   * sample — the same guard as plan sources). */
+  goalText: string | null;
+  /** His logged diary days (one entry per day with ≥1 row). */
+  days: ReadonlyArray<{
+    /** YYYY-MM-DD (log_date — a plain DATE, no tz math). */
+    date: string;
+    /** The day's denormalized calorie sum (Σ row calories — the F2-أ
+     * indexed-read law, no jsonb parse). */
+    calories: number;
+    /** The day's raw food names (name_ar ?? name — deduped per
+     * member-day inside this function). */
+    foodNames: ReadonlyArray<string>;
+  }>;
+};
+
+/**
+ * F4-هـ — E1 aggregation over BOTH real families: plans (the three plan
+ * tables, mirrored verbatim from aggregateNutritionPatterns) AND diaries
+ * (food_logs per member per day). One calorie sample per plan with a
+ * usable daily-calories number + one per member with ≥EVO_MIN_DIARY_DAYS
+ * usable logged days (his mean); one food_frequency count per plan
+ * mentioning the food + one per member-day logging it (deduped per
+ * member-day — the dedup-per-plan law applied to diaries). Floors apply
+ * to the COMBINED signal. macros_by_goal and meal_count stay plan-only
+ * (the item names calories distribution + food frequency for diaries).
+ */
+export function buildE1DraftsWithDiaries(
+  planSources: readonly NutritionPlanSource[],
+  diarySources: readonly DiarySource[],
+): NutritionPatternDraft[] {
+  const drafts: NutritionPatternDraft[] = [];
+
+  type GoalAgg = {
+    count: number;
+    calories: number[];
+    protein: number[];
+    carbs: number[];
+    fat: number[];
+  };
+  const goals = new Map<GoalClass, GoalAgg>();
+  const mealCounts = new Map<number, number>();
+  type FoodAgg = {
+    plans: Set<number>;
+    logs: Set<string>;
+    display: Map<string, number>;
+  };
+  const foods = new Map<string, FoodAgg>();
+
+  /* ── the plan half — aggregateNutritionPatterns' own logic, mirrored
+   * verbatim so zero diaries ≡ the existing emission (the canary pins
+   * the equivalence) ── */
+  const planInput = planSources.slice(0, EVO_AGG_SOURCES_MAX);
+  planInput.forEach((src, index) => {
+    const nums = extractNutritionNumbers(src.content, src.totals);
+    // UNKNOWN-GOAL GUARD (verbatim): sources without a real goal text
+    // join meal_count / food_frequency but NEVER the goal-keyed buckets.
+    const goalText = String(src.goalText ?? "").trim();
+    if (goalText) {
+      const goal = classifyGoal(goalText);
+      const agg = goals.get(goal) ?? { count: 0, calories: [], protein: [], carbs: [], fat: [] };
+      if (nums.dailyCalories !== null) agg.calories.push(nums.dailyCalories);
+      if (nums.protein !== null) agg.protein.push(nums.protein);
+      if (nums.carbs !== null) agg.carbs.push(nums.carbs);
+      if (nums.fat !== null) agg.fat.push(nums.fat);
+      if (nums.dailyCalories !== null || nums.protein !== null) agg.count += 1;
+      goals.set(goal, agg);
+    }
+
+    if (nums.mealCount !== null) {
+      mealCounts.set(nums.mealCount, (mealCounts.get(nums.mealCount) ?? 0) + 1);
+    }
+
+    const seen = new Set<string>();
+    for (const item of extractMealItems(src.content)) {
+      const key = normalizeFoodName(item.food);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      const entry = foods.get(key) ?? { plans: new Set<number>(), logs: new Set<string>(), display: new Map<string, number>() };
+      entry.plans.add(index);
+      const raw = String(item.food).trim();
+      entry.display.set(raw, (entry.display.get(raw) ?? 0) + 1);
+      foods.set(key, entry);
+    }
+  });
+
+  /* ── the diary half (F4-هـ) — per member: ONE calorie sample (the
+   * mean of his usable logged days, floor-gated) + per member-day food
+   * counts (deduped per member-day). Member identity and dates are
+   * bookkeeping ONLY — they never enter the drafts (zero PII). ── */
+  const diaryMeans = new Map<GoalClass, number[]>();
+  const diaryMembers = new Map<GoalClass, number>();
+  diarySources.slice(0, EVO_AGG_SOURCES_MAX).forEach((src, memberIndex) => {
+    const goalText = String(src?.goalText ?? "").trim();
+
+    // foods — every member-day contributes (the record-existence law:
+    // a logged 0-kcal item still proves usage of that food).
+    for (const day of src?.days ?? []) {
+      const date = String(day?.date ?? "");
+      const seen = new Set<string>();
+      for (const raw of day?.foodNames ?? []) {
+        const key = normalizeFoodName(String(raw));
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        const entry = foods.get(key) ?? { plans: new Set<number>(), logs: new Set<string>(), display: new Map<string, number>() };
+        // the member-day identity — internal bookkeeping, NEVER emitted
+        entry.logs.add(`${memberIndex}:${date}`);
+        const rawForm = String(raw).trim();
+        if (rawForm) entry.display.set(rawForm, (entry.display.get(rawForm) ?? 0) + 1);
+        foods.set(key, entry);
+      }
+    }
+
+    // the calorie sample — goal-keyed only (the unknown-goal guard), and
+    // ONLY usable days count: a logged day with 0 measured calories is
+    // incomplete logging, not a 0-calorie intake (the plans side counts
+    // only dailyCalories > 0 — the same honesty, applied to days).
+    if (!goalText) return;
+    const usable: number[] = [];
+    for (const day of src?.days ?? []) {
+      const c = Number(day?.calories);
+      if (Number.isFinite(c) && c > 0) usable.push(c);
+    }
+    if (usable.length < EVO_MIN_DIARY_DAYS) return;
+    const goal = classifyGoal(goalText);
+    const mean = Math.round(usable.reduce((s, n) => s + n, 0) / usable.length);
+    const arr = diaryMeans.get(goal) ?? [];
+    arr.push(mean);
+    diaryMeans.set(goal, arr);
+    diaryMembers.set(goal, (diaryMembers.get(goal) ?? 0) + 1);
+  });
+
+  /* ── emission — the SAME order as aggregateNutritionPatterns ── */
+
+  // calories_by_goal — plans + contributing members under ONE combined
+  // floor; `diaries` rides the payload ONLY when members contributed
+  // (zero-diary rows stay byte-identical to the original emission).
+  // The union of BOTH families' goal keys drives the loop — a diary-only
+  // goal (no plan ever carried it) still emits its member samples.
+  const goalKeys = new Map<string, GoalClass>();
+  for (const [goal] of goals) goalKeys.set(goal, goal);
+  for (const [goal] of diaryMeans) goalKeys.set(goal, goal);
+  for (const goal of goalKeys.values()) {
+    const agg =
+      goals.get(goal) ?? { count: 0, calories: [], protein: [], carbs: [], fat: [] };
+    const means = diaryMeans.get(goal) ?? [];
+    const members = diaryMembers.get(goal) ?? 0;
+    const count = agg.count + members;
+    const samples = [...agg.calories, ...means];
+    if (count >= EVO_MIN_GOAL_SAMPLE && samples.length >= EVO_MIN_GOAL_SAMPLE) {
+      drafts.push({
+        bucket: "calories_by_goal",
+        key: goal,
+        payload: {
+          count,
+          avg: avg(samples),
+          min: Math.min(...samples),
+          max: Math.max(...samples),
+          ...(members > 0 ? { diaries: members } : {}),
+        },
+        sample_size: count,
+      });
+    }
+    // macros_by_goal — plan-only (verbatim).
+    if (agg.count >= EVO_MIN_GOAL_SAMPLE && agg.protein.length >= EVO_MIN_GOAL_SAMPLE) {
+      drafts.push({
+        bucket: "macros_by_goal",
+        key: goal,
+        payload: { count: agg.count, avg_protein: avg(agg.protein), avg_carbs: avg(agg.carbs), avg_fat: avg(agg.fat) },
+        sample_size: agg.count,
+      });
+    }
+  }
+
+  // meal_count — plan-only (verbatim).
+  for (const [count, plans] of mealCounts) {
+    drafts.push({ bucket: "meal_count", key: String(count), payload: { count: plans }, sample_size: plans });
+  }
+
+  // food_frequency — the merged signal: plans (distinct plans) +
+  // logs (distinct member-days), ONE combined honesty floor.
+  for (const [key, entry] of foods) {
+    const total = entry.plans.size + entry.logs.size;
+    if (total < EVO_MIN_FOOD_PLANS) continue;
+    // Display form = the most frequent raw spelling across BOTH families.
+    let display = key;
+    let best = -1;
+    for (const [raw, n] of entry.display) {
+      if (n > best) {
+        best = n;
+        display = raw;
+      }
+    }
+    drafts.push({
+      bucket: "food_frequency",
+      key,
+      payload: { plans: entry.plans.size, logs: entry.logs.size, display },
+      sample_size: total,
+    });
+  }
+
+  return drafts;
+}
+
 /* ───────────────────────────── E2 exemplar ─────────────────────────────── */
 
 export type ExemplarSkeleton = {
@@ -507,24 +757,46 @@ const GOAL_AR: Record<string, string> = {
  * says the numbers are anonymized platform aggregates; the exemplar is
  * labeled a STRUCTURE reference (the PHASE 62 no-copy law stays in force).
  * Returns "" when there is nothing worth injecting (never an empty section).
+ *
+ * F4-هـ (the F5-هـ frame): the food_frequency rows may now carry diary
+ * signal (`logs` — distinct member-days from food_logs) and the
+ * calories_by_goal rows may carry `diaries` (contributing members). The
+ * wording follows the DATA honestly: rows carrying diary signal say the
+ * knowledge comes from plans AND real diaries; plan-only rows keep the
+ * original wording (never claiming a source that contributed nothing).
  */
 export function buildPlatformKnowledgeBlock(rows: readonly EvoPatternRow[]): string {
   const calories = rows.filter((r) => r.bucket === "calories_by_goal");
   const macros = rows.filter((r) => r.bucket === "macros_by_goal");
   const mealCounts = rows.filter((r) => r.bucket === "meal_count");
+  // F4-هـ: the food signal = plans + member-days (a missing/old `logs`
+  // key reads 0 — pre-F4-هـ rows keep rendering exactly as before).
+  const foodSignal = (r: EvoPatternRow) =>
+    (Number(r.payload.plans) || 0) + (Number(r.payload.logs) || 0);
   const foods = rows
     .filter((r) => r.bucket === "food_frequency")
-    .sort((a, b) => (Number(b.payload.plans) || 0) - (Number(a.payload.plans) || 0))
+    .sort((a, b) => foodSignal(b) - foodSignal(a))
     .slice(0, EVO_FOOD_TOP_INJECT);
   const exemplar = rows.find((r) => r.bucket === "exemplar");
+  // Honest source wording: does ANY row carry diary signal?
+  const hasDiarySignal =
+    calories.some((r) => (Number((r.payload as { diaries?: number }).diaries) || 0) > 0) ||
+    rows.some(
+      (r) => r.bucket === "food_frequency" && (Number(r.payload.logs) || 0) > 0,
+    );
 
   const lines: string[] = [];
   if (calories.length > 0 || macros.length > 0) {
-    lines.push("أرقام مجمعة مجهولة الهوية من خطط حقيقية على منصة Alkemos (راجعها كمرجع اتجاه لا كقاعدة صارمة — أرقام العميل الرسمية أعلاه تبقى الحاكمة):");
+    lines.push(
+      hasDiarySignal
+        ? "أرقام مجمعة مجهولة الهوية من خطط ويوميات حقيقية على منصة Alkemos (راجعها كمرجع اتجاه لا كقاعدة صارمة — أرقام العميل الرسمية أعلاه تبقى الحاكمة):"
+        : "أرقام مجمعة مجهولة الهوية من خطط حقيقية على منصة Alkemos (راجعها كمرجع اتجاه لا كقاعدة صارمة — أرقام العميل الرسمية أعلاه تبقى الحاكمة):",
+    );
     for (const row of calories) {
       const { avg: mean, min, max } = row.payload as { avg?: number; min?: number; max?: number };
       if (typeof mean !== "number" || typeof min !== "number" || typeof max !== "number") continue;
-      lines.push(`- ${GOAL_AR[row.key] ?? row.key}: متوسط ${arNum(mean)} سعرة يوميًا (نطاق شائع ${arNum(min)}–${arNum(max)} من ${row.sample_size} خطة)`);
+      const unit = (Number((row.payload as { diaries?: number }).diaries) || 0) > 0 ? "خطة/يومية عضو" : "خطة";
+      lines.push(`- ${GOAL_AR[row.key] ?? row.key}: متوسط ${arNum(mean)} سعرة يوميًا (نطاق شائع ${arNum(min)}–${arNum(max)} من ${row.sample_size} ${unit})`);
     }
     for (const row of macros) {
       const { avg_protein, avg_carbs, avg_fat } = row.payload as { avg_protein?: number; avg_carbs?: number; avg_fat?: number };
@@ -543,7 +815,11 @@ export function buildPlatformKnowledgeBlock(rows: readonly EvoPatternRow[]): str
     const list = foods
       .map((r) => String((r.payload as { display?: string }).display ?? r.key))
       .join("، ");
-    lines.push(`- أصناف متكررة في خطط المنصة (استخدمها كأساس مألوف مع التنويع): ${list}`);
+    lines.push(
+      hasDiarySignal
+        ? `- أصناف متكررة في خطط المنصة ويوميات أعضائها الحقيقية (استخدمها كأساس مألوف مع التنويع): ${list}`
+        : `- أصناف متكررة في خطط المنصة (استخدمها كأساس مألوف مع التنويع): ${list}`,
+    );
   }
   if (exemplar && exemplar.payload && typeof exemplar.payload === "object") {
     const skeleton = exemplar.payload as { daily_calories?: number; meals?: unknown };

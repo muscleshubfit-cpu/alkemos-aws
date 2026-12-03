@@ -58,6 +58,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
     // F2-أ (food diary — 2026-11-29): the daily retention engine, fed by
     // the unified food search (Wave 1). Sits right after Progress.
     { to: "diary", label: t("nav.diary"), emoji: "🍽️" },
+    // F5-هـ (member nutrition profile — 2026-12-03): the member's own
+    // nutrition summary (trend · adherence · frequent foods · notes)
+    // linking the next plan and the coach chat. Sits right after the diary.
+    { to: "nutrition-profile", label: t("nav.nutritionProfile"), emoji: "🥗" },
     { to: "plans", label: t("nav.plans"), emoji: "📄" },
     { to: "support", label: t("nav.support"), emoji: "🔧" },
     { to: "referral", label: t("nav.referral"), emoji: "🎁" },

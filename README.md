@@ -478,6 +478,60 @@ is **proprietary and confidential** (see [License](#-license)).
   export · the Excel injection guard · the UTC stamp law) and the
   review-continuation round (strict RFC-4180 quotes · fail-closed
   conflict reads).
+- **Member nutrition profile + diary-pattern learning (Wave-5 item
+  F5-هـ, with the F4-هـ feed)** — the member's own nutrition summary
+  page `/nutrition-profile` (nav entry right after the food diary, in
+  both languages): four sections, all computed from the member's OWN
+  logged data — **the weight EMA trend** (the adaptive engine's own
+  series with the same pure-SVG sparkline the coach panel renders),
+  **logging adherence** (the same trailing-7-day window and weekday
+  strip as the coach widgets — one adherence law across every
+  Wave-5 surface), **the member's frequent foods** (grouped on each
+  logged row's own frozen name over the 60-day feed window, ranked by
+  the habit signal — distinct logged days — with the log count, the
+  mean portion and the honest calorie share next to it), and
+  **state notes** (where the daily target came from on the ladder, the
+  engine's calibration counters, the last logged day). The page links
+  the plan's two follow-ups: the **next plan** (a CTA into the plans
+  surface) and the **coach chat** (the WhatsApp CTA renders only when
+  the same server-gated `/api/my/coach-whatsapp` answers a number —
+  active subscription + assigned coach + a saved number, zero
+  duplicated gating). Read-only by design: the route
+  `/api/my/nutrition-profile` (GET only) builds for the SESSION
+  identity alone — no client parameter exists on the path at all, and
+  no target → the honest guidance card (the target is the bar — the
+  page shows the way to a target instead of partial numbers). Server
+  core `src/lib/nutrition/member-profile.ts` + client-safe slice
+  `src/lib/nutrition/member-profile-shared.ts` + view
+  `src/components/views/NutritionProfileView.tsx`; canaries
+  `src/lib/__tests__/member-profile-f5h.test.ts` and
+  `src/lib/__tests__/member-profile-routes-f5h.test.ts`. The same
+  frame closes the
+  **F4-هـ feed**: the weekly evo-learning runner now also reads the
+  food diaries (`food_logs`, newest-first capped read, grouped per
+  member per day) and the pure `buildE1DraftsWithDiaries` merges plans
+  + diaries into the E1 buckets of `evo_nutrition_patterns`
+  (migration 0080 — zero new schema): `food_frequency` rows carry
+  `logs` (distinct member-days — a food logged 5× in one day counts
+  one day) alongside `plans`, `calories_by_goal` blends ONE sample per
+  member (the mean of his ≥3 usable logged days, goal-keyed by the
+  same fitness-survey map, unknown-goal members contribute foods only)
+  under the same honesty floors, and the injector's wording follows
+  the data honestly (rows carrying diary signal say the knowledge
+  comes from plans AND real diaries; plan-only rows keep the original
+  wording — never a claimed source). ZERO PII ever enters the
+  patterns (only goal classes, normalized food names and numbers — the
+  table's aggregate-only posture, canary-pinned). Canary
+  `src/lib/__tests__/evo-diary-patterns-f5h.test.ts` pins the feed
+  end-to-end (the runner reads food_logs and writes the merged E1
+  drafts) plus the zero-PII law and the zero-regression equivalence
+  (no diary rows → exactly the previous emission). The
+  plan-quality sample measurement (F4-هـ criterion 3) is a committed
+  dispatch-only harness — `scripts/nutrition/diary-knowledge-sample.mts`
+  via `.github/workflows/diary-knowledge-sample.yml` (a fixed sample
+  of contexts × draws per arm, through the REAL generation + audit
+  path: mean calorie drift, critical findings, familiar-food share —
+  the harness reports, it does not gate).
 
 ### Memberships
 Four tiers — Free, Premium, Pro, Coaching — with TWO unified monthly AI

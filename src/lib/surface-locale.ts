@@ -119,6 +119,10 @@ export const SPECIAL_LOCALE_PREFIXES = [
   "/referral",
   "/support",
   "/diary",
+  // F5-هـ (member nutrition profile — 2026-12-03): the member's own
+  // nutrition summary page (trend · adherence · frequent foods · notes)
+  // linking the next plan and the coach chat — a private member surface.
+  "/nutrition-profile",
 ] as const;
 
 /** The Arabic-path predicate — the middleware's exact rule (2026-09-01

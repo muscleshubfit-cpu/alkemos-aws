@@ -341,7 +341,9 @@ describe("F2-أ criterion 3 + wiring — full AR/EN surface, routable, navigable
 
   it("the router knows the diary view (real URL /diary, back-button friendly)", () => {
     expect(NAV).toMatch(/\| "diary"/);
-    expect(NAV).toMatch(/"progress", "diary", "plans"/);
+    // F5-هـ (2026-12-03): the nutrition-profile view joined the known
+    // list between the diary and plans — the pin evolved with the tree.
+    expect(NAV).toMatch(/"progress", "diary", "nutrition-profile", "plans"/);
   });
 
   it("the member nav carries the diary entry", () => {

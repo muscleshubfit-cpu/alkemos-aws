@@ -13,6 +13,7 @@ export type View =
  | "questionnaires"
  | "progress"
  | "diary"
+ | "nutrition-profile"
  | "plans"
  | "chat"
  | "support"
@@ -113,7 +114,7 @@ function viewForPath(pathname: string): View {
  const clean = path.replace(/^\//, "").split("/")[0];
  const known: View[] = [
  "memberships", "auth", "checkout", "dashboard", "questionnaires",
- "progress", "diary", "plans", "chat", "support", "referral", "blog",
+ "progress", "diary", "nutrition-profile", "plans", "chat", "support", "referral", "blog",
  "about", "contact", "privacy", "terms", "faq",
  ];
  return (known as string[]).includes(clean) ? (clean as View) : "landing";
