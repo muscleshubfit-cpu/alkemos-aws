@@ -175,8 +175,23 @@ async function main(): Promise<void> {
     criticals: number;
     familiarHits: number;
     items: number;
+    /** F4-هـ harness observability (added after the first run): the
+     * source distribution — if every plan fell to the LOCAL fallback
+     * (which structurally ignores the prompt block), the arm comparison
+     * is void and the harness must SAY so instead of printing twins. */
+    localFallback: number;
+    aiServed: number;
   };
-  const emptyArm = (): ArmResult => ({ plans: 0, failures: 0, absDrifts: [], criticals: 0, familiarHits: 0, items: 0 });
+  const emptyArm = (): ArmResult => ({
+    plans: 0,
+    failures: 0,
+    absDrifts: [],
+    criticals: 0,
+    familiarHits: 0,
+    items: 0,
+    localFallback: 0,
+    aiServed: 0,
+  });
 
   const measure = async (arm: "baseline" | "treatment"): Promise<ArmResult> => {
     const out = emptyArm();
@@ -198,6 +213,8 @@ async function main(): Promise<void> {
             continue;
           }
           out.plans += 1;
+          if (String(res.source) === "local-fallback") out.localFallback += 1;
+          else out.aiServed += 1;
           const drift = Number(content.audit?.targetDriftPct);
           if (Number.isFinite(drift)) out.absDrifts.push(Math.abs(drift));
           out.criticals += Number(content.audit?.criticalFindings) || 0;
@@ -227,12 +244,26 @@ async function main(): Promise<void> {
   const mean = (xs: number[]) => (xs.length === 0 ? null : xs.reduce((s, n) => s + n, 0) / xs.length);
   const fmt = (v: number | null, suffix = "") => (v === null ? "—" : `${v.toFixed(1)}${suffix}`);
 
-  console.log("arm           | plans | fails | mean |drift%| | criticals | familiar-food share");
-  console.log("--------------|-------|-------|-------------|-----------|--------------------");
+  console.log("arm           | plans | fails | mean |drift%| | criticals | familiar-food share | AI-served / local-fallback");
+  console.log("--------------|-------|-------|-------------|-----------|--------------------|-------------------------");
   for (const [name, arm] of [["baseline", baseline], ["treatment", treatment]] as const) {
     const share = arm.items > 0 ? (100 * arm.familiarHits) / arm.items : null;
     console.log(
-      `${name.padEnd(14)} | ${String(arm.plans).padStart(5)} | ${String(arm.failures).padStart(5)} | ${fmt(mean(arm.absDrifts)).padStart(11)} | ${String(arm.criticals).padStart(9)} | ${fmt(share, "%").padStart(18)}`,
+      `${name.padEnd(14)} | ${String(arm.plans).padStart(5)} | ${String(arm.failures).padStart(5)} | ${fmt(mean(arm.absDrifts)).padStart(11)} | ${String(arm.criticals).padStart(9)} | ${fmt(share, "%").padStart(18)} | ${String(arm.aiServed).padStart(9)} / ${String(arm.localFallback).padStart(14)}`,
+    );
+  }
+  // The honest void warning: if every plan in BOTH arms fell to the
+  // LOCAL fallback (which structurally ignores the prompt block), the
+  // arm comparison measured NOTHING about the block — say it loudly.
+  const totalPlans = baseline.plans + treatment.plans;
+  const totalAI = baseline.aiServed + treatment.aiServed;
+  if (totalPlans > 0 && totalAI === 0) {
+    console.log(
+      "\n⚠ VOID MEASUREMENT: every plan fell to the LOCAL fallback (which ignores the prompt\n" +
+        "block) — the arm comparison above measured nothing about the knowledge block.\n" +
+        "Re-dispatch when the provider chain is healthy (the plan:nutrition chain needs\n" +
+        "its keys and quota; the local engine is the production fallback, never the\n" +
+        "mechanism under test).",
     );
   }
   console.log(
