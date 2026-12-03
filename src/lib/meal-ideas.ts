@@ -407,37 +407,50 @@ function numOr(v: unknown, d: number): number {
   return Number.isFinite(n) && n > 0 ? n : d;
 }
 
-/** Latest nutrition questionnaire row (data jsonb) — best-effort, null
- *  on any failure (the constraints degrade to the halal-only law). */
+/** Latest questionnaire row (data jsonb) — best-effort VALUE, null on
+ * any failure (the constraints degrade to the halal-only law); the
+ * failure itself now rides in readFailed. */
 async function latestQuestionnaire(
   userId: string,
   table: "nutrition_questionnaires" | "fitness_questionnaires",
-): Promise<Record<string, unknown> | null> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
+): Promise<ReadHealth<Record<string, unknown> | null>> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+    return { value: null, readFailed: true };
+  }
   try {
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from(table)
       .select("data")
       .eq("client_id", userId)
       .order("updated_at", { ascending: false })
       .limit(1)
       .maybeSingle();
+    if (error) return { value: null, readFailed: true };
     const d = (data as { data?: unknown } | null)?.data;
-    return d && typeof d === "object" && !Array.isArray(d)
-      ? (d as Record<string, unknown>)
-      : null;
+    return {
+      value:
+        d && typeof d === "object" && !Array.isArray(d)
+          ? (d as Record<string, unknown>)
+          : null,
+      readFailed: false,
+    };
   } catch {
-    return null;
+    return { value: null, readFailed: true };
   }
 }
 
 /** Build the member's ClientContext from his questionnaires (the
- *  constraints + the questionnaire-fallback targets feed). */
+ *  constraints + the questionnaire-fallback targets feed). Read health
+ *  is deliberately IGNORED here — this surface keeps its historical
+ *  best-effort semantics (the fail-closed posture is the member-profile
+ *  surface's own law, not this one's). */
 async function memberContext(userId: string): Promise<ClientContext | null> {
-  const [nutrition, fitness] = await Promise.all([
+  const [nutritionH, fitnessH] = await Promise.all([
     latestQuestionnaire(userId, "nutrition_questionnaires"),
     latestQuestionnaire(userId, "fitness_questionnaires"),
   ]);
+  const nutrition = nutritionH.value;
+  const fitness = fitnessH.value;
   if (!nutrition && !fitness) return null;
   return { nutrition: nutrition ?? {}, fitness: fitness ?? {} };
 }
@@ -469,19 +482,50 @@ async function memberContext(userId: string): Promise<ClientContext | null> {
  * now always read (one extra indexed single-row lookup on the
  * plan-present path — the standard latency-for-parallelism trade,
  * documented here).
+ *
+ * READ HEALTH (the F5-هـ review round 2026-12-04 — member-profile
+ * read-failure law): the fall-through semantics are UNCHANGED, but the
+ * rung readers now report whether their query FAILED, so a null result
+ * can be told apart from a genuinely empty ladder at the surfaces that
+ * must fail closed (the member profile) instead of silently answering
+ * the no_targets guidance from a Supabase outage.
  */
-export async function fetchMemberTargets(userId: string): Promise<MemberTargets | null> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
+export type MemberTargetsRead = {
+  targets: MemberTargets | null;
+  /** True when ANY rung's feed read FAILED (query error or throw). A
+   * null `targets` + readFailed=true is INDETERMINATE (no data vs a
+   * failed query cannot be told apart) — the member-profile surface
+   * fails closed on it; a null `targets` + readFailed=false is the
+   * honest, genuinely-empty no_targets state. */
+  readFailed: boolean;
+};
+
+export async function fetchMemberTargetsDetailed(
+  userId: string,
+): Promise<MemberTargetsRead> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+    return { targets: null, readFailed: true };
+  }
 
   // ONE parallel wave: every rung's feed read at once (each read is
   // best-effort — a failed read falls through its rung exactly as the
-  // sequential ladder did: null for the single-row reads, [] for plans).
-  const [nutritionQ, adjustmentRow, planRows, fitnessQ] = await Promise.all([
+  // sequential ladder did: null for the single-row reads, [] for plans;
+  // the read HEALTH rides alongside for the fail-closed surfaces).
+  const [nutritionQH, adjustmentH, planRowsH, fitnessQH] = await Promise.all([
     latestQuestionnaire(userId, "nutrition_questionnaires"),
     readLatestAdjustment(userId),
     readLatestPlans(userId),
     latestQuestionnaire(userId, "fitness_questionnaires"),
   ]);
+  const readFailed =
+    nutritionQH.readFailed ||
+    adjustmentH.readFailed ||
+    planRowsH.readFailed ||
+    fitnessQH.readFailed;
+  const nutritionQ = nutritionQH.value;
+  const adjustmentRow = adjustmentH.value;
+  const planRows = planRowsH.value;
+  const fitnessQ = fitnessQH.value;
 
   // Rung 0 — F5-ب: the latest ACCEPTED weekly adjustment. His goals
   // changed by his own explicit press; the effective budget IS the
@@ -547,14 +591,17 @@ export async function fetchMemberTargets(userId: string): Promise<MemberTargets 
       // the diet keeps resolving from this rung (the adjustment changes
       // calories/macros, never the diet).
       return {
-        budget: adjustmentBudget ?? {
-          calories: Math.round(dailyCalories),
-          protein: macros.protein_g,
-          carbs: macros.carbs_g,
-          fat: macros.fat_g,
+        targets: {
+          budget: adjustmentBudget ?? {
+            calories: Math.round(dailyCalories),
+            protein: macros.protein_g,
+            carbs: macros.carbs_g,
+            fat: macros.fat_g,
+          },
+          dietType: diet,
+          source: adjustmentBudget ? "adjustment" : "plan",
         },
-        dietType: diet,
-        source: adjustmentBudget ? "adjustment" : "plan",
+        readFailed,
       };
     }
   }
@@ -568,65 +615,100 @@ export async function fetchMemberTargets(userId: string): Promise<MemberTargets 
     // No plan and no questionnaire — but an ACCEPTED adjustment proves
     // the member once had targets; his applied budget stays the truth
     // (the diet honestly falls to the balanced default).
-    return adjustmentBudget
-      ? { budget: adjustmentBudget, dietType: dietFallback, source: "adjustment" }
-      : null;
+    return {
+      targets: adjustmentBudget
+        ? { budget: adjustmentBudget, dietType: dietFallback, source: "adjustment" }
+        : null,
+      readFailed,
+    };
   }
   const t = computeNutritionTargets(ctx);
   if (!(t.dailyCalories > 0)) {
-    return adjustmentBudget
-      ? { budget: adjustmentBudget, dietType: dietFallback, source: "adjustment" }
-      : null;
+    return {
+      targets: adjustmentBudget
+        ? { budget: adjustmentBudget, dietType: dietFallback, source: "adjustment" }
+        : null,
+      readFailed,
+    };
   }
   return {
-    budget: adjustmentBudget ?? {
-      calories: Math.round(t.dailyCalories),
-      protein: t.macros.protein_g,
-      carbs: t.macros.carbs_g,
-      fat: t.macros.fat_g,
+    targets: {
+      budget: adjustmentBudget ?? {
+        calories: Math.round(t.dailyCalories),
+        protein: t.macros.protein_g,
+        carbs: t.macros.carbs_g,
+        fat: t.macros.fat_g,
+      },
+      dietType: t.dietType,
+      source: adjustmentBudget ? "adjustment" : "questionnaire",
     },
-    dietType: t.dietType,
-    source: adjustmentBudget ? "adjustment" : "questionnaire",
+    readFailed,
   };
 }
 
-/** Rung 0's single-row feed read (best-effort — null on any failure,
- * the same fall-through the sequential ladder had inside its try). */
+/**
+ * UNCHANGED WRAPPER (every existing caller keeps its best-effort
+ * contract — F5-ب/F5-ج/meal-ideas/weekly-card ride this): the same
+ * ladder, the same null-on-no-target semantics. The member-profile
+ * surface alone switches to fetchMemberTargetsDetailed to tell a
+ * failed read from an honest no_targets.
+ */
+export async function fetchMemberTargets(userId: string): Promise<MemberTargets | null> {
+  return (await fetchMemberTargetsDetailed(userId)).targets;
+}
+
+/** Read-health wrapper (the F5-هـ review round — the member-profile
+ * read-failure law): the rung readers keep their fall-through VALUES
+ * (null for the single-row reads, [] for plans) but now carry the honest
+ * READ HEALTH alongside, so the fail-closed surfaces can tell "no data"
+ * from "the query failed". */
+type ReadHealth<T> = { value: T; readFailed: boolean };
+
+/** Rung 0's single-row feed read (best-effort VALUE — null on any
+ * failure, the same fall-through the sequential ladder had inside its
+ * try; the failure itself now rides in readFailed). */
 async function readLatestAdjustment(
   userId: string,
-): Promise<Record<string, unknown> | null> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
+): Promise<ReadHealth<Record<string, unknown> | null>> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+    return { value: null, readFailed: true };
+  }
   try {
-    const { data: adj } = await supabaseAdmin
+    const { data: adj, error } = await supabaseAdmin
       .from("nutrition_goal_adjustments")
       .select("applied_calories, applied_macros")
       .eq("user_id", userId)
       .order("accepted_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    return (adj ?? null) as Record<string, unknown> | null;
+    if (error) return { value: null, readFailed: true };
+    return { value: (adj ?? null) as Record<string, unknown> | null, readFailed: false };
   } catch {
-    return null; // adjustment read failed — the ladder below is the truth
+    return { value: null, readFailed: true }; // adjustment read failed — the ladder below is the truth
   }
 }
 
-/** Rung 1's feed read (best-effort — [] on any failure, the same
- * fall-through the sequential ladder had inside its try). */
+/** Rung 1's feed read (best-effort VALUE — [] on any failure, the same
+ * fall-through the sequential ladder had inside its try; the failure
+ * itself now rides in readFailed). */
 async function readLatestPlans(
   userId: string,
-): Promise<Array<Record<string, unknown>>> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return [];
+): Promise<ReadHealth<Array<Record<string, unknown>>>> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+    return { value: [], readFailed: true };
+  }
   try {
-    const { data: plans } = await supabaseAdmin
+    const { data: plans, error } = await supabaseAdmin
       .from("plans")
       .select("id, content, is_current, status, created_at")
       .eq("client_id", userId)
       .eq("type", "meal")
       .order("created_at", { ascending: false })
       .limit(10);
-    return (plans ?? []) as Array<Record<string, unknown>>;
+    if (error) return { value: [], readFailed: true };
+    return { value: (plans ?? []) as Array<Record<string, unknown>>, readFailed: false };
   } catch {
-    return []; // plan read failed — fall through to the questionnaire rung
+    return { value: [], readFailed: true }; // plan read failed — fall through to the questionnaire rung
   }
 }
 

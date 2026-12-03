@@ -109,6 +109,31 @@ describe("GET /api/my/nutrition-profile", () => {
     expect(timing).toContain("total;dur=");
   });
 
+  // The read-failure law (the F5-هـ review round 2026-12-04): a failed
+  // feed read NEVER becomes a fake empty profile — the core throws and
+  // the route answers a SAFE 500 (generic body, no internals leaked,
+  // Server-Timing still riding) instead of fabricated analytics.
+  it("answers a safe 500 (with Server-Timing) when the profile read fails — never fabricated analytics", async () => {
+    vi.mocked(requireUser).mockResolvedValue(MEMBER as never);
+    vi.mocked(buildMemberProfile).mockRejectedValueOnce(
+      new Error("member-profile: feed read failed — the profile is not computed from incomplete reads (food_logs: boom)") as never,
+    );
+    const res = await GET(req("https://alkemos.com/api/my/nutrition-profile"));
+    expect(res.status).toBe(500);
+    const body = (await res.json()) as { error?: string };
+    expect(body.error).toBe("Nutrition profile temporarily unavailable");
+    // nothing internal leaks into the response body
+    expect(JSON.stringify(body)).not.toContain("food_logs");
+    expect(JSON.stringify(body)).not.toContain("boom");
+    // the F5-ج measurement law rides the error response too
+    const timing = res.headers.get("Server-Timing") ?? "";
+    expect(timing).toContain("auth;dur=");
+    expect(timing).toContain("profile;dur=");
+    expect(timing).toContain("total;dur=");
+    // the build was still attempted for the SESSION id only
+    expect(buildMemberProfile).toHaveBeenCalledWith("member-1");
+  });
+
   it("is read-only by design — the module exports GET ONLY (no POST/PUT/DELETE)", async () => {
     const mod = await import("@/app/api/my/nutrition-profile/route");
     expect(typeof mod.GET).toBe("function");

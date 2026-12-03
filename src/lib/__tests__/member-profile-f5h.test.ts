@@ -28,6 +28,9 @@ import { join } from "node:path";
 
 vi.mock("@/lib/supabase/admin", () => {
   const tableData: Record<string, Array<Record<string, unknown>>> = {};
+  // The F5-هـ review round (read-failure law): a table named here answers
+  // EVERY read with { data: null, error } — the simulated query failure.
+  const failingTables = new Set<string>();
   const tableReads: string[] = [];
   const writeAttempts: string[] = [];
   const eqCalls: Array<{ table: string; column: string; value: unknown }> = [];
@@ -36,27 +39,41 @@ vi.mock("@/lib/supabase/admin", () => {
       for (const k of Object.keys(tableData)) delete tableData[k];
       Object.assign(tableData, data);
     },
+    __setFailingTables: (tables: string[]) => {
+      failingTables.clear();
+      for (const t of tables) failingTables.add(t);
+    },
     __resetSpy: () => {
       tableReads.length = 0;
       writeAttempts.length = 0;
       eqCalls.length = 0;
+      failingTables.clear();
     },
     __spy: { tableReads, writeAttempts, eqCalls },
     isSupabaseAdminConfigured: true,
     supabaseAdmin: {
       from: vi.fn((table: string) => {
         tableReads.push(table);
+        const readsFail = failingTables.has(table);
         const filters: Array<[string, unknown]> = [];
         const rows = () => {
           let out = tableData[table] ?? [];
           for (const [col, val] of filters) out = out.filter((r) => r[col] === val);
           return out;
         };
+        const readResult = () =>
+          readsFail
+            ? { data: null, error: { message: `simulated read failure: ${table}` } }
+            : { data: rows(), error: null };
+        const singleReadResult = () =>
+          readsFail
+            ? { data: null, error: { message: `simulated read failure: ${table}` } }
+            : { data: rows()[0] ?? null, error: null };
         const chain: Record<string, unknown> = {};
         chain.then = (
           onFulfilled: (v: unknown) => unknown,
           onRejected?: (r: unknown) => unknown,
-        ) => Promise.resolve({ data: rows(), error: null }).then(onFulfilled, onRejected);
+        ) => Promise.resolve(readResult()).then(onFulfilled, onRejected);
         chain.select = vi.fn(() => chain);
         chain.eq = vi.fn((column: string, value: unknown) => {
           eqCalls.push({ table, column, value });
@@ -66,7 +83,7 @@ vi.mock("@/lib/supabase/admin", () => {
         for (const m of ["order", "limit", "gte"]) {
           (chain as Record<string, unknown>)[m] = vi.fn(() => chain);
         }
-        chain.maybeSingle = vi.fn(async () => ({ data: rows()[0] ?? null, error: null }));
+        chain.maybeSingle = vi.fn(async () => singleReadResult());
         const recordWrite = (m: string) => () => {
           writeAttempts.push(`${table}.${m}`);
           return Promise.resolve({ data: null, error: null });
@@ -84,6 +101,7 @@ vi.mock("@/lib/supabase/admin", () => {
 
 import {
   buildMemberProfile,
+  MemberProfileReadError,
 } from "@/lib/nutrition/member-profile";
 import {
   frequentFoodsFromRows,
@@ -101,6 +119,7 @@ type ResetSpy = () => void;
 // The mock's spy handles (injected from the module factory scope).
 interface AdminSpyModule {
   __setTables: SetTables;
+  __setFailingTables: (tables: string[]) => void;
   __resetSpy: () => void;
   __spy: {
     tableReads: string[];
@@ -305,6 +324,92 @@ describe("buildMemberProfile — the four-section payload", () => {
     expect(payload.frequentFoods).toEqual([]);
     expect(payload.notes!.lastLoggedDay).toBeNull();
     expect(payload.trend!.series.length).toBe(0); // no weigh-ins — honest
+  });
+});
+
+/* ── the read-failure law (the F5-هـ review round 2026-12-04): a Supabase
+ * read failure is NEVER silently converted to empty data — "no data
+ * exists" and "the query failed" are told apart. A failed feed read (or
+ * an indeterminate ladder null) throws MemberProfileReadError; the
+ * route answers a safe 500 and the page renders its retry card — the
+ * member is never shown a fabricated-empty profile. ── */
+
+describe("buildMemberProfile — the read-failure law (no silent empty data)", () => {
+  const validTargetTables = () => ({
+    nutrition_questionnaires: [
+      {
+        client_id: "member-1",
+        data: { weight: 80, height: 175, age: 30, gender: "male", target_weight: 75, activity: "moderate" },
+        created_at: "2026-11-01T00:00:00Z",
+      },
+    ],
+    fitness_questionnaires: [],
+    nutrition_goal_adjustments: [],
+    plans: [],
+    progress_entries: [
+      { client_id: "member-1", weight: 80.0, created_at: "2026-12-01T08:00:00Z" },
+      { client_id: "member-1", weight: 79.5, created_at: "2026-12-02T08:00:00Z" },
+    ],
+    food_logs: [
+      { user_id: "member-1", ...foodRow("2026-12-01", "Boiled eggs", "بيض مسلوق", 100, 155) },
+      { user_id: "member-1", ...foodRow("2026-12-02", "Rice", "أرز", 150, 195) },
+    ],
+  });
+
+  it("rejects on a food_logs read failure — never a fabricated-empty frequent list", async () => {
+    spyMod.__setTables(validTargetTables());
+    spyMod.__setFailingTables(["food_logs"]);
+    await expect(buildMemberProfile("member-1")).rejects.toThrow(MemberProfileReadError);
+    await expect(buildMemberProfile("member-1")).rejects.toThrow(/food_logs/);
+    // READ-ONLY law still holds on the failure path
+    expect(spyMod.__spy.writeAttempts).toEqual([]);
+    spyMod.__setFailingTables([]);
+  });
+
+  it("rejects on a progress_entries read failure — never a fabricated-empty trend", async () => {
+    spyMod.__setTables(validTargetTables());
+    spyMod.__setFailingTables(["progress_entries"]);
+    await expect(buildMemberProfile("member-1")).rejects.toThrow(/progress_entries/);
+    expect(spyMod.__spy.writeAttempts).toEqual([]);
+    spyMod.__setFailingTables([]);
+  });
+
+  it("rejects when the target ladder's reads fail — an indeterminate null is NOT the no_targets guidance", async () => {
+    // every ladder table fails AND is genuinely empty — the honest
+    // no_targets answer is IMPOSSIBLE to tell apart from an outage, so
+    // the core must fail closed instead of guiding the member to "go
+    // complete the questionnaire" from a broken read.
+    spyMod.__setTables({
+      nutrition_questionnaires: [],
+      fitness_questionnaires: [],
+      nutrition_goal_adjustments: [],
+      plans: [],
+      progress_entries: [],
+      food_logs: [],
+    });
+    spyMod.__setFailingTables([
+      "nutrition_questionnaires",
+      "fitness_questionnaires",
+      "nutrition_goal_adjustments",
+      "plans",
+    ]);
+    await expect(buildMemberProfile("member-1")).rejects.toThrow(
+      /target ladder .*read failed.*indeterminate/,
+    );
+    expect(spyMod.__spy.writeAttempts).toEqual([]);
+    spyMod.__setFailingTables([]);
+  });
+
+  it("still answers the honest no_targets when the same tables are genuinely empty and every read SUCCEEDS", async () => {
+    spyMod.__setTables({});
+    const payload = await buildMemberProfile("member-1");
+    expect(payload).toEqual({
+      status: "no_targets",
+      trend: null,
+      adherence: null,
+      frequentFoods: [],
+      notes: null,
+    });
   });
 });
 

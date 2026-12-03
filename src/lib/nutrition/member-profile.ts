@@ -28,6 +28,16 @@
  *   - READ-ONLY: ZERO writes of ANY kind on this path (the diary's
  *     rows are the member's own record — this module only reads; the
  *     canary pins it with a behavioral write-recorder).
+ *   - FAIL-CLOSED READS (the F5-هـ review round 2026-12-04): a Supabase
+ *     read failure is NEVER silently converted to empty data. The
+ *     feeds answer a discriminated result ({ok:true,rows} |
+ *     {ok:false,reason}) and the target ladder rides its new read-health
+ * bit (fetchMemberTargetsDetailed), so "no data exists" and "the query
+ *     failed" are told apart: a failed feed read (or an indeterminate
+ *     null ladder) throws MemberProfileReadError — the route answers a
+ *     safe 500 and the page renders its error card with retry, NEVER
+ *     fabricated analytics (an empty trend/adherence/frequent-foods from
+ *     an outage would be exactly that fabrication).
  *   - The feeds are the SAME two tables the F5-ج widgets read
  *     (progress_entries weight rows + food_logs rows — the F5-أ
  *     row-adapter law), extended with the row's own name/name_ar/grams
@@ -44,7 +54,7 @@
  */
 
 import { supabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
-import { fetchMemberTargets } from "@/lib/meal-ideas";
+import { fetchMemberTargetsDetailed } from "@/lib/meal-ideas";
 import {
   computeAdaptiveTdee,
   weightEntriesFromProgressRows,
@@ -64,29 +74,48 @@ import {
 } from "@/lib/nutrition/member-profile-shared";
 
 /* ── The feed reads (existing tables, service-role after the route's
- * session verification — the F5-ج fetcher pattern, verbatim shape). ── */
+ * session verification — the F5-ج fetcher pattern, verbatim shape) —
+ * the F5-هـ review round: every read answers a DISCRIMINATED result —
+ * {ok:true, rows} on success, {ok:false, reason} on ANY failure (query
+ * error, thrown transport error, missing config). An empty rows array
+ * is a HONEST empty feed (nothing logged in the window); a failed read
+ * is never presented as one. ── */
+
+/** A feed read's discriminated result (the read-failure law). */
+type FeedRead<T> = { ok: true; rows: T } | { ok: false; reason: string };
 
 /** progress_entries weight rows inside the feed window (ascending). */
 async function readWeightRows(
   userId: string,
   sinceIso: string,
-): Promise<Array<{ id?: string; weight: number | null; created_at: string }>> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return [];
+): Promise<FeedRead<Array<{ id?: string; weight: number | null; created_at: string }>>> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+    return { ok: false, reason: "progress_entries: supabase admin not configured" };
+  }
   try {
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("progress_entries")
       .select("id, weight, created_at")
       .eq("client_id", userId)
       .gte("created_at", sinceIso)
       .order("created_at", { ascending: true })
       .limit(MEMBER_PROFILE_ROW_CAP);
-    return (data ?? []) as Array<{
-      id?: string;
-      weight: number | null;
-      created_at: string;
-    }>;
-  } catch {
-    return [];
+    if (error) {
+      return { ok: false, reason: `progress_entries: ${error.message}` };
+    }
+    return {
+      ok: true,
+      rows: (data ?? []) as Array<{
+        id?: string;
+        weight: number | null;
+        created_at: string;
+      }>,
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      reason: `progress_entries: ${e instanceof Error ? e.message : String(e)}`,
+    };
   }
 }
 
@@ -99,19 +128,41 @@ async function readWeightRows(
 async function readFoodRows(
   userId: string,
   sinceDay: string,
-): Promise<MemberProfileFoodRow[]> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return [];
+): Promise<FeedRead<MemberProfileFoodRow[]>> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) {
+    return { ok: false, reason: "food_logs: supabase admin not configured" };
+  }
   try {
-    const { data } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("food_logs")
       .select("log_date, name, name_ar, grams, calories, nutrition_snapshot")
       .eq("user_id", userId)
       .gte("log_date", sinceDay)
       .order("log_date", { ascending: true })
       .limit(MEMBER_PROFILE_ROW_CAP);
-    return (data ?? []) as MemberProfileFoodRow[];
-  } catch {
-    return [];
+    if (error) {
+      return { ok: false, reason: `food_logs: ${error.message}` };
+    }
+    return { ok: true, rows: (data ?? []) as MemberProfileFoodRow[] };
+  } catch (e) {
+    return {
+      ok: false,
+      reason: `food_logs: ${e instanceof Error ? e.message : String(e)}`,
+    };
+  }
+}
+
+/**
+ * The read-failure law's typed error (the F5-هـ review round): the
+ * profile is NOT computed from incomplete reads. Thrown when any feed
+ * read failed or the target ladder's null is indeterminate (a failed
+ * rung read); the route catches it and answers a SAFE 500 (the detail
+ * stays in the server log; the response never leaks internals).
+ */
+export class MemberProfileReadError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MemberProfileReadError";
   }
 }
 
@@ -132,12 +183,41 @@ export async function buildMemberProfile(
 
   // The target ladder AND the two feeds in PARALLEL (the F5-ج posture:
   // the load is the ladder + two capped indexed reads — no sequential
-  // round-trips anywhere in this core's own orchestration).
-  const [targets, weightRows, foodRows] = await Promise.all([
-    fetchMemberTargets(userId),
+  // round-trips anywhere in this core's own orchestration). The ladder
+  // rides its read-health bit (fetchMemberTargetsDetailed) and the
+  // feeds answer discriminated results (the read-failure law).
+  const [ladder, weightRes, foodRes] = await Promise.all([
+    fetchMemberTargetsDetailed(userId),
     readWeightRows(userId, sinceIso),
     readFoodRows(userId, sinceDay),
   ]);
+
+  // The read-failure law (the F5-هـ review round): distinguish "no data
+  // exists" from "the query failed" — the profile is NEVER computed
+  // from incomplete reads (a fabricated-empty trend/adherence/frequent
+  // list from an outage is silent wrong data, exactly what this law
+  // forbids). Any failed feed read — or ANY failed ladder read (the
+  // top-priority rung may be unreadable; a lower-rung target must never
+  // silently replace it on this surface) — throws; the route answers
+  // the safe error and the page renders its retry card.
+  if (ladder.readFailed) {
+    throw new MemberProfileReadError(
+      "member-profile: target ladder (adjustment/plan/questionnaires) read failed — a null target is indeterminate (no data vs a failed query) and the profile is not computed from incomplete reads",
+    );
+  }
+  if (!weightRes.ok) {
+    throw new MemberProfileReadError(
+      `member-profile: progress_entries read failed — the profile is not computed from incomplete reads (${weightRes.reason})`,
+    );
+  }
+  if (!foodRes.ok) {
+    throw new MemberProfileReadError(
+      `member-profile: food_logs read failed — the profile is not computed from incomplete reads (${foodRes.reason})`,
+    );
+  }
+  const targets = ladder.targets;
+  const weightRows = weightRes.rows;
+  const foodRows = foodRes.rows;
 
   // No target → the honest no_targets guidance (the F5-ب §2-8 / F5-ج
   // documented decision, applied verbatim: the target is the bar —

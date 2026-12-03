@@ -30,6 +30,14 @@ import { buildMemberProfile } from "@/lib/nutrition/member-profile";
  * MEASUREMENT (the F5-ج route law): every response carries a
  * Server-Timing header (auth / profile / total) — the route's own
  * processing, decomposed and permanently measurable at the edge.
+ *
+ * READ-FAILURE LAW (the F5-هـ review round 2026-12-04): a failed feed
+ * read NEVER becomes a fake empty profile — buildMemberProfile throws
+ * MemberProfileReadError on any failed read and this route answers a
+ * SAFE 500 (the raw reasons stay in the server log; the response body
+ * leaks nothing internal). The page's own error card with retry renders
+ * on the non-ok status — the member is never shown fabricated
+ * analytics from an outage.
  */
 
 export async function GET(request: NextRequest) {
@@ -44,7 +52,27 @@ export async function GET(request: NextRequest) {
 
   // The session is the identity — a ?clientId=… parameter is IGNORED
   // (never read, never honored; the F5-د member-surface law).
-  const payload = await buildMemberProfile(auth.id);
+  let payload;
+  try {
+    payload = await buildMemberProfile(auth.id);
+  } catch (err) {
+    // The read-failure law: the detail stays SERVER-SIDE (the log); the
+    // response body carries a generic, non-leaking error only.
+    console.error(
+      "[nutrition-profile] read failure — answering 500, never fabricated analytics:",
+      err instanceof Error ? err.message : err,
+    );
+    const tFail = performance.now();
+    const timing = [
+      `auth;dur=${Math.round(tAuth - t0)}`,
+      `profile;dur=${Math.round(tFail - tAuth)}`,
+      `total;dur=${Math.round(tFail - t0)}`,
+    ].join(", ");
+    return NextResponse.json(
+      { error: "Nutrition profile temporarily unavailable" },
+      { status: 500, headers: { "Server-Timing": timing } },
+    );
+  }
   const tProfile = performance.now();
 
   const timing = [
