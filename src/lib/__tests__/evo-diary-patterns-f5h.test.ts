@@ -504,3 +504,134 @@ describe("runEvoWeeklyLearning — the diary feed end-to-end (criterion 2)", () 
     vi.doUnmock("@/lib/supabase/admin");
   });
 });
+
+/* ── the read-failure law (the F5-هـ review round 2026-12-04): the
+ * wholesale E1 refresh is FAIL-CLOSED — a read failure on ANY required
+ * source aborts the cycle BEFORE the delete/insert, so the existing
+ * patterns are NEVER replaced with results computed from incomplete
+ * reads. The E1 family refresh is wholesale (delete → insert): an
+ * incomplete input is not "less data", it is WRONG data replacing
+ * good data. ── */
+
+describe("runEvoWeeklyLearning — the read-failure law (fail-closed before the E1 refresh)", () => {
+  /** The table-chain mock (the E2E pattern above, parameterized): a
+   * table named in `failing` answers EVERY read with
+   * { data: null, error } — the simulated read failure. Write attempts
+   * are recorded and must stay EMPTY under the law. */
+  const adminMockFactory = (
+    tableData: Record<string, Array<Record<string, unknown>>>,
+    failing: Set<string>,
+    writes: { deletes: unknown[]; inserts: unknown[]; upserts: unknown[] },
+  ) => () => ({
+    isSupabaseAdminConfigured: true,
+    supabaseAdmin: {
+      from: vi.fn((table: string) => {
+        const readsFail = failing.has(table);
+        const rows = () => tableData[table] ?? [];
+        const chain: Record<string, unknown> = {};
+        const applyFilters = (fs: Array<[string, unknown]>) => {
+          let out = rows();
+          for (const [col, val] of fs) {
+            out = col === "bucket" ? out.filter((r) => (val as unknown[]).includes(r[col])) : out.filter((r) => r[col] === val);
+          }
+          return out;
+        };
+        const filters: Array<[string, unknown]> = [];
+        chain.then = (onFulfilled: (v: unknown) => unknown) =>
+          Promise.resolve(
+            readsFail
+              ? { data: null, error: { message: `simulated read failure: ${table}` } }
+              : { data: applyFilters(filters), error: null },
+          ).then(onFulfilled);
+        chain.select = vi.fn(() => chain);
+        chain.eq = vi.fn((c: string, v: unknown) => {
+          filters.push([c, v]);
+          return chain;
+        });
+        chain.in = vi.fn((c: string, v: unknown) => {
+          filters.push([c, v]);
+          return chain;
+        });
+        for (const m of ["order", "limit", "gte"]) {
+          (chain as Record<string, unknown>)[m] = vi.fn(() => chain);
+        }
+        chain.delete = vi.fn(() => {
+          writes.deletes.push(table);
+          const del = {
+            in: vi.fn(() => ({
+              then: (onFulfilled: (v: unknown) => unknown) =>
+                Promise.resolve({ data: null, error: null }).then(onFulfilled),
+            })),
+          };
+          return del;
+        });
+        chain.insert = vi.fn((vals: Array<Record<string, unknown>>) => {
+          for (const v of vals) writes.inserts.push({ ...v, __table: table });
+          return Promise.resolve({ data: null, error: null });
+        });
+        chain.upsert = vi.fn((vals: Array<Record<string, unknown>>) => {
+          for (const v of vals) writes.upserts.push({ ...v, __table: table });
+          return Promise.resolve({ data: null, error: null });
+        });
+        return chain;
+      }),
+    },
+  });
+
+  /** A healthy dataset: diaries + goal map (every read succeeds → the
+   * cycle would normally complete and wholesale-refresh E1). */
+  const healthyTables = (): Record<string, Array<Record<string, unknown>>> => ({
+    fitness_questionnaires: [
+      { client_id: "member-1", data: { goal: "خسارة وزن" }, created_at: "2026-12-01T00:00:00Z" },
+    ],
+    plans: [],
+    meal_plans: [],
+    external_plans: [],
+    food_logs: [
+      { user_id: "member-1", log_date: "2026-12-01", calories: 1800, name: "Boiled eggs", name_ar: "بيض مسلوق" },
+      { user_id: "member-1", log_date: "2026-12-02", calories: 1900, name: "Boiled eggs", name_ar: "بيض مسلوق" },
+      { user_id: "member-1", log_date: "2026-12-03", calories: 2000, name: "Boiled eggs", name_ar: "بيض مسلوق" },
+    ],
+  });
+
+  it("keeps the existing E1 patterns when the food_logs read fails — no delete, no insert (the named finding)", async () => {
+    vi.resetModules();
+    const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
+    vi.doMock("@/lib/supabase/admin", adminMockFactory(healthyTables(), new Set(["food_logs"]), writes));
+    const { runEvoWeeklyLearning } = await import("@/lib/evo-learning-runner");
+    await expect(runEvoWeeklyLearning()).rejects.toThrow(
+      /required E1 source read failed.*\(food_logs:/,
+    );
+    // the wholesale E1 refresh NEVER started — the old rows stay as-is
+    expect(writes.deletes).toEqual([]);
+    expect(writes.inserts).toEqual([]);
+    expect(writes.upserts).toEqual([]);
+    vi.doUnmock("@/lib/supabase/admin");
+  });
+
+  it("keeps the existing E1 patterns when ANY required plan source read fails (plans)", async () => {
+    vi.resetModules();
+    const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
+    vi.doMock("@/lib/supabase/admin", adminMockFactory(healthyTables(), new Set(["plans"]), writes));
+    const { runEvoWeeklyLearning } = await import("@/lib/evo-learning-runner");
+    await expect(runEvoWeeklyLearning()).rejects.toThrow(/required E1 source read failed/);
+    expect(writes.deletes).toEqual([]);
+    expect(writes.inserts).toEqual([]);
+    expect(writes.upserts).toEqual([]);
+    vi.doUnmock("@/lib/supabase/admin");
+  });
+
+  it("keeps the existing E1 patterns when the goal-map read fails (goal attribution is a required source)", async () => {
+    vi.resetModules();
+    const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
+    vi.doMock("@/lib/supabase/admin", adminMockFactory(healthyTables(), new Set(["fitness_questionnaires"]), writes));
+    const { runEvoWeeklyLearning } = await import("@/lib/evo-learning-runner");
+    await expect(runEvoWeeklyLearning()).rejects.toThrow(
+      /fitness_questionnaires \(goal map\) read failed.*existing patterns are kept/,
+    );
+    expect(writes.deletes).toEqual([]);
+    expect(writes.inserts).toEqual([]);
+    expect(writes.upserts).toEqual([]);
+    vi.doUnmock("@/lib/supabase/admin");
+  });
+});

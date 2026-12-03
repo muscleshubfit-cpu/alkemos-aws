@@ -26,6 +26,15 @@
  * WRITE SEMANTICS (0080):
  *   - E1 buckets are RECOMPUTED WHOLESALE (delete family → insert fresh) —
  *     stale keys can never survive a refresh;
+ *   - FAIL-CLOSED READS (the F5-هـ review round 2026-12-04): a wholesale
+ *     refresh computed from INCOMPLETE reads would REPLACE good rows with
+ *     partial results — so a read failure on ANY required E1 source
+ *     (plans · meal_plans · external_plans · food_logs · the goal map) now
+ *     THROWS BEFORE THE FIRST WRITE: the existing patterns are KEPT
+ *     untouched, the GHA run goes honestly RED, and the next healthy cycle
+ *     refreshes them. The only soft degradation left is the E3 swap_volume
+ *     read (UPSERTed, never wholesale-replaced — a failed read leaves the
+ *     previous rows in place, reported in `errors[]`);
  *   - exemplar + swap_volume are UPSERTed on (bucket, key);
  *   - swap_removed / swap_added are NEVER touched here — they accumulate
  *     live from /api/plans/member-edit swap diffs.
@@ -76,7 +85,14 @@ function loose(value: unknown): LooseRow {
     : {};
 }
 
-/** Latest fitness-survey goal per client (newest-first first-wins). */
+/** Latest fitness-survey goal per client (newest-first first-wins).
+ *
+ * FAIL-CLOSED (the F5-هـ review round): the goal map is a REQUIRED source of
+ * the wholesale E1 refresh — an empty map from a failed read would silently
+ * rewrite every goal-keyed bucket (calories_by_goal / macros_by_goal) into
+ * the unknown-goal lane, i.e. REPLACE good data with incomplete results.
+ * A failed read therefore THROWS (the caller aborts before any write); an
+ * empty map from a genuinely empty table is valid and returns as-is. */
 async function loadGoalMap(): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   const { data, error } = await supabaseAdmin!
@@ -85,8 +101,9 @@ async function loadGoalMap(): Promise<Map<string, string>> {
     .order("created_at", { ascending: false })
     .limit(2000);
   if (error) {
-    console.error("[evo-learning] fitness_questionnaires read failed:", error.message);
-    return map; // empty map = plans fall into the unknown-goal lane (never "maintain")
+    throw new Error(
+      `evo-learning: fitness_questionnaires (goal map) read failed — E1 refresh aborted, the existing patterns are kept: ${error.message}`,
+    );
   }
   for (const row of (data ?? []) as LooseRow[]) {
     const clientId = String(row.client_id ?? "");
@@ -99,8 +116,11 @@ async function loadGoalMap(): Promise<Map<string, string>> {
 
 /**
  * Run one full weekly learning cycle. Throws on hard failures (missing
- * service-role config, failed writes) so the GHA runner can exit honestly
- * RED; soft failures (one source unreadable) degrade into `errors[]`.
+ * service-role config, a REQUIRED source read failure — the F5-هـ review
+ * round: the wholesale E1 refresh is aborted BEFORE any write so the
+ * existing patterns are kept — and failed writes) so the GHA runner can
+ * exit honestly RED. The remaining soft degradation is the E3 swap_volume
+ * read (UPSERTed, never wholesale-replaced) which lands in `errors[]`.
  */
 export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) {
@@ -154,10 +174,21 @@ export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
       .limit(EVO_DIARY_ROWS_MAX),
   ]);
 
-  if (plansRes.error) summary.errors.push(`plans: ${plansRes.error.message}`);
-  if (mealPlansRes.error) summary.errors.push(`meal_plans: ${mealPlansRes.error.message}`);
-  if (externalRes.error) summary.errors.push(`external_plans: ${externalRes.error.message}`);
-  if (diaryRes.error) summary.errors.push(`food_logs: ${diaryRes.error.message}`);
+  // FAIL-CLOSED (the F5-هـ review round): every source below feeds the
+  // WHOLESALE E1 refresh — a read failure means the refresh would compute
+  // INCOMPLETE buckets, and writing them would replace good rows with
+  // partial results. Abort BEFORE any aggregation or write; the existing
+  // patterns stay untouched and the run ends RED for the owner to see.
+  const requiredReadFailures: string[] = [];
+  if (plansRes.error) requiredReadFailures.push(`plans: ${plansRes.error.message}`);
+  if (mealPlansRes.error) requiredReadFailures.push(`meal_plans: ${mealPlansRes.error.message}`);
+  if (externalRes.error) requiredReadFailures.push(`external_plans: ${externalRes.error.message}`);
+  if (diaryRes.error) requiredReadFailures.push(`food_logs: ${diaryRes.error.message}`);
+  if (requiredReadFailures.length > 0) {
+    throw new Error(
+      `evo-learning: required E1 source read failed — refresh aborted BEFORE any write, the existing patterns are kept (${requiredReadFailures.join("; ")})`,
+    );
+  }
 
   const sources: NutritionPlanSource[] = [];
 
