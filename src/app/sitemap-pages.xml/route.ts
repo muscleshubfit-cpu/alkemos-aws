@@ -106,6 +106,11 @@ export async function GET() {
     { loc: `${base}/ar/privacy`, changefreq: "yearly", priority: 0.3, alternates: { en: `${base}/privacy`, ar: `${base}/ar/privacy` } },
     { loc: `${base}/terms`, changefreq: "yearly", priority: 0.3, alternates: { en: `${base}/terms`, ar: `${base}/ar/terms` } },
     { loc: `${base}/ar/terms`, changefreq: "yearly", priority: 0.3, alternates: { en: `${base}/terms`, ar: `${base}/ar/terms` } },
+    // SITE-CONTENT-SYNC 2026-12-05 (approved gate D-4): the public data
+    // attribution page — open-data sources & licenses for the unified
+    // food search. Informational surface → rides the pages child.
+    { loc: `${base}/data-credits`, changefreq: "monthly", priority: 0.6, alternates: { en: `${base}/data-credits`, ar: `${base}/ar/data-credits` } },
+    { loc: `${base}/ar/data-credits`, changefreq: "monthly", priority: 0.6, alternates: { en: `${base}/data-credits`, ar: `${base}/ar/data-credits` } },
   ];
 
   // Phase 155 (#14): truthful per-family lastmod (see sitemap-lastmod.ts).

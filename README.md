@@ -321,6 +321,21 @@ is **proprietary and confidential** (see [License](#-license)).
   (the single source of truth — the pack JSON and the migration are
   projections of it, canary-pinned); generator
   `scripts/food-catalog/egypt-pack.ts`
+- **Data credits page (`/data-credits` + `/ar/data-credits` — approved
+  gate D-4, executed SITE-CONTENT-SYNC 2026-12-05)** — the public
+  attribution page for the open-data layers behind unified food search:
+  the ODbL-1.0 attribution statement (copyable), the per-source license
+  table (USDA FoodData Central · Health Canada CNF · Open Food Facts ·
+  curated regional packs), the CC0 Egyptian/Arab pack note, and what the
+  two layers mean for the numbers members log. Content module
+  `src/lib/data-credits-content.ts` — the public rendering face of
+  [`LICENSES-DATA.md`](./LICENSES-DATA.md) (the internal ledger stays the
+  authority; both change in the same frame). Pages:
+  `src/app/(en)/data-credits/page.tsx` (EN canonical) +
+  `src/app/(ar)/ar/data-credits/page.tsx` (AR mirror); discovery: footer
+  link, cross-links from /foods/methodology, both llms guides, and the
+  pages sitemap. No source-project tokens on any user-facing surface (the
+  fifth constraint)
 - **Adaptive TDEE engine (Wave-5 item F5-أ — the analytics wave opens)** —
   the pure math behind honest calorie adaptation: a time-adjusted
   **weight-trend EMA** over the member's own weigh-ins (a gap of days

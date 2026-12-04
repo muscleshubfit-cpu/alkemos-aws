@@ -668,11 +668,14 @@ describe("HOME-PLATFORM-284 — header/footer contract", () => {
   //      two weakest commercial landing pages at 9/40 measured inlinks)
   //      and the Authors index (Company column; 2 inlinks, the E-E-A-T
   //      hub). The upper bound moves 20 → 22 with them.
+  //      SITE-CONTENT-SYNC 2026-12-05 (gate D-4): +1 deliberate link —
+  //      Data Credits (Company column; the open-data attribution page —
+  //      sitewide discovery for the D-4 surface). Upper bound 22 → 23.
   it("href-once: every footer link href appears exactly once", () => {
     const src = readFileSync(FOOTER, "utf8");
     const hrefs = src.match(/href=\{isAr \? "[^"]+" : "[^"]+"\}/g) ?? [];
     expect(hrefs.length).toBeGreaterThanOrEqual(18);
-    expect(hrefs.length).toBeLessThanOrEqual(22);
+    expect(hrefs.length).toBeLessThanOrEqual(23);
     const counts = new Map<string, number>();
     for (const h of hrefs) counts.set(h, (counts.get(h) ?? 0) + 1);
     const offenders = [...counts.entries()].filter(([, n]) => n !== 1);

@@ -291,6 +291,10 @@ export function SiteFooter({
               <li><a href={isAr ? "/ar/faq" : "/faq"} className="block py-1 hover:underline">{isAr ? "أسئلة شائعة" : "FAQ"}</a></li>
               <li><a href={isAr ? "/ar/privacy" : "/privacy"} className="block py-1 hover:underline">{isAr ? "الخصوصية" : "Privacy"}</a></li>
               <li><a href={isAr ? "/ar/terms" : "/terms"} className="block py-1 hover:underline">{isAr ? "الشروط" : "Terms"}</a></li>
+              {/* SITE-CONTENT-SYNC 2026-12-05 (gate D-4): the data
+                  attribution page joins the footer's public-records group —
+                  sitewide discovery for the open-data credits surface. */}
+              <li><a href={isAr ? "/ar/data-credits" : "/data-credits"} className="block py-1 hover:underline">{isAr ? "مصادر البيانات" : "Data Credits"}</a></li>
             </ul>
           </div>
         </div>

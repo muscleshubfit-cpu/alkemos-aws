@@ -99,3 +99,18 @@
 - `src/app/llms-full.txt/route.ts`: سطر متتبع الماكروز (حذف نفي اليوميات + إضافة الموجود المنفذ) + فقرة السرد العامة (اليوميات والباركود للمسجلين والمسح الذكي للمدفوع) + سطر قاعدة الأطعمة (البحث الموحد بالكتالوج 147,971).
 
 **التحقق الفعلي:** `tsc --noEmit` صفر أخطاء · `eslint .` صفر أخطاء (التحذيران المسبقان نفساهما) · `vitest run` **324 ملفًا / 8,157 اختبارًا كلها خضراء** (خط الأساس نفسه) · `next build` ناجح (2,342 صفحة ثابتة؛ تحذير Turbopack الوحيد مسبق ب`ai-provider-cooldown.ts` مستقل عن التغيير) · اختبارات الأسطح المتأثرة مباشرة (macro-accuracy-chain 18 · llms-family-coverage 6 · marketing-msa 108 · compare-jsonld 15 · comparisons-official-links 8 · tracker-titles 22 · seo-meta 7 · seo-title 5 · share-unify 14) خضراء كلها.
+
+### الدفعة 2 — صفحة /data-credits (الفئة ب — البوابة المعتمدة D-4) — منفذة
+
+**التغييرات:**
+- `src/lib/data-credits-content.ts` **جديد** — المصدر الوحيد لمحتوى الصفحة ثنائي اللغة: نص الإسناد الموحد (سجل LICENSES-DATA §4 حرفيًا) + جدول المصادر والتراخيص (§2/§2.1) + الأقسام الأربعة + الأسئلة الشائعة (EN/AR).
+- `src/app/(en)/data-credits/page.tsx` **جديد** — الصفحة الإنجليزية (نمط عائلة المنهجية: رأس + محتويات + أقسام + جدول مصادر + FAQ + روابط متقاطعة + Article/Breadcrumb/Dataset JSON-LD بعقد رخصة ODbL-1.0 معلن).
+- `src/app/(ar)/ar/data-credits/page.tsx` **جديد** — المرآة العربية الكاملة (rtl + بطاقة og عربية + رصيف hreflang متبادل).
+- `src/app/sitemap-pages.xml/route.ts` — زوج /data-credits + /ar/data-credits بقانون العائلة (monthly/0.6).
+- `src/components/SiteFooter.tsx` — رابط «مصادر البيانات / Data Credits» بمجموعة Company (قناة الاكتشاف الأقوى قياسًا بالسوابق).
+- `src/lib/foods-methodology.ts` — فقرة رابعة بقسم المصادر (EN/AR) عن طبقة الكتالوج المفتوح خلف البحث الموحد + ربط /data-credits بسلسلة الروابط (FOODS_METHODOLOGY_CHAIN_LINKS).
+- `src/app/llms-full.txt/route.ts` + `public/llms.txt` — سطور data-credits (الأقسام + مصادر الحقيقة) + سرد القدرات المنفذة (اليوميات/الباركود/المسح الذكي) في مقدمتي الدليلين + سطر قاعدة الأطعمة يذكر البحث الموحد والكتالوج 147,971.
+- `README.md` — توثيق الصفحة بقانون FEATURE README (المكان/المصدر/الاكتشاف).
+- التسجيلات القانونية الثلاث: `src/lib/surface-locale.ts` (زوج PUBLIC_INDEX_MIRRORS) · `share-unify.test.tsx` (REGISTERED_SURFACES للصفحتين) · `homepage-adoption.test.ts` (سقف روابط الفوتر 22→23 بسبب موثق كسابقة 2026-11-11).
+
+**التحقق الفعلي:** `tsc` صفر · `vitest run` الكاملة **324/8,157 كلها خضراء** (تشغيلة كاملة نظيفة — والفشل الوحيد ب تشغيلة سابقة كان اختبارًا توقيتيًا متقلبًا أعاد الاجتياز بالتشغيلة الكاملة التالية) · `next build` ناجح (2,344 صفحة ثابتة — منها `/data-credits` و`/ar/data-credits`) · **الدخان المحلي الحي:** `/data-credits` 200 و`/ar/data-credits` 200 و`sitemap-pages.xml` 200 بزوج الروابط (استعلام حي على خادم البناء) · فحص المحتوى المعروض: نص الإسناد وجدول المصادر و147,971 وOGL-Canada ظاهرة بالنسختين.

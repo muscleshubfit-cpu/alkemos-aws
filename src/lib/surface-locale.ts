@@ -316,6 +316,8 @@ export const PUBLIC_INDEX_MIRRORS: ReadonlyArray<Readonly<{ en: string; ar: stri
   { en: "/blog", ar: "/ar/blog" },
   { en: "/coaching", ar: "/ar/coaching" },
   { en: "/compare", ar: "/ar/compare" },
+  // SITE-CONTENT-SYNC 2026-12-05 (gate D-4): the data-attribution pair.
+  { en: "/data-credits", ar: "/ar/data-credits" },
   { en: "/contact", ar: "/ar/contact" },
   { en: "/diet-plan", ar: "/ar/diet-plan" },
   { en: "/evo", ar: "/ar/evo" },

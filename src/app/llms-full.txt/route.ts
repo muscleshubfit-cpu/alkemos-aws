@@ -61,7 +61,7 @@ export async function GET(): Promise<Response> {
 
 - [Exercise Library](${SITE}/exercises): 868+ exercises with proper form; detail pages under /exercises/[slug]. Arabic: /ar/exercises
 - [Workout Programs](${SITE}/programs): ready training plans (home & gym, beginner to advanced); detail pages under /programs/[slug]
-- [Food Database](${SITE}/foods): 8,162+ curated foods with per-100g reference calories and macros (the stored reference — every page and tool computes nutrition from the entered gram amount, from 1 g up); detail pages under /foods/[slug]. The unified food search behind the meal planner and the member diary also reaches a 147,971-row open catalog (USDA/CNF/OFF) plus live product data. Arabic: /ar/foods
+- [Food Database](${SITE}/foods): 8,162+ curated foods with per-100g reference calories and macros (the stored reference — every page and tool computes nutrition from the entered gram amount, from 1 g up); detail pages under /foods/[slug]. The unified food search behind the meal planner and the member diary also reaches a 147,971-row open catalog (USDA/CNF/OFF) plus live product data — sources and licenses at ${SITE}/data-credits. Arabic: /ar/foods
 - [Food Comparisons](${SITE}/foods/compare/tuna-vs-chicken-breast): head-to-head "X vs Y" pages — per-100g tables, real-serving tables, context verdicts (cutting/building/general); 10 pairs incl. tuna-vs-chicken-breast, white-rice-vs-brown-rice, greek-yogurt-vs-cottage-cheese, oatmeal-vs-white-rice, eggs-vs-egg-whites, tofu-vs-chicken-breast, olive-oil-vs-coconut-oil, dates-vs-banana, lentils-vs-chickpeas, banana-vs-apple. Arabic: /ar/foods/compare/[slug]
 - [Ranked Nutrient Lists](${SITE}/foods/lists/highest-protein-foods): database-ranked "foods highest/lowest in …" lists with disclosed ranking rules and 20 linked rows each — 15 lists incl. highest-protein-foods, protein-per-calorie, highest-fiber-foods, lowest-calorie-high-satiety, lowest-calorie-foods, highest-fat-foods, highest-calorie-foods, low-carb-high-protein-foods, lowest-sugar-fruits, highest-protein-fish, highest-protein-dairy, highest-protein-nuts-seeds, highest-protein-vegetables, leanest-high-protein-foods, highest-carb-foods. Arabic: /ar/foods/lists/[slug]
 - [Collections & Hubs](${SITE}/collections/high-protein-foods): curated hubs — 10 food hubs (high-protein, low-carb, keto-friendly, low-fat, vegan protein, vegetarian protein, cutting, bulking, no-cook, quick-prep) + 16 exercise hubs (8 by muscle group + 8 by equipment). Arabic: /ar/collections/[slug]
@@ -76,6 +76,7 @@ export async function GET(): Promise<Response> {
 - [EVO — AI Fitness Coach](${SITE}/evo): the platform's AI fitness coach and performance engine — the single primary page for AI-coach intent; the AI planners and tools feed into it
 - [Memberships](${SITE}/memberships): Free, Premium ($14.99/mo), Pro ($29.99/mo), Coaching ($39.99/mo); Arabic: ${SITE}/ar/memberships
 - [FAQ](${SITE}/faq): payments (PayPal, InstaPay, Vodafone Cash) and common questions; Arabic: ${SITE}/ar/faq
+- [Data Credits](${SITE}/data-credits): the open-data sources and licenses behind the food catalog (USDA FoodData Central, Health Canada CNF, Open Food Facts, curated regional packs incl. the platform-authored CC0 Egyptian/Arab pack) plus the ODbL attribution statement; Arabic: ${SITE}/ar/data-credits
 - [For Coaches](${SITE}/for-coaches): coach recruitment funnel; Arabic: ${SITE}/ar/for-coaches
 
 ## Key facts
@@ -98,6 +99,7 @@ export async function GET(): Promise<Response> {
 - Tool behavior → /tools/[tool]
 - Tier names, prices, and plan limits → /memberships (single source of truth)
 - EVO capabilities → /evo
+- Food data sources and open-data licenses → /data-credits (Arabic: /ar/data-credits)
 
 ## Editorial policy (content trust)
 

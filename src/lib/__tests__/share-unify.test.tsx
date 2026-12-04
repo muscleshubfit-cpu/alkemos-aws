@@ -347,6 +347,10 @@ const REGISTERED_SURFACES: Array<{
   { file: "src/app/(ar)/ar/guides/macro-tracking-accuracy/page.tsx", component: "ShareButtons", pathExpr: 'path="/ar/guides/macro-tracking-accuracy"' },
   { file: "src/app/(en)/foods/methodology/page.tsx", component: "ShareButtons", pathExpr: 'path="/foods/methodology"' },
   { file: "src/app/(ar)/ar/foods/methodology/page.tsx", component: "ShareButtons", pathExpr: 'path="/ar/foods/methodology"' },
+  // SITE-CONTENT-SYNC 2026-12-05 (gate D-4): the data-attribution pair —
+  // share-worthy by design (the attribution surface others may cite).
+  { file: "src/app/(en)/data-credits/page.tsx", component: "ShareButtons", pathExpr: 'path={PATH}' },
+  { file: "src/app/(ar)/ar/data-credits/page.tsx", component: "ShareButtons", pathExpr: 'path={PATH}' },
 ];
 
 describe("SHARE-COVERAGE GUARD — every public share surface is registered + deterministic", () => {
