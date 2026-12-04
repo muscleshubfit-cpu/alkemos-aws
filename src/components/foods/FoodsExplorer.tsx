@@ -7,6 +7,7 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { ServerPagination } from "@/components/ServerPagination";
 import { MembershipPromo, ExploreMore } from "@/components/PageBottomPromo";
 import { FoodsFilters } from "@/components/foods/FoodsFilters";
+import { CatalogExplorer, type LibraryMatchRow } from "@/components/foods/CatalogExplorer";
 import { buildFoodsHref, type FoodsQuery } from "@/components/foods/url";
 import { filterFoods } from "@/lib/foods";
 import { FOOD_COLLECTIONS } from "@/lib/hub-collections";
@@ -15,13 +16,21 @@ import { FOOD_COLLECTIONS } from "@/lib/hub-collections";
 // linked the 10 collections but none of the 15 database-ranked lists,
 // leaving the family reachable only from collection hubs and sitemaps.
 import { NUTRIENT_LISTS } from "@/lib/food-nutrient-lists";
+// FEATURE-DISCOVERY (2026-12-05): the pinned catalog numbers + the
+// nutrition-tools strip — one shared source for both tabs' surfaces.
 import {
   CATEGORY_LABELS,
   TAG_LABELS,
   POPULAR_TAGS,
   FOODS_COUNT,
+  CATALOG_TOTAL_ROWS,
   type FoodCategory,
 } from "@/lib/foods-shared";
+import {
+  NUTRITION_TOOLS,
+  NUTRITION_ACCESS_LABELS,
+  nutritionToolHref,
+} from "@/lib/nutrition-tools-shared";
 
 /**
  * SERVER-RENDERED foods explorer (performance audit 2026-09-05).
@@ -74,6 +83,21 @@ export function FoodsExplorer({
     maxCalories: query.maxcal ? Number(query.maxcal) : undefined,
   });
 
+  // FEATURE-DISCOVERY (2026-12-05): the CATALOG tab's bilingual bridge —
+  // the curated-library rows matching the SAME ?q= (server-computed, so
+  // Arabic queries land on real results even though the open catalog is
+  // ~99.99% Latin-script; zero extra requests).
+  const libraryMatches: LibraryMatchRow[] =
+    query.tab === "catalog"
+      ? filterFoods({ category: "all", tags: [], search: query.q })
+          .slice(0, 8)
+          .map((f) => ({
+            slug: f.slug,
+            name: isAr ? f.nameAr : f.nameEn,
+            calories: f.per100g?.calories ?? 0,
+          }))
+      : [];
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(query.page, totalPages);
   const visibleFoods = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -104,31 +128,119 @@ export function FoodsExplorer({
               : "Search foods, see calories and macros, and calculate the grams you need."}
           </p>
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)] opacity-80">
-            {FOODS_COUNT.toLocaleString("en-US")}{" "}
-            {isAr ? "صنف غذائي" : "foods"}
-          </p>
-          {/* SITE-CONTENT-SYNC 2026-12-05: the browsable curated library +
-            the open catalog the planner/diary search reaches — sources
-            credited (gate D-4). One honest line, linked both ways. */}
-          <p className="mt-1 text-xs font-normal text-[var(--muted-foreground)] opacity-70">
             {isAr ? (
               <>
-                البحث في مخطط الوجبات ويومية الطعام يصل أيضًا إلى كتالوج مفتوح بـ147,971 صفًا —{" "}
-                <a href="/ar/data-credits" className="underline underline-offset-2 hover:opacity-80">
-                  مصادر البيانات والإسناد
-                </a>
+                مكتبة منسّقة {FOODS_COUNT.toLocaleString("en-US")} صنفًا + كتالوج مفتوح{" "}
+                {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا
               </>
             ) : (
               <>
-                Search in the meal planner and food diary also reaches a 147,971-row open catalog —{" "}
-                <a href="/data-credits" className="underline underline-offset-2 hover:opacity-80">
-                  data sources &amp; credits
-                </a>
+                {FOODS_COUNT.toLocaleString("en-US")} curated foods + an open
+                catalog of {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food
+                records
               </>
+            )}
+          </p>
+          {/* SITE-CONTENT-SYNC 2026-12-05 (updated by FEATURE-DISCOVERY the
+            same day): the sources/credits line stays; the catalog
+            DISCOVERY itself moved from this sentence to the tab bar below
+            (its own surface, per the owner's order). */}
+          <p className="mt-1 text-xs font-normal text-[var(--muted-foreground)] opacity-70">
+            {isAr ? (
+              <a href="/ar/data-credits" className="underline underline-offset-2 hover:opacity-80">
+                مصادر البيانات والإسناد
+              </a>
+            ) : (
+              <a href="/data-credits" className="underline underline-offset-2 hover:opacity-80">
+                data sources &amp; credits
+              </a>
             )}
           </p>
         </div>
 
+        {/* FEATURE-DISCOVERY (2026-12-05): the nutrition-tools strip — the
+            library's natural companions, one tap away. The badge states
+            the honest entitlement (free / with a free account /
+            subscribers) — never hidden, never vague. */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          {NUTRITION_TOOLS.filter((t) => !t.href.startsWith("/foods")).map((tool) => (
+            <Link
+              key={tool.nameEn}
+              href={nutritionToolHref(tool, isAr)}
+              title={isAr ? tool.descAr : tool.descEn}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--edge)] transition-colors hover:text-[var(--text)]"
+            >
+              {isAr ? tool.nameAr : tool.nameEn}
+              <span className="opacity-60">
+                (
+                {isAr
+                  ? NUTRITION_ACCESS_LABELS[tool.access].ar
+                  : NUTRITION_ACCESS_LABELS[tool.access].en}
+                )
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        {/* FEATURE-DISCOVERY (2026-12-05): the TAB BAR — the curated
+            library and the open catalog side by side: crawlable links,
+            counts on both, shared ?q= (one search for both layers). */}
+        <div
+          role="tablist"
+          aria-label={isAr ? "طبقتا مكتبة الأطعمة" : "Food library layers"}
+          className="mt-8 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--tint)] p-1.5"
+        >
+          <Link
+            role="tab"
+            aria-selected={query.tab !== "catalog"}
+            href={buildFoodsHref(base, query, { tab: "library", page: 1 })}
+            className={`rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-all ${
+              query.tab !== "catalog"
+                ? "bg-[var(--text)] text-[var(--bg)] shadow-sm"
+                : "text-[var(--muted-foreground)] hover:text-[var(--text)]"
+            }`}
+          >
+            {isAr ? "المكتبة المنسّقة" : "Curated library"}{" "}
+            <span className="text-xs font-normal opacity-70">
+              ({FOODS_COUNT.toLocaleString("en-US")})
+            </span>
+          </Link>
+          <Link
+            role="tab"
+            aria-selected={query.tab === "catalog"}
+            href={buildFoodsHref(base, query, { tab: "catalog", page: 1 })}
+            className={`rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-all ${
+              query.tab === "catalog"
+                ? "bg-[var(--text)] text-[var(--bg)] shadow-sm"
+                : "text-[var(--muted-foreground)] hover:text-[var(--text)]"
+            }`}
+          >
+            {isAr ? "الكتالوج المفتوح" : "Open catalog"}{" "}
+            <span className="text-xs font-normal opacity-70">
+              ({CATALOG_TOTAL_ROWS.toLocaleString("en-US")})
+            </span>
+          </Link>
+        </div>
+
+        {query.tab === "catalog" ? (
+          /* ── The CATALOG tab: server-rendered intro (crawlable, honest
+             numbers) + the client explorer (paginated API reads — zero
+             catalog data in the browser bundle). ── */
+          <div className="mt-6">
+            <p className="mb-4 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
+              {isAr
+                ? "كتالوج الأغذية المفتوح: سجلات من USDA الأمريكي والمركز الكندي CNF ومنتجات Open Food Facts وحزم Alkemos المنسّقة — لكل سجل سعراته وماكروزه لكل 100 جم، وكثير منها يحمل المغذيات الدقيقة وخيارات التقديم والباركود. النتائج مرتّبة بجودة البيانات أولًا."
+                : "The open food catalog: records from USDA FoodData, Health Canada CNF, Open Food Facts products, and Alkemos curated packs — every record with per-100g calories and macros, many with micronutrients, serving options, and barcodes. Results rank by data quality first."}
+            </p>
+            <CatalogExplorer
+              lang={lang}
+              query={query}
+              base={base}
+              libraryMatches={libraryMatches}
+            />
+          </div>
+        ) : (
+          <>
         {/* Search + Filters */}
         <div className="mt-10 space-y-4">
           <FoodsFilters lang={lang} query={query} base={base} />
@@ -238,10 +350,23 @@ export function FoodsExplorer({
             <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--muted-foreground)]">
               {isAr ? "جرّب تغيير الفلاتر أو البحث بكلمة مختلفة" : "Try adjusting your filters or search term"}
             </p>
+            {/* FEATURE-DISCOVERY: the unified-search bridge — a curated
+                miss gets one honest suggestion: the same query against
+                the open catalog (147,971 records). */}
+            {query.q !== "" && (
+              <Link
+                href={buildFoodsHref(base, query, { tab: "catalog", page: 1 })}
+                className="mt-4 inline-block rounded-full bg-[#1d1d1f] px-6 py-2.5 text-sm font-normal text-white transition-opacity hover:opacity-90"
+              >
+                {isAr
+                  ? `ابحث عن «${query.q}» في الكتالوج المفتوح (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا)`
+                  : `Search "${query.q}" in the open catalog (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records)`}
+              </Link>
+            )}
             {hasFilters && (
               <Link
                 href={base}
-                className="mt-6 inline-block rounded-full bg-[#1d1d1f] px-6 py-2.5 text-sm font-normal text-white transition-opacity hover:opacity-90"
+                className="mt-4 inline-block rounded-full bg-[var(--tint)] px-6 py-2.5 text-sm font-normal text-[var(--text)] ring-1 ring-[var(--edge)] transition-opacity hover:opacity-90"
               >
                 {isAr ? "إعادة ضبط الفلاتر" : "Reset filters"}
               </Link>
@@ -301,6 +426,8 @@ export function FoodsExplorer({
               buildHref={(n) => buildFoodsHref(base, query, { page: n })}
               className="mt-10"
             />
+          </>
+        )}
           </>
         )}
 

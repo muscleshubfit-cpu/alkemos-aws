@@ -21,6 +21,17 @@ import { weeksUnitAr } from "@/lib/utils";
 import { EXERCISES_COUNT } from "@/lib/exercises-shared";
 import { FOODS_COUNT, CATEGORY_LABELS as FOOD_CATEGORY_LABELS, type FoodCategory } from "@/lib/foods-shared";
 import { TOOLS, TOOLS_COUNT } from "@/lib/tools-shared";
+// FEATURE-DISCOVERY (2026-12-05): the daily-nutrition band — the member
+// nutrition surfaces (diary · profile · smart scanning · export) get a
+// clear homepage entry with the honest access badge. Single source:
+// nutrition-tools-shared.ts (the tools-shared pattern).
+import {
+  NUTRITION_TOOLS,
+  NUTRITION_ACCESS_LABELS,
+  nutritionToolHref,
+  CATALOG_HOME_NOTE_AR,
+  CATALOG_HOME_NOTE_EN,
+} from "@/lib/nutrition-tools-shared";
 import { MEMBERSHIPS } from "@/lib/memberships";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -929,6 +940,18 @@ export function LandingView({
               ? `أصناف حقيقية من قاعدة تضم ${FOODS_PLUS} صنف غذائي — سعرات كل صنف وماكروزه لكل 100 جرام داخل صفحته.`
               : `Real foods from a database of ${FOODS_PLUS} — every food's calories and per-100g macros live on its page.`}
           </p>
+          {/* FEATURE-DISCOVERY (2026-12-05): the open-catalog line — the
+              147,971-record layer is a first-class part of the library,
+              stated here with its own link (not a planner-side secret). */}
+          <p className="mt-2 text-center text-sm font-normal leading-relaxed" style={{ color: PALETTE.textMuted }}>
+            {isAr ? CATALOG_HOME_NOTE_AR : CATALOG_HOME_NOTE_EN}{" "}
+            <a
+              href={isAr ? "/ar/foods?tab=catalog" : "/foods?tab=catalog"}
+              className="font-semibold underline underline-offset-4 hover:opacity-80"
+            >
+              {isAr ? "افتح الكتالوج المفتوح ›" : "Open the catalog ›"}
+            </a>
+          </p>
           <div className="mt-5 text-center">
             <a href={isAr ? "/ar/foods" : "/foods"} className="btn-outline px-7 py-3 text-sm font-medium md:text-base">
               {isAr ? "استكشف مكتبة الأطعمة كاملة" : "Explore the full food library"}
@@ -1079,6 +1102,73 @@ export function LandingView({
               {c.toolsCta}
               <span className="chev rtl:rotate-180" aria-hidden="true">›</span>
             </a>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ===================== 7-b. THE DAILY NUTRITION BAND (FEATURE-DISCOVERY 2026-12-05) =====================
+          The owner's order: «أريد موقعًا يستطيع المستخدم اكتشاف مميزاته» —
+          the implemented member-nutrition surfaces (the food diary with
+          its barcode scanner and AI scans · the nutrition profile · the
+          CSV export) get a CLEAR homepage entry instead of living only
+          inside the account drawer. A slim band on the white surface —
+          no new visual language, the same marble-card + seal-chip
+          vocabulary. The badge on every chip states the honest access
+          level (free account / subscribers) — nothing hidden. */}
+      <section
+        aria-labelledby="nutrition-band-heading"
+        className="bg-[var(--bg)] px-4 pb-10 md:pb-14"
+      >
+        <div className="mx-auto max-w-6xl">
+          <Reveal>
+            <div className="marble-card px-5 py-5 md:px-8 md:py-6">
+              <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <h2
+                    id="nutrition-band-heading"
+                    className="text-xl font-semibold tracking-tight md:text-2xl"
+                  >
+                    {isAr ? "تغذيتك اليومية في مكان واحد" : "Your daily nutrition, in one place"}
+                  </h2>
+                  <p className="mt-1 text-sm font-normal leading-relaxed" style={{ color: PALETTE.textSec }}>
+                    {isAr
+                      ? "سجّل وجباتك، تابع أهدافك، وامسح منتجاتك — بحساب مجاني، وبعض الميزات للمشتركين."
+                      : "Log your meals, track your targets, and scan your products — with a free account, some features for subscribers."}
+                  </p>
+                </div>
+                <a
+                  href={isAr ? "/ar/tools" : "/tools"}
+                  className="btn-outline shrink-0 px-5 py-2.5 text-xs font-medium md:text-sm"
+                >
+                  {isAr ? "كل أدوات التغذية" : "All nutrition tools"}
+                  <span className="chev rtl:rotate-180" aria-hidden="true">›</span>
+                </a>
+              </div>
+              {/* The chips — rendered from the single source (the /tools
+                  hub renders the same data as full cards). */}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {NUTRITION_TOOLS.filter(
+                  (t) => t.href !== "/meal-planner" && !t.href.startsWith("/foods"),
+                ).map((tool) => (
+                  <a
+                    key={tool.nameEn}
+                    href={nutritionToolHref(tool, isAr)}
+                    title={isAr ? tool.descAr : tool.descEn}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tint)] px-3.5 py-2 text-xs font-medium text-[var(--text)] ring-1 ring-[var(--edge)] transition-transform duration-300 hover:-translate-y-0.5 md:text-sm"
+                  >
+                    {isAr ? tool.nameAr : tool.nameEn}
+                    {/* The access badge — NEUTRAL on the homepage (the
+                        mono-ramp law pins the macro hexes to the food
+                        cards; the /tools hub renders the colored badges). */}
+                    <span className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--edge)]">
+                      {isAr
+                        ? NUTRITION_ACCESS_LABELS[tool.access].ar
+                        : NUTRITION_ACCESS_LABELS[tool.access].en}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>

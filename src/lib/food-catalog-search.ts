@@ -6,6 +6,11 @@ import { FOODS } from "./foods";
 // importer (the route · the F1-أ canary · the merge pipeline) keeps
 // importing from this module unchanged.
 import { normalizeBarcode } from "./foods-shared";
+// FEATURE-DISCOVERY (2026-12-05): the browse filter's source-group law —
+// the GROUP ids resolve to the exact DB `source` values through the
+// client-safe single source (foods-shared.ts), so the UI and the read
+// path can never drift apart.
+import { CATALOG_SOURCE_GROUPS } from "./foods-shared";
 export { normalizeBarcode };
 
 /**
@@ -596,6 +601,188 @@ export async function searchFoodCatalog(
     // silent-fail law (the OFF half's contract): the catalog half NEVER
     // fails the unified response — the library results always come through.
     return [];
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// A2. browseFoodCatalog — the PAGINATED + FILTERED public read path
+//     (FEATURE-DISCOVERY 2026-12-05: the open catalog becomes browsable
+//     from the Food Library page itself — /api/catalog-foods is its route)
+// ────────────────────────────────────────────────────────────────────────────
+
+/** One browse row — a CatalogFoodRow plus the additive browse fields
+ * (the category badge + the raw source code for the group badge). */
+export type CatalogBrowseRow = CatalogFoodRow & {
+  category?: string | null;
+  sourceCode?: string;
+};
+
+export type BrowseFoodCatalogOptions = {
+  /** free-text query (same token law as searchFoodCatalog; empty = browse). */
+  q?: string;
+  /** 1-based page number. */
+  page?: number;
+  /** page size (1..50 — the route caps it). */
+  limit?: number;
+  /** filter: the source GROUP id (usda|off|cnf|curated) — resolved to the
+   * exact `source` values via the client-safe CATALOG_SOURCE_GROUPS law
+   * (foods-shared.ts). Invalid ids are ignored (honest all-rows answer,
+   * never an error). */
+  sourceGroup?: string;
+  /** filter: accuracy tier 1..4. Out-of-range values are ignored. */
+  tier?: number;
+  /** filter: exact category string (the DB taxonomy value). */
+  category?: string;
+  /** skip Prefer:count=exact (pages ≥2 of an infinite scroll — the client
+   * already holds the total; the count is the expensive half of the query
+   * for wide filters). When skipped, `total` comes back null. */
+  withCount?: boolean;
+};
+
+export type BrowseFoodCatalogResult = {
+  rows: CatalogBrowseRow[];
+  /** the EXACT matching total (Prefer:count=exact), or null when the
+   * caller skipped the count (pages ≥2). */
+  total: number | null;
+  /** the caller's resolved 1-based page. */
+  page: number;
+  limit: number;
+  hasMore: boolean;
+  /** honest failure flag: true when the catalog half could not be read
+   * (env missing / network / timeout / non-2xx) — the route surfaces a
+   * 503 instead of an empty page that would read as "no results". */
+  failed: boolean;
+};
+
+/**
+ * Browse/search the open catalog PAGINATED — the Food Library's catalog
+ * tab read path. The SAME laws as searchFoodCatalog (token matching with
+ * the trigram gate · accuracy_tier asc → search_rank desc → name asc ·
+ * silent env guard) plus:
+ *
+ *   - pagination: limit/offset against a 1-based `page`;
+ *   - filters: source group (in.cs over the group's exact values) ·
+ *     accuracy tier · exact category;
+ *   - exact total via Prefer:count=exact — SKIPPED on the unfiltered
+ *     first page (the full-table count measured ~2.9s; the pinned
+ *     CATALOG_TOTAL_ROWS constant is the honest same number) and on
+ *     pages ≥2 (the client already holds the total).
+ *
+ * Rows unscaleable by mapCatalogRow's basis guard are skipped — a page
+ * may return fewer than `limit` rows while hasMore stays honest
+ * (offset+rows < total). The measured import carries ZERO such rows.
+ */
+export async function browseFoodCatalog(
+  opts: BrowseFoodCatalogOptions = {},
+): Promise<BrowseFoodCatalogResult> {
+  const limit = Math.min(50, Math.max(1, Math.floor(opts.limit ?? 20)));
+  const page = Math.max(1, Math.floor(opts.page ?? 1));
+  const offset = (page - 1) * limit;
+  const timeoutMs = 6000;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  const empty: BrowseFoodCatalogResult = {
+    rows: [],
+    total: null,
+    page,
+    limit,
+    hasMore: false,
+    failed: false,
+  };
+  if (!url || !anonKey || !url.startsWith("http")) {
+    return { ...empty, failed: true };
+  }
+
+  // Filters → the exact DB predicates (invalid ids are IGNORED, not fatal).
+  const sourceGroup = CATALOG_SOURCE_GROUPS.find((g) => g.id === opts.sourceGroup);
+  const tier =
+    opts.tier !== undefined && [1, 2, 3, 4].includes(Number(opts.tier))
+      ? Number(opts.tier)
+      : undefined;
+  const category =
+    typeof opts.category === "string" && opts.category.length > 0 && opts.category.length <= 120
+      ? opts.category
+      : undefined;
+
+  // The query tokens (empty q = pure browse).
+  const q = typeof opts.q === "string" ? opts.q : "";
+  const tokens = q ? rawQueryTokens(q) : [];
+  const hasQuery = tokens.some((t) => t.length >= 3);
+  // The trigram gate: a query with NO trigram-effective token matches
+  // NOTHING in the catalog (same law as searchFoodCatalog) — the honest
+  // empty answer, never a full-table scan.
+  if (q && !hasQuery) {
+    return { ...empty, total: opts.withCount === false ? null : 0 };
+  }
+
+  const andParts: string[] = [];
+  if (hasQuery) {
+    for (const t of tokens) andParts.push(`name.ilike.*${t}*`);
+  }
+  if (tier !== undefined) andParts.push(`accuracy_tier.eq.${tier}`);
+  if (category !== undefined) andParts.push(`category.eq.${category}`);
+
+  const params = new URLSearchParams();
+  params.set("select", CATALOG_SELECT + ",category");
+  if (sourceGroup) {
+    params.set("source", `in.(${sourceGroup.values.map((v) => `"${v}"`).join(",")})`);
+  }
+  if (andParts.length > 0) params.set("and", `(${andParts.join(",")})`);
+  params.set("order", "accuracy_tier.asc,search_rank.desc,name.asc");
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
+
+  // The count: only when asked for (the route asks on page 1 of a fresh
+  // search/filter, or when the client needs it) — never on the unfiltered
+  // first page (the pinned constant covers it) nor blindly on scroll pages.
+  const wantCount = opts.withCount !== false && !(page === 1 && !hasQuery && !sourceGroup && tier === undefined && category === undefined);
+
+  try {
+    const res = await fetch(`${url}/rest/v1/food_catalog?${params.toString()}`, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        Accept: "application/json",
+        ...(wantCount ? { Prefer: "count=exact" } : {}),
+      },
+    });
+    if (!res.ok) return { ...empty, failed: true };
+    const body: unknown = await res.json();
+    if (!Array.isArray(body)) return { ...empty, failed: true };
+
+    let total: number | null = null;
+    if (wantCount) {
+      const cr = res.headers.get("content-range") || "";
+      const m = /\/(\d+)$/.exec(cr);
+      if (m) total = Number(m[1]);
+    }
+
+    const rows: CatalogBrowseRow[] = [];
+    for (const raw of body) {
+      const mapped = mapCatalogRow(raw as CatalogDbRow);
+      if (!mapped) continue;
+      const browseRow = mapped as CatalogBrowseRow;
+      const dbRow = raw as CatalogDbRow & { category?: string | null };
+      browseRow.category = dbRow.category ?? null;
+      browseRow.sourceCode = typeof dbRow.source === "string" ? dbRow.source : undefined;
+      rows.push(browseRow);
+    }
+    const effectiveTotal = total ?? (rows.length === limit ? Number.POSITIVE_INFINITY : offset + rows.length);
+    return {
+      rows,
+      total,
+      page,
+      limit,
+      hasMore: Number.isFinite(effectiveTotal)
+        ? offset + rows.length < (total ?? effectiveTotal)
+        : true,
+      failed: false,
+    };
+  } catch {
+    // Network/timeout/non-2xx: the honest failure flag — the route says
+    // 503 so the UI can say «تعذر الاتصال» instead of «لا نتائج».
+    return { ...empty, failed: true };
   }
 }
 

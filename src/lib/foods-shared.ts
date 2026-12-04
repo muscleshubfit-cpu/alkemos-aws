@@ -77,6 +77,137 @@ export const TAG_LABELS: Record<string, { ar: string; en: string; color: string 
 /** Total foods in the database — keep in sync with foods.ts (test-enforced). */
 export const FOODS_COUNT = 8162;
 
+// ─────────────────────────────────────────────────────────────────────────────
+// FEATURE-DISCOVERY 2026-12-05 — the open food catalog's PUBLIC numbers.
+//
+// MEASUREMENT PROVENANCE (the live DB is the source of truth — AGENTS §3.1):
+// measured 2026-12-05 against production PostgREST (RLS anon read) with
+// STABLE pagination (order=id, 148 pages × 1,000 rows — the full table):
+//   total rows ........ 147,971  (each row = one deduplicated record with
+//                                  its own id — the F3-ب build's contract)
+//   distinct names .... 128,988  (case-insensitive; variants keep their own
+//                                  data — name+brand pairs: 147,857)
+//   distinct categories 366, of which 112,521 rows carry NO category
+//                                  (mostly Open Food Facts products).
+// The per-source/tier/category constants below are the SAME measurement.
+// Re-measure after any catalog refresh (the /api/catalog-foods route's
+// `total` is the live value; these constants are the pinned display face
+// guarded by src/lib/__tests__/catalog-constants.test.ts).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Total RECORDS in the open catalog (food_catalog) — measured 2026-12-05. */
+export const CATALOG_TOTAL_ROWS = 147_971;
+
+/** Distinct food NAMES in the open catalog (case-insensitive) — the
+ * honest second number the library page shows beside the record count
+ * («عدد الأطعمة الفريدة مقابل عدد السجلات» — they differ). */
+export const CATALOG_UNIQUE_NAMES = 128_988;
+
+/** The catalog rows that carry a category value (the rest are
+ * uncategorized — mostly Open Food Facts products). */
+export const CATALOG_CATEGORIZED_ROWS = 35_450;
+
+/** Rows in the open catalog with NO category value. */
+export const CATALOG_UNCATEGORIZED_ROWS = 112_521;
+
+/** The accuracy-tier badge labels (accuracy_tier — the F3-a contract:
+ * 1 curated · 2 foundation/survey · 3 sr-legacy/cnf · 4 crowd data). */
+export const CATALOG_TIER_LABELS: Record<number, { ar: string; en: string }> = {
+  1: { ar: "منسّق", en: "Curated" },
+  2: { ar: "مرجعي", en: "Foundation/Survey" },
+  3: { ar: "تراثي/كندي", en: "SR-Legacy/CNF" },
+  4: { ar: "بيانات مجتمع", en: "Crowd data" },
+};
+
+/**
+ * The browse filter's SOURCE groups — buckets over the raw `source`
+ * column values (measured: 11 distinct values, 2026-12-05). Grouping
+ * keeps the filter practical (5 honest choices, not 11 raw codes).
+ * `values` are the exact DB strings the API filters with (in.cs.).
+ */
+export type CatalogSourceGroup = {
+  id: string;
+  ar: string;
+  en: string;
+  values: string[];
+};
+
+export const CATALOG_SOURCE_GROUPS: CatalogSourceGroup[] = [
+  {
+    id: "usda",
+    ar: "USDA الأمريكي",
+    en: "USDA (US)",
+    values: ["usda_sr_legacy", "usda_foundation", "usda_fndds", "usda_branded"],
+  },
+  {
+    id: "off",
+    ar: "منتجات Open Food Facts",
+    en: "Open Food Facts products",
+    values: ["openfoodfacts"],
+  },
+  {
+    id: "cnf",
+    ar: "المركز الكندي CNF",
+    en: "Health Canada CNF",
+    values: ["cnf"],
+  },
+  {
+    id: "curated",
+    ar: "حزم Alkemos المنسّقة",
+    en: "Alkemos curated packs",
+    values: [
+      "curated_egypt-arab-foods",
+      "curated_ph-foods",
+      "curated_asian-dishes",
+      "curated_restaurant-chains",
+      "curated_global-dishes",
+    ],
+  },
+];
+
+/**
+ * The main browse CATEGORIES — the top 26 measured values that cover
+ * the categorized rows (rows with a category: 35,450). Arabic labels
+ * are honest translations of the source taxonomy; the select keeps the
+ * English original visible for exactness. `value` is the exact DB
+ * string; `count` is the measured row count (display hint, honest).
+ */
+export type CatalogCategoryOption = {
+  value: string;
+  ar: string;
+  en: string;
+  count: number;
+};
+
+export const CATALOG_MAIN_CATEGORIES: CatalogCategoryOption[] = [
+  { value: "Popcorn, Peanuts, Seeds & Related Snacks", ar: "مقرمشات وبذور", en: "Popcorn, Peanuts, Seeds & Snacks", count: 990 },
+  { value: "Cheese", ar: "أجبان", en: "Cheese", count: 949 },
+  { value: "Ice Cream & Frozen Yogurt", ar: "مثلجات", en: "Ice Cream & Frozen Yogurt", count: 903 },
+  { value: "Vegetables and Vegetable Products", ar: "خضروات", en: "Vegetables", count: 892 },
+  { value: "Candy", ar: "حلويات وسكاكر", en: "Candy", count: 733 },
+  { value: "Baked Products", ar: "مخبوزات", en: "Baked Products", count: 685 },
+  { value: "Cookies & Biscuits", ar: "بسكويت وكوكيز", en: "Cookies & Biscuits", count: 674 },
+  { value: "Chips, Pretzels & Snacks", ar: "شيبس ومقرمشات", en: "Chips, Pretzels & Snacks", count: 649 },
+  { value: "Breads & Buns", ar: "أرغفة وخبز برغر", en: "Breads & Buns", count: 625 },
+  { value: "Cakes, Cupcakes, Snack Cakes", ar: "كيك وكب كيك", en: "Cakes & Cupcakes", count: 599 },
+  { value: "Snack, Energy & Granola Bars", ar: "ألواح طاقة وجرانولا", en: "Snack & Energy Bars", count: 532 },
+  { value: "Fruit & Vegetable Juice, Nectars & Fruit Drinks", ar: "عصائر ونكتار", en: "Juices & Fruit Drinks", count: 526 },
+  { value: "Cereal", ar: "حبوب الإفطار", en: "Cereal", count: 507 },
+  { value: "Beef Products", ar: "منتجات لحم البقر", en: "Beef Products", count: 491 },
+  { value: "Sweets", ar: "حلويات وسكريات", en: "Sweets", count: 485 },
+  { value: "Pickles, Olives, Peppers & Relishes", ar: "مخللات وزيتون", en: "Pickles & Olives", count: 482 },
+  { value: "Poultry Products", ar: "منتجات الدواجن", en: "Poultry Products", count: 478 },
+  { value: "Beverages", ar: "مشروبات", en: "Beverages", count: 469 },
+  { value: "Finfish and Shellfish Products", ar: "أسماك ومأكولات بحرية", en: "Fish & Shellfish", count: 457 },
+  { value: "Salad Dressing & Mayonnaise", ar: "صلصات السلطة والمايونيز", en: "Salad Dressing & Mayo", count: 436 },
+  { value: "Dairy and Egg Products", ar: "ألبان وبيض", en: "Dairy & Egg Products", count: 431 },
+  { value: "Other Snacks", ar: "وجبات خفيفة أخرى", en: "Other Snacks", count: 426 },
+  { value: "Chocolate", ar: "شوكولاتة", en: "Chocolate", count: 407 },
+  { value: "Pre-Packaged Fruit & Vegetables", ar: "فواكه وخضروات معلبة", en: "Pre-Packaged Fruit & Veg", count: 397 },
+  { value: "Dips & Salsa", ar: "غموسات وصلصات", en: "Dips & Salsa", count: 393 },
+  { value: "Legumes and Legume Products", ar: "بقوليات", en: "Legumes", count: 376 },
+];
+
 /** Popular filter tag ids used by the public food list UI. */
 export const POPULAR_TAGS = ["high-protein", "low-carb", "keto-friendly", "vegan", "good-for-cutting", "good-for-bulking"];
 

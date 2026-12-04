@@ -8,7 +8,7 @@ import { Resources } from "@/components/hub-head-resources";
 export const metadata: Metadata = {
   title: "Food Database | Alkemos",
   description:
-    "Complete food database with calories and macros per 100g. Search foods, filter by protein/carbs/fat, and calculate the grams you need for your goals.",
+    "Complete food database with calories and macros per 100g: a curated 8,162-food library plus an open catalog of 147,971 food records. Search foods in English or Arabic, filter by protein/carbs/fat, and calculate the grams you need for your goals.",
   keywords: [
     "food database",
     "calories",

@@ -10,6 +10,14 @@ import { EngravedIcon } from "@/components/ThemeImg";
 // counts): the hub arrays moved to src/lib/tools-shared.ts — the single
 // source that also feeds the homepage «8+ Tools» proof chip. Same render.
 import { TOOLS, TOOL_LIBRARIES } from "@/lib/tools-shared";
+// FEATURE-DISCOVERY (2026-12-05): the nutrition-tools cluster — every
+// implemented nutrition feature gets its own entry with the honest
+// entitlement badge (free / with a free account / subscribers). The
+// single source is nutrition-tools-shared.ts (the TOOLS_COUNT pattern).
+import {
+  NUTRITION_TOOLS,
+  NUTRITION_ACCESS_LABELS,
+} from "@/lib/nutrition-tools-shared";
 // ORGANIC-GROWTH-P0-B (owner order 2026-11-19 — roadmap 10/P0-B + 07-§2):
 // the starting-lane sentences render from segment data so every tool they
 // name is a real crawlable <Link> (was plain text — the intent routing was
@@ -80,6 +88,27 @@ export default function ToolsPage() {
             <ToolCard key={tool.slug} tool={tool} isAr={isAr} />
           ))}
         </div>
+
+        {/* FEATURE-DISCOVERY (2026-12-05): the nutrition-tools cluster —
+            the implemented nutrition surfaces (diary · profile · catalog ·
+            planner · smart scanning · export) with the honest access
+            badge on every card: what works free, what needs an account,
+            what needs a subscription — visible, never buried. */}
+        <section className="mt-12" aria-labelledby="nutrition-tools-heading">
+          <h2 id="nutrition-tools-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">
+            {isAr ? "أدوات التغذية واليوميات" : "Nutrition & Diary Tools"}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm font-normal leading-relaxed text-[var(--muted-foreground)] md:text-base">
+            {isAr
+              ? "كل ميزة تغذية منفّذة في مكانها الطبيعي — سجّل يومك، تابع أهدافك، وامسح منتجاتك. الشارة على كل بطاقة تقول بصدق ما يحتاج حسابًا وما يحتاج اشتراكًا."
+              : "Every implemented nutrition feature in its natural place — log your day, track your targets, scan your products. The badge on each card says honestly what needs an account and what needs a subscription."}
+          </p>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {NUTRITION_TOOLS.map((tool) => (
+              <NutritionToolCard key={tool.nameEn} tool={tool} isAr={isAr} />
+            ))}
+          </div>
+        </section>
 
         {/* PRIORITY-PAGES Implementation 5 (2026-10-19, audit §A-1): the
             "where do I start?" guide — the audit's second gap for this
@@ -182,6 +211,62 @@ function ToolCard({ tool, isAr }: { tool: (typeof tools)[number]; isAr: boolean 
         </p>
       </div>
       {/* Chrome arrow (mission §6) */}
+      <span className="chrome-text shrink-0 text-2xl font-semibold" aria-hidden="true">
+        ›
+      </span>
+    </a>
+  );
+}
+
+// ─── FEATURE-DISCOVERY (2026-12-05): the nutrition-tool card — the
+// ToolCard render plus the honest ACCESS badge. The badge's wording and
+// color come from the shared single source (nutrition-tools-shared.ts,
+// the entitlement law: free / with a free account / subscribers). ───
+function NutritionToolCard({
+  tool,
+  isAr,
+}: {
+  tool: (typeof NUTRITION_TOOLS)[number];
+  isAr: boolean;
+}) {
+  // Locale-aware href (the diary/profile routes live under the app
+  // shell — the AR mirror prefix applies the same way).
+  const href = isAr ? `/ar${tool.href}` : tool.href;
+  const access = NUTRITION_ACCESS_LABELS[tool.access];
+  return (
+    <a
+      href={href}
+      className="marble-card group flex items-center gap-4 p-6 transition-transform duration-300 hover:-translate-y-0.5"
+    >
+      <EngravedIcon
+        name={tool.icon}
+        alt={isAr ? tool.nameAr : tool.nameEn}
+        size={56}
+        className="h-14 w-14 shrink-0"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-lg font-semibold tracking-tight text-[var(--text)]">
+            {isAr ? tool.nameAr : tool.nameEn}
+          </h3>
+          {/* The honest entitlement badge — colored by access level:
+              free = green, member = blue, paid = amber. */}
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
+              tool.access === "free"
+                ? "bg-[#34c759]/15 text-[#1d5f4a]"
+                : tool.access === "member"
+                  ? "bg-[#0071e3]/12 text-[#0071e3]"
+                  : "bg-[#8a6116]/15 text-[#8a6116]"
+            }`}
+          >
+            {isAr ? access.ar : access.en}
+          </span>
+        </div>
+        <p className="mt-1 text-sm font-normal text-[var(--muted-foreground)]">
+          {isAr ? tool.descAr : tool.descEn}
+        </p>
+      </div>
       <span className="chrome-text shrink-0 text-2xl font-semibold" aria-hidden="true">
         ›
       </span>

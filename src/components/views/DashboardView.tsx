@@ -251,6 +251,11 @@ export function DashboardView() {
     href?: string;
     onClick?: () => void;
   }> = [
+    // FEATURE-DISCOVERY (2026-12-05): the daily nutrition actions lead —
+    // the diary and the nutrition profile are the member's daily-use
+    // surfaces (they used to live only inside the account drawer).
+    { label: t("dash.logFoodToday"), href: "/diary" },
+    { label: t("dash.nutritionProfile"), href: "/nutrition-profile" },
     { label: t("dash.logWeightToday"), onClick: openWeightAdd },
     // The questionnaires entry is daily-use only while something is still
     // open (draft / needs_info / never filled) — the Phase 142 law keeps the

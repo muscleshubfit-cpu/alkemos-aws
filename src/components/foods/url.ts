@@ -15,6 +15,10 @@ export type FoodsQuery = {
   maxc: string;
   maxcal: string;
   page: number;
+  /** FEATURE-DISCOVERY (2026-12-05): the library page's TAB — "library"
+   * (default, the curated 8,162 grid) or "catalog" (the open 147,971
+   * catalog explorer). Shared ?q= — one search box, two layers. */
+  tab: "library" | "catalog";
 };
 
 export const EMPTY_FOODS_QUERY: FoodsQuery = {
@@ -25,6 +29,7 @@ export const EMPTY_FOODS_QUERY: FoodsQuery = {
   maxc: "",
   maxcal: "",
   page: 1,
+  tab: "library",
 };
 
 const FOOD_CATEGORIES = new Set([
@@ -51,6 +56,7 @@ export function parseFoodsQuery(
   const cat = one("cat");
   const tagsRaw = one("tags");
   const pageRaw = parseInt(one("page"), 10);
+  const tabRaw = one("tab");
   return {
     cat: FOOD_CATEGORIES.has(cat) ? cat : "all",
     q: one("q").slice(0, 60),
@@ -61,6 +67,7 @@ export function parseFoodsQuery(
     maxc: one("maxc").replace(/[^\d.]/g, "").slice(0, 5),
     maxcal: one("maxcal").replace(/[^\d.]/g, "").slice(0, 5),
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1,
+    tab: tabRaw === "catalog" ? "catalog" : "library",
   };
 }
 
@@ -83,6 +90,7 @@ export function buildFoodsHref(
   if (merged.maxc) params.set("maxc", merged.maxc);
   if (merged.maxcal) params.set("maxcal", merged.maxcal);
   if (merged.page > 1) params.set("page", String(merged.page));
+  if (merged.tab === "catalog") params.set("tab", "catalog");
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
 }

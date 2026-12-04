@@ -188,6 +188,15 @@ const DRAWER_GROUP_DEFS: MenuGroupDef[] = [
       { labelAr: "مكتبة الخطط الغذائية الجاهزة", labelEn: "Diet Plans", icon: Pizza, hrefAr: "/ar/diet-plan", hrefEn: "/diet-plan" },
       // Phase SEO-GEO-1 (2026-09-08): the collections hub entry point.
       { labelAr: "مجموعات الأطعمة", labelEn: "Food Collections", icon: Pizza, hrefAr: "/ar/collections/high-protein-foods", hrefEn: "/collections/high-protein-foods" },
+      // FEATURE-DISCOVERY (2026-12-05): the member nutrition surfaces join
+      // the Nutrition group — the diary and the nutrition profile were
+      // reachable ONLY through the account drawer (authed) or a button
+      // inside the diary itself. Guests land on the honest /auth gate.
+      // APP-SHELL LAW: these routes have NO /ar mirror (verified live:
+      // /ar/diary is 404) — hrefAr points at the SAME path (the app
+      // renders Arabic by the user's language context).
+      { labelAr: "يومية الطعام", labelEn: "Food Diary", icon: Utensils, hrefAr: "/diary", hrefEn: "/diary" },
+      { labelAr: "الملف الغذائي", labelEn: "Nutrition Profile", icon: Salad, hrefAr: "/nutrition-profile", hrefEn: "/nutrition-profile" },
     ],
   },
   // Group 4: Tools (dropdown — expandable to show the 5 standalone tools

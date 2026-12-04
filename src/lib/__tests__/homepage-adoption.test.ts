@@ -1098,7 +1098,9 @@ describe("TPL-REF-280 — the selective template-reference contract", () => {
     // joins the set — eleven in all.
     // ALKEMOS-STORE (VISIBILITY-PREVIEW 2026-11-26): the store
     // browse-all CTA joins the set — twelve in all.
-    expect(readAll().match(/className="chev rtl:rotate-180"/g)?.length).toBe(12);
+    // FEATURE-DISCOVERY (2026-12-05): the daily-nutrition band CTA joins
+    // the set — thirteen in all.
+    expect(readAll().match(/className="chev rtl:rotate-180"/g)?.length).toBe(13);
     expect(src).toContain('className="chev rtl:rotate-180" aria-hidden="true">›</span>');
   });
 

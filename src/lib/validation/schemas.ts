@@ -126,6 +126,26 @@ export const barcodeQuerySchema = z
   .trim()
   .regex(/^\d{8,14}$/, "Invalid barcode — 8 to 14 digits");
 
+/** FEATURE-DISCOVERY (2026-12-05): the catalog browse route's params —
+ *  /api/catalog-foods (the Food Library's catalog tab). Every bound is
+ *  the hostile-input guard (never a query contract): q may be EMPTY
+ *  (browse mode), the category string is the DB taxonomy value (≤120,
+ *  the same cap browseFoodCatalog enforces), and the source-group ids
+ *  resolve only through CATALOG_SOURCE_GROUPS (unknown ids are ignored
+ *  by the read path — an honest all-rows answer, never a 400). */
+export const catalogBrowseQuerySchema = z.object({
+  q: z.string().trim().max(MAX_QUERY_LEN).optional().default(""),
+  page: z.coerce.number().int().min(1).max(10_000).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(50).optional().default(20),
+  source: z.string().trim().max(40).optional(),
+  tier: z.coerce.number().int().min(1).max(4).optional(),
+  category: z.string().trim().max(120).optional(),
+  withCount: z
+    .enum(["0", "1"])
+    .optional()
+    .transform((v) => v !== "0"),
+});
+
 // ── VERCEL-USAGE cleanup (2026-09-16): exerciseNameSchema removed with
 //    its only consumer /api/exercise-image (dead route — zero callers
 //    since Batch 2 self-hosted exercise images under /images/exercises/;
