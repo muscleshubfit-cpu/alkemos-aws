@@ -23,6 +23,16 @@ import { describe, it, expect, vi } from "vitest";
  * Plus the zero-regression law: with NO diary sources the emission is
  * exactly aggregateNutritionPatterns' own (payload modulo the additive
  * `logs: 0` key).
+ *
+ * Plus the runner's read-failure laws (the review rounds): (a) the E1
+ * wholesale refresh is FAIL-CLOSED — a read failure on ANY required source
+ * (plans · meal_plans · external_plans · food_logs · the goal map) aborts
+ * the cycle BEFORE any write (the F5-هـ review round 2026-12-03, extended
+ * to meal_plans/external_plans by the 2026-12-04 round on bf0b9c74);
+ * (b) the E3 swap_volume reads are FAIL-CLOSED PER TYPE — a failed week
+ * OR total plan_swaps read skips that type's draft and upsert entirely
+ * (the previous row is kept, reported in errors[]) instead of upserting a
+ * fabricated zero (the 2026-12-04 review round on bf0b9c74).
  */
 
 import {
@@ -513,6 +523,23 @@ describe("runEvoWeeklyLearning — the diary feed end-to-end (criterion 2)", () 
  * incomplete input is not "less data", it is WRONG data replacing
  * good data. ── */
 
+/** The healthy runner dataset (module scope — shared by both read-failure
+ * law describes below): diaries + goal map, every read succeeds → the
+ * cycle would normally complete and wholesale-refresh E1. */
+const healthyRunnerTables = (): Record<string, Array<Record<string, unknown>>> => ({
+  fitness_questionnaires: [
+    { client_id: "member-1", data: { goal: "خسارة وزن" }, created_at: "2026-12-01T00:00:00Z" },
+  ],
+  plans: [],
+  meal_plans: [],
+  external_plans: [],
+  food_logs: [
+    { user_id: "member-1", log_date: "2026-12-01", calories: 1800, name: "Boiled eggs", name_ar: "بيض مسلوق" },
+    { user_id: "member-1", log_date: "2026-12-02", calories: 1900, name: "Boiled eggs", name_ar: "بيض مسلوق" },
+    { user_id: "member-1", log_date: "2026-12-03", calories: 2000, name: "Boiled eggs", name_ar: "بيض مسلوق" },
+  ],
+});
+
 describe("runEvoWeeklyLearning — the read-failure law (fail-closed before the E1 refresh)", () => {
   /** The table-chain mock (the E2E pattern above, parameterized): a
    * table named in `failing` answers EVERY read with
@@ -579,20 +606,10 @@ describe("runEvoWeeklyLearning — the read-failure law (fail-closed before the 
   });
 
   /** A healthy dataset: diaries + goal map (every read succeeds → the
-   * cycle would normally complete and wholesale-refresh E1). */
-  const healthyTables = (): Record<string, Array<Record<string, unknown>>> => ({
-    fitness_questionnaires: [
-      { client_id: "member-1", data: { goal: "خسارة وزن" }, created_at: "2026-12-01T00:00:00Z" },
-    ],
-    plans: [],
-    meal_plans: [],
-    external_plans: [],
-    food_logs: [
-      { user_id: "member-1", log_date: "2026-12-01", calories: 1800, name: "Boiled eggs", name_ar: "بيض مسلوق" },
-      { user_id: "member-1", log_date: "2026-12-02", calories: 1900, name: "Boiled eggs", name_ar: "بيض مسلوق" },
-      { user_id: "member-1", log_date: "2026-12-03", calories: 2000, name: "Boiled eggs", name_ar: "بيض مسلوق" },
-    ],
-  });
+   * cycle would normally complete and wholesale-refresh E1). Shared by
+   * this describe and the swap_volume law below (module-visible via the
+   * hoisted fixture `healthyRunnerTables`). */
+  const healthyTables = () => healthyRunnerTables();
 
   it("keeps the existing E1 patterns when the food_logs read fails — no delete, no insert (the named finding)", async () => {
     vi.resetModules();
@@ -621,6 +638,39 @@ describe("runEvoWeeklyLearning — the read-failure law (fail-closed before the 
     vi.doUnmock("@/lib/supabase/admin");
   });
 
+  // (The 2026-12-04 review round on bf0b9c74): the law is EVERY required
+  // source, so each of the two remaining plan sources gets its own
+  // independent test — not just the `plans` one above.
+  it("keeps the existing E1 patterns when the meal_plans read fails (a required plan source)", async () => {
+    vi.resetModules();
+    const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
+    vi.doMock("@/lib/supabase/admin", adminMockFactory(healthyTables(), new Set(["meal_plans"]), writes));
+    const { runEvoWeeklyLearning } = await import("@/lib/evo-learning-runner");
+    await expect(runEvoWeeklyLearning()).rejects.toThrow(
+      /required E1 source read failed.*\(meal_plans:/,
+    );
+    // the wholesale E1 refresh NEVER started — no delete, no insert, no
+    // upsert: the existing rows (every bucket) stay as-is.
+    expect(writes.deletes).toEqual([]);
+    expect(writes.inserts).toEqual([]);
+    expect(writes.upserts).toEqual([]);
+    vi.doUnmock("@/lib/supabase/admin");
+  });
+
+  it("keeps the existing E1 patterns when the external_plans read fails (a required plan source)", async () => {
+    vi.resetModules();
+    const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
+    vi.doMock("@/lib/supabase/admin", adminMockFactory(healthyTables(), new Set(["external_plans"]), writes));
+    const { runEvoWeeklyLearning } = await import("@/lib/evo-learning-runner");
+    await expect(runEvoWeeklyLearning()).rejects.toThrow(
+      /required E1 source read failed.*\(external_plans:/,
+    );
+    expect(writes.deletes).toEqual([]);
+    expect(writes.inserts).toEqual([]);
+    expect(writes.upserts).toEqual([]);
+    vi.doUnmock("@/lib/supabase/admin");
+  });
+
   it("keeps the existing E1 patterns when the goal-map read fails (goal attribution is a required source)", async () => {
     vi.resetModules();
     const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
@@ -632,6 +682,201 @@ describe("runEvoWeeklyLearning — the read-failure law (fail-closed before the 
     expect(writes.deletes).toEqual([]);
     expect(writes.inserts).toEqual([]);
     expect(writes.upserts).toEqual([]);
+    vi.doUnmock("@/lib/supabase/admin");
+  });
+});
+
+/* ── the swap_volume read-failure law (the 2026-12-04 review round on
+ * bf0b9c74): the E3 volume reads are FAIL-CLOSED PER TYPE — a failed week
+ * OR total plan_swaps read skips that swap type's draft AND upsert
+ * entirely, so the previous swap_volume row is KEPT (reported in
+ * errors[]); the healthy swap type and the E1 wholesale refresh continue.
+ * The closed bug: a failed read fell through as `count ?? 0`, so a
+ * half-healthy pair (one read failed, the other count > 0) UPSERTED a
+ * FABRICATED zero (last_week: 0 or total: 0) that REPLACED the previous
+ * swap_volume row — reading a failure as an honest zero. ── */
+
+describe("runEvoWeeklyLearning — the swap_volume read-failure law (fail-closed per type, previous rows kept)", () => {
+  /** The plan_swaps-aware table-chain mock (the read-failure pattern
+   * above, extended): the runner reads plan_swaps TWICE per swap type —
+   * the WEEKLY read carries `.gte("created_at", weekAgo)`, the TOTAL read
+   * does not — so a read is identified by its (kind, swap_type) pair.
+   * `failingReads` holds `"week:meal"` / `"total:meal"` /
+   * `"week:exercise"` / `"total:exercise"` keys; a named read answers
+   * { data: null, count: null, error }, every other read answers
+   * { data: <filtered>, count: <filtered length>, error: null } (the
+   * runner's count queries are head-only — the count IS the answer).
+   * Write attempts are recorded and checked per the law. */
+  const swapAdminMockFactory =
+    (
+      tableData: Record<string, Array<Record<string, unknown>>>,
+      failingReads: Set<string>,
+      writes: { deletes: unknown[]; inserts: unknown[]; upserts: unknown[] },
+    ) =>
+    () => ({
+      isSupabaseAdminConfigured: true,
+      supabaseAdmin: {
+        from: vi.fn((table: string) => {
+          const rows = () => tableData[table] ?? [];
+          const chain: Record<string, unknown> = {};
+          // [column, value, operator] — the operator matters for the
+          // WEEKLY read: its `.gte("created_at", weekAgo)` filter is a
+          // ≥ comparison (ISO strings compare lexicographically), not an eq.
+          const filters: Array<[string, unknown, "eq" | "gte" | "in"]> = [];
+          const applyFilters = () => {
+            let out = rows();
+            for (const [col, val, op] of filters) {
+              if (op === "eq") out = out.filter((r) => r[col] === val);
+              else if (op === "in") out = out.filter((r) => (val as unknown[]).includes(r[col]));
+              else out = out.filter((r) => String(r[col]) >= String(val));
+            }
+            return out;
+          };
+          chain.then = (onFulfilled: (v: unknown) => unknown) => {
+            const swapType = filters.find(([c]) => c === "swap_type")?.[1] as
+              | string
+              | undefined;
+            const kind = filters.some(([c]) => c === "created_at") ? "week" : "total";
+            const fails =
+              table === "plan_swaps" &&
+              swapType !== undefined &&
+              failingReads.has(`${kind}:${swapType}`);
+            const out = applyFilters();
+            return Promise.resolve(
+              fails
+                ? {
+                    data: null,
+                    count: null,
+                    error: { message: `simulated plan_swaps ${kind}(${swapType}) read failure` },
+                  }
+                : { data: out, count: out.length, error: null },
+            ).then(onFulfilled);
+          };
+          chain.select = vi.fn(() => chain);
+          chain.eq = vi.fn((c: string, v: unknown) => {
+            filters.push([c, v, "eq"]);
+            return chain;
+          });
+          chain.in = vi.fn((c: string, v: unknown) => {
+            filters.push([c, v, "in"]);
+            return chain;
+          });
+          chain.gte = vi.fn((c: string, v: unknown) => {
+            filters.push([c, v, "gte"]); // the week/total distinction + the ≥ filter itself
+            return chain;
+          });
+          for (const m of ["order", "limit"]) {
+            (chain as Record<string, unknown>)[m] = vi.fn(() => chain);
+          }
+          chain.delete = vi.fn(() => {
+            writes.deletes.push(table);
+            const del = {
+              in: vi.fn(() => ({
+                then: (onFulfilled: (v: unknown) => unknown) =>
+                  Promise.resolve({ data: null, error: null }).then(onFulfilled),
+              })),
+            };
+            return del;
+          });
+          chain.insert = vi.fn((vals: Array<Record<string, unknown>>) => {
+            for (const v of vals) writes.inserts.push({ ...v, __table: table });
+            return Promise.resolve({ data: null, error: null });
+          });
+          chain.upsert = vi.fn((vals: Array<Record<string, unknown>>) => {
+            for (const v of vals) writes.upserts.push({ ...v, __table: table });
+            return Promise.resolve({ data: null, error: null });
+          });
+          return chain;
+        }),
+      },
+    });
+
+  /** A healthy dataset WITH swap activity: the E1 required sources are
+   * healthy (the E2E fixture) and plan_swaps carries meal swaps (3 recent
+   * + 1 thirty-days-old → week 3 / total 4) and exercise swaps (2 recent
+   * → week 2 / total 2). The healthy exercise arm keeps its refresh in
+   * both tests below, proving the skip is PER TYPE. */
+  const swapTables = (): Record<string, Array<Record<string, unknown>>> => ({
+    ...healthyRunnerTables(),
+    plan_swaps: [
+      { swap_type: "meal", created_at: new Date().toISOString() },
+      { swap_type: "meal", created_at: new Date().toISOString() },
+      { swap_type: "meal", created_at: new Date().toISOString() },
+      {
+        swap_type: "meal",
+        created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+      },
+      { swap_type: "exercise", created_at: new Date().toISOString() },
+      { swap_type: "exercise", created_at: new Date().toISOString() },
+    ],
+  });
+
+  // The previous meal swap_volume row (say last week 5 / total 20) — the
+  // writes recorded by the mock prove whether it can be touched at all:
+  // the ONLY write path that can reach a swap_volume row is the upsert
+  // (the E1 wholesale delete is `.in("bucket", E1_BUCKETS)` —
+  // swap_volume is NOT in that family), so ZERO swap_volume/meal upserts
+  // means the previous row survived the failed read untouched.
+
+  it("keeps the previous swap_volume row when the WEEKLY plan_swaps read fails — no fabricated last_week: 0 upsert", async () => {
+    vi.resetModules();
+    const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
+    vi.doMock(
+      "@/lib/supabase/admin",
+      swapAdminMockFactory(swapTables(), new Set(["week:meal"]), writes),
+    );
+    const { runEvoWeeklyLearning } = await import("@/lib/evo-learning-runner");
+    const summary = await runEvoWeeklyLearning();
+
+    // the failure is reported honestly — the run ends red (ok=false →
+    // the runner script exits 1) and the error names the failed half.
+    expect(summary.errors).toEqual([
+      expect.stringMatching(/^plan_swaps\(week meal\): simulated plan_swaps week\(meal\) read failure$/),
+    ]);
+    expect(summary.ok).toBe(false);
+    // NO swap_volume draft was created for the failed type → no upsert
+    // can replace the previous meal row (the closed bug: last_week: 0
+    // fabricated from the failed read + the healthy total 4).
+    expect(writes.upserts.filter((r) => (r as Record<string, unknown>).bucket === "swap_volume" && (r as Record<string, unknown>).key === "meal")).toEqual([]);
+    // the healthy swap type refreshed independently (per-type law)
+    const exercise = writes.upserts.find(
+      (r) => (r as Record<string, unknown>).bucket === "swap_volume" && (r as Record<string, unknown>).key === "exercise",
+    ) as Record<string, unknown> | undefined;
+    expect(exercise).toBeDefined();
+    expect(exercise!.payload).toEqual({ last_week: 2, total: 2 });
+    expect(summary.swap_volume_rows).toBe(1);
+    // the E1 wholesale refresh still ran (only the swap_volume read failed)
+    expect(writes.deletes).toEqual(["evo_nutrition_patterns"]);
+    expect(writes.inserts.length).toBeGreaterThan(0);
+    vi.doUnmock("@/lib/supabase/admin");
+  });
+
+  it("keeps the previous swap_volume row when the TOTAL plan_swaps read fails — no fabricated total: 0 upsert", async () => {
+    vi.resetModules();
+    const writes = { deletes: [] as unknown[], inserts: [] as unknown[], upserts: [] as unknown[] };
+    vi.doMock(
+      "@/lib/supabase/admin",
+      swapAdminMockFactory(swapTables(), new Set(["total:meal"]), writes),
+    );
+    const { runEvoWeeklyLearning } = await import("@/lib/evo-learning-runner");
+    const summary = await runEvoWeeklyLearning();
+
+    expect(summary.errors).toEqual([
+      expect.stringMatching(/^plan_swaps\(total meal\): simulated plan_swaps total\(meal\) read failure$/),
+    ]);
+    expect(summary.ok).toBe(false);
+    // same law, other half: the weekly count (3) is healthy, but the
+    // failed total read must NOT be upserted as total: 0 — no draft at
+    // all for the failed type, the previous row is kept as-is.
+    expect(writes.upserts.filter((r) => (r as Record<string, unknown>).bucket === "swap_volume" && (r as Record<string, unknown>).key === "meal")).toEqual([]);
+    const exercise = writes.upserts.find(
+      (r) => (r as Record<string, unknown>).bucket === "swap_volume" && (r as Record<string, unknown>).key === "exercise",
+    ) as Record<string, unknown> | undefined;
+    expect(exercise).toBeDefined();
+    expect(exercise!.payload).toEqual({ last_week: 2, total: 2 });
+    expect(summary.swap_volume_rows).toBe(1);
+    expect(writes.deletes).toEqual(["evo_nutrition_patterns"]);
+    expect(writes.inserts.length).toBeGreaterThan(0);
     vi.doUnmock("@/lib/supabase/admin");
   });
 });

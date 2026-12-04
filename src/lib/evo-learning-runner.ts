@@ -32,9 +32,17 @@
  *     (plans · meal_plans · external_plans · food_logs · the goal map) now
  *     THROWS BEFORE THE FIRST WRITE: the existing patterns are KEPT
  *     untouched, the GHA run goes honestly RED, and the next healthy cycle
- *     refreshes them. The only soft degradation left is the E3 swap_volume
- *     read (UPSERTed, never wholesale-replaced — a failed read leaves the
- *     previous rows in place, reported in `errors[]`);
+ *     refreshes them;
+ *   - FAIL-CLOSED PER TYPE (the 2026-12-04 review round on bf0b9c74): the
+ *     E3 swap_volume reads are fail-closed per swap type too — a failed
+ *     week OR total plan_swaps read used to fall through as `count ?? 0`,
+ *     so a half-healthy pair (one read failed, the other count > 0)
+ *     UPSERTED a FABRICATED zero that REPLACED the previous swap_volume
+ *     row. Now either failed read skips that type's draft AND upsert
+ *     entirely: the previous row is kept as-is, the failure lands in
+ *     `errors[]` (the GHA run still ends honestly RED via the runner's
+ *     exit-1-on-errors law), and the other swap type refreshes
+ *     independently;
  *   - exemplar + swap_volume are UPSERTed on (bucket, key);
  *   - swap_removed / swap_added are NEVER touched here — they accumulate
  *     live from /api/plans/member-edit swap diffs.
@@ -119,8 +127,11 @@ async function loadGoalMap(): Promise<Map<string, string>> {
  * service-role config, a REQUIRED source read failure — the F5-هـ review
  * round: the wholesale E1 refresh is aborted BEFORE any write so the
  * existing patterns are kept — and failed writes) so the GHA runner can
- * exit honestly RED. The remaining soft degradation is the E3 swap_volume
- * read (UPSERTed, never wholesale-replaced) which lands in `errors[]`.
+ * exit honestly RED. The E3 swap_volume reads are fail-closed PER TYPE
+ * (the 2026-12-04 review round on bf0b9c74): a failed week or total read
+ * skips that type's draft and upsert — the previous row is kept — and the
+ * failure lands in `errors[]` (the runner still exits 1 while errors is
+ * non-empty, so the run shows red honestly until the reads are healthy).
  */
 export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) {
@@ -290,7 +301,14 @@ export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
     summary.exemplar = true;
   }
 
-  /* ── E3 (volume half): swap counts from plan_swaps ── */
+  /* ── E3 (volume half): swap counts from plan_swaps — FAIL-CLOSED per type
+   * (the 2026-12-04 review round on bf0b9c74): a failed read used to fall
+   * through as `count ?? 0`, so a half-healthy pair (the other read count
+   * > 0) upserted a FABRICATED zero that REPLACED the previous
+   * swap_volume row. Either failed read now skips the draft for THAT swap
+   * type entirely: no draft, no upsert — the previous row is kept as-is,
+   * the failure is reported in `errors[]`, and the other type refreshes
+   * independently. ── */
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   for (const swapType of ["meal", "exercise"] as const) {
     const [weekRes, totalRes] = await Promise.all([
@@ -306,6 +324,11 @@ export async function runEvoWeeklyLearning(): Promise<EvoLearningSummary> {
     ]);
     if (weekRes.error) summary.errors.push(`plan_swaps(week ${swapType}): ${weekRes.error.message}`);
     if (totalRes.error) summary.errors.push(`plan_swaps(total ${swapType}): ${totalRes.error.message}`);
+    // FAIL-CLOSED per type: with either read failed, the payload would
+    // carry a fabricated zero (last_week or total) — writing it would
+    // replace the previous row with wrong data. Skip the draft and the
+    // upsert for THIS type; keep the existing row untouched.
+    if (weekRes.error || totalRes.error) continue;
     const lastWeek = weekRes.count ?? 0;
     if (lastWeek > 0 || (totalRes.count ?? 0) > 0) {
       drafts.push({
