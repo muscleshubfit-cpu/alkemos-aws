@@ -55,9 +55,12 @@ describe("BILINGUAL-CONTENT Phase 2 — schema + consistency canaries", () => {
     // AR surface: same, Arabic.
     expect(arPage).toContain("getFAQSchema(MEMBERSHIPS_FAQ.ar)");
     // The seven questions exist in BOTH languages of the shared source
-    // (byte-stable — the verbatim-move law).
-    expect(MEMBERSHIPS_FAQ.en.length).toBe(7);
-    expect(MEMBERSHIPS_FAQ.ar.length).toBe(7);
+    // (byte-stable — the verbatim-move law). SITE-CONTENT-SYNC
+    // 2026-12-05: +3 deliberate pairs (the nutrition-wave surfaces:
+    // diary+barcode availability, the AI image-scan quota, the food-data
+    // sources) — 7 → 10 in BOTH languages, equal counts by law.
+    expect(MEMBERSHIPS_FAQ.en.length).toBe(10);
+    expect(MEMBERSHIPS_FAQ.ar.length).toBe(10);
     expect(read(FAQ_SOURCE)).toContain("Can I cancel anytime?");
     expect(read(FAQ_SOURCE)).toContain("هل يمكنني الإلغاء في أي وقت؟");
     // The one verified fix in the move: AR q3 is «برو» (Arabic), never

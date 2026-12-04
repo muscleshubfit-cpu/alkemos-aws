@@ -5,7 +5,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ShareButtons } from "@/components/ShareButtons";
 import { resolveAuthor } from "@/lib/authors";
 import {
-  DATA_CREDITS_ATTRIBUTION_AR as ATTRIBUTION,
+  // The attribution statement is the ENGLISH legal string (the ledger's
+  // §4 verbatim — the citation-format precedent: legal data, not AR
+  // prose); the AR copy around it stays MSA-clean with glosses.
+  DATA_CREDITS_ATTRIBUTION_EN as ATTRIBUTION,
   DATA_CREDITS_FAQ_AR,
   DATA_CREDITS_META as META,
   DATA_CREDITS_PATH as PATH_EN,
@@ -172,9 +175,9 @@ export default function DataCreditsArPage() {
             {section.id === "attribution" && (
               <div className="mt-6 rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-4" aria-label="نص الإسناد">
                 <p className="text-xs font-medium text-[var(--muted-foreground)]">
-                  إسناد قابل للنسخ (ODbL-1.0)
+                  نص الإسناد الرسمي (ODbL-1.0) — بالإنجليزية كما في سجل البيانات، قابل للنسخ
                 </p>
-                <p className="mt-1.5 text-sm font-normal leading-relaxed text-[var(--text)] select-all">
+                <p dir="ltr" className="mt-1.5 text-sm font-normal leading-relaxed text-[var(--text)] select-all">
                   {ATTRIBUTION}
                 </p>
               </div>

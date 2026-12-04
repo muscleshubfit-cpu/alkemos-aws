@@ -62,6 +62,20 @@ export const MEMBERSHIPS_FAQ: Record<"en" | "ar", MembershipsFaqItem[]> = {
       q: "Can I change my plan later?",
       a: "Yes, with no commitment: nothing auto-renews and there are no contracts — next cycle, pick any tier or stay on Free. And upgrading at any moment applies the higher tier's limits immediately, because limits derive from your active tier.",
     },
+    // SITE-CONTENT-SYNC 2026-12-05: the nutrition-wave member surfaces —
+    // every number from the implemented quotas (tier-limits.ts).
+    {
+      q: "What do I get with the food diary and barcode scanning?",
+      a: "Every signed-in member — free accounts included — gets the daily food diary: log meals across four periods with per-day calorie and macro totals, and scan product barcodes (EAN/UPC) while adding entries. The diary rides the unified food search, which also reaches a 147,971-row open catalog plus live product data.",
+    },
+    {
+      q: "What is the AI meal-photo scan quota?",
+      a: "AI meal-photo scanning and nutrition-label OCR are paid-membership features (Premium and above): every paid tier gets 2 scans per day, renewing daily — an independent budget that never touches your plan-generation quota or your swap quota. Failed scans never count.",
+    },
+    {
+      q: "Where do the food values come from?",
+      a: "A hand-curated 8,162-food bilingual library Alkemos owns and maintains, plus an open catalog compiled from openly-licensed public databases (USDA FoodData Central, Health Canada CNF, Open Food Facts). Every source and license is credited publicly on the data-credits page.",
+    },
   ],
   ar: [
     {
@@ -97,6 +111,20 @@ export const MEMBERSHIPS_FAQ: Record<"en" | "ar", MembershipsFaqItem[]> = {
     {
       q: "هل أستطيع تغيير الباقة لاحقًا؟",
       a: "نعم، وبلا أي التزام — لا تجديد تلقائي ولا عقود: في الدورة التالية اختر ما تشاء أو ابقَ على المجاني. وحين ترتقي في أي لحظة تسري حدود الباقة الأعلى فورًا، لأن الحدود تُشتق من باقتك الفعّالة.",
+    },
+    // SITE-CONTENT-SYNC 2026-12-05: مرايا أسطح الموجة — الأرقام من
+    // الحصص المنفذة (tier-limits.ts) لا مختلقة.
+    {
+      q: "ماذا أحصل عليه من يومية الطعام ومسح الباركود؟",
+      a: "كل عضو مسجّل الدخول — والمجانيون كذلك — يحصل على يومية الطعام اليومية: سجّل وجباتك في أربع فترات مع مجاميع السعرات والماكروز لكل يوم، وامسح باركود المنتجات (EAN/UPC) أثناء إضافة المدخلات. وتعمل اليومية فوق البحث الموحد للأطعمة، الذي يصل أيضًا إلى كتالوج مفتوح بـ147,971 صفًا مع بيانات منتجات حية.",
+    },
+    {
+      q: "كم حصة مسح صورة الوجبة بالذكاء الاصطناعي؟",
+      a: "مسح صورة الوجبة ومسح ملصق التغذية بالذكاء الاصطناعي ميزة للاشتراكات المدفوعة (بريميوم وأعلى): كل باقة مدفوعة تحصل على حصتين يوميًا تتجددان يوميًا — ميزانية مستقلة تمامًا لا تُمس حصة توليد الخطط ولا حصة التبديلات. والمسح الفاشل لا يُحتسب أبدًا.",
+    },
+    {
+      q: "من أين تأتي قيم الأطعمة؟",
+      a: "من مكتبة ثنائية اللغة بـ8,162 صنفًا منتقاة يدويًا يملكها Alkemos ويصونها، إضافة إلى كتالوج مفتوح مجمَّع من قواعد بيانات عامة مرخّصة بانفتاح (USDA FoodData Central، Health Canada CNF، Open Food Facts). كل مصدر ورخصة مُسند علنًا في صفحة مصادر البيانات.",
     },
   ],
 };

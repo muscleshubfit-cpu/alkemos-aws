@@ -25,6 +25,18 @@ export const FAQS_EN = [
   { q: "Is my data safe?", a: "Yes — access to your data is controlled at the database level itself: only you can view your records, along with the coach assigned to you (if any) and the authorized platform team when needed for support and operations." },
   { q: "What does a free account give me?", a: "Every plan you generate is saved to your account instead of staying on one device, synced across your devices, and manageable from your plans page. You also get your dashboard with progress tracking and questionnaires. Creating the account is free.", links: [{ label: "See the plans", href: "/memberships" }] },
   { q: "Is Alkemos mobile-friendly?", a: "Yes, fully responsive and installable as a PWA app on mobile." },
+  // SITE-CONTENT-SYNC 2026-12-05: the nutrition-wave member surfaces,
+  // stated by their implemented quotas (tier-limits.ts).
+  {
+    q: "Does Alkemos have a food diary and meal scanning?",
+    a: "Yes. Signed-in members get a daily food diary with barcode scanning (free accounts included), searching an 8,162-food curated library plus a 147,971-row open catalog. Paid memberships add AI meal-photo scanning and nutrition-label OCR — 2 scans a day, renewing daily, an independent budget from plan generation and swaps.",
+    links: [{ label: "See the tiers", href: "/memberships" }],
+  },
+  {
+    q: "Where do Alkemos food values come from?",
+    a: "A hand-curated bilingual library Alkemos maintains, plus an open catalog compiled from openly-licensed public databases (USDA FoodData Central, Health Canada CNF, Open Food Facts). Sources and licenses are credited publicly on the data-credits page.",
+    links: [{ label: "Data sources & credits", href: "/data-credits" }],
+  },
   { q: "When will I see results?", a: "Results vary by individual, consistency, starting point, and goals. Alkemos provides structured tools and guidance to help you make measurable progress over time." },
 ];
 
@@ -38,5 +50,16 @@ export const FAQS_AR = [
   { q: "هل بياناتي آمنة؟", a: "نعم — الوصول إلى بياناتك محكوم على مستوى قاعدة البيانات نفسها: لا يطّلع عليها إلا أنت، والمدرب المعيّن لك إن وُجد، وفريق المنصة المصرّح له عند الحاجة للدعم والتشغيل." },
   { q: "ماذا يمنحني الحساب المجاني؟", a: "كل خطة تولّدها تُحفظ في حسابك بدلًا من البقاء على جهاز واحد، وتتزامن عبر أجهزتك، وتديرها من صفحة خططي. كما تحصل على لوحتك الخاصة بمتابعة التقدم والاستبيانات. وإنشاء الحساب مجاني.", links: [{ label: "اطّلع على الباقات", href: "/ar/memberships" }] },
   { q: "هل المنصة متوافقة مع الجوال؟", a: "نعم، الموقع متجاوب بالكامل ويمكن تثبيته كتطبيق ويب تقدمي (PWA) على الجوال." },
+  // SITE-CONTENT-SYNC 2026-12-05: مرايا أسطح الموجة بحصصها المنفذة.
+  {
+    q: "هل لدى Alkemos يوميات طعام ومسح للوجبات؟",
+    a: "نعم. الأعضاء المسجّلون يحصلون على يومية طعام يومية بمسح الباركود (المجانيون مشمولون)، ببحث يصل إلى مكتبة منسّقة بـ8,162 صنف وكتالوج مفتوح بـ147,971 صفًا. والعضويات المدفوعة تضيف مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي — حصتان يوميًا تتجددان يوميًا، بميزانية مستقلة عن توليد الخطط والتبديلات.",
+    links: [{ label: "اطّلع على الباقات", href: "/ar/memberships" }],
+  },
+  {
+    q: "من أين تأتي قيم الأطعمة في Alkemos؟",
+    a: "من مكتبة ثنائية اللغة منتقاة يدويًا يصونها Alkemos، إضافة إلى كتالوج مفتوح مجمَّع من قواعد بيانات عامة مرخّصة بانفتاح (USDA FoodData Central، Health Canada CNF، Open Food Facts). المصادر والتراخيص مُسندة علنًا في صفحة مصادر البيانات.",
+    links: [{ label: "مصادر البيانات والإسناد", href: "/ar/data-credits" }],
+  },
   { q: "متى سأرى النتائج؟", a: "تختلف النتائج من شخص لآخر حسب الانتظام ونقطة البداية والأهداف. توفر Alkemos أدوات وإرشادًا منظمًا لمساعدتك على تحقيق تقدم قابل للقياس مع الوقت." },
 ];

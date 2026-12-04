@@ -33,7 +33,7 @@ export const DATA_CREDITS_META = {
     "How Alkemos credits its food data: the curated private library, the open ODbL catalog (USDA, Health Canada CNF, Open Food Facts), and the platform-authored CC0 Egyptian/Arab pack.",
   titleAr: "مصادر البيانات والإسناد — الكتالوج المفتوح خلف بحث الأطعمة",
   descriptionAr:
-    "كيف يُسند Alkemos بيانات الأطعمة: المكتبة المنسّقة الخاصة، والكتالوج المفتوح (USDA وCNF وOpen Food Facts)، وحزمة الأطعمة المصرية/العربية التي ألّفها الفريق برخصة CC0.",
+    "كيف يُسند Alkemos بيانات الأطعمة: المكتبة المنسّقة الخاصة، والكتالوج المفتوح (USDA، CNF، Open Food Facts)، وحزمة الأطعمة المصرية/العربية التي ألّفها الفريق برخصة النطاق العام (CC0).",
   h1En: "Data Sources & Credits",
   h1Ar: "مصادر البيانات والإسناد",
   introEn:
@@ -45,8 +45,6 @@ export const DATA_CREDITS_META = {
 /** The unified attribution statement — LICENSES-DATA.md §4 verbatim. */
 export const DATA_CREDITS_ATTRIBUTION_EN =
   "The food catalog is an Open Database (ODbL-1.0) compiled from: USDA FoodData Central (CC0), Health Canada CNF (Contains information licensed under the Open Government Licence – Canada), Open Food Facts (ODbL), and curated regional packs (ODbL/CC0).";
-export const DATA_CREDITS_ATTRIBUTION_AR =
-  "كتالوج الأطعمة قاعدة بيانات مفتوحة (ODbL-1.0) مجمَّع من: USDA FoodData Central‏ (CC0)، وHealth Canada CNF‏ (يحتوي معلومات مرخّصة برخصة الحكومة المفتوحة – كندا)، وOpen Food Facts‏ (ODbL)، وحزم إقليمية منسّقة (ODbL/CC0).";
 
 export type DataCreditSource = {
   nameEn: string;
@@ -63,19 +61,19 @@ export type DataCreditSource = {
 export const DATA_CREDIT_SOURCES: readonly DataCreditSource[] = [
   {
     nameEn: "USDA FoodData Central",
-    nameAr: "USDA FoodData Central",
+    nameAr: "مركز الغذاء بوزارة الزراعة الأمريكية (USDA FoodData Central)",
     licenseEn: "CC0 1.0 / public domain (US works)",
-    licenseAr: "CC0 1.0 / نطاق عام (أعمال أمريكية)",
+    licenseAr: "رخصة النطاق العام (CC0 1.0) لأعمال أمريكية",
     useEn: "Foundation and survey datasets in the open catalog — staple foods, branded foods, and nutrient references.",
     useAr: "مجموعات البيانات الأساسية والمسحية بالكتالوج المفتوح — الأطعمة الأساسية والأطعمة المعلّفة ومراجع المغذيات.",
     attributionEn: "Data from USDA FoodData Central",
-    attributionAr: "بيانات من USDA FoodData Central",
+    attributionAr: "بيانات من مركز الغذاء بوزارة الزراعة الأمريكية (USDA FoodData Central)",
   },
   {
     nameEn: "Health Canada — Canadian Nutrient File (CNF)",
-    nameAr: "Health Canada — الملف الكندي للمغذيات (CNF)",
+    nameAr: "الملف الكندي للمغذيات — هيئة الصحة الكندية (Health Canada CNF)",
     licenseEn: "Open Government Licence – Canada 2.0",
-    licenseAr: "رخصة الحكومة المفتوحة – كندا 2.0",
+    licenseAr: "رخصة الحكومة المفتوحة – كندا (OGL-Canada 2.0)",
     useEn: "Canadian nutrient-file rows in the open catalog — a national reference layer for common foods.",
     useAr: "صفوف الملف الكندي للمغذيات بالكتالوج المفتوح — طبقة مرجعية وطنية للأطعمة الشائعة.",
     attributionEn:
@@ -85,21 +83,21 @@ export const DATA_CREDIT_SOURCES: readonly DataCreditSource[] = [
   },
   {
     nameEn: "Open Food Facts",
-    nameAr: "Open Food Facts",
+    nameAr: "منصة المنتجات الغذائية المفتوحة (Open Food Facts)",
     licenseEn: "ODbL-1.0",
-    licenseAr: "ODbL-1.0",
+    licenseAr: "رخصة قواعد البيانات المفتوحة (ODbL-1.0)",
     useEn: "Packaged-product rows in the open catalog, plus a live lookup for packaged products during search and barcode scans.",
     useAr: "صفوف المنتجات المعلّفة بالكتالوج المفتوح، مع استعلام حي للمنتجات المعلّفة أثناء البحث ومسح الباركود.",
     attributionEn: "Data from Open Food Facts — https://world.openfoodfacts.org (ODbL)",
-    attributionAr: "بيانات من Open Food Facts — https://world.openfoodfacts.org (ODbL)",
+    attributionAr: "بيانات من منصة المنتجات الغذائية المفتوحة (Open Food Facts) — https://world.openfoodfacts.org (ODbL)",
   },
   {
     nameEn: "Curated regional packs (incl. the Alkemos Egyptian/Arab pack)",
     nameAr: "الحزم الإقليمية المنسّقة (ومنها حزمة الأطعمة المصرية/العربية من Alkemos)",
     licenseEn: "ODbL-1.0 / CC0 — per pack",
-    licenseAr: "ODbL-1.0 / CC0 — حسب الحزمة",
+    licenseAr: "حسب كل حزمة: رخصة قواعد البيانات المفتوحة (ODbL-1.0) أو النطاق العام (CC0)",
     useEn: "Region-tuned rows: the Egyptian/Arab pack is authored by the Alkemos team (232 foods) from documented sources and released CC0 — see the note below.",
-    useAr: "صفوف مضبوطة إقليميًا: حزمة الأطعمة المصرية/العربية ألّفها فريق Alkemos (232 صنفًا) من مصادر موثقة وأُصدرت برخصة CC0 — انظر الملاحظة أدناه.",
+    useAr: "صفوف مضبوطة إقليميًا: حزمة الأطعمة المصرية/العربية ألّفها فريق Alkemos (232 صنفًا) من مصادر موثقة وأُصدرت برخصة النطاق العام (CC0) — انظر الملاحظة أدناه.",
     attributionEn: "Per pack — see each pack's own attribution.",
     attributionAr: "حسب كل حزمة — لكل حزمة إسنادها الخاص.",
   },
@@ -127,19 +125,19 @@ export const DATA_CREDITS_SECTIONS = [
       "The catalog as a whole is an Open Database under ODbL-1.0. The single attribution sentence that covers it, quoted from the platform's data ledger:",
     ],
     paragraphsAr: [
-      "الكتالوج ككل قاعدة بيانات مفتوحة برخصة ODbL-1.0. جملة الإسناد الواحدة التي تغطيه، منقولة من سجل بيانات المنصة:",
+      "الكتالوج ككل قاعدة بيانات مفتوحة برخصة قواعد البيانات المفتوحة (ODbL-1.0). جملة الإسناد الرسمية الواحدة التي تغطيه (نص سجل بيانات المنصة الرسمي بالإنجليزية، منقول حرفيًا):",
     ],
   },
   {
     id: "egypt-pack",
     headingEn: "The Egyptian/Arab pack — authored here, released CC0",
-    headingAr: "حزمة الأطعمة المصرية/العربية — مؤلَّفة هنا ومُصدرة CC0",
+    headingAr: "حزمة الأطعمة المصرية/العربية — مؤلَّفة هنا ومُصدرة برخصة النطاق العام (CC0)",
     paragraphsEn: [
       "The 232-food Egyptian/Arab pack was authored by the Alkemos team, not copied: composition figures for composed dishes were computed ingredient-by-ingredient from documented sources (the platform's own nutrient reference, USDA equivalents), with live Open Food Facts used only as an independent verification reference on a sample — zero rows copied from it. The pack is dedicated to the public domain under CC0 1.0 by its authors.",
       "For the people who cook and eat these foods every day, that means the numbers on koshari, molokhia, feteer and 229 more carry a documented, citable provenance — in Arabic and English.",
     ],
     paragraphsAr: [
-      "حزمة الأطعمة المصرية/العربية (232 صنفًا) ألّفها فريق Alkemos ولم تُنسخ: قيم التركيب للأطباق المركّبة حُسبت مكونًا بمكون من مصادر موثقة (مرجع المغذيات الخاص بالمنصة ومكافئات وزارة الزراعة الأمريكية (USDA))، واستُخدمت منصة المنتجات الغذائية المفتوحة (Open Food Facts) مرجعَ تحقق مستقلًا على عينة فقط — صفر صفوف منسوخة منها. والحزمة مهداة إلى النطاق العام برخصة CC0 1.0 من مؤلفيها.",
+      "حزمة الأطعمة المصرية/العربية (232 صنفًا) ألّفها فريق Alkemos ولم تُنسخ: قيم التركيب للأطباق المركّبة حُسبت مكونًا بمكون من مصادر موثقة (مرجع المغذيات الخاص بالمنصة ومكافئات وزارة الزراعة الأمريكية (USDA))، واستُخدمت منصة المنتجات الغذائية المفتوحة (Open Food Facts) مرجعَ تحقق مستقلًا على عينة فقط — صفر صفوف منسوخة منها. والحزمة مهداة إلى النطاق العام برخصة النطاق العام (CC0 1.0) من مؤلفيها.",
       "لكل من يطهو هذه الأطعمة ويتناولها يوميًا، هذا يعني أن أرقام الكشري والملوخية والفطير و229 صنفًا غيرها تحمل مصدرًا موثقًا قابلًا للاستشهاد — بالعربية والإنجليزية.",
     ],
   },
@@ -180,7 +178,7 @@ export const DATA_CREDITS_FAQ_EN: ReadonlyArray<{ q: string; a: string }> = [
 export const DATA_CREDITS_FAQ_AR: ReadonlyArray<{ q: string; a: string }> = [
   {
     q: "هل كتالوج الأطعمة في Alkemos بيانات مفتوحة؟",
-    a: "طبقة الكتالوج المفتوح (147,971 صفًا) كذلك — قاعدة بيانات مفتوحة ODbL-1.0 مجمّعة من USDA FoodData Central وHealth Canada CNF وOpen Food Facts وحزم إقليمية منسّقة. أما المكتبة المنسّقة (8,162 صنفًا) فمنفصلة وتملكها المنصة. الطبقتان في جدولين مختلفين ولا تختلطان في التخزين.",
+    a: "طبقة الكتالوج المفتوح (147,971 صفًا) كذلك — قاعدة بيانات مفتوحة برخصة قواعد البيانات المفتوحة (ODbL-1.0) مجمّعة من مركز الغذاء بوزارة الزراعة الأمريكية (USDA FoodData Central)، والملف الكندي للمغذيات (Health Canada CNF)، ومنصة المنتجات الغذائية المفتوحة (Open Food Facts)، وحزم إقليمية منسّقة. أما المكتبة المنسّقة (8,162 صنفًا) فمنفصلة وتملكها المنصة. الطبقتان في جدولين مختلفين ولا تختلطان في التخزين.",
   },
   {
     q: "لماذا تعرض بعض نتائج البحث مستوى دقة؟",
@@ -188,7 +186,7 @@ export const DATA_CREDITS_FAQ_AR: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "هل يضيف Alkemos بيانات أطعمة من عنده؟",
-    a: "نعم — المنصة تؤلف وتصون المكتبة المنسّقة، وألّفت حزمة الأطعمة المصرية/العربية (232 صنفًا) من مصادر موثقة وأصدرتها CC0. ويمكن للأعضاء أيضًا حفظ أطعمة مخصصة لهم (مثلًا عند مسح باركود لا تعرفه القواعد)؛ تعيش مع حساب العضو ويراها هو والمدرب المسنَد له.",
+    a: "نعم — المنصة تؤلف وتصون المكتبة المنسّقة، وألّفت حزمة الأطعمة المصرية/العربية (232 صنفًا) من مصادر موثقة وأصدرتها برخصة النطاق العام (CC0). ويمكن للأعضاء أيضًا حفظ أطعمة مخصصة لهم (مثلًا عند مسح باركود لا تعرفه القواعد)؛ تعيش مع حساب العضو ويراها هو والمدرب المسنَد له.",
   },
   {
     q: "أين أقرأ التراخيص بالضبط؟",

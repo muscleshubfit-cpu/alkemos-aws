@@ -481,6 +481,58 @@ export const COMPARISON_ROWS: Array<{
     coaching: "16/شهر",
   },
   {
+    // SITE-CONTENT-SYNC 2026-12-05: the nutrition waves' member surfaces
+    // join the comparison table — every value from the implemented
+    // quotas (tier-limits.ts + memberships limits), never invented.
+    // F2-ج/F2-د: the AI image scans (meal photo + nutrition label) ride
+    // the independent paid daily quota (2/day, renewing daily).
+    feature: "مسح صورة الوجبة وملصق التغذية (AI)",
+    featureEn: "AI meal-photo & label scan",
+    free: "—",
+    premium: "حصتان/يوم",
+    pro: "حصتان/يوم",
+    coaching: "حصتان/يوم",
+  },
+  {
+    // F2-هـ: meal ideas bill the UNIFIED swap quota (the meal family) —
+    // the same 8/16 numbers above, never a parallel quota.
+    feature: "أفكار وجبات من متبقي ماكروزك اليوم",
+    featureEn: "Meal ideas from your remaining macros",
+    free: "—",
+    premium: "من حصة التبديلات",
+    pro: "من حصة التبديلات",
+    coaching: "من حصة التبديلات",
+  },
+  {
+    // F2-أ: the member food diary — any signed-in account, every tier
+    // (RLS-owned food_logs; no tier gate by design).
+    feature: "يومية الطعام اليومية",
+    featureEn: "Daily food diary",
+    free: "✓ بحساب مجاني",
+    premium: "✓",
+    pro: "✓",
+    coaching: "✓",
+  },
+  {
+    // F2-ب: barcode scanning in the diary (EAN/UPC with custom foods).
+    feature: "مسح الباركود",
+    featureEn: "Barcode scanning",
+    free: "✓ بحساب مجاني",
+    premium: "✓",
+    pro: "✓",
+    coaching: "✓",
+  },
+  {
+    // F5-د: the member's OWN data export (diary + measurements) as ONE
+    // RFC-4180 CSV — any signed-in account (10/hour rate limit).
+    feature: "تصدير بياناتك (يوميات + قياسات) CSV",
+    featureEn: "Export your data (diary + measurements) CSV",
+    free: "✓ بحساب مجاني",
+    premium: "✓",
+    pro: "✓",
+    coaching: "✓",
+  },
+  {
     feature: "ذاكرة EVO (أهدافك وتفضيلاتك)",
     featureEn: "EVO memory (your goals & preferences)",
     free: "✓ بحساب مجاني",
@@ -561,6 +613,9 @@ const CELL_TRANSLATIONS: Record<string, string> = {
   "3 وجبات، 1 حفظ": "3 meals, 1 save",
   "6 وجبات، 10 حفظ": "6 meals, 10 saves",
   "8 وجبات، 50 حفظ": "8 meals, 50 saves",
+  // SITE-CONTENT-SYNC 2026-12-05: the nutrition-wave member surfaces.
+  "حصتان/يوم": "2/day",
+  "من حصة التبديلات": "from the swap quota",
 };
 
 export function translateCell(value: string, isAr: boolean): string {
