@@ -116,8 +116,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "Food database size",
         labelAr: "حجم قاعدة الأطعمة",
-        alkemosValue: "8,162+ foods (USDA-backed + curated)",
-        alkemosValueAr: "8,162+ صنف غذائي (بمعايير USDA ومنسّقة بدقة)",
+        alkemosValue: "8,162+ curated library + 147,971-row open catalog behind unified search",
+        alkemosValueAr: "مكتبة منسّقة 8,162+ وكتالوج مفتوح 147,971 صفًا خلف البحث الموحد",
         competitorValue: "Millions (user-contributed, varying accuracy)",
         competitorValueAr: "ملايين الأصناف (مدخلات من المستخدمين بدقة متفاوتة)",
         outcome: "loss",
@@ -182,11 +182,11 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "Barcode scanner",
         labelAr: "ماسح الباركود",
-        alkemosValue: "Not available",
-        alkemosValueAr: "غير متوفر",
+        alkemosValue: "Yes — diary barcode scan (EAN/UPC, custom foods on miss)",
+        alkemosValueAr: "نعم — مسح باركود باليومية (EAN/UPC مع أطعمة مخصصة عند الغياب)",
         competitorValue: "Yes (extensive packaged-food database)",
         competitorValueAr: "نعم (قاعدة واسعة من الأطعمة المعلّبة)",
-        outcome: "loss",
+        outcome: "tie",
       },
       {
         labelEn: "Personal coaching",
@@ -217,7 +217,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "Where MyFitnessPal wins",
         paragraphs: [
-          "MyFitnessPal has the largest food database on the internet — millions of user-contributed entries, including restaurant meals, packaged foods, and regional brands. If your primary goal is calorie tracking and you eat a lot of packaged foods, MyFitnessPal's barcode scanner (premium feature) and 14-million-food database are unmatched. Alkemos's 8,162+-food database is curated and USDA-backed for accuracy, but it cannot compete on raw count.",
+          "MyFitnessPal has the largest food database on the internet — millions of user-contributed entries, including restaurant meals, packaged foods, and regional brands. If your primary goal is calorie tracking and you eat a lot of packaged foods, MyFitnessPal's barcode scanner (premium feature) and 14-million-food database are unmatched. Alkemos pairs an 8,162+-food curated library with a 147,971-row open catalog behind its unified food search (plus live product data), but it cannot compete on raw count.",
           "MyFitnessPal also has a 20-year head start on mobile UX. The app is polished, syncs with every wearable (Apple Watch, Garmin, Fitbit), and has social features that Alkemos does not (friend feeds, challenges). If you want a pure tracker that integrates with your existing fitness ecosystem, MyFitnessPal remains the safer bet.",
         ],
       },
@@ -241,7 +241,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "أين يتفوّق MyFitnessPal",
         paragraphs: [
-          "MyFitnessPal يملك أكبر قاعدة أطعمة على الإنترنت — ملايين المدخلات المُساهمة من المستخدمين، بما في ذلك وجبات المطاعم، الأطعمة المُعلّبة، والعلامات الإقليمية. إذا كان هدفك الأساسي تتبّع السعرات وتتناول الكثير من الأطعمة المُعلّبة، ماسح الباركود في MyFitnessPal (ميزة مدفوعة) وقاعدة الـ14 مليون طعام لا تُضاهى. قاعدة الـ8,162+ صنفًا غذائيًا في Alkemos مُختارة ومستندة لـ USDA للدقّة، لكنها لا تنافس في حجم القاعدة الخام.",
+          "MyFitnessPal يملك أكبر قاعدة أطعمة على الإنترنت — ملايين المدخلات المُساهمة من المستخدمين، بما في ذلك وجبات المطاعم، الأطعمة المُعلّبة، والعلامات الإقليمية. إذا كان هدفك الأساسي تتبّع السعرات وتتناول الكثير من الأطعمة المُعلّبة، ماسح الباركود في MyFitnessPal (ميزة مدفوعة) وقاعدة الـ14 مليون طعام لا تُضاهى. Alkemos يجمع مكتبة منسّقة بـ8,162+ صنفًا مع كتالوج مفتوح بـ147,971 صفًا خلف البحث الموحد (مع بيانات منتجات حية)، لكنها لا تنافس في حجم القاعدة الخام.",
           "لدى MyFitnessPal أيضًا نحو عشرين عامًا من السبق في تجربة الاستخدام على الجوال. التطبيق مصقول، يتزامن مع كل ساعة ذكية (Apple Watch، Garmin، Fitbit)، وله ميزات اجتماعية لا يملكها Alkemos (موجز منشورات الأصدقاء، التحدّيات). إذا كنت تريد متتبّعًا خالصًا يتكامل مع نظام لياقتك الحالي، MyFitnessPal يبقى الخيار الأكثر أمانًا.",
         ],
       },
@@ -334,8 +334,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "Nutrition tracking",
         labelAr: "تتبّع التغذية",
-        alkemosValue: "8,162+ food database + AI meal planner",
-        alkemosValueAr: "قاعدة 8,162+ صنف غذائي + مخطط وجبات بالذكاء الاصطناعي",
+        alkemosValue: "8,162+ food database + member food diary with barcode & AI scan",
+        alkemosValueAr: "قاعدة 8,162+ صنف غذائي + يوميات عضو بمسح باركود ومسح ذكي",
         competitorValue: "AI Nutrition Coach (meal plans & recipes — no food tracking)",
         competitorValueAr: "مدرب تغذية ذكي (خطط وجبات ووصفات — بلا تتبّع للطعام)",
         outcome: "win",
@@ -642,9 +642,13 @@ export const COMPARISONS: Comparison[] = [
   //    NCCDB/USDA-sourced curated database; barcode + photo logging;
   //    ShareASale affiliate program; no exercise library, no workout
   //    programs, no AI-coach chat, no Arabic UI).
-  //    HONESTY NOTE: Cronometer genuinely wins the pure nutrition-logging
-  //    rows (4 losses below) — Alkemos has no daily food diary, no barcode
-  //    scanner, and no micronutrient tracking; do not soften those cells.
+  //    HONESTY NOTE (updated SITE-CONTENT-SYNC 2026-12-05 — the nutrition
+  //    waves shipped): Alkemos now runs a member food diary (F2-أ) with
+  //    barcode scanning (F2-ب) and AI meal-photo + label OCR scanning on
+  //    paid tiers (F2-ج/F2-د), so the diary and barcode rows below are
+  //    honest win/tie cells. Cronometer genuinely keeps the data-depth
+  //    rows (curated NCCDB database, 80+ micronutrients); do not soften
+  //    those two cells.
   // ==========================================================================
   {
     slug: "alkemos-vs-cronometer",
@@ -660,60 +664,71 @@ export const COMPARISONS: Comparison[] = [
     h1En: "Alkemos vs Cronometer",
     h1Ar: "Alkemos مقابل Cronometer",
     introEn:
-      "Alkemos and Cronometer overlap on food data and macro planning but serve different core jobs. Cronometer is a nutrition tracker built for data depth — a curated NCCDB/USDA database and 80+ tracked micronutrients in a daily food diary. Alkemos is a complete training-and-nutrition platform — exercise instruction, workout programs, an AI coach, and meal planning with live macro totals, fully bilingual in English and Arabic. This page breaks down where each one wins so you can pick by your actual goal.",
+      "Alkemos and Cronometer overlap on food data and macro planning but serve different core jobs. Cronometer is a nutrition tracker built for data depth — a curated NCCDB/USDA database and 80+ tracked micronutrients in a daily food diary. Alkemos is a complete training-and-nutrition platform — exercise instruction, workout programs, an AI coach, meal planning with live macro totals, and a member food diary with barcode and AI photo scanning, fully bilingual in English and Arabic. This page breaks down where each one wins so you can pick by your actual goal.",
     introAr:
-      "Alkemos و Cronometer يتقاطعان في بيانات الأطعمة وتخطيط الماكروز لكنهما يخدمان هدفين مختلفين. Cronometer متتبّع تغذية مبني لعمق البيانات — قاعدة منسّقة من مصادر NCCDB وUSDA وأكثر من 80 مغذيًا دقيقًا في يوميات طعام يومية. Alkemos منصة كاملة للتدريب والتغذية — شرح تمارين، برامج تدريب، مدرب ذكاء اصطناعي، وتخطيط وجبات بمجاميع ماكروز حيّة، وثنائية اللغة بالكامل بالعربية والإنجليزية. هذه الصفحة تُفصّل أين يتفوّق كل منهما لتختار حسب هدفك الفعلي.",
+      "Alkemos و Cronometer يتقاطعان في بيانات الأطعمة وتخطيط الماكروز لكنهما يخدمان هدفين مختلفين. Cronometer متتبّع تغذية مبني لعمق البيانات — قاعدة منسّقة من مصادر NCCDB وUSDA وأكثر من 80 مغذيًا دقيقًا في يوميات طعام يومية. Alkemos منصة كاملة للتدريب والتغذية — شرح تمارين، برامج تدريب، مدرب ذكاء اصطناعي، تخطيط وجبات بمجاميع ماكروز حيّة، ويوميات عضو بمسح باركود ومسح ذكي بالصور، وثنائية اللغة بالكامل بالعربية والإنجليزية. هذه الصفحة تُفصّل أين يتفوّق كل منهما لتختار حسب هدفك الفعلي.",
     descriptionEn:
       "Alkemos vs Cronometer 2026: micronutrient tracking, food diary, exercise library, AI coach, pricing, Arabic support, and which fits your goal.",
     descriptionAr:
       "مقارنة Alkemos مقابل Cronometer 2026: تتبّع المغذيات الدقيقة، يوميات الطعام، مكتبة التمارين، المدرب الذكي، الأسعار، الدعم العربي، وأيهما يناسب هدفك.",
 
     verdictEn:
-      "Pick Cronometer if nutrition data depth is your whole world — a verified food database, 80+ micronutrients, and a daily diary with barcode and photo logging. Pick Alkemos if you want training and nutrition in one platform — exercise instruction, workout programs, AI planning and coaching, meal planning with live macro totals — especially if you read Arabic.",
+      "Pick Cronometer if nutrition data depth is your whole world — a verified food database and 80+ micronutrients tracked through every diary entry. Pick Alkemos if you want training and nutrition in one platform — exercise instruction, workout programs, AI planning and coaching, meal planning with live macro totals, and a daily food diary with barcode and AI photo scan — especially if you read Arabic.",
     verdictAr:
-      "اختر Cronometer إذا كان عمق بيانات التغذية هو عالمك كله — قاعدة أطعمة موثّقة، أكثر من 80 مغذيًا دقيقًا، ويوميات يومية بمسح باركود وتسجيل بالصور. اختر Alkemos إذا أردت التدريب والتغذية في منصة واحدة — شرح تمارين، برامج تدريب، تخطيط ومدرب بالذكاء الاصطناعي، وتخطيط وجبات بمجاميع ماكروز حيّة — خاصة إذا كنت تقرأ بالعربية.",
+      "اختر Cronometer إذا كان عمق بيانات التغذية هو عالمك كله — قاعدة أطعمة موثّقة وأكثر من 80 مغذيًا دقيقًا يُتتبّع عبر كل مدخل في اليوميات. اختر Alkemos إذا أردت التدريب والتغذية في منصة واحدة — شرح تمارين، برامج تدريب، تخطيط ومدرب بالذكاء الاصطناعي، تخطيط وجبات بمجاميع ماكروز حيّة، ويوميات طعام يومية بمسح باركود ومسح ذكي بالصور — خاصة إذا كنت تقرأ بالعربية.",
 
     rows: [
       {
-        // Honest loss: Cronometer's NCCDB/USDA-sourced database is curated
-        // by dietitians and widely cited as the accuracy standard.
+        // Still Cronometer's honest win: its NCCDB/USDA-sourced database is
+        // curated by dietitians and cited as the accuracy standard. Alkemos
+        // now pairs the curated 8,162+ private library with a 147,971-row
+        // open catalog (USDA/CNF/OFF) behind unified search (SITE-CONTENT-SYNC
+        // 2026-12-05) — breadth, not a dietitian-curated single database.
         labelEn: "Nutrition-data accuracy",
         labelAr: "دقّة بيانات التغذية",
-        alkemosValue: "8,162+ foods (USDA-backed + curated)",
-        alkemosValueAr: "8,162+ صنف غذائي (بمعايير USDA ومنسّقة بدقة)",
+        alkemosValue: "8,162+ curated library + 147,971-row open catalog (USDA/CNF/OFF) behind unified search",
+        alkemosValueAr: "مكتبة منسّقة 8,162+ وكتالوج مفتوح 147,971 صفًا (USDA/CNF/OFF) خلف البحث الموحد",
         competitorValue: "Curated NCCDB/USDA database — the accuracy benchmark",
         competitorValueAr: "قاعدة منسّقة من مصادر NCCDB و USDA — معيار الدقّة",
         outcome: "loss",
       },
       {
-        // Honest loss: Alkemos foods carry calories/protein/carbs/fat only.
+        // Still Cronometer's honest win on breadth: 80+ tracked micros on
+        // every entry vs Alkemos's 18 micronutrients shown where the source
+        // row carries them (the diary/search surfaces — F1-ب); the curated
+        // library pages show macros only.
         labelEn: "Micronutrient tracking",
         labelAr: "تتبّع المغذيات الدقيقة",
-        alkemosValue: "Macros only (calories, protein, carbs, fat)",
-        alkemosValueAr: "الماكروز فقط (سعرات، بروتين، كربوهيدرات، دهون)",
+        alkemosValue: "18 micronutrients where the source carries them (diary & search); library pages show macros",
+        alkemosValueAr: "18 مغذيًا دقيقًا حيث يحملها المصدر (اليومية والبحث)؛ صفحات المكتبة بالماكروز",
         competitorValue: "80+ micronutrients (vitamins, minerals, amino acids)",
         competitorValueAr: "أكثر من 80 مغذيًا دقيقًا (فيتامينات، معادن، أحماض أمينية)",
         outcome: "loss",
       },
       {
-        // Honest loss: Alkemos plans meals with live macro totals but has
-        // no daily intake diary (verified product inventory 2026-09-30).
+        // SITE-CONTENT-SYNC 2026-12-05: the member food diary shipped
+        // (food_logs, F2-أ) — this row flips to an honest Alkemos win:
+        // both platforms run full diaries; Alkemos adds AI meal-photo
+        // scan + nutrition-label OCR on paid tiers (F2-ج/F2-د).
         labelEn: "Daily food logging",
         labelAr: "تسجيل الطعام اليومي",
-        alkemosValue: "Meal planning with live macro totals (no intake diary)",
-        alkemosValueAr: "تخطيط وجبات بمجاميع ماكروز حيّة (بلا يوميات طعام)",
+        alkemosValue: "Member food diary — barcode scan + AI meal-photo & label scan (paid tiers)",
+        alkemosValueAr: "يوميات عضو كاملة — مسح باركود + مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي (للاشتراكات المدفوعة)",
         competitorValue: "Full daily food diary with barcode + photo logging",
         competitorValueAr: "يوميات طعام كاملة بمسح باركود وتسجيل بالصور",
-        outcome: "loss",
+        outcome: "win",
       },
       {
+        // SITE-CONTENT-SYNC 2026-12-05: the diary barcode scanner shipped
+        // (F2-ب — EAN/UPC normalized, catalog + live product fallback,
+        // member custom foods on a miss) — an honest tie now.
         labelEn: "Barcode scanner",
         labelAr: "ماسح الباركود",
-        alkemosValue: "Not available",
-        alkemosValueAr: "غير متوفر",
+        alkemosValue: "Yes — diary barcode scan (EAN/UPC, custom foods on miss)",
+        alkemosValueAr: "نعم — مسح باركود باليومية (EAN/UPC مع أطعمة مخصصة عند الغياب)",
         competitorValue: "Yes (packaged-food scanning)",
         competitorValueAr: "نعم (مسح الأطعمة المعلّبة)",
-        outcome: "loss",
+        outcome: "tie",
       },
       {
         labelEn: "Exercise library",
@@ -812,14 +827,14 @@ export const COMPARISONS: Comparison[] = [
         heading: "Where Cronometer wins",
         paragraphs: [
           "Cronometer is the accuracy pick for nutrition logging, and it earns that reputation honestly. Its food database is curated from NCCDB and USDA sources rather than crowdsourced, and every food carries a full micronutrient profile — 80+ vitamins, minerals, and amino acids — so you can see not just your calories and macros but your iron, vitamin D, and omega-3 intake too. If you are managing a deficiency, working with a dietitian, or simply want lab-grade nutrition data, nothing in this comparison matches it.",
-          "The daily logging workflow is also more mature. A food diary with barcode scanning and (on Gold) photo logging makes tracking an actual meal fast, and the free tier already includes the core tracking experience. Gold at $10.99/month or $59.99/year is cheaper than Alkemos Premium, and adds deeper reports, custom nutrient targets, and blood-test imports. For a pure nutrition tracker, Cronometer is simply the more focused tool.",
+          "The logging workflow also stays deeper on the nutrition side: every diary entry is matched against the full micronutrient set, and the free tier already includes the core tracking experience. Gold at $10.99/month or $59.99/year is cheaper than Alkemos Premium, and adds deeper reports, custom nutrient targets, and blood-test imports. For a pure nutrition tracker, Cronometer is simply the more focused tool.",
         ],
       },
       {
         heading: "Where Alkemos wins",
         paragraphs: [
           "Alkemos wins on everything that happens outside the food diary. Cronometer has no exercise library, no workout programs, and no AI coach — exercise appears only as a calorie-burn entry. Alkemos ships 868+ exercises with step-by-step instructions, ready-made programs for home and gym, and the EVO AI coach that builds personalized nutrition and workout plans, suggests meal and exercise swaps, and answers your questions 24/7. If your goal is a training plan plus a nutrition plan in one place, Alkemos covers both sides of the equation.",
-          "The nutrition side is planned rather than logged. The free meal planner lets you build meals from an 8,162+ food database with live calorie and macro totals per meal and per day, the AI meal planner generates a full day of eating in grams from your calorie target, and the macro calculator sets your protein/carb/fat split before you plan. Alkemos does not pretend to be a micronutrient diary — it is a planning platform with real food data, and the honest split is spelled out in the table above.",
+          "The nutrition side now covers both planning and logging. The free meal planner builds meals from an 8,162+ curated library with live calorie and macro totals per meal and per day; signed-in members get a daily food diary with barcode scanning, and paid tiers add AI meal-photo scanning and nutrition-label OCR. Alkemos is not a micronutrient-depth tracker — Cronometer keeps that crown — but it is a planning platform with real food data and a working diary, and the honest split is spelled out in the table above.",
           "Arabic speakers again have no real choice: Cronometer ships no Arabic interface, while Alkemos is fully bilingual with native RTL — Arabic exercise names, Arabic food names, and an Arabic AI coach. Personal coaching at $39.99/month with a real coach is also something Cronometer does not offer at any price.",
         ],
       },
@@ -836,14 +851,14 @@ export const COMPARISONS: Comparison[] = [
         heading: "أين يتفوّق Cronometer",
         paragraphs: [
           "Cronometer هو الخيار الأدق لتسجيل التغذية، وسمعته هذه مكتسبة بصدق. قاعدة أطعمته منسّقة من مصادر NCCDB و USDA لا من إسهامات الجمهور، وكل صنف غذائي يحمل ملفًا كاملًا للمغذيات الدقيقة — أكثر من 80 فيتامينًا ومعدنًا وحمضًا أمينيًا — فلا ترى سعراتك وماكروزك فقط بل حديدك وفيتامين د وأوميغا-3 أيضًا. إن كنت تتابع نقصًا غذائيًا أو تعمل مع أخصائي تغذية أو تريد ببساطة بيانات تغذية بجودة المختبر، لا يضاهيه شيء في هذه المقارنة.",
-          "سير عمل التسجيل اليومي أنضج أيضًا. يوميات طعام بمسح باركود وتسجيل بالصور (على Gold) تجعل تسجيل وجبة فعلية سريعًا، والفئة المجانية تشمل تجربة التتبّع الأساسية أصلًا. Gold بسعر $10.99 شهريًا أو $59.99 سنويًا أرخص من Alkemos Premium، ويضيف تقارير أعمق وأهدافًا مخصّصة للمغذيات واستيراد تحاليل الدم. كمتتبّع تغذية خالص، Cronometer أداة أكثر تركيزًا ببساطة.",
+          "يبقى سير التسجيل أعمق من جهة التغذية: كل مدخل في اليوميات يُطابَق مع مجموعة المغذيات الدقيقة كاملة، والفئة المجانية تشمل تجربة التتبّع الأساسية أصلًا. Gold بسعر $10.99 شهريًا أو $59.99 سنويًا أرخص من Alkemos Premium، ويضيف تقارير أعمق وأهدافًا مخصّصة للمغذيات واستيراد تحاليل الدم. كمتتبّع تغذية خالص، Cronometer أداة أكثر تركيزًا ببساطة.",
         ],
       },
       {
         heading: "أين يتفوّق Alkemos",
         paragraphs: [
           "Alkemos يتفوّق في كل ما يحدث خارج يوميات الطعام. Cronometer بلا مكتبة تمارين ولا برامج تدريب ولا مدرب ذكاء اصطناعي — التمرين يظهر لديه كقياس حرق سعرات فقط. Alkemos يُقدّم 868+ تمرينًا بشرح خطوة بخطوة، برامج جاهزة للمنزل والنادي، ومدرب EVO الذكي الذي يبني خطط تغذية وتمارين مخصّصة، ويقترح تبديلات للوجبات والتمارين، ويُجيب على أسئلتك على مدار الساعة. إذا كان هدفك خطة تدريب وخطة تغذية في مكان واحد، Alkemos يغطّي جانبي المعادلة.",
-          "جانب التغذية لدينا مخطَّط لا مسجَّل. مخطط الوجبات المجاني يتيح بناء وجباتك من قاعدة 8,162+ صنفًا غذائيًا بمجاميع سعرات وماكروز حيّة لكل وجبة ولكل يوم، ومخطط الوجبات بالذكاء الاصطناعي يولّد يومًا كاملًا بالغرامات من رقم سعراتك، وحاسبة الماكروز تضبط توزيع البروتين والكربوهيدرات والدهون قبل التخطيط. Alkemos ليس يوميات مغذيات دقيقة — بل منصة تخطيط ببيانات أطعمة حقيقية، والفصل الصادق موضّح بالجدول أعلاه.",
+          "جانب التغذية الآن يغطّي التخطيط والتسجيل معًا. مخطط الوجبات المجاني يبني وجباتك من مكتبة منسّقة 8,162+ صنفًا بمجاميع سعرات وماكروز حيّة لكل وجبة ولكل يوم؛ والأعضاء المسجّلون يحصلون على يوميات طعام يومية بمسح الباركود، وتضيف الاشتراكات المدفوعة مسح صورة الوجبة بالذكاء الاصطناعي ومسح ملصق التغذية. Alkemos ليس متتبّع مغذيات دقيقة بعمق كرونوميتر — Cronometer يحفظ هذا اللقب — لكنه منصة تخطيط ببيانات أطعمة حقيقية ويوميات عاملة، والفصل الصادق موضّح بالجدول أعلاه.",
           "الناطقون بالعربية مرة أخرى بلا خيار حقيقي: Cronometer لا يُصدر واجهة عربية، بينما Alkemos ثنائي اللغة بالكامل بدعم RTL أصلي — أسماء تمارين بالعربية، أسماء أطعمة بالعربية، ومدرب ذكاء اصطناعي عربي. والتدريب الخاص ($39.99 شهريًا) مع مدرب حقيقي خدمة أيضًا لا يُقدّمها Cronometer بأي سعر.",
         ],
       },

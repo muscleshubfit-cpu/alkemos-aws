@@ -20,18 +20,23 @@ import { AffiliateStoreSuggestStrip } from "@/components/affiliate-store/Affilia
  * /ar/auth — a 404 (auth has no Arabic mirror). Both now point to
  * /auth, the only real route.
  *
- * HONESTY LAW (capability inventory 2026-09-30): every claim below maps
+ * HONESTY LAW (capability inventory re-verified SITE-CONTENT-SYNC
+ * 2026-12-05 — the nutrition waves shipped): every claim below maps
  * to a shipped feature —
  *   - Macro calculator: free targets in protein/carbs/fat.
- *   - Meal planner: build meals from 8,162+ foods (+ OpenFoodFacts
- *     search) with LIVE per-meal & per-day macro totals — free, no
+ *   - Meal planner: build meals from the 8,162+ curated library (+ the
+ *     open catalog and OpenFoodFacts behind unified search) with LIVE
+ *     per-meal & per-day macro totals — free, no
  *     signup; save plans with an account (Free tier: 1 saved plan).
  *   - AI meal planner: subscriber feature (Premium and above) with a
  *     unified monthly quota (success-only).
- *   - Food database: 8,162+ foods with macros, browseable, bilingual.
+ *   - Food database: 8,162+ curated foods with macros, browseable,
+ *     bilingual; the diary/search surfaces reach a 147,971-row open
+ *     catalog too.
  *   - Water tracker: device-local daily log.
  *   - Weight/measurement tracking: weekly check-ins, photos, chart.
- *   - NO daily food diary / barcode scanning — stated plainly on page.
+ *   - Member food diary (barcode scanning; AI meal-photo and label
+ *     scan on paid tiers) — shipped; stated plainly on page.
  * The page is bilingual inline (useI18n is URL-first), so the /ar
  * mirror re-exports this exact component with Arabic chrome.
  */
@@ -182,12 +187,12 @@ export default function MacroTrackerPage() {
         {/* Honest scope — the no-false-claims section (audit law) */}
         <section className="marble-card mt-12 p-8" aria-label={isAr ? "نطاق صادق" : "Honest scope"}>
           <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            {isAr ? "ما لا يفعله Alkemos (بصراحة)" : "What Alkemos does not do (honestly)"}
+            {isAr ? "نطاق الأدوات بصدق" : "The honest scope of these tools"}
           </h2>
           <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
             {isAr
-              ? "Alkemos ليس يوميات طعام يومية: لا شاشة «سجّل ما أكلته اليوم» ولا ماسح باركود ولا تتبّع مغذيات دقيقة. تتبّعنا للماكروز على مستوى التخطيط: أهداف واضحة، وجبات بمجاميع حيّة، ونتائج تُقاس أسبوعيًا. إن كنت تريد يوميات استهلاك بعمق المغذيات الدقيقة، صفحة مقارنتنا مع Cronometer تفصّل الفرق بصدق — وإن أردت تخطيطًا سريعًا بنتائج قابلة للقياس، فأنت في المكان الصحيح."
-              : "Alkemos is not a daily food diary: no log-what-I-ate screen, no barcode scanner, no micronutrient tracking. Our macro tracking lives at the planning level — clear targets, meals with live totals, and results measured weekly. If you want an intake diary with micronutrient depth, our Alkemos vs Cronometer comparison spells out that difference honestly — and if you want fast planning with measurable results, you are in the right place."}
+              ? "أدوات هذه الصفحة تخطيطية بتصميمها: الحاسبة تضبط الأهداف، ومخطط الوجبات يجمع كل وجبة لحظيًا، والنتائج تُقاس أسبوعيًا — كل ذلك بلا حساب. والأعضاء المسجّلون يحصلون فوقها على يوميات الطعام اليومية: سجّل ما أكلته فعلًا، وامسح الباركود، ومع الاشتراكات المدفوعة امسح صورة الوجبة أو ملصق التغذية بالذكاء الاصطناعي. إن كنت تريد تتبّعًا بعمق المغذيات الدقيقة، صفحة مقارنتنا مع Cronometer تفصّل الفرق بصدق — وإن أردت تخطيطًا سريعًا بنتائج قابلة للقياس، فأنت في المكان الصحيح."
+              : "These tools are planning-level by design: the calculator sets targets, the meal planner totals every meal live, and results are measured weekly — all without an account. Signed-in members get the daily food diary on top: log what you actually ate, scan barcodes, and on paid tiers scan a meal photo or a nutrition label with AI. If you want micronutrient-depth tracking, our Alkemos vs Cronometer comparison spells out that difference honestly — and if you want fast planning with measurable results, you are in the right place."}
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-sm">
             <Link

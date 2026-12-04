@@ -12,9 +12,11 @@
  * CONTENT LAWS honored here (blog-editorial-law equivalents for static
  * surfaces):
  *   - ANSWER-FIRST: section 1 answers the searcher's question directly.
- *   - HONESTY: every Alkemos claim maps to a shipped surface — planning-
- *     level tracking (no intake diary, no barcode scanner) is stated
- *     plainly, mirroring the macro-tracker landing's capability inventory.
+ *   - HONESTY: every Alkemos claim maps to a shipped surface — the
+ *     planning-level tools (no account needed) and the member food
+ *     diary (barcode scanning; AI photo/label scan on paid tiers) are
+ *     each stated plainly, mirroring the macro-tracker landing's
+ *     capability inventory (re-verified SITE-CONTENT-SYNC 2026-12-05).
  *   - NUMBERS: the only inventory figure cited in copy is FOODS_COUNT
  *     (imported from foods-shared, the single source — never a hardcoded
  *     literal). Accuracy ranges are stated as honest engineering
@@ -151,11 +153,11 @@ export const MACRO_ACCURACY_GUIDE_SECTIONS: readonly GuideSection[] = [
     headingEn: "How Alkemos keeps the numbers honest",
     headingAr: "كيف يحفظ Alkemos صدق الأرقام",
     paragraphsEn: [
-      `Honest scope first: Alkemos is a macro planning platform, not an intake diary. There is no log-what-I-ate screen and no barcode scanner — that scope is stated plainly because pretending otherwise would be the least accurate thing on this page. The accuracy work happens upstream where it is cheapest: the macro calculator sets your targets from body stats, goal, and activity, and the meal planner totals every meal you build from the ${FOODS_COUNT.toLocaleString("en-US")}-food database live, per meal and per day, with no signup.`,
+      `Honest scope first: the planning tools — the macro calculator, the meal planner, the food pages — work fully without an account, and the member food diary (barcode scanning included; AI meal-photo and label scan on paid tiers) is the shipped logging layer on top. The accuracy work happens upstream where it is cheapest: the macro calculator sets your targets from body stats, goal, and activity, and the meal planner totals every meal you build from the ${FOODS_COUNT.toLocaleString("en-US")}-food curated library live, per meal and per day, with no signup.`,
       `The food database itself is a documented reference: every entry standardized per 100g, a hand-curated bilingual core with gram-anchored default servings, and a public methodology page stating sources, conventions, known limits, and the citation format for coaches and writers. This guide links every claim to the surface that carries it — the standard a nutrition reference should meet before you trust it with your targets.`,
     ],
     paragraphsAr: [
-      `نطاق صادق أولًا: Alkemos منصة تخطيط ماكروز لا يوميات استهلاك. لا توجد شاشة «سجّل ما أكلته اليوم» ولا ماسح باركود — وهذا النطاق معلن بوضوح لأن ادعاء غير ذلك سيكون أقل شيء دقة في هذه الصفحة. عمل الدقة يقع في المنبع حيث هو الأرخص: حاسبة الماكروز تضبط أهدافك من بيانات جسمك وهدفك ونشاطك، ومخطط الوجبات يجمع كل وجبة تبنيها من قاعدة ${FOODS_COUNT.toLocaleString("en-US")} صنف غذائي لحظيًا، لكل وجبة ولكل يوم، بلا تسجيل.`,
+      `نطاق صادق أولًا: أدوات التخطيط — حاسبة الماكروز ومخطط الوجبات وصفحات الأطعمة — تعمل كاملة بلا حساب، وفوقها اليوميات الغذائية للأعضاء المسجّلين (بمسح الباركود؛ ومع الاشتراكات المدفوعة مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي) هي طبقة التسجيل المنفذة. عمل الدقة يقع في المنبع حيث هو الأرخص: حاسبة الماكروز تضبط أهدافك من بيانات جسمك وهدفك ونشاطك، ومخطط الوجبات يجمع كل وجبة تبنيها من مكتبة منسّقة ${FOODS_COUNT.toLocaleString("en-US")} صنف غذائي لحظيًا، لكل وجبة ولكل يوم، بلا تسجيل.`,
       `وقاعدة الأطعمة نفسها مرجع موثق: كل مدخل موحّد على كل 100 جرام، ونواة ثنائية اللغة منتقاة يدويًا بحصص افتراضية مثبتة بالجرام، وصفحة منهجية عامة تعلن المصادر والأعراف والحدود المعروفة وصيغة الاستشهاد للمدربين والكتّاب. هذا الدليل يربط كل ادعاء بالسطح الذي يحمله — وهو المعيار الذي ينبغي لمرجع غذائي أن يبلغه قبل أن تثق به في أهدافك.`,
     ],
   },
@@ -187,8 +189,8 @@ export const MACRO_ACCURACY_GUIDE_FAQ_EN: ReadonlyArray<{ q: string; a: string }
     a: "No. Two weeks of weighing calibrates your eye for the foods you actually eat, and gram-anchored default servings give quick estimates an honest reference point. Return to the scale whenever your weekly audit shows the trend drifting away from the logged numbers.",
   },
   {
-    q: "Is Alkemos a daily food diary?",
-    a: "No — Alkemos tracks macros at the planning level. The macro calculator sets daily targets, the meal planner totals every meal you build live from the food database, and weekly check-ins capture weight and measurements to verify the outcome. There is no eat-log screen and no barcode scanner, and the platform says so plainly.",
+    q: "Does Alkemos have a daily food diary?",
+    a: "Yes — signed-in members get a daily food diary: log what you actually ate, search the curated library plus a 147,971-row open catalog, and scan barcodes; paid tiers add AI meal-photo and nutrition-label scanning. The planning tools (calculator, meal planner, food pages) stay account-free at the planning level, and weekly check-ins capture weight and measurements to verify the outcome.",
   },
   {
     q: "Where do Alkemos food values come from?",
@@ -222,8 +224,8 @@ export const MACRO_ACCURACY_GUIDE_FAQ_AR: ReadonlyArray<{ q: string; a: string }
     a: "لا. أسبوعان من الوزن يعايران عينك على أطعمتك الفعلية، والحصص الافتراضية المثبتة بالجرام تمنح التقدير السريع مرجعًا صادقًا. عد إلى الميزان كلما أظهر التدقيق الأسبوعي انحراف الاتجاه عن الأرقام المسجلة.",
   },
   {
-    q: "هل Alkemos يوميات طعام يومية؟",
-    a: "لا — Alkemos يتتبع الماكروز على مستوى التخطيط. حاسبة الماكروز تضبط الأهداف اليومية، ومخطط الوجبات يجمع كل وجبة تبنيها لحظيًا من قاعدة الأطعمة، والتسجيلات الأسبوعية تلتقط الوزن والقياسات للتحقق من النتيجة. لا توجد شاشة تسجيل أكل ولا ماسح باركود، والمنصة تعلن ذلك بوضوح.",
+    q: "هل لدى Alkemos يوميات طعام يومية؟",
+    a: "نعم — الأعضاء المسجّلون يحصلون على يوميات طعام يومية: سجّل ما أكلته فعلًا، وابحث في المكتبة المنسّقة مع كتالوج مفتوح بـ147,971 صفًا، وامسح الباركود؛ والاشتراكات المدفوعة تضيف مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي. أما أدوات التخطيط (الحاسبة ومخطط الوجبات وصفحات الأطعمة) فتبقى بلا حساب على مستوى التخطيط، والتسجيلات الأسبوعية تلتقط الوزن والقياسات للتحقق من النتيجة.",
   },
   {
     q: "من أين تأتي قيم الأطعمة في Alkemos؟",

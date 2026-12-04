@@ -8,14 +8,17 @@
  * P0 SEO audit (2026-09-30, finding #1): the site had ZERO pages
  * matching "macro tracker" / "macro tracking app" intents.
  *
- * HONESTY LAW (capability inventory verified 2026-09-30):
- *   - Alkemos has NO daily food diary / intake logging. Macro tracking
- *     on Alkemos lives at the PLANNING level: macro calculator targets
- *     → meal planner with live per-meal & per-day macro totals (8,162+
- *     foods, free, no signup) → AI meal-plan generation (subscriber
- *     feature — monthly quotas,
- *     no signup) → weight/measurement tracking to verify the results.
- *     The FAQ below states the no-diary scope explicitly.
+ * HONESTY LAW (capability inventory re-verified SITE-CONTENT-SYNC
+ * 2026-12-05 — the nutrition waves shipped):
+ *   - Macro tracking WITHOUT an account lives at the PLANNING level:
+ *     macro calculator targets → meal planner with live per-meal &
+ *     per-day macro totals (8,162+ curated foods + the open catalog
+ *     behind unified search, free, no signup) → AI meal-plan generation
+ *     (subscriber feature — monthly quotas) → weight/measurement
+ *     tracking to verify the results.
+ *   - Signed-in members DO get a daily food diary (with barcode
+ *     scanning; AI meal-photo & label scan on paid tiers). The FAQ
+ *     below states both scopes explicitly and honestly.
  */
 
 export const MACRO_TRACKER_FAQ_EN: Array<{ q: string; a: string }> = [
@@ -25,7 +28,7 @@ export const MACRO_TRACKER_FAQ_EN: Array<{ q: string; a: string }> = [
   },
   {
     q: "Does Alkemos have a daily food diary?",
-    a: "No — Alkemos is a macro planning platform, not an intake diary. There is no log-what-I-ate-today screen and no barcode scanner. You build or generate your day's meals, watch the live macro totals per meal and per day, then verify the results with your weekly weight and measurement check-ins.",
+    a: "Yes — with a free account. The member food diary logs what you actually ate, searches the 8,162+ curated library plus a 147,971-row open catalog, and scans barcodes. Paid tiers add AI meal-photo scanning and nutrition-label OCR. This page's tools — the calculator and the meal planner — stay planning-level and work fully without an account.",
   },
   {
     q: "How do I calculate my macro targets?",
@@ -56,7 +59,7 @@ export const MACRO_TRACKER_FAQ_AR: Array<{ q: string; a: string }> = [
   },
   {
     q: "هل لدى Alkemos يوميات طعام يومية؟",
-    a: "لا — Alkemos منصة تخطيط ماكروز لا يوميات استهلاك. لا توجد شاشة «سجّل ما أكلته اليوم» ولا ماسح باركود. أنت تبني أو تولّد وجبات يومك، وتراقب مجاميع الماكروز الحيّة لكل وجبة ولكل يوم، ثم تتحقق من النتائج بتسجيلاتك الأسبوعية للوزن والقياسات.",
+    a: "نعم — بحساب مجاني. يوميات العضو تسجّل ما أكلته فعلًا، وتبحث في مكتبة منسّقة بـ8,162+ صنف وكتالوج مفتوح بـ147,971 صفًا، وتدعم مسح الباركود. والاشتراكات المدفوعة تضيف مسح صورة الوجبة ومسح ملصق التغذية بالذكاء الاصطناعي. أما أدوات هذه الصفحة — الحاسبة ومخطط الوجبات — فتبقى أدوات تخطيط تعمل كاملة بلا حساب.",
   },
   {
     q: "كيف أحسب أهداف الماكروز؟",
