@@ -124,14 +124,14 @@ export const HOME_COPY_GROUPS: HomeCopyGroup[] = [
         labelEn: "Subtitle paragraph",
         labelAr: "الفقرة التمهيدية",
         defaultEn:
-          "You know your goal — the missing part is a plan that actually fits it. Alkemos builds your weekly workouts and your full day of meals around your body, your gear, and your kitchen, with exact macros in grams — and EVO, your AI coach, keeps adjusting the plan whenever life does — in Arabic and English.",
+          "You know your goal — the missing part is a plan that actually fits it. Alkemos builds your weekly workouts and your full day of meals around your body, your gear, and your kitchen, with exact macros in grams — and EVO, your AI coach, keeps adjusting the plan whenever life does. When you want to log what you actually ate, a daily food diary with barcode and AI photo scanning is one account away — in Arabic and English.",
         // AR-COPY-REWRITE-287 (owner correction): the AR hero subtitle is a
         // WHOLESOME PLATFORM INTRODUCTION — the four pillars the owner named
         // (training + nutrition + smart tools + plan building/progress) —
         // NOT a sales pitch; no tier names, no problem-first framing. The
         // closing bilingual fact is pinned by the homepage canaries.
         defaultAr:
-          "كل ما تحتاجه في رحلتك الرياضية والغذائية في منصة واحدة: تمارين موثقة بالصور والإرشادات، وأطعمة بسعراتها وماكروزها، وأدوات ذكية تحسب أرقامك وتتبع تقدمك نحو هدفك — ومعها EVO، مدرّبك الذكي الذي يبني خطتك على مقاسك ويعدّلها كلما تغيرت ظروفك — بالعربية والإنجليزية.",
+          "كل ما تحتاجه في رحلتك الرياضية والغذائية في منصة واحدة: تمارين موثقة بالصور والإرشادات، وأطعمة بسعراتها وماكروزها، وأدوات ذكية تحسب أرقامك وتتبع تقدمك نحو هدفك — ومعها EVO، مدرّبك الذكي الذي يبني خطتك على مقاسك ويعدّلها كلما تغيرت ظروفك. وحين تريد تسجيل ما أكلته فعلًا، فيوميات طعام يومية بمسح الباركود والمسح الذكي بالصور على بُعد حساب مجاني — بالعربية والإنجليزية.",
       },
       {
         prop: "heroPillTraining",
@@ -187,9 +187,9 @@ export const HOME_COPY_GROUPS: HomeCopyGroup[] = [
         labelEn: "Section paragraph",
         labelAr: "فقرة القسم",
         defaultEn:
-          "Accurate calculators that give you your numbers in seconds, the manual meal planner, and a daily water tracker — each tool opens on its own page, free to try, no credit card required.",
+          "Accurate calculators that give you your numbers in seconds, the manual meal planner, and a daily water tracker — each tool opens on its own page, free to try, no credit card required. With a free account you also get the daily food diary with barcode scanning.",
         defaultAr:
-          "حاسبات دقيقة تمنحك أرقامك في ثوانٍ، ومخطط وجبات تبنيه بنفسك، ومتتبع يومي لشرب الماء — كل أداة تعمل مباشرة في صفحتها، مجانًا ودون أي بطاقة ائتمانية.",
+          "حاسبات دقيقة تمنحك أرقامك في ثوانٍ، ومخطط وجبات تبنيه بنفسك، ومتتبع يومي لشرب الماء — كل أداة تعمل مباشرة في صفحتها، مجانًا ودون أي بطاقة ائتمانية. ومع حساب مجاني تحصل أيضًا على يومية الطعام بمسح الباركود.",
       },
       {
         prop: "toolsCta",

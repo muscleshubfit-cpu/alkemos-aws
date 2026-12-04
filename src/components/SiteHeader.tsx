@@ -38,6 +38,7 @@ import {
   ShieldQuestion,
   Briefcase,
   Store,
+  Salad,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -303,6 +304,13 @@ const DRAWER_GROUP_DEFS: MenuGroupDef[] = [
       { labelAr: "لوحة التحكم", labelEn: "Dashboard", icon: LayoutDashboard, nav: "dashboard" },
       { labelAr: "خططي", labelEn: "My Plans", icon: FileText, nav: "plans" },
       { labelAr: "تقدمي", labelEn: "My Progress", icon: LineChart, nav: "progress" },
+      // SITE-CONTENT-SYNC 2026-12-05 (د-1): the nutrition-wave member
+      // surfaces join the public-site drawer's account group — the same
+      // access points the in-app sidebar already serves (AppLayout), so a
+      // member browsing public pages can reach his diary and nutrition
+      // profile without entering the app shell.
+      { labelAr: "يومية طعامي", labelEn: "My Food Diary", icon: Utensils, nav: "diary" },
+      { labelAr: "ملفي الغذائي", labelEn: "My Nutrition Profile", icon: Salad, nav: "nutrition-profile" },
       // EVO CHAT SURFACE LAW: opens the floating widget — never a /chat page.
       { labelAr: "مدرب EVO", labelEn: "EVO Coach", icon: Bot, evo: true },
       { labelAr: "الاستبيانات", labelEn: "Questionnaires", icon: ClipboardList, nav: "questionnaires" },

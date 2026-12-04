@@ -107,6 +107,26 @@ export function FoodsExplorer({
             {FOODS_COUNT.toLocaleString("en-US")}{" "}
             {isAr ? "صنف غذائي" : "foods"}
           </p>
+          {/* SITE-CONTENT-SYNC 2026-12-05: the browsable curated library +
+            the open catalog the planner/diary search reaches — sources
+            credited (gate D-4). One honest line, linked both ways. */}
+          <p className="mt-1 text-xs font-normal text-[var(--muted-foreground)] opacity-70">
+            {isAr ? (
+              <>
+                البحث في مخطط الوجبات ويومية الطعام يصل أيضًا إلى كتالوج مفتوح بـ147,971 صفًا —{" "}
+                <a href="/ar/data-credits" className="underline underline-offset-2 hover:opacity-80">
+                  مصادر البيانات والإسناد
+                </a>
+              </>
+            ) : (
+              <>
+                Search in the meal planner and food diary also reaches a 147,971-row open catalog —{" "}
+                <a href="/data-credits" className="underline underline-offset-2 hover:opacity-80">
+                  data sources &amp; credits
+                </a>
+              </>
+            )}
+          </p>
         </div>
 
         {/* Search + Filters */}

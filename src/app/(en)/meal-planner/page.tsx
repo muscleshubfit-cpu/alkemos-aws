@@ -370,8 +370,8 @@ export default function MealPlannerPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "ابنِ وجباتك من قاعدة بيانات 8,162+ صنف غذائي وتابع الماكروز لكل وجبة والإجمالي."
-              : "Build your meals from 8,162+ foods and see per-meal + total macros."}
+              ? "ابنِ وجباتك من مكتبة منسّقة بـ8,162+ صنف غذائي فوقها كتالوج مفتوح بـ147,971 صفًا وبيانات منتجات حية، وتابع الماكروز لكل وجبة والإجمالي."
+              : "Build your meals from an 8,162+ curated library plus a 147,971-row open catalog and live product data, and see per-meal + total macros."}
           </p>
           {/* HEALTHY-RECIPES-PLATFORM (plan §9.4): «استبدل هذا الطبق
               بوصفة جاهزة» — ready recipes beside the builder; honest
