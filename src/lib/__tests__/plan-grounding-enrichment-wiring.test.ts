@@ -124,6 +124,7 @@ beforeEach(() => {
   routerState.responses.length = 0;
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks(); // the local-fallback test's Math.random pin (see there)
 });
 
 afterAll(() => {
@@ -216,6 +217,18 @@ describe("F4-أ review fix 3 — generateNutritionPlanAI actually calls the enri
 
   it("the LOCAL-FALLBACK path enriches its items too (the pass rides BOTH generation paths)", async () => {
     stubEnv();
+    // FLAKE FIX (FEATURE-DISCOVERY 2026-12-05): the local generator
+    // shuffles its food pools for variety ("different each generation"
+    // — ai-local.ts), so with REAL randomness the plan sometimes
+    // carries NO «خبز أسمر» — the only aliased food in this fixture —
+    // and the canary flaked red on exactly that premise (CI attempts
+    // on 2a7562ec + reproduced locally 2/8 runs; 1/10 on the PREVIOUS
+    // commit too — a pre-existing lottery, not a regression of any
+    // frame). Pinning Math.random to a constant makes the generator
+    // deterministic: 0.45 provably places «خبز أسمر» in breakfast
+    // (verified against the real generator), so the enrichment premise
+    // holds on EVERY run. Test-only — zero production code touched.
+    vi.spyOn(Math, "random").mockReturnValue(0.45);
     // the local generator's balanced breakfast carries «خبز أسمر» — the
     // library's whole-wheat-bread row (the F3-د corpus pin); its 0136
     // counterpart in this fixture is usda:180694.
