@@ -42,13 +42,23 @@ import {
   CATALOG_CATEGORIZED_ROWS,
   CATALOG_UNCATEGORIZED_ROWS,
   CATALOG_SOURCE_GROUPS,
+  CATALOG_SOURCE_COUNTS,
+  CATALOG_SOURCE_GROUP_TOTALS,
   CATALOG_MAIN_CATEGORIES,
   CATALOG_TIER_LABELS,
 } from "@/lib/foods-shared";
 import {
   NUTRITION_TOOLS,
   nutritionToolHref,
+  nutritionToolBadge,
+  NUTRITION_SECTION_TITLE_AR,
+  NUTRITION_SECTION_TITLE_EN,
+  NUTRITION_SECTION_INTRO_AR,
+  NUTRITION_SECTION_INTRO_EN,
+  NUTRITION_ACCESS_LABELS,
 } from "@/lib/nutrition-tools-shared";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 // ─── A. THE MEASURED CONSTANTS ────────────────────────────────────────────
 
@@ -118,48 +128,246 @@ describe("A. catalog constants — the measured display face (2026-12-05)", () =
   });
 });
 
-// ─── A2. THE NUTRITION-TOOLS CLUSTER (the discovery law) ──────────────────
+// ─── A2. THE NUTRITION-TOOLS CLUSTER (the discovery law — rebuilt
+// FEATURE-DISCOVERY-REPAIR 2026-12-05: NINE independent cards, the
+// owner's approved copy, the umbrella smart-scanning card RETIRED) ──
 
-describe("A2. nutrition-tools cluster — the discovery single source", () => {
-  it("every implemented nutrition feature has an entry (the owner's list)", () => {
-    const hrefs = NUTRITION_TOOLS.map((t) => t.href);
-    expect(hrefs).toContain("/diary"); // يومية الطعام
-    expect(hrefs).toContain("/nutrition-profile"); // الملف الغذائي
-    expect(hrefs).toContain("/foods?tab=catalog"); // البحث الموسع
-    expect(hrefs).toContain("/meal-planner"); // المخطط
-    expect(hrefs).toContain("/memberships"); // التصدير (paid)
-    // The smart-scanning entry points INSIDE the diary (honest — that
-    // is where the tools live).
-    const scan = NUTRITION_TOOLS.find(
-      (t) => t.nameEn.startsWith("Smart scanning"),
-    );
-    expect(scan?.href).toBe("/diary");
-    expect(scan?.descEn).toContain("barcode");
+describe("A2. nutrition-tools cluster — the discovery single source (9 cards)", () => {
+  it("NINE cards — the owner's approved list, in order, nothing merged", () => {
+    expect(NUTRITION_TOOLS).toHaveLength(9);
+    expect(NUTRITION_TOOLS.map((t) => t.nameEn)).toEqual([
+      "Food Diary",
+      "Product Barcode Scanner",
+      "AI Meal Photo Analysis",
+      "Nutrition Label Scanner",
+      "Your Nutrition Profile",
+      "Food Library & Open Catalog",
+      "Meal Planner",
+      "Meal Ideas & Weekly Summary",
+      "Export Your Data",
+    ]);
+    expect(NUTRITION_TOOLS.map((t) => t.nameAr)).toEqual([
+      "يومية الطعام",
+      "مسح باركود المنتجات",
+      "تحليل الوجبة بالتصوير",
+      "قراءة الملصق الغذائي بالتصوير",
+      "ملفك الغذائي",
+      "مكتبة الأطعمة والكتالوج المفتوح",
+      "مخطط الوجبات",
+      "أفكار الوجبات والبطاقة الأسبوعية",
+      "تصدير بياناتك",
+    ]);
   });
 
-  it("every entry carries the honest access badge + bilingual copy", () => {
+  it("the scan trio is SEPARATE — barcode (member) vs the two AI scans (paid, shared quota)", () => {
+    const barcode = NUTRITION_TOOLS.find((t) => t.nameEn === "Product Barcode Scanner")!;
+    const mealScan = NUTRITION_TOOLS.find((t) => t.nameEn === "AI Meal Photo Analysis")!;
+    const labelScan = NUTRITION_TOOLS.find((t) => t.nameEn === "Nutrition Label Scanner")!;
+    // No umbrella "smart scanning" card survives.
+    expect(NUTRITION_TOOLS.some((t) => t.nameEn.includes("Smart scanning"))).toBe(false);
+    // The barcode works for EVERY signed-in member (free tier included).
+    expect(barcode.access).toBe("member");
+    expect(nutritionToolBadge(barcode, true)).toBe("بحساب مجاني");
+    // Both AI scans are subscriber features riding the SHARED 2/day quota —
+    // the badges state the shared allowance in the owner's approved wording.
+    expect(mealScan.access).toBe("paid");
+    expect(labelScan.access).toBe("paid");
+    expect(nutritionToolBadge(mealScan, true)).toBe(
+      "للمشتركين — ضمن حصتي المسح اليوميتين المشتركتين",
+    );
+    expect(nutritionToolBadge(labelScan, true)).toBe(
+      "للمشتركين — ضمن حصتي المسح اليوميتين المشتركتين مع تحليل صور الوجبات",
+    );
+    expect(nutritionToolBadge(mealScan, false)).toBe(
+      "Subscribers — included in the shared limit of 2 daily scans.",
+    );
+    expect(nutritionToolBadge(labelScan, false)).toBe(
+      "Subscribers — included in the same shared limit of 2 daily scans with meal photo analysis.",
+    );
+  });
+
+  it("the honest access badge on every card + the approved section copy", () => {
     for (const t of NUTRITION_TOOLS) {
       expect(["free", "member", "paid"]).toContain(t.access);
       expect(t.nameAr.length).toBeGreaterThan(0);
       expect(t.nameEn.length).toBeGreaterThan(0);
       expect(t.descAr.length).toBeGreaterThan(10);
       expect(t.descEn.length).toBeGreaterThan(10);
+      expect(t.icon.length).toBeGreaterThan(0);
+      // every entry resolves a badge in both languages
+      expect(nutritionToolBadge(t, true).length).toBeGreaterThan(3);
+      expect(nutritionToolBadge(t, false).length).toBeGreaterThan(3);
     }
+    // the owner's approved section title + intro (exact copy)
+    expect(NUTRITION_SECTION_TITLE_AR).toBe("أدوات التغذية والمتابعة");
+    expect(NUTRITION_SECTION_TITLE_EN).toBe("Nutrition & Food Tracking Tools");
+    expect(NUTRITION_SECTION_INTRO_AR).toBe(
+      "كل ما تحتاجه لتنظيم أكلك ومتابعة تقدمك: ابحث عن الأطعمة، خطط وجباتك، سجّل ما تتناوله، وتابع بياناتك الغذائية من مكان واحد.",
+    );
+    expect(NUTRITION_SECTION_INTRO_EN).toBe(
+      "Everything you need to organize your nutrition and track your progress: discover foods, plan meals, log what you eat, and understand your nutrition data in one place.",
+    );
+  });
+
+  it("each card reaches the ACTUAL feature (href audit — the real surfaces)", () => {
+    const byName = Object.fromEntries(NUTRITION_TOOLS.map((t) => [t.nameEn, t.href]));
+    expect(byName["Food Diary"]).toBe("/diary");
+    expect(byName["Product Barcode Scanner"]).toBe("/diary?tool=barcode");
+    expect(byName["AI Meal Photo Analysis"]).toBe("/diary?tool=meal-scan");
+    expect(byName["Nutrition Label Scanner"]).toBe("/diary?tool=label-scan");
+    expect(byName["Your Nutrition Profile"]).toBe("/nutrition-profile");
+    expect(byName["Food Library & Open Catalog"]).toBe("/foods");
+    expect(byName["Meal Planner"]).toBe("/meal-planner");
+    expect(byName["Meal Ideas & Weekly Summary"]).toBe("/diary?tool=ideas");
+    // The export card leads to the DIARY (where the export button actually
+    // lives) — NOT to the memberships page (the repair's explicit order).
+    expect(byName["Export Your Data"]).toBe("/diary?tool=export");
+    expect(NUTRITION_TOOLS.some((t) => t.href.startsWith("/memberships"))).toBe(false);
+    // The library card's description carries the catalog record count
+    // (derived from the pinned constant — no hardcoded drift).
+    const lib = NUTRITION_TOOLS.find((t) => t.nameEn === "Food Library & Open Catalog")!;
+    expect(lib.descAr).toContain("147,971");
+    expect(lib.descEn).toContain("147,971");
   });
 
   it("the app-shell href law: diary/profile NEVER get an /ar prefix (no 404s)", () => {
-    const diary = NUTRITION_TOOLS.find((t) => t.href === "/diary")!;
-    const profile = NUTRITION_TOOLS.find((t) => t.href === "/nutrition-profile")!;
-    expect(diary.appShell).toBe(true);
-    expect(profile.appShell).toBe(true);
-    // Arabic consumers get the SAME path (verified live: /ar/diary is 404 —
-    // the authed app renders Arabic by language context, not by path).
-    expect(nutritionToolHref(diary, true)).toBe("/diary");
-    expect(nutritionToolHref(profile, true)).toBe("/nutrition-profile");
+    const appShellTools = NUTRITION_TOOLS.filter((t) => t.appShell);
+    // the five in-diary tools + the profile
+    expect(appShellTools.map((t) => t.nameEn)).toEqual([
+      "Food Diary",
+      "Product Barcode Scanner",
+      "AI Meal Photo Analysis",
+      "Nutrition Label Scanner",
+      "Your Nutrition Profile",
+      "Meal Ideas & Weekly Summary",
+      "Export Your Data",
+    ]);
+    for (const t of appShellTools) {
+      expect(nutritionToolHref(t, true)).toBe(t.href);
+      expect(nutritionToolHref(t, true)).not.toContain("/ar/diary");
+      expect(nutritionToolHref(t, true)).not.toContain("/ar/nutrition-profile");
+    }
     // Public surfaces DO get the mirror.
-    const catalog = NUTRITION_TOOLS.find((t) => t.href === "/foods?tab=catalog")!;
-    expect(nutritionToolHref(catalog, true)).toBe("/ar/foods?tab=catalog");
-    expect(nutritionToolHref(catalog, false)).toBe("/foods?tab=catalog");
+    const catalog = NUTRITION_TOOLS.find((t) => t.href === "/foods")!;
+    expect(nutritionToolHref(catalog, true)).toBe("/ar/foods");
+    expect(nutritionToolHref(catalog, false)).toBe("/foods");
+    const planner = NUTRITION_TOOLS.find((t) => t.href === "/meal-planner")!;
+    expect(nutritionToolHref(planner, true)).toBe("/ar/meal-planner");
+  });
+
+  it("the badge fallback law — no override falls back to the access labels", () => {
+    const diary = NUTRITION_TOOLS.find((t) => t.nameEn === "Food Diary")!;
+    expect(nutritionToolBadge(diary, true)).toBe(NUTRITION_ACCESS_LABELS.member.ar);
+    expect(nutritionToolBadge(diary, false)).toBe(NUTRITION_ACCESS_LABELS.member.en);
+    const exportTool = NUTRITION_TOOLS.find((t) => t.nameEn === "Export Your Data")!;
+    expect(nutritionToolBadge(exportTool, false)).toBe("For subscribers");
+  });
+
+  it("the source pins — the surfaces render through the shared laws (no hand-built hrefs)", () => {
+    const toolsPage = readFileSync(
+      resolve(__dirname, "../../app/(en)/tools/page.tsx"),
+      "utf8",
+    );
+    // THE BUG THIS REPAIR CLOSED: the tools hub manually prefixed /ar onto
+    // app-shell routes (/ar/diary = live 404). The manual prefix is banned
+    // and the resolver is mandatory.
+    expect(toolsPage).not.toContain("`/ar${tool.href}`");
+    expect(toolsPage).toContain("href={nutritionToolHref(tool, isAr)}");
+    expect(toolsPage).toContain('id="nutrition-tools"');
+    expect(toolsPage).toContain("NUTRITION_SECTION_TITLE_AR");
+    // The nine deep links are wired in DiaryView (each card reaches the
+    // actual tool — the param reads on mount).
+    const diary = readFileSync(
+      resolve(__dirname, "../../components/views/DiaryView.tsx"),
+      "utf8",
+    );
+    expect(diary).toContain('tool === "barcode"');
+    expect(diary).toContain('tool === "meal-scan"');
+    expect(diary).toContain('tool === "label-scan"');
+    expect(diary).toContain('tool === "ideas"');
+    expect(diary).toContain('tool === "export"');
+    expect(diary).toContain('id="export-csv"');
+    // The homepage band renders readable CARDS (not bare chips) from the
+    // same source, and the drawer routes to the anchored section.
+    const landing = readFileSync(
+      resolve(__dirname, "../../components/views/LandingView.tsx"),
+      "utf8",
+    );
+    expect(landing).toContain("NUTRITION_SECTION_TITLE_AR");
+    expect(landing).toContain("nutritionToolBadge(tool, isAr)");
+    const header = readFileSync(
+      resolve(__dirname, "../../components/SiteHeader.tsx"),
+      "utf8",
+    );
+    expect(header).toContain("/ar/tools#nutrition-tools");
+    // The dashboard renders the same cluster.
+    const dash = readFileSync(
+      resolve(__dirname, "../../components/views/DashboardView.tsx"),
+      "utf8",
+    );
+    expect(dash).toContain("nutritionToolHref(tool, isAr)");
+  });
+});
+
+// ─── A3. THE MEASURED SOURCE DISTRIBUTION (FEATURE-DISCOVERY-REPAIR
+// 2026-12-05 — re-measured live: one count=exact query per source value
+// + a not.in sweep proving ZERO other sources; the 11 counts sum to the
+// catalog total EXACTLY. The phase-564 report's earlier distribution
+// summed to 147,873 — 98 rows unexplained — and is superseded.) ─────
+
+describe("A3. the source distribution — every source counted, the sum is the total", () => {
+  it("the 11 measured source counts sum to CATALOG_TOTAL_ROWS exactly", () => {
+    expect(Object.keys(CATALOG_SOURCE_COUNTS)).toHaveLength(11);
+    const sum = Object.values(CATALOG_SOURCE_COUNTS).reduce((a, b) => a + b, 0);
+    expect(sum).toBe(CATALOG_TOTAL_ROWS); // 147,971 — zero unexplained rows
+  });
+
+  it("every source-group value carries a measured count (no group value uncounted)", () => {
+    for (const g of CATALOG_SOURCE_GROUPS) {
+      for (const v of g.values) {
+        expect(CATALOG_SOURCE_COUNTS[v]).toBeDefined();
+        expect(CATALOG_SOURCE_COUNTS[v]).toBeGreaterThan(0);
+      }
+    }
+    // the counts cover EXACTLY the grouped values (nothing invented)
+    expect(new Set(Object.keys(CATALOG_SOURCE_COUNTS))).toEqual(
+      new Set(CATALOG_SOURCE_GROUPS.flatMap((g) => g.values)),
+    );
+  });
+
+  it("the per-group totals derive from the same measurement", () => {
+    expect(CATALOG_SOURCE_GROUP_TOTALS.off).toBe(112_315);
+    expect(CATALOG_SOURCE_GROUP_TOTALS.usda).toBe(32_044);
+    expect(CATALOG_SOURCE_GROUP_TOTALS.cnf).toBe(3_076);
+    expect(CATALOG_SOURCE_GROUP_TOTALS.curated).toBe(536);
+    // …and the four group totals also sum to the total.
+    expect(
+      CATALOG_SOURCE_GROUP_TOTALS.off +
+        CATALOG_SOURCE_GROUP_TOTALS.usda +
+        CATALOG_SOURCE_GROUP_TOTALS.cnf +
+        CATALOG_SOURCE_GROUP_TOTALS.curated,
+    ).toBe(CATALOG_TOTAL_ROWS);
+  });
+
+  it("the honest layer counts render without mixing (the library page states both layers + unique names)", () => {
+    const foods = readFileSync(
+      resolve(__dirname, "../../components/foods/FoodsExplorer.tsx"),
+      "utf8",
+    );
+    expect(foods).toContain("CATALOG_UNIQUE_NAMES");
+    expect(foods).toContain("المكتبة المنسّقة");
+    expect(foods).toContain("الكتالوج المفتوح");
+    // The homepage proof strip states the CATALOG records (the platform's
+    // full food-data footprint) — never FOODS_COUNT posing as the total.
+    const landing = readFileSync(
+      resolve(__dirname, "../../components/views/LandingView.tsx"),
+      "utf8",
+    );
+    expect(landing).toContain("value: CATALOG_TOTAL_ROWS");
+    expect(landing).not.toContain("value: FOODS_COUNT,\n      suffix: \"+\",\n      labelAr: \"صنفًا غذائيًا\"");
+    // …while the curated library keeps its OWN number, labeled as curated.
+    expect(landing).toContain("صنفًا غذائيًا منسقًا");
+    expect(landing).toContain("CURATED FOODS");
   });
 });
 
@@ -351,6 +559,51 @@ describe("B. browseFoodCatalog — the paginated read path", () => {
     const r = await browseFoodCatalog({ q: "pears" });
     expect(r.rows).toHaveLength(1);
     expect(r.rows[0].name).toBe("Pears (Raw)");
+  });
+
+  // ─── FEATURE-DISCOVERY-REPAIR (2026-12-05): the RAW-COUNT pagination
+  // law — hasMore rides the RAW rows received (and the matching total),
+  // never the post-mapping count. A dropped row must not end the scroll
+  // one page early (the independent review's finding #1). ────────────
+  it("a dropped row NEVER ends the scroll early (the raw-count law, total skipped)", async () => {
+    // Page 2 of an infinite scroll (withCount=0 → total null): PostgREST
+    // returned a FULL raw page of 20, one row is unscaleable → 19 usable
+    // rows. The OLD post-mapping math (rows.length === limit) read 19 < 20
+    // as "the end" and stopped the scroll. The raw-count law keeps
+    // hasMore TRUE — the client fetches page 3 and reaches the rest.
+    const badRow = { ...SAMPLE_ROW, basis: "serving", serving_weight_grams: null };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => okResponse([badRow, ...Array(19).fill(SAMPLE_ROW)])),
+    );
+    const r = await browseFoodCatalog({ page: 2, limit: 20, withCount: false });
+    expect(r.rows).toHaveLength(19); // the guard still drops the bad row
+    expect(r.hasMore).toBe(true); // ← the repair: the RAW page was full
+  });
+
+  it("with the exact total, the drop changes neither hasMore nor the total", async () => {
+    const badRow = { ...SAMPLE_ROW, basis: "serving", serving_weight_grams: null };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => okResponse([badRow, ...Array(19).fill(SAMPLE_ROW)], "20-39/2622")),
+    );
+    const r = await browseFoodCatalog({ q: "rice", page: 2, limit: 20 });
+    expect(r.total).toBe(2622);
+    expect(r.rows).toHaveLength(19);
+    // offset 20 + raw 20 = 40 < 2622 → more pages exist (the dropped row
+    // must not shorten the offset arithmetic either).
+    expect(r.hasMore).toBe(true);
+  });
+
+  it("a short RAW page is the honest end (no scroll past the last row)", async () => {
+    const badRow = { ...SAMPLE_ROW, basis: "serving", serving_weight_grams: null };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => okResponse([badRow, SAMPLE_ROW, SAMPLE_ROW])),
+    );
+    const r = await browseFoodCatalog({ page: 74, limit: 20, withCount: false });
+    expect(r.rows).toHaveLength(2);
+    expect(r.hasMore).toBe(false); // 3 raw rows < limit → the real end
   });
 });
 

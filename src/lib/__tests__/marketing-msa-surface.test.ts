@@ -733,7 +733,11 @@ describe("marketing-surface MSA (Phase 178 — §12.42)", () => {
     // from FOODS_COUNT — the pin follows the derived template (still proves
     // the AR about copy carries the food-library size claim), in the
     // rewritten About wording.
-    expect(aboutVisible).toContain("وقاعدة أطعمة تضم {foods} صنفًا غذائيًا");
+    // FEATURE-DISCOVERY-REPAIR (2026-12-05): the claim names its LAYERS —
+    // a CURATED library of {foods} foods on top of the open catalog with
+    // its own record count (never one number posing as the whole base).
+    expect(aboutVisible).toContain("ومكتبة أطعمة منسّقة تضم {foods} صنفًا غذائيًا");
+    expect(aboutVisible).toContain("فوق كتالوج مفتوح يضم");
     expect(aboutVisible).toContain("وبرو $29.99 شهريًا أو $239 سنويًا");
     const arCoaches = readFileSync("src/app/(ar)/ar/coaches/[slug]/page.tsx", "utf8");
     expect(arCoaches).toContain("اشترك في متابعة خاصة");

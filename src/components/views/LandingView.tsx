@@ -19,15 +19,21 @@
 import dynamic from "next/dynamic";
 import { weeksUnitAr } from "@/lib/utils";
 import { EXERCISES_COUNT } from "@/lib/exercises-shared";
-import { FOODS_COUNT, CATEGORY_LABELS as FOOD_CATEGORY_LABELS, type FoodCategory } from "@/lib/foods-shared";
+import { FOODS_COUNT, CATALOG_TOTAL_ROWS, CATEGORY_LABELS as FOOD_CATEGORY_LABELS, type FoodCategory } from "@/lib/foods-shared";
 import { TOOLS, TOOLS_COUNT } from "@/lib/tools-shared";
-// FEATURE-DISCOVERY (2026-12-05): the daily-nutrition band — the member
-// nutrition surfaces (diary · profile · smart scanning · export) get a
-// clear homepage entry with the honest access badge. Single source:
+// FEATURE-DISCOVERY (2026-12-05; rebuilt FEATURE-DISCOVERY-REPAIR
+// 2026-12-05): the daily-nutrition band — NINE independent readable
+// cards (diary · barcode · AI meal photo · label OCR · profile ·
+// library+catalog · planner · ideas+weekly · export), each with its
+// description and the honest access badge. Single source:
 // nutrition-tools-shared.ts (the tools-shared pattern).
 import {
   NUTRITION_TOOLS,
-  NUTRITION_ACCESS_LABELS,
+  NUTRITION_SECTION_TITLE_AR,
+  NUTRITION_SECTION_TITLE_EN,
+  NUTRITION_SECTION_INTRO_AR,
+  NUTRITION_SECTION_INTRO_EN,
+  nutritionToolBadge,
   nutritionToolHref,
   CATALOG_HOME_NOTE_AR,
   CATALOG_HOME_NOTE_EN,
@@ -641,10 +647,15 @@ export function LandingView({
       labelEn: "exercises",
     },
     {
-      value: FOODS_COUNT,
-      suffix: "+",
-      labelAr: "صنفًا غذائيًا",
-      labelEn: "foods",
+      // FEATURE-DISCOVERY-REPAIR (2026-12-05): the honest layer number —
+      // the platform's full food-data footprint is the open catalog's
+      // 147,971 RECORDS (an exact count, so no "+" suffix); the curated
+      // library's 8,162 stays labeled as curated inside #eat below.
+      // Never one number posing as the whole food base.
+      value: CATALOG_TOTAL_ROWS,
+      suffix: "",
+      labelAr: "سجلًا غذائيًا",
+      labelEn: "food records",
     },
     {
       value: TOOLS_COUNT,
@@ -882,7 +893,10 @@ export function LandingView({
           <Reveal className="text-center">
             <span className="seal-chip">
               <EngravedIcon name="protein" alt="" size={12} className="h-3 w-3" />
-              {isAr ? `${FOODS_PLUS} صنفًا غذائيًا` : `${FOODS_PLUS} FOODS`}
+              {/* FEATURE-DISCOVERY-REPAIR: the chip names its layer — the
+                  curated library (the open catalog has its own line with
+                  its own number below). */}
+              {isAr ? `${FOODS_PLUS} صنفًا غذائيًا منسقًا` : `${FOODS_PLUS} CURATED FOODS`}
             </span>
             <h2 className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">
               {c.eatTitle}
@@ -937,8 +951,8 @@ export function LandingView({
           </div>
           <p className="mt-6 text-center text-sm font-normal leading-relaxed" style={{ color: PALETTE.textSec }}>
             {isAr
-              ? `أصناف حقيقية من قاعدة تضم ${FOODS_PLUS} صنف غذائي — سعرات كل صنف وماكروزه لكل 100 جرام داخل صفحته.`
-              : `Real foods from a database of ${FOODS_PLUS} — every food's calories and per-100g macros live on its page.`}
+              ? `أصناف حقيقية من مكتبتنا المنسقة التي تضم ${FOODS_PLUS} صنف غذائي — سعرات كل صنف وماكروزه لكل 100 جرام داخل صفحته.`
+              : `Real foods from our curated library of ${FOODS_PLUS} — every food's calories and per-100g macros live on its page.`}
           </p>
           {/* FEATURE-DISCOVERY (2026-12-05): the open-catalog line — the
               147,971-record layer is a first-class part of the library,
@@ -1106,15 +1120,16 @@ export function LandingView({
         </div>
       </section>
 
-      {/* ===================== 7-b. THE DAILY NUTRITION BAND (FEATURE-DISCOVERY 2026-12-05) =====================
-          The owner's order: «أريد موقعًا يستطيع المستخدم اكتشاف مميزاته» —
-          the implemented member-nutrition surfaces (the food diary with
-          its barcode scanner and AI scans · the nutrition profile · the
-          CSV export) get a CLEAR homepage entry instead of living only
-          inside the account drawer. A slim band on the white surface —
-          no new visual language, the same marble-card + seal-chip
-          vocabulary. The badge on every chip states the honest access
-          level (free account / subscribers) — nothing hidden. */}
+      {/* ===================== 7-b. THE DAILY NUTRITION BAND (FEATURE-DISCOVERY 2026-12-05; cards FEATURE-DISCOVERY-REPAIR 2026-12-05) =====================
+          The owner's order: «أريد موقعًا يستطيع المستخدم اكتشاف مميزاته»
+          and the repair order: «لا أريد مجرد مجموعة روابط صغيرة أو رقائق
+          لا تشرح شيئًا» — NINE independent readable cards, one per
+          implemented feature, each with its DESCRIPTION and the honest
+          access badge (the barcode and the two AI scans are SEPARATE
+          cards, so a subscriber understands what each one does). The
+          same marble-card vocabulary; badges stay NEUTRAL on the
+          homepage (the mono-ramp law pins the macro hexes to the food
+          cards; the /tools hub renders the colored badges). */}
       <section
         aria-labelledby="nutrition-band-heading"
         className="bg-[var(--bg)] px-4 pb-10 md:pb-14"
@@ -1128,42 +1143,50 @@ export function LandingView({
                     id="nutrition-band-heading"
                     className="text-xl font-semibold tracking-tight md:text-2xl"
                   >
-                    {isAr ? "تغذيتك اليومية في مكان واحد" : "Your daily nutrition, in one place"}
+                    {isAr ? NUTRITION_SECTION_TITLE_AR : NUTRITION_SECTION_TITLE_EN}
                   </h2>
-                  <p className="mt-1 text-sm font-normal leading-relaxed" style={{ color: PALETTE.textSec }}>
-                    {isAr
-                      ? "سجّل وجباتك، تابع أهدافك، وامسح منتجاتك — بحساب مجاني، وبعض الميزات للمشتركين."
-                      : "Log your meals, track your targets, and scan your products — with a free account, some features for subscribers."}
+                  <p className="mt-1 max-w-2xl text-sm font-normal leading-relaxed" style={{ color: PALETTE.textSec }}>
+                    {isAr ? NUTRITION_SECTION_INTRO_AR : NUTRITION_SECTION_INTRO_EN}
                   </p>
                 </div>
                 <a
-                  href={isAr ? "/ar/tools" : "/tools"}
+                  href={isAr ? "/ar/tools#nutrition-tools" : "/tools#nutrition-tools"}
                   className="btn-outline shrink-0 px-5 py-2.5 text-xs font-medium md:text-sm"
                 >
                   {isAr ? "كل أدوات التغذية" : "All nutrition tools"}
                   <span className="chev rtl:rotate-180" aria-hidden="true">›</span>
                 </a>
               </div>
-              {/* The chips — rendered from the single source (the /tools
-                  hub renders the same data as full cards). */}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                {NUTRITION_TOOLS.filter(
-                  (t) => t.href !== "/meal-planner" && !t.href.startsWith("/foods"),
-                ).map((tool) => (
+              {/* The NINE cards — rendered from the single source (the
+                  /tools hub renders the same data with colored badges).
+                  Mobile-first readable: one column on phones, two from
+                  sm, three from lg. */}
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {NUTRITION_TOOLS.map((tool) => (
                   <a
                     key={tool.nameEn}
                     href={nutritionToolHref(tool, isAr)}
-                    title={isAr ? tool.descAr : tool.descEn}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tint)] px-3.5 py-2 text-xs font-medium text-[var(--text)] ring-1 ring-[var(--edge)] transition-transform duration-300 hover:-translate-y-0.5 md:text-sm"
+                    className="group flex items-start gap-3 rounded-2xl bg-[var(--tint)] p-4 ring-1 ring-[var(--edge)] transition-transform duration-300 hover:-translate-y-0.5"
                   >
-                    {isAr ? tool.nameAr : tool.nameEn}
-                    {/* The access badge — NEUTRAL on the homepage (the
-                        mono-ramp law pins the macro hexes to the food
-                        cards; the /tools hub renders the colored badges). */}
-                    <span className="rounded-full bg-[var(--bg)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--edge)]">
-                      {isAr
-                        ? NUTRITION_ACCESS_LABELS[tool.access].ar
-                        : NUTRITION_ACCESS_LABELS[tool.access].en}
+                    <EngravedIcon
+                      name={tool.icon}
+                      alt=""
+                      size={40}
+                      className="h-10 w-10 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-[var(--text)]">
+                        {isAr ? tool.nameAr : tool.nameEn}
+                      </span>
+                      {/* The access badge — NEUTRAL on the homepage (the
+                          mono-ramp law pins the macro hexes to the food
+                          cards; the /tools hub renders the colored ones). */}
+                      <span className="mt-1 inline-flex max-w-full items-center rounded-full bg-[var(--bg)] px-2 py-0.5 text-[10px] font-medium leading-snug text-[var(--muted-foreground)] ring-1 ring-[var(--edge)]">
+                        {nutritionToolBadge(tool, isAr)}
+                      </span>
+                      <span className="mt-1.5 block text-xs font-normal leading-relaxed text-[var(--muted-foreground)]">
+                        {isAr ? tool.descAr : tool.descEn}
+                      </span>
                     </span>
                   </a>
                 ))}

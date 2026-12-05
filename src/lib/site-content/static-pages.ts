@@ -22,6 +22,10 @@
  */
 
 import { FAQS_AR, FAQS_EN } from "@/lib/faq-content";
+// FEATURE-DISCOVERY-REPAIR (2026-12-05): the about page names the food
+// layers honestly — {foods} is the CURATED library; the open catalog
+// carries its own record count from the pinned constant.
+import { CATALOG_TOTAL_ROWS } from "@/lib/foods-shared";
 import {
   applySiteTokens,
   pickFaqPageOverride,
@@ -45,7 +49,7 @@ export const STATIC_PAGE_DEFAULTS: Record<
         {
           heading: "من نحن",
           paragraphs: [
-            "Alkemos منصة لياقة وتغذية تعمل بالعربية والإنجليزية: مكتبة تضم {exercises} تمرينًا بالشرح والصور، وقاعدة أطعمة تضم {foods} صنفًا غذائيًا بالقيم الغذائية، و8 أدوات مجانية، وبرامج تدريب وخطط غذائية جاهزة، ومدرّب ذكاء اصطناعي اسمه EVO — كل ذلك في مكان واحد.",
+            "Alkemos منصة لياقة وتغذية تعمل بالعربية والإنجليزية: مكتبة تضم {exercises} تمرينًا بالشرح والصور، ومكتبة أطعمة منسّقة تضم {foods} صنفًا غذائيًا بالقيم الغذائية فوق كتالوج مفتوح يضم " + CATALOG_TOTAL_ROWS.toLocaleString("en-US") + " سجلًا غذائيًا، و8 أدوات مجانية، وبرامج تدريب وخطط غذائية جاهزة، ومدرّب ذكاء اصطناعي اسمه EVO — كل ذلك في مكان واحد.",
             "تأسست Alkemos على فكرة بسيطة: المستقبل ليس الإنسان في مواجهة الذكاء الاصطناعي، بل الإنسان مع الذكاء الاصطناعي. أفضل النتائج تأتي حين تلتقي خبرة المدرب مع سرعة الحساب ودقة الأرقام.",
           ],
         },
@@ -100,7 +104,7 @@ export const STATIC_PAGE_DEFAULTS: Record<
         {
           heading: "Who We Are",
           paragraphs: [
-            "Alkemos is a bilingual fitness and nutrition platform: an exercise library of {exercises} movements with instructions and images, a food database of {foods} foods with full nutrition data, 8 free tools, ready-made workout programs and diet plans, and EVO, an AI coach that works from your numbers — all in one place.",
+            "Alkemos is a bilingual fitness and nutrition platform: an exercise library of {exercises} movements with instructions and images, a curated food library of {foods} foods with full nutrition data on top of an open catalog of " + CATALOG_TOTAL_ROWS.toLocaleString("en-US") + " food records, 8 free tools, ready-made workout programs and diet plans, and EVO, an AI coach that works from your numbers — all in one place.",
             "The platform is built on one idea: the future isn't human vs AI — it's human + AI. The best results come from combining a coach's judgment with computation and honest data.",
           ],
         },

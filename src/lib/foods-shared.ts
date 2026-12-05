@@ -166,6 +166,47 @@ export const CATALOG_SOURCE_GROUPS: CatalogSourceGroup[] = [
 ];
 
 /**
+ * The EXACT per-source row counts — re-measured 2026-12-05
+ * (FEATURE-DISCOVERY-REPAIR) with one Prefer:count=exact PostgREST
+ * query per source value against production, PLUS a
+ * `source=not.in.(the 11 values)` sweep proving ZERO rows carry any
+ * other source. The 11 counts sum to CATALOG_TOTAL_ROWS EXACTLY
+ * (pinned by catalog-browse-discovery.test.ts) — the phase-564 report
+ * carried an earlier mixed-up distribution (sum 147,873) that this
+ * constant set supersedes.
+ */
+export const CATALOG_SOURCE_COUNTS: Record<string, number> = {
+  openfoodfacts: 112_315,
+  usda_branded: 21_818,
+  usda_sr_legacy: 5_955,
+  usda_fndds: 4_088,
+  cnf: 3_076,
+  "curated_egypt-arab-foods": 232,
+  "curated_ph-foods": 206,
+  "curated_asian-dishes": 34,
+  "curated_restaurant-chains": 40,
+  "curated_global-dishes": 24,
+  usda_foundation: 183,
+};
+
+/** The per-GROUP totals derived from the same measurement (display hint). */
+export const CATALOG_SOURCE_GROUP_TOTALS: Record<string, number> = {
+  off: CATALOG_SOURCE_COUNTS.openfoodfacts,
+  usda:
+    CATALOG_SOURCE_COUNTS.usda_branded +
+    CATALOG_SOURCE_COUNTS.usda_sr_legacy +
+    CATALOG_SOURCE_COUNTS.usda_fndds +
+    CATALOG_SOURCE_COUNTS.usda_foundation,
+  cnf: CATALOG_SOURCE_COUNTS.cnf,
+  curated:
+    CATALOG_SOURCE_COUNTS["curated_egypt-arab-foods"] +
+    CATALOG_SOURCE_COUNTS["curated_ph-foods"] +
+    CATALOG_SOURCE_COUNTS["curated_asian-dishes"] +
+    CATALOG_SOURCE_COUNTS["curated_restaurant-chains"] +
+    CATALOG_SOURCE_COUNTS["curated_global-dishes"],
+};
+
+/**
  * The main browse CATEGORIES — the top 26 measured values that cover
  * the categorized rows (rows with a category: 35,450). Arabic labels
  * are honest translations of the source taxonomy; the select keeps the

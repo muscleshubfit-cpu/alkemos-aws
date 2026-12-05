@@ -1,26 +1,44 @@
 /**
  * NUTRITION-TOOLS-SHARED — the single source for the nutrition-tools
- * cluster (FEATURE-DISCOVERY 2026-12-05: بعد موجات التغذية المنفذة،
- * لكل ميزة مدخل واضح في مكانها الطبيعي — لا أدوات مدفونة).
+ * cluster (FEATURE-DISCOVERY 2026-12-05; rebuilt FEATURE-DISCOVERY-REPAIR
+ * 2026-12-05 by the owner's approved copy: NINE independent cards, one
+ * per implemented feature — the smart-scanning umbrella card is RETIRED
+ * because it hid three features with different entitlements behind one
+ * «free account» badge).
  *
- * The TOOLS-shared precedent (Phase 195): the hub data lives here and
- * every consumer (homepage · /tools hub · the food library · the member
- * dashboard) renders from the SAME array — no drift between surfaces.
+ * The TOOLS-shared precedent (Phase 195): the cluster data lives here
+ * and every consumer (homepage · /tools hub · the food library · the
+ * member dashboard) renders from the SAME array — no drift between
+ * surfaces.
  *
  * Client-safe by law (the foods-shared pattern): pure data + derived
  * counts, zero side effects, safe for client import.
  *
- * ENTITLEMENT LAW (المصدر: src/lib/memberships.ts — الأسعار والصلاحيات):
- * the `access` badge is derived from the LIVE code, never invented:
- *   - "free"     — public, no account (the planner's unified search).
- *   - "member"   — any signed-in member (free tier included): the food
- *                  diary, the barcode scanner, the nutrition profile,
- *                  meal ideas (bounded by the unified swap quota).
- *   - "paid"     — paid memberships only (Premium and above): the AI
- *                  photo scans (meal photo + nutrition label — the flat
- *                  2/day member quota, MEAL_SCAN_DAILY_LIMIT) and the
- *                  CSV data export (savedResultsExport/mealPlannerExport).
+ * ENTITLEMENT LAW (المصدر: src/lib/memberships.ts + meal-scan-shared.ts
+ * — الأسعار والصلاحيات; NOTHING here changes a live quota or gate):
+ *   - "free"   — public, no account (the planner + the food library
+ *                with its open-catalog tab).
+ *   - "member" — any signed-in member (free tier included): the food
+ *                diary, the barcode scanner, the nutrition profile,
+ *                meal ideas & the weekly card.
+ *   - "paid"   — paid memberships only (Premium and above): the AI
+ *                image scans (meal photo + nutrition label) and the
+ *                CSV data export.
+ *   - The two AI scan features share ONE quota of 2 scans/day
+ *     (MEAL_SCAN_DAILY_LIMIT, atomically counted over BOTH job kinds
+ *     by enqueue_image_scan — migration 0139). Their badges state the
+ *     shared quota explicitly (the owner's approved badge copy), so a
+ *     subscriber knows the two features draw from the SAME allowance.
+ *
+ * DEEP-LINK LAW (FEATURE-DISCOVERY-REPAIR): the in-diary tools link
+ * straight to the tool that actually works — /diary?tool=barcode opens
+ * the barcode scanner, ?tool=meal-scan the AI meal-photo panel,
+ * ?tool=label-scan the label OCR panel, ?tool=ideas the meal-ideas
+ * panel, ?tool=export scrolls to the CSV export button. DiaryView
+ * reads the param on mount (client-side only — zero route changes).
  */
+
+import { CATALOG_TOTAL_ROWS } from "./foods-shared";
 
 export type NutritionToolAccess = "free" | "member" | "paid";
 
@@ -33,6 +51,11 @@ export type NutritionToolEntry = {
   descEn: string;
   icon: string;
   access: NutritionToolAccess;
+  /** Per-entry badge override — the owner's approved wording for the
+   * scan features (the shared 2/day quota stated in the badge itself).
+   * Falls back to NUTRITION_ACCESS_LABELS[access] when absent. */
+  badgeAr?: string;
+  badgeEn?: string;
   /** APP-SHELL ROUTES have NO /ar mirror (the authed app serves BOTH
    * languages from the same path — /diary renders Arabic by the user's
    * language context, verified live: /ar/diary is a 404). Consumers
@@ -50,46 +73,104 @@ export const NUTRITION_ACCESS_LABELS: Record<
   paid: { ar: "للمشتركين", en: "For subscribers" },
 };
 
+/** Resolve an entry's badge label (override first, then the access law). */
+export function nutritionToolBadge(
+  tool: NutritionToolEntry,
+  isAr: boolean,
+): string {
+  const override = isAr ? tool.badgeAr : tool.badgeEn;
+  return override ?? (isAr
+    ? NUTRITION_ACCESS_LABELS[tool.access].ar
+    : NUTRITION_ACCESS_LABELS[tool.access].en);
+}
+
+/** The section copy — the owner's approved title + intro (one wording on
+ * every surface: /tools, the homepage band, the food library, the
+ * dashboard). The catalog number derives from the pinned constant. */
+export const NUTRITION_SECTION_TITLE_AR = "أدوات التغذية والمتابعة";
+export const NUTRITION_SECTION_TITLE_EN = "Nutrition & Food Tracking Tools";
+export const NUTRITION_SECTION_INTRO_AR =
+  "كل ما تحتاجه لتنظيم أكلك ومتابعة تقدمك: ابحث عن الأطعمة، خطط وجباتك، سجّل ما تتناوله، وتابع بياناتك الغذائية من مكان واحد.";
+export const NUTRITION_SECTION_INTRO_EN =
+  "Everything you need to organize your nutrition and track your progress: discover foods, plan meals, log what you eat, and understand your nutrition data in one place.";
+
 /**
- * The nutrition-tools cluster. Route audit (all verified live routes):
+ * The nutrition-tools cluster — NINE independent cards (the owner's
+ * approved order and copy, FEATURE-DISCOVERY-REPAIR 2026-12-05). Route
+ * audit (all verified live routes):
  *   /diary .............. the member food diary (authed → /auth for
- *                         guests — the honest gate) — INSIDE it: the
- *                         barcode scanner, the AI meal-photo scan, the
- *                         nutrition-label OCR, meal ideas, the weekly
+ *                         guests — the honest gate) — INSIDE its add
+ *                         dialog: the barcode scanner, the AI
+ *                         meal-photo scan, the nutrition-label OCR;
+ *                         in its toolbar: meal ideas, the weekly
  *                         adjustment card, and the CSV export button.
  *   /nutrition-profile .. the member's nutrition profile (authed).
- *   /meal-planner ....... the manual planner + the unified search that
- *                         reaches the curated library + the open
- *                         catalog + live product data (public).
- *   /foods?tab=catalog .. the open-catalog browse (public, new).
+ *   /foods .............. the food library (curated 8,162 tab + the
+ *                         open-catalog 147,971 tab, shared ?q=).
+ *   /meal-planner ....... the manual planner + the unified search
+ *                         (public).
  */
 export const NUTRITION_TOOLS: NutritionToolEntry[] = [
   {
     href: "/diary",
     nameAr: "يومية الطعام",
     nameEn: "Food Diary",
-    descAr: "سجّل وجباتك يوميًا وتابع سعراتك وماكروزك مقابل أهدافك — مع ماسح باركود وأفكار وجبات وبطاقة أسبوعية.",
-    descEn: "Log your meals daily and track calories and macros against your targets — with a barcode scanner, meal ideas, and a weekly card.",
+    descAr: "سجّل وجباتك خلال اليوم، وتابع السعرات والبروتين والكربوهيدرات والدهون مقارنة بأهدافك اليومية.",
+    descEn: "Log your meals throughout the day and track calories, protein, carbohydrates, and fat against your daily targets.",
     icon: "calories",
     access: "member",
     appShell: true,
   },
   {
+    href: "/diary?tool=barcode",
+    nameAr: "مسح باركود المنتجات",
+    nameEn: "Product Barcode Scanner",
+    descAr: "امسح باركود المنتج بكاميرا هاتفك للعثور عليه وإضافته بسرعة إلى يومية الطعام.",
+    descEn: "Scan a product barcode with your phone camera to find it and add it to your food diary quickly.",
+    icon: "evo",
+    access: "member",
+    appShell: true,
+  },
+  {
+    href: "/diary?tool=meal-scan",
+    nameAr: "تحليل الوجبة بالتصوير",
+    nameEn: "AI Meal Photo Analysis",
+    descAr: "التقط صورة لوجبتك، ودع الذكاء الاصطناعي يحلل مكوناتها ويقدّر قيمتها الغذائية لتسهيل تسجيلها.",
+    descEn: "Take a photo of your meal and let AI analyze its contents and estimate its nutritional values to make logging easier.",
+    icon: "protein",
+    access: "paid",
+    badgeAr: "للمشتركين — ضمن حصتي المسح اليوميتين المشتركتين",
+    badgeEn: "Subscribers — included in the shared limit of 2 daily scans.",
+    appShell: true,
+  },
+  {
+    href: "/diary?tool=label-scan",
+    nameAr: "قراءة الملصق الغذائي بالتصوير",
+    nameEn: "Nutrition Label Scanner",
+    descAr: "صوّر جدول القيم الغذائية الموجود على عبوة المنتج لتحويل بياناته إلى صنف غذائي يمكنك استخدامه.",
+    descEn: "Photograph a product's nutrition facts label and turn its information into a food entry you can use.",
+    icon: "macros",
+    access: "paid",
+    badgeAr: "للمشتركين — ضمن حصتي المسح اليوميتين المشتركتين مع تحليل صور الوجبات",
+    badgeEn: "Subscribers — included in the same shared limit of 2 daily scans with meal photo analysis.",
+    appShell: true,
+  },
+  {
     href: "/nutrition-profile",
     nameAr: "ملفك الغذائي",
-    nameEn: "Nutrition Profile",
-    descAr: "ملخص من بياناتك المسجّلة: الالتزام والاتجاهات والأصناف المتكررة — وربط بخطتك القادمة ومحادثة المدرب.",
-    descEn: "A summary from your own logged data: adherence, trends, and frequent foods — linked to your next plan and coach chat.",
+    nameEn: "Your Nutrition Profile",
+    descAr: "راجع ملخص بياناتك الغذائية واتجاهاتك والأطعمة التي تتكرر في يومياتك، لتفهم تقدمك بصورة أوضح.",
+    descEn: "Review your nutrition summary, trends, and frequently logged foods to better understand your progress.",
     icon: "scroll",
     access: "member",
     appShell: true,
   },
   {
-    href: "/foods?tab=catalog",
-    nameAr: "الكتالوج المفتوح",
-    nameEn: "Open Catalog",
-    descAr: "تصفّح وابحث في 147,971 سجلًا غذائيًا (منتجات + قواعد USDA وCNF) مع المغذيات الدقيقة — من مكتبة الأطعمة مباشرة.",
-    descEn: "Browse and search 147,971 food records (products + USDA & CNF bases) with micronutrients — right from the Food Library.",
+    href: "/foods",
+    nameAr: "مكتبة الأطعمة والكتالوج المفتوح",
+    nameEn: "Food Library & Open Catalog",
+    descAr: `ابحث وتصفح آلاف الأصناف في المكتبة المنسقة، أو وسّع بحثك إلى الكتالوج المفتوح الذي يضم ${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا.`,
+    descEn: `Search and browse the curated food library, or expand your search to the open catalog containing ${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food records.`,
     icon: "fruits",
     access: "free",
   },
@@ -97,35 +178,36 @@ export const NUTRITION_TOOLS: NutritionToolEntry[] = [
     href: "/meal-planner",
     nameAr: "مخطط الوجبات",
     nameEn: "Meal Planner",
-    descAr: "ابنِ يومك الغذائي بالغرامات من المكتبة المنسقة والكتالوج المفتوح وبيانات المنتجات الحية — بحساب مباشر للماكروز.",
-    descEn: "Build your day in grams from the curated library, the open catalog, and live product data — with live macro totals.",
+    descAr: "كوّن يومك الغذائي وحدد كميات الأطعمة بالغرامات، مع حساب السعرات والماكروز مباشرة.",
+    descEn: "Build your daily meals, set food quantities in grams, and calculate calories and macros as you go.",
     icon: "mealplanner",
     access: "free",
   },
   {
-    href: "/diary",
-    nameAr: "المسح الذكي (باركود وصورة وملصق)",
-    nameEn: "Smart scanning (barcode, photo, label)",
-    descAr: "داخل اليومية: امسح باركود المنتج، أو صوّر وجبتك لتحليلها بالذكاء الاصطناعي، أو صوّر الملصق الغذائي لإنشاء صنفك. الباركود لكل عضو؛ المسح بالصورة للمشتركين (حصتان يوميًا).",
-    descEn: "Inside the diary: scan a product barcode, photograph your meal for AI analysis, or capture a nutrition label to create your own food. Barcode for every member; photo scanning for subscribers (2/day).",
-    icon: "evo",
+    href: "/diary?tool=ideas",
+    nameAr: "أفكار الوجبات والبطاقة الأسبوعية",
+    nameEn: "Meal Ideas & Weekly Summary",
+    descAr: "اكتشف اقتراحات الوجبات واستفد من ملخصك الأسبوعي لمتابعة التزامك وتوجيه تعديلاتك الغذائية.",
+    descEn: "Explore meal suggestions and use your weekly summary to review consistency and guide nutrition adjustments.",
+    icon: "laurel",
     access: "member",
     appShell: true,
   },
   {
-    href: "/memberships",
-    nameAr: "تصدير بياناتك (CSV)",
-    nameEn: "Export your data (CSV)",
-    descAr: "يومياتك وقياساتك كاملة بملف CSV واحد — زر واحد من داخل اليومية (ميزة اشتراك).",
-    descEn: "Your full diary and measurements in one CSV file — a single button inside the diary (a subscription feature).",
-    icon: "macros",
+    href: "/diary?tool=export",
+    nameAr: "تصدير بياناتك",
+    nameEn: "Export Your Data",
+    descAr: "صدّر بياناتك الغذائية وقياساتك في ملف CSV للاحتفاظ بها وتحليلها.",
+    descEn: "Export your food diary and measurements into a CSV file for your own records and analysis.",
+    icon: "checkseal",
     access: "paid",
+    appShell: true,
   },
 ];
 
 /** The locale-aware href of a nutrition tool — THE single resolution law
  * for every consumer (the app-shell routes have no /ar mirror; the
- * public pages do). Exported so chips/cards never guess again. */
+ * public pages do). Exported so cards/chips never guess again. */
 export function nutritionToolHref(
   tool: NutritionToolEntry,
   isAr: boolean,

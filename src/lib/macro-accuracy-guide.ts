@@ -28,7 +28,7 @@
  * Client-safe: pure data, no server imports.
  */
 
-import { FOODS_COUNT } from "./foods-shared";
+import { FOODS_COUNT, CATALOG_TOTAL_ROWS } from "./foods-shared";
 
 export const MACRO_ACCURACY_GUIDE_SLUG = "macro-tracking-accuracy";
 export const MACRO_ACCURACY_GUIDE_PATH = `/guides/${MACRO_ACCURACY_GUIDE_SLUG}`;
@@ -85,12 +85,12 @@ export const MACRO_ACCURACY_GUIDE_SECTIONS: readonly GuideSection[] = [
     headingAr: "لماذا يعرض كل تطبيق ماكروز مختلفة لنفس الصنف",
     paragraphsEn: [
       `No app measures your chicken. Every app looks up a reference value, and references legitimately disagree: government laboratory databases average many samples, national food tables differ between countries, brand labels reflect one manufacturer's recipe, and community-entered entries inherit typos that nobody corrected for a decade. Each is a correct answer to a slightly different question.`,
-      `That is why chicken breast appears at 165 kcal per 100g in one database and 172 in another — skinless versus with skin, raw-average versus cooked sample sets. The Alkemos food database standardizes all ${FOODS_COUNT.toLocaleString("en-US")} foods per 100g and documents its own conventions, sources, and limits on a dedicated methodology page — which is exactly the question you should put to any nutrition database you trust with your targets.`,
+      `That is why chicken breast appears at 165 kcal per 100g in one database and 172 in another — skinless versus with skin, raw-average versus cooked sample sets. Alkemos standardizes its curated library of ${FOODS_COUNT.toLocaleString("en-US")} foods per 100g (with an open catalog of ${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records beside it) and documents its own conventions, sources, and limits on a dedicated methodology page — which is exactly the question you should put to any nutrition database you trust with your targets.`,
       `If you compare platforms, the Alkemos versus Cronometer comparison covers how a dedicated nutrition tracker handles data sourcing, verification, and diary workflow — a useful reference point before committing to either approach.`,
     ],
     paragraphsAr: [
       `لا يوجد تطبيق يقيس دجاجك أنت. كل تطبيق يبحث عن قيمة مرجعية، والمراجع تختلف بشكل مشروع: قواعد البيانات الحكومية المختبرية تتوسط عينات كثيرة، والجداول الغذائية الوطنية تختلف من بلد لبلد، وملصقات العلامات التجارية تعكس وصفة مصنع واحد، والمدخلات التي يضيفها المستخدمون ترث أخطاءً كتابية لم يصححها أحد لسنوات. كل مرجع إجابة صحيحة عن سؤال مختلف قليلًا.`,
-      `لهذا يظهر صدر الدجاج بـ165 سعرة لكل 100 جرام في قاعدة بيانات وبـ172 في أخرى — بلا جلد مقابل مع الجلد، ومتوسطات النيّئ مقابل عينات المطبوخ. قاعدة أطعمة Alkemos توحّد ${FOODS_COUNT.toLocaleString("en-US")} صنفًا على مقياس كل 100 جرام، وتوثّق أعرافها ومصادرها وحدودها في صفحة منهجية مخصصة — وهذا بالضبط السؤال الذي يجب أن تطرحه على أي قاعدة بيانات غذائية تعتمد عليها في أهدافك.`,
+      `لهذا يظهر صدر الدجاج بـ165 سعرة لكل 100 جرام في قاعدة بيانات وبـ172 في أخرى — بلا جلد مقابل مع الجلد، ومتوسطات النيّئ مقابل عينات المطبوخ. مكتبة Alkemos المنسّقة توحّد ${FOODS_COUNT.toLocaleString("en-US")} صنفًا على مقياس كل 100 جرام (ويجاورها كتالوج مفتوح بـ${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا)، وتوثّق أعرافها ومصادرها وحدودها في صفحة منهجية مخصصة — وهذا بالضبط السؤال الذي يجب أن تطرحه على أي قاعدة بيانات غذائية تعتمد عليها في أهدافك.`,
       `إن كنت تقارن بين المنصات، فمقارنة Alkemos مع كرونوميتر (Cronometer) تغطي كيف يتعامل متتبع غذائي متخصص مع مصادر البيانات والتحقق وسير اليوميات — نقطة مرجعية مفيدة قبل الاستقرار على أي من النهجين.`,
     ],
   },

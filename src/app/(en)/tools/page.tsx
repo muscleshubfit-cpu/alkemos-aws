@@ -10,14 +10,27 @@ import { EngravedIcon } from "@/components/ThemeImg";
 // counts): the hub arrays moved to src/lib/tools-shared.ts — the single
 // source that also feeds the homepage «8+ Tools» proof chip. Same render.
 import { TOOLS, TOOL_LIBRARIES } from "@/lib/tools-shared";
-// FEATURE-DISCOVERY (2026-12-05): the nutrition-tools cluster — every
-// implemented nutrition feature gets its own entry with the honest
-// entitlement badge (free / with a free account / subscribers). The
-// single source is nutrition-tools-shared.ts (the TOOLS_COUNT pattern).
+// FEATURE-DISCOVERY (2026-12-05; rebuilt FEATURE-DISCOVERY-REPAIR
+// 2026-12-05): the nutrition-tools cluster — NINE independent cards,
+// one per implemented feature, with the honest entitlement badge (free /
+// with a free account / subscribers — the AI scans state their SHARED
+// 2/day quota). The single source is nutrition-tools-shared.ts (the
+// TOOLS_COUNT pattern); every href resolves through nutritionToolHref —
+// the app-shell routes (/diary, /nutrition-profile) NEVER get an /ar
+// prefix (verified live: /ar/diary is a 404).
 import {
   NUTRITION_TOOLS,
-  NUTRITION_ACCESS_LABELS,
+  NUTRITION_SECTION_TITLE_AR,
+  NUTRITION_SECTION_TITLE_EN,
+  NUTRITION_SECTION_INTRO_AR,
+  NUTRITION_SECTION_INTRO_EN,
+  nutritionToolBadge,
+  nutritionToolHref,
 } from "@/lib/nutrition-tools-shared";
+// FEATURE-DISCOVERY-REPAIR: honest layer counts — the planner builds
+// from the curated library AND the open catalog (never one number posing
+// as the whole food base).
+import { FOODS_COUNT, CATALOG_TOTAL_ROWS } from "@/lib/foods-shared";
 // ORGANIC-GROWTH-P0-B (owner order 2026-11-19 — roadmap 10/P0-B + 07-§2):
 // the starting-lane sentences render from segment data so every tool they
 // name is a real crawlable <Link> (was plain text — the intent routing was
@@ -68,8 +81,8 @@ export default function ToolsPage() {
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm font-normal leading-relaxed text-[var(--muted-foreground)] md:max-w-3xl md:text-base">
             {isAr
-              ? "الأرقام أولًا: كل تغيير حقيقي في جسمك يبدأ بمعرفة أرقامك — كم تحرق، وكيف توزّعها، وماذا تقيس. أدوات Alkemos الثماني المجانية تحسبها لك كاملة: ابدأ بحاسبة السعرات لتعرف رقمك اليومي، وزّعه بالماكروز، ابنِ يومك في مخطط الوجبات من قاعدة 8,162+ صنفًا غذائيًا — كل ذلك دون حاجة إلى حساب — ثم تابع دهون جسمك وماءك حتى تصل. ولتوليد الخطة كاملة بالذكاء الاصطناعي في ثوانٍ فهو متاح لمشتركي بريميوم وأعلى."
-              : "Numbers first: every real change in your body starts with knowing your numbers — how much you burn, how you split them, and what you track. Alkemos' eight free tools calculate them all, no account needed: start with the Calorie Calculator for your daily number, split it with the Macro Calculator, build your day in the manual Meal Planner from 8,162+ foods — then track body fat and water on the way. Generating the full plan with AI in seconds is available to subscribers (Premium and above)."}{" "}
+              ? `الأرقام أولًا: كل تغيير حقيقي في جسمك يبدأ بمعرفة أرقامك — كم تحرق، وكيف توزّعها، وماذا تقيس. أدوات Alkemos الثماني المجانية تحسبها لك كاملة: ابدأ بحاسبة السعرات لتعرف رقمك اليومي، وزّعه بالماكروز، ابنِ يومك في مخطط الوجبات من المكتبة المنسقة (${FOODS_COUNT.toLocaleString("en-US")}+ صنفًا) والكتالوج المفتوح (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا) — كل ذلك دون حاجة إلى حساب — ثم تابع دهون جسمك وماءك حتى تصل. ولتوليد الخطة كاملة بالذكاء الاصطناعي في ثوانٍ فهو متاح لمشتركي بريميوم وأعلى.`
+              : `Numbers first: every real change in your body starts with knowing your numbers — how much you burn, how you split them, and what you track. Alkemos' eight free tools calculate them all, no account needed: start with the Calorie Calculator for your daily number, split it with the Macro Calculator, then build your day in the manual Meal Planner from the curated library (${FOODS_COUNT.toLocaleString("en-US")}+ foods) and the open catalog (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records) — then track body fat and water on the way. Generating the full plan with AI in seconds is available to subscribers (Premium and above).`}{" "}
             {/* P0-B (07-§2 row 4): ONE contextual commercial bridge exactly where
                 the Premium+ sentence names the subscription — «ما الذي يضيفه
                 الاشتراك؟». The one-CTA law: this is the ONLY memberships
@@ -89,19 +102,24 @@ export default function ToolsPage() {
           ))}
         </div>
 
-        {/* FEATURE-DISCOVERY (2026-12-05): the nutrition-tools cluster —
-            the implemented nutrition surfaces (diary · profile · catalog ·
-            planner · smart scanning · export) with the honest access
-            badge on every card: what works free, what needs an account,
-            what needs a subscription — visible, never buried. */}
-        <section className="mt-12" aria-labelledby="nutrition-tools-heading">
+        {/* FEATURE-DISCOVERY-REPAIR (2026-12-05): the nutrition-tools
+            cluster — NINE independent cards (diary · barcode · AI meal
+            photo · label OCR · profile · library+catalog · planner ·
+            ideas+weekly · export) with the honest access badge on every
+            card: what works free, what needs an account, what needs a
+            subscription (the AI scans state their SHARED 2/day quota) —
+            visible, never buried. The section id is the drawer anchor
+            (/tools#nutrition-tools). */}
+        <section
+          id="nutrition-tools"
+          className="mt-12 scroll-mt-20"
+          aria-labelledby="nutrition-tools-heading"
+        >
           <h2 id="nutrition-tools-heading" className="text-2xl font-semibold tracking-tight md:text-3xl">
-            {isAr ? "أدوات التغذية واليوميات" : "Nutrition & Diary Tools"}
+            {isAr ? NUTRITION_SECTION_TITLE_AR : NUTRITION_SECTION_TITLE_EN}
           </h2>
           <p className="mt-2 max-w-2xl text-sm font-normal leading-relaxed text-[var(--muted-foreground)] md:text-base">
-            {isAr
-              ? "كل ميزة تغذية منفّذة في مكانها الطبيعي — سجّل يومك، تابع أهدافك، وامسح منتجاتك. الشارة على كل بطاقة تقول بصدق ما يحتاج حسابًا وما يحتاج اشتراكًا."
-              : "Every implemented nutrition feature in its natural place — log your day, track your targets, scan your products. The badge on each card says honestly what needs an account and what needs a subscription."}
+            {isAr ? NUTRITION_SECTION_INTRO_AR : NUTRITION_SECTION_INTRO_EN}
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {NUTRITION_TOOLS.map((tool) => (
@@ -218,10 +236,15 @@ function ToolCard({ tool, isAr }: { tool: (typeof tools)[number]; isAr: boolean 
   );
 }
 
-// ─── FEATURE-DISCOVERY (2026-12-05): the nutrition-tool card — the
-// ToolCard render plus the honest ACCESS badge. The badge's wording and
-// color come from the shared single source (nutrition-tools-shared.ts,
-// the entitlement law: free / with a free account / subscribers). ───
+// ─── FEATURE-DISCOVERY-REPAIR (2026-12-05): the nutrition-tool card —
+// the ToolCard render plus the honest ACCESS badge. The badge's wording
+// resolves through nutritionToolBadge (per-entry overrides state the AI
+// scans' SHARED 2/day quota) and its color comes from the shared single
+// source (nutrition-tools-shared.ts, the entitlement law: free / with a
+// free account / subscribers). The href resolves through
+// nutritionToolHref — THE single resolution law (app-shell routes carry
+// NO /ar prefix: /ar/diary and /ar/nutrition-profile are live 404s —
+// the bug this repair closed). ───
 function NutritionToolCard({
   tool,
   isAr,
@@ -229,14 +252,10 @@ function NutritionToolCard({
   tool: (typeof NUTRITION_TOOLS)[number];
   isAr: boolean;
 }) {
-  // Locale-aware href (the diary/profile routes live under the app
-  // shell — the AR mirror prefix applies the same way).
-  const href = isAr ? `/ar${tool.href}` : tool.href;
-  const access = NUTRITION_ACCESS_LABELS[tool.access];
   return (
     <a
-      href={href}
-      className="marble-card group flex items-center gap-4 p-6 transition-transform duration-300 hover:-translate-y-0.5"
+      href={nutritionToolHref(tool, isAr)}
+      className="marble-card group flex items-start gap-4 p-6 transition-transform duration-300 hover:-translate-y-0.5"
     >
       <EngravedIcon
         name={tool.icon}
@@ -245,29 +264,28 @@ function NutritionToolCard({
         className="h-14 w-14 shrink-0"
       />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-lg font-semibold tracking-tight text-[var(--text)]">
-            {isAr ? tool.nameAr : tool.nameEn}
-          </h3>
-          {/* The honest entitlement badge — colored by access level:
-              free = green, member = blue, paid = amber. */}
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
-              tool.access === "free"
-                ? "bg-[#34c759]/15 text-[#1d5f4a]"
-                : tool.access === "member"
-                  ? "bg-[#0071e3]/12 text-[#0071e3]"
-                  : "bg-[#8a6116]/15 text-[#8a6116]"
-            }`}
-          >
-            {isAr ? access.ar : access.en}
-          </span>
-        </div>
-        <p className="mt-1 text-sm font-normal text-[var(--muted-foreground)]">
+        <h3 className="text-lg font-semibold tracking-tight text-[var(--text)]">
+          {isAr ? tool.nameAr : tool.nameEn}
+        </h3>
+        {/* The honest entitlement badge — colored by access level:
+            free = green, member = blue, paid = amber. Long badges (the
+            shared-quota wording) wrap readably on mobile. */}
+        <span
+          className={`mt-1.5 inline-flex max-w-full items-center rounded-full px-2.5 py-0.5 text-[10px] font-medium leading-snug ${
+            tool.access === "free"
+              ? "bg-[#34c759]/15 text-[#1d5f4a]"
+              : tool.access === "member"
+                ? "bg-[#0071e3]/12 text-[#0071e3]"
+                : "bg-[#8a6116]/15 text-[#8a6116]"
+          }`}
+        >
+          {nutritionToolBadge(tool, isAr)}
+        </span>
+        <p className="mt-1.5 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
           {isAr ? tool.descAr : tool.descEn}
         </p>
       </div>
-      <span className="chrome-text shrink-0 text-2xl font-semibold" aria-hidden="true">
+      <span className="chrome-text shrink-0 self-center text-2xl font-semibold" aria-hidden="true">
         ›
       </span>
     </a>

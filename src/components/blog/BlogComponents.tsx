@@ -111,7 +111,7 @@ export function BlogMembershipCard({ lang }: { lang: "en" | "ar" }) {
  </div>
  <div className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
  <Check className="h-3.5 w-3.5 text-[#34c759]" />
- {isAr ? `${EX_LIB} تمرين و${FOOD_LIB} أكلة` : `${EX_LIB} exercises, ${FOOD_LIB} foods`}
+ {isAr ? `${EX_LIB} تمرينًا و${FOOD_LIB} صنفًا غذائيًا منسقًا` : `${EX_LIB} exercises, ${FOOD_LIB} curated foods`}
  </div>
  </div>
 

@@ -381,7 +381,11 @@ describe("HOME-PLATFORM-284 — the platform homepage canaries", () => {
     // The exercise-library pattern: the category chips derive from the
     // foods-shared single source (vocabulary + images) and route into
     // the hub's own filtered views (real crawlable links).
-    expect(src).toContain('import { FOODS_COUNT, CATEGORY_LABELS as FOOD_CATEGORY_LABELS, type FoodCategory } from "@/lib/foods-shared"');
+    // FEATURE-DISCOVERY-REPAIR (2026-12-05): the import gained
+    // CATALOG_TOTAL_ROWS — the proof strip states the open catalog's
+    // record count (the honest full food-data footprint); the curated
+    // count stays for its own labeled uses inside #eat.
+    expect(src).toContain('import { FOODS_COUNT, CATALOG_TOTAL_ROWS, CATEGORY_LABELS as FOOD_CATEGORY_LABELS, type FoodCategory } from "@/lib/foods-shared"');
     expect(src).toContain("const FOOD_CATEGORIES: FoodCategory[]");
     expect(src).toContain('href={`${isAr ? "/ar/foods" : "/foods"}?cat=${cat}`}');
     // The six real food cards — the server-provided curated samples

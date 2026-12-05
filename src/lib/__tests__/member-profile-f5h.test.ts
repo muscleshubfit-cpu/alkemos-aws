@@ -240,6 +240,16 @@ describe("buildMemberProfile — the four-section payload", () => {
   });
 
   it("builds the full payload from the member's own feeds — read-only, member-scoped", async () => {
+    // FEATURE-DISCOVERY-REPAIR (2026-12-05) — the clock grounding: the
+    // fixture dates are FIXED (Nov 28 → Dec 3, 2026) while the engine
+    // anchors its 7-day window on the REAL clock (member-profile.ts
+    // Date.now()), so the test only held while «today» stayed ≤
+    // 2026-12-04 — it broke at the 2026-12-05 UTC rollover (the window
+    // slid to Nov 29→Dec 5 and dropped Nov 28: loggedDays 5→4). Ground
+    // the clock at 2026-12-04T12:00:00Z so the original semantics (the
+    // window Nov 28→Dec 4 · 5 logged days · last day Dec 3) hold forever.
+    vi.useFakeTimers({ now: new Date("2026-12-04T12:00:00Z") });
+    try {
     spyMod.__setTables({
       // the F5-ب ladder rung 2: a nutrition questionnaire target
       nutrition_questionnaires: [
@@ -302,6 +312,9 @@ describe("buildMemberProfile — the four-section payload", () => {
 
     // READ-ONLY: zero writes anywhere on this path
     expect(spyMod.__spy.writeAttempts).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps the frequent foods honest when nothing was logged (empty, not fabricated)", async () => {

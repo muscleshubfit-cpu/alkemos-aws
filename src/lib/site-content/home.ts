@@ -305,9 +305,9 @@ export const HOME_COPY_GROUPS: HomeCopyGroup[] = [
         labelEn: "Section paragraph",
         labelAr: "فقرة القسم",
         defaultEn:
-          "Browse the categories and real foods from the {foods} food database — every card carries the food's per-100g calories and macros, one tap from its full page.",
+          "Browse the categories and real foods from our curated library of {foods} foods — every card carries the food's per-100g calories and macros, one tap from its full page.",
         defaultAr:
-          "تصفح الفئات وأصنافًا حقيقية من قاعدة تضم {foods} صنف غذائي — كل بطاقة تعرض سعرات الصنف وماكروزه لكل 100 جرام، وصفحته الكاملة على بُعد ضغطة.",
+          "تصفح الفئات وأصنافًا حقيقية من مكتبتنا المنسّقة التي تضم {foods} صنف غذائي — كل بطاقة تعرض سعرات الصنف وماكروزه لكل 100 جرام، وصفحته الكاملة على بُعد ضغطة.",
       },
     ],
   },

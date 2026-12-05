@@ -16,21 +16,25 @@ import { FOOD_COLLECTIONS } from "@/lib/hub-collections";
 // linked the 10 collections but none of the 15 database-ranked lists,
 // leaving the family reachable only from collection hubs and sitemaps.
 import { NUTRIENT_LISTS } from "@/lib/food-nutrient-lists";
-// FEATURE-DISCOVERY (2026-12-05): the pinned catalog numbers + the
-// nutrition-tools strip — one shared source for both tabs' surfaces.
+// FEATURE-DISCOVERY (2026-12-05; cards FEATURE-DISCOVERY-REPAIR
+// 2026-12-05): the pinned catalog numbers (records AND unique names —
+// both layers' honest counts) + the nutrition-tools cards — one shared
+// source for both tabs' surfaces.
 import {
   CATEGORY_LABELS,
   TAG_LABELS,
   POPULAR_TAGS,
   FOODS_COUNT,
   CATALOG_TOTAL_ROWS,
+  CATALOG_UNIQUE_NAMES,
   type FoodCategory,
 } from "@/lib/foods-shared";
 import {
   NUTRITION_TOOLS,
-  NUTRITION_ACCESS_LABELS,
+  nutritionToolBadge,
   nutritionToolHref,
 } from "@/lib/nutrition-tools-shared";
+import { EngravedIcon } from "@/components/ThemeImg";
 
 /**
  * SERVER-RENDERED foods explorer (performance audit 2026-09-05).
@@ -127,17 +131,19 @@ export function FoodsExplorer({
               ? "ابحث عن الأطعمة، واستعرض السعرات والماكروز، واحسب الجرامات التي تحتاجها."
               : "Search foods, see calories and macros, and calculate the grams you need."}
           </p>
+          {/* FEATURE-DISCOVERY-REPAIR (2026-12-05): the honest LAYERED
+              counts — the curated library and the open catalog are two
+              different layers and never one "total foods" claim; the
+              catalog's unique-name count (128,988) differs from its
+              record count and both are stated. */}
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)] opacity-80">
             {isAr ? (
               <>
-                مكتبة منسّقة {FOODS_COUNT.toLocaleString("en-US")} صنفًا + كتالوج مفتوح{" "}
-                {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا
+                طبقتان في البحث نفسه — <strong className="font-semibold">المكتبة المنسّقة</strong>: {FOODS_COUNT.toLocaleString("en-US")} صنفًا مراجَعًا · <strong className="font-semibold">الكتالوج المفتوح</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} اسمًا فريدًا)
               </>
             ) : (
               <>
-                {FOODS_COUNT.toLocaleString("en-US")} curated foods + an open
-                catalog of {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food
-                records
+                Two layers in one search — the <strong className="font-semibold">curated library</strong>: {FOODS_COUNT.toLocaleString("en-US")} reviewed foods · the <strong className="font-semibold">open catalog</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food records ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} unique names)
               </>
             )}
           </p>
@@ -158,25 +164,43 @@ export function FoodsExplorer({
           </p>
         </div>
 
-        {/* FEATURE-DISCOVERY (2026-12-05): the nutrition-tools strip — the
-            library's natural companions, one tap away. The badge states
-            the honest entitlement (free / with a free account /
-            subscribers) — never hidden, never vague. */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          {NUTRITION_TOOLS.filter((t) => !t.href.startsWith("/foods")).map((tool) => (
+        {/* FEATURE-DISCOVERY-REPAIR (2026-12-05): the nutrition-tools
+            cards — the library's natural companions, one tap away, each
+            with its DESCRIPTION and the honest entitlement badge (free /
+            with a free account / subscribers — the AI scans state their
+            shared 2/day quota). The library's own card is excluded (the
+            visitor is ON this page). */}
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {NUTRITION_TOOLS.filter((t) => t.href !== "/foods").map((tool) => (
             <Link
               key={tool.nameEn}
               href={nutritionToolHref(tool, isAr)}
-              title={isAr ? tool.descAr : tool.descEn}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--edge)] transition-colors hover:text-[var(--text)]"
+              className="flex items-start gap-3 rounded-2xl bg-[var(--tint)] p-4 ring-1 ring-[var(--edge)] transition-transform duration-300 hover:-translate-y-0.5"
             >
-              {isAr ? tool.nameAr : tool.nameEn}
-              <span className="opacity-60">
-                (
-                {isAr
-                  ? NUTRITION_ACCESS_LABELS[tool.access].ar
-                  : NUTRITION_ACCESS_LABELS[tool.access].en}
-                )
+              <EngravedIcon
+                name={tool.icon}
+                alt=""
+                size={40}
+                className="h-10 w-10 shrink-0"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-[var(--text)]">
+                  {isAr ? tool.nameAr : tool.nameEn}
+                </span>
+                <span
+                  className={`mt-1 inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[10px] font-medium leading-snug ${
+                    tool.access === "free"
+                      ? "bg-[#34c759]/15 text-[#1d5f4a]"
+                      : tool.access === "member"
+                        ? "bg-[#0071e3]/12 text-[#0071e3]"
+                        : "bg-[#8a6116]/15 text-[#8a6116]"
+                  }`}
+                >
+                  {nutritionToolBadge(tool, isAr)}
+                </span>
+                <span className="mt-1.5 block text-xs font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  {isAr ? tool.descAr : tool.descEn}
+                </span>
               </span>
             </Link>
           ))}

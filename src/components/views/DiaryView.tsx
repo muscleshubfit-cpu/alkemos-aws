@@ -248,6 +248,33 @@ export function DiaryView() {
     void load();
   }, [load]);
 
+  // FEATURE-DISCOVERY-REPAIR (2026-12-05): the tool deep links — every
+  // nutrition-tool card links straight to the tool that actually works:
+  // ?tool=barcode opens the barcode scanner, ?tool=meal-scan the AI
+  // meal-photo panel, ?tool=label-scan the label OCR panel, ?tool=ideas
+  // the meal-ideas panel, ?tool=export scrolls to the CSV export button.
+  // Client-only, read once on mount (window.location — no route change,
+  // no Suspense constraint); the auth gate still guards guests first.
+  useEffect(() => {
+    const tool = new URLSearchParams(window.location.search).get("tool");
+    if (tool === "barcode") {
+      setScanOpen(true);
+    } else if (tool === "meal-scan") {
+      setMealScanOpen(true);
+    } else if (tool === "label-scan") {
+      setLabelScanOpen(true);
+    } else if (tool === "ideas") {
+      setMealIdeasOpen(true);
+    } else if (tool === "export") {
+      // give the render a beat, then bring the button into view
+      requestAnimationFrame(() => {
+        document
+          .getElementById("export-csv")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+  }, []);
+
   // debounced search over the unified route (Wave 1)
   useEffect(() => {
     if (!addOpen) return;
@@ -760,8 +787,10 @@ export function DiaryView() {
             </Button>
             {/* F5-د (Wave 5 item 4): the member's own-data CSV export —
                 one rate-limited button (the whole diary + measurements,
-                exactly as stored). */}
+                exactly as stored). FEATURE-DISCOVERY-REPAIR: the id is
+                the ?tool=export deep-link anchor (scrollIntoView). */}
             <Button
+              id="export-csv"
               variant="outline"
               size="sm"
               onClick={downloadMyExport}

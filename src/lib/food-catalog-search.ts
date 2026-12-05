@@ -669,8 +669,11 @@ export type BrowseFoodCatalogResult = {
  *     pages ≥2 (the client already holds the total).
  *
  * Rows unscaleable by mapCatalogRow's basis guard are skipped — a page
- * may return fewer than `limit` rows while hasMore stays honest
- * (offset+rows < total). The measured import carries ZERO such rows.
+ * may return fewer than `limit` USABLE rows while hasMore stays honest:
+ * the continuation decision rides the RAW row count received and the
+ * matching total (FEATURE-DISCOVERY-REPAIR 2026-12-05), so a dropped
+ * row never ends the scroll one page early. The measured import carries
+ * ZERO such rows.
  */
 export async function browseFoodCatalog(
   opts: BrowseFoodCatalogOptions = {},
@@ -768,15 +771,21 @@ export async function browseFoodCatalog(
       browseRow.sourceCode = typeof dbRow.source === "string" ? dbRow.source : undefined;
       rows.push(browseRow);
     }
-    const effectiveTotal = total ?? (rows.length === limit ? Number.POSITIVE_INFINITY : offset + rows.length);
+    // FEATURE-DISCOVERY-REPAIR (2026-12-05): the pagination decision rides
+    // the RAW row count received from PostgREST and the matching total —
+    // NEVER the post-mapping count. mapCatalogRow may DROP unscaleable
+    // rows; a dropped row must not end the scroll one page early:
+    //   - total known (count=exact): hasMore = offset + rawCount < total;
+    //   - total skipped (pages ≥ 2): a FULL raw page (rawCount === limit)
+    //     means more rows may follow — keep scrolling; a short RAW page
+    //     is the honest end of the result set.
+    const rawCount = body.length;
     return {
       rows,
       total,
       page,
       limit,
-      hasMore: Number.isFinite(effectiveTotal)
-        ? offset + rows.length < (total ?? effectiveTotal)
-        : true,
+      hasMore: total !== null ? offset + rawCount < total : rawCount === limit,
       failed: false,
     };
   } catch {

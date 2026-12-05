@@ -20,6 +20,21 @@ import { weightSummary } from "@/lib/weight-summary";
 // the AR mirror renders Arabic-Indic digits (same law as the admin
 // dashboard), instead of Latin digits + US date order.
 import { formatDateFor, formatNumberFor } from "@/lib/format-locale";
+// FEATURE-DISCOVERY-REPAIR (2026-12-05): the nutrition-tools cards on
+// the member's home — every implemented nutrition feature one tap away
+// with its description and the honest access badge (single source:
+// nutrition-tools-shared.ts, the same cluster the /tools hub, the
+// homepage, and the food library render from).
+import {
+  NUTRITION_TOOLS as DASH_NUTRITION_TOOLS,
+  NUTRITION_SECTION_TITLE_AR,
+  NUTRITION_SECTION_TITLE_EN,
+  NUTRITION_SECTION_INTRO_AR,
+  NUTRITION_SECTION_INTRO_EN,
+  nutritionToolBadge,
+  nutritionToolHref,
+} from "@/lib/nutrition-tools-shared";
+import { EngravedIcon } from "@/components/ThemeImg";
 
 // Phase 247 — the member's health numbers (BMI/body-fat/health score) are
 // already computed locale-aware (M-2026) and proven on the staff side; the
@@ -526,6 +541,57 @@ export function DashboardView() {
               </button>
             ),
           )}
+        </div>
+      </div>
+
+      {/* FEATURE-DISCOVERY-REPAIR (2026-12-05): the nutrition-tools
+          cards — the member's daily nutrition features, each with its
+          description and the honest access badge (what a free account
+          already includes, what needs a subscription — the AI scans
+          state their shared 2/day quota). Hrefs resolve through
+          nutritionToolHref (the app-shell routes stay unprefixed; the
+          public tools get their /ar mirror). */}
+      <div>
+        <h2 className="mb-2 text-xl font-semibold tracking-tight md:text-2xl">
+          {isAr ? NUTRITION_SECTION_TITLE_AR : NUTRITION_SECTION_TITLE_EN}
+        </h2>
+        <p className="mb-6 max-w-2xl text-sm font-normal text-[#6e6e73]">
+          {isAr ? NUTRITION_SECTION_INTRO_AR : NUTRITION_SECTION_INTRO_EN}
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {DASH_NUTRITION_TOOLS.map((tool) => (
+            <Link
+              key={tool.nameEn}
+              href={nutritionToolHref(tool, isAr)}
+              className="flex items-start gap-3 rounded-2xl bg-[#f5f5f7] p-4 ring-1 ring-[#d2d2d7] transition-colors hover:bg-[#ececf0]"
+            >
+              <EngravedIcon
+                name={tool.icon}
+                alt=""
+                size={40}
+                className="h-10 w-10 shrink-0"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-[var(--text)]">
+                  {isAr ? tool.nameAr : tool.nameEn}
+                </span>
+                <span
+                  className={`mt-1 inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[10px] font-medium leading-snug ${
+                    tool.access === "free"
+                      ? "bg-[#34c759]/15 text-[#1d5f4a]"
+                      : tool.access === "member"
+                        ? "bg-[#0071e3]/12 text-[#0071e3]"
+                        : "bg-[#8a6116]/15 text-[#8a6116]"
+                  }`}
+                >
+                  {nutritionToolBadge(tool, isAr)}
+                </span>
+                <span className="mt-1.5 block text-xs font-normal leading-relaxed text-[#6e6e73]">
+                  {isAr ? tool.descAr : tool.descEn}
+                </span>
+              </span>
+            </Link>
+          ))}
         </div>
       </div>
     </div>

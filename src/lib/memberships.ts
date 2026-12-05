@@ -48,11 +48,16 @@
 // membership limits below NEVER take "+" (0/4/8/8 generations, 0/8/16/16
 // swaps, 10 msgs).
 import { EXERCISES_COUNT } from "@/lib/exercises-shared";
-import { FOODS_COUNT } from "@/lib/foods-shared";
+import { FOODS_COUNT, CATALOG_TOTAL_ROWS } from "@/lib/foods-shared";
 import { TOOLS_COUNT } from "@/lib/tools-shared";
 
 const EX_PLUS = `${EXERCISES_COUNT.toLocaleString("en-US")}+`;
 const FOODS_PLUS = `${FOODS_COUNT.toLocaleString("en-US")}+`;
+// FEATURE-DISCOVERY-REPAIR (2026-12-05): the honest layer split — the
+// curated library and the open catalog are stated as the two layers they
+// are (never one number posing as the whole food base).
+const FOOD_LAYERS_AR = `مكتبة الأطعمة المنسّقة (${FOODS_PLUS}) والكتالوج المفتوح (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا)`;
+const FOOD_LAYERS_EN = `the curated food library (${FOODS_PLUS}) and the open catalog (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records)`;
 
 export type MembershipTier = "free" | "premium" | "pro" | "coaching";
 
@@ -148,7 +153,8 @@ export const MEMBERSHIPS: MembershipInfo[] = [
     },
     features: [
       `تصفح ${EX_PLUS} تمرينًا`,
-      `تصفح ${FOODS_PLUS} صنفًا غذائيًا`,
+      // FEATURE-DISCOVERY-REPAIR: the two honest layers, named as layers.
+      `تصفح ${FOOD_LAYERS_AR}`,
       "تصفح برامج التدريب",
       `${TOOLS_COUNT} أدوات لياقة وتغذية مجانية`,
       "توليد الخطط والتبديلات بالذكاء الاصطناعي: متاح لاشتراكات بريميوم وأعلى (حصص شهرية تتجدد مع دورة الاشتراك)",
@@ -159,7 +165,8 @@ export const MEMBERSHIPS: MembershipInfo[] = [
     ],
     featuresEn: [
       `Browse ${EX_PLUS} exercises`,
-      `Browse ${FOODS_PLUS} foods`,
+      // FEATURE-DISCOVERY-REPAIR: the two honest layers, named as layers.
+      `Browse ${FOOD_LAYERS_EN}`,
       "Browse workout programs",
       // CONTENT-AUDIT P2-3 (audit §1.12): the count is exactly 8 (TOOLS_COUNT)
       // and every other surface states it without "+" — the Free-tier card
@@ -423,8 +430,12 @@ export const COMPARISON_ROWS: Array<{
     coaching: "✓",
   },
   {
-    feature: `قاعدة بيانات الأطعمة (${FOODS_PLUS})`,
-    featureEn: `Food Database (${FOODS_PLUS})`,
+    // FEATURE-DISCOVERY-REPAIR (2026-12-05): the row names BOTH layers
+    // honestly — the curated library count and the open-catalog record
+    // count are different numbers for different layers, never one
+    // "food database" total.
+    feature: `مكتبة الأطعمة المنسّقة (${FOODS_PLUS}) + الكتالوج المفتوح (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا)`,
+    featureEn: `Curated food library (${FOODS_PLUS}) + open catalog (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records)`,
     free: "✓",
     premium: "✓",
     pro: "✓",

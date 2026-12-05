@@ -197,6 +197,12 @@ const DRAWER_GROUP_DEFS: MenuGroupDef[] = [
       // renders Arabic by the user's language context).
       { labelAr: "يومية الطعام", labelEn: "Food Diary", icon: Utensils, hrefAr: "/diary", hrefEn: "/diary" },
       { labelAr: "الملف الغذائي", labelEn: "Nutrition Profile", icon: Salad, hrefAr: "/nutrition-profile", hrefEn: "/nutrition-profile" },
+      // FEATURE-DISCOVERY-REPAIR (2026-12-05): the full discovery surface —
+      // NINE readable cards (barcode · AI meal photo · label OCR as
+      // SEPARATE features with their entitlement badges) live at the tools
+      // hub's nutrition section; the drawer keeps its slim nav shape and
+      // routes there by anchor.
+      { labelAr: "أدوات التغذية والمتابعة", labelEn: "Nutrition Tools", icon: Salad, hrefAr: "/ar/tools#nutrition-tools", hrefEn: "/tools#nutrition-tools" },
     ],
   },
   // Group 4: Tools (dropdown — expandable to show the 5 standalone tools
