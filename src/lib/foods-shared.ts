@@ -74,7 +74,15 @@ export const TAG_LABELS: Record<string, { ar: string; en: string; color: string 
   "good-for-bulking": { ar: "للتضخيم", en: "For Bulking", color: "#0071e3" },
 };
 
-/** Total foods in the database — keep in sync with foods.ts (test-enforced). */
+/**
+ * Total foods in the CURATED food library ONLY — the foods.ts array
+ * (8,162 items). NOT the whole food data: the OPEN CATALOG
+ * (food_catalog) is a separate layer with 147,971 records
+ * (CATALOG_TOTAL_ROWS) and 128,988 distinct food names
+ * (CATALOG_UNIQUE_NAMES) — different layers, different numbers; do
+ * not mix them. Keep in sync with foods.ts (test-enforced by
+ * library-counts.test.ts).
+ */
 export const FOODS_COUNT = 8162;
 
 // ─────────────────────────────────────────────────────────────────────────────

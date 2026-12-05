@@ -173,10 +173,10 @@ describe("A2. nutrition-tools cluster — the discovery single source (9 cards)"
     expect(mealScan.access).toBe("paid");
     expect(labelScan.access).toBe("paid");
     expect(nutritionToolBadge(mealScan, true)).toBe(
-      "للمشتركين — ضمن حصتي المسح اليوميتين المشتركتين",
+      "للمشتركين — ضمن الحد اليومي المشترك البالغ عمليتي مسح.",
     );
     expect(nutritionToolBadge(labelScan, true)).toBe(
-      "للمشتركين — ضمن حصتي المسح اليوميتين المشتركتين مع تحليل صور الوجبات",
+      "للمشتركين — وتُحتسب مع تحليل صور الوجبات ضمن الحد اليومي المشترك البالغ عمليتي مسح.",
     );
     expect(nutritionToolBadge(mealScan, false)).toBe(
       "Subscribers — included in the shared limit of 2 daily scans.",
@@ -184,6 +184,32 @@ describe("A2. nutrition-tools cluster — the discovery single source (9 cards)"
     expect(nutritionToolBadge(labelScan, false)).toBe(
       "Subscribers — included in the same shared limit of 2 daily scans with meal photo analysis.",
     );
+  });
+
+  it("COPY-FIX 2026-12-05: the Arabic badge copy stays in sync with the enforced shared quota", async () => {
+    // The two AI scans draw from ONE shared daily allowance — the Arabic
+    // badges say «الحد اليومي المشترك البالغ عمليتي مسح» (dual = 2). This
+    // canary pins the copy to the quota constant: changing the limit
+    // without re-wording the badges (or vice versa) fails here (the
+    // library-counts "conscious update" precedent).
+    const { MEAL_SCAN_DAILY_LIMIT } = await import("@/lib/meal-scan-shared");
+    expect(
+      MEAL_SCAN_DAILY_LIMIT,
+      "the badges say عمليتي مسح (dual = 2) — update the badge copy when the quota changes",
+    ).toBe(2);
+    const mealScan = NUTRITION_TOOLS.find(
+      (t) => t.nameEn === "AI Meal Photo Analysis",
+    )!;
+    const labelScan = NUTRITION_TOOLS.find(
+      (t) => t.nameEn === "Nutrition Label Scanner",
+    )!;
+    for (const badge of [mealScan.badgeAr!, labelScan.badgeAr!]) {
+      expect(badge).toContain("الحد اليومي المشترك");
+      expect(badge).toContain("عمليتي مسح");
+    }
+    // The label scan's badge must say it counts WITH the meal scans —
+    // ONE shared allowance, not a quota per feature.
+    expect(labelScan.badgeAr).toContain("وتُحتسب مع تحليل صور الوجبات");
   });
 
   it("the honest access badge on every card + the approved section copy", () => {

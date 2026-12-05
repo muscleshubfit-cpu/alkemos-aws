@@ -1,5 +1,7 @@
 /**
- * Foods Library — database of foods with full nutrition info.
+ * Foods Library — the CURATED food database with full nutrition info
+ * (NOT the open catalog: that separate layer is food_catalog, counted
+ * by CATALOG_TOTAL_ROWS/CATALOG_UNIQUE_NAMES in ./foods-shared).
  *
  * SERVER-ONLY (performance audit 2026-09-05): this module carries the
  * full 8,162-food array (~3.3MB). Importing it from any client
