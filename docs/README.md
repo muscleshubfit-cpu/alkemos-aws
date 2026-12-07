@@ -36,6 +36,7 @@
 | `docs/TECH_REFERENCE.md` | المرجع التقني التفصيلي (Supabase/RLS/مكونات/SQL/كاش/§8) | LIVE |
 | `docs/CI_GATES.md` | سرد البوابات: كل سير عمل وما يشتقه ولماذا | LIVE |
 | `docs/UTC-TIME-LAW-2026-11-21.md` | قانون التوقيت الموحد UTC (طابع git هو المرجع) | LIVE |
+| `docs/CAIRO-TIME-LAW-2026-12-07.md` | قانون توقيت القاهرة لتواريخ التوثيق (طوابع الآلة ISO-8601 UTC كما هي) | LIVE |
 | `docs/QA-TEST-ACCOUNTS-2026-10-26.md` | قناة حسابات الاختبار الدائمة (قانون AGENTS §6) | LIVE (سياسة) |
 | `docs/AI-QUOTAS-POLICY-2026-11-14.md` | سياسة حصص AI المعتمدة | LIVE (سياسة) |
 | `docs/DB-MIGRATION-PIPELINE-2026-10-27.md` | قانون خط ميجريشنز الإنتاج (التطبيق الآلي والبوابات) | LIVE (سياسة) |

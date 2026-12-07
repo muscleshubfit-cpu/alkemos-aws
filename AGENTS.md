@@ -96,6 +96,11 @@ Every code change ships its docs in the SAME phase — never "later". Minimum pe
 
 ---
 
+### 3.9 Cairo Time Law for Documentation Dates (owner directive 2026-12-07 — AlkemosAI batch 35)
+
+Every bare date (YYYY-MM-DD) written in any report, STATE, worklog, doc, or log entry — in EITHER owner repo — is written and read in **Africa/Cairo** time, regardless of the timezone the agent's machine runs in. Agents must NEVER use their device-local date or timezone for documentation; when unsure compute the Cairo date explicitly (`TZ=Africa/Cairo date +%F`). Execution timestamps are labeled with their timezone explicitly (`2026-12-07 (Africa/Cairo)` or a full `+02:00` offset). Machine-stored stamps (state files, run logs, filenames, cron schedules) remain ISO-8601 UTC with the `Z` suffix exactly as before, and the git commit stamp remains the single reference for resolving any when-did-this-happen dispute (convert to Cairo for human documentation; never rewrite history). Correctly-written historical dates are never re-edited — only proven-wrong ones are fixed with a documented correction. Full law: [`docs/CAIRO-TIME-LAW-2026-12-07.md`](docs/CAIRO-TIME-LAW-2026-12-07.md) (decision record: `AlkemosAI/decisions/ADR/ADR-0027-cairo-time-law.md`).
+
+
 ## 4. Definition of Done
 
 A task is "Done" only when ALL of the following are true:
