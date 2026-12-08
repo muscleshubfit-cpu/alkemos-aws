@@ -438,6 +438,168 @@ describe("2026-12-08 prose false-positive fixes (SEO-GEO-AEO round 2 — runs 47
     );
     expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("never mention"))).toBe(true);
   });
+
+  it("Q-GATE-6: the dispatch 48157483510 case — «Cod (sea bass substitute)» over a fish-category ref with steps saying \"fish\" — passes both directions", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        ingredients: [
+          ing(1, "قدوق (بديل القاروص)", "Cod (sea bass substitute)", "cod-raw", 400),
+          ing(2, "فريكة", "freekeh", "freekeh-raw", 200),
+          ing(3, "زيت زيتون", "olive oil", "olive-oil", 30),
+        ],
+        refs: new Map<string, NutrientRefRow>([
+          ["cod-raw", ref("cod-raw", "fish", {}, 80)],
+          ["freekeh-raw", ref("freekeh-raw", "grain", {}, 300)],
+          ["olive-oil", ref("olive-oil", "oil", { calories: 884, fat_g: 100 })],
+        ]),
+        versions: [
+          {
+            ...baseInput().versions[0]!,
+            steps: [
+              { position: 1, text: "تبّل السمك بالملح والكمون" },
+              { position: 2, text: "اشوِ السمك ثم قدمه مع الفريكة" },
+              { position: 3, text: "أضف زيت الزيتون قبل التقديم" },
+            ],
+          },
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season the fish with salt and cumin" },
+              { position: 2, text: "Grill the fish and serve over the freekeh" },
+              { position: 3, text: "Drizzle with olive oil" },
+            ],
+          },
+        ],
+      }),
+    );
+    // (a) the cod IS mentioned (family: "fish" in steps / direct word "cod" accepted)
+    expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("never mention"))).toBe(false);
+    // (b) the fish family is carried (ref category fish) — no ghost
+    expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("ghost"))).toBe(false);
+  });
+
+  it("Q-GATE-6: a 3-letter EN food word counts as mentioned on word boundaries (\"the cod\") while \"season\" never matches \"sea\"", () => {
+    const withCod = runRecipeQualityGates(
+      baseInput({
+        ingredients: [
+          ing(1, "قدوق", "cod fillet", "cod-raw", 400),
+          ing(2, "أرز أبيض", "white rice", "white-rice-raw", 200),
+          ing(3, "زيت زيتون", "olive oil", "olive-oil", 30),
+        ],
+        refs: new Map<string, NutrientRefRow>([
+          ["cod-raw", ref("cod-raw", "fish", {}, 80)],
+          ["white-rice-raw", ref("white-rice-raw", "grain", {}, 280)],
+          ["olive-oil", ref("olive-oil", "oil", { calories: 884, fat_g: 100 })],
+        ]),
+        versions: [
+          {
+            ...baseInput().versions[0]!,
+            steps: [
+              { position: 1, text: "تبّل السمك بالملح والفلفل" },
+              { position: 2, text: "اشوِ السمك ثم قدّمه مع الأرز" },
+              { position: 3, text: "أضف زيت الزيتون قبل التقديم" },
+            ],
+          },
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season the cod with salt" },
+              { position: 2, text: "Sear the cod fillet with the rice" },
+              { position: 3, text: "Finish with olive oil" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(withCod.some((x) => x.gate === "Q-GATE-6" && x.message.includes("never mention"))).toBe(false);
+    // precision: an ingredient whose tokens include "sea" must NOT be
+    // counted mentioned by the word "season" (boundary law — the old
+    // substring floor ≥4 masked this; floor 3 needs the boundaries).
+    const seaBass = runRecipeQualityGates(
+      baseInput({
+        ingredients: [
+          ing(1, "قاروص", "sea bass", "cod-raw", 400),
+          ing(2, "أرز أبيض", "white rice", "white-rice-raw", 200),
+          ing(3, "زيت زيتون", "olive oil", "olive-oil", 30),
+        ],
+        refs: new Map<string, NutrientRefRow>([
+          ["cod-raw", ref("cod-raw", "fish", {}, 80)],
+          ["white-rice-raw", ref("white-rice-raw", "grain", {}, 280)],
+          ["olive-oil", ref("olive-oil", "oil", { calories: 884, fat_g: 100 })],
+        ]),
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season generously" },
+              { position: 2, text: "Cook the rice" },
+              { position: 3, text: "Finish with olive oil" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(seaBass.some((x) => x.gate === "Q-GATE-6" && x.message.includes("never mention"))).toBe(true);
+  });
+
+  it("Q-GATE-6 PRECISION: a cod/fish list does NOT license \"shrimp\" in steps (cross-species ghost still fires) and a milk-only dairy list does NOT license \"cream\"", () => {
+    const shrimpGhost = runRecipeQualityGates(
+      baseInput({
+        ingredients: [
+          ing(1, "قدوق", "cod fillet", "cod-raw", 400),
+          ing(2, "أرز أبيض", "white rice", "white-rice-raw", 200),
+          ing(3, "زيت زيتون", "olive oil", "olive-oil", 30),
+        ],
+        refs: new Map<string, NutrientRefRow>([
+          ["cod-raw", ref("cod-raw", "fish", {}, 80)],
+          ["white-rice-raw", ref("white-rice-raw", "grain", {}, 280)],
+          ["olive-oil", ref("olive-oil", "oil", { calories: 884, fat_g: 100 })],
+        ]),
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season the cod" },
+              { position: 2, text: "Add the shrimp to the pan with the rice" },
+              { position: 3, text: "Finish with olive oil" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(shrimpGhost.some((x) => x.gate === "Q-GATE-6" && x.message.includes("ghost"))).toBe(true);
+    // dairy precision: milk (dairy category) is NOT cream — a cream step
+    // over a milk-only list keeps firing (REF_CATEGORY_FAMILY maps dairy
+    // to nothing, by design).
+    const creamGhost = runRecipeQualityGates(
+      baseInput({
+        ingredients: [
+          ing(1, "حليب كامل الدسم", "whole milk", "milk-whole", 400),
+          ing(2, "أرز أبيض", "white rice", "white-rice-raw", 200),
+          ing(3, "زيت زيتون", "olive oil", "olive-oil", 30),
+        ],
+        refs: new Map<string, NutrientRefRow>([
+          ["milk-whole", ref("milk-whole", "dairy", { calories: 61, protein_g: 3.2, carbs_g: 4.8, fat_g: 3.3 })],
+          ["white-rice-raw", ref("white-rice-raw", "grain", {}, 280)],
+          ["olive-oil", ref("olive-oil", "oil", { calories: 884, fat_g: 100 })],
+        ]),
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Warm the whole milk" },
+              { position: 2, text: "Stir into the rice" },
+              { position: 3, text: "Finish with the cream and olive oil" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(creamGhost.some((x) => x.gate === "Q-GATE-6" && x.message.includes("ghost"))).toBe(true);
+  });
 });
 
 describe("REC-5 — weight-state conversion at the computation layer", () => {

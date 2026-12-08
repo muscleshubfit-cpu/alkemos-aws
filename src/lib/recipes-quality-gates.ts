@@ -497,7 +497,16 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
      «دجاجة» must match «دجاج»). Direction (a) now accepts FAMILY
      SYNONYMS: the ghost families already declare «جمبري»≡«روبيان» the
      SAME food — an ingredient named «جمبري نيء» mentioned in the steps
-     as «الروبيان» is mentioned (the 2026-12-08 grilled-shrimp hold). ── */
+     as «الروبيان» is mentioned (the 2026-12-08 grilled-shrimp hold).
+     2026-12-08 dispatch 48157483510 (the THIRD measured class): family
+     membership is now resolved through the nutrient-reference CATEGORY
+     as well — an ingredient named «Cod (sea bass substitute)» whose
+     ref is cod-raw/fish belongs to the fish family even though its
+     display name carries no fish stem, so steps saying "the fish" are
+     mentioning it (a) and suppress the fish ghost (b). The EN direct
+     token floor drops to 3 WITH word boundaries ("cod" is a complete
+     food word; the old ≥4 floor demanded "bass"/"substitute" instead —
+     boundary matching keeps "season" from matching "sea"). ── */
   const ghostFamilies = (language: "ar" | "en"): Array<{ stems: string[]; label: string }> =>
     language === "ar"
       ? [
@@ -512,12 +521,26 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
       : [
           { stems: ["chicken"], label: "chicken" },
           { stems: ["beef", "lamb", "meat"], label: "meat" },
-          { stems: ["fish", "salmon", "tilapia"], label: "fish" },
+          { stems: ["fish", "salmon", "tilapia", "cod", "tuna"], label: "fish" },
           { stems: ["shrimp", "prawn"], label: "shrimp" },
           { stems: ["cream"], label: "cream" },
           { stems: ["yogurt"], label: "yogurt" },
           { stems: ["cheese"], label: "cheese" },
         ];
+  // Nutrient-reference CATEGORY → ghost families (the COMPLETE family
+  // resolution for the animal-protein classes — display names can carry
+  // none of the stems: "Cod (sea bass substitute)" over a fish ref).
+  // Values carry BOTH language labels (the AR fish family is labeled
+  // «سمك» — the dispatch hold proved the single-label form blind on the
+  // Arabic side). Deliberately NOT mapped: dairy (milk is not cream/
+  // yogurt/cheese — a "stir in the cream" step over a milk-only list
+  // stays a ghost) and fish→shrimp (a cod list does not license
+  // "shrimp" in steps — cross-species ghosts keep firing).
+  const REF_CATEGORY_FAMILY: Record<string, string[]> = {
+    poultry: ["chicken", "دجاج"],
+    meat: ["meat", "لحم"],
+    fish: ["fish", "سمك"],
+  };
   // Normalization shared by the coherence checks (AR diacritics/alef/ya/
   // ta-marbuta + ال-prefix stripping; EN lowercase + punctuation→space).
   const norm = (t: string) =>
@@ -532,36 +555,70 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
       .replace(/\s+/g, " ")
       .trim();
   // EN stem hit on normalized (already lowercased, punctuation→space)
-  // text: word boundary + optional plural s — "creamy"/"chickpea" never
-  // fire; "add the cream"/"ice cream"/"the chicken" always do.
+  // text: word boundary + optional plural (s/es — "tomatoes" carries
+  // "tomato") — "creamy"/"chickpea" never fire; "add the cream"/
+  // "ice cream"/"the chicken"/"dice the tomatoes" always do.
   const stemHit = (haystack: string, stem: string, language: "ar" | "en"): boolean => {
     if (language === "ar") return haystack.includes(norm(stem));
-    return new RegExp(`(?:^|[^a-z])${norm(stem)}s?(?:[^a-z]|$)`).test(haystack);
+    return new RegExp(`(?:^|[^a-z])${norm(stem)}(?:e?s)?(?:[^a-z]|$)`).test(haystack);
   };
   for (const v of [ar, en]) {
     if (!v) continue;
     const fams = ghostFamilies(v.language);
     const stepsText = (v.steps ?? []).map((st) => st.text).join(" \n ");
     const stepsNorm = norm(stepsText);
+    // Per-ingredient family membership (name stems ∪ ref slug ∪ ref
+    // CATEGORY) — the COMPLETE resolution powering both directions.
+    const refCategory = (ing: (typeof input.ingredients)[number]): string =>
+      String(
+        (input.refs.get(ing.nutrient_ref_slug) as { category?: string } | undefined)?.category ?? "",
+      );
+    const familiesOf = (ing: (typeof input.ingredients)[number]): Set<string> => {
+      const out = new Set<string>();
+      const nameNorm = norm(v.language === "ar" ? ing.name_ar : ing.name_en);
+      const refSlug = ing.nutrient_ref_slug ?? "";
+      for (const fam of fams) {
+        const byName = fam.stems.some((s) => stemHit(nameNorm, s, v.language));
+        const bySlug = fam.stems.some((s) => refSlug.includes(norm(s)));
+        const byCategory = (REF_CATEGORY_FAMILY[refCategory(ing)] ?? []).includes(fam.label);
+        if (byName || bySlug || byCategory) out.add(fam.label);
+      }
+      return out;
+    };
     // (a) missing non-optional ingredients — token evidence: any
-    // distinctive token (≥4 chars) of the ingredient name in the steps.
+    // distinctive token of the ingredient name in the steps.
     const missing = input.ingredients.filter((ing) => {
       if (ing.is_optional) return false;
       const name = v.language === "ar" ? ing.name_ar : ing.name_en;
       // Arabic words are compact (ارز/دجاج/زيت are 3 letters and fully
-      // meaningful) — the token floor is 3 for AR, 4 for EN.
+      // meaningful) and matched as substrings; EN tokens are ≥3 chars on
+      // WORD BOUNDARIES ("cod" is a complete food word — the old ≥4
+      // floor demanded "bass"/"substitute" from "Cod (sea bass
+      // substitute)" instead; boundaries keep "season"≠"sea").
       const tokens = norm(name)
         .split(" ")
-        .filter((t) => t.length >= (v.language === "ar" ? 3 : 4));
+        .filter((t) => t.length >= 3);
       if (tokens.length === 0) return false;
-      if (tokens.some((t) => stepsNorm.includes(t))) return false; // mentioned directly
-      // FAMILY-SYNONYM acceptance (2026-12-08): the ghost families already
-      // declare synonym stems the SAME food («جمبري»≡«روبيان») — when the
-      // ingredient belongs to one of those families and the steps mention
-      // ANY stem of it, the ingredient is mentioned. Direction (b) treats
-      // them as one family; direction (a) now stays consistent with it.
-      const ownFam = fams.find((f) => f.stems.some((s) => tokens.includes(norm(s))));
-      if (ownFam && ownFam.stems.some((s) => stepsNorm.includes(norm(s)))) return false;
+      if (
+        tokens.some((t) =>
+          v.language === "ar" ? stepsNorm.includes(t) : stemHit(stepsNorm, t, "en"),
+        )
+      ) {
+        return false; // mentioned directly
+      }
+      // FAMILY acceptance (2026-12-08): the ingredient belongs to a ghost
+      // family (by name stems, ref slug or ref CATEGORY — «جمبري»≡«روبيان»،
+      // cod→fish) and the steps mention ANY stem of that family — the
+      // ingredient is mentioned. Direction (b) treats them as one family;
+      // direction (a) stays consistent with it.
+      const ownFams = familiesOf(ing);
+      if (
+        fams.some(
+          (f) => ownFams.has(f.label) && f.stems.some((s) => stemHit(stepsNorm, s, v.language)),
+        )
+      ) {
+        return false;
+      }
       return true;
     });
     if (missing.length > 0) {
@@ -572,14 +629,16 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
     }
     // (b) ghost high-signal foods — a step names a food FAMILY the
     // ingredient list does not carry at all (matched on the family's
-    // noun stems; the list's own names suppress their families).
+    // noun stems; the list's own names AND ref categories suppress
+    // their families — the cod/fish dispatch case).
     const listedNorm = input.ingredients
       .map((ing) => norm(v.language === "ar" ? ing.name_ar : ing.name_en))
       .join(" | ");
     const ghosts = fams.filter(
       (fam) =>
         fam.stems.some((stem) => stemHit(stepsNorm, stem, v.language)) &&
-        !fam.stems.some((stem) => stemHit(listedNorm, stem, v.language)),
+        !fam.stems.some((stem) => stemHit(listedNorm, stem, v.language)) &&
+        !input.ingredients.some((ing) => familiesOf(ing).has(fam.label)),
     );
     if (ghosts.length > 0) {
       violations.push({
