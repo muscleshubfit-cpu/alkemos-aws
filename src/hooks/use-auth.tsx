@@ -37,7 +37,12 @@ export type AuthCtx = {
   /** role='coach' AND coach_kind!=='site' — an independent B2B partner:
    * own clients, wallet, per-client fees, affiliate, ads. */
   isB2BCoach: boolean;
-  signUp: (email: string, password: string, fullName: string, phone: string, coachSlug?: string | null) => Promise<{ error: string | null; needsConfirmation?: boolean; duplicateEmail?: boolean }>;
+  // LOGIN-FLOW-REPAIR 2026-12-09: signUp now also returns the FRESH
+  // profile so AuthView's post-login redirect can decide from the
+  // just-received role (never a stale hook value) — see
+  // src/lib/auth-post-login.ts. Backward compatible: existing callers
+  // destructure only error/needsConfirmation/duplicateEmail.
+  signUp: (email: string, password: string, fullName: string, phone: string, coachSlug?: string | null) => Promise<{ error: string | null; needsConfirmation?: boolean; duplicateEmail?: boolean; profile?: Profile | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null; profile: Profile | null }>;
   signInGoogle: (nextPath?: string) => Promise<{ error: string | null }>;
   signOutAsync: () => Promise<void>;
@@ -93,6 +98,15 @@ const GATED_PREFIXES = [
   "/questionnaires",
   "/referral",
   "/support",
+  // LOGIN-FLOW-REPAIR 2026-12-09: the F2-أ diary (2026-11-29) and its
+  // /nutrition-profile sibling ship under the (authed) group but were
+  // missing here — a hard load of /diary resolved loading=false with a
+  // null profile (local mode has no sb-* cookies to defer on), so the
+  // AuthGate bounced the member /diary → /auth → /dashboard and the
+  // diary was unreachable by direct URL. Both now trigger the layer
+  // IMMEDIATELY like every other authed surface (verified live).
+  "/diary",
+  "/nutrition-profile",
 ];
 
 function isGatedPath(pathname: string | null): boolean {
@@ -174,7 +188,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!error && p) setProfile(p);
       // M2 FIX (DEEP-UX-AUDIT-2026-09-18): duplicateEmail passes through so
       // AuthView can show the honest «account exists — sign in» screen.
-      return { error, needsConfirmation, duplicateEmail };
+      // LOGIN-FLOW-REPAIR 2026-12-09: the fresh profile rides along too.
+      return { error, needsConfirmation, duplicateEmail, profile: p };
     },
     [],
   );

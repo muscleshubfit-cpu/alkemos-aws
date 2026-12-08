@@ -14,6 +14,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { passwordBreachCount } from "@/lib/password-breach";
 import { safeNext } from "@/lib/safe-redirect";
 import { setCoachSlugCookie, clearCoachSlugCookie, getCoachSlugCookie } from "@/lib/coach-cookie";
+import { postLoginView } from "@/lib/auth-post-login";
 import { localizeAuthError } from "@/lib/error-i18n";
 import { trackGa4Event } from "@/lib/analytics";
 import { passwordStrength, strengthLabel } from "@/lib/password-strength";
@@ -25,7 +26,10 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
   const { t, lang } = useI18n();
   const { navigate } = useNav();
   const router = useRouter();
-  const { signIn, signUp, signInGoogle, profile } = useAuth();
+  // LOGIN-FLOW-REPAIR 2026-12-09: the outer useAuth `profile` is no longer
+  // read here — the post-login decision uses only the FRESH profile each
+  // submit just returned (stale-closure bug closed, see auth-post-login.ts).
+  const { signIn, signUp, signInGoogle } = useAuth();
   const isSignup = mode === "signup";
   const isAr = lang === "ar";
 
@@ -70,18 +74,32 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
   // After a successful login, redirect to `next` if provided (e.g. /checkout),
   // otherwise fall back to the role's console. Phase 51: admin gets his
   // /admin console here too (was landing on the coach's clients list).
-  const goAfterLogin = (isCoach: boolean) => {
+  //
+  // LOGIN-FLOW-REPAIR 2026-12-09: the decision now rides the FRESH profile
+  // role the submit just received (postLoginView — one decision table,
+  // unit-tested). The pre-fix code had TWO wrong-redirect defects:
+  //   1. `profile?.role !== "client"` sent a member whose profile read
+  //      returned null (row missing / fetch failed) to navigate("coach") —
+  //      the STAFF console — and the /coach → /dashboard → /auth bounce
+  //      chain made a successful login look like a failure.
+  //   2. the admin check below read the STALE useAuth closure `profile`
+  //      (null at submit time), so an admin logging in by email landed
+  //      on /coach instead of his /admin console.
+  // Only a DEFINITE role opens a staff console now; unknown lands on the
+  // member dashboard (fail-safe — see src/lib/auth-post-login.ts).
+  const goAfterLogin = (freshRole?: string | null) => {
     if (next) {
       // Validate `next` to prevent open-redirect attacks (C17 fix).
       // Use a hard navigation so query params (?tier=...&months=...) are preserved.
       window.location.href = safeNext(next);
       return;
     }
-    if (profile?.role === "admin") {
+    const view = postLoginView(freshRole);
+    if (view === "admin") {
       router.push("/admin");
       return;
     }
-    navigate(isCoach ? "coach" : "dashboard");
+    navigate(view);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -113,7 +131,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
           );
           return;
         }
-        const { error, needsConfirmation: needsConf, duplicateEmail: dupEmail } = await signUp(
+        const { error, needsConfirmation: needsConf, duplicateEmail: dupEmail, profile: freshProfile } = await signUp(
           email,
           password,
           fullName,
@@ -155,7 +173,10 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
           setNeedsConfirmation(true);
         } else {
           toast.success(t("auth.accountCreated"), { id: "auth-ok" });
-          goAfterLogin(false);
+          // LOGIN-FLOW-REPAIR: decide from the FRESH signup profile (client
+          // → dashboard; a coach-email bootstrap → coach console — honest
+          // either way, never a stale hook value).
+          goAfterLogin(freshProfile?.role);
         }
       } else {
         const { error, profile } = await signIn(email, password);
@@ -166,7 +187,10 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
           toast.error(localizeAuthError(error, isAr), { id: "auth-error" });
         } else {
           toast.success(t("auth.welcomeBack"), { id: "auth-ok" });
-          goAfterLogin(profile?.role !== "client");
+          // LOGIN-FLOW-REPAIR: `profile` here is the FRESH profile signIn
+          // just returned — a null one (read failed / row missing) lands on
+          // the member dashboard, NEVER the coaches console.
+          goAfterLogin(profile?.role);
         }
       }
     } finally {
