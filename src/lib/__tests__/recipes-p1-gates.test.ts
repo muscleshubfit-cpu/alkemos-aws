@@ -259,6 +259,187 @@ describe("REC-15 — steps↔ingredients coherence (Q-GATE-6)", () => {
   });
 });
 
+describe("2026-12-08 prose false-positive fixes (SEO-GEO-AEO round 2 — runs 47362000736 · 47669461047 · 47906131336 · 48135588682)", () => {
+  it("Q-GATE-5: «begin to set» no longer holds an EN recipe (the Dec-4 spinach-omelette hold — «gin» inside \"begin\")", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season the chicken breast" },
+              { position: 2, text: "Sprinkle the feta while the edges begin to set" },
+              { position: 3, text: "Finish under the grill" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-5")).toBe(false);
+  });
+
+  it("Q-GATE-5: «browned and crumbly» no longer holds an EN recipe (the Dec-6 turkey-eggplant hold — «rum» inside \"crumbly\")", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season the chicken" },
+              { position: 2, text: "Cook until browned and crumbly" },
+              { position: 3, text: "Serve with rice" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-5")).toBe(false);
+  });
+
+  it("Q-GATE-5: ginger (a legitimate EN ingredient word) never fires «gin»", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          { ...baseInput().versions[1]!, tips: "A grating of ginger brightens the marinade" },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-5")).toBe(false);
+  });
+
+  it("Q-GATE-5: «for the sake of» passes (the phrase exception) while a real sake mention still holds", () => {
+    const withPhrase = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          { ...baseInput().versions[1]!, tips: "Toast the spices for the sake of deeper aroma" },
+        ],
+      }),
+    );
+    expect(withPhrase.some((x) => x.gate === "Q-GATE-5")).toBe(false);
+    const withDrink = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          { ...baseInput().versions[1]!, tips: "Deglaze with a splash of sake" },
+        ],
+      }),
+    );
+    expect(withDrink.some((x) => x.gate === "Q-GATE-5")).toBe(true);
+  });
+
+  it("Q-GATE-5: a standalone EN alcohol word still holds (the law is not weakened — \"rum\" verbatim)", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          { ...baseInput().versions[1]!, tips: "Finish with a teaspoon of dark rum" },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-5")).toBe(true);
+  });
+
+  it("Q-GATE-6: EN «creamy» (texture adjective) is not a ghost cream (the Dec-7 lentil-soup hold ×3)", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Simmer the rice in the chicken stock" },
+              { position: 2, text: "Blend half of it until creamy" },
+              { position: 3, text: "Fold in the chicken and serve" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("ghost"))).toBe(false);
+  });
+
+  it("Q-GATE-6: EN «stir in the cream» without cream listed IS still a ghost", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season the chicken" },
+              { position: 2, text: "Grill the chicken with the rice" },
+              { position: 3, text: "Stir in the cream before serving" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("ghost"))).toBe(true);
+  });
+
+  it("Q-GATE-6: AR ingredient «جمبري نيء» mentioned in the steps as «الروبيان» counts as mentioned (family synonyms — the Dec-8 grilled-shrimp hold)", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        ingredients: [
+          ing(1, "جمبري نيء", "raw shrimp", "shrimp-raw", 300),
+          ing(2, "أرز أبيض", "white rice", "white-rice-raw", 200),
+          ing(3, "زيت زيتون", "olive oil", "olive-oil", 30),
+        ],
+        refs: new Map<string, NutrientRefRow>([
+          ["shrimp-raw", ref("shrimp-raw", "fish", {}, 75)],
+          ["white-rice-raw", ref("white-rice-raw", "grain", {}, 280)],
+          ["olive-oil", ref("olive-oil", "oil", { calories: 884, fat_g: 100 })],
+        ]),
+        versions: [
+          {
+            ...baseInput().versions[0]!,
+            steps: [
+              { position: 1, text: "تبّل الروبيان بالملح والفلفل" },
+              { position: 2, text: "اشوِ الروبيان ثم قدّمه مع الأرز" },
+              { position: 3, text: "أضف زيت الزيتون قبل التقديم" },
+            ],
+          },
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Season the shrimp" },
+              { position: 2, text: "Grill the shrimp with the rice" },
+              { position: 3, text: "Drizzle the olive oil" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("never mention"))).toBe(false);
+    // The ghost direction stays intact: the steps' shrimp IS the listed
+    // shrimp (same family) — no ghost either.
+    expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("ghost"))).toBe(false);
+  });
+
+  it("Q-GATE-6: a genuinely unmentioned ingredient still holds (the synonym law is not a bypass)", () => {
+    const out = runRecipeQualityGates(
+      baseInput({
+        versions: [
+          baseInput().versions[0]!,
+          {
+            ...baseInput().versions[1]!,
+            steps: [
+              { position: 1, text: "Heat the pan" },
+              { position: 2, text: "Add the onion" },
+              { position: 3, text: "Serve hot" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(out.some((x) => x.gate === "Q-GATE-6" && x.message.includes("never mention"))).toBe(true);
+  });
+});
+
 describe("REC-5 — weight-state conversion at the computation layer", () => {
   const refs = new Map<string, NutrientRefRow>([
     ["chicken-breast-raw", ref("chicken-breast-raw", "poultry", { calories: 120, protein_g: 22 }, 70)],

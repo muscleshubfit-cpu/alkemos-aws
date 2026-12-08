@@ -1174,8 +1174,43 @@ PROBES: list[dict] = [
             {"type": "swagger_rpc", "rpc": "accept_weekly_adjustment"},
         ],
     },
+# 0144 — SEO-GEO-AEO ROUND 2 (owner order 2026-12-08 «نفّذ المرحلة
+    # التالية لاستكمال تحسين SEO/GEO/AEO»): the meta-description budget
+    # remediation for the affiliate store DB values + the one AR blog
+    # leftover (163). Data-only UPDATEs; the strong probes read through
+    # the PUBLIC lens (anon key) exactly like the live pages do and count
+    # out-of-budget rows among the migration's own slug scope — 12
+    # published products, 46 active categories, 1 AR post. Expect ZERO:
+    # a drift back to the old over/under-budget values turns the state
+    # gate RED the same day. Scoped to the migration's slugs on purpose
+    # (never a standing budget gate over future rows — the 0102 no-rot
+    # lesson).
+    {
+        "file": "20261208200000_0144_seo_store_blog_meta_descriptions.sql",
+        "label": "0144 SEO-STORE-BLOG-META-DESCRIPTIONS",
+        "strength": "strong",
+        "checks": [
+            {"type": "rest_rows",
+             "path": ("/rest/v1/affiliate_store_products?select=slug,summary"
+                      "&slug=in.(brooks-ghost-16-running-shoes,polar-h10-heart-rate-monitor,quaker-old-fashioned-rolled-oats,optimum-nutrition-micronized-creatine,nike-metcon-9-training-shoes,renpho-massage-gun,pbfit-organic-peanut-butter-powder,anthonys-organic-psyllium-husk-powder,lodge-cast-iron-skillet-1025,nature-nates-raw-unfiltered-honey-32oz,california-olive-ranch-global-blend-evoo,justins-classic-almond-butter-16oz)"),
+             "transform": "out_of_budget_meta",
+             "expect": 0},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/affiliate_store_categories?select=slug,description"
+                      "&is_active=eq.true&slug=in.(fitness-nutrition-books,yoga-mats-props,protein-bars-functional-snacks,training-gym-footwear,insulated-smart-water-bottles,protein-powders,home-gyms-cable-stations,fitness-smartwatches-gps-watches,shaker-mixer-bottles,creatine-amino-acids,foam-rollers-massage-tools,meal-prep-containers-storage,activity-sleep-trackers,nut-butters-spreads,training-logs-planners,running-footwear,flasks-tumblers-travel-mugs,treadmills-walking-pads,heart-rate-monitors,nuts-seeds-trail-mixes,percussive-massagers,vitamins-minerals-omegas,mens-training-apparel,hydration-packs-running-belts,exercise-spin-bikes,stretching-mobility-equipment,sport-earbuds-headphones,cooler-bags-meal-carriers,prep-tools-accessories,pilates-tools,socks-base-layers,rowing-machines,low-sugar-diet-friendly-foods,joint-bone-support,ellipticals-steppers,herbal-adaptogenic-supplements,coffees-teas,smart-compact-gym-systems,pre-workout-energy-formulas,lifting-belts-straps-gloves,gym-training-bags,body-fat-calipers-measuring-tapes,health-monitoring-devices,blenders-personal-blenders,healthy-cooking-appliances,sports-supplements-vitamins)"),
+             "transform": "out_of_budget_meta",
+             "expect": 0},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/blog_posts?select=slug,meta_description"
+                      "&slug=eq.maintain-muscle-prevent-injuries-aggressive-weight-loss"
+                      "&language=eq.ar"),
+             "transform": "out_of_budget_meta",
+             "expect": 0},
+        ],
+    },
 ]
 # fmt on
+
 
 
 # --- named transforms for rest_rows probes ----------------------------------
@@ -1236,10 +1271,24 @@ def food_catalog_size_total_ok(rows: list[dict]) -> int:
     return 1 if verdict is recomputed else 0
 
 
+
+def out_of_budget_meta(rows: list[dict]) -> int:
+    """0144's invariant: ZERO fetched rows carry an out-of-budget
+    meta/summary/description (the migration's whole purpose — every
+    listed slug was >160 or <70 before it; 70..160 is the budget law)."""
+    n = 0
+    for r in rows:
+        text = r.get("summary") or r.get("description") or r.get("meta_description") or ""
+        if len(text) > 160 or (text and len(text) < 70):
+            n += 1
+    return n
+
+
 TRANSFORMS = {
     "duplicate_draft_groups": duplicate_draft_groups,
     "at_least_one_admin": at_least_one_admin,
     "count_rows": count_rows,
     "food_catalog_size_ok": food_catalog_size_ok,
     "food_catalog_size_total_ok": food_catalog_size_total_ok,
+    "out_of_budget_meta": out_of_budget_meta,
 }

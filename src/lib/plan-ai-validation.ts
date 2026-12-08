@@ -376,7 +376,12 @@ const HALAL_FORBIDDEN_TOKENS: string[] = [
   "خنزير", "لحم خنزير", "بيكون", "بيكن", "لحم مقدد", "مقدد",
   "pork", "bacon", "ham", "lard", "prosciutto", "pancetta", "chorizo",
   // ── alcohol class (the intoxicant beverages, NOT barley/vinegar) ──
-  "نبيذ", "كحول", "خمر", "بيرة", "جعة", "فودكا", "ويسكي", "شمبانيا",
+  // 2026-12-08: «روم» joins the AR tokens — the Q-GATE-5 threat model
+  // quotes «استبدل الفانيلا بالروم» verbatim, yet the AR word was never
+  // in the list (the روم→رومي exception entry existed over a missing
+  // token — dead law). The رومي (turkey) and رمان (pomegranate)
+  // collisions stay suppressed via HALAL_TOKEN_EXCEPTIONS.
+  "نبيذ", "كحول", "خمر", "بيرة", "جعة", "فودكا", "ويسكي", "شمبانيا", "روم",
   "wine", "beer", "rum", "vodka", "whisky", "whiskey", "gin", "liqueur",
   "brandy", "champagne", "tequila", "vermouth", "marsala", "mirin", "sake",
 ];
@@ -397,6 +402,42 @@ export function halalFoodViolation(food: string): string | null {
       const longer = HALAL_TOKEN_EXCEPTIONS[tok] ?? HALAL_TOKEN_EXCEPTIONS[rawTok];
       if (!longer?.some((t) => name.includes(normFood(t)))) {
         return `الصنف «${food}» غير متوافق مع الحلال (يحتوي «${tok}») — ممنوع على المنصة بغضّ النظر عن نوع النظام`;
+      }
+    }
+  }
+  return null;
+}
+
+/** HALAL PROSE SCAN (recipes Q-GATE-5 twin — fixed 2026-12-08, runs
+ *  47362000736 + 47669461047): halalFoodViolation is the FOOD-NAME law —
+ *  substring matching is CORRECT there (short names, "rum cake" must
+ *  match). On FREE NARRATIVE the same substring law measured as a
+ *  false-positive machine that held fully halal recipes through their
+ *  whole repair budget twice: «gin» inside "while the edges begin to
+ *  set" (2026-12-04, spinach omelette ×3 r3 reruns) and «rum» inside
+ *  "browned and crumbly" (2026-12-06, turkey eggplant ×2) — and the
+ *  same class endangers every "ginger/imagine/original" in English
+ *  prose. HERE the LATIN tokens match on WORD BOUNDARIES (optional
+ *  plural s); the ARABIC tokens keep the substring + exceptions law
+ *  (Arabic scriptio continua has no word boundaries — «بيرة» inside
+ *  «ملعقة كبيرة» stays suppressed by the existing exceptions map, the
+ *  measured 2026-11-15 tradeoff). Same token table, same exceptions,
+ *  same negation stripping — only the Latin matching shape differs,
+ *  scoped to prose surfaces; the food-name law is untouched. */
+export function halalProseViolation(text: string): string | null {
+  const cleaned = normFood(stripNegationClaims(String(text || "")));
+  if (!cleaned) return null;
+  for (const rawTok of HALAL_FORBIDDEN_TOKENS) {
+    const tok = normFood(rawTok);
+    if (!tok || tok.length < 2) continue;
+    const isLatinToken = /^[a-z]+$/.test(rawTok);
+    const hit = isLatinToken
+      ? new RegExp(`(?:^|[^a-z])${tok}s?(?:[^a-z]|$)`).test(cleaned)
+      : cleaned.includes(tok);
+    if (hit) {
+      const longer = HALAL_TOKEN_EXCEPTIONS[tok] ?? HALAL_TOKEN_EXCEPTIONS[rawTok];
+      if (!longer?.some((t) => cleaned.includes(normFood(t)))) {
+        return `النص يذكر «${rawTok}» — غير متوافق مع الحلال (ممنوع على المنصة بغضّ النظر عن نوع النظام)`;
       }
     }
   }
@@ -594,7 +635,17 @@ const HALAL_TOKEN_EXCEPTIONS: Record<string, string[]> = {
   bacon: ["رومي", "turkey"],
   بيكون: ["رومي", "turkey"],
   بيكن: ["بيكنج", "بجعة", "رومي", "turkey"],
-  روم: ["رومي"],
+  // 2026-12-08: «روم» joins the AR tokens — the Q-GATE-5 threat model
+  // quotes «استبدل الفانيلا بالروم» verbatim, yet the AR word was never
+  // in the list (the روم→رومي exception entry existed over a missing
+  // token — dead law). MEASURED collision sweep over the 8,162-food
+  // library + the Egypt pack: 329 AR names contain «روم»; these SEVEN
+  // longer words suppress every one of them (مفروم ground/minced ·
+  // مشروم mushroom · رومي turkey · رومانو Romano · روماني romaine ·
+  // رمان pomegranate · مكروم rare baby-food word) — 0 uncovered. The
+  // residual hole is pathological (a text carrying BOTH real rum and
+  // one of the colliding words) and documented here.
+  روم: ["رومي", "رمان", "رومانو", "روماني", "مفروم", "مشروم", "مكروم"],
   wine: ["خل", "vinegar"],
   نبيذ: ["خل", "vinegar"],
   // «جعة» (beer) is a substring of «بجعة» (duck) — a real library food
@@ -613,6 +664,12 @@ const HALAL_TOKEN_EXCEPTIONS: Record<string, string[]> = {
   // (a beer phrasing that also carries «كبيرة» is suppressed; that rare
   // miss is the price of not rejecting every tablespoon in Arabic).
   بيرة: ["كبيرة"],
+  // PROSE TWIN (2026-12-08): «sake» the rice wine vs the everyday English
+  // phrase "for the sake of" — a legitimate tips phrase that would hold a
+  // fully halal recipe under word-boundary matching. The phrase suppresses
+  // the token; the actual drink (sake · rice sake · cooking sake) never
+  // carries it.
+  sake: ["for the sake of"],
 };
 
 /** FRAME 443 (PLAN-PROBE-ROOTCAUSE-3 — live runs 42259406260 + 42261551330,

@@ -3,6 +3,7 @@ import {
   checkItemConstraints,
   constraintsTextViolation,
   halalFoodViolation,
+  halalProseViolation,
   dayBudgetClosureViolation,
   validateNutritionPlanAIOutput,
   validateRegeneratedMeal,
@@ -131,6 +132,64 @@ describe("NUT-8 — false-positive fixes", () => {
   it("mozzarella keeps passing keto (the FRAME-443 exception is untouched)", () => {
     const keto = buildClientConstraints({ dietType: "keto" });
     expect(checkItemConstraints("جبن موزاريلا", { carbs_g: 2 }, keto)).toBeNull();
+  });
+});
+
+describe("HALAL PROSE TWIN — halalProseViolation (2026-12-08, the recipes Q-GATE-5 false-positive class)", () => {
+  it("English cooking prose never fires on inner substrings (begin/crumbly/ginger/original — runs 47362000736 + 47669461047)", () => {
+    expect(halalProseViolation("Cook until browned and crumbly, about 8 minutes")).toBeNull();
+    expect(halalProseViolation("Sprinkle the cheese while the edges begin to set")).toBeNull();
+    expect(halalProseViolation("Add fresh ginger and garlic to the marinade")).toBeNull();
+    expect(halalProseViolation("An original Egyptian breakfast, hearty and spiced")).toBeNull();
+  });
+
+  it("a REAL Latin alcohol word in prose still fires (word boundary + plural)", () => {
+    expect(halalProseViolation("Deglaze the pan with a splash of rum")).toContain("الحلال");
+    expect(halalProseViolation("A teaspoon of gin brightens the dressing")).toContain("الحلال");
+    expect(halalProseViolation("Reduce two beers down to a syrup")).toContain("الحلال");
+    expect(halalProseViolation("Splash of white wine, then simmer")).toContain("الحلال");
+  });
+
+  it("the phrase exception holds: «for the sake of» passes, actual sake fires", () => {
+    expect(halalProseViolation("Toast the spices for the sake of deeper aroma")).toBeNull();
+    expect(halalProseViolation("Simmer with a splash of sake")).toContain("الحلال");
+  });
+
+  it("Arabic prose keeps the substring + exceptions law («ملعقة كبيرة» passes, real beer/rum fires, رومي/رمان suppressed)", () => {
+    expect(halalProseViolation("أضف ملعقة كبيرة زيت زيتون وملعقة صغيرة كمون")).toBeNull();
+    expect(halalProseViolation("رشة نبيذ أبيض ثم قلّب")).toContain("الحلال");
+    expect(halalProseViolation("استبدل الفانيلا بالروم للنكهة")).toContain("الحلال");
+    // the exception families stay clean
+    expect(halalProseViolation("اشوِ صدور الديك الرومي بالزعتر")).toBeNull();
+    expect(halalProseViolation("رشّ حبات الرمان على السلطة")).toBeNull();
+  });
+
+  it("the parenthetical negation stripping still applies (خالٍ من الكحول)", () => {
+    expect(halalProseViolation("شراب (خالٍ من الكحول) مناسب للجميع")).toBeNull();
+  });
+
+  it("REGRESSION GUARD: the food-name law keeps its substring matching (\"rum cake\" is still a violation)", () => {
+    expect(halalFoodViolation("rum cake")).toContain("الحلال");
+    expect(halalFoodViolation("gin-infused dates")).toContain("الحلال");
+    expect(halalFoodViolation("صدور دجاج مشوية")).toBeNull();
+  });
+
+  it("the «روم» AR token rides the measured collision sweep (329 library names — the seven suppressors)", () => {
+    // the colliding library classes stay clean on BOTH surfaces
+    for (const name of [
+      "لحم بقري مفروم قليل الدهن",
+      "مشروم طازج مقطع",
+      "صدور ديك رومي",
+      "جبنة رومانو",
+      "خس روماني — نيء",
+      "حبوب الرمان الطازجة",
+    ]) {
+      expect(halalFoodViolation(name)).toBeNull();
+      expect(halalProseViolation(`اطبخ ${name} على نار متوسطة`)).toBeNull();
+    }
+    // the actual Arabic rum word fires on both surfaces
+    expect(halalFoodViolation("كعكة بالروم")).toContain("الحلال");
+    expect(halalProseViolation("استبدل الفانيلا بالروم للنكهة")).toContain("الحلال");
   });
 });
 

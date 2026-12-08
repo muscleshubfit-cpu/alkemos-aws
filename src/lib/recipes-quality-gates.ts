@@ -20,7 +20,14 @@ import { clampMetaTitle } from "./blog-meta-title";
 // SAME halal token law the nutrition gate enforces — one definition,
 // both generation surfaces (plan-ai-validation is a PURE zero-import
 // module, safe to consume here).
-import { halalFoodViolation } from "./plan-ai-validation";
+// 2026-12-08 (SEO-GEO-AEO round 2 — runs 47362000736 + 47669461047): the
+// prose surface rides halalProseViolation (the PROSE twin) — the
+// food-name matcher's substring law measured as a false-positive machine
+// on long English narrative («gin» inside "begin to set", «rum» inside
+// "browned and crumbly") and held fully halal recipes through their
+// whole repair budget. Same token table + exceptions; Latin tokens match
+// on word boundaries in prose. The food-name law is untouched.
+import { halalProseViolation } from "./plan-ai-validation";
 import {
   extractNarrativeNutrientClaims,
   checkNarrativeAgainstComputed,
@@ -446,7 +453,8 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
      the model's free NARRATIVE could suggest «رشة نبيذ» or «استبدل
      الفانيلا بالروم» inside tips/substitutions/title/meta. One scan, all
      text surfaces, BOTH languages, the SAME token law the nutrition gate
-     uses. A hit holds at r3-authoring. ── */
+     uses (via the PROSE twin — see the import note above). A hit holds
+     at r3-authoring. ── */
   for (const v of input.versions) {
     const prose = [
       v.title,
@@ -459,10 +467,10 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
     ]
       .filter(Boolean)
       .join("\n");
-    // The halal scanner matches a FOOD-NAME shape; on free prose we wrap
-    // the text as one candidate and keep the same exceptions (turkey
-    // bacon, wine vinegar) — the violation message carries the rerun law.
-    const halalHit = halalFoodViolation(prose.replace(/\n/g, " "));
+    // The halal PROSE scanner (word boundaries for Latin tokens — the
+    // food-name substring law held "begin to set"/"browned and crumbly"
+    // on 2026-12-04/06); the violation message carries the rerun law.
+    const halalHit = halalProseViolation(prose.replace(/\n/g, " "));
     if (halalHit) {
       violations.push({
         gate: "Q-GATE-5",
@@ -480,21 +488,60 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
          fish/egg/cream class) that is NOT in the ingredient list is a
          GHOST ingredient (the audit's «شبح كريمة» class). Pantry staples
          (salt/water/pepper) are exempt by design — recipes mention them
-         without listing. ── */
+         without listing.
+     2026-12-08 (SEO-GEO-AEO round 2 — runs 47906131336 + 48135588682):
+     EN stems now match on WORD BOUNDARIES — the substring law measured
+     «cream» inside "creamy texture" (a pure texture adjective, not an
+     ingredient) and held the Egyptian lentil soup through its whole
+     repair budget; AR stems keep substring matching (Arabic morphology —
+     «دجاجة» must match «دجاج»). Direction (a) now accepts FAMILY
+     SYNONYMS: the ghost families already declare «جمبري»≡«روبيان» the
+     SAME food — an ingredient named «جمبري نيء» mentioned in the steps
+     as «الروبيان» is mentioned (the 2026-12-08 grilled-shrimp hold). ── */
+  const ghostFamilies = (language: "ar" | "en"): Array<{ stems: string[]; label: string }> =>
+    language === "ar"
+      ? [
+          { stems: ["دجاج", "فراخ"], label: "دجاج" },
+          { stems: ["لحم"], label: "لحم" },
+          { stems: ["سمك"], label: "سمك" },
+          { stems: ["جمبري", "روبيان"], label: "جمبري" },
+          { stems: ["كريمه", "قشطه"], label: "كريمة" },
+          { stems: ["زبادي"], label: "زبادي" },
+          { stems: ["جبن", "جبنة"], label: "جبن" },
+        ]
+      : [
+          { stems: ["chicken"], label: "chicken" },
+          { stems: ["beef", "lamb", "meat"], label: "meat" },
+          { stems: ["fish", "salmon", "tilapia"], label: "fish" },
+          { stems: ["shrimp", "prawn"], label: "shrimp" },
+          { stems: ["cream"], label: "cream" },
+          { stems: ["yogurt"], label: "yogurt" },
+          { stems: ["cheese"], label: "cheese" },
+        ];
+  // Normalization shared by the coherence checks (AR diacritics/alef/ya/
+  // ta-marbuta + ال-prefix stripping; EN lowercase + punctuation→space).
+  const norm = (t: string) =>
+    String(t ?? "")
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[إأآا]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ال(?=\S)/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  // EN stem hit on normalized (already lowercased, punctuation→space)
+  // text: word boundary + optional plural s — "creamy"/"chickpea" never
+  // fire; "add the cream"/"ice cream"/"the chicken" always do.
+  const stemHit = (haystack: string, stem: string, language: "ar" | "en"): boolean => {
+    if (language === "ar") return haystack.includes(norm(stem));
+    return new RegExp(`(?:^|[^a-z])${norm(stem)}s?(?:[^a-z]|$)`).test(haystack);
+  };
   for (const v of [ar, en]) {
     if (!v) continue;
+    const fams = ghostFamilies(v.language);
     const stepsText = (v.steps ?? []).map((st) => st.text).join(" \n ");
-    const norm = (t: string) =>
-      String(t ?? "")
-        .toLowerCase()
-        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-        .replace(/[إأآا]/g, "ا")
-        .replace(/ى/g, "ي")
-        .replace(/ة/g, "ه")
-        .replace(/ال(?=\S)/g, "")
-        .replace(/[^\p{L}\p{N}\s]/gu, " ")
-        .replace(/\s+/g, " ")
-        .trim();
     const stepsNorm = norm(stepsText);
     // (a) missing non-optional ingredients — token evidence: any
     // distinctive token (≥4 chars) of the ingredient name in the steps.
@@ -507,7 +554,15 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
         .split(" ")
         .filter((t) => t.length >= (v.language === "ar" ? 3 : 4));
       if (tokens.length === 0) return false;
-      return !tokens.some((t) => stepsNorm.includes(t));
+      if (tokens.some((t) => stepsNorm.includes(t))) return false; // mentioned directly
+      // FAMILY-SYNONYM acceptance (2026-12-08): the ghost families already
+      // declare synonym stems the SAME food («جمبري»≡«روبيان») — when the
+      // ingredient belongs to one of those families and the steps mention
+      // ANY stem of it, the ingredient is mentioned. Direction (b) treats
+      // them as one family; direction (a) now stays consistent with it.
+      const ownFam = fams.find((f) => f.stems.some((s) => tokens.includes(norm(s))));
+      if (ownFam && ownFam.stems.some((s) => stepsNorm.includes(norm(s)))) return false;
+      return true;
     });
     if (missing.length > 0) {
       violations.push({
@@ -518,33 +573,13 @@ export function runRecipeQualityGates(input: RecipeGateInput): GateViolation[] {
     // (b) ghost high-signal foods — a step names a food FAMILY the
     // ingredient list does not carry at all (matched on the family's
     // noun stems; the list's own names suppress their families).
-    const GHOST_FAMILIES: Array<{ stems: string[]; label: string }> =
-      v.language === "ar"
-        ? [
-            { stems: ["دجاج", "فراخ"], label: "دجاج" },
-            { stems: ["لحم"], label: "لحم" },
-            { stems: ["سمك"], label: "سمك" },
-            { stems: ["جمبري", "روبيان"], label: "جمبري" },
-            { stems: ["كريمه", "قشطه"], label: "كريمة" },
-            { stems: ["زبادي"], label: "زبادي" },
-            { stems: ["جبن", "جبنة"], label: "جبن" },
-          ]
-        : [
-            { stems: ["chicken"], label: "chicken" },
-            { stems: ["beef", "lamb", "meat"], label: "meat" },
-            { stems: ["fish", "salmon", "tilapia"], label: "fish" },
-            { stems: ["shrimp", "prawn"], label: "shrimp" },
-            { stems: ["cream"], label: "cream" },
-            { stems: ["yogurt"], label: "yogurt" },
-            { stems: ["cheese"], label: "cheese" },
-          ];
     const listedNorm = input.ingredients
       .map((ing) => norm(v.language === "ar" ? ing.name_ar : ing.name_en))
       .join(" | ");
-    const ghosts = GHOST_FAMILIES.filter(
+    const ghosts = fams.filter(
       (fam) =>
-        fam.stems.some((stem) => stepsNorm.includes(norm(stem))) &&
-        !fam.stems.some((stem) => listedNorm.includes(norm(stem))),
+        fam.stems.some((stem) => stemHit(stepsNorm, stem, v.language)) &&
+        !fam.stems.some((stem) => stemHit(listedNorm, stem, v.language)),
     );
     if (ghosts.length > 0) {
       violations.push({

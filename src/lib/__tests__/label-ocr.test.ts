@@ -1084,7 +1084,7 @@ describe("F2-د REVIEW-FIXES — the 0140 migration contract (fiber column + DB 
 
   it("the migration-law objects ride the SAME commit (INDEX row + probe row + types column)", () => {
     expect(INDEX_MD).toContain("20261130134700_0140_food_custom_fiber.sql");
-    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0143/);
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0144/);
     expect(PROBES_PY).toContain('"20261130134700_0140_food_custom_fiber.sql"');
     expect(PROBES_PY).toMatch(/"type": "swagger_column",\s*"table": "food_custom",\s*"column": "fiber"/);
     expect(TYPES_TS).toMatch(/fiber: number \| null;/);
@@ -1157,7 +1157,10 @@ describe("F2-د REVIEW-FIXES — the 0141 clean-stack guard (chain self-sufficie
     const INDEX_MD = read("supabase/migrations/INDEX.md");
     const PROBES_PY = read("scripts/db/migration_probes.py");
     expect(INDEX_MD).toContain("20261130150300_0141_food_custom_fiber_clean_stack_guard.sql");
-    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0143/);
+    // The numbering-map header pins the LATEST migration number (0144 —
+    // SEO-GEO-AEO round 2 meta-descriptions remediation, 2026-12-08; the
+    // pre-0142 pin sat at each era's latest number the same way).
+    expect(INDEX_MD).toMatch(/الترقيم 0001 → 0144/);
     expect(PROBES_PY).toContain('"20261130150300_0141_food_custom_fiber_clean_stack_guard.sql"');
     expect(PROBES_PY).toContain('"0141 FOOD-CUSTOM-FIBER-CLEAN-STACK-GUARD"');
   });

@@ -90,36 +90,50 @@ export async function pickIdeaSlot(): Promise<{ cuisine: RecipeCuisine; mealType
 /** The deterministic fallback idea bank (no AI — plan §6.2 R0 failure
  *  path). One entry per cuisine × meal family; safe, on-brand dishes. */
 const FALLBACK_IDEAS: Record<string, Array<{ themeAr: string; themeEn: string; brief: string }>> = {
+  // 2026-12-08 (SEO-GEO-AEO round 2): every cuisine gained ONE extra entry
+  // chosen for a LOW-overlap ingredient base vs the published corpus
+  // (measured against the Dec-8 live set — no published dish shares the
+  // protein+base pair). The Dec-8 run exhausted the Egyptian bank (tagine
+  // published · lentil soup + ful medames burned by holds) and the
+  // deterministic pick then collided with Q-GATE-4 — the bank now has a
+  // fresh slot per cuisine for that endgame.
   egyptian: [
     { themeAr: "طاجن صدر دجاج بالفرن مع الخضار", themeEn: "Oven-baked chicken breast tagine with vegetables", brief: "صدور دجاج مشوية بالفرن مع كوسة وجزر وبصل في صلصة طماطم خفيفة — غداء عائلي مصري عالي البروتين." },
     { themeAr: "شوربة عدس بالليمون والكمون", themeEn: "Egyptian lentil soup with lemon and cumin", brief: "شوربة عدس أصفر كريمية بزيت الزيتون والكمون وعصير الليمون — إفطار شتوي مغذٍ غني بالألياف." },
     { themeAr: "فول بالبيض وزيت الزيتون", themeEn: "Ful medames with egg and olive oil", brief: "طبق فول مصري كلاسيكي مع بيضة مسلوقة وزيت زيتون وكمون — إفطار بروتين متوازن." },
     { themeAr: "محشي كوسة بالفرن باللحم المفروم", themeEn: "Oven-baked zucchini boats with lean ground beef", brief: "كوسة محشية بلحم بقري مفروم قليل الدهن وقلب من الأرز تُخبز بالفرن." },
+    { themeAr: "بطاطس مشوية بالأعشاب والثوم مع سلطة زبادي بالخيار", themeEn: "Herb-roasted potatoes with yogurt cucumber salad", brief: "بطاطس مشوية بالفرن بالأعشاب والثوم مع سلطة زبادي بالخيار — طبق غني بالكربوهيدات المعقدة لوجبة ما قبل التمرين." },
+    { themeAr: "سمك بلطي مشوي بالفلفل والكمون", themeEn: "Grilled tilapia with bell pepper and cumin", brief: "فيليه بلطي متبل بالكمون والفلفل يشوى مع شرائح الفلفل — عشاء مصري خفيف غني بالبروتين وقليل الدهون." },
   ],
   gulf: [
     { themeAr: "دجاج مشوي بخلطة بهارات خليجية", themeEn: "Grilled chicken with Gulf spice blend", brief: "صدور دجاج متبلة بالبهارات الخليجية والليمون تشوى مع أرز بني بالكمون." },
     { themeAr: "سمك هامور بالفرن بالبهارات", themeEn: "Oven-baked grouper with Arabian spices", brief: "شرائح هامور بالفرن مع الليمون والزعفران وخضار سوتيه — عشاء خليجي غني بالبروتين." },
     { themeAr: "شوربة شوفان خليجية بالدجاج", themeEn: "Gulf-style chicken and oats soup", brief: "شوربة دجاج بالشوفان والبهارات — وجبة ما قبل التمرين بطاقة متوازنة." },
+    { themeAr: "شوربة قرع بالزنجبيل والكمون", themeEn: "Pumpkin ginger soup with cumin", brief: "شوربة قرع عسلي بالزنجبيل والكمون وزيت الزيتون — طبق خليجي دافئ قليل السعرات غني بفيتامين أ." },
   ],
   arab: [
     { themeAr: "تبولة البقوليات الكاملة", themeEn: "Levantine bulgur tabbouleh", brief: "تبولة بالبرغل والبقدونس والطماطم وزيت الزيتون — سلطة عربية غنية بالألياف." },
     { themeAr: "مشاوي مشكلة مع حمص بالطحينة", themeEn: "Mixed grill with hummus and tahini", brief: "أسياخ دجاج ولحم قليل الدهن مع حمص بالطحينة وسلطة." },
     { themeAr: "مجدرة العدس بالبرغل", themeEn: "Mujadara lentils and bulgur", brief: "مجدرة عدس وبرغل بالبصل المكرمل وزيت الزيتون — طبق نباتي اقتصادي." },
+    { themeAr: "فتة حمص بالطحينة والزبادي اليوناني", themeEn: "Chickpea fatteh with tahini and Greek yogurt", brief: "فتة حمص بالطحينة والزبادي اليوناني وخبز محمص وصنوبر — فطور عربي دسم بالبروتين النباتي." },
   ],
   mediterranean: [
     { themeAr: "سلمون مشوي مع سلطة يونانية", themeEn: "Grilled salmon with Greek salad", brief: "سلمون مشوي بزيت الزيتون والليمون مع سلطة يونانية بالخيار والطماطم والفيتا." },
     { themeAr: "صفيحة دجاج بالزعتر وزيت الزيتون", themeEn: "Chicken thighs with oregano and olive oil", brief: "أوراك دجاج بالفرن بالزعتر والليمون مع بطاطس مشوية." },
     { themeAr: "سلطة كينوا بالخضار والحمص", themeEn: "Quinoa salad with vegetables and chickpeas", brief: "سلطة كينوا باردة بالحمص والخضار الملونة وزيت الزيتون." },
+    { themeAr: "سلطة عدس فرنسي بالخردل والجوز", themeEn: "French lentil salad with mustard and walnuts", brief: "سلطة عدس أخضر بصلصة الخردل والليمون والجوز المحمص — طبق متوسطي غني بالألياف والحديد." },
   ],
   asian: [
     { themeAr: "ستير فراي دجاج بالخضار وصوص الصويا", themeEn: "Chicken stir-fry with vegetables and soy sauce", brief: "دجاج بالووك مع بروكلي وجزر وفلفل وصوص صويا خفيف فوق أرز بسمتي." },
     { themeAr: "شوربة دجاج بالزنجبيل والنعناع", themeEn: "Ginger chicken noodle soup", brief: "شوربة دجاج آسيوية بالزنجبيل والثوم مع خضار — عشاء خفيف دافئ." },
     { themeAr: "توفو مقلي بالكاجو والخضار", themeEn: "Tofu cashew stir-fry", brief: "توفو مقلي مع كاجو وخضار وصوص صويا — طبق نباتي عالي البروتين." },
+    { themeAr: "شوربة وودلز بالخضار وصفار البيض", themeEn: "Vegetable noodle soup with egg", brief: "شوربة نودلز قمح كامل بالخضار وصفار بيض مسلوق وبصل أخضر — عشاء آسيوي خفيف متوازن." },
   ],
   international: [
     { themeAr: "أومليت البيض بالسبانخ والفيتا", themeEn: "Spinach and feta omelette", brief: "أومليت ببيض كامل وبياض إضافي مع سبانخ وجبنة فيتا — إفطار بروتين عالي." },
     { themeAr: "سلطة دجاج سيزر بالزبادي", themeEn: "Yogurt caesar chicken salad", brief: "دجاج مشوي فوق خس روماني مع صوص زبادي خفيف وبارميزان." },
     { themeAr: "شوفان بين بروتين بالموز وزبدة الفول السوداني", themeEn: "Overnight protein oats with banana and peanut butter", brief: "شوفان ليلي بالزبادي اليوناني والموز وزبدة الفول السوداني." },
+    { themeAr: "بان كيك الشوفان البروتيني بالموز", themeEn: "Oat protein pancakes with banana", brief: "بان كيك بالشوفان المطحون والبيض والموز — فطور ما بعد التمرين بكربوهيدرات معقدة وبروتين." },
   ],
 };
 
@@ -140,16 +154,60 @@ export async function listRecentPairSlugs(limit = 60): Promise<string[]> {
   return ((data as Array<{ pair_slug: string }>) ?? []).map((r) => r.pair_slug);
 }
 
+/** 2026-12-08 (SEO-GEO-AEO round 2 — run 48135588682, the Dec-8 R5 hold):
+ *  published-recipe INGREDIENT profiles for the idea prompt. The anti-dup
+ *  prompt carried only pair_slug dish NAMES — a "distinct dish" still
+ *  landed on a near-identical ingredient base three times in a row
+ *  (shrimp-cauliflower tabbouleh vs the published sea-bream-quinoa
+ *  tabbouleh · ful medames vs the fava/cumin breakfast corpus → Q-GATE-4
+ *  Jaccard 73-75% ×3, whole repair budget burned, no publish). The
+ *  profiles let the model steer the INGREDIENT BASE away from every
+ *  published recipe BEFORE the deterministic gate measures it — the gate
+ *  itself is untouched (same 70% ceiling, same Jaccard). */
+export async function listPublishedIngredientProfiles(limit = 16): Promise<string[]> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) return [];
+  const { data: recent } = await supabaseAdmin
+    .from("recipes")
+    .select("id, pair_slug")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  const rows = (recent ?? []) as Array<{ id: string; pair_slug: string }>;
+  if (rows.length === 0) return [];
+  const { data: ings } = await supabaseAdmin
+    .from("recipe_ingredients")
+    .select("recipe_id, name_en")
+    .in("recipe_id", rows.map((r) => r.id));
+  const byRecipe = new Map<string, string[]>();
+  for (const row of ((ings ?? []) as Array<{ recipe_id: string; name_en: string }>)) {
+    const list = byRecipe.get(row.recipe_id) ?? [];
+    list.push(row.name_en);
+    byRecipe.set(row.recipe_id, list);
+  }
+  return rows.map((r) => `${r.pair_slug}: ${(byRecipe.get(r.id) ?? []).join(", ")}`);
+}
+
 export async function generateRecipeIdea(): Promise<{ idea: RecipeIdea; source: string }> {
   const slot = await pickIdeaSlot();
   const usedSlugs = await listRecentPairSlugs(30);
   const avoid = usedSlugs.length > 0
     ? `ALREADY-USED themes (pair_slug) — do NOT propose these dishes or close variants of them: ${usedSlugs.join(", ")}.`
     : "";
+  // 2026-12-08: published ingredient profiles — the DIVERSITY law below
+  // (see listPublishedIngredientProfiles for the measured failure class).
+  const profiles = await listPublishedIngredientProfiles(16);
+  const diversity = profiles.length > 0
+    ? [
+        `PUBLISHED RECIPES with their FULL ingredient lists — the deterministic publish gate REJECTS any new recipe whose ingredient set overlaps >70% (Jaccard) with ANY published recipe:`,
+        ...profiles.map((p) => `- ${p}`),
+        `DIVERSITY LAW: vary the PROTEIN source and the carb/vegetable BASE from every published recipe above — sharing ubiquitous staples (oil, salt, pepper, lemon, onion, garlic) is fine, but the core ingredient COMBINATION must be clearly new. Never propose another take on a published dish (same starred ingredient + same base).`,
+      ].join("\n")
+    : "";
   const prompt = [
     `Pick today's healthy recipe concept for Alkemos (fitness & nutrition platform, Egyptian/Arab audience).`,
     `REQUIRED slot: cuisine=${slot.cuisine}, mealType=${slot.mealType}.`,
     avoid,
+    diversity,
     `Rules: a real dish that fits the cuisine AND the meal type; gym-friendly (visible protein source, honest macros); distinct from every already-used theme;`,
     `themeAr = the dish name in Modern Standard Arabic; themeEn = the English name; brief = 1-2 sentences describing the dish and its fitness value (Arabic).`,
     `Respond with STRICT JSON only: {"themeAr":"...","themeEn":"...","brief":"..."}`,
