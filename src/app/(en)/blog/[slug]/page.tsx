@@ -151,6 +151,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         image: og.shareImage,
         datePublished: publishedAt,
         dateModified: updatedAt,
+        // GEO-AEO INLANGUAGE (2026-12-08): EN blog articles now declare
+        // their language — the AR mirror passes "ar" (answer engines
+        // otherwise infer it from the text alone).
+        inLanguage: "en",
         // Phase SEO-GEO-2 (2026-09-08): pass the resolved author Profile
         // so the Article schema's `author` Person matches the byline shown
         // in the UI. The DB `author` column historically stored 'Alkemos'

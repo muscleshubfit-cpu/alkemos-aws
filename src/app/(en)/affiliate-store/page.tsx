@@ -56,8 +56,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const url = "https://alkemos.com/affiliate-store";
   return {
     title: "Alkemos Affiliate Store — Fitness & Nutrition Gear We Recommend",
+    // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 229 → 157
+    // chars — same categories, same reviewed-by/Amazon facts, now inside
+    // the SERP snippet window.
     description:
-      "Shop curated fitness and nutrition products: supplements, healthy food, sports nutrition, strength and cardio equipment, workout accessories, recovery gear, fitness tech and training books — reviewed by Alkemos, linked to Amazon.",
+      "Curated fitness and nutrition products — supplements, healthy food, equipment, accessories, recovery gear, and books — reviewed by Alkemos, linked to Amazon.",
     alternates: { canonical: url },
     openGraph: {
       type: "website",

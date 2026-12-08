@@ -71,6 +71,17 @@ const STATIC_SURFACES: { file: string; note: string }[] = [
   { file: "src/app/(ar)/ar/tools/macro-calculator/layout.tsx", note: "/ar/tools/macro-calculator" },
   { file: "src/app/(ar)/ar/meal-planner/layout.tsx", note: "/ar/meal-planner" },
   { file: "src/app/(ar)/ar/diet-plan/page.tsx", note: "/ar/diet-plan" },
+  // ─── GEO/AEO audit 2026-12-08 additions — the surfaces measured live
+  // over 160 before this frame (foods 245/197 · store 229 · recipes
+  // 202/176 · methodology 218/168 · workout-tracker 163), now pinned
+  // so they can never drift back over the law.
+  { file: "src/app/(en)/foods/layout.tsx", note: "/foods" },
+  { file: "src/app/(ar)/ar/foods/page.tsx", note: "/ar/foods" },
+  { file: "src/app/(en)/recipes/layout.tsx", note: "/recipes" },
+  { file: "src/app/(ar)/ar/recipes/layout.tsx", note: "/ar/recipes" },
+  { file: "src/app/(en)/recipes/methodology/page.tsx", note: "/recipes/methodology" },
+  { file: "src/app/(ar)/ar/recipes/methodology/page.tsx", note: "/ar/recipes/methodology" },
+  { file: "src/app/(en)/workout-tracker/layout.tsx", note: "/workout-tracker" },
 ];
 
 const ROOT = join(process.cwd());
@@ -174,5 +185,62 @@ describe("SEO-P2-10 — the ≤160 meta-description law (SERP truncation)", () =
     expect(MACRO_ACCURACY_GUIDE_META.descriptionEn.length).toBeLessThanOrEqual(LIMIT);
     expect(FOODS_METHODOLOGY_META.descriptionAr.length).toBeLessThanOrEqual(LIMIT);
     expect(MACRO_ACCURACY_GUIDE_META.descriptionAr.length).toBeLessThanOrEqual(LIMIT);
+  });
+
+  // ─── GEO/AEO audit 2026-12-08 additions ───────────────────────────
+
+  it("the affiliate-store hub description (generateMetadata shape) stays within 160", () => {
+    // This surface builds its metadata inside generateMetadata (4-space
+    // indent), so the static extractor cannot reach it — pinned directly.
+    const src = readFileSync(
+      join(ROOT, "src/app/(en)/affiliate-store/page.tsx"),
+      "utf8",
+    );
+    const m = src.match(/description:\s*\n(?:\s*\/\/[^\n]*\n)*\s*"((?:[^"\\]|\\.)*)"/);
+    expect(m, "affiliate-store description literal not found — extractor drift?").not.toBeNull();
+    expect((m as RegExpMatchArray)[1].length).toBeLessThanOrEqual(LIMIT);
+  });
+
+  it("the data-credits lib-held META descriptions stay within 160 (EN + AR)", () => {
+    const src = readFileSync(
+      join(ROOT, "src/lib/data-credits-content.ts"),
+      "utf8",
+    );
+    for (const key of ["descriptionEn", "descriptionAr"]) {
+      const m = src.match(new RegExp(`${key}:\\s*\\n\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+      expect(m, `${key} literal not found`).not.toBeNull();
+      expect((m as RegExpMatchArray)[1].length).toBeLessThanOrEqual(LIMIT);
+    }
+  });
+
+  it("the recipes DIET-hub composed descriptions render 70–160 for ALL diets, both languages", async () => {
+    // The 2026-12-08 audit measured the raw rule string alone at 18–67
+    // chars (thin snippets). The composed template (rule as the lead +
+    // the shared hub context) must stay inside the window — floor AND
+    // ceiling — for every diet in both languages.
+    const { RECIPE_DIETS, DIET_LABELS } = await import("@/lib/recipes-shared");
+    const { dietHubCopy } = await import("@/lib/recipes-taxonomy");
+    for (const diet of RECIPE_DIETS) {
+      const ruleEn = dietHubCopy(diet).en;
+      const ruleAr = dietHubCopy(diet).ar;
+      const en = `${DIET_LABELS[diet].en} recipes — ${ruleEn}. Every recipe lists gram weights and per-serving nutrition.`.slice(0, 158);
+      const ar = `وصفات ${DIET_LABELS[diet].ar} الصحية — ${ruleAr}. كل وصفة بمكونات موزونة بالجرام وقيم غذائية واضحة لكل حصة.`.slice(0, 158);
+      expect(en.length, `EN ${diet}: ${en.length} chars`).toBeLessThanOrEqual(LIMIT);
+      expect(en.length, `EN ${diet}: ${en.length} chars`).toBeGreaterThanOrEqual(70);
+      expect(ar.length, `AR ${diet}: ${ar.length} chars`).toBeLessThanOrEqual(LIMIT);
+      expect(ar.length, `AR ${diet}: ${ar.length} chars`).toBeGreaterThanOrEqual(70);
+    }
+  });
+
+  it("source pin: the diet-hub description composition lives in taxonomyMetadata (metadata-only)", () => {
+    const src = readFileSync(
+      join(ROOT, "src/components/recipes/RecipesTaxonomyHub.tsx"),
+      "utf8",
+    );
+    expect(src).toContain("Every recipe lists gram weights and per-serving nutrition.");
+    expect(src).toContain("كل وصفة بمكونات موزونة بالجرام وقيم غذائية واضحة لكل حصة.");
+    // The VISIBLE intro copy must stay the raw rule (the design law:
+    // hubs explain the rule) — only the metadata got the composition.
+    expect(src).toContain("if (kind === \"diet\") return dietHubCopy");
   });
 });

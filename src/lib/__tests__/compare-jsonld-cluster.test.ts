@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { COMPARISONS, getComparisonBySlug } from "@/lib/comparisons";
-import { getArticleSchema, getItemListSchema, SITE_URL } from "@/lib/seo";
+import { getArticleSchema, getHowToSchema, getItemListSchema, SITE_URL } from "@/lib/seo";
 
 /**
  * W1-1 — compare JSON-LD cluster canary (full-stack audit 2026-10-02,
@@ -199,5 +199,77 @@ describe("W1-1 · E-04 — mainEntityOfPage points at the REAL page URL", () => 
   it("source pin: both compare renderers pass pageUrl: url", () => {
     expect(readFileSync(COMPARE_EN, "utf8")).toContain("pageUrl: url");
     expect(readFileSync(COMPARE_AR, "utf8")).toContain("pageUrl: url");
+  });
+});
+
+describe("GEO-AEO INLANGUAGE (2026-12-08 audit) — Article/HowTo/WebPage language declaration", () => {
+  const mfp = getComparisonBySlug("alkemos-vs-myfitnesspal")!;
+
+  it("getArticleSchema omits inLanguage when not passed (backward-compatible)", () => {
+    const schema = getArticleSchema({
+      title: "Article",
+      description: "d",
+      slug: "my-post",
+      datePublished: "2026-09-01",
+    });
+    expect(schema).not.toHaveProperty("inLanguage");
+  });
+
+  it("getArticleSchema emits inLanguage when passed (AR compare mirror)", () => {
+    const schema = getArticleSchema({
+      title: mfp.titleAr,
+      description: mfp.descriptionAr,
+      slug: `ar/compare/${mfp.slug}`,
+      datePublished: mfp.publishedAt,
+      pageUrl: `https://alkemos.com/ar/compare/${mfp.slug}`,
+      inLanguage: "ar",
+    });
+    expect(schema.inLanguage).toBe("ar");
+  });
+
+  it("source pin: both compare renderers declare their route's language", () => {
+    expect(readFileSync(COMPARE_EN, "utf8")).toContain('inLanguage: "en"');
+    expect(readFileSync(COMPARE_AR, "utf8")).toContain('inLanguage: "ar"');
+  });
+
+  it("source pin: both blog renderers declare their route's language", () => {
+    const blogEn = readFileSync(
+      "src/app/(en)/blog/[slug]/page.tsx",
+      "utf8",
+    );
+    const blogAr = readFileSync(
+      "src/app/(ar)/ar/blog/[slug]/page.tsx",
+      "utf8",
+    );
+    expect(blogEn).toContain('inLanguage: "en"');
+    expect(blogAr).toContain('inLanguage: "ar"');
+  });
+
+  it("source pin: the four foods/exercises detail surfaces declare their language", () => {
+    const surfaces = [
+      ["src/app/(en)/exercises/[slug]/page.tsx", 'inLanguage: "en"'],
+      ["src/app/(ar)/ar/exercises/[slug]/page.tsx", 'inLanguage: "ar"'],
+      ["src/app/(en)/foods/[slug]/page.tsx", 'inLanguage: "en"'],
+      ["src/app/(ar)/ar/foods/[slug]/page.tsx", 'inLanguage: "ar"'],
+    ] as const;
+    for (const [path, pin] of surfaces) {
+      expect(readFileSync(path, "utf8"), path).toContain(pin);
+    }
+  });
+
+  it("getHowToSchema emits inLanguage when passed and omits it otherwise", () => {
+    const withLang = getHowToSchema({
+      name: "سكوات",
+      description: "تمرين",
+      steps: ["قف", "انزل", "اصعد"],
+      inLanguage: "ar",
+    });
+    expect(withLang.inLanguage).toBe("ar");
+    const withoutLang = getHowToSchema({
+      name: "Squat",
+      description: "an exercise",
+      steps: ["stand", "descend", "ascend"],
+    });
+    expect(withoutLang).not.toHaveProperty("inLanguage");
   });
 });

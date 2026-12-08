@@ -512,6 +512,9 @@ export function getToolSchemas(tool: string, lang: Lang) {
       steps: d.howTo.steps[lang],
       tool: [d.name[lang]],
       estimatedCost: "0",
+      // GEO-AEO INLANGUAGE (2026-12-08): tool HowTo nodes now carry the
+      // route's language like their WebApplication sibling above.
+      inLanguage: lang,
     }),
   ];
 }

@@ -154,6 +154,9 @@ export default async function Page({
         description: `Exercise for ${exercise.primaryMuscles.join(", ")} with ${exercise.equipment}`,
         steps: exercise.instructionsEn,
         tool: [exercise.equipment],
+        // GEO-AEO INLANGUAGE (2026-12-08): EN instruction library declares
+        // its language; the AR mirror passes "ar".
+        inLanguage: "en",
       })
     : null;
 
@@ -173,6 +176,9 @@ export default async function Page({
     ? getReviewedWebPageSchema({
         url: `https://alkemos.com/exercises/${exercise.slug}`,
         name: `${exercise.nameEn} — Proper Form & Instructions`,
+        // GEO-AEO INLANGUAGE (2026-12-08): EN YMYL review node declares its
+        // language; the AR mirror passes "ar".
+        inLanguage: "en",
       })
     : null;
 

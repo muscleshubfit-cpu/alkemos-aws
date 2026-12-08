@@ -77,4 +77,20 @@ describe("YMYL reviewed-WebPage schema (SEO-GEO-4.5)", () => {
     expect(serialized).not.toContain("</script>");
     expect(() => JSON.parse(serialized)).not.toThrow();
   });
+
+  // GEO-AEO INLANGUAGE (2026-12-08 audit): YMYL review nodes now declare
+  // the page's language when the caller passes it — pinned as canary so the
+  // signal can never silently regress.
+  it("omits inLanguage when not passed (backward-compatible)", () => {
+    expect(schema).not.toHaveProperty("inLanguage");
+  });
+
+  it("emits inLanguage when the caller passes it (AR mirror)", () => {
+    const ar = getReviewedWebPageSchema({
+      url: "https://alkemos.com/ar/foods/chicken-breast",
+      name: "صدور الفراخ — القيم الغذائية (لكل 100 جرام)",
+      inLanguage: "ar",
+    });
+    expect(ar.inLanguage).toBe("ar");
+  });
 });

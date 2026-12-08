@@ -31,8 +31,11 @@ export const revalidate = 604800; // 7 days — a slowly-moving reference
 
 export const metadata: Metadata = {
   title: "Recipe Nutrition Methodology — Sources, Calculation & Licensing | Alkemos",
+  // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 218 → 156
+  // chars — USDA core, per-serving math, consistency check, and image
+  // licensing all preserved.
   description:
-    "How Alkemos recipe nutrition works: per-ingredient gram weights from published references (USDA FoodData Central at the core), clear per-serving calculation, a calorie-consistency check, and documented image licensing.",
+    "How Alkemos computes recipe nutrition: per-ingredient gram weights from USDA references, per-serving math, a calorie-consistency check, and licensed images.",
   alternates: {
     canonical: URL,
     languages: {
@@ -82,6 +85,8 @@ export default function RecipesMethodologyPage() {
     pageUrl: URL,
     datePublished: PUBLISHED,
     lastReviewed: null,
+    // GEO-AEO INLANGUAGE (2026-12-08): this page's own language.
+    inLanguage: "en",
   });
   const breadcrumbSchema = getBreadcrumbSchema([
     { name: "Home", url: "/" },

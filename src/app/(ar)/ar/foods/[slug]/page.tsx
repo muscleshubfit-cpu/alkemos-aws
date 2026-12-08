@@ -154,6 +154,9 @@ export default async function Page({
     ? getReviewedWebPageSchema({
         url: `https://alkemos.com/ar/foods/${food.slug}`,
         name: `${food.nameAr} — القيم الغذائية (لكل 100 جرام)`,
+        // GEO-AEO INLANGUAGE (2026-12-08): عقدة المراجعة العربية تعلن
+        // لغتها؛ النسخة الإنجليزية تمرر "en".
+        inLanguage: "ar",
       })
     : null;
   const nutritionSchema = food

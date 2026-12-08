@@ -295,7 +295,7 @@ describe("P1-I monitoring log — the «سجل» contract", () => {
     expect(logDoc).toContain("قياس فعلي");
   });
 
-  it("weekly readings only from the 2026-11-30 window — never older; monthly stays empty until December", () => {
+  it("weekly readings only from the 2026-11-30 window — never older; monthly summaries cover PAST months only (first: 2026-11)", () => {
     // BORN-EMPTY RETIRED (2026-12-01, frame 555's queue-unblock fix): the
     // window opened 2026-11-30 and the FIRST automated weekly reading
     // landed in the log that very day (commit b6a35e3a — the docs-only
@@ -303,8 +303,18 @@ describe("P1-I monitoring log — the «سجل» contract", () => {
     // law, which is why the stale pin only surfaced when the next full
     // battery ran). The LAW the pin guards is the WINDOW: every weekly
     // entry marker is dated ON/AFTER 2026-11-30 (the script refuses
-    // earlier windows — no pre-window reading can ever exist), and the
-    // monthly section stays empty until the first December run.
+    // earlier windows — no pre-window reading can ever exist).
+    //
+    // MONTHLY BORN-EMPTY RETIRED (2026-12-08, GEO/AEO audit battery):
+    // the same docs-only skip pattern struck again — the 2026-12-07
+    // weekly-reading push (d829097) legitimately wrote the NOVEMBER
+    // monthly summary (`entry:monthly:2026-11`, the previous-month rule
+    // §2.2: summaries cover closed windows only), so the "monthly stays
+    // empty / لا مدخلات بعد" pins went stale on main. The LAW now
+    // guarded instead of the born-empty state: every monthly marker
+    // names a PAST month (strictly < the current month — a summary can
+    // never cover an open window), and the first real summary (2026-11)
+    // exists.
     const weeklyDates = [
       ...logDoc.matchAll(/<!-- entry:weekly:(\d{4}-\d{2}-\d{2}) -->/g),
     ].map((m) => m[1]);
@@ -312,9 +322,17 @@ describe("P1-I monitoring log — the «سجل» contract", () => {
     for (const d of weeklyDates) {
       expect(d >= "2026-11-30").toBe(true);
     }
-    // The monthly summaries start with the first December run — still none.
-    expect(logDoc).not.toMatch(/<!-- entry:monthly:/);
-    expect(logDoc).toContain("لا مدخلات بعد");
+    // Monthly summaries cover PAST months only — the first (November)
+    // summary landed with the first December run (2026-12-07).
+    const monthlyMonths = [
+      ...logDoc.matchAll(/<!-- entry:monthly:(\d{4}-\d{2}) -->/g),
+    ].map((m) => m[1]);
+    expect(monthlyMonths.length).toBeGreaterThan(0);
+    expect(monthlyMonths[0]).toBe("2026-11");
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    for (const m of monthlyMonths) {
+      expect(m < currentMonth, `monthly summary ${m} covers a non-past month`).toBe(true);
+    }
   });
 
   it("declares the retention and the AR+EN family scopes", () => {

@@ -143,6 +143,9 @@ export default async function Page({
     ? getReviewedWebPageSchema({
         url: `https://alkemos.com/foods/${food.slug}`,
         name: `${food.nameEn} — Nutrition Facts (per 100 g)`,
+        // GEO-AEO INLANGUAGE (2026-12-08): EN YMYL review node declares
+        // its language; the AR mirror passes "ar".
+        inLanguage: "en",
       })
     : null;
 

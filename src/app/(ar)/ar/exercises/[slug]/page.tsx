@@ -138,6 +138,9 @@ export default async function Page({
         description: `تمرين للعضلات ${exercise.primaryMuscles.map((m) => MUSCLE_LABELS[m]?.ar ?? m).join("، ")} باستخدام ${EQUIPMENT_LABELS[exercise.equipment].ar}`,
         steps: exercise.instructionsAr,
         tool: [exercise.equipment],
+        // GEO-AEO INLANGUAGE (2026-12-08): مكتبة التمارين العربية تعلن
+        // لغتها؛ النسخة الإنجليزية تمرر "en".
+        inLanguage: "ar",
       })
     : null;
 
@@ -155,6 +158,9 @@ export default async function Page({
     ? getReviewedWebPageSchema({
         url: `https://alkemos.com/ar/exercises/${exercise.slug}`,
         name: `${exercise.nameAr} — الأداء الصحيح والتعليمات`,
+        // GEO-AEO INLANGUAGE (2026-12-08): عقدة المراجعة العربية تعلن
+        // لغتها؛ النسخة الإنجليزية تمرر "en".
+        inLanguage: "ar",
       })
     : null;
 

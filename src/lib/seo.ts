@@ -374,12 +374,23 @@ export function getHowToSchema(params: {
   steps: string[];
   tool?: string[];
   estimatedCost?: string;
+  /**
+   * GEO-AEO INLANGUAGE (2026-12-08 audit): the page's own language —
+   * same optional pattern as getArticleSchema. The exercise library
+   * ships a full Arabic mirror; an Arabic HowTo that never declares
+   * its language leaves the name/steps language ambiguous for
+   * non-Google engines.
+   */
+  inLanguage?: "en" | "ar";
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: params.name,
     description: params.description,
+    // GEO-AEO INLANGUAGE (2026-12-08): optional, absent callers keep
+    // the exact previous output.
+    ...(params.inLanguage ? { inLanguage: params.inLanguage } : {}),
     step: params.steps.map((step, index) => ({
       "@type": "HowToStep",
       position: index + 1,
@@ -450,6 +461,18 @@ export function getArticleSchema(params: {
   authorProfile?: AuthorProfile;
   lastReviewed?: string | null;
   /**
+   * GEO-AEO INLANGUAGE (2026-12-08 audit): the page's own language. The
+   * site's law is two independent language versions, and an Article
+   * entity whose headline/description are Arabic but which never
+   * declares its language forces answer engines to guess it from the
+   * text. Optional and fully backward-compatible: every caller that
+   * passes its route's language ("en" for (en) routes, "ar" for /ar)
+   * gets an explicit inLanguage; callers that don't pass it keep the
+   * exact previous output. Same pattern getRecipeSchema and
+   * getToolWebApplicationSchema already emit.
+   */
+  inLanguage?: "en" | "ar";
+  /**
    * Phase 318 (P1-8): explicit canonical URL for NON-blog surfaces.
    * The legacy default builds `${SITE_URL}/blog/${slug}` — correct for
    * articles, wrong for /compare (produces /blog/compare/…). Optional
@@ -468,6 +491,10 @@ export function getArticleSchema(params: {
     headline: params.title,
     description: params.description,
     image: params.image || SITE_LOGO,
+    // GEO-AEO INLANGUAGE (2026-12-08): emitted ONLY when the caller
+    // declares its route's language — absent callers keep the exact
+    // previous output (backward-compatible).
+    ...(params.inLanguage ? { inLanguage: params.inLanguage } : {}),
     datePublished: params.datePublished,
     dateModified: dateModified,
     // AUDIT §9-2.1: emitted ONLY when a real human review exists (or the
@@ -568,12 +595,22 @@ export function getReviewedWebPageSchema(params: {
   url: string;
   name: string;
   lastReviewed?: string;
+  /**
+   * GEO-AEO INLANGUAGE (2026-12-08 audit): the page's own language —
+   * same optional pattern as getArticleSchema. The ~19K foods/
+   * exercises YMYL surfaces ship full Arabic mirrors whose WebPage
+   * node carries an Arabic `name` with no language declaration.
+   */
+  inLanguage?: "en" | "ar";
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
     url: params.url,
     name: params.name,
+    // GEO-AEO INLANGUAGE (2026-12-08): optional, absent callers keep
+    // the exact previous output.
+    ...(params.inLanguage ? { inLanguage: params.inLanguage } : {}),
     lastReviewed: params.lastReviewed ?? CONTENT_LAST_REVIEWED,
     reviewedBy: getPersonSchema(AHMED_ZAKE),
   };

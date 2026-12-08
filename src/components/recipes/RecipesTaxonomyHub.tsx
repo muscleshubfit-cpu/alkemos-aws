@@ -124,7 +124,20 @@ export async function taxonomyMetadata(
   const kindLabel = isAr ? KIND_LABEL_AR[kind] : KIND_LABEL_EN[kind];
   const label = axisLabel(kind, slug, lang);
   const title = isAr ? `وصفات ${label} — ${kindLabel} | Alkemos` : `${label} Recipes — ${kindLabel} | Alkemos`;
-  const description = introCopy(kind, slug, lang).slice(0, 158);
+  // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): the DIET hubs' meta
+  // description was the raw rule string alone (measured live 18–67
+  // chars — thin snippets that waste the whole SERP window). The rule
+  // stays the lead (the design law: hubs explain the rule — real
+  // value, not list fluff) and the shared hub context (gram weights +
+  // per-serving nutrition) fills the rest. The VISIBLE intro copy on
+  // the page is unchanged — metadata only.
+  const description = (
+    kind === "diet"
+      ? isAr
+        ? `وصفات ${label} الصحية — ${introCopy(kind, slug, lang)}. كل وصفة بمكونات موزونة بالجرام وقيم غذائية واضحة لكل حصة.`
+        : `${label} recipes — ${introCopy(kind, slug, lang)}. Every recipe lists gram weights and per-serving nutrition.`
+      : introCopy(kind, slug, lang)
+  ).slice(0, 158);
   return {
     title: { absolute: title },
     description,

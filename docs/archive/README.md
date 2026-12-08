@@ -29,6 +29,7 @@
 | `docs/archive/BLOG-WEEKLY-COMPENSATION-FIX-2026-11-13.md` | تنفيذ تعويض الإيقاع الأسبوعي (موافقة المالك 13-11) (owner approval 2026-11-13 «موافق على تنفيذ الاصلاح» على الإصلاح الأصغر المحدد ب |
 | `docs/archive/BLOG-WEEKLY-COMPENSATION-REVIEW-2026-11-13.md` | مراجعة التعويض الأسبوعي (docs-only) |
 | `docs/archive/CONTENT-QUALITY-SEO-GEO-AUDIT-2026-09-28.md` | تدقيق جودة المحتوى SEO/GEO (26/26 مغلق) (AR+EN): 12 confirmed issues, SEO + GEO opportunities, AR/EN-speci |
+| `docs/archive/SEO-GEO-AEO-AUDIT-FIXES-2026-12-08.md` | **تدقيق وإصلاح SEO/GEO/AEO شامل مستقل (أمر المالك 2026-12-08):** قياس حي كامل 2,574 URL (صفر 404/كانونيكال مكسور/عناوين مكررة) كشف فجوتين أُصلحتا: (أ) `inLanguage` غائبة عن Article/HowTo/WebPage JSON-LD — أُضيفت اختياريًا التوافق الخلفي بثلاثة مولدات + 16 مستدعيًا EN/AR + كاناري 13 (ب) 24 صفحة فوق ميزانية الوصف 160 و61 تحت 70 — 11 سطحًا أعيدت صياغته بكل الحقائق محفوظة + قالب مراكز الأنظمة الغذائية ميتا-فقط + كاناري 4 · وإغلاق تثبيت gsc تقادم على main بدفعة docs-only (نمط paths-ignore الموثق) · البطارية 325/8,203 خضراء بعد أن كانت 2 فاشلتين على main النقي · المتبقي (قرار مالك): أوصاف المتجر DB بميجريشن + مقالة واحدة 163 + تنظيف اختياري |
 | `docs/archive/CONTENT-REWRITE-REPORT-2026-09-20.md` | Non-blog content rewrite execution report (all public non-blog pages AR+EN per `docs/content-strategy.md`; registered Ph 289) |
 | `docs/archive/SEO-CNI-SELECTION-ANATOMY-2026-11-10.md` | تشريح انتقاء CNI (التحقيق السابع — docs-only) |
 

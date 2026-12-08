@@ -124,6 +124,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         image: og.shareImage,
         datePublished: publishedAt,
         dateModified: updatedAt,
+        // GEO-AEO INLANGUAGE (2026-12-08): Arabic articles declare their
+        // language — the EN mirror passes "en".
+        inLanguage: "ar",
         // Phase SEO-GEO-2 (2026-09-08): resolved author Person — see
         // the EN mirror (/blog/[slug]/page.tsx) for the full rationale.
         authorProfile: resolveAuthor(og.author),

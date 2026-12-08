@@ -110,6 +110,9 @@ export default async function ComparisonPage({
     datePublished: comparison.publishedAt,
     dateModified: comparison.dataAsOf,
     lastReviewed: comparison.dataAsOf,
+    // GEO-AEO INLANGUAGE (2026-12-08): the EN compare pages declare
+    // their language; the AR mirror passes "ar".
+    inLanguage: "en",
     authorProfile: author,
     // W1-1 (E-04, audit 2026-10-02): the Phase-318 pageUrl param — the
     // legacy /blog/compare/… fallback produced a mainEntityOfPage URL

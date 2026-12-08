@@ -105,6 +105,8 @@ export default function FoodsMethodologyPage() {
     image: OG_IMAGE,
     datePublished: PUBLISHED,
     dateModified: PUBLISHED,
+    // GEO-AEO INLANGUAGE (2026-12-08): this page's own language.
+    inLanguage: "en",
     authorProfile: author,
     pageUrl: URL,
   });

@@ -809,7 +809,10 @@ describe("marketing-surface MSA (Phase 178 — §12.42)", () => {
     expect(hubDepthCollections).toContain("كما يفعل أي متدرب آخر");
     const arFoods = readFileSync("src/app/(ar)/ar/foods/page.tsx", "utf8");
     expect(arFoods).toContain('title: "مكتبة الأطعمة — السعرات والماكروز لكل 100 جرام"');
-    expect(arFoods).toContain("8,162+ صنفًا غذائيًا");
+    // GEO/AEO audit 2026-12-08: the description was re-trimmed into the
+    // 160-char budget — the curated-count fact survives as «8,162 صنفًا
+    // منسّقًا» (the «+» was redundant with صنفًا منسّقًا numbering).
+    expect(arFoods).toContain("8,162 صنفًا منسّقًا");
     const widget = readFileSync("src/components/EvoFloatingWidget.tsx", "utf8");
     expect(widget).toContain("أي موضوع يخص اللياقة");
     const plans = readFileSync("src/components/views/PlansView.tsx", "utf8");

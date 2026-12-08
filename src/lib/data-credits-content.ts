@@ -29,11 +29,14 @@ export const DATA_CREDITS_PUBLISHED = "2026-12-05";
 
 export const DATA_CREDITS_META = {
   titleEn: "Data Sources & Credits — The Open Food Catalog Behind Search | Alkemos",
+  // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 179 → 147 /
+  // 181 → 140 chars — every source (USDA · CNF · OFF · ODbL · CC0
+  // Egyptian/Arab pack) preserved inside the snippet window.
   descriptionEn:
-    "How Alkemos credits its food data: the curated private library, the open ODbL catalog (USDA, Health Canada CNF, Open Food Facts), and the platform-authored CC0 Egyptian/Arab pack.",
+    "How Alkemos credits its food data: the curated private library, the open ODbL catalog (USDA, CNF, Open Food Facts), and the CC0 Egyptian/Arab pack.",
   titleAr: "مصادر البيانات والإسناد — الكتالوج المفتوح خلف بحث الأطعمة",
   descriptionAr:
-    "كيف يُسند Alkemos بيانات الأطعمة: المكتبة المنسّقة الخاصة، والكتالوج المفتوح (USDA، CNF، Open Food Facts)، وحزمة الأطعمة المصرية/العربية التي ألّفها الفريق برخصة النطاق العام (CC0).",
+    "كيف يُسند Alkemos بيانات الأطعمة: المكتبة المنسّقة، والكتالوج المفتوح (USDA، CNF، Open Food Facts)، وحزمة الأطعمة المصرية/العربية برخصة CC0.",
   h1En: "Data Sources & Credits",
   h1Ar: "مصادر البيانات والإسناد",
   introEn:

@@ -34,8 +34,10 @@ export const revalidate = 604800; // 7 أيام — مرجع بطيء التغي
 
 export const metadata: Metadata = {
   title: "منهجية القيم الغذائية — المصادر والحساب وحقوق الصور",
+  // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 168 → 136
+  // chars — مرجع USDA وفحص الاتساق وتراخيص الصور كلها محفوظة.
   description:
-    "كيف تُحسب القيم الغذائية في وصفات Alkemos: قيم لكل مكون بالجرام من مراجع منشورة (USDA FoodData Central أساسًا)، حساب واضح لكل حصة، فحص اتساق السعرات، وتراخيص صور موثقة.",
+    "كيف تُحسب القيم الغذائية لوصفات Alkemos: أوزان بالجرام لكل مكوّن من مراجع USDA، حساب واضح لكل حصة، فحص اتساق السعرات، وتراخيص صور موثقة.",
   alternates: {
     canonical: URL,
     languages: {
@@ -85,6 +87,8 @@ export default function RecipesMethodologyPageAr() {
     pageUrl: URL,
     datePublished: PUBLISHED,
     lastReviewed: null,
+    // GEO-AEO INLANGUAGE (2026-12-08): this page's own language.
+    inLanguage: "ar",
   });
   const breadcrumbSchema = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/ar" },
