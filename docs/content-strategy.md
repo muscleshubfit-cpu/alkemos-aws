@@ -80,7 +80,7 @@ benchmarks we assert to beat.
 | AI meal planner free no signup | Generate a plan now | strongrfastr, dishgen, easy-peasy, template.net, clove.kitchen, calfix — "free, no signup" is the entry ticket (`en-aimeal-serp`) | Lead with "2 free generations/month, no signup, grams-level, Arab-kitchen foods" |
 | exercise database / library | Browse exercises with instructions | muscleandstrength (1500+), kilo (1400+), legend-tracker (1600+), ACE (`en-exdb-serp`) | We are smaller on count — compete on bilingual depth, linked programs, integrated planner, clean UX |
 | AI fitness coach | Chat-based advice | BodBot, budy.fit, generic chatbots; press coverage of ChatGPT trainers (`en-aicoach-serp`) | EVO = reads your data + platform-grounded answers with links |
-| MyFitnessPal alternatives | Leave MFP | Fitia, PlateLens, FoodNoms, eatthismuch, mealthinker, nutriscan (`en-mfp-alt-serp`) | Free basics not paywalled, Arabic, AI plans, no barcode (be honest) |
+| MyFitnessPal alternatives | Leave MFP | Fitia, PlateLens, FoodNoms, eatthismuch, mealthinker, nutriscan (`en-mfp-alt-serp`) | Free basics not paywalled, Arabic, AI plans — barcode scanning IS available (diary EAN/UPC scan; resolves through open-catalog sources + live product data, manual/custom entry on a miss), while the curated library itself carries no barcodes (be honest about that split, never a bare "no barcode") |
 | online coaching platform (B2B) | Software for coaches | Trainerize, promealplan comparison guide, coachcatalyst (`en-coaching-serp`) | /for-coaches: 0% commission, your prices, your clients |
 
 ### Intent→page mapping (page-to-keyword map)
