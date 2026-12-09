@@ -21,6 +21,17 @@ import { AppLayout } from "@/components/AppLayout";
  * (/admin), the coach to his (/coach) — the admin is not a coach's
  * assistant; he lands in site management.
  *
+ * LOGIN-FLOW-REPAIR-2 (2026-12-09, owner task: «يعود المستخدم إلى الصفحة
+ * المحمية التي طلبها قبل تسجيل الدخول بدل تحويله دائمًا إلى /dashboard»):
+ * the guest bounce now PRESERVES the exact protected URL (path + query,
+ * e.g. /diary?tool=barcode) as the /auth?next= payload — the checkout
+ * precedent's pattern. After login AuthView/goAfterLogin returns the
+ * member to that URL (safeNext-sanitized); without `next` the
+ * postLoginView decision table keeps its exact prior behavior. Security
+ * is unchanged in every direction: safeNext enforces the same-origin
+ * relative-path law at consumption, and the ROLE gates below keep
+ * deciding who may see what AFTER the return lands.
+ *
  * NOTE: This is a client component (uses useAuth/useEffect), so it CANNOT
  * export `metadata`. The parent `layout.tsx` (server component) exports the
  * metadata (including `noindex`) and renders this gate as its body.
@@ -36,6 +47,13 @@ const CLIENT_ONLY_PATHS = [
   "/support",
 ];
 
+/** The /auth href that carries the protected URL the guest requested
+ * (path + query). The checkout precedent: /auth?next=<encoded>. */
+export function authNextHref(pathname: string, search: string): string {
+  const target = `${pathname}${search}`;
+  return `/auth?next=${encodeURIComponent(target)}`;
+}
+
 export function AuthGate({ children }: { children: React.ReactNode }) {
  const { profile, loading } = useAuth();
  const pathname = usePathname();
@@ -44,7 +62,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
  useEffect(() => {
    if (loading) return;
    if (!profile) {
-     router.replace("/auth");
+     // LOGIN-FLOW-REPAIR-2: read the FULL URL at bounce time (client-only,
+     // so window is safe here) — window.location carries the query string
+     // usePathname() alone would drop (e.g. /diary?tool=barcode).
+     router.replace(authNextHref(window.location.pathname, window.location.search));
      return;
    }
    // Staff (coach | admin): client-only surfaces are not theirs — bounce

@@ -28,7 +28,13 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading) return;
     if (!profile) {
-      router.replace("/auth");
+      // LOGIN-FLOW-REPAIR-2 (2026-12-09): preserve the protected admin URL
+      // (path + query) as the /auth?next= payload (the checkout/AuthGate
+      // precedent) so the post-login redirect returns the admin to the
+      // exact surface he requested — safeNext-sanitized at consumption.
+      router.replace(
+        `/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`,
+      );
       return;
     }
     if (profile.role !== "admin") {

@@ -22,6 +22,20 @@ import { toast } from "sonner";
 
 const SLUG_RE = /^[a-z0-9-]{3,40}$/;
 
+/** The login↔signup toggle href — mode + the RELAYED params (next: the
+ * protected URL the bounced user must return to after login; coach:
+ * signup attribution). LOGIN-FLOW-REPAIR-2 (2026-12-09): switching modes
+ * must never drop the return target — the pre-fix fixed href dropped the
+ * whole query string, so a bounced user who toggled to signup landed on
+ * /dashboard after creating the account instead of the page he asked
+ * for. Params included only when present (crawlable <Link> stays). */
+function authModeHref(mode: "login" | "signup", next?: string, coach?: string): string {
+  const q = new URLSearchParams({ mode });
+  if (coach) q.set("coach", coach);
+  if (next) q.set("next", next);
+  return `/auth?${q.toString()}`;
+}
+
 export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next?: string; coach?: string }) {
   const { t, lang } = useI18n();
   const { navigate } = useNav();
@@ -268,7 +282,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
           <button
             onClick={() => {
               setNeedsConfirmation(false);
-              navigate("auth", { mode: "login" });
+              navigate("auth", { mode: "login", next, coach });
             }}
             className="btn-chrome mt-6 px-6 py-2.5 text-sm"
           >
@@ -315,7 +329,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
             onClick={() => {
               setForgotSent(false);
               setForgot(false);
-              navigate("auth", { mode: "login" });
+              navigate("auth", { mode: "login", next, coach });
             }}
             className="btn-chrome mt-6 px-6 py-2.5 text-sm"
           >
@@ -420,7 +434,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
           <button
             onClick={() => {
               setAccountExists(false);
-              navigate("auth", { mode: "login" });
+              navigate("auth", { mode: "login", next, coach });
             }}
             className="btn-chrome mt-6 px-6 py-2.5 text-sm"
           >
@@ -655,7 +669,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
                   switches through the mode prop) → a real <Link> to the
                   exact querystring navigate() built. */}
               <Link
-                href={isSignup ? "/auth?mode=login" : "/auth?mode=signup"}
+                href={authModeHref(isSignup ? "login" : "signup", next, coach)}
                 className="font-normal text-[var(--muted-2)] underline-offset-4 transition-opacity hover:opacity-70 hover:underline"
               >
                 {isSignup ? t("auth.toLogin") : t("auth.toSignup")}

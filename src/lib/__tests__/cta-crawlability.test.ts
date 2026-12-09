@@ -142,8 +142,12 @@ describe("CTA-CRAWLABILITY — auth + checkout", () => {
     const src = read("src/components/views/AuthView.tsx");
     // two logo links (recovery screen + main screen) — language-aware
     expect(src.match(/href=\{isAr \? "\/ar" : "\/"\}/g)?.length).toBe(3);
-    // login↔signup toggle — the exact querystring navigate() built
-    expect(src).toContain('href={isSignup ? "/auth?mode=login" : "/auth?mode=signup"}');
+    // login↔signup toggle — a REAL <Link> whose href builds the exact
+    // querystring (LOGIN-FLOW-REPAIR-2 2026-12-09: authModeHref composes
+    // mode + the relayed params — next/coach — so the crawlable href
+    // and the navigate() build stay one law; a fixed literal href
+    // dropped the bounced user's return target).
+    expect(src).toContain('href={authModeHref(isSignup ? "login" : "signup", next, coach)}');
     // OTP entry — dynamic email querystring
     expect(src).toContain("href={`/auth/reset?mode=code&email=${encodeURIComponent(email.trim())}`}");
   });

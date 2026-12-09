@@ -22,6 +22,33 @@ export const metadata: Metadata = {
     "How the Alkemos Affiliate Store earns from qualifying purchases through the Amazon Associates Program.",
   alternates: { canonical: "https://alkemos.com/affiliate-disclosure" },
   robots: { index: true, follow: true },
+  // AHREFS-OG-CANONICAL (2026-12-09, owner task: the Ahrefs «Open Graph URL
+  // doesn't match canonical URL» alert): without an openGraph block, Next.js
+  // field-level inheritance served the ROOT homepage og:url = "https://
+  // alkemos.com" on this page while its canonical is /affiliate-disclosure —
+  // the exact mismatch the alert names. Mirrors the privacy precedent
+  // (src/app/(en)/privacy/page.tsx — explicit block, homepage card fallback).
+  openGraph: {
+    title: "Affiliate Disclosure — Alkemos",
+    description:
+      "How the Alkemos Affiliate Store earns from qualifying purchases through the Amazon Associates Program.",
+    url: "https://alkemos.com/affiliate-disclosure",
+    type: "website",
+    siteName: "Alkemos",
+    locale: "en_US",
+    images: [
+      {
+        url: "/images/og/og-home-en.png?v=4",
+        width: 1200,
+        height: 630,
+        alt: "Alkemos — The Smart Fitness & Nutrition Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/images/og/og-home-en.png?v=4"],
+  },
 };
 
 export default function AffiliateDisclosurePage() {

@@ -1,9 +1,17 @@
 # Alkemos Content Strategy — Source of Truth (Non-Blog Pages)
 
-**Version:** 1.1 (final content quality gate) · **Date:** 2026-09-19 (UTC) · **Owner scope:** every public non-blog page, Arabic and English.
+**Version:** 1.2 · **Date:** 2026-09-19 (v1.1 gate) / 2026-12-09 count sync (Africa/Cairo) · **Owner scope:** every public non-blog page, Arabic and English.
 **Law of this document:** when any page copy, metadata string, schema text, or card label disagrees
 with this document, this document wins — unless it disagrees with the code, in which case the code
 wins and this document is updated first.
+
+**Count sync note (2026-12-09):** the food numbers below follow the post-deletion reality
+(668 pork/alcohol rows deleted 2026-11-12): the **curated library is 8,162 foods**
+(`FOODS_COUNT`, `foods-shared.ts`, pinned by `foods-count-consistency.test.ts`) and the
+**open catalog is a SEPARATE layer of 147,971 records + 128,988 distinct names**
+(`CATALOG_TOTAL_ROWS` / `CATALOG_UNIQUE_NAMES` in `foods-shared.ts`, guarded by
+`catalog-constants.test.ts`) — different layers, different numbers, never mixed. 8,830 is the
+pre-deletion historical total and must not appear as a current count anywhere.
 
 ---
 
@@ -14,7 +22,7 @@ Alkemos is a bilingual (Arabic-first + English) fitness and nutrition platform t
 | Surface | Reality (from code) |
 |---|---|
 | Exercise library | 868 exercises, per-muscle and per-equipment hubs (`exercises-shared.ts`, test-pinned) |
-| Food database | 8,830 foods with calories/macros per 100 g (`foods-shared.ts`, test-pinned) |
+| Food database | Curated library: 8,162 foods with calories/macros per 100 g (`foods-shared.ts`, test-pinned). On top: a separate open catalog — 147,971 records (USDA/CNF/Open Food Facts) behind unified search (`CATALOG_TOTAL_ROWS`, test-pinned) |
 | Free tools | 8: calorie, BMI, macro, body-fat calculators + water tracker + meal planner + AI meal planner + AI workout planner (`tools-shared.ts`) |
 | Diet plan library | 24 ready-made daily plans (6 calorie levels × 4 systems), in grams (`diet-plan-matrix.ts`) |
 | Workout programs | 7 ready-made programs, home + gym, 6–12 weeks (`workout-programs.ts`) |
@@ -25,8 +33,8 @@ Alkemos is a bilingual (Arabic-first + English) fitness and nutrition platform t
 | Payments | PayPal (automatic), InstaPay + Vodafone Cash (manual receipt, reviewed within 24 h) |
 
 **One-line positioning:**
-- **EN:** Alkemos is the bilingual fitness platform that turns your numbers into plans: 868 exercises, 8,830 foods, 8 free tools, ready programs and diets — with EVO, an AI coach that knows your data, and optional personal coaching.
-- **AR:** Alkemos منصة لياقة وتغذية ثنائية اللغة تحوّل أرقامك إلى خطط: 868+ تمرينًا، و8,830+ صنفًا غذائيًا، و8 أدوات مجانية، وبرامج وخطط جاهزة — مع EVO مدرب ذكي يعرف بياناتك، وكوتشينج خاص اختياري.
+- **EN:** Alkemos is the bilingual fitness platform that turns your numbers into plans: 868 exercises, 8,162 curated foods, 8 free tools, ready programs and diets — with EVO, an AI coach that knows your data, and optional personal coaching.
+- **AR:** Alkemos منصة لياقة وتغذية ثنائية اللغة تحوّل أرقامك إلى خطط: 868+ تمرينًا، و8,162+ صنفًا غذائيًا، و8 أدوات مجانية، وبرامج وخطط جاهزة — مع EVO مدرب ذكي يعرف بياناتك، وكوتشينج خاص اختياري.
 
 **Positioning ladder (who it's for):** Arabic speaker underserved by Western fitness apps (primary),
 and any lifter/learner worldwide who wants free, no-signup tools + reference content (secondary).
@@ -139,7 +147,7 @@ pages own their tool name. `/diet-plan` owns "خطط غذائية جاهزة"; `
 | Save | حفظ | خزّن |
 | Upgrade CTA | طوّر باقتك / ارتقِ بباقتك | ترقّي (colloquial-leaning) |
 | Tier names | مجاني، بريميوم، برو، كوتشينج | free/premium/pro bare Latin in AR sentences |
-| Numerals | Western digits (868, 8,830, 24) everywhere | Arabic-Indic ٢٤/٦/٤ (only inside quoted classical text) |
+| Numerals | Western digits (868, 8,162, 24) everywhere | Arabic-Indic ٢٤/٦/٤ (only inside quoted classical text) |
 
 Tool names (fixed, used by hub, nav, footer, cross-links, schema):
 حاسبة السعرات الحرارية · حاسبة مؤشر كتلة الجسم · حاسبة الماكروز · حاسبة نسبة الدهون ·
@@ -154,13 +162,14 @@ Tool names (fixed, used by hub, nav, footer, cross-links, schema):
 
 ### Numbers (facts that must stay in sync — derive from code, never hardcode)
 
-868 exercises · 8,830 foods · 8 tools · 24 diet plans · 7 programs · prices
+868 exercises · 8,162 curated foods · 147,971 open-catalog records (separate layer, never mixed
+with the library count) · 8 tools · 24 diet plans · 7 programs · prices
 $14.99/$119 · $29.99/$239 · $39.99/$359 · free pool 2 generations/month (visitors too) ·
 premium 4 · pro/coaching 8 · swaps 3/wk (premium) 6/wk (pro+) · EVO free chat 10 msgs/day ·
 meal planner caps 3/1, 6/10, 8/50 · saved results 3/50/200 · refund 7 days if no paid feature used.
 
-Number grammar (AR): after 868 / 8,830 (compounds ending 11–99) the counted noun is singular
-accusative: "868+ تمرينًا", "8,830+ صنفًا غذائيًا". After 8: "8 أدوات".
+Number grammar (AR): after 868 / 8,162 (compounds ending 11–99) the counted noun is singular
+accusative: "868+ تمرينًا", "8,162+ صنفًا غذائيًا". After 8: "8 أدوات".
 
 ---
 
@@ -198,7 +207,7 @@ accusative: "868+ تمرينًا", "8,830+ صنفًا غذائيًا". After 8: 
 - One H1. H2s phrased as the questions users actually ask where natural ("How many AI plans
   per month?"). FAQ blocks use the exact question as the heading.
 - Define entities once, then reuse the exact term (EVO, unified monthly pool, swaps).
-- Numbers with units in the sentence ("8,830 foods with calories and macros per 100 g").
+- Numbers with units in the sentence ("8,162 foods with calories and macros per 100 g").
 - No keyword stuffing: primary keyword once in title, once in H1/intro, once in a subheading
   or alt; synonyms and entities do the rest.
 
@@ -308,7 +317,7 @@ estimate you can get from just a scale and a tape measure."
 ## 9. Out of scope (this pass)
 
 - Blog (all posts, categories, authors pages) — explicitly excluded.
-- The 868-exercise data file (names/instructions/tips) and the 8,830-food data rows — data
+- The 868-exercise data file (names/instructions/tips) and the 8,162-food curated library rows — data
   quality programs (Food Arabization batches) track those separately; only UI chrome copy here.
 - Business logic: prices, quotas, checkout flows, tier enforcement.
 - The coach landing pages' DB-driven content (coach-authored bios).

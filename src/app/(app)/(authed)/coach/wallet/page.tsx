@@ -22,7 +22,12 @@ export default function Page() {
   useEffect(() => {
     if (loading) return;
     if (!profile) {
-      router.replace("/auth");
+      // LOGIN-FLOW-REPAIR-2 (2026-12-09): preserve the requested URL
+      // (path + query) as the /auth?next= payload — the checkout/AuthGate
+      // precedent — so the post-login redirect returns to THIS surface.
+      router.replace(
+        `/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`,
+      );
       return;
     }
     if (!isB2BCoach) {

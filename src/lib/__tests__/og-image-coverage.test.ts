@@ -130,6 +130,10 @@ const WIRED_SURFACES: Array<[string, string]> = [
   ["src/app/(ar)/ar/contact/page.tsx", "og-home-ar"],
   ["src/app/(en)/privacy/page.tsx", "og-home-en"],
   ["src/app/(ar)/ar/privacy/page.tsx", "og-home-ar"],
+  // AHREFS-OG-CANONICAL (2026-12-09): the disclosure page now carries its
+  // own explicit openGraph block (og:url = canonical fix) — it shares the
+  // homepage card like the legal siblings.
+  ["src/app/(en)/affiliate-disclosure/page.tsx", "og-home-en"],
   ["src/app/(en)/terms/page.tsx", "og-home-en"],
   ["src/app/(ar)/ar/terms/page.tsx", "og-home-ar"],
   ["src/app/(en)/authors/page.tsx", "og-home-en"],

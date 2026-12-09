@@ -47,12 +47,23 @@ export type View =
  * call site in the app keeps working unchanged, but each call now produces a
  * real URL + a real browser history entry.
  */
-function pathForView(view: View, params: Record<string, string> = {}): string {
+function pathForView(view: View, params: Record<string, string | undefined> = {}): string {
  switch (view) {
  case "landing":
  return "/";
- case "auth":
- return params.mode ? `/auth?mode=${encodeURIComponent(params.mode)}` : "/auth";
+ case "auth": {
+ // LOGIN-FLOW-REPAIR-2 (2026-12-09): the auth view's query is now
+ // composable — mode plus the relayed params (next: the protected URL
+ // to return to after login; coach: signup attribution), each included
+ // ONLY when the caller passes it, so existing mode-only callers get
+ // the byte-identical URL they built before.
+ const q = new URLSearchParams();
+ if (params.mode) q.set("mode", String(params.mode));
+ if (params.next) q.set("next", String(params.next));
+ if (params.coach) q.set("coach", String(params.coach));
+ const qs = q.toString();
+ return qs ? `/auth?${qs}` : "/auth";
+ }
  case "memberships":
  return "/memberships";
  case "checkout": {
@@ -179,7 +190,11 @@ export function useNav() {
  const params = routeParams;
 
  const navigate = useCallback(
- (v: View, p: Record<string, string> = {}) => {
+ // LOGIN-FLOW-REPAIR-2: params values may be undefined (next/coach are
+ // optional relay params) — every pathForView consumer already guards
+ // with truthiness checks, so an undefined value is simply omitted from
+ // the built query. Mode-only callers are byte-identical to before.
+ (v: View, p: Record<string, string | undefined> = {}) => {
  const target = pathForView(v, p);
  // 450 UNIFIED CHOICE LAW (src/lib/surface-locale.ts — report §12): a
  // RECORDED choice governs the TREE of every public view target — the
