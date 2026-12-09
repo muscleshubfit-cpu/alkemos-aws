@@ -16,9 +16,11 @@ export type FoodsQuery = {
   maxcal: string;
   page: number;
   /** FEATURE-DISCOVERY (2026-12-05): the library page's TAB — "library"
-   * (default, the curated 8,162 grid) or "catalog" (the open 148,042
-   * catalog explorer). Shared ?q= — one search box, two layers. */
-  tab: "library" | "catalog";
+   * (default, the curated 8,162 grid), "catalog" (the open 148,042
+   * catalog explorer), or "egypt" (FOODS-LIBRARY-VISIBILITY 2026-12-10:
+   * the dedicated Egyptian/Arab pack tab — the 303-row CC0 family with
+   * its own search). Shared ?q= — one search box, three libraries. */
+  tab: "library" | "egypt" | "catalog";
 };
 
 export const EMPTY_FOODS_QUERY: FoodsQuery = {
@@ -67,7 +69,7 @@ export function parseFoodsQuery(
     maxc: one("maxc").replace(/[^\d.]/g, "").slice(0, 5),
     maxcal: one("maxcal").replace(/[^\d.]/g, "").slice(0, 5),
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1,
-    tab: tabRaw === "catalog" ? "catalog" : "library",
+    tab: tabRaw === "catalog" ? "catalog" : tabRaw === "egypt" ? "egypt" : "library",
   };
 }
 
@@ -91,6 +93,7 @@ export function buildFoodsHref(
   if (merged.maxcal) params.set("maxcal", merged.maxcal);
   if (merged.page > 1) params.set("page", String(merged.page));
   if (merged.tab === "catalog") params.set("tab", "catalog");
+  if (merged.tab === "egypt") params.set("tab", "egypt");
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
 }

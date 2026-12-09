@@ -26,30 +26,48 @@ is **proprietary and confidential** (see [License](#-license)).
   (self-hosted WebP), bilingual names / instructions / tips in Modern Standard
   Arabic + English, filterable by muscle group, equipment, and level
   (`src/lib/exercises.ts`)
-- **Food database** — 8,162 foods with per-100g macros and search that
-  matches both the Arabic and English name fields (`src/lib/foods.ts`).
-  Arabic (MSA) + English names cover the hand-curated core plus the
-  arabization batches shipped so far; the long USDA-imported tail still
-  carries English-only names and surfaces as-is on the Arabic pages until
-  its batch is translated (governing plan:
-  [`docs/archive/FOOD-DATA-ARABIZATION-PLAN-2026-09-19.md`](./docs/archive/FOOD-DATA-ARABIZATION-PLAN-2026-09-19.md)).
-  Curated foods also carry an editorial enrichment layer (unique intro,
-  usage context, FAQ per food, bilingual, server-rendered
-  — `src/lib/foods-enrichment.ts`). Behind the library sits the **open
-  catalog** of openly-licensed records (USDA FoodData Central · Health
-  Canada CNF · Open Food Facts · curated packs), browsable from the same
-  page's second tab: quick search matches Arabic-script queries against the
-  catalog rows' Arabic aliases (`src/lib/food-catalog-search.ts`), every
-  record opens a public detail page (`/foods/catalog/[id]` + the `/ar`
-  mirror — bilingual names, per-100g values incl. fiber, a per-gram
-  nutrition calculator, the per-record source + accuracy-tier badges, and
-  the authored recipe for the pack's composed dishes —
-  `src/lib/catalog-food-detail.ts`), and the platform-authored **Egypt/Arab
-  curated CC0 pack** (two batches, `src/lib/egypt-food-pack.ts` +
-  `src/lib/egypt-food-pack-b2.ts`; the ledger:
-  [`scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md`](./scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md))
-  lands its bilingual Egyptian/Arab dishes, ingredients, sweets and
-  beverages into the catalog with documented sources row-by-row
+- **Food database — THREE libraries on one page** (`/foods` + the `/ar`
+  mirror, one shared `?q=` search box): the page's tab bar exposes each
+  library on its own so a visitor always knows what exists and can reach
+  it in one tap —
+  1. the **curated library** (`src/lib/foods.ts`): hand-curated bilingual
+     foods with per-100g macros; Arabic (MSA) + English names cover the
+     curated core plus the arabization batches shipped so far (the long
+     USDA-imported tail still carries English-only names and surfaces
+     as-is on the Arabic pages until its batch is translated — governing
+     plan:
+     [`docs/archive/FOOD-DATA-ARABIZATION-PLAN-2026-09-19.md`](./docs/archive/FOOD-DATA-ARABIZATION-PLAN-2026-09-19.md)).
+     Curated foods also carry an editorial enrichment layer (unique intro,
+     usage context, FAQ per food, bilingual, server-rendered
+     — `src/lib/foods-enrichment.ts`).
+  2. the **Egyptian & Arabic foods** tab (`?tab=egypt`): the
+     platform-authored CC0 pack (303 documented foods — dishes, pantry
+     staples, sweets, beverages; the ledger:
+     [`scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md`](./scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md))
+     rendered as its OWN library — fixed to the pack's source, its own 12
+     measured category filter, its own Arabic/English search, and a
+     bilingual name on every row.
+  3. the **open catalog** tab (`?tab=catalog`): openly-licensed records
+     (USDA FoodData Central · Health Canada CNF · Open Food Facts ·
+     curated packs) through `/api/catalog-foods`, browsable with
+     source-group/tier/category filters; every record opens a public
+     detail page (`/foods/catalog/[id]` + the `/ar` mirror — bilingual
+     names, per-100g values incl. fiber, a per-gram nutrition calculator,
+     the per-record source + accuracy-tier badges, and the authored
+     recipe for the pack's composed dishes —
+     `src/lib/catalog-food-detail.ts`).
+- **Arabic search works across all three libraries** (query-side only —
+  zero data is invented or renamed): the shared normalizer
+  (`normalizeFoodText` in `src/lib/foods-shared.ts`) strips diacritics,
+  unifies hamza/ya/ta-marbuta shapes and the definite article on BOTH
+  sides; the DB half (`src/lib/food-catalog-search.ts`) expands an
+  Arabic query token into its orthographic variants (definite article ·
+  ة↔ه · ى↔ي · hamza-alef shapes, under a bounded budget) and matches
+  them against the catalog's `aliases` (where the packs land their
+  Arabic names) — so «الكشري», «ملوخيه», «ارز», «اسكندراني» and «مربي»
+  all find their rows. The honest scope is stated in the UI: the catalog
+  is mostly Latin-named; Arabic-script search matches the documented
+  Arabic names (the Egypt/Arab pack first).
 - **Workout programs** — structured, ready-to-follow programs for home,
   home-equipment, and gym, from beginner to advanced
   (`src/lib/workout-programs.ts`)

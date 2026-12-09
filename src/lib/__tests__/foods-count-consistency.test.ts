@@ -70,15 +70,22 @@ describe("foods-count-consistency (PORK-ALCOHOL DELETION — owner order 2026-11
 
   it("LAW 1 — AR/EN parity: the rendered totals are identical in both languages (no divergent counts)", () => {
     // The single source renders both language surfaces — the Arabic and
-    // English copy must carry the SAME number (either the literal formatted
+    // English copy must carry the SAME numbers (either the literal formatted
     // FOODS_COUNT or the constant itself, never a divergent hardcoded one).
+    // FOODS-LIBRARY-VISIBILITY (2026-12-10): the three-library era — the
+    // AR foods page names all THREE libraries with their counts, mirroring
+    // the EN layout description (8,162 curated · 303 Egyptian/Arab ·
+    // 148,042 catalog).
     const total = FOODS_COUNT.toLocaleString("en-US");
     const arFoodsPage = readFileSync("src/app/(ar)/ar/foods/page.tsx", "utf8");
-    expect(arFoodsPage).toContain(`${total}+`);
+    expect(arFoodsPage).toContain(total);
+    expect(arFoodsPage).toContain("303");
+    expect(arFoodsPage).toContain("148,042");
     // The EN list page renders the count through the client explorer —
     // it must keep deriving it from the shared constant (single source).
     const explorer = readFileSync("src/components/foods/FoodsExplorer.tsx", "utf8");
     expect(explorer).toContain("FOODS_COUNT");
+    expect(explorer).toContain("EGYPT_ARAB_PACK_COUNT");
     expect(explorer).not.toMatch(/8[,.]830|8[,.]162\+? "|"8[,.]162/);
     const arLayout = readFileSync("src/app/(ar)/ar/layout.tsx", "utf8");
     const metadata = readFileSync("src/app/metadata.ts", "utf8");

@@ -7,12 +7,12 @@ import { Resources } from "@/components/hub-head-resources";
  */
 export const metadata: Metadata = {
   title: "Food Database | Alkemos",
-  // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 245 → 157 chars
-  // — Google truncates ~155–160, so the tail (search/filter/compute
-  // value props) never rendered. Every fact and number is preserved
-  // (8,162 curated · 148,042 catalog · per-100g · EN/AR · gram math).
+  // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit; refreshed by
+  // FOODS-LIBRARY-VISIBILITY 2026-12-10 — the three libraries each get
+  // their count inside the ~155-char window: 8,162 curated · 303
+  // Egyptian & Arabic · 148,042 catalog · per-100g · EN/AR · gram math).
   description:
-    "Food database: per-100g calories and macros — 8,162 curated foods plus an open 148,042-record catalog. Search in English or Arabic, compute amounts in grams.",
+    "Food database: 8,162 curated foods, 303 Egyptian & Arabic foods, plus a 148,042-record open catalog — per-100g macros, Arabic/English search, gram math.",
   keywords: [
     "food database",
     "calories",

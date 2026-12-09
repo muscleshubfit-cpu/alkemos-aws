@@ -275,6 +275,120 @@ export const CATALOG_MAIN_CATEGORIES: CatalogCategoryOption[] = [
 /** Popular filter tag ids used by the public food list UI. */
 export const POPULAR_TAGS = ["high-protein", "low-carb", "keto-friendly", "vegan", "good-for-cutting", "good-for-bulking"];
 
+// ─────────────────────────────────────────────────────────────────────────────
+// FOODS-LIBRARY-VISIBILITY (2026-12-10): the THIRD library's public constants.
+//
+// The Food Library page now carries THREE libraries side by side:
+//   1. the curated library   (FOODS_COUNT = 8,162 — src/lib/foods.ts)
+//   2. the Egyptian/Arab pack (EGYPT_ARAB_PACK_COUNT = 303 — the CC0
+//      platform-authored family in food_catalog,
+//      source='curated_egypt-arab-foods', migrations 0142+0145)
+//   3. the open catalog        (CATALOG_TOTAL_ROWS = 148,042)
+//
+// The Egypt/Arab family is a SUBSET of the open catalog (its 303 rows live
+// in food_catalog), but it gets its OWN tab + OWN search on /foods because
+// it is the only fully-bilingual, recipe-carrying, region-authored family
+// (owner order 2026-12-10: the three libraries must each be visible,
+// reachable, and searchable on their own). The source-group object below is
+// deliberately SEPARATE from CATALOG_SOURCE_GROUPS: the catalog tab's
+// filter pill "Alkemos curated packs" keeps its historical meaning (all 5
+// packs = 607 rows), while this group resolves ONLY the Egypt/Arab family
+// for the dedicated tab — one source code, two honest views, no overlap
+// inside CATALOG_SOURCE_GROUPS (the 11-code no-overlap law stays intact).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Total rows in the Egyptian/Arab curated pack (the `eg:` family —
+ * measured live: 232 batch-1 rows + 71 batch-2 rows = 303, pinned by the
+ * egypt-food-pack + egypt-food-pack-b2 canaries against the pack cores). */
+export const EGYPT_ARAB_PACK_COUNT = 303;
+
+/** The exact DB source value of the Egypt/Arab pack family. */
+export const EGYPT_ARAB_PACK_SOURCE = "curated_egypt-arab-foods";
+
+/** The Egypt/Arab library as a browse source group — the dedicated tab's
+ * read path (/api/catalog-foods?source=egypt-arab) resolves through this
+ * object; NOT part of CATALOG_SOURCE_GROUPS (see the law above). */
+export const EGYPT_ARAB_LIBRARY: {
+  id: string;
+  ar: string;
+  en: string;
+  values: string[];
+  count: number;
+} = {
+  id: "egypt-arab",
+  ar: "الأطعمة المصرية والعربية",
+  en: "Egyptian & Arabic foods",
+  values: [EGYPT_ARAB_PACK_SOURCE],
+  count: EGYPT_ARAB_PACK_COUNT,
+};
+
+/** The Egypt/Arab pack's OWN category filter — the 12 measured taxonomy
+ * values of the `eg:` family (live-verified 2026-12-10: one read of all
+ * 303 rows' category column; the counts sum to EGYPT_ARAB_PACK_COUNT
+ * exactly). The open catalog's top-26 CATALOG_MAIN_CATEGORIES list does
+ * NOT carry this family's regional values — the dedicated tab needs its
+ * own honest list, exactly like the catalog tab's. */
+export const EGYPT_ARAB_CATEGORIES: CatalogCategoryOption[] = [
+  { value: "Egyptian Dishes", ar: "أطباق مصرية", en: "Egyptian dishes", count: 58 },
+  { value: "Egyptian Pantry", ar: "مخزون المطبخ المصري", en: "Egyptian pantry staples", count: 62 },
+  { value: "Egyptian Vegetables", ar: "خضروات مصرية", en: "Egyptian vegetables", count: 36 },
+  { value: "Egyptian Grains & Legumes", ar: "حبوب وبقوليات مصرية", en: "Egyptian grains & legumes", count: 27 },
+  { value: "Egyptian Proteins", ar: "بروتينات مصرية", en: "Egyptian proteins", count: 22 },
+  { value: "Egyptian Sweets", ar: "حلويات مصرية", en: "Egyptian sweets", count: 19 },
+  { value: "Egyptian Dairy", ar: "ألبان مصرية", en: "Egyptian dairy", count: 19 },
+  { value: "Egyptian Fruits", ar: "فواكه مصرية", en: "Egyptian fruits", count: 19 },
+  { value: "Arab Dishes", ar: "أطباق عربية", en: "Arab dishes", count: 16 },
+  { value: "Egyptian Beverages", ar: "مشروبات مصرية", en: "Egyptian beverages", count: 14 },
+  { value: "Egyptian Breads", ar: "أخباز مصرية", en: "Egyptian breads", count: 6 },
+  { value: "Egyptian Soups", ar: "شوربات مصرية", en: "Egyptian soups", count: 5 },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The shared Arabic-aware food-text normalizer — moved here from
+// food-catalog-search.ts (FOODS-LIBRARY-VISIBILITY 2026-12-10) by the
+// normalizeBarcode precedent: this module is the client-safe slice, and the
+// server-only foods.ts (filterFoods) needed the law for the library tab's
+// Arabic search WITHOUT importing food-catalog-search (which imports
+// foods.ts — a cycle). food-catalog-search re-exports it so every existing
+// server-side importer (the /api/food-search route · the canaries) keeps
+// importing from there unchanged — one law, two exports.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The shared food-text normalizer — lowercase Latin, strip Arabic
+ * diacritics + tatweel, unify alef/ya/ta-marbuta shapes, drop punctuation,
+ * collapse spaces, remove the definite article. BOTH sides (query + name)
+ * must be normalized before comparing — the in-memory law.
+ *
+ * FOODS-LIBRARY-VISIBILITY (2026-12-10): the definite-article strip was
+ * DEAD CODE since its birth — `\bال` never matched, because JavaScript's
+ * \b is ASCII-\w-based and Arabic letters are NOT \w, so no word boundary
+ * exists between a space and «ا» (measured: «الملوخيه».replace(/\bال…/)
+ * stayed «الملوخيه»). The `(^|\s)ال(?=\S)` form strips the article at the
+ * start and after spaces — and ONLY there: «بالملح» keeps its preposition
+ * («بال» is not the article). This fixes the curated tab's search AND the
+ * unified /api/food-search local half (both ride this law); the
+ * plan-ai-validation copy keeps its own frozen law by its bundle law.
+ */
+export function normalizeFoodText(s: string): string {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[إأآٱا]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ـ/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/(^|\s)ال(?=\S)/g, "$1");
+}
+
+/** The shared stop-word set (bilingual — Arabic + English connectors). */
+export const FOOD_TEXT_STOP_WORDS = new Set([
+  "و", "او", "أو", "من", "مع", "في", "and", "or", "the", "of", "with",
+]);
+
 /**
  * Pure nutrition calculator — no data dependency, safe for client use.
  * (Moved from foods.ts; re-exported there for server-side callers.)

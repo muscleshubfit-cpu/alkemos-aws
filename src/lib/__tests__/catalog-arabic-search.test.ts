@@ -20,8 +20,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  arabicTokenVariants,
   browseFoodCatalog,
   catalogTokenPredicatePart,
+  catalogQueryPredicates,
   getCatalogFoodById,
   isValidCatalogId,
   searchFoodCatalog,
@@ -88,11 +90,58 @@ describe("the Arabic-script token law (the shared predicate)", () => {
     expect(tokenHasArabicScript("rice")).toBe(false);
   });
 
-  it("Latin tokens keep the historical predicate; Arabic tokens OR name+aliases (function form)", () => {
+  it("Latin tokens keep the historical predicate; Arabic tokens OR name+aliases across variants", () => {
     expect(catalogTokenPredicatePart("rice")).toBe("name.ilike.*rice*");
-    expect(catalogTokenPredicatePart("كشري")).toBe(
-      "or(name.ilike.*كشري*,aliases.ilike.*كشري*)",
+    // FOODS-LIBRARY-VISIBILITY (2026-12-10): an Arabic token with no
+    // expandable shape keeps the exact historical predicate.
+    expect(catalogTokenPredicatePart("ملح")).toBe(
+      "or(name.ilike.*ملح*,aliases.ilike.*ملح*)",
     );
+    // A token with ي expands to its ى twin (both directions) — the
+    // variants ride the SAME or(...) form, name + aliases each.
+    expect(catalogTokenPredicatePart("كشري")).toBe(
+      "or(name.ilike.*كشري*,aliases.ilike.*كشري*,name.ilike.*كشرى*,aliases.ilike.*كشرى*)",
+    );
+  });
+
+  it("arabicTokenVariants — the query-side orthographic expansion (no fabricated data)", () => {
+    // The definite article: BOTH forms stay (a name legitimately
+    // carrying «ال» still matches; the stripped form finds «كشري»).
+    expect(arabicTokenVariants("الكشري")).toContain("كشري");
+    expect(arabicTokenVariants("الكشري")).toContain("الكشري");
+    // ة ↔ ه — «ملوخيه» (heh) reaches the stored «ملوخية» (teh-marbuta).
+    expect(arabicTokenVariants("ملوخيه")).toContain("ملوخية");
+    expect(arabicTokenVariants("ملوخية")).toContain("ملوخيه");
+    // COMPOSED: ال-strip + ه→ة together — «الملوخيه» reaches «ملوخية».
+    expect(arabicTokenVariants("الملوخيه")).toContain("ملوخية");
+    // Bare alef reaches the authored hamza spellings «أرز»/«إسكندراني»
+    // (first-occurrence for the multi-alef word — never «أسكندرأني»).
+    expect(arabicTokenVariants("ارز")).toContain("أرز");
+    expect(arabicTokenVariants("اسكندراني")).toContain("إسكندراني");
+    expect(arabicTokenVariants("اسكندراني")).not.toContain("أسكندرأني");
+    // ى ↔ ي — «مربي» reaches the stored «مربى».
+    expect(arabicTokenVariants("مربي")).toContain("مربى");
+    // Diacritics are stripped before anything else.
+    expect(arabicTokenVariants("كُشَرِي")).toContain("كشري");
+    // Bounded: never more than the cap.
+    expect(arabicTokenVariants("ااية", 3).length).toBeLessThanOrEqual(3);
+  });
+
+  it("catalogQueryPredicates — the shared variant budget bounds the URL", () => {
+    // A real 2-token query: every token's predicate present, ANDed by
+    // the caller; Latin tokens untouched.
+    const parts = catalogQueryPredicates(["كشري", "مصري"]);
+    expect(parts).toHaveLength(2);
+    expect(parts[0]).toContain("كشري");
+    expect(parts[1]).toContain("مصري");
+    // A pathological all-Arabic 12-token query stays bounded: the
+    // budget caps the TOTAL extra variants, so the assembled predicate
+    // can never explode into a gateway-refusing URL.
+    const junk = Array.from({ length: 12 }, (_, i) => `كلمه${i}ة`);
+    const junkParts = catalogQueryPredicates(junk);
+    expect(junkParts).toHaveLength(12);
+    const totalVariants = junkParts.join("").split("ilike.").length - 1;
+    expect(totalVariants).toBeLessThanOrEqual((18 + 12) * 2);
   });
 
   it("isValidCatalogId accepts the real id shapes and refuses everything else", () => {
@@ -116,7 +165,11 @@ describe("searchFoodCatalog — the Arabic half (aliases + curated scoping)", ()
     expect(rows).toHaveLength(1);
     const url = decodeURIComponent(calls[0]);
     expect(url).toContain("aliases.ilike.");
-    expect(url).toContain("or(name.ilike.*كشري*,aliases.ilike.*كشري*)");
+    // FOODS-LIBRARY-VISIBILITY (2026-12-10): the variant law — the
+    // as-typed pattern AND the ى twin both ride the or(...).
+    expect(url).toContain(
+      "or(name.ilike.*كشري*,aliases.ilike.*كشري*,name.ilike.*كشرى*,aliases.ilike.*كشرى*)",
+    );
     expect(url).toContain("source=in.");
     expect(url).toContain("curated_egypt-arab-foods");
     // the row carries fiber additively
@@ -137,7 +190,7 @@ describe("searchFoodCatalog — the Arabic half (aliases + curated scoping)", ()
 });
 
 describe("browseFoodCatalog — the Arabic half", () => {
-  it("an Arabic query under a NON-curated source filter is honestly empty (no scan)", async () => {
+  it("an Arabic query under a NON-Arabic-capable source filter is honestly empty (no scan)", async () => {
     stubEnv();
     const { fn, calls } = makeFetchCapture();
     vi.stubGlobal("fetch", fn);
@@ -160,6 +213,25 @@ describe("browseFoodCatalog — the Arabic half", () => {
     expect(url).toContain("curated_egypt-arab-foods");
     // the browse row carries the Arabic-name aliases for display
     expect(result.rows[0].aliases).toEqual(["كشري"]);
+  });
+
+  it("FOODS-LIBRARY-VISIBILITY: the dedicated egypt-arab group resolves and searches in Arabic (the Egypt/Arab tab's read path)", async () => {
+    stubEnv();
+    const { fn, calls } = makeFetchCapture();
+    vi.stubGlobal("fetch", fn);
+    const result = await browseFoodCatalog({
+      q: "الكشري",
+      sourceGroup: "egypt-arab",
+    });
+    expect(result.failed).toBe(false);
+    const url = decodeURIComponent(calls[0]);
+    // FIXED to the pack's single source value — the tab's law.
+    expect(url).toContain(
+      'source=in.("curated_egypt-arab-foods")',
+    );
+    // Arabic works under the group (the pack rows carry the aliases) —
+    // and the definite-article variant rides the predicate.
+    expect(url).toContain("aliases.ilike.*كشري*");
   });
 
   it("a Latin query keeps the historical predicate (no aliases, no source scoping)", async () => {

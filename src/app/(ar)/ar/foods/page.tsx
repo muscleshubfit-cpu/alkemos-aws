@@ -18,10 +18,11 @@ export const metadata: Metadata = {
   // static «| Alkemos» here would double-brand the SERP title.
   title: "مكتبة الأطعمة — السعرات والماكروز لكل 100 جرام",
   description:
-    // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 197 → 146 chars
-    // — كل الأرقام والحقائق محفوظة (8,162 منسّقًا · 148,042 كتالوج ·
-    // لكل 100 جرام · بحث ثنائي اللغة · الحساب بالجرام).
-    "مكتبة أطعمة بـ8,162 صنفًا منسّقًا بسعرات وماكروز لكل 100 جرام، فوق كتالوج مفتوح بـ148,042 سجلًا — ابحث بالعربية والإنجليزية واحسب أي كمية بالجرام.",
+    // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit; refreshed by
+    // FOODS-LIBRARY-VISIBILITY 2026-12-10): the THREE libraries each
+    // carry their count inside the snippet window — 8,162 منسّقًا · 303
+    // مصرية/عربية · 148,042 كتالوج · لكل 100 جرام · بحث ثنائي اللغة.
+    "مكتبة أطعمة بثلاث طبقات: 8,162 صنفًا منسّقًا و303 أطعمة مصرية وعربية وكتالوج مفتوح بـ148,042 سجلًا — سعرات وماكروز لكل 100 جرام وبحث بالعربية والإنجليزية.",
   alternates: {
     canonical: "/ar/foods",
     languages: {
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "مكتبة الأطعمة | Alkemos",
     description:
-      "8,162+ صنفًا منسّقًا + كتالوج مفتوح بـ148,042 سجلًا — ابحث بالعربية والإنجليزية واحسب بالجرام.",
+      "ثلاث مكتبات: 8,162 صنفًا منسّقًا + 303 أطعمة مصرية وعربية + كتالوج مفتوح بـ148,042 سجلًا — ابحث بالعربية والإنجليزية واحسب بالجرام.",
     type: "website",
     locale: "ar_EG",
     url: `${SITE_URL}/ar/foods`,

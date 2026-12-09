@@ -10,8 +10,18 @@ import { normalizeBarcode } from "./foods-shared";
 // the GROUP ids resolve to the exact DB `source` values through the
 // client-safe single source (foods-shared.ts), so the UI and the read
 // path can never drift apart.
-import { CATALOG_SOURCE_GROUPS } from "./foods-shared";
+// FOODS-LIBRARY-VISIBILITY (2026-12-10): EGYPT_ARAB_LIBRARY joins the
+// resolvable groups (the dedicated Egypt/Arab tab's read path) and
+// normalizeFoodText moved to foods-shared (re-exported below — one law,
+// two exports, the normalizeBarcode precedent).
+import {
+  CATALOG_SOURCE_GROUPS,
+  EGYPT_ARAB_LIBRARY,
+  normalizeFoodText as normalizeFoodTextShared,
+  FOOD_TEXT_STOP_WORDS,
+} from "./foods-shared";
 export { normalizeBarcode };
+export const normalizeFoodText = normalizeFoodTextShared;
 
 /**
  * food-catalog-search.ts — F1-أ (openCalory integration review, Wave 1 item 3:
@@ -129,50 +139,34 @@ export type CookingState = "raw" | "cooked" | "dried" | "other";
 // normFood, kept dependency-free here so nothing drags a bundle along)
 // ────────────────────────────────────────────────────────────────────────────
 
-/**
- * The shared food-text normalizer — IDENTICAL law to the route's historical
- * normalizeFoodText (lowercase Latin, strip Arabic diacritics + tatweel,
- * unify alef/ya/ta-marbuta shapes, drop punctuation, collapse spaces, remove
- * the definite article). The route now imports it from here (single copy
- * on the route side; plan-ai-validation keeps its own zero-import copy by
- * its own bundle law).
- */
-export function normalizeFoodText(s: string): string {
-  return String(s || "")
-    .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    .replace(/[إأآٱا]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/ـ/g, "")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/\bال(?=\S)/g, "");
-}
-
-const STOP_WORDS = new Set([
-  "و", "او", "أو", "من", "مع", "في", "and", "or", "the", "of", "with",
-]);
-
 /** Normalized, stop-worded, deduped tokens of a name (search-signal law of
- * the route's historical queryTokens). */
+ * the route's historical queryTokens). normalizeFoodText itself now lives
+ * in foods-shared (the client-safe slice — re-exported above). */
 export function nameTokens(name: string): string[] {
-  const norm = normalizeFoodText(name);
-  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !STOP_WORDS.has(w)))];
+  const norm = normalizeFoodTextShared(name);
+  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !FOOD_TEXT_STOP_WORDS.has(w)))];
 }
 
 /** RAW (non-Arabic-normalized) lowercase tokens — the DB half's token law:
  * the stored catalog names are raw strings, so the ILIKE patterns must stay
  * raw too (the Arabic-aware normalization is an in-memory law for the local
- * library and the dedup keys, where BOTH sides are in memory). */
+ * library and the dedup keys, where BOTH sides are in memory).
+ * FOODS-LIBRARY-VISIBILITY (2026-12-10): Arabic diacritics + tatweel are
+ * stripped BEFORE tokenizing — the historical tokenizer treated them as
+ * separators (they are Mn marks, not \p{L} letters), so a vocalized query
+ * like «الكُشري» shattered into «الك» + «شري» and the first fragment failed
+ * the AND. Stripping marks first keeps the word whole; the stored values
+ * carry no diacritics (measured: the pack cores + the imported sources),
+ * so raw matching still works. Latin queries are byte-identical to the
+ * historical law (Arabic marks never appear in them). */
 export function rawQueryTokens(q: string): string[] {
   const norm = String(q || "")
     .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !STOP_WORDS.has(w)))];
+  return [...new Set(norm.split(" ").filter((w) => w.length >= 2 && !FOOD_TEXT_STOP_WORDS.has(w)))];
 }
 
 /**
@@ -507,17 +501,129 @@ export function tokenHasArabicScript(t: string): boolean {
 const ARABIC_ALIAS_SOURCE_VALUES =
   CATALOG_SOURCE_GROUPS.find((g) => g.id === "curated")?.values ?? [];
 
-/** One token's PostgREST condition: Latin tokens AND against `name` (the
+// FOODS-LIBRARY-VISIBILITY (2026-12-10) — the Arabic VARIANT law.
+//
+// The stored catalog values are RAW strings: the pack's Arabic aliases carry
+// their authored orthography (أ/إ for hamza-alef words like «أرز»/«إسكندراني»,
+// ة endings like «ملوخية», ى like «مربى», NO definite article on dish names
+// like «كشري»). A user query in any common alternative spelling — «الكشري»
+// (definite article), «ملوخيه» (heh ending), «ارز» (bare alef), «مربي» —
+// failed the raw ILIKE (measured live 2026-12-10: «الكشري» 0 rows,
+// «ملوخيه» 0 rows, while «كشري»/«ملوخية» matched). The fix is QUERY-SIDE
+// ONLY: expand each Arabic token into its orthographic VARIANTS and OR the
+// ILIKE patterns across them — ZERO rows are added, renamed, or fabricated;
+// every variant is a legitimate alternative spelling of what the user
+// actually typed. (The in-memory library half solves the same problem the
+// other way — normalizeFoodText on BOTH sides — because both sides live in
+// memory there; the DB half only controls the query.)
+
+/** Strip Arabic diacritics + tatweel from a single token (the stored values
+ * carry none — measured on the pack cores and the imported sources). */
+function stripArabicMarks(t: string): string {
+  return t.replace(/[\u064B-\u065F\u0670\u0640]/g, "");
+}
+
+/**
+ * The orthographic variants of one Arabic token — the query-side expansion
+ * law. Bounded (≤ `max`, default 5), deduped, and derived ONLY from the
+ * token itself, with the endings/shapes applied to BOTH the raw form and
+ * the definite-article-stripped form (so «الملوخيه» reaches the stored
+ * «ملوخية» through ال-strip + ه→ة TOGETHER):
+ *   - the token as typed (marks stripped), plus its «ال»-stripped form
+ *     when the remainder is ≥ 3 chars (both stay — a name that
+ *     legitimately carries «ال» still matches);
+ *   - ة ↔ ه and ى ↔ ي on each form (covers «ملوخيه» ↔ stored «ملوخية»
+ *     and «مربي» ↔ stored «مربى»/«كشرى» both ways);
+ *   - hamza-alef shapes: whole-token {ا→أ, ا→إ} when the form carries
+ *     exactly ONE alef («ارز» → «أرز» — the authored pack spelling), and
+ *     FIRST-OCCURRENCE-only otherwise (a whole-token map on a multi-alef
+ *     word would hamza-ify every alef — «أسكندرأني» junk; the first
+ *     occurrence is where Arabic carries the hamza: «اسكندراني» →
+ *     «إسكندراني»); the {أ إ آ ٱ} → bare ا direction rides the same
+ *     loop's base form when the user typed the hamza.
+ */
+export function arabicTokenVariants(t: string, max = 5): string[] {
+  const base = stripArabicMarks(t);
+  if (!base) return [];
+  const out = new Set<string>([base]);
+  // The definite article: keep the raw form AND the stripped form.
+  let stripped: string | null = null;
+  if (base.length >= 5 && base.startsWith("ال")) {
+    stripped = base.slice(2);
+    out.add(stripped);
+  }
+  const forms = stripped ? [base, stripped] : [base];
+  // The ending + letter shapes, on BOTH forms.
+  for (const f of forms) {
+    if (f.includes("ة")) out.add(f.replace(/ة/g, "ه"));
+    if (f.includes("ه")) out.add(f.replace(/ه/g, "ة"));
+    if (f.includes("ى")) out.add(f.replace(/ى/g, "ي"));
+    if (f.includes("ي")) out.add(f.replace(/ي/g, "ى"));
+  }
+  // Hamza-alef shapes — bounded per the law above.
+  for (const f of forms) {
+    const alefCount = [...f].filter((ch) => ch === "ا").length;
+    if (alefCount === 1) {
+      out.add(f.replace(/ا/g, "أ"));
+      out.add(f.replace(/ا/g, "إ"));
+    } else if (alefCount >= 2) {
+      const first = f.indexOf("ا");
+      out.add(f.slice(0, first) + "أ" + f.slice(first + 1));
+      out.add(f.slice(0, first) + "إ" + f.slice(first + 1));
+    }
+  }
+  return [...out].filter(Boolean).slice(0, Math.max(1, max));
+}
+
+/**
+ * One token's PostgREST condition: Latin tokens AND against `name` (the
  * trigram-indexed historical law, unchanged); Arabic tokens OR across
- * `name` + `aliases` (the alias column carries the pack's Arabic names) —
- * in the FUNCTION form `or(...)` (this Supabase PostgREST build REJECTS
- * `or=(...)` nested inside `and=(...)`: PGRST100 — the form was measured
- * live 2026-12-09; `or(...)` parses and serves). */
-export function catalogTokenPredicatePart(t: string): string {
+ * `name` + `aliases` × the token's orthographic VARIANTS (the alias column
+ * carries the pack's Arabic names; the variants are the query-side law
+ * above) — in the FUNCTION form `or(...)` (this Supabase PostgREST build
+ * REJECTS `or=(...)` nested inside `and=(...)`: PGRST100 — the form was
+ * measured live 2026-12-09; `or(...)` parses and serves). An Arabic token
+ * with no expandable shape keeps the exact historical predicate.
+ */
+export function catalogTokenPredicatePart(t: string, maxVariants = 5): string {
   if (tokenHasArabicScript(t)) {
-    return `or(name.ilike.*${t}*,aliases.ilike.*${t}*)`;
+    const variants = arabicTokenVariants(t, maxVariants);
+    const parts = variants.flatMap((v) => [
+      `name.ilike.*${v}*`,
+      `aliases.ilike.*${v}*`,
+    ]);
+    return `or(${parts.join(",")})`;
   }
   return `name.ilike.*${t}*`;
+}
+
+/**
+ * The WHOLE query's ANDed token predicates under a SHARED variant budget
+ * (FOODS-LIBRARY-VISIBILITY 2026-12-10). The route validates q ≤ 100
+ * chars; a pathological all-Arabic 100-char query could otherwise expand
+ * into a ~10KB URL that the PostgREST gateway refuses (414 → the honest
+ * 503 «تعذر الوصول» — right answer to the WRONG question). The budget
+ * keeps the assembled predicate bounded: the first Arabic tokens spend the
+ * budget (the ones a real query leads with), the rest fall back to their
+ * as-typed form — recall for real queries, a bounded URL for junk.
+ */
+export const ARABIC_VARIANT_BUDGET = 18;
+
+/** The ANDed per-token predicates with the shared variant budget applied. */
+export function catalogQueryPredicates(tokens: string[]): string[] {
+  const parts: string[] = [];
+  let budget = ARABIC_VARIANT_BUDGET;
+  for (const t of tokens) {
+    if (tokenHasArabicScript(t)) {
+      const max = Math.max(1, Math.min(5, budget));
+      const spent = arabicTokenVariants(t, max).length - 1;
+      budget = Math.max(0, budget - spent);
+      parts.push(catalogTokenPredicatePart(t, max));
+    } else {
+      parts.push(catalogTokenPredicatePart(t));
+    }
+  }
+  return parts;
 }
 
 /** A catalog id is `[namespace]:[legacy-id]` (the F3-а contract: eg:/usda:/
@@ -696,7 +802,7 @@ export async function searchFoodCatalog(
     );
     params.set(
       "and",
-      "(" + tokens.map((t) => catalogTokenPredicatePart(t)).join(",") + ")",
+      "(" + catalogQueryPredicates(tokens).join(",") + ")",
     );
   } else if (tokens.length === 1) {
     params.set("name", `ilike.*${tokens[0]}*`);
@@ -831,7 +937,12 @@ export async function browseFoodCatalog(
   }
 
   // Filters → the exact DB predicates (invalid ids are IGNORED, not fatal).
-  const sourceGroup = CATALOG_SOURCE_GROUPS.find((g) => g.id === opts.sourceGroup);
+  // FOODS-LIBRARY-VISIBILITY (2026-12-10): the dedicated Egypt/Arab tab's
+  // group (EGYPT_ARAB_LIBRARY) resolves BESIDE the catalog tab's four
+  // filter groups — the same "invalid ids are ignored" law applies.
+  const sourceGroup = [ ...CATALOG_SOURCE_GROUPS, EGYPT_ARAB_LIBRARY ].find(
+    (g) => g.id === opts.sourceGroup,
+  );
   const tier =
     opts.tier !== undefined && [1, 2, 3, 4].includes(Number(opts.tier))
       ? Number(opts.tier)
@@ -852,20 +963,26 @@ export async function browseFoodCatalog(
     return { ...empty, total: opts.withCount === false ? null : 0 };
   }
 
-  // FOODS-LIBRARY-COMPLETION (2026-12-09): the Arabic-script half — the
-  // same shared token law as searchFoodCatalog. Arabic aliases live ONLY
-  // on the curated pack rows, so an Arabic query under a NON-curated source
-  // filter is honestly empty (never a scan), and an Arabic query with no
-  // source filter is scoped to the curated subset (bounded, zero recall
-  // loss). Pure-Latin queries keep the historical predicate byte-identical.
+  // FOODS-LIBRARY-COMPLETION (2026-12-09) + FOODS-LIBRARY-VISIBILITY
+  // (2026-12-10): the Arabic-script half — the same shared token law as
+  // searchFoodCatalog. Arabic aliases live ONLY on the curated pack rows,
+  // so an Arabic query under a source group OUTSIDE the Arabic-capable
+  // subset is honestly empty (never a scan) — while a group INSIDE the
+  // subset (the "curated" filter pill AND the dedicated "egypt-arab"
+  // tab, whose single source value carries the pack's Arabic names)
+  // searches normally. Pure-Latin queries keep the historical predicate.
   const hasArabic = tokens.some(tokenHasArabicScript);
-  if (hasArabic && sourceGroup && sourceGroup.id !== "curated") {
+  if (
+    hasArabic &&
+    sourceGroup &&
+    !sourceGroup.values.every((v) => ARABIC_ALIAS_SOURCE_VALUES.includes(v))
+  ) {
     return { ...empty, total: opts.withCount === false ? null : 0 };
   }
 
   const andParts: string[] = [];
   if (hasQuery) {
-    for (const t of tokens) andParts.push(catalogTokenPredicatePart(t));
+    andParts.push(...catalogQueryPredicates(tokens));
   }
   if (tier !== undefined) andParts.push(`accuracy_tier.eq.${tier}`);
   if (category !== undefined) andParts.push(`category.eq.${category}`);

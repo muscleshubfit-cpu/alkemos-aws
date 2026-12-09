@@ -27,6 +27,7 @@ import {
   FOODS_COUNT,
   CATALOG_TOTAL_ROWS,
   CATALOG_UNIQUE_NAMES,
+  EGYPT_ARAB_PACK_COUNT,
   type FoodCategory,
 } from "@/lib/foods-shared";
 import {
@@ -131,19 +132,21 @@ export function FoodsExplorer({
               ? "ابحث عن الأطعمة، واستعرض السعرات والماكروز، واحسب الجرامات التي تحتاجها."
               : "Search foods, see calories and macros, and calculate the grams you need."}
           </p>
-          {/* FEATURE-DISCOVERY-REPAIR (2026-12-05): the honest LAYERED
-              counts — the curated library and the open catalog are two
-              different layers and never one "total foods" claim; the
-              catalog's unique-name count (129,059) differs from its
-              record count and both are stated. */}
+          {/* FOODS-LIBRARY-VISIBILITY (2026-12-10; supersedes the
+              FEATURE-DISCOVERY-REPAIR two-layer line): the honest THREE
+              libraries, each named and counted — the curated library, the
+              Egyptian/Arab pack (its own library surface now, not a
+              filter inside the catalog), and the open catalog with BOTH
+              honest numbers (records AND unique names differ — keep
+              stating both). */}
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)] opacity-80">
             {isAr ? (
               <>
-                طبقتان في البحث نفسه — <strong className="font-semibold">المكتبة المنسّقة</strong>: {FOODS_COUNT.toLocaleString("en-US")} صنفًا مراجَعًا · <strong className="font-semibold">الكتالوج المفتوح</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} اسمًا فريدًا)
+                ثلاث مكتبات في صفحة واحدة — <strong className="font-semibold">المكتبة المنسّقة</strong>: {FOODS_COUNT.toLocaleString("en-US")} صنفًا مراجَعًا · <strong className="font-semibold">الأطعمة المصرية والعربية</strong>: {EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} صنفًا موثقًا · <strong className="font-semibold">الكتالوج المفتوح</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} اسمًا فريدًا)
               </>
             ) : (
               <>
-                Two layers in one search — the <strong className="font-semibold">curated library</strong>: {FOODS_COUNT.toLocaleString("en-US")} reviewed foods · the <strong className="font-semibold">open catalog</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food records ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} unique names)
+                Three libraries on one page — the <strong className="font-semibold">curated library</strong>: {FOODS_COUNT.toLocaleString("en-US")} reviewed foods · <strong className="font-semibold">Egyptian &amp; Arabic foods</strong>: {EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} documented foods · the <strong className="font-semibold">open catalog</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food records ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} unique names)
               </>
             )}
           </p>
@@ -206,41 +209,58 @@ export function FoodsExplorer({
           ))}
         </div>
 
-        {/* FEATURE-DISCOVERY (2026-12-05): the TAB BAR — the curated
-            library and the open catalog side by side: crawlable links,
-            counts on both, shared ?q= (one search for both layers). */}
+        {/* FOODS-LIBRARY-VISIBILITY (2026-12-10): the THREE-library TAB
+            BAR — the curated library, the Egyptian/Arab pack (its OWN
+            tab + OWN search, no longer a filter buried inside the
+            catalog), and the open catalog: crawlable links, counts on
+            all three, shared ?q= (one search box, three libraries). */}
         <div
           role="tablist"
-          aria-label={isAr ? "طبقتا مكتبة الأطعمة" : "Food library layers"}
-          className="mt-8 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--tint)] p-1.5"
+          aria-label={isAr ? "مكتبات الأطعمة الثلاث" : "The three food libraries"}
+          className="mt-8 grid grid-cols-3 gap-1.5 rounded-2xl bg-[var(--tint)] p-1.5 sm:gap-2"
         >
           <Link
             role="tab"
-            aria-selected={query.tab !== "catalog"}
+            aria-selected={query.tab !== "catalog" && query.tab !== "egypt"}
             href={buildFoodsHref(base, query, { tab: "library", page: 1 })}
-            className={`rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-all ${
-              query.tab !== "catalog"
+            className={`rounded-xl px-2 py-2.5 text-center text-[11px] font-medium leading-tight transition-all sm:px-4 sm:text-sm ${
+              query.tab !== "catalog" && query.tab !== "egypt"
                 ? "bg-[var(--text)] text-[var(--bg)] shadow-sm"
                 : "text-[var(--muted-foreground)] hover:text-[var(--text)]"
             }`}
           >
             {isAr ? "المكتبة المنسّقة" : "Curated library"}{" "}
-            <span className="text-xs font-normal opacity-70">
+            <span className="text-[10px] font-normal opacity-70 sm:text-xs">
               ({FOODS_COUNT.toLocaleString("en-US")})
+            </span>
+          </Link>
+          <Link
+            role="tab"
+            aria-selected={query.tab === "egypt"}
+            href={buildFoodsHref(base, query, { tab: "egypt", page: 1 })}
+            className={`rounded-xl px-2 py-2.5 text-center text-[11px] font-medium leading-tight transition-all sm:px-4 sm:text-sm ${
+              query.tab === "egypt"
+                ? "bg-[var(--text)] text-[var(--bg)] shadow-sm"
+                : "text-[var(--muted-foreground)] hover:text-[var(--text)]"
+            }`}
+          >
+            {isAr ? "المصرية والعربية" : "Egyptian & Arabic"}{" "}
+            <span className="text-[10px] font-normal opacity-70 sm:text-xs">
+              ({EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")})
             </span>
           </Link>
           <Link
             role="tab"
             aria-selected={query.tab === "catalog"}
             href={buildFoodsHref(base, query, { tab: "catalog", page: 1 })}
-            className={`rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-all ${
+            className={`rounded-xl px-2 py-2.5 text-center text-[11px] font-medium leading-tight transition-all sm:px-4 sm:text-sm ${
               query.tab === "catalog"
                 ? "bg-[var(--text)] text-[var(--bg)] shadow-sm"
                 : "text-[var(--muted-foreground)] hover:text-[var(--text)]"
             }`}
           >
             {isAr ? "الكتالوج المفتوح" : "Open catalog"}{" "}
-            <span className="text-xs font-normal opacity-70">
+            <span className="text-[10px] font-normal opacity-70 sm:text-xs">
               ({CATALOG_TOTAL_ROWS.toLocaleString("en-US")})
             </span>
           </Link>
@@ -253,14 +273,36 @@ export function FoodsExplorer({
           <div className="mt-6">
             <p className="mb-4 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
-                ? "كتالوج الأغذية المفتوح: سجلات من USDA الأمريكي والمركز الكندي CNF ومنتجات Open Food Facts وحزم Alkemos المنسّقة — لكل سجل سعراته وماكروزه لكل 100 جم، وكثير منها يحمل المغذيات الدقيقة وخيارات التقديم والباركود. النتائج مرتّبة بجودة البيانات أولًا."
-                : "The open food catalog: records from USDA FoodData, Health Canada CNF, Open Food Facts products, and Alkemos curated packs — every record with per-100g calories and macros, many with micronutrients, serving options, and barcodes. Results rank by data quality first."}
+                ? "الكتالوج المفتوح: سجلات من USDA الأمريكي والمركز الكندي CNF ومنتجات Open Food Facts وحزم Alkemos المنسّقة — لكل سجل سعراته وماكروزه لكل 100 جم، وكثير منها يحمل المغذيات الدقيقة وخيارات التقديم والباركود. النتائج مرتّبة بجودة البيانات أولًا، وكل سجل يعرض مصدره ومستوى دقته. البحث بالعربية يعمل على الأسماء العربية الموثقة (حزمة الأطعمة المصرية/العربية في مقام أول)؛ بقية السجلات أسماؤها لاتينية."
+                : "The open food catalog: records from USDA FoodData, Health Canada CNF, Open Food Facts products, and Alkemos curated packs — every record with per-100g calories and macros, many with micronutrients, serving options, and barcodes. Results rank by data quality first, and every row shows its source and accuracy tier. Arabic-script search matches the documented Arabic names (the Egyptian/Arab pack first); the remaining records carry Latin names."}
             </p>
             <CatalogExplorer
               lang={lang}
               query={query}
               base={base}
               libraryMatches={libraryMatches}
+            />
+          </div>
+        ) : query.tab === "egypt" ? (
+          /* ── FOODS-LIBRARY-VISIBILITY (2026-12-10): the EGYPT/ARAB tab —
+             the 303-food CC0 pack as its OWN library: authored by the
+             Alkemos team from documented sources (never copied), fully
+             bilingual (the Arabic name rides every row), recipes for the
+             composed dishes on their detail pages, and its own search
+             (Arabic + English). A dedicated subset of the open catalog —
+             shown pure: no rows from any other library mix in here. ── */
+          <div className="mt-6">
+            <p className="mb-4 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
+              {isAr
+                ? "الأطعمة المصرية والعربية: 303 أصناف ألّفها فريق Alkemos من مصادر موثقة (وليست منسوخة) وأصدرها للنطاق العام برخصة CC0 — الكشري والملوخية والفطير والمشويات والحلويات والمشروبات، بثنائية اللغة لكل صنف ووصفة مؤلفة لكل طبق مركّب في صفحة تفاصيله. ابحث بالعربية أو الإنجليزية."
+                : "Egyptian & Arabic foods: 303 foods authored by the Alkemos team from documented sources (never copied) and released to the public domain under CC0 — koshari, molokhia, feteer, grills, sweets, and drinks, every row bilingual, every composed dish carrying its authored recipe on its detail page. Search in Arabic or English."}
+            </p>
+            <CatalogExplorer
+              lang={lang}
+              query={query}
+              base={base}
+              libraryMatches={[]}
+              variant="egypt"
             />
           </div>
         ) : (
@@ -374,18 +416,30 @@ export function FoodsExplorer({
             <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--muted-foreground)]">
               {isAr ? "جرّب تغيير الفلاتر أو البحث بكلمة مختلفة" : "Try adjusting your filters or search term"}
             </p>
-            {/* FEATURE-DISCOVERY: the unified-search bridge — a curated
-                miss gets one honest suggestion: the same query against
-                the open catalog (148,042 records). */}
+            {/* FEATURE-DISCOVERY + FOODS-LIBRARY-VISIBILITY: the unified-search
+                bridge — a curated miss gets two honest suggestions: the same
+                query against the Egyptian/Arab library (303 — the likeliest
+                hit for an Arabic dish query) and the open catalog
+                (148,042 records). */}
             {query.q !== "" && (
-              <Link
-                href={buildFoodsHref(base, query, { tab: "catalog", page: 1 })}
-                className="mt-4 inline-block rounded-full bg-[#1d1d1f] px-6 py-2.5 text-sm font-normal text-white transition-opacity hover:opacity-90"
-              >
-                {isAr
-                  ? `ابحث عن «${query.q}» في الكتالوج المفتوح (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا)`
-                  : `Search "${query.q}" in the open catalog (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records)`}
-              </Link>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <Link
+                  href={buildFoodsHref(base, query, { tab: "egypt", page: 1 })}
+                  className="rounded-full bg-[#1d1d1f] px-6 py-2.5 text-sm font-normal text-white transition-opacity hover:opacity-90"
+                >
+                  {isAr
+                    ? `ابحث عن «${query.q}» في الأطعمة المصرية والعربية (${EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} صنفًا)`
+                    : `Search "${query.q}" in the Egyptian & Arabic foods (${EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} foods)`}
+                </Link>
+                <Link
+                  href={buildFoodsHref(base, query, { tab: "catalog", page: 1 })}
+                  className="rounded-full bg-[var(--tint)] px-6 py-2.5 text-sm font-normal text-[var(--text)] ring-1 ring-[var(--edge)] transition-opacity hover:opacity-90"
+                >
+                  {isAr
+                    ? `ابحث في الكتالوج المفتوح (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا)`
+                    : `Search the open catalog (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records)`}
+                </Link>
+              </div>
             )}
             {hasFilters && (
               <Link

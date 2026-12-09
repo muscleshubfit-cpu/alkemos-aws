@@ -49,6 +49,10 @@ import {
   CATALOG_MAIN_CATEGORIES,
   CATALOG_TOTAL_ROWS,
   CATALOG_UNIQUE_NAMES,
+  EGYPT_ARAB_CATEGORIES,
+  EGYPT_ARAB_LIBRARY,
+  EGYPT_ARAB_PACK_COUNT,
+  FOODS_COUNT,
 } from "@/lib/foods-shared";
 import { buildFoodsHref, type FoodsQuery } from "@/components/foods/url";
 
@@ -119,17 +123,30 @@ export function CatalogExplorer({
   query,
   base,
   libraryMatches,
+  variant = "catalog",
 }: {
   lang: "en" | "ar";
   query: FoodsQuery;
   base: string;
   libraryMatches: LibraryMatchRow[];
+  /** FOODS-LIBRARY-VISIBILITY (2026-12-10): "catalog" renders the open
+   * catalog explorer (the historical tab); "egypt" renders the dedicated
+   * Egyptian/Arab pack tab — the same rows/pagination/detail links, but
+   * FIXED to the pack's source (no source pills), the pack's OWN 12
+   * category values (not the catalog's top-26), no tier filter (every
+   * pack row is tier 1 curated), its own search placeholder, and its own
+   * empty-state/footer copy. The read path is the SAME API with
+   * source=egypt-arab. */
+  variant?: "catalog" | "egypt";
 }) {
   const isAr = lang === "ar";
+  const isEgypt = variant === "egypt";
   const router = useRouter();
 
   const [search, setSearch] = useState(query.q);
-  const [sourceGroup, setSourceGroup] = useState<string>("all");
+  const [sourceGroup, setSourceGroup] = useState<string>(
+    isEgypt ? EGYPT_ARAB_LIBRARY.id : "all",
+  );
   const [tier, setTier] = useState<string>("all");
   const [category, setCategory] = useState<string>("all");
 
@@ -161,7 +178,11 @@ export function CatalogExplorer({
   }, [search]);
 
   useEffect(() => {
-    const href = buildFoodsHref(base, query, { q: debounced, tab: "catalog", page: 1 });
+    const href = buildFoodsHref(base, query, {
+      q: debounced,
+      tab: isEgypt ? "egypt" : "catalog",
+      page: 1,
+    });
     const current = window.location.pathname + window.location.search;
     if (href !== current) router.replace(href, { scroll: false });
   }, [debounced]);
@@ -226,19 +247,25 @@ export function CatalogExplorer({
     return () => io.disconnect();
   }, [loadMore]);
 
-  const catMap = new Map(CATALOG_MAIN_CATEGORIES.map((c) => [c.value, c]));
+  const catMap = new Map(
+    (isEgypt ? EGYPT_ARAB_CATEGORIES : CATALOG_MAIN_CATEGORIES).map((c) => [
+      c.value,
+      c,
+    ]),
+  );
   const fmt = (n: number) => n.toLocaleString("en-US");
-  const anyFilter = sourceGroup !== "all" || tier !== "all" || category !== "all";
+  const anyFilter =
+    category !== "all" || (!isEgypt && (sourceGroup !== "all" || tier !== "all"));
 
   const resetFilters = () => {
-    setSourceGroup("all");
+    setSourceGroup(isEgypt ? EGYPT_ARAB_LIBRARY.id : "all");
     setTier("all");
     setCategory("all");
   };
 
   return (
     <div>
-      {/* The search box — SHARED with the curated tab (same ?q=). */}
+      {/* The search box — SHARED ?q= across all three tabs. */}
       <div className="relative">
         <Search
           className="absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--muted-foreground)]"
@@ -249,11 +276,23 @@ export function CatalogExplorer({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={
-            isAr
-              ? "ابحث في الكتالوج المفتوح… (أسماء لاتينية غالبًا)"
-              : "Search the open catalog… (Latin names mostly)"
+            isEgypt
+              ? isAr
+                ? "ابحث في الأطعمة المصرية والعربية… (بالعربية أو الإنجليزية)"
+                : "Search the Egyptian & Arabic foods… (Arabic or English)"
+              : isAr
+                ? "ابحث في الكتالوج المفتوح… (الأسماء العربية تعمل على الحزم المنسّقة؛ البقية لاتينية)"
+                : "Search the open catalog… (Latin names mostly)"
           }
-          aria-label={isAr ? "ابحث في كتالوج الأطعمة المفتوح" : "Search the open food catalog"}
+          aria-label={
+            isEgypt
+              ? isAr
+                ? "ابحث في الأطعمة المصرية والعربية"
+                : "Search the Egyptian & Arabic foods"
+              : isAr
+                ? "ابحث في كتالوج الأطعمة المفتوح"
+                : "Search the open food catalog"
+          }
           className="w-full rounded-full border border-[var(--edge)] bg-[var(--tint)] ps-11 pe-4 py-3 text-base font-normal outline-none focus:border-[var(--chrome-edge)]"
         />
       </div>
@@ -288,57 +327,63 @@ export function CatalogExplorer({
         </div>
       )}
 
-      {/* Practical filters — source group (pills) + tier + category. */}
+      {/* Practical filters — the catalog tab: source group (pills) +
+          tier + category. The Egypt tab: ONLY its own 12-category filter
+          (the source is the pack itself, and every row is tier 1). */}
       <div className="mt-4 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-[var(--muted-foreground)]">
-            {isAr ? "المصدر:" : "Source:"}
-          </span>
-          <FilterPill
-            active={sourceGroup === "all"}
-            label={isAr ? "الكل" : "All"}
-            onClick={() => setSourceGroup("all")}
-          />
-          {CATALOG_SOURCE_GROUPS.map((g) => (
+        {!isEgypt && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-[var(--muted-foreground)]">
+              {isAr ? "المصدر:" : "Source:"}
+            </span>
             <FilterPill
-              key={g.id}
-              active={sourceGroup === g.id}
-              label={isAr ? g.ar : g.en}
-              onClick={() => setSourceGroup(g.id)}
+              active={sourceGroup === "all"}
+              label={isAr ? "الكل" : "All"}
+              onClick={() => setSourceGroup("all")}
             />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="catalog-tier"
-              className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
-            >
-              {isAr ? "جودة البيانات" : "Data quality"}
-            </label>
-            <select
-              id="catalog-tier"
-              value={tier}
-              onChange={(e) => setTier(e.target.value)}
-              className="w-full rounded-lg border border-[var(--edge)] bg-[var(--card)] px-3 py-2 text-sm font-normal outline-none focus:border-[var(--chrome-edge)]"
-            >
-              <option value="all">{isAr ? "كل المستويات" : "All tiers"}</option>
-              {[1, 2, 3, 4].map((t) => (
-                <option key={t} value={String(t)}>
-                  {isAr ? CATALOG_TIER_LABELS[t].ar : CATALOG_TIER_LABELS[t].en}
-                </option>
-              ))}
-            </select>
+            {CATALOG_SOURCE_GROUPS.map((g) => (
+              <FilterPill
+                key={g.id}
+                active={sourceGroup === g.id}
+                label={isAr ? g.ar : g.en}
+                onClick={() => setSourceGroup(g.id)}
+              />
+            ))}
           </div>
+        )}
+        <div className={isEgypt ? "" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+          {!isEgypt && (
+            <div>
+              <label
+                htmlFor="catalog-tier"
+                className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
+              >
+                {isAr ? "جودة البيانات" : "Data quality"}
+              </label>
+              <select
+                id="catalog-tier"
+                value={tier}
+                onChange={(e) => setTier(e.target.value)}
+                className="w-full rounded-lg border border-[var(--edge)] bg-[var(--card)] px-3 py-2 text-sm font-normal outline-none focus:border-[var(--chrome-edge)]"
+              >
+                <option value="all">{isAr ? "كل المستويات" : "All tiers"}</option>
+                {[1, 2, 3, 4].map((t) => (
+                  <option key={t} value={String(t)}>
+                    {isAr ? CATALOG_TIER_LABELS[t].ar : CATALOG_TIER_LABELS[t].en}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div>
             <label
-              htmlFor="catalog-category"
+              htmlFor={isEgypt ? "egypt-category" : "catalog-category"}
               className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
             >
               {isAr ? "التصنيف" : "Category"}
             </label>
             <select
-              id="catalog-category"
+              id={isEgypt ? "egypt-category" : "catalog-category"}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full rounded-lg border border-[var(--edge)] bg-[var(--card)] px-3 py-2 text-sm font-normal outline-none focus:border-[var(--chrome-edge)]"
@@ -346,7 +391,7 @@ export function CatalogExplorer({
               <option value="all">
                 {isAr ? "كل التصنيفات" : "All categories"}
               </option>
-              {CATALOG_MAIN_CATEGORIES.map((c) => (
+              {(isEgypt ? EGYPT_ARAB_CATEGORIES : CATALOG_MAIN_CATEGORIES).map((c) => (
                 <option key={c.value} value={c.value}>
                   {isAr ? `${c.ar} (${fmt(c.count)})` : `${c.en} (${fmt(c.count)})`}
                 </option>
@@ -412,19 +457,48 @@ export function CatalogExplorer({
         <div className="mt-6 marble-card p-8 text-center">
           <SearchX className="mx-auto h-8 w-8 text-[var(--muted-foreground)]" aria-hidden="true" />
           <h3 className="mt-3 text-base font-semibold">
-            {isAr ? "لا نتائج في الكتالوج المفتوح" : "No catalog results"}
+            {isEgypt
+              ? isAr
+                ? "لا نتائج في الأطعمة المصرية والعربية"
+                : "No results in the Egyptian & Arabic foods"
+              : isAr
+                ? "لا نتائج في الكتالوج المفتوح"
+                : "No catalog results"}
           </h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-[var(--muted-foreground)]">
-            {isAr
-              ? "الكتالوج المفتوح أسماؤه لاتينية في الغالب (منتجات وUSDA). جرّب الكلمة بالإنجليزية، أو ابحث في المكتبة المنسقة ذات الأسماء العربية."
-              : "The open catalog carries mostly Latin names (products + USDA). Try the English word, or search the curated library with Arabic names."}
+            {isEgypt
+              ? isAr
+                ? "هذه المكتبة 303 أصناف مصرية وعربية موثقة — جرّب كلمة أبسط أو ابحث بالإنجليزية، أو انتقل إلى المكتبات الأوسع."
+                : "This library carries 303 documented Egyptian & Arabic foods — try a simpler word or the English spelling, or switch to the wider libraries."
+              : isAr
+                ? "الكتالوج المفتوح أسماؤه لاتينية في الغالب (منتجات وUSDA)؛ البحث العربي يعمل على الأسماء العربية الموثقة في الحزم المنسّقة. جرّب الكلمة بالإنجليزية، أو ابحث في المكتبة المنسقة ذات الأسماء العربية."
+                : "The open catalog carries mostly Latin names (products + USDA); Arabic-script search matches the documented Arabic names in the curated packs. Try the English word, or search the curated library with Arabic names."}
           </p>
-          <Link
-            href={buildFoodsHref(base, query, { tab: "library", page: 1 })}
-            className="mt-4 inline-block rounded-full bg-[#1d1d1f] px-6 py-2.5 text-sm font-normal text-white transition-opacity hover:opacity-90"
-          >
-            {isAr ? "ابحث في المكتبة المنسقة" : "Search the curated library"}
-          </Link>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href={buildFoodsHref(base, query, { tab: "library", page: 1 })}
+              className="rounded-full bg-[#1d1d1f] px-6 py-2.5 text-sm font-normal text-white transition-opacity hover:opacity-90"
+            >
+              {isAr
+                ? `ابحث في المكتبة المنسّقة (${FOODS_COUNT.toLocaleString("en-US")})`
+                : `Search the curated library (${FOODS_COUNT.toLocaleString("en-US")})`}
+            </Link>
+            <Link
+              href={buildFoodsHref(base, query, {
+                tab: isEgypt ? "catalog" : "egypt",
+                page: 1,
+              })}
+              className="rounded-full bg-[var(--tint)] px-6 py-2.5 text-sm font-normal text-[var(--text)] ring-1 ring-[var(--edge)] transition-opacity hover:opacity-90"
+            >
+              {isEgypt
+                ? isAr
+                  ? `ابحث في الكتالوج المفتوح (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا)`
+                  : `Search the open catalog (${CATALOG_TOTAL_ROWS.toLocaleString("en-US")} records)`
+                : isAr
+                  ? `الأطعمة المصرية والعربية (${EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} صنفًا)`
+                  : `Egyptian & Arabic foods (${EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} foods)`}
+            </Link>
+          </div>
         </div>
       )}
 
@@ -452,10 +526,16 @@ export function CatalogExplorer({
                         {/* FOODS-LIBRARY-COMPLETION (2026-12-09): every row
                             now opens its own detail page — bilingual names,
                             the per-gram calculator, the record's source +
-                            accuracy tier + recipe (the pack dishes). */}
+                            accuracy tier + recipe (the pack dishes).
+                            FOODS-LIBRARY-VISIBILITY (2026-12-10): the href
+                            was DOUBLE-PATHED («/foods/foods/catalog/…» —
+                            base already carries /foods) and 404'd every
+                            row click on BOTH locales; measured live by
+                            clicking the koshari row from the Egypt tab.
+                            base + /catalog/<id> is the correct route. */}
                         {row.catalogId ? (
                           <Link
-                            href={`${base}/foods/catalog/${encodeURIComponent(row.catalogId)}`}
+                            href={`${base}/catalog/${encodeURIComponent(row.catalogId)}`}
                             className="transition-colors hover:text-[#0071e3]"
                           >
                             {row.name}
@@ -669,9 +749,26 @@ export function CatalogExplorer({
         </div>
       )}
 
-      {/* The pinned measurement footer — records vs unique names. */}
+      {/* The pinned measurement footer — records vs unique names; the
+          Egypt tab pins its own family count + provenance instead. */}
       <p className="mt-8 text-center text-xs text-[var(--muted-foreground)] opacity-80">
-        {isAr ? (
+        {isEgypt ? (
+          isAr ? (
+            <>
+              الأطعمة المصرية والعربية: {fmt(EGYPT_ARAB_PACK_COUNT)} صنفًا موثقًا — ألّفها فريق Alkemos من مصادر موثقة وأُصدرت برخصة النطاق العام (CC0) —{" "}
+              <Link href="/ar/data-credits" className="underline underline-offset-2 hover:opacity-80">
+                مصادر البيانات والإسناد
+              </Link>
+            </>
+          ) : (
+            <>
+              Egyptian & Arabic foods: {fmt(EGYPT_ARAB_PACK_COUNT)} documented foods — authored by the Alkemos team from documented sources, released CC0 —{" "}
+              <Link href="/data-credits" className="underline underline-offset-2 hover:opacity-80">
+                data sources &amp; credits
+              </Link>
+            </>
+          )
+        ) : isAr ? (
           <>
             الكتالوج المفتوح: {fmt(CATALOG_TOTAL_ROWS)} سجلًا غذائيًا ·{" "}
             {fmt(CATALOG_UNIQUE_NAMES)} اسمًا فريدًا —{" "}

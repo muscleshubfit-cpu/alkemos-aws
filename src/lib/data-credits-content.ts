@@ -137,11 +137,11 @@ export const DATA_CREDITS_SECTIONS = [
     headingAr: "حزمة الأطعمة المصرية/العربية — مؤلَّفة هنا ومُصدرة برخصة النطاق العام (CC0)",
     paragraphsEn: [
       "The 303-food Egyptian/Arab pack (authored in two batches) was authored by the Alkemos team, not copied: composition figures for composed dishes were computed ingredient-by-ingredient from documented sources (the platform's own nutrient reference, USDA equivalents), with live Open Food Facts used only as an independent verification reference on a sample — zero rows copied from it. The pack is dedicated to the public domain under CC0 1.0 by its authors.",
-      "For the people who cook and eat these foods every day, that means the numbers on koshari, molokhia, feteer and 229 more carry a documented, citable provenance — in Arabic and English.",
+      "For the people who cook and eat these foods every day, that means the numbers on koshari, molokhia, feteer and 300 more carry a documented, citable provenance — in Arabic and English.",
     ],
     paragraphsAr: [
       "حزمة الأطعمة المصرية/العربية (303 أصناف على دفعتين) ألّفها فريق Alkemos ولم تُنسخ: قيم التركيب للأطباق المركّبة حُسبت مكونًا بمكون من مصادر موثقة (مرجع المغذيات الخاص بالمنصة ومكافئات وزارة الزراعة الأمريكية (USDA))، واستُخدمت منصة المنتجات الغذائية المفتوحة (Open Food Facts) مرجعَ تحقق مستقلًا على عينة فقط — صفر صفوف منسوخة منها. والحزمة مهداة إلى النطاق العام برخصة النطاق العام (CC0 1.0) من مؤلفيها.",
-      "لكل من يطهو هذه الأطعمة ويتناولها يوميًا، هذا يعني أن أرقام الكشري والملوخية والفطير و229 صنفًا غيرها تحمل مصدرًا موثقًا قابلًا للاستشهاد — بالعربية والإنجليزية.",
+      "لكل من يطهو هذه الأطعمة ويتناولها يوميًا، هذا يعني أن أرقام الكشري والملوخية والفطير و300 صنفًا غيرها تحمل مصدرًا موثقًا قابلًا للاستشهاد — بالعربية والإنجليزية.",
     ],
   },
   {

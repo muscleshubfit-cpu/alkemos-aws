@@ -19,6 +19,12 @@
 import "server-only";
 
 import type { Food, FoodCategory } from "./foods-shared";
+// FOODS-LIBRARY-VISIBILITY (2026-12-10): the library tab's Arabic search
+// now rides the shared normalized law — normalizeFoodText + the bilingual
+// stop-word set moved to the client-safe slice (foods-shared) so this
+// server-only module can use them WITHOUT importing food-catalog-search
+// (which imports FOODS from here — a cycle).
+import { normalizeFoodText, FOOD_TEXT_STOP_WORDS } from "./foods-shared";
 
 export * from "./foods-shared";
 
@@ -89678,6 +89684,30 @@ export function getFoodsByCategory(category: FoodCategory): Food[] {
   return FOODS.filter((f) => f.category === category);
 }
 
+/** The lazily-built normalized-name index — one pass over the static
+ * FOODS array per process (FOODS-LIBRARY-VISIBILITY 2026-12-10), so a
+ * search normalizes the QUERY only and reads both faces from the cache
+ * instead of re-normalizing 8,162 × 2 names on every keystroke. */
+let normalizedNamesCache: Map<string, { ar: string; en: string }> | null = null;
+function normalizedFace(f: Food): { ar: string; en: string } {
+  let cache = normalizedNamesCache;
+  if (!cache) {
+    cache = new Map(
+      FOODS.map((x) => [
+        x.slug,
+        { ar: normalizeFoodText(x.nameAr), en: normalizeFoodText(x.nameEn) },
+      ]),
+    );
+    normalizedNamesCache = cache;
+  }
+  return (
+    cache.get(f.slug) ?? {
+      ar: normalizeFoodText(f.nameAr),
+      en: normalizeFoodText(f.nameEn),
+    }
+  );
+}
+
 export function filterFoods(params: {
   category?: FoodCategory | "all";
   tags?: string[];
@@ -89695,12 +89725,41 @@ export function filterFoods(params: {
     result = result.filter((f) => params.tags!.every((t) => f.tags.includes(t)));
   }
   if (params.search && params.search.trim()) {
-    const q = params.search.trim().toLowerCase();
-    result = result.filter(
-      (f) =>
-        f.nameAr.toLowerCase().includes(q) ||
-        f.nameEn.toLowerCase().includes(q),
-    );
+    // FOODS-LIBRARY-VISIBILITY (2026-12-10): the SAME normalized law as
+    // the unified search's local half (/api/food-search) — instead of a
+    // raw lowercase substring. Measured live before the fix: «الملوخيه»
+    // and «ملوخيه» found ZERO rows on this tab (the stored names carry ة
+    // and no definite article) while the diary's search found them —
+    // two search boxes, two different answers. Now both sides normalize
+    // (diacritics · tatweel · hamza-alef shapes · ى/ي · ة/ه · the
+    // definite article) and matching is token-based (every ≥2-char
+    // non-stop-word token must appear in at least one normalized name,
+    // order-free — the unified route's queryTokens law). Zero rows are
+    // added or renamed: the curated data itself is untouched.
+    const raw = params.search.trim().toLowerCase();
+    const qNorm = normalizeFoodText(params.search.trim());
+    const qTokens = qNorm
+      .split(" ")
+      .filter((w) => w.length >= 2 && !FOOD_TEXT_STOP_WORDS.has(w));
+    if (qTokens.length === 0 && !qNorm) {
+      // punctuation-only query: the historical raw substring law — it
+      // matches nothing the data doesn't literally contain, never all.
+      result = result.filter(
+        (f) =>
+          f.nameAr.toLowerCase().includes(raw) ||
+          f.nameEn.toLowerCase().includes(raw),
+      );
+    } else {
+      result = result.filter((f) => {
+        const face = normalizedFace(f);
+        if (qTokens.length === 0) {
+          return face.ar.includes(qNorm) || face.en.includes(qNorm);
+        }
+        return qTokens.every(
+          (t) => face.ar.includes(t) || face.en.includes(t),
+        );
+      });
+    }
   }
   if (typeof params.minProtein === "number") {
     result = result.filter((f) => f.per100g.protein >= params.minProtein!);
