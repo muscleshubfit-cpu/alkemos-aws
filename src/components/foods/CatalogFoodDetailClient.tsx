@@ -496,16 +496,15 @@ export default function CatalogFoodDetailClient({
             </Link>
           </div>
           <p className="mt-3 text-xs text-[#6e6e73]">
-            {/* TOOL-SERVING-TRUTH: the caption claims documented servings
-                only when the record actually carries them — otherwise it
-                says the tools will ASK for the quantity. */}
-            {food.servingOptions && food.servingOptions.length > 0
-              ? isAr
-                ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه وحصص تقديمه الموثقة، ومخطط الوجبات يضيفه إلى وجبتك مباشرة — الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
-                : "Logging opens with this food prefilled — its data, id, and documented servings; the meal planner adds it to your meal for you. This page itself is free and requires no login."
-              : isAr
-                ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه — لا حصة موثقة في المصدر فتُطلب منك الكمية، ومخطط الوجبات يضيفه لوجبتك ويطلب الكمية. الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
-                : "Logging opens with this food's data and id — the source documents no serving, so you'll be asked for the amount; the meal planner adds it to your meal and asks for the grams. This page itself is free and requires no login."}
+            {/* TOOL-SERVING-TRUTH: the caption describes the tools'
+                behavior precisely and always-truthfully — a documented
+                serving fills the amount when the source records one;
+                otherwise the tool ASKS. No unconditional «documented
+                servings» claim (a g-only row documents a weight basis,
+                not a serving). */}
+            {isAr
+              ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه — حصته الموثقة تعبّئ الكمية إن وثّقها المصدر، وإلا فتُطلب منك. الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
+              : "Logging opens with this food prefilled — its data and id; a documented serving fills the amount when the source records one, otherwise you'll be asked. This page itself is free and requires no login."}
           </p>
         </section>
       </main>
