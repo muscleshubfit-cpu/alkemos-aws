@@ -572,10 +572,19 @@ export default function FoodDetailClient({
               )}
               {food && (
                 <a
-                  href={isAr ? "/ar/meal-planner" : "/meal-planner"}
+                  href={`/diary?add=library:${encodeURIComponent(food.slug)}`}
                   className="rounded-full bg-[#0071e3]/10 px-4 py-2 text-sm font-medium text-[#0071e3] transition-opacity hover:opacity-90"
                 >
-                  {isAr ? "مخطط الوجبات المجاني" : "Free AI Meal Planner"}
+                  {isAr ? "سجّله في يوميتك" : "Log it in your diary"}
+                  <span aria-hidden="true" className="ms-1">›</span>
+                </a>
+              )}
+              {food && (
+                <a
+                  href={`${isAr ? "/ar/meal-planner" : "/meal-planner"}?add=library:${encodeURIComponent(food.slug)}`}
+                  className="rounded-full bg-[#0071e3]/10 px-4 py-2 text-sm font-medium text-[#0071e3] transition-opacity hover:opacity-90"
+                >
+                  {isAr ? "ابنِ وجبة منه" : "Build a meal with it"}
                   <span aria-hidden="true" className="ms-1">›</span>
                 </a>
               )}

@@ -461,15 +461,21 @@ export default function CatalogFoodDetailClient({
           <h2 className="text-xl font-semibold tracking-tight">
             {isAr ? "استخدم هذا الطعام في أدواتك" : "Use this food in your tools"}
           </h2>
+          {/* TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»):
+              both actions carry THIS record — the diary opens its compose
+              form prefilled with the row's data/id/serving, and the meal
+              planner adds the item to the first meal right away. The auth
+              bounce preserves the full ?add= URL through the login hop
+              (LOGIN-FLOW-REPAIR-2). */}
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
-              href={isAr ? "/ar/diary" : "/diary"}
+              href={`/diary?add=catalog:${encodeURIComponent(food.id)}`}
               className="rounded-full bg-[#0071e3] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
               {isAr ? "سجّله في يوميتك" : "Log it in your diary"}
             </Link>
             <Link
-              href={isAr ? "/ar/meal-planner" : "/meal-planner"}
+              href={`${isAr ? "/ar/meal-planner" : "/meal-planner"}?add=catalog:${encodeURIComponent(food.id)}`}
               className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#1d1d1f] transition-colors hover:bg-[#f5f5f7]"
             >
               {isAr ? "ابنِ وجبة" : "Build a meal"}
@@ -477,8 +483,8 @@ export default function CatalogFoodDetailClient({
           </div>
           <p className="mt-3 text-xs text-[#6e6e73]">
             {isAr
-              ? "اليومية ومخطط الوجبات يبحثان هذا الصف عبر البحث الموحد — الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
-              : "The diary and meal planner reach this row through the unified search — this page itself is free and requires no login."}
+              ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه وحصص تقديمه الموثقة، ومخطط الوجبات يضيفه إلى وجبتك مباشرة — الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
+              : "Logging opens with this food prefilled — its data, id, and documented servings; the meal planner adds it to your meal for you. This page itself is free and requires no login."}
           </p>
         </section>
       </main>

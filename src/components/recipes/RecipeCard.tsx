@@ -49,7 +49,22 @@ export function RecipeCard({
           {diet ? (isAr ? DIET_LABELS[diet].ar : DIET_LABELS[diet].en) : ""}
         </span>
 
-        <h3 className="mt-1 line-clamp-2 text-sm font-semibold tracking-tight">{recipe.title}</h3>
+        <h3 className="mt-1 line-clamp-2 text-sm font-semibold tracking-tight" dir={isAr ? "rtl" : "ltr"}>
+          {recipe.title}
+        </h3>
+
+        {/* CARD-BILINGUAL-LAW (2026-12-10): the pair's other-language title
+            below the card's own — smaller but readable, its OWN dir so the
+            two scripts never collide (the same law as the food/exercise
+            cards). Absent = absent. */}
+        {recipe.otherTitle && (
+          <p
+            className="mt-0.5 line-clamp-1 text-[11px] font-normal leading-snug text-[var(--muted-foreground)]"
+            dir={isAr ? "ltr" : "rtl"}
+          >
+            {recipe.otherTitle}
+          </p>
+        )}
 
         {/* computed per-serving facts (kcal blue · protein green · carbs orange · fat red) */}
         <div className="mt-2 grid grid-cols-2 gap-1">

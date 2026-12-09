@@ -8,9 +8,13 @@
  *
  * ARCHITECTURE (the bundle + origin laws):
  *   • ZERO catalog data ships to the browser — every page comes from
- *     /api/catalog-foods (PostgREST read, 20-50 rows per request).
- *   • Infinite scroll (IntersectionObserver) + an explicit «load more»
- *     button (mobile reliability) — pagination is server-side.
+ *     /api/catalog-foods (PostgREST read, exactly 20 rows per request).
+ *   • CATALOG-PAGINATION (2026-12-10, owner order «ترقيم صفحات القوائم»):
+ *     the numbered pager REPLACES the old infinite scroll — every page
+ *     is a plain URL (?page=N&csrc=&ctier=&ccat=&q=) that is
+ *     shareable, returnable (back/forward), and crawlable; only the
+ *     CURRENT 20 rows are ever fetched (never the whole list, never an
+ *     ever-growing DOM).
  *   • The tab's ?q= is SHARED with the curated tab (one search box for
  *     both layers — the unified-search law); typing here updates the
  *     URL so the curated tab inherits the query and vice versa.
@@ -25,9 +29,14 @@
  *     empty list that reads as «no results» (the F1-ج distinction).
  *   • Every row shows its source group + accuracy tier + category —
  *     the data-quality face of the catalog, never hidden.
- *   • The row actions point at REAL surfaces: the diary and the meal
- *     planner (both reach this exact row through the unified search) —
- *     no fake buttons, no dead links.
+ *   • TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»):
+ *     the row actions carry the ROW ITSELF into the tool —
+ *     «سجّله في يوميتك» opens /diary?add=catalog:<id> (the compose form
+ *     opens with this row prefilled: its data, its id, its documented
+ *     serving), «ابنِ وجبة» opens the planner with the item ADDED.
+ *     The auth bounce preserves the full ?add= URL (LOGIN-FLOW-REPAIR-2),
+ *     so the selected item survives the login hop. A row without an id
+ *     falls back to the honest generic link — never a fake prefill.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -54,6 +63,7 @@ import {
   EGYPT_ARAB_PACK_COUNT,
   FOODS_COUNT,
 } from "@/lib/foods-shared";
+import { ServerPagination } from "@/components/ServerPagination";
 import { buildFoodsHref, type FoodsQuery } from "@/components/foods/url";
 
 /** One row as returned by /api/catalog-foods (the additive public shape). */
@@ -118,6 +128,23 @@ const MICRO_LABELS: Array<{ key: string; ar: string; en: string }> = [
   { key: "caffeineMg", ar: "كافيين", en: "Caffeine" },
 ];
 
+/** The script-aware direction of a display name — each name gets its OWN
+ * dir so an Arabic name never inherits the Latin row's direction (and
+ * vice versa); this is what keeps the two names from colliding. */
+const dirOf = (s: string): "rtl" | "ltr" =>
+  /[\u0600-\u06FF]/.test(s) ? "rtl" : "ltr";
+
+/** The row's documented household serving — the FIRST non-weight option
+ * (cup/tbsp/portion…) exactly as the source recorded it; NEVER an
+ * invented weight. null when the row documents none. */
+function documentedServing(
+  row: CatalogRow,
+): { amount: number; unit: string; grams: number } | null {
+  const s = row.servingOptions?.find((o) => o.id !== "g" && o.id !== "oz");
+  if (!s) return null;
+  return { amount: s.defaultAmount, unit: s.unit, grams: s.grams };
+}
+
 export function CatalogExplorer({
   lang,
   query,
@@ -143,29 +170,34 @@ export function CatalogExplorer({
   const isEgypt = variant === "egypt";
   const router = useRouter();
 
-  const [search, setSearch] = useState(query.q);
-  const [sourceGroup, setSourceGroup] = useState<string>(
-    isEgypt ? EGYPT_ARAB_LIBRARY.id : "all",
-  );
-  const [tier, setTier] = useState<string>("all");
-  const [category, setCategory] = useState<string>("all");
+  // ── The URL is the single source of truth (CATALOG-PAGINATION law):
+  // page + every filter come from the parsed ?searchParams — shareable,
+  // back/forward-safe, and honest about what is on screen.
+  const page = query.page;
+  const sourceGroup = isEgypt ? EGYPT_ARAB_LIBRARY.id : query.csrc;
+  const tier = query.ctier;
+  const category = query.ccat;
 
+  const [search, setSearch] = useState(query.q);
   const [rows, setRows] = useState<CatalogRow[]>([]);
   const [total, setTotal] = useState<number | null>(null);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  // The debounced search text — the EFFECTIVE query the API sees.
+  // The debounced search text — the EFFECTIVE query the URL will carry.
   const [debounced, setDebounced] = useState(query.q);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Sync the input when the URL's q changes externally (tab switch,
-  // back/forward — the curated tab shares the same param).
+  // Sync the input when the URL's q changes EXTERNALLY (tab switch,
+  // back/forward — the curated tab shares the same param). Only when it
+  // differs from our own debounced value — never clobber in-flight
+  // typing while our own router.replace is still landing.
   useEffect(() => {
-    setSearch(query.q);
+    if (query.q !== debounced) {
+      setSearch(query.q);
+      setDebounced(query.q);
+    }
   }, [query.q]);
 
   // Debounce the input → the effective query + URL sync (?q= shared).
@@ -178,19 +210,32 @@ export function CatalogExplorer({
   }, [search]);
 
   useEffect(() => {
+    // A FRESH query (a real keystroke settle) resets to page 1 — but a
+    // mount/back/forward (debounced === the URL's q) NEVER rewrites the
+    // URL: a shared ?page=N link must survive its own load (the measured
+    // defect: opening ?q=…&page=2 directly was bounced back to page 1).
+    if (debounced === query.q) return;
     const href = buildFoodsHref(base, query, {
       q: debounced,
       tab: isEgypt ? "egypt" : "catalog",
       page: 1,
     });
-    const current = window.location.pathname + window.location.search;
-    if (href !== current) router.replace(href, { scroll: false });
+    router.replace(href, { scroll: false });
   }, [debounced]);
 
-  /** Fetch one page (page 1 resets; the count is requested on the first
-   * page of every fresh search/filter, skipped on scroll pages). */
+  /** Fetch the URL's CURRENT page — exactly PAGE_SIZE rows, replaced
+   * (never appended). The exact count is requested only while unknown
+   * for the current filter set (`countedFor` signature); pagination
+   * within the same result set reuses the held total (no repeated
+   * full-table counts on every page hop). */
+  const countedFor = useRef<string | null>(null);
+  const fetchGeneration = useRef(0);
+
   const fetchPage = useCallback(
-    async (targetPage: number, replace: boolean) => {
+    async (targetPage: number) => {
+      const signature = `${debounced}|${sourceGroup}|${tier}|${category}`;
+      const wantCount = countedFor.current !== signature;
+      const generation = ++fetchGeneration.current;
       setLoading(true);
       setFailed(false);
       try {
@@ -201,51 +246,61 @@ export function CatalogExplorer({
         if (sourceGroup !== "all") params.set("source", sourceGroup);
         if (tier !== "all") params.set("tier", tier);
         if (category !== "all") params.set("category", category);
-        if (targetPage > 1) params.set("withCount", "0");
+        if (!wantCount) params.set("withCount", "0");
         const res = await fetch(`/api/catalog-foods?${params.toString()}`);
         if (!res.ok) throw new Error(String(res.status));
         const data = (await res.json()) as ApiResponse;
-        setRows((prev) => (replace ? data.rows : [...prev, ...data.rows]));
-        setHasMore(data.hasMore);
-        if (data.total !== null) setTotal(data.total);
-        setPage(targetPage);
-      } catch {
-        setFailed(true);
-        if (replace) {
-          setRows([]);
-          setHasMore(false);
+        if (generation !== fetchGeneration.current) return; // superseded
+        // The clamp's truth: the response's total when it carries one,
+        // else the HELD total (withCount=0 pages reuse it) — either way
+        // an out-of-range page link folds back to the LAST honest page.
+        const effectiveTotal = data.total ?? (wantCount ? null : total);
+        if (effectiveTotal !== null) {
+          const maxPages = Math.max(1, Math.ceil(effectiveTotal / PAGE_SIZE));
+          if (targetPage > maxPages) {
+            // An out-of-range page link (a stale share under a list that
+            // shrank) folds back to the LAST honest page — the URL stays
+            // the truth; an empty page-999 response is never shown as
+            // «no results» (that would be a lie).
+            if (data.total !== null) {
+              setTotal(data.total);
+              countedFor.current = signature;
+            }
+            router.replace(
+              buildFoodsHref(base, query, { page: maxPages }) +
+                "#catalog-results-top",
+              { scroll: false },
+            );
+            return; // the page change re-runs the fetch with the clamped page
+          }
         }
+        if (data.total !== null) {
+          setTotal(data.total);
+          countedFor.current = signature;
+        } else if (wantCount) {
+          // The count was skipped/failed but was wanted — keep it unknown
+          // so the next fetch tries again (never a guessed total).
+          setTotal(null);
+        }
+        setRows(data.rows);
+      } catch {
+        if (generation !== fetchGeneration.current) return;
+        setFailed(true);
+        setRows([]);
       } finally {
-        setLoading(false);
+        if (generation === fetchGeneration.current) setLoading(false);
       }
     },
     [debounced, sourceGroup, tier, category],
   );
 
-  // A fresh search/filter → page 1 (full reset + exact count).
+  // The URL state drives every read: mount, page change, filter change,
+  // back/forward — one law, one path. The q in the URL is authoritative
+  // (it equals `debounced` after the debounce settle).
   useEffect(() => {
-    void fetchPage(1, true);
+    void fetchPage(page);
     setExpanded(null);
-  }, [fetchPage]);
-
-  // Infinite scroll sentinel — fires the NEXT page while hasMore.
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const loadMore = useCallback(() => {
-    if (!loading && hasMore && !failed) void fetchPage(page + 1, false);
-  }, [loading, hasMore, failed, fetchPage, page]);
-
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) loadMore();
-      },
-      { rootMargin: "600px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [loadMore]);
+  }, [fetchPage, page]);
 
   const catMap = new Map(
     (isEgypt ? EGYPT_ARAB_CATEGORIES : CATALOG_MAIN_CATEGORIES).map((c) => [
@@ -258,9 +313,17 @@ export function CatalogExplorer({
     category !== "all" || (!isEgypt && (sourceGroup !== "all" || tier !== "all"));
 
   const resetFilters = () => {
-    setSourceGroup(isEgypt ? EGYPT_ARAB_LIBRARY.id : "all");
-    setTier("all");
-    setCategory("all");
+    router.push(
+      buildFoodsHref(base, query, {
+        ...(isEgypt ? {} : { csrc: "all", ctier: "all" }),
+        ccat: "all",
+        page: 1,
+      }),
+    );
+  };
+
+  const setFilter = (over: Partial<FoodsQuery>) => {
+    router.push(buildFoodsHref(base, query, { ...over, page: 1 }));
   };
 
   return (
@@ -327,9 +390,11 @@ export function CatalogExplorer({
         </div>
       )}
 
-      {/* Practical filters — the catalog tab: source group (pills) +
-          tier + category. The Egypt tab: ONLY its own 12-category filter
-          (the source is the pack itself, and every row is tier 1). */}
+      {/* Practical filters — URL-state links (CATALOG-PAGINATION law):
+          the catalog tab: source group (pills) + tier + category. The
+          Egypt tab: ONLY its own 12-category filter (the source is the
+          pack itself, and every row is tier 1). Every choice lands in
+          the URL and resets to page 1 — shareable + back-safe. */}
       <div className="mt-4 space-y-3">
         {!isEgypt && (
           <div className="flex flex-wrap items-center gap-2">
@@ -339,14 +404,14 @@ export function CatalogExplorer({
             <FilterPill
               active={sourceGroup === "all"}
               label={isAr ? "الكل" : "All"}
-              onClick={() => setSourceGroup("all")}
+              onClick={() => setFilter({ csrc: "all" })}
             />
             {CATALOG_SOURCE_GROUPS.map((g) => (
               <FilterPill
                 key={g.id}
                 active={sourceGroup === g.id}
                 label={isAr ? g.ar : g.en}
-                onClick={() => setSourceGroup(g.id)}
+                onClick={() => setFilter({ csrc: g.id })}
               />
             ))}
           </div>
@@ -363,7 +428,7 @@ export function CatalogExplorer({
               <select
                 id="catalog-tier"
                 value={tier}
-                onChange={(e) => setTier(e.target.value)}
+                onChange={(e) => setFilter({ ctier: e.target.value })}
                 className="w-full rounded-lg border border-[var(--edge)] bg-[var(--card)] px-3 py-2 text-sm font-normal outline-none focus:border-[var(--chrome-edge)]"
               >
                 <option value="all">{isAr ? "كل المستويات" : "All tiers"}</option>
@@ -385,7 +450,7 @@ export function CatalogExplorer({
             <select
               id={isEgypt ? "egypt-category" : "catalog-category"}
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => setFilter({ ccat: e.target.value })}
               className="w-full rounded-lg border border-[var(--edge)] bg-[var(--card)] px-3 py-2 text-sm font-normal outline-none focus:border-[var(--chrome-edge)]"
             >
               <option value="all">
@@ -410,8 +475,13 @@ export function CatalogExplorer({
         )}
       </div>
 
-      {/* The count line — exact when counted, honest otherwise. */}
-      <p id="catalog-results-top" className="mt-6 text-sm font-normal text-[var(--muted-foreground)]" aria-live="polite">
+      {/* The count line — exact when counted, honest otherwise. The
+          pager's anchor: a page hop lands here, not at the page top. */}
+      <p
+        id="catalog-results-top"
+        className="mt-6 scroll-mt-24 text-sm font-normal text-[var(--muted-foreground)]"
+        aria-live="polite"
+      >
         {failed
           ? isAr
             ? "تعذر الوصول إلى الكتالوج — حاول مرة أخرى"
@@ -444,7 +514,7 @@ export function CatalogExplorer({
           </p>
           <button
             type="button"
-            onClick={() => void fetchPage(1, true)}
+            onClick={() => void fetchPage(page)}
             className="mt-4 rounded-full bg-[#1d1d1f] px-6 py-2.5 text-sm font-normal text-white transition-opacity hover:opacity-90"
           >
             {isAr ? "إعادة المحاولة" : "Retry"}
@@ -514,71 +584,112 @@ export function CatalogExplorer({
             const catLabel = row.category
               ? catMap.get(row.category)
               : undefined;
+            // CARD-BILINGUAL-LAW (2026-12-10): the UI language's name is
+            // the PRIMARY (clear size + weight); the other language rides
+            // BELOW it, smaller but readable, each with its OWN dir —
+            // the mobile squeeze measured in the owner's screenshots
+            // (names crushed beside the badges) is structurally gone.
+            const arabicAlias = row.aliases?.find((a) =>
+              /[\u0600-\u06FF]/.test(a),
+            );
+            const primaryName = isAr
+              ? arabicAlias ?? row.name
+              : row.name;
+            const secondaryName =
+              isAr
+                ? arabicAlias && arabicAlias !== row.name
+                  ? row.name
+                  : undefined
+                : arabicAlias && arabicAlias !== row.name
+                  ? arabicAlias
+                  : undefined;
+            const serving = documentedServing(row);
+            // TOOL-DEEPLINKS: the row's id rides BOTH action links; the
+            // tools fetch this exact row and prefill/add it.
+            const diaryHref = row.catalogId
+              ? `/diary?add=catalog:${encodeURIComponent(row.catalogId)}`
+              : "/diary";
+            const plannerBase = isAr ? "/ar/meal-planner" : "/meal-planner";
+            const plannerHref = row.catalogId
+              ? `${plannerBase}?add=catalog:${encodeURIComponent(row.catalogId)}`
+              : plannerBase;
             return (
               <li key={key} className="marble-card overflow-hidden">
                 <div className="p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <h3
-                        className="text-sm font-semibold tracking-tight"
-                        dir="auto"
+                  {/* Names FIRST — full width, never squeezed beside badges. */}
+                  <div className="min-w-0">
+                    <h3
+                      className="text-[15px] font-semibold leading-snug tracking-tight"
+                      dir={dirOf(primaryName)}
+                    >
+                      {/* FOODS-LIBRARY-COMPLETION (2026-12-09): every row
+                          now opens its own detail page — bilingual names,
+                          the per-gram calculator, the record's source +
+                          accuracy tier + recipe (the pack dishes).
+                          FOODS-LIBRARY-VISIBILITY (2026-12-10): base +
+                          /catalog/<id> is the correct route. */}
+                      {row.catalogId ? (
+                        <Link
+                          href={`${base}/catalog/${encodeURIComponent(row.catalogId)}`}
+                          className="transition-colors hover:text-[#0071e3]"
+                        >
+                          {primaryName}
+                        </Link>
+                      ) : (
+                        primaryName
+                      )}
+                    </h3>
+                    {/* the other language's name — its own direction, so
+                        the two never collide. */}
+                    {secondaryName && (
+                      <p
+                        className="mt-0.5 text-xs font-normal leading-snug text-[var(--muted-foreground)]"
+                        dir={dirOf(secondaryName)}
                       >
-                        {/* FOODS-LIBRARY-COMPLETION (2026-12-09): every row
-                            now opens its own detail page — bilingual names,
-                            the per-gram calculator, the record's source +
-                            accuracy tier + recipe (the pack dishes).
-                            FOODS-LIBRARY-VISIBILITY (2026-12-10): the href
-                            was DOUBLE-PATHED («/foods/foods/catalog/…» —
-                            base already carries /foods) and 404'd every
-                            row click on BOTH locales; measured live by
-                            clicking the koshari row from the Egypt tab.
-                            base + /catalog/<id> is the correct route. */}
-                        {row.catalogId ? (
-                          <Link
-                            href={`${base}/catalog/${encodeURIComponent(row.catalogId)}`}
-                            className="transition-colors hover:text-[#0071e3]"
-                          >
-                            {row.name}
-                          </Link>
-                        ) : (
-                          row.name
-                        )}
-                      </h3>
-                      {/* the pack rows' Arabic name rides the aliases — shown
-                          beside the Latin name (the bilingual-names law). */}
-                      {row.aliases &&
-                        row.aliases.find((a) => /[\u0600-\u06FF]/.test(a)) && (
-                          <p
-                            className="mt-0.5 text-xs text-[var(--muted-foreground)]"
-                            dir="rtl"
-                          >
-                            {row.aliases.find((a) => /[\u0600-\u06FF]/.test(a))}
-                          </p>
-                        )}
-                      {row.brand && (
-                        <p className="mt-0.5 text-xs text-[var(--muted-foreground)]" dir="auto">
-                          {row.brand}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-[var(--tint)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)]">
-                        {isAr ? group?.ar ?? "كتالوج" : group?.en ?? "Catalog"}
-                      </span>
-                      {row.accuracyTier !== undefined && (
-                        <span className="rounded-full bg-[var(--tint)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)]">
-                          {isAr
-                            ? CATALOG_TIER_LABELS[row.accuracyTier]?.ar ?? `طبقة ${row.accuracyTier}`
-                            : CATALOG_TIER_LABELS[row.accuracyTier]?.en ?? `Tier ${row.accuracyTier}`}
-                        </span>
-                      )}
-                      {row.category && (
-                        <span className="rounded-full bg-[var(--tint)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)]" dir="auto">
-                          {isAr ? catLabel?.ar ?? row.category : catLabel?.en ?? row.category}
-                        </span>
-                      )}
-                    </div>
+                        {secondaryName}
+                      </p>
+                    )}
+                    {row.brand && (
+                      <p className="mt-0.5 text-xs text-[var(--muted-foreground)]" dir="auto">
+                        {row.brand}
+                      </p>
+                    )}
                   </div>
+
+                  {/* Badges — their OWN wrapping row, below the names. */}
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-[var(--tint)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)]">
+                      {isAr ? group?.ar ?? "كتالوج" : group?.en ?? "Catalog"}
+                    </span>
+                    {row.accuracyTier !== undefined && (
+                      <span className="rounded-full bg-[var(--tint)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)]">
+                        {isAr
+                          ? CATALOG_TIER_LABELS[row.accuracyTier]?.ar ?? `طبقة ${row.accuracyTier}`
+                          : CATALOG_TIER_LABELS[row.accuracyTier]?.en ?? `Tier ${row.accuracyTier}`}
+                      </span>
+                    )}
+                    {row.category && (
+                      <span className="rounded-full bg-[var(--tint)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)]" dir="auto">
+                        {isAr ? catLabel?.ar ?? row.category : catLabel?.en ?? row.category}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* The DOCUMENTED serving — visible without expanding
+                      (owner order 2026-12-10: the serving weight/size
+                      must not hide behind the drawer). Absent = absent. */}
+                  {serving && (
+                    <p
+                      className="mt-2 text-[11px] font-normal text-[var(--muted-foreground)]"
+                      dir={isAr ? "rtl" : "ltr"}
+                    >
+                      <span className="font-medium text-[var(--text)]">
+                        {isAr ? "حصة موثقة:" : "Documented serving:"}
+                      </span>{" "}
+                      {serving.amount} {serving.unit} = {serving.grams}
+                      {isAr ? " جم" : "g"}
+                    </p>
+                  )}
 
                   {/* Macros per 100g — the page's own color convention. */}
                   <div className="mt-3 grid grid-cols-4 gap-1.5">
@@ -632,24 +743,24 @@ export function CatalogExplorer({
                       {isAr ? "التفاصيل والمغذيات الدقيقة" : "Details & micronutrients"}
                     </button>
                     <Link
-                      href="/diary"
+                      href={diaryHref}
                       className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                       title={
                         isAr
-                          ? "افتح يومية الطعام — هذا الصنف متاح من بحثها الموحد (المسار بلا مرآة عربية — الواجهة تتبع لغتك)"
-                          : "Open the food diary — this row is reachable from its unified search"
+                          ? "افتح مسار التسجيل في يوميتك وهذا الصنف مُحددًا مسبقًا ببياناته وحصته الموثقة"
+                          : "Open the diary logging flow with this food prefilled — its data, id, and documented serving"
                       }
                     >
                       <Utensils className="h-3.5 w-3.5" aria-hidden="true" />
                       {isAr ? "سجّله في يوميتك" : "Log it in your diary"}
                     </Link>
                     <Link
-                      href={isAr ? "/ar/meal-planner" : "/meal-planner"}
+                      href={plannerHref}
                       className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                       title={
                         isAr
-                          ? "ابنِ وجبة من هذا الصنف في مخطط الوجبات"
-                          : "Build a meal around it in the meal planner"
+                          ? "ابنِ وجبة من هذا الصنف في مخطط الوجبات — الصنف مضاف بالفعل"
+                          : "Build a meal around it in the meal planner — the item is added for you"
                       }
                     >
                       <Pizza className="h-3.5 w-3.5" aria-hidden="true" />
@@ -729,24 +840,29 @@ export function CatalogExplorer({
         </ul>
       )}
 
-      {/* Loading + the infinite-scroll sentinel + the explicit button. */}
-      <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+      {/* Loading. */}
       {loading && (
         <div className="mt-6 flex items-center justify-center gap-2 py-4 text-sm text-[var(--muted-foreground)]">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           {isAr ? "جارٍ التحميل…" : "Loading…"}
         </div>
       )}
-      {!loading && hasMore && !failed && (
-        <div className="mt-6 text-center">
-          <button
-            type="button"
-            onClick={loadMore}
-            className="rounded-full bg-[var(--tint)] px-7 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--card)]"
-          >
-            {isAr ? "تحميل المزيد" : "Load more"}
-          </button>
-        </div>
+
+      {/* CATALOG-PAGINATION: the numbered pager — plain links, 20 rows per
+          page, every page URL shareable (page + q + all filters), the
+          anchor scrolls back to the results top. Zero infinite scroll,
+          zero unbounded DOM. */}
+      {!loading && !failed && total !== null && total > 0 && (
+        <ServerPagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={total}
+          isAr={isAr}
+          buildHref={(n) =>
+            buildFoodsHref(base, query, { page: n }) + "#catalog-results-top"
+          }
+          className="mt-10"
+        />
       )}
 
       {/* The pinned measurement footer — records vs unique names; the

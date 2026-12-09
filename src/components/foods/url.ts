@@ -21,6 +21,16 @@ export type FoodsQuery = {
    * the dedicated Egyptian/Arab pack tab — the 303-row CC0 family with
    * its own search). Shared ?q= — one search box, three libraries. */
   tab: "library" | "egypt" | "catalog";
+  /** CATALOG-PAGINATION (2026-12-10, owner order «ترقيم صفحات القوائم»):
+   * the catalog/egypt tabs' filters live in the URL too (they were
+   * client-only state — lost on back/forward, invisible to shared
+   * links). csrc = the source-GROUP pill (all|usda|off|cnf|curated),
+   * ctier = the data-quality select (all|1..4), ccat = the exact DB
+   * category taxonomy value. The egypt tab uses ccat only (its source
+   * is fixed to the pack, every row is tier 1). */
+  csrc: string;
+  ctier: string;
+  ccat: string;
 };
 
 export const EMPTY_FOODS_QUERY: FoodsQuery = {
@@ -32,7 +42,13 @@ export const EMPTY_FOODS_QUERY: FoodsQuery = {
   maxcal: "",
   page: 1,
   tab: "library",
+  csrc: "all",
+  ctier: "all",
+  ccat: "all",
 };
+
+/** The catalog tab's valid source-group ids (the pill set). */
+const CATALOG_SRC_IDS = new Set(["all", "usda", "off", "cnf", "curated"]);
 
 const FOOD_CATEGORIES = new Set([
   "protein",
@@ -59,6 +75,9 @@ export function parseFoodsQuery(
   const tagsRaw = one("tags");
   const pageRaw = parseInt(one("page"), 10);
   const tabRaw = one("tab");
+  const csrcRaw = one("csrc");
+  const ctierRaw = one("ctier");
+  const ccatRaw = one("ccat");
   return {
     cat: FOOD_CATEGORIES.has(cat) ? cat : "all",
     q: one("q").slice(0, 60),
@@ -70,6 +89,11 @@ export function parseFoodsQuery(
     maxcal: one("maxcal").replace(/[^\d.]/g, "").slice(0, 5),
     page: Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1,
     tab: tabRaw === "catalog" ? "catalog" : tabRaw === "egypt" ? "egypt" : "library",
+    // CATALOG-PAGINATION: validated ids/tiers only; unknown → the honest
+    // default (all rows), never a 0-result dead end.
+    csrc: CATALOG_SRC_IDS.has(csrcRaw) ? csrcRaw : "all",
+    ctier: ["1", "2", "3", "4"].includes(ctierRaw) ? ctierRaw : "all",
+    ccat: ccatRaw.trim().length > 0 && ccatRaw.length <= 120 ? ccatRaw : "all",
   };
 }
 
@@ -94,6 +118,12 @@ export function buildFoodsHref(
   if (merged.page > 1) params.set("page", String(merged.page));
   if (merged.tab === "catalog") params.set("tab", "catalog");
   if (merged.tab === "egypt") params.set("tab", "egypt");
+  // CATALOG-PAGINATION: the catalog/egypt tabs' filters serialize beside
+  // page= so a shared link reproduces the exact list (and back/forward
+  // keeps them). Defaults never leak into the href (the A-law canary).
+  if (merged.csrc !== "all") params.set("csrc", merged.csrc);
+  if (merged.ctier !== "all") params.set("ctier", merged.ctier);
+  if (merged.ccat !== "all") params.set("ccat", merged.ccat);
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
 }

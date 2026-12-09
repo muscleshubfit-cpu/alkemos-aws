@@ -49,6 +49,17 @@ export function FoodsFilters({
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
+      // LISTS-CARDS-DEEPLINKS (2026-12-10): a mount/back/forward (the
+      // inputs equal the URL's state) NEVER rewrites the URL — the
+      // historical always-replace bounced every shared ?page=N link
+      // back to page 1 (measured live on production). Only a REAL
+      // input change (which restarts from page 1) navigates.
+      const changed =
+        search !== query.q ||
+        minProtein !== query.minp ||
+        maxCarbs !== query.maxc ||
+        maxCalories !== query.maxcal;
+      if (!changed) return;
       const next: FoodsQuery = {
         ...query,
         q: search,

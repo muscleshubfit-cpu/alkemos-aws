@@ -1017,6 +1017,24 @@ export async function browseFoodCatalog(
         ...(wantCount ? { Prefer: "count=exact" } : {}),
       },
     });
+    // CATALOG-PAGINATION (2026-12-10): a 416 with Prefer:count=exact is
+    // PostgREST's "requested range beyond the result set" — NOT a
+    // failure. The exact total rides the response's content-range
+    // (*/N), so the honest answer is zero rows for THIS range + the
+    // known total, and the UI folds an out-of-range page link back to
+    // the last honest page (never «تعذر الوصول», never «لا نتائج»).
+    if (res.status === 416 && wantCount) {
+      const cr = res.headers.get("content-range") || "";
+      const m416 = /\/(\d+)$/.exec(cr);
+      return {
+        rows: [],
+        total: m416 ? Number(m416[1]) : null,
+        page,
+        limit,
+        hasMore: false,
+        failed: false,
+      };
+    }
     if (!res.ok) return { ...empty, failed: true };
     const body: unknown = await res.json();
     if (!Array.isArray(body)) return { ...empty, failed: true };

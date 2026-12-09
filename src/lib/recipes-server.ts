@@ -59,6 +59,10 @@ type MasterRow = {
   verification_status: string;
   published_at: string | null;
   updated_at: string;
+  // CARD-BILINGUAL-LAW (2026-12-10, owner order «تصميم بطاقات العناصر»):
+  // the pair's BOTH language versions ride the listing query — the
+  // card shows the OTHER language's title under the UI language's.
+  recipe_versions?: Array<{ language: string; title: string }> | null;
 };
 
 type IngredientRow = {
@@ -201,6 +205,9 @@ const fetchRecipeDetailUncached = async (
       pairSlug: master.pair_slug,
       language: lang,
       title: row.title,
+      // the detail page carries its own bilingual surfaces; the card-only
+      // sibling title is a listing concern (CARD-BILINGUAL-LAW).
+      otherTitle: null,
       slug: row.slug,
       excerpt: row.excerpt,
       imageUrl: master.image_url,
@@ -270,11 +277,19 @@ function cardOf(row: CardRow, lang: RecipeLanguage): RecipeSummary | null {
   const master = row.recipes;
   if (!master) return null;
   const per = perServingOf(master);
+  // CARD-BILINGUAL-LAW: the pair's sibling-language title (the AR twin
+  // under the EN listing and vice versa) — shown under the card's own
+  // title, smaller but readable, own dir. Absent = absent (never a
+  // fabricated translation).
+  const sibling = (master.recipe_versions ?? []).find(
+    (v) => v.language !== lang && typeof v.title === "string" && v.title,
+  );
   return {
     id: master.id,
     pairSlug: master.pair_slug,
     language: lang,
     title: row.title,
+    otherTitle: sibling?.title ?? null,
     slug: row.slug,
     excerpt: row.excerpt,
     imageUrl: master.image_url,
@@ -304,7 +319,8 @@ const listRecipeCardsUncached = async (lang: RecipeLanguage): Promise<RecipeSumm
         `title, slug, excerpt, published_at,
          recipes!inner(
            id, pair_slug, servings, prep_minutes, cook_minutes, image_url, image_alt_ar, image_alt_en,
-           nutrition_per_serving, cuisines, goals, diets, meal_types, budget_tier, updated_at
+           nutrition_per_serving, cuisines, goals, diets, meal_types, budget_tier, updated_at,
+           recipe_versions(language, title)
          )`,
       )
       .eq("language", lang)

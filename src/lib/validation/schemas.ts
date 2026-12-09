@@ -144,6 +144,24 @@ export const catalogBrowseQuerySchema = z.object({
     .enum(["0", "1"])
     .optional()
     .transform((v) => v !== "0"),
+  // TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»): the
+  // single-row reads behind ?add=catalog:<id> / ?add=library:<slug> — the
+  // diary's compose prefill and the meal planner's item add fetch ONE
+  // row by its stable id (or the curated library's slug). Same shape as
+  // the browse rows (additive), same honest 404 when the id/slug
+  // resolves to nothing.
+  id: z
+    .string()
+    .trim()
+    .max(200)
+    .regex(/^[a-z][a-z0-9_]{0,31}:[A-Za-z0-9._-]{1,160}$/)
+    .optional(),
+  slug: z
+    .string()
+    .trim()
+    .max(120)
+    .regex(/^[a-z0-9-]{1,120}$/)
+    .optional(),
 });
 
 // ── VERCEL-USAGE cleanup (2026-09-16): exerciseNameSchema removed with

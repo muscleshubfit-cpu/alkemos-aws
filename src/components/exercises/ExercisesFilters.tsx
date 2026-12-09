@@ -55,6 +55,12 @@ export function ExercisesFilters({
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
+      // LISTS-CARDS-DEEPLINKS (2026-12-10): a mount/back/forward (the
+      // input equals the URL's q) NEVER rewrites the URL — the
+      // historical always-replace bounced every shared ?page=N link
+      // back to page 1 (measured live on production). Only a REAL input
+      // change (which restarts from page 1) navigates.
+      if (search === query.q) return;
       const href = buildExercisesHref(base, { ...query, q: search, page: 1 });
       if (href !== window.location.pathname + window.location.search) {
         router.replace(href, { scroll: false });

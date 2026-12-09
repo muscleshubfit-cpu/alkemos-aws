@@ -119,8 +119,11 @@ describe("catalog detail pages — the structural laws", () => {
 
   it("the catalog tab links its rows to the detail pages (discovery law)", () => {
     const explorer = read("src/components/foods/CatalogExplorer.tsx");
-    expect(explorer).toContain("/foods/catalog/");
-    expect(explorer).toContain("encodeURIComponent(row.catalogId)");
+    // CATALOG-PAGINATION rewrite (2026-12-10): the row link is
+    // `${base}/catalog/<id>` — base carries /foods or /ar/foods (the
+    // FOODS-LIBRARY-VISIBILITY fix for the old double-path 404). The
+    // discovery LAW is unchanged: every row opens its detail page.
+    expect(explorer).toContain("${base}/catalog/${encodeURIComponent(row.catalogId)}");
     // the Arabic name rides the row (the bilingual-names law)
     expect(explorer).toContain("row.aliases");
     // fiber surfaces in the expanded row

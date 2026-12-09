@@ -25,7 +25,8 @@ is **proprietary and confidential** (see [License](#-license)).
 - **Exercise library** — 868 exercises with start/end position images
   (self-hosted WebP), bilingual names / instructions / tips in Modern Standard
   Arabic + English, filterable by muscle group, equipment, and level
-  (`src/lib/exercises.ts`)
+  (`src/lib/exercises.ts`); every card shows both language names (the
+  UI language first, the other beneath, independent text directions)
 - **Food database — THREE libraries on one page** (`/foods` + the `/ar`
   mirror, one shared `?q=` search box): the page's tab bar exposes each
   library on its own so a visitor always knows what exists and can reach
@@ -56,6 +57,29 @@ is **proprietary and confidential** (see [License](#-license)).
      the per-record source + accuracy-tier badges, and the authored
      recipe for the pack's composed dishes —
      `src/lib/catalog-food-detail.ts`).
+- **List pagination is numbered, URL-addressable, and honest** (the
+  2026-12-10 lists fix): every long list — the curated grid, the
+  Egypt/Arab tab, the open-catalog tab, the exercise library, the
+  recipes library — pages 20 items at a time through plain links
+  (`ServerPagination`), and the catalog tabs' filters (source group /
+  tier / category) live in the URL (`?csrc=&ctier=&ccat=&page=`) beside
+  the shared `?q=`, so any page of any filtered list is a shareable,
+  back-button-safe link. The catalog tabs fetch ONLY the current 20 rows
+  (no infinite scroll, no unbounded DOM). Item cards show the UI
+  language's name as the primary and the other language's name beneath
+  it — each with its own `dir` so the two scripts never collide — and
+  food cards surface the documented serving (e.g. `1 tbsp = 14g`) and
+  per-100g macros without expanding anything.
+- **Row actions carry the item itself** (the 2026-12-10 tool-deeplink
+  law): «Log it in your diary» opens `/diary?add=catalog:<id>` (or
+  `?add=library:<slug>`) and the diary's compose form comes up
+  prefilled with that food's data, id, and documented servings;
+  «Build a meal» opens the planner with the item already added to the
+  first meal. Guests bounce through `/auth?next=` with the full deep
+  link preserved, so the selected food survives the login hop
+  (`/api/catalog-foods?id=…&slug=…` serves the single-row reads;
+  `src/components/foods/CatalogExplorer.tsx` and the two detail clients
+  carry the links).
 - **Arabic search works across all three libraries** (query-side only —
   zero data is invented or renamed): the shared normalizer
   (`normalizeFoodText` in `src/lib/foods-shared.ts`) strips diacritics,

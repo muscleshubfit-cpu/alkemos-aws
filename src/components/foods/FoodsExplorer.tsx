@@ -464,9 +464,31 @@ export function FoodsExplorer({
                     <span className="text-[10px] font-medium text-[var(--muted-foreground)]">
                       {isAr ? CATEGORY_LABELS[food.category].ar : CATEGORY_LABELS[food.category].en}
                     </span>
-                    <h3 className="mt-1 text-sm font-semibold tracking-tight">
+                    {/* CARD-BILINGUAL-LAW (2026-12-10, owner order «تصميم بطاقات
+                        العناصر»): the UI language's name is the PRIMARY —
+                        clear size + weight — and the other language rides
+                        below it, smaller but readable, EACH with its own
+                        dir so the two scripts never collide. */}
+                    <h3
+                      className="mt-1 text-sm font-semibold tracking-tight"
+                      dir={isAr ? "rtl" : "ltr"}
+                    >
                       {isAr ? food.nameAr : food.nameEn}
                     </h3>
+                    <p
+                      className="mt-0.5 text-[11px] font-normal leading-snug text-[var(--muted-foreground)]"
+                      dir={isAr ? "ltr" : "rtl"}
+                    >
+                      {isAr ? food.nameEn : food.nameAr}
+                    </p>
+                    {/* The DOCUMENTED serving — visible on the card itself
+                        (owner order 2026-12-10: serving weight/size must
+                        not hide behind a click). Real data only. */}
+                    <p className="mt-1.5 text-[10px] font-normal leading-snug text-[var(--muted-foreground)]" dir={isAr ? "rtl" : "ltr"}>
+                      {isAr
+                        ? `${food.defaultServingAr} · ${food.defaultGrams} جم`
+                        : `${food.defaultServingEn} · ${food.defaultGrams}g`}
+                    </p>
                     {/* Macros per 100g — HOME-REFINE-286 (owner order):
                         all FOUR facts clearly labeled (Calories ·
                         Protein · Carbs · Fat) in the food detail
@@ -477,7 +499,7 @@ export function FoodsExplorer({
                     <div className="mt-2 grid grid-cols-2 gap-1">
                       <div className="rounded bg-white px-1.5 py-1 text-center">
                         <p className="text-xs font-semibold leading-tight text-[#0071e3]">{food.per100g.calories}</p>
-                        <p className="text-[9px] font-normal leading-tight text-[var(--muted-foreground)]">{isAr ? "سعرة" : "kcal"}</p>
+                        <p className="text-[9px] font-normal leading-tight text-[var(--muted-foreground)]">{isAr ? "سعرة/100جم" : "kcal/100g"}</p>
                       </div>
                       <div className="rounded bg-white px-1.5 py-1 text-center">
                         <p className="text-xs font-semibold leading-tight text-[#34c759]">{isAr ? `${food.per100g.protein} جم` : `${food.per100g.protein}g`}</p>

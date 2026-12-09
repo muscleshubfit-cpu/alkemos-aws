@@ -275,6 +275,7 @@ export function DiaryView() {
     }
   }, []);
 
+
   // debounced search over the unified route (Wave 1)
   useEffect(() => {
     if (!addOpen) return;
@@ -517,6 +518,85 @@ export function DiaryView() {
     setResults([]);
     setShowResults(false);
   };
+
+  // TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»): the
+  // row buttons' deep link — /diary?add=catalog:<id> (the food library's
+  // rows) or ?add=library:<slug> (the curated detail pages) opens the
+  // compose form with THIS food prefilled: its data, its id, and its
+  // documented serving ride the exact same pick() law as a search pick
+  // (source id frozen into the log, micros + serving options attached).
+  // One-shot: the param is stripped after the handoff so a refresh does
+  // not reopen the dialog. The auth bounce (LOGIN-FLOW-REPAIR-2) already
+  // preserves the full ?add= URL through /auth?next=, so the selected
+  // item survives the login hop.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const add = sp.get("add");
+    if (!add) return;
+    // strip the one-shot param (history.replaceState — no route change,
+    // no re-render)
+    sp.delete("add");
+    const qs = sp.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash,
+    );
+
+    const sep = add.indexOf(":");
+    const kind = sep > 0 ? add.slice(0, sep) : "";
+    const ref = sep > 0 ? add.slice(sep + 1) : "";
+    if (!ref || (kind !== "catalog" && kind !== "library")) return;
+
+    const url =
+      kind === "catalog"
+        ? `/api/catalog-foods?id=${encodeURIComponent(ref)}`
+        : `/api/catalog-foods?slug=${encodeURIComponent(ref)}&lang=${isAr ? "ar" : "en"}`;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          rows?: Array<{
+            name: string;
+            source: "local" | "catalog";
+            slug?: string;
+            catalogId?: string;
+            per100g: { calories: number; protein: number; carbs: number; fat: number };
+            defaultGrams?: number;
+            barcode?: string;
+            brand?: string;
+            servingOptions?: SearchResult["servingOptions"];
+            micros?: Record<string, number>;
+            accuracyTier?: number;
+          }>;
+        };
+        const row = data.rows?.[0];
+        if (cancelled || !row) return;
+        pick({
+          name: row.name,
+          source: row.source,
+          slug: row.slug,
+          catalogId: row.catalogId,
+          per100g: row.per100g,
+          defaultGrams: row.defaultGrams,
+          barcode: row.barcode,
+          brand: row.brand,
+          servingOptions: row.servingOptions,
+          micros: row.micros,
+          accuracyTier: row.accuracyTier,
+        });
+        setAddOpen(true);
+      } catch {
+        /* silent — the member can still add manually; never a fake prefill */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const save = async () => {
     if (!profile) return;

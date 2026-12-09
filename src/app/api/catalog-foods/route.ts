@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { catalogBrowseQuerySchema } from "@/lib/validation/schemas";
-import { browseFoodCatalog } from "@/lib/food-catalog-search";
+import { browseFoodCatalog, getCatalogFoodById } from "@/lib/food-catalog-search";
 import {
   CATALOG_TOTAL_ROWS,
   CATALOG_UNIQUE_NAMES,
 } from "@/lib/foods-shared";
+// TOOL-DEEPLINKS (2026-12-10): the curated-library half of the single-row
+// read (?slug=) — foods.ts is server-only (the 3.3MB array law), and this
+// route is server-side, so the lookup rides the same server-only module
+// the /foods/[slug] pages use.
+import { getFoodBySlug } from "@/lib/foods";
 
 /**
  * GET /api/catalog-foods — the Food Library's CATALOG tab read path
@@ -62,6 +67,8 @@ export async function GET(req: NextRequest) {
     tier: sp.get("tier") ?? undefined,
     category: sp.get("category") ?? undefined,
     withCount: sp.get("withCount") ?? undefined,
+    id: sp.get("id") ?? undefined,
+    slug: sp.get("slug") ?? undefined,
   });
   if (!parsed.success) {
     return NextResponse.json(
@@ -69,7 +76,92 @@ export async function GET(req: NextRequest) {
       { status: 400 },
     );
   }
-  const { q, page, limit, source, tier, category, withCount } = parsed.data;
+  const { q, page, limit, source, tier, category, withCount, id, slug } =
+    parsed.data;
+
+  // ── TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»):
+  // the single-row reads behind the row buttons' deep links
+  // (?add=catalog:<id> on /diary + /meal-planner, ?add=library:<slug>).
+  // ONE row by its stable id — same additive public shape as the browse
+  // rows (the diary's pick() and the planner's add consume it directly);
+  // the CURATED library's row by slug carries its own bilingual name and
+  // its documented serving (defaultServing + defaultGrams — never an
+  // invented weight). An id/slug that resolves to nothing is an honest
+  // 404 (the UI keeps its honest-failure law); the browse contract below
+  // is UNTOUCHED for every existing consumer.
+  if (id || slug) {
+    if (id) {
+      const row = await getCatalogFoodById(id);
+      if (!row) {
+        return NextResponse.json(
+          { error: "not_found" },
+          { status: 404, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      return NextResponse.json(
+        {
+          rows: [row],
+          total: 1,
+          page: 1,
+          limit: 1,
+          hasMore: false,
+          catalogTotal: CATALOG_TOTAL_ROWS,
+          uniqueNames: CATALOG_UNIQUE_NAMES,
+        },
+        { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+      );
+    }
+    const food = getFoodBySlug(slug!);
+    if (!food) {
+      return NextResponse.json(
+        { error: "not_found" },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    // The pick() contract: source "local" (the diary freezes it as
+    // "library"), name localized by ?lang=, the documented serving as
+    // the row's one serving option (its grams are the data's own
+    // defaultGrams — nothing invented).
+    const lang = sp.get("lang") === "ar" ? "ar" : "en";
+    return NextResponse.json(
+      {
+        rows: [
+          {
+            name: lang === "ar" ? food.nameAr : food.nameEn,
+            nameAr: food.nameAr,
+            nameEn: food.nameEn,
+            source: "local",
+            slug: food.slug,
+            per100g: {
+              calories: food.per100g.calories,
+              protein: food.per100g.protein,
+              carbs: food.per100g.carbs,
+              fat: food.per100g.fat,
+            },
+            fiber: food.per100g.fiber,
+            defaultGrams: food.defaultGrams,
+            servingOptions: [
+              {
+                id: "portion",
+                label: lang === "ar" ? food.defaultServingAr : food.defaultServingEn,
+                unit: lang === "ar" ? "حصة" : "portion",
+                grams: food.defaultGrams,
+                defaultAmount: 1,
+              },
+            ],
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 1,
+        hasMore: false,
+        catalogTotal: CATALOG_TOTAL_ROWS,
+        uniqueNames: CATALOG_UNIQUE_NAMES,
+      },
+      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+    );
+  }
+
 
   const isUnfilteredFirstPage =
     page === 1 && !q && !source && tier === undefined && !category;

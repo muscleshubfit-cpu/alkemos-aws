@@ -241,9 +241,23 @@ export function ExercisesExplorer({
                           {isAr ? LEVEL_LABELS[exercise.level].ar : LEVEL_LABELS[exercise.level].en}
                         </span>
                       </div>
-                      <h3 className="mt-2 text-lg font-semibold tracking-tight">
+                      {/* CARD-BILINGUAL-LAW (2026-12-10, owner order «تصميم
+                          بطاقات العناصر»): the UI language's name is the
+                          primary; the other language rides below, smaller
+                          but readable, each with its own dir — the same law
+                          as the food cards, one consistent pattern. */}
+                      <h3
+                        className="mt-2 text-lg font-semibold tracking-tight"
+                        dir={isAr ? "rtl" : "ltr"}
+                      >
                         {isAr ? exercise.nameAr : exercise.nameEn}
                       </h3>
+                      <p
+                        className="mt-0.5 text-xs font-normal leading-snug text-[var(--muted-foreground)]"
+                        dir={isAr ? "ltr" : "rtl"}
+                      >
+                        {isAr ? exercise.nameEn : exercise.nameAr}
+                      </p>
                       <p className="mt-1 text-xs font-normal text-[var(--muted-foreground)]">
                         {isAr ? "المعدات: " : "Equipment: "}
                         {isAr ? EQUIPMENT_LABELS[exercise.equipment].ar : EQUIPMENT_LABELS[exercise.equipment].en}

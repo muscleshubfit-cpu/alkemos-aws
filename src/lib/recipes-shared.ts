@@ -161,6 +161,11 @@ export type RecipeSummary = {
   pairSlug: string;
   language: RecipeLanguage;
   title: string;
+  /** CARD-BILINGUAL-LAW (2026-12-10, owner order «تصميم بطاقات العناصر»):
+   * the pair's OTHER-language title (the AR twin under the EN listing
+   * and vice versa) — rendered under the card's own title, smaller but
+   * readable, its own dir. null when the sibling carries no title. */
+  otherTitle: string | null;
   slug: string;
   excerpt: string;
   imageUrl: string | null;

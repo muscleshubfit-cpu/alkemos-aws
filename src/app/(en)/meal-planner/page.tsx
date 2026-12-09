@@ -208,6 +208,73 @@ export default function MealPlannerPage() {
     );
   };
 
+  // TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»): the
+  // food rows' «ابنِ وجبة» button lands here as ?add=catalog:<id> (or
+  // ?add=library:<slug> from the curated detail pages) — the food is
+  // fetched and ADDED to the first meal right away (the owner's law:
+  // the builder opens with the selected item already in), at the row's
+  // documented default grams (never an invented weight). One-shot: the
+  // param is stripped after the add so a refresh does not re-add.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const add = sp.get("add");
+    if (!add) return;
+    sp.delete("add");
+    const qs = sp.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash,
+    );
+
+    const sep = add.indexOf(":");
+    const kind = sep > 0 ? add.slice(0, sep) : "";
+    const ref = sep > 0 ? add.slice(sep + 1) : "";
+    if (!ref || (kind !== "catalog" && kind !== "library")) return;
+
+    const url =
+      kind === "catalog"
+        ? `/api/catalog-foods?id=${encodeURIComponent(ref)}`
+        : `/api/catalog-foods?slug=${encodeURIComponent(ref)}&lang=${isAr ? "ar" : "en"}`;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          rows?: Array<{
+            name: string;
+            source: "local" | "catalog";
+            per100g: Per100g;
+            defaultGrams?: number;
+          }>;
+        };
+        const row = data.rows?.[0];
+        if (cancelled || !row) return;
+        const meal = meals[0];
+        if (!meal) return;
+        addItemToMeal(meal.id, {
+          id: newId(),
+          name: row.name,
+          source: row.source === "local" ? "local" : "catalog",
+          grams: row.defaultGrams && row.defaultGrams > 0 ? row.defaultGrams : 100,
+          per100g: row.per100g,
+        });
+        toast.success(
+          isAr
+            ? `أُضيف «${row.name}» إلى «${meal.name}»`
+            : `Added "${row.name}" to "${meal.name}"`,
+        );
+      } catch {
+        /* silent — the planner stays usable; never a fake add */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const removeItemFromMeal = (mealId: string, itemId: string) => {
     setMeals(
       meals.map((m) =>
