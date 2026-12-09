@@ -11,7 +11,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: العبارة المضللة صُححت بالتمييز الدقيق (المسح متاح عبر مصادر الكتالوج والإدخال اليدوي؛ المكتبة المنسّقة نفسها بلا باركودات)، وصفر خلط آخر بالمستندات النشطة مع بقاء الحقائق التقنية والسجلات التاريخية سليمة، وكاناري يحرس عدم عودة التناقض على المجموعة النشطة بأكملها.
-- Push status: pushed — البوابات والنشر الحي بتقرير الجلسة.
+- Push status: مكتمل (d214682f على main): البوابات الخمس خضراء (quality #324 · anti-regression #716 · docs-parity #716 · migration-state #683 · deploy #342) والنشر حي متحقق — build-info=d214682f مطابق + الصفحات الحية 200 (الرئيسية · macro-tracker EN/AR · مقارنة MFP) وعبارة الباركود الحية سليمة بالنسختين (EN: «Yes — diary barcode scan (EAN/UPC, custom foods on miss)» · AR: «باركود باليومية»).
 - Commit SHA (optional, post-push): بقانون Phase 288 — الكوميت لا يحوي SHA خاصته؛ git log هو السجل الموثوق
 ---
 Task ID: LOGIN-FLOW-REPAIR-2-2026-12-09
