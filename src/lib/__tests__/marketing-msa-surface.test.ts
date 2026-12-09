@@ -850,7 +850,7 @@ describe("marketing-surface MSA (Phase 178 — §12.42)", () => {
     const mealPlanner = readFileSync("src/app/(en)/meal-planner/page.tsx", "utf8");
     // SITE-CONTENT-SYNC 2026-12-05: the planner's claim now names the
     // curated library AND the open catalog behind unified search.
-    expect(mealPlanner).toContain("8,162+ صنف غذائي فوقها كتالوج مفتوح بـ147,971 صفًا وبيانات منتجات حية، وتابع الماكروز");
+    expect(mealPlanner).toContain("8,162+ صنف غذائي فوقها كتالوج مفتوح بـ148,042 صفًا وبيانات منتجات حية، وتابع الماكروز");
     const arMealPlanner = readFileSync("src/app/(ar)/ar/meal-planner/layout.tsx", "utf8");
     expect(arMealPlanner).toContain("8,162+ صنف غذائي وتتبّع الماكروز");
     const foodDetail = readFileSync("src/app/(en)/foods/[slug]/FoodDetailClient.tsx", "utf8");

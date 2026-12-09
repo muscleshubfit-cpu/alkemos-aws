@@ -35,7 +35,21 @@ is **proprietary and confidential** (see [License](#-license)).
   [`docs/archive/FOOD-DATA-ARABIZATION-PLAN-2026-09-19.md`](./docs/archive/FOOD-DATA-ARABIZATION-PLAN-2026-09-19.md)).
   Curated foods also carry an editorial enrichment layer (unique intro,
   usage context, FAQ per food, bilingual, server-rendered
-  — `src/lib/foods-enrichment.ts`)
+  — `src/lib/foods-enrichment.ts`). Behind the library sits the **open
+  catalog** of openly-licensed records (USDA FoodData Central · Health
+  Canada CNF · Open Food Facts · curated packs), browsable from the same
+  page's second tab: quick search matches Arabic-script queries against the
+  catalog rows' Arabic aliases (`src/lib/food-catalog-search.ts`), every
+  record opens a public detail page (`/foods/catalog/[id]` + the `/ar`
+  mirror — bilingual names, per-100g values incl. fiber, a per-gram
+  nutrition calculator, the per-record source + accuracy-tier badges, and
+  the authored recipe for the pack's composed dishes —
+  `src/lib/catalog-food-detail.ts`), and the platform-authored **Egypt/Arab
+  curated CC0 pack** (two batches, `src/lib/egypt-food-pack.ts` +
+  `src/lib/egypt-food-pack-b2.ts`; the ledger:
+  [`scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md`](./scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md))
+  lands its bilingual Egyptian/Arab dishes, ingredients, sweets and
+  beverages into the catalog with documented sources row-by-row
 - **Workout programs** — structured, ready-to-follow programs for home,
   home-equipment, and gym, from beginner to advanced
   (`src/lib/workout-programs.ts`)
@@ -844,6 +858,19 @@ alkemos/
   the unified food search above (F1-أ — `src/lib/food-catalog-search.ts`):
   the logical merge with the private library happens at query time ONLY,
   never inside storage
+- **Egypt/Arab curated pack family (`food_catalog` rows, migrations
+  0142 + 0145 — F3-ج + its batch 2, FOODS-LIBRARY-COMPLETION)** — the
+  platform-authored bilingual CC0 pack lives INSIDE the open catalog under
+  ONE source family (`curated_egypt-arab-foods`): composed dishes carry
+  COMPUTED values (Σ ingredient × grams ÷ yield — the pure cores are the
+  single source of truth, canary-pinned to the landed migrations; the batch-2
+  explicit-sourceProvider adapter extension keeps both batch files one
+  family in every future catalog rebuild), documented straights anchor to
+  the library's USDA rows + Health Canada CNF, and the applied-migration
+  law keeps batch 1 (0142) byte-identical while batch 2 (0145) adds new
+  disjoint ids only. The detail pages resolve the `eg:` family OFFLINE
+  from the cores (zero build-time network); every other catalog id reads
+  through the public anon lens on demand.
 - **Library↔catalog merge map (`food_catalog_aliases` rows, migration
   0136 — Wave-2 item F3-د)** — the LOGICAL merge of the private Alkemos
   library with the imported open catalog, recorded as data-only alias

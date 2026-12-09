@@ -362,7 +362,7 @@ export default function ProfilePage() {
   const stats = [
     { icon: Dumbbell, label: isAr ? "تمارين" : "Exercises", value: `${EXERCISES_COUNT}+`, color: "#0071e3" },
     // FEATURE-DISCOVERY-REPAIR (2026-12-05): the stat names its LAYER —
-    // 8,162 is the CURATED library (the open catalog's 147,971 records
+    // 8,162 is the CURATED library (the open catalog's 148,042 records
     // are the second layer, stated on the foods page); never one number
     // posing as the whole food base.
     { icon: Apple, label: isAr ? "أطعمة منسقة" : "Curated foods", value: `${FOODS_COUNT.toLocaleString()}+`, color: "#34c759" },

@@ -2,15 +2,15 @@
  * catalog-browse-discovery.test.ts — FEATURE-DISCOVERY 2026-12-05 canary.
  *
  * The owner's order (independent review + implementation): the open
- * food catalog (147,971 records) becomes browsable/searchable from the
+ * food catalog (148,042 records) becomes browsable/searchable from the
  * Food Library page itself, with honest numbers and pagination.
  *
  * THREE LAYERS, one file (the food-library-merge pattern):
  *
  *   A. THE MEASURED CONSTANTS (the pinned display face): the exact
  *      numbers measured live on 2026-12-05 against production PostgREST
- *      with STABLE pagination (order=id, 148 × 1,000 rows): 147,971
- *      records · 128,988 distinct names (case-insensitive) · 35,450
+ *      with STABLE pagination (order=id, 148 × 1,000 rows): 148,042
+ *      records · 129,059 distinct names (case-insensitive) · 35,521
  *      categorized + 112,521 uncategorized = the total · the 4 source
  *      groups covering all 11 measured source codes · the 26 main
  *      categories (non-empty, bounded, positive counts). A future
@@ -64,15 +64,15 @@ import { resolve } from "node:path";
 
 describe("A. catalog constants — the measured display face (2026-12-05)", () => {
   it("pins the exact measured numbers (records vs unique names — they differ)", () => {
-    expect(CATALOG_TOTAL_ROWS).toBe(147_971);
-    expect(CATALOG_UNIQUE_NAMES).toBe(128_988);
+    expect(CATALOG_TOTAL_ROWS).toBe(148_042);
+    expect(CATALOG_UNIQUE_NAMES).toBe(129_059);
     // The owner's law: show BOTH numbers because they differ.
     expect(CATALOG_UNIQUE_NAMES).not.toBe(CATALOG_TOTAL_ROWS);
     expect(CATALOG_UNIQUE_NAMES).toBeLessThan(CATALOG_TOTAL_ROWS);
   });
 
   it("categorized + uncategorized = the total (the honest split)", () => {
-    expect(CATALOG_CATEGORIZED_ROWS).toBe(35_450);
+    expect(CATALOG_CATEGORIZED_ROWS).toBe(35_521);
     expect(CATALOG_UNCATEGORIZED_ROWS).toBe(112_521);
     expect(CATALOG_CATEGORIZED_ROWS + CATALOG_UNCATEGORIZED_ROWS).toBe(
       CATALOG_TOTAL_ROWS,
@@ -252,8 +252,8 @@ describe("A2. nutrition-tools cluster — the discovery single source (9 cards)"
     // The library card's description carries the catalog record count
     // (derived from the pinned constant — no hardcoded drift).
     const lib = NUTRITION_TOOLS.find((t) => t.nameEn === "Food Library & Open Catalog")!;
-    expect(lib.descAr).toContain("147,971");
-    expect(lib.descEn).toContain("147,971");
+    expect(lib.descAr).toContain("148,042");
+    expect(lib.descEn).toContain("148,042");
   });
 
   it("the app-shell href law: diary/profile NEVER get an /ar prefix (no 404s)", () => {
@@ -345,7 +345,7 @@ describe("A3. the source distribution — every source counted, the sum is the t
   it("the 11 measured source counts sum to CATALOG_TOTAL_ROWS exactly", () => {
     expect(Object.keys(CATALOG_SOURCE_COUNTS)).toHaveLength(11);
     const sum = Object.values(CATALOG_SOURCE_COUNTS).reduce((a, b) => a + b, 0);
-    expect(sum).toBe(CATALOG_TOTAL_ROWS); // 147,971 — zero unexplained rows
+    expect(sum).toBe(CATALOG_TOTAL_ROWS); // 148,042 — zero unexplained rows
   });
 
   it("every source-group value carries a measured count (no group value uncounted)", () => {
@@ -365,7 +365,7 @@ describe("A3. the source distribution — every source counted, the sum is the t
     expect(CATALOG_SOURCE_GROUP_TOTALS.off).toBe(112_315);
     expect(CATALOG_SOURCE_GROUP_TOTALS.usda).toBe(32_044);
     expect(CATALOG_SOURCE_GROUP_TOTALS.cnf).toBe(3_076);
-    expect(CATALOG_SOURCE_GROUP_TOTALS.curated).toBe(536);
+    expect(CATALOG_SOURCE_GROUP_TOTALS.curated).toBe(607); // 303 egypt (b1+b2) + 206 ph + 34 asian + 40 chains + 24 global
     // …and the four group totals also sum to the total.
     expect(
       CATALOG_SOURCE_GROUP_TOTALS.off +
@@ -536,7 +536,7 @@ describe("B. browseFoodCatalog — the paginated read path", () => {
       "fetch",
       vi.fn(async (url: string, init: RequestInit) => {
         calls.push({ url, init });
-        return okResponse([SAMPLE_ROW], "0-0/147971");
+        return okResponse([SAMPLE_ROW], "0-0/148042");
       }),
     );
     const r = await browseFoodCatalog({
@@ -673,8 +673,8 @@ describe("C. /api/catalog-foods — the route law", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.total).toBe(CATALOG_TOTAL_ROWS);
-    expect(body.catalogTotal).toBe(147_971);
-    expect(body.uniqueNames).toBe(128_988);
+    expect(body.catalogTotal).toBe(148_042);
+    expect(body.uniqueNames).toBe(129_059);
     expect(body.hasMore).toBe(true);
     expect(body.rows).toHaveLength(20);
     expect(res.headers.get("Cache-Control")).toContain("s-maxage=60");

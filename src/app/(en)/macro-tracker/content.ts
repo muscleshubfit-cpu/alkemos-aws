@@ -28,7 +28,7 @@ export const MACRO_TRACKER_FAQ_EN: Array<{ q: string; a: string }> = [
   },
   {
     q: "Does Alkemos have a daily food diary?",
-    a: "Yes — with a free account. The member food diary logs what you actually ate, searches the 8,162+ curated library plus a 147,971-row open catalog, and scans barcodes. Paid tiers add AI meal-photo scanning and nutrition-label OCR. This page's tools — the calculator and the meal planner — stay planning-level and work fully without an account.",
+    a: "Yes — with a free account. The member food diary logs what you actually ate, searches the 8,162+ curated library plus a 148,042-row open catalog, and scans barcodes. Paid tiers add AI meal-photo scanning and nutrition-label OCR. This page's tools — the calculator and the meal planner — stay planning-level and work fully without an account.",
   },
   {
     q: "How do I calculate my macro targets?",
@@ -59,7 +59,7 @@ export const MACRO_TRACKER_FAQ_AR: Array<{ q: string; a: string }> = [
   },
   {
     q: "هل لدى Alkemos يوميات طعام يومية؟",
-    a: "نعم — بحساب مجاني. يوميات العضو تسجّل ما أكلته فعلًا، وتبحث في مكتبة منسّقة بـ8,162+ صنف وكتالوج مفتوح بـ147,971 صفًا، وتدعم مسح الباركود. والاشتراكات المدفوعة تضيف مسح صورة الوجبة ومسح ملصق التغذية بالذكاء الاصطناعي. أما أدوات هذه الصفحة — الحاسبة ومخطط الوجبات — فتبقى أدوات تخطيط تعمل كاملة بلا حساب.",
+    a: "نعم — بحساب مجاني. يوميات العضو تسجّل ما أكلته فعلًا، وتبحث في مكتبة منسّقة بـ8,162+ صنف وكتالوج مفتوح بـ148,042 صفًا، وتدعم مسح الباركود. والاشتراكات المدفوعة تضيف مسح صورة الوجبة ومسح ملصق التغذية بالذكاء الاصطناعي. أما أدوات هذه الصفحة — الحاسبة ومخطط الوجبات — فتبقى أدوات تخطيط تعمل كاملة بلا حساب.",
   },
   {
     q: "كيف أحسب أهداف الماكروز؟",

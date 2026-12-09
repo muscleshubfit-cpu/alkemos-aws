@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
  * THE LAW: the ACTIVE docs (registry-LIVE content-strategy + SEO-GEO
  * master plan + the future-phase investor master) present the CURRENT
  * counts only — curated library 8,162 (FOODS_COUNT) and open catalog
- * 147,971 records (CATALOG_TOTAL_ROWS, a separate layer). The retired
+ * 148,042 records (CATALOG_TOTAL_ROWS, a separate layer). The retired
  * 8,830 pre-deletion total may appear ONLY inside explicitly-marked
  * historical context («تاريخي» / pre-deletion). Dated audit folders
  * (docs/archive, the dated seo audit folders, worklog history) are historical
@@ -29,7 +29,7 @@ describe("docs-count-unification (2026-12-09 — active docs carry the CURRENT f
   it.each(ACTIVE_DOCS)("%s carries the curated-library count and the open-catalog layer", (rel, count) => {
     const src = readFileSync(rel, "utf8");
     expect(src).toContain(count);
-    expect(src).toContain("147,971");
+    expect(src).toContain("148,042");
   });
 
   it.each(ACTIVE_DOCS)("%s never presents the retired 8,830 as a CURRENT count", (rel) => {

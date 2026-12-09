@@ -99,7 +99,7 @@ export default function DataCreditsArPage() {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: "Alkemos Open Food Catalog",
-    description: `كتالوج الأطعمة المفتوح (ODbL-1.0) خلف بحث Alkemos: 147,971 صفًا مجمّعة من USDA FoodData Central‏ (CC0) وHealth Canada CNF‏ (OGL-Canada 2.0) وOpen Food Facts‏ (ODbL) وحزم إقليمية منسّقة. المصادر والتراخيص موثقة في ${URL}.`,
+    description: `كتالوج الأطعمة المفتوح (ODbL-1.0) خلف بحث Alkemos: 148,042 صفًا مجمّعة من USDA FoodData Central‏ (CC0) وHealth Canada CNF‏ (OGL-Canada 2.0) وOpen Food Facts‏ (ODbL) وحزم إقليمية منسّقة. المصادر والتراخيص موثقة في ${URL}.`,
     url: URL,
     creator: getOrganizationSchema("ar"),
     license: "https://opendatacommons.org/licenses/odbl/1-0/",
@@ -129,7 +129,7 @@ export default function DataCreditsArPage() {
             {META.h1Ar}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            توثيق مرجعي · نُشر {PUBLISHED} · الكتالوج المفتوح: 147,971 صفًا · المكتبة المنسّقة: 8,162 صنفًا
+            توثيق مرجعي · نُشر {PUBLISHED} · الكتالوج المفتوح: 148,042 صفًا · المكتبة المنسّقة: 8,162 صنفًا
           </p>
           <p className="mt-6 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] md:text-xl">
             {META.introAr}

@@ -99,6 +99,9 @@ export type CatalogFoodRow = {
   accuracyTier?: number;
   /** additive — a sane default portion in grams (100 for per-100g rows). */
   defaultGrams?: number;
+  /** additive — fiber per 100g when the row documents it (the honest
+   * per-100g contract: fiber rides along wherever the source recorded it). */
+  fiber?: number;
 };
 
 export type ServingOption = {
@@ -482,11 +485,115 @@ export async function lookupCatalogBarcode(
 }
 
 // ────────────────────────────────────────────────────────────────────────────
+// A0. FOODS-LIBRARY-COMPLETION (2026-12-09) — the Arabic-script token law
+//     (shared by searchFoodCatalog + browseFoodCatalog) + the by-id read
+//     for the catalog detail pages.
+// ────────────────────────────────────────────────────────────────────────────
+
+const ARABIC_SCRIPT_RE = /[\u0600-\u06FF]/;
+
+/** Does this raw token carry Arabic script? (The language gate — NOT the
+ * in-memory Arabic normalizer: the DB values are raw strings, so the
+ * DB-side matching stays raw too.) */
+export function tokenHasArabicScript(t: string): boolean {
+  return ARABIC_SCRIPT_RE.test(t);
+}
+
+/** The curated-pack source values — the ONLY catalog rows that carry
+ * Arabic-script aliases (the Egypt/Arab pack family lands its Arabic names
+ * in `aliases`; every other source's names and aliases are Latin). Scoping
+ * the aliases ILIKE to this subset keeps the scan bounded with ZERO recall
+ * loss: no row outside it can ever match an Arabic token. */
+const ARABIC_ALIAS_SOURCE_VALUES =
+  CATALOG_SOURCE_GROUPS.find((g) => g.id === "curated")?.values ?? [];
+
+/** One token's PostgREST condition: Latin tokens AND against `name` (the
+ * trigram-indexed historical law, unchanged); Arabic tokens OR across
+ * `name` + `aliases` (the alias column carries the pack's Arabic names) —
+ * in the FUNCTION form `or(...)` (this Supabase PostgREST build REJECTS
+ * `or=(...)` nested inside `and=(...)`: PGRST100 — the form was measured
+ * live 2026-12-09; `or(...)` parses and serves). */
+export function catalogTokenPredicatePart(t: string): string {
+  if (tokenHasArabicScript(t)) {
+    return `or(name.ilike.*${t}*,aliases.ilike.*${t}*)`;
+  }
+  return `name.ilike.*${t}*`;
+}
+
+/** A catalog id is `[namespace]:[legacy-id]` (the F3-а contract: eg:/usda:/
+ * off:/cnf:/staple:/alkemos:/curated: …). The validator is the ONLY gate
+ * the detail pages trust — anything else is an honest 404, never a
+ * wildcard scan. */
+export function isValidCatalogId(id: string): boolean {
+  return (
+    typeof id === "string" &&
+    id.length > 0 &&
+    id.length <= 200 &&
+    /^[a-z][a-z0-9_]{0,31}:[A-Za-z0-9._-]{1,160}$/.test(id)
+  );
+}
+
+/** The detail-page read's public shape: a catalog row plus the display-only
+ * fields (the raw source code · the Arabic-name aliases · category · region). */
+export type CatalogFoodDetail = CatalogFoodRow & {
+  sourceCode?: string;
+  region?: string | null;
+  category?: string | null;
+  aliases?: string[];
+};
+
+/** One catalog row by its stable id — the same public anon lens (RLS public
+ * read, migration 0123) the search halves use, plus the display-only
+ * columns. Silent-fail: null on env missing / network / non-2xx / bad id
+ * (the detail page renders an honest 404, never an empty 200). */
+export async function getCatalogFoodById(
+  id: string,
+  timeoutMs = 4000,
+): Promise<CatalogFoodDetail | null> {
+  if (!isValidCatalogId(id)) return null;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  if (!url || !anonKey || !url.startsWith("http")) return null;
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/food_catalog?select=${CATALOG_SELECT},region,category,aliases&id=eq.${encodeURIComponent(id)}&limit=1`,
+      {
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${anonKey}`,
+          Accept: "application/json",
+        },
+      },
+    );
+    if (!res.ok) return null;
+    const body: unknown = await res.json();
+    if (!Array.isArray(body) || body.length === 0) return null;
+    const dbRow = body[0] as CatalogDbRow;
+    const mapped = mapCatalogRow(dbRow);
+    if (!mapped) return null;
+    const detail = mapped as CatalogFoodDetail;
+    detail.sourceCode = typeof dbRow.source === "string" ? dbRow.source : undefined;
+    detail.region = typeof dbRow.region === "string" ? dbRow.region : null;
+    detail.category = typeof dbRow.category === "string" ? dbRow.category : null;
+    if (typeof dbRow.aliases === "string" && dbRow.aliases.trim().length > 0) {
+      detail.aliases = dbRow.aliases.split(" | ").filter(Boolean);
+    }
+    return detail;
+  } catch {
+    return null; // silent-fail law — the page renders an honest 404
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
 // A. searchFoodCatalog — the PostgREST read path
 // ────────────────────────────────────────────────────────────────────────────
 
 /** The catalog columns this module reads (a SUBSET of the 21-column F3-a
- * contract — everything the response mapping + dedup channels need). */
+ * contract — everything the response mapping + dedup channels need).
+ * FOODS-LIBRARY-COMPLETION (2026-12-09): fiber joined the SELECT — the
+ * per-100g rows document it, the diary freeze supports it, and the detail
+ * pages surface it (additive field, zero contract break). */
 const CATALOG_SELECT = [
   "id",
   "barcode",
@@ -502,6 +609,7 @@ const CATALOG_SELECT = [
   "protein",
   "carbs",
   "fat",
+  "fiber",
   "micronutrients_json",
   "serving_options_json",
   "search_rank",
@@ -523,9 +631,14 @@ type CatalogDbRow = {
   protein: number;
   carbs: number;
   fat: number;
+  fiber: number | null;
   micronutrients_json: string;
   serving_options_json: string;
   search_rank: number;
+  // present on the detail/browse reads (not the CATALOG_SELECT contract)
+  region?: string | null;
+  category?: string | null;
+  aliases?: string | null;
 };
 
 export type SearchFoodCatalogOptions = {
@@ -566,9 +679,26 @@ export async function searchFoodCatalog(
   // The trigram gate: at least one token long enough to extract a trigram.
   if (!tokens.some((t) => t.length >= 3)) return [];
 
+  // FOODS-LIBRARY-COMPLETION (2026-12-09) — the Arabic half: Arabic-script
+  // tokens also match the curated pack rows' `aliases` column (the Egypt/Arab
+  // pack family lands its Arabic names there). Zero recall is lost by scoping
+  // to the curated sources — no other row carries an Arabic alias — and the
+  // scan stays bounded (a few hundred curated rows, never a full-table
+  // ILIKE). The pure-Latin path below is byte-identical to the historical law.
+  const hasArabic = tokens.some(tokenHasArabicScript);
+
   const params = new URLSearchParams();
   params.set("select", CATALOG_SELECT);
-  if (tokens.length === 1) {
+  if (hasArabic) {
+    params.set(
+      "source",
+      `in.(${ARABIC_ALIAS_SOURCE_VALUES.map((v) => `"${v}"`).join(",")})`,
+    );
+    params.set(
+      "and",
+      "(" + tokens.map((t) => catalogTokenPredicatePart(t)).join(",") + ")",
+    );
+  } else if (tokens.length === 1) {
     params.set("name", `ilike.*${tokens[0]}*`);
   } else {
     params.set(
@@ -615,6 +745,10 @@ export async function searchFoodCatalog(
 export type CatalogBrowseRow = CatalogFoodRow & {
   category?: string | null;
   sourceCode?: string;
+  /** FOODS-LIBRARY-COMPLETION (2026-12-09) — display-only: the row's
+   * aliases, split from the ' | '-joined column (the Egypt/Arab pack's
+   * Arabic name rides first). Present only when the row carries any. */
+  aliases?: string[];
 };
 
 export type BrowseFoodCatalogOptions = {
@@ -718,17 +852,33 @@ export async function browseFoodCatalog(
     return { ...empty, total: opts.withCount === false ? null : 0 };
   }
 
+  // FOODS-LIBRARY-COMPLETION (2026-12-09): the Arabic-script half — the
+  // same shared token law as searchFoodCatalog. Arabic aliases live ONLY
+  // on the curated pack rows, so an Arabic query under a NON-curated source
+  // filter is honestly empty (never a scan), and an Arabic query with no
+  // source filter is scoped to the curated subset (bounded, zero recall
+  // loss). Pure-Latin queries keep the historical predicate byte-identical.
+  const hasArabic = tokens.some(tokenHasArabicScript);
+  if (hasArabic && sourceGroup && sourceGroup.id !== "curated") {
+    return { ...empty, total: opts.withCount === false ? null : 0 };
+  }
+
   const andParts: string[] = [];
   if (hasQuery) {
-    for (const t of tokens) andParts.push(`name.ilike.*${t}*`);
+    for (const t of tokens) andParts.push(catalogTokenPredicatePart(t));
   }
   if (tier !== undefined) andParts.push(`accuracy_tier.eq.${tier}`);
   if (category !== undefined) andParts.push(`category.eq.${category}`);
 
   const params = new URLSearchParams();
-  params.set("select", CATALOG_SELECT + ",category");
+  params.set("select", CATALOG_SELECT + ",category,aliases");
   if (sourceGroup) {
     params.set("source", `in.(${sourceGroup.values.map((v) => `"${v}"`).join(",")})`);
+  } else if (hasArabic) {
+    params.set(
+      "source",
+      `in.(${ARABIC_ALIAS_SOURCE_VALUES.map((v) => `"${v}"`).join(",")})`,
+    );
   }
   if (andParts.length > 0) params.set("and", `(${andParts.join(",")})`);
   params.set("order", "accuracy_tier.asc,search_rank.desc,name.asc");
@@ -769,6 +919,12 @@ export async function browseFoodCatalog(
       const dbRow = raw as CatalogDbRow & { category?: string | null };
       browseRow.category = dbRow.category ?? null;
       browseRow.sourceCode = typeof dbRow.source === "string" ? dbRow.source : undefined;
+      // FOODS-LIBRARY-COMPLETION (2026-12-09): the Arabic-name aliases ride
+      // along display-only (additive — the browse row shows the Arabic name
+      // beside the Latin one; the unified-search rows stay untouched).
+      if (typeof dbRow.aliases === "string" && dbRow.aliases.trim().length > 0) {
+        browseRow.aliases = dbRow.aliases.split(" | ").filter(Boolean);
+      }
       rows.push(browseRow);
     }
     // FEATURE-DISCOVERY-REPAIR (2026-12-05): the pagination decision rides
@@ -806,6 +962,7 @@ function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
   let protein = Number(row.protein);
   let carbs = Number(row.carbs);
   let fat = Number(row.fat);
+  let fiber = Number(row.fiber);
   if (row.basis === "serving") {
     const w = Number(row.serving_weight_grams);
     if (!Number.isFinite(w) || w <= 0) return null; // unscaleable — skip honestly
@@ -813,6 +970,7 @@ function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
     protein = (protein / w) * 100;
     carbs = (carbs / w) * 100;
     fat = (fat / w) * 100;
+    fiber = (fiber / w) * 100;
   }
   const round1 = (x: number) => Math.round(x * 10) / 10;
   const out: CatalogFoodRow = {
@@ -825,6 +983,9 @@ function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
       fat: round1(fat),
     },
   };
+  // FOODS-LIBRARY-COMPLETION (2026-12-09): fiber rides along additively —
+  // only when the row documents a finite value (absent means absent).
+  if (Number.isFinite(fiber) && fiber > 0) out.fiber = round1(fiber);
   const barcode = normalizeBarcode(row.barcode);
   if (barcode) out.barcode = barcode;
   if (row.brand) out.brand = row.brand;

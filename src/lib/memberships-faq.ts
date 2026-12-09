@@ -66,7 +66,7 @@ export const MEMBERSHIPS_FAQ: Record<"en" | "ar", MembershipsFaqItem[]> = {
     // every number from the implemented quotas (tier-limits.ts).
     {
       q: "What do I get with the food diary and barcode scanning?",
-      a: "Every signed-in member — free accounts included — gets the daily food diary: log meals across four periods with per-day calorie and macro totals, and scan product barcodes (EAN/UPC) while adding entries. The diary rides the unified food search, which also reaches a 147,971-row open catalog plus live product data.",
+      a: "Every signed-in member — free accounts included — gets the daily food diary: log meals across four periods with per-day calorie and macro totals, and scan product barcodes (EAN/UPC) while adding entries. The diary rides the unified food search, which also reaches a 148,042-row open catalog plus live product data.",
     },
     {
       q: "What is the AI meal-photo scan quota?",
@@ -116,7 +116,7 @@ export const MEMBERSHIPS_FAQ: Record<"en" | "ar", MembershipsFaqItem[]> = {
     // الحصص المنفذة (tier-limits.ts) لا مختلقة.
     {
       q: "ماذا أحصل عليه من يومية الطعام ومسح الباركود؟",
-      a: "كل عضو مسجّل الدخول — والمجانيون كذلك — يحصل على يومية الطعام اليومية: سجّل وجباتك في أربع فترات مع مجاميع السعرات والماكروز لكل يوم، وامسح باركود المنتجات (EAN/UPC) أثناء إضافة المدخلات. وتعمل اليومية فوق البحث الموحد للأطعمة، الذي يصل أيضًا إلى كتالوج مفتوح بـ147,971 صفًا مع بيانات منتجات حية.",
+      a: "كل عضو مسجّل الدخول — والمجانيون كذلك — يحصل على يومية الطعام اليومية: سجّل وجباتك في أربع فترات مع مجاميع السعرات والماكروز لكل يوم، وامسح باركود المنتجات (EAN/UPC) أثناء إضافة المدخلات. وتعمل اليومية فوق البحث الموحد للأطعمة، الذي يصل أيضًا إلى كتالوج مفتوح بـ148,042 صفًا مع بيانات منتجات حية.",
     },
     {
       q: "كم حصة مسح صورة الوجبة بالذكاء الاصطناعي؟",

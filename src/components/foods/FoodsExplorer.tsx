@@ -134,7 +134,7 @@ export function FoodsExplorer({
           {/* FEATURE-DISCOVERY-REPAIR (2026-12-05): the honest LAYERED
               counts — the curated library and the open catalog are two
               different layers and never one "total foods" claim; the
-              catalog's unique-name count (128,988) differs from its
+              catalog's unique-name count (129,059) differs from its
               record count and both are stated. */}
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)] opacity-80">
             {isAr ? (
@@ -376,7 +376,7 @@ export function FoodsExplorer({
             </p>
             {/* FEATURE-DISCOVERY: the unified-search bridge — a curated
                 miss gets one honest suggestion: the same query against
-                the open catalog (147,971 records). */}
+                the open catalog (148,042 records). */}
             {query.q !== "" && (
               <Link
                 href={buildFoodsHref(base, query, { tab: "catalog", page: 1 })}

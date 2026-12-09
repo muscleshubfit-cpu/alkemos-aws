@@ -11,7 +11,7 @@
  * changes in the same frame (the docs-parity convention).
  *
  * HONESTY LAWS (the ledger's own):
- *   - The open catalog (public.food_catalog, 147,971 live rows) is stored
+ *   - The open catalog (public.food_catalog, 148,042 live rows) is stored
  *     SEPARATE from the private curated library (8,162 foods) — the D-2
  *     separation. The page states both layers plainly.
  *   - Serving search results through the site is NOT distribution of the
@@ -99,8 +99,8 @@ export const DATA_CREDIT_SOURCES: readonly DataCreditSource[] = [
     nameAr: "الحزم الإقليمية المنسّقة (ومنها حزمة الأطعمة المصرية/العربية من Alkemos)",
     licenseEn: "ODbL-1.0 / CC0 — per pack",
     licenseAr: "حسب كل حزمة: رخصة قواعد البيانات المفتوحة (ODbL-1.0) أو النطاق العام (CC0)",
-    useEn: "Region-tuned rows: the Egyptian/Arab pack is authored by the Alkemos team (232 foods) from documented sources and released CC0 — see the note below.",
-    useAr: "صفوف مضبوطة إقليميًا: حزمة الأطعمة المصرية/العربية ألّفها فريق Alkemos (232 صنفًا) من مصادر موثقة وأُصدرت برخصة النطاق العام (CC0) — انظر الملاحظة أدناه.",
+    useEn: "Region-tuned rows: the Egyptian/Arab pack is authored by the Alkemos team (303 foods, two batches) from documented sources and released CC0 — see the note below.",
+    useAr: "صفوف مضبوطة إقليميًا: حزمة الأطعمة المصرية/العربية ألّفها فريق Alkemos (303 أصناف على دفعتين) من مصادر موثقة وأُصدرت برخصة النطاق العام (CC0) — انظر الملاحظة أدناه.",
     attributionEn: "Per pack — see each pack's own attribution.",
     attributionAr: "حسب كل حزمة — لكل حزمة إسنادها الخاص.",
   },
@@ -112,11 +112,11 @@ export const DATA_CREDITS_SECTIONS = [
     headingEn: "Two layers behind every search",
     headingAr: "طبقتان خلف كل عملية بحث",
     paragraphsEn: [
-      "Layer one is the Alkemos curated library: 8,162 foods hand-curated and bilingual, owned and maintained by the platform — it wins any overlap in search results. Layer two is the open catalog: 147,971 rows compiled from the openly-licensed databases credited on this page, stored in its own table, and always shown with the source layer and accuracy tier it came from. Live product data can additionally be fetched during search and barcode scans.",
+      "Layer one is the Alkemos curated library: 8,162 foods hand-curated and bilingual, owned and maintained by the platform — it wins any overlap in search results. Layer two is the open catalog: 148,042 rows compiled from the openly-licensed databases credited on this page, stored in its own table, and always shown with the source layer and accuracy tier it came from. Live product data can additionally be fetched during search and barcode scans.",
       "The two layers never mix in storage. The open catalog lives in its own table with its own license scope, and the private library stays platform property — search results merge them only at the query level, so every row you see still knows where it came from.",
     ],
     paragraphsAr: [
-      "الطبقة الأولى هي مكتبة Alkemos المنسّقة: 8,162 صنفًا منتقى يدويًا وثنائي اللغة، تملكه المنصة وتصونه — وهي تسبق أي تعارض في نتائج البحث. والطبقة الثانية هي الكتالوج المفتوح: 147,971 صفًا مجمّعة من قواعد البيانات العامة المرخّصة بانفتاح والمُسندة في هذه الصفحة، مخزنة في جدولها الخاص، وتُعرض دائمًا مع طبقة المصدر ومستوى الدقة اللذين جاءت منهما. ويمكن إضافة بيانات المنتجات الحية أثناء البحث ومسح الباركود.",
+      "الطبقة الأولى هي مكتبة Alkemos المنسّقة: 8,162 صنفًا منتقى يدويًا وثنائي اللغة، تملكه المنصة وتصونه — وهي تسبق أي تعارض في نتائج البحث. والطبقة الثانية هي الكتالوج المفتوح: 148,042 صفًا مجمّعة من قواعد البيانات العامة المرخّصة بانفتاح والمُسندة في هذه الصفحة، مخزنة في جدولها الخاص، وتُعرض دائمًا مع طبقة المصدر ومستوى الدقة اللذين جاءت منهما. ويمكن إضافة بيانات المنتجات الحية أثناء البحث ومسح الباركود.",
       "الطبقتان لا تختلطان في التخزين أبدًا. الكتالوج المفتوح يعيش في جدوله الخاص بنطاق رخصه، والمكتبة الخاصة تبقى ملكًا للمنصة — دمج النتائج يقع في طبقة الاستعلام وحدها، فكل صف تراه يبقى عارفًا من أين جاء.",
     ],
   },
@@ -136,11 +136,11 @@ export const DATA_CREDITS_SECTIONS = [
     headingEn: "The Egyptian/Arab pack — authored here, released CC0",
     headingAr: "حزمة الأطعمة المصرية/العربية — مؤلَّفة هنا ومُصدرة برخصة النطاق العام (CC0)",
     paragraphsEn: [
-      "The 232-food Egyptian/Arab pack was authored by the Alkemos team, not copied: composition figures for composed dishes were computed ingredient-by-ingredient from documented sources (the platform's own nutrient reference, USDA equivalents), with live Open Food Facts used only as an independent verification reference on a sample — zero rows copied from it. The pack is dedicated to the public domain under CC0 1.0 by its authors.",
+      "The 303-food Egyptian/Arab pack (authored in two batches) was authored by the Alkemos team, not copied: composition figures for composed dishes were computed ingredient-by-ingredient from documented sources (the platform's own nutrient reference, USDA equivalents), with live Open Food Facts used only as an independent verification reference on a sample — zero rows copied from it. The pack is dedicated to the public domain under CC0 1.0 by its authors.",
       "For the people who cook and eat these foods every day, that means the numbers on koshari, molokhia, feteer and 229 more carry a documented, citable provenance — in Arabic and English.",
     ],
     paragraphsAr: [
-      "حزمة الأطعمة المصرية/العربية (232 صنفًا) ألّفها فريق Alkemos ولم تُنسخ: قيم التركيب للأطباق المركّبة حُسبت مكونًا بمكون من مصادر موثقة (مرجع المغذيات الخاص بالمنصة ومكافئات وزارة الزراعة الأمريكية (USDA))، واستُخدمت منصة المنتجات الغذائية المفتوحة (Open Food Facts) مرجعَ تحقق مستقلًا على عينة فقط — صفر صفوف منسوخة منها. والحزمة مهداة إلى النطاق العام برخصة النطاق العام (CC0 1.0) من مؤلفيها.",
+      "حزمة الأطعمة المصرية/العربية (303 أصناف على دفعتين) ألّفها فريق Alkemos ولم تُنسخ: قيم التركيب للأطباق المركّبة حُسبت مكونًا بمكون من مصادر موثقة (مرجع المغذيات الخاص بالمنصة ومكافئات وزارة الزراعة الأمريكية (USDA))، واستُخدمت منصة المنتجات الغذائية المفتوحة (Open Food Facts) مرجعَ تحقق مستقلًا على عينة فقط — صفر صفوف منسوخة منها. والحزمة مهداة إلى النطاق العام برخصة النطاق العام (CC0 1.0) من مؤلفيها.",
       "لكل من يطهو هذه الأطعمة ويتناولها يوميًا، هذا يعني أن أرقام الكشري والملوخية والفطير و229 صنفًا غيرها تحمل مصدرًا موثقًا قابلًا للاستشهاد — بالعربية والإنجليزية.",
     ],
   },
@@ -162,7 +162,7 @@ export const DATA_CREDITS_SECTIONS = [
 export const DATA_CREDITS_FAQ_EN: ReadonlyArray<{ q: string; a: string }> = [
   {
     q: "Is the food catalog on Alkemos open data?",
-    a: "The open catalog layer (147,971 rows) is — an ODbL-1.0 Open Database compiled from USDA FoodData Central, Health Canada CNF, Open Food Facts, and curated regional packs. The curated Alkemos library (8,162 foods) is separate and platform-owned. The two live in different tables and never mix in storage.",
+    a: "The open catalog layer (148,042 rows) is — an ODbL-1.0 Open Database compiled from USDA FoodData Central, Health Canada CNF, Open Food Facts, and curated regional packs. The curated Alkemos library (8,162 foods) is separate and platform-owned. The two live in different tables and never mix in storage.",
   },
   {
     q: "Why does a search result sometimes show an accuracy tier?",
@@ -170,7 +170,7 @@ export const DATA_CREDITS_FAQ_EN: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "Does Alkemos add its own food data?",
-    a: "Yes — the platform authors and maintains the curated library, and authored the Egyptian/Arab pack (232 foods) from documented sources, releasing it CC0. Members can also save their own custom foods (for example when scanning a barcode the databases do not know); those live with the member's account and are visible to them and their assigned coach.",
+    a: "Yes — the platform authors and maintains the curated library, and authored the Egyptian/Arab pack (303 foods, two batches) from documented sources, releasing it CC0. Members can also save their own custom foods (for example when scanning a barcode the databases do not know); those live with the member's account and are visible to them and their assigned coach.",
   },
   {
     q: "Where can I read the exact licenses?",
@@ -181,7 +181,7 @@ export const DATA_CREDITS_FAQ_EN: ReadonlyArray<{ q: string; a: string }> = [
 export const DATA_CREDITS_FAQ_AR: ReadonlyArray<{ q: string; a: string }> = [
   {
     q: "هل كتالوج الأطعمة في Alkemos بيانات مفتوحة؟",
-    a: "طبقة الكتالوج المفتوح (147,971 صفًا) كذلك — قاعدة بيانات مفتوحة برخصة قواعد البيانات المفتوحة (ODbL-1.0) مجمّعة من مركز الغذاء بوزارة الزراعة الأمريكية (USDA FoodData Central)، والملف الكندي للمغذيات (Health Canada CNF)، ومنصة المنتجات الغذائية المفتوحة (Open Food Facts)، وحزم إقليمية منسّقة. أما المكتبة المنسّقة (8,162 صنفًا) فمنفصلة وتملكها المنصة. الطبقتان في جدولين مختلفين ولا تختلطان في التخزين.",
+    a: "طبقة الكتالوج المفتوح (148,042 صفًا) كذلك — قاعدة بيانات مفتوحة برخصة قواعد البيانات المفتوحة (ODbL-1.0) مجمّعة من مركز الغذاء بوزارة الزراعة الأمريكية (USDA FoodData Central)، والملف الكندي للمغذيات (Health Canada CNF)، ومنصة المنتجات الغذائية المفتوحة (Open Food Facts)، وحزم إقليمية منسّقة. أما المكتبة المنسّقة (8,162 صنفًا) فمنفصلة وتملكها المنصة. الطبقتان في جدولين مختلفين ولا تختلطان في التخزين.",
   },
   {
     q: "لماذا تعرض بعض نتائج البحث مستوى دقة؟",
@@ -189,7 +189,7 @@ export const DATA_CREDITS_FAQ_AR: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "هل يضيف Alkemos بيانات أطعمة من عنده؟",
-    a: "نعم — المنصة تؤلف وتصون المكتبة المنسّقة، وألّفت حزمة الأطعمة المصرية/العربية (232 صنفًا) من مصادر موثقة وأصدرتها برخصة النطاق العام (CC0). ويمكن للأعضاء أيضًا حفظ أطعمة مخصصة لهم (مثلًا عند مسح باركود لا تعرفه القواعد)؛ تعيش مع حساب العضو ويراها هو والمدرب المسنَد له.",
+    a: "نعم — المنصة تؤلف وتصون المكتبة المنسّقة، وألّفت حزمة الأطعمة المصرية/العربية (303 أصناف على دفعتين) من مصادر موثقة وأصدرتها برخصة النطاق العام (CC0). ويمكن للأعضاء أيضًا حفظ أطعمة مخصصة لهم (مثلًا عند مسح باركود لا تعرفه القواعد)؛ تعيش مع حساب العضو ويراها هو والمدرب المسنَد له.",
   },
   {
     q: "أين أقرأ التراخيص بالضبط؟",

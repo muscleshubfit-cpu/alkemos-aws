@@ -1,0 +1,2592 @@
+[
+  {
+    "id": "eg:renga-smoked",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Proteins",
+    "name": "Renga (smoked herring, kippered)",
+    "aliases": [
+      "رنجة مدخنة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 150,
+    "servingUnit": "serving",
+    "servingWeightGrams": 150,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "1 piece (150g)",
+        "unit": "serving",
+        "grams": 150,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 217,
+      "protein": 24.6,
+      "carbs": 0,
+      "fat": 12.4,
+      "fiber": 0
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:prunes-dried",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Fruits",
+    "name": "Prunes (dried plums, qarasiya)",
+    "aliases": [
+      "قراصيا (برقوق مجفف)"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 40,
+    "servingUnit": "serving",
+    "servingWeightGrams": 40,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "5 prunes (40g)",
+        "unit": "serving",
+        "grams": 40,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 240,
+      "protein": 2.2,
+      "carbs": 63.9,
+      "fat": 0.4,
+      "fiber": 7.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:pear-raw",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Fruits",
+    "name": "Pear, raw",
+    "aliases": [
+      "كمثرى"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 178,
+    "servingUnit": "medium",
+    "servingWeightGrams": 178,
+    "servingOptions": [
+      {
+        "id": "medium",
+        "label": "1 medium (178g)",
+        "unit": "medium",
+        "grams": 178,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 57,
+      "protein": 0.4,
+      "carbs": 15.2,
+      "fat": 0.1,
+      "fiber": 3.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:cantaloupe-raw",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Fruits",
+    "name": "Cantaloupe (shamam melon)",
+    "aliases": [
+      "شمام (كانتلوب)"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 160,
+    "servingUnit": "cup",
+    "servingWeightGrams": 160,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup cubes (160g)",
+        "unit": "cup",
+        "grams": 160,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 34,
+      "protein": 0.8,
+      "carbs": 8.2,
+      "fat": 0.2,
+      "fiber": 0.9
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:plum-raw",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Fruits",
+    "name": "Plum, raw",
+    "aliases": [
+      "برقوق"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 140,
+    "servingUnit": "serving",
+    "servingWeightGrams": 140,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "2 plums (140g)",
+        "unit": "serving",
+        "grams": 140,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 46,
+      "protein": 0.7,
+      "carbs": 11.4,
+      "fat": 0.3,
+      "fiber": 1.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:black-olives",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Pantry",
+    "name": "Black olives, canned",
+    "aliases": [
+      "زيتون أسود"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 30,
+    "servingUnit": "serving",
+    "servingWeightGrams": 30,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (30g)",
+        "unit": "serving",
+        "grams": 30,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 115,
+      "protein": 0.8,
+      "carbs": 6.3,
+      "fat": 10.7,
+      "fiber": 3.2
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:green-olives",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Pantry",
+    "name": "Green olives, pickled",
+    "aliases": [
+      "زيتون أخضر"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 30,
+    "servingUnit": "serving",
+    "servingWeightGrams": 30,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (30g)",
+        "unit": "serving",
+        "grams": 30,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 145,
+      "protein": 1,
+      "carbs": 3.8,
+      "fat": 15.3,
+      "fiber": 3.3
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:egg-boiled",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Pantry",
+    "name": "Egg, whole, hard-boiled",
+    "aliases": [
+      "بيضة مسلوقة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 50,
+    "servingUnit": "egg",
+    "servingWeightGrams": 50,
+    "servingOptions": [
+      {
+        "id": "egg",
+        "label": "1 egg (50g)",
+        "unit": "egg",
+        "grams": 50,
+        "defaultAmount": 2
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 155,
+      "protein": 12.6,
+      "carbs": 1.1,
+      "fat": 10.6,
+      "fiber": 0
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:dill-pickles",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Pantry",
+    "name": "Dill pickles (Egyptian torshi khayar)",
+    "aliases": [
+      "مخلل خيار"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 70,
+    "servingUnit": "spear",
+    "servingWeightGrams": 70,
+    "servingOptions": [
+      {
+        "id": "spear",
+        "label": "2 spears (70g)",
+        "unit": "spear",
+        "grams": 70,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 12,
+      "protein": 0.5,
+      "carbs": 2.4,
+      "fat": 0.3,
+      "fiber": 1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:jam",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Pantry",
+    "name": "Jam (fruit preserves, mrabba)",
+    "aliases": [
+      "مربى"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 20,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 20,
+    "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "1 tbsp (20g)",
+        "unit": "tbsp",
+        "grams": 20,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 278,
+      "protein": 0.4,
+      "carbs": 68.9,
+      "fat": 0.1,
+      "fiber": 1.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:lupini",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Pantry",
+    "name": "Lupini beans, salted (termes)",
+    "aliases": [
+      "ترمس"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 100,
+    "servingUnit": "cone",
+    "servingWeightGrams": 100,
+    "servingOptions": [
+      {
+        "id": "cone",
+        "label": "street cone (100g)",
+        "unit": "cone",
+        "grams": 100,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 116,
+      "protein": 15.6,
+      "carbs": 9.3,
+      "fat": 2.9,
+      "fiber": 2.8
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:popcorn-home",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Pantry",
+    "name": "Home popcorn, oil-popped (fashar)",
+    "aliases": [
+      "فشار بالزيت"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 8,
+    "servingUnit": "cup",
+    "servingWeightGrams": 8,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (8g)",
+        "unit": "cup",
+        "grams": 8,
+        "defaultAmount": 5
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 500,
+      "protein": 9,
+      "carbs": 58.1,
+      "fat": 28.1,
+      "fiber": 10
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:freekeh-soup",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Soups",
+    "name": "Freekeh soup (Egyptian green wheat)",
+    "aliases": [
+      "شوربة الفريكة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (300g)",
+        "unit": "bowl",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 74,
+      "protein": 3,
+      "carbs": 11.3,
+      "fat": 2.4,
+      "fiber": 2.1
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 210,
+      "satFatG": 0.3
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:lsan-asfour-soup",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Soups",
+    "name": "Orzo tomato soup (lsan asfour)",
+    "aliases": [
+      "شوربة لسان العصفور"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (300g)",
+        "unit": "bowl",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 71,
+      "protein": 2.3,
+      "carbs": 9.6,
+      "fat": 2.7,
+      "fiber": 0.6
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 200,
+      "satFatG": 0.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:kawareh-soup",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Soups",
+    "name": "Kawareh soup (Egyptian cow-feet broth)",
+    "aliases": [
+      "شوربة كوارع"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (300g)",
+        "unit": "bowl",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 97,
+      "protein": 6.7,
+      "carbs": 7.7,
+      "fat": 4,
+      "fiber": 0.4
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 320,
+      "satFatG": 1.8
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:foul-tahini",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Foul with tahini (fava & sesame paste)",
+    "aliases": [
+      "فول بالطحينة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 200,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 200,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (200g)",
+        "unit": "bowl",
+        "grams": 200,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 190,
+      "protein": 11.2,
+      "carbs": 24.3,
+      "fat": 6.2,
+      "fiber": 10.1
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 0.9,
+      "sodiumMg": 210
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:macarona-red-sauce",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Pasta with Egyptian red sauce (makarona besalsah)",
+    "aliases": [
+      "مكرونة بالصلصة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "plate",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "plate",
+        "label": "plate (300g)",
+        "unit": "plate",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 154,
+      "protein": 4.3,
+      "carbs": 24.6,
+      "fat": 4.2,
+      "fiber": 1.3
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 0.6,
+      "sodiumMg": 180
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:macarona-eskendareany",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Alexandrian liver pasta (makarona eskendareny)",
+    "aliases": [
+      "مكرونة إسكندراني بالكبدة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "plate",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "plate",
+        "label": "plate (300g)",
+        "unit": "plate",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 174,
+      "protein": 8.7,
+      "carbs": 19.2,
+      "fat": 6.8,
+      "fiber": 0.9
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 1.6,
+      "sodiumMg": 240
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:macarona-tuna",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Pasta with tuna (Egyptian pantry pasta)",
+    "aliases": [
+      "مكرونة بالتونة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "plate",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "plate",
+        "label": "plate (300g)",
+        "unit": "plate",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 156,
+      "protein": 7.9,
+      "carbs": 22,
+      "fat": 3.9,
+      "fiber": 1.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 260,
+      "satFatG": 0.8
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:fried-eggs",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Fried eggs in ghee (Egyptian breakfast)",
+    "aliases": [
+      "بيض مقلي بالسمنة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 215,
+    "servingUnit": "serving",
+    "servingWeightGrams": 215,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "2 eggs (215g)",
+        "unit": "serving",
+        "grams": 215,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 194,
+      "protein": 11.7,
+      "carbs": 0.7,
+      "fat": 15.8,
+      "fiber": 0
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 150,
+      "satFatG": 3.2,
+      "sugarG": 0.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:cheese-omelet",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Cheese omelet (Egyptian style)",
+    "aliases": [
+      "أومليت بالجبنة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 265,
+    "servingUnit": "serving",
+    "servingWeightGrams": 265,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "1 omelet (265g)",
+        "unit": "serving",
+        "grams": 265,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 215,
+      "protein": 15.4,
+      "carbs": 1,
+      "fat": 16.1,
+      "fiber": 0
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 380,
+      "satFatG": 5.1,
+      "sugarG": 0.3
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:fried-potatoes",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Pan-fried potatoes (home style)",
+    "aliases": [
+      "بطاطس محمرة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 200,
+    "servingUnit": "serving",
+    "servingWeightGrams": 200,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (200g)",
+        "unit": "serving",
+        "grams": 200,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 194,
+      "protein": 1.9,
+      "carbs": 16.2,
+      "fat": 14,
+      "fiber": 2
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 1.1,
+      "sodiumMg": 130
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:potato-beef-tagine",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Potato & beef tagine (Egyptian oven tray)",
+    "aliases": [
+      "طاجن بطاطس باللحمة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "serving",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (300g)",
+        "unit": "serving",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 126,
+      "protein": 6.8,
+      "carbs": 11.6,
+      "fat": 5.9,
+      "fiber": 1.6
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 190,
+      "satFatG": 1.9
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:tilapia-grilled",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Grilled tilapia (Egyptian bolti mashwy)",
+    "aliases": [
+      "بلطي مشوي"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 550,
+    "servingUnit": "fish",
+    "servingWeightGrams": 550,
+    "servingOptions": [
+      {
+        "id": "fish",
+        "label": "1 whole fish (550g)",
+        "unit": "fish",
+        "grams": 550,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 124,
+      "protein": 18.5,
+      "carbs": 1,
+      "fat": 5.3,
+      "fiber": 0.2
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 0.5,
+      "sodiumMg": 120
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:shrimp-grilled",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Grilled shrimp (Egyptian gambari mashwy)",
+    "aliases": [
+      "جمبري مشوي"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "serving",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (250g)",
+        "unit": "serving",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 140,
+      "protein": 20.9,
+      "carbs": 1.6,
+      "fat": 5.8,
+      "fiber": 0.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 180,
+      "satFatG": 0.5
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:calamari-fried",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Fried calamari (Egyptian sebit makly)",
+    "aliases": [
+      "كاليماري مقلي (سبيط)"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 200,
+    "servingUnit": "serving",
+    "servingWeightGrams": 200,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (200g)",
+        "unit": "serving",
+        "grams": 200,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 233,
+      "protein": 12.9,
+      "carbs": 13.7,
+      "fat": 13.9,
+      "fiber": 0.5
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 2.1,
+      "sodiumMg": 250
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:renga-lemon",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Renga with oil & lemon (Egyptian smoked herring plate)",
+    "aliases": [
+      "رنجة بالزيت والليمون"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "serving",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (250g)",
+        "unit": "serving",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 204,
+      "protein": 16.9,
+      "carbs": 2.5,
+      "fat": 13.8,
+      "fiber": 0.6
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 1100,
+      "satFatG": 2
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:roast-chicken",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Oven-roasted chicken (Egyptian dajaj mashwy)",
+    "aliases": [
+      "دجاج مشوي بالفرن"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 330,
+    "servingUnit": "quarter",
+    "servingWeightGrams": 330,
+    "servingOptions": [
+      {
+        "id": "quarter",
+        "label": "quarter chicken (330g)",
+        "unit": "quarter",
+        "grams": 330,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 144,
+      "protein": 22,
+      "carbs": 0.9,
+      "fat": 5.4,
+      "fiber": 0.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 160,
+      "satFatG": 1.9
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:yogurt-cucumber-salad",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Yogurt & cucumber salad (khayar bel zabadi)",
+    "aliases": [
+      "سلطة زبادي بالخيار"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 200,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 200,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (200g)",
+        "unit": "bowl",
+        "grams": 200,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 43,
+      "protein": 2.3,
+      "carbs": 4.9,
+      "fat": 1.8,
+      "fiber": 0.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 60,
+      "satFatG": 1.2,
+      "sugarG": 2.5
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:tahini-salad",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Tahini salad (salatet tahini)",
+    "aliases": [
+      "سلطة طحينة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 60,
+    "servingUnit": "serving",
+    "servingWeightGrams": 60,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (60g)",
+        "unit": "serving",
+        "grams": 60,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 189,
+      "protein": 5.5,
+      "carbs": 9.1,
+      "fat": 16.2,
+      "fiber": 2.9
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 40,
+      "satFatG": 2.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:taameya-sandwich",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Taameya sandwich (Egyptian street falafel sandwich)",
+    "aliases": [
+      "ساندوتش طعمية"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 270,
+    "servingUnit": "sandwich",
+    "servingWeightGrams": 270,
+    "servingOptions": [
+      {
+        "id": "sandwich",
+        "label": "1 sandwich (270g)",
+        "unit": "sandwich",
+        "grams": 270,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 259,
+      "protein": 10.9,
+      "carbs": 35.2,
+      "fat": 8.9,
+      "fiber": 8.8
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 240,
+      "satFatG": 1.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:foul-tahini-sandwich",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Foul & tahini sandwich (Egyptian breakfast)",
+    "aliases": [
+      "ساندوتش فول بالطحينة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 325,
+    "servingUnit": "sandwich",
+    "servingWeightGrams": 325,
+    "servingOptions": [
+      {
+        "id": "sandwich",
+        "label": "1 sandwich (325g)",
+        "unit": "sandwich",
+        "grams": 325,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 223,
+      "protein": 10.5,
+      "carbs": 31.7,
+      "fat": 6.5,
+      "fiber": 8.5
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 0.8,
+      "sodiumMg": 250
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:shawarma-chicken-sandwich",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Chicken shawarma sandwich (Egyptian street)",
+    "aliases": [
+      "ساندوتش شاورما فراخ"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 365,
+    "servingUnit": "sandwich",
+    "servingWeightGrams": 365,
+    "servingOptions": [
+      {
+        "id": "sandwich",
+        "label": "1 sandwich (365g)",
+        "unit": "sandwich",
+        "grams": 365,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 198,
+      "protein": 15.2,
+      "carbs": 16.3,
+      "fat": 7.5,
+      "fiber": 0.7
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 430,
+      "satFatG": 1.7,
+      "sugarG": 0.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:chicken-potato-oven",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Oven chicken & potatoes (Egyptian tray bake)",
+    "aliases": [
+      "دجاج بالبطاطس بالفرن"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 350,
+    "servingUnit": "serving",
+    "servingWeightGrams": 350,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (350g)",
+        "unit": "serving",
+        "grams": 350,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 128,
+      "protein": 12.7,
+      "carbs": 7.8,
+      "fat": 4.9,
+      "fiber": 1.1
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 170,
+      "satFatG": 1.5
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:broasted",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Broasted chicken (Egyptian fried chicken)",
+    "aliases": [
+      "دجاج بروستد"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "serving",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "2 pieces (300g)",
+        "unit": "serving",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 285,
+      "protein": 18.2,
+      "carbs": 15,
+      "fat": 16.9,
+      "fiber": 0.8
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 330,
+      "satFatG": 3.3
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:kofta-tahini-tray",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Kofta with tahini tray (kefta bel tahini)",
+    "aliases": [
+      "صينية كفتة بالطحينة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "serving",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (300g)",
+        "unit": "serving",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 200,
+      "protein": 12.7,
+      "carbs": 8,
+      "fat": 13.3,
+      "fiber": 1.7
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 250,
+      "satFatG": 2.5
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:fish-fried",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Fried fish (Egyptian samak makly)",
+    "aliases": [
+      "سمك مقلي"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 600,
+    "servingUnit": "fish",
+    "servingWeightGrams": 600,
+    "servingOptions": [
+      {
+        "id": "fish",
+        "label": "1 whole fish (600g)",
+        "unit": "fish",
+        "grams": 600,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 237,
+      "protein": 17.7,
+      "carbs": 8.4,
+      "fat": 15.2,
+      "fiber": 0.6
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 1.4,
+      "sodiumMg": 180
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:chicken-bechamel",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Chicken bechamel pasta (macarona bashamil bel ferakh)",
+    "aliases": [
+      "مكرونة بشاميل بالفراخ"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "serving",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "tray serving (300g)",
+        "unit": "serving",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 172,
+      "protein": 11.1,
+      "carbs": 18.7,
+      "fat": 5.6,
+      "fiber": 0.7
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 240,
+      "satFatG": 4.5,
+      "sugarG": 2
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:moussaka-meat",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Moussaka with minced beef (musaqa'a bel lahma)",
+    "aliases": [
+      "مسقعة باللحمة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "serving",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (250g)",
+        "unit": "serving",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 106,
+      "protein": 5.6,
+      "carbs": 4.9,
+      "fat": 7.4,
+      "fiber": 1.8
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 210,
+      "satFatG": 1.9
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:halloumi-fried",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Dishes",
+    "name": "Pan-fried halloumi (halloum mashwy)",
+    "aliases": [
+      "جبنة حلوم مشوية"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 100,
+    "servingUnit": "serving",
+    "servingWeightGrams": 100,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "2 slices (100g)",
+        "unit": "serving",
+        "grams": 100,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 349,
+      "protein": 21,
+      "carbs": 2.6,
+      "fat": 28.5,
+      "fiber": 0.2
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 8.5,
+      "sodiumMg": 900
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:boiled-chickpeas",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Grains & Legumes",
+    "name": "Boiled salted chickpeas (homas el sham snack)",
+    "aliases": [
+      "حمص الشام (مسلوق)"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 150,
+    "servingUnit": "cone",
+    "servingWeightGrams": 150,
+    "servingOptions": [
+      {
+        "id": "cone",
+        "label": "street cone (150g)",
+        "unit": "cone",
+        "grams": 150,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 162,
+      "protein": 8.6,
+      "carbs": 27,
+      "fat": 2.7,
+      "fiber": 7.7
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 0.3,
+      "sodiumMg": 300
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:grilled-corn",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Vegetables",
+    "name": "Grilled sweet corn (dara mashwia)",
+    "aliases": [
+      "ذرة مشوية"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 295,
+    "servingUnit": "cob",
+    "servingWeightGrams": 295,
+    "servingOptions": [
+      {
+        "id": "cob",
+        "label": "1 cob (295g)",
+        "unit": "cob",
+        "grams": 295,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 132,
+      "protein": 3.4,
+      "carbs": 20.2,
+      "fat": 6.5,
+      "fiber": 2
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 1,
+      "sodiumMg": 90
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:sweet-potato-baked",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Vegetables",
+    "name": "Roasted sweet potato (batata mashwia street)",
+    "aliases": [
+      "بطاطا مشوية"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "medium",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "medium",
+        "label": "1 medium (300g)",
+        "unit": "medium",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 96,
+      "protein": 1.8,
+      "carbs": 22.3,
+      "fat": 0.1,
+      "fiber": 3.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 40,
+      "satFatG": 0.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:roast-pigeon",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Proteins",
+    "name": "Roasted pigeon (hamam mashwy)",
+    "aliases": [
+      "حمام مشوي"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 235,
+    "servingUnit": "bird",
+    "servingWeightGrams": 235,
+    "servingOptions": [
+      {
+        "id": "bird",
+        "label": "half bird (235g)",
+        "unit": "bird",
+        "grams": 235,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 171,
+      "protein": 18.7,
+      "carbs": 0.4,
+      "fat": 10.1,
+      "fiber": 0.1
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 2,
+      "sodiumMg": 130
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:kabsa-chicken",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Chicken kabsa (Saudi spiced rice)",
+    "aliases": [
+      "كبسة دجاج"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 350,
+    "servingUnit": "plate",
+    "servingWeightGrams": 350,
+    "servingOptions": [
+      {
+        "id": "plate",
+        "label": "plate (350g)",
+        "unit": "plate",
+        "grams": 350,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 161,
+      "protein": 9.8,
+      "carbs": 19.9,
+      "fat": 4.6,
+      "fiber": 0.7
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 220,
+      "satFatG": 1.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:musakhan",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Musakhan (Palestinian sumac chicken on taboon bread)",
+    "aliases": [
+      "مسخن"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 330,
+    "servingUnit": "serving",
+    "servingWeightGrams": 330,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (330g)",
+        "unit": "serving",
+        "grams": 330,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 208,
+      "protein": 16.2,
+      "carbs": 16.9,
+      "fat": 8,
+      "fiber": 1.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 260,
+      "satFatG": 2.2
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:maqluba",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Maqluba (Levantine upside-down rice)",
+    "aliases": [
+      "مقلوبة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 330,
+    "servingUnit": "plate",
+    "servingWeightGrams": 330,
+    "servingOptions": [
+      {
+        "id": "plate",
+        "label": "plate (330g)",
+        "unit": "plate",
+        "grams": 330,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 132,
+      "protein": 7.8,
+      "carbs": 15.7,
+      "fat": 4.2,
+      "fiber": 1.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 210,
+      "satFatG": 1.7
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:fatteh-chickpeas",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Fatteh with chickpeas (Levantine fetteh)",
+    "aliases": [
+      "فتة حمص"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 300,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 300,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (300g)",
+        "unit": "bowl",
+        "grams": 300,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 180,
+      "protein": 7.3,
+      "carbs": 22.9,
+      "fat": 7.2,
+      "fiber": 4.7
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 280,
+      "satFatG": 2.3,
+      "sugarG": 1.3
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:hummus-dip",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Hummus with tahini (Levantine chickpea dip)",
+    "aliases": [
+      "حمص بالطحينة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 150,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 150,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "small bowl (150g)",
+        "unit": "bowl",
+        "grams": 150,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 163,
+      "protein": 7.1,
+      "carbs": 19.1,
+      "fat": 7.4,
+      "fiber": 5.7
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 1.4,
+      "sodiumMg": 250
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:baba-ghanoush",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Baba ghanoush (Levantine eggplant dip)",
+    "aliases": [
+      "متبل باذنجان"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 150,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 150,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "small bowl (150g)",
+        "unit": "bowl",
+        "grams": 150,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 121,
+      "protein": 3,
+      "carbs": 8.3,
+      "fat": 9.5,
+      "fiber": 3.5
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 210,
+      "satFatG": 1.5
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:tabbouleh",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Tabbouleh (Levantine parsley bulgur salad)",
+    "aliases": [
+      "تبولة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 200,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 200,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (200g)",
+        "unit": "bowl",
+        "grams": 200,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 103,
+      "protein": 2.7,
+      "carbs": 12.1,
+      "fat": 5.7,
+      "fiber": 3.6
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 120,
+      "satFatG": 1.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:fattoush",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Fattoush (Levantine bread salad)",
+    "aliases": [
+      "فتوش"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (250g)",
+        "unit": "bowl",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 87,
+      "protein": 1.8,
+      "carbs": 9.6,
+      "fat": 5,
+      "fiber": 1.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 130,
+      "satFatG": 0.9
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:shish-tawook",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Shish tawook (Levantine grilled chicken skewers)",
+    "aliases": [
+      "شيش طاووق"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "skewers",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "skewers",
+        "label": "2 skewers (250g)",
+        "unit": "skewers",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 155,
+      "protein": 18.9,
+      "carbs": 2,
+      "fat": 7.6,
+      "fiber": 0.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 200,
+      "satFatG": 1.1,
+      "sugarG": 0.8
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:kibbeh-fried",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Fried kibbeh (Levantine bulgur meat croquettes)",
+    "aliases": [
+      "كبة مقلية"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 120,
+    "servingUnit": "serving",
+    "servingWeightGrams": 120,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "2 pieces (120g)",
+        "unit": "serving",
+        "grams": 120,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 310,
+      "protein": 12.7,
+      "carbs": 21.6,
+      "fat": 20.1,
+      "fiber": 5.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 230,
+      "satFatG": 2.9
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:falafel-chickpea",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Falafel, chickpea-based (Levantine)",
+    "aliases": [
+      "فلافل (حمص)"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 90,
+    "servingUnit": "serving",
+    "servingWeightGrams": 90,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "3 pieces (90g)",
+        "unit": "serving",
+        "grams": 90,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 372,
+      "protein": 11.9,
+      "carbs": 38.2,
+      "fat": 20.1,
+      "fiber": 10.8
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 290,
+      "satFatG": 2.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:sambousek-cheese",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Cheese sambousek (Levantine pastry)",
+    "aliases": [
+      "سمبوسة بالجبن"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 80,
+    "servingUnit": "serving",
+    "servingWeightGrams": 80,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "2 pieces (80g)",
+        "unit": "serving",
+        "grams": 80,
+        "defaultAmount": 2
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 376,
+      "protein": 9.5,
+      "carbs": 36.1,
+      "fat": 21.4,
+      "fiber": 1.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 520,
+      "satFatG": 6.2,
+      "sugarG": 1.4
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:spinach-fatayer",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Spinach fatayer (Levantine pastry)",
+    "aliases": [
+      "فطاير سبانخ"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 100,
+    "servingUnit": "serving",
+    "servingWeightGrams": 100,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "2 pieces (100g)",
+        "unit": "serving",
+        "grams": 100,
+        "defaultAmount": 2
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 196,
+      "protein": 5,
+      "carbs": 28.3,
+      "fat": 7.2,
+      "fiber": 2.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 240,
+      "satFatG": 1.2
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:manakish-zaatar",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Manakish with zaatar (Levantine flatbread)",
+    "aliases": [
+      "مناقيش زعتر"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 210,
+    "servingUnit": "piece",
+    "servingWeightGrams": 210,
+    "servingOptions": [
+      {
+        "id": "piece",
+        "label": "1 mankousheh (210g)",
+        "unit": "piece",
+        "grams": 210,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 329,
+      "protein": 6.7,
+      "carbs": 47.3,
+      "fat": 12.1,
+      "fiber": 2.2
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 1,
+      "sodiumMg": 380
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:manakish-cheese",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Manakish with cheese (Levantine flatbread)",
+    "aliases": [
+      "مناقيش جبنة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 215,
+    "servingUnit": "piece",
+    "servingWeightGrams": 215,
+    "servingOptions": [
+      {
+        "id": "piece",
+        "label": "1 mankousheh (215g)",
+        "unit": "piece",
+        "grams": 215,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 337,
+      "protein": 13.7,
+      "carbs": 45.1,
+      "fat": 10.7,
+      "fiber": 1.6
+    },
+    "micronutrientsPerBasis": {
+      "satFatG": 6.4,
+      "sodiumMg": 470
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:arayes",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Arab Dishes",
+    "name": "Arayes (Levantine meat-stuffed pita)",
+    "aliases": [
+      "عرايس"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 230,
+    "servingUnit": "piece",
+    "servingWeightGrams": 230,
+    "servingOptions": [
+      {
+        "id": "piece",
+        "label": "1 piece (230g)",
+        "unit": "piece",
+        "grams": 230,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 194,
+      "protein": 11.3,
+      "carbs": 16.3,
+      "fat": 9,
+      "fiber": 1
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 260,
+      "satFatG": 1.7
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:creme-caramel",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Sweets",
+    "name": "Crème caramel (Egyptian koko karamel)",
+    "aliases": [
+      "كريم كراميل"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 130,
+    "servingUnit": "cup",
+    "servingWeightGrams": 130,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "ramekin (130g)",
+        "unit": "cup",
+        "grams": 130,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 135,
+      "protein": 4.9,
+      "carbs": 19.7,
+      "fat": 4.2,
+      "fiber": 0
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 60,
+      "satFatG": 2.8,
+      "sugarG": 3.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:khoshaf",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Sweets",
+    "name": "Khoshaf (Egyptian dried fruit compote)",
+    "aliases": [
+      "خشاف"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (250g)",
+        "unit": "bowl",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 79,
+      "protein": 0.8,
+      "carbs": 20.7,
+      "fat": 0.1,
+      "fiber": 1.8
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 15,
+      "satFatG": 0.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:ish-saraya",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Sweets",
+    "name": "Eesh el saraya (Egyptian royal bread pudding)",
+    "aliases": [
+      "عيش السرايا"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 100,
+    "servingUnit": "serving",
+    "servingWeightGrams": 100,
+    "servingOptions": [
+      {
+        "id": "serving",
+        "label": "serving (100g)",
+        "unit": "serving",
+        "grams": 100,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 341,
+      "protein": 3.5,
+      "carbs": 52.9,
+      "fat": 13.3,
+      "fiber": 1.6
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 90,
+      "satFatG": 11
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:ashura",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Sweets",
+    "name": "Ashura (Egyptian wheat pudding)",
+    "aliases": [
+      "عاشوراء"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 200,
+    "servingUnit": "bowl",
+    "servingWeightGrams": 200,
+    "servingOptions": [
+      {
+        "id": "bowl",
+        "label": "bowl (200g)",
+        "unit": "bowl",
+        "grams": 200,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 151,
+      "protein": 4,
+      "carbs": 25,
+      "fat": 4.6,
+      "fiber": 2.6
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 50,
+      "satFatG": 2.2,
+      "sugarG": 3.2
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:arabic-coffee",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Beverages",
+    "name": "Arabic coffee, medium-sweet (ahwa mazbout)",
+    "aliases": [
+      "قهوة مظبوط"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 140,
+    "servingUnit": "cup",
+    "servingWeightGrams": 140,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (140g)",
+        "unit": "cup",
+        "grams": 140,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 23,
+      "protein": 0.1,
+      "carbs": 5.6,
+      "fat": 0,
+      "fiber": 0
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 10,
+      "satFatG": 0
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:mint-lemonade",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Beverages",
+    "name": "Mint lemonade (limon bel na'naa)",
+    "aliases": [
+      "ليمون بالنعناع"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "cup",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (250g)",
+        "unit": "cup",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 38,
+      "protein": 0.1,
+      "carbs": 9.9,
+      "fat": 0,
+      "fiber": 0.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 8,
+      "satFatG": 0
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:mango-juice",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Beverages",
+    "name": "Fresh mango juice (asair manga)",
+    "aliases": [
+      "عصير مانجو"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "cup",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (250g)",
+        "unit": "cup",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 67,
+      "protein": 0.5,
+      "carbs": 17,
+      "fat": 0.2,
+      "fiber": 1
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 5,
+      "satFatG": 0.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:guava-juice",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Beverages",
+    "name": "Fresh guava juice (asair guafa)",
+    "aliases": [
+      "عصير جوافة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "cup",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (250g)",
+        "unit": "cup",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 71,
+      "protein": 1.7,
+      "carbs": 16.2,
+      "fat": 0.7,
+      "fiber": 3.6
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 5,
+      "satFatG": 0.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:orange-juice-blended",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Beverages",
+    "name": "Fresh orange juice with pulp (asair burtu'an)",
+    "aliases": [
+      "عصير برتقال باللب"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 220,
+    "servingUnit": "cup",
+    "servingWeightGrams": 220,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (220g)",
+        "unit": "cup",
+        "grams": 220,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 60,
+      "protein": 0.8,
+      "carbs": 15.3,
+      "fat": 0.1,
+      "fiber": 2.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 5,
+      "satFatG": 0.1
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:cocoa-milk",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Beverages",
+    "name": "Hot cocoa milk (kakaw bel laban)",
+    "aliases": [
+      "كاكاو بالحليب"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 250,
+    "servingUnit": "cup",
+    "servingWeightGrams": 250,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (250g)",
+        "unit": "cup",
+        "grams": 250,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 95,
+      "protein": 3.5,
+      "carbs": 15,
+      "fat": 3.4,
+      "fiber": 1.2
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 45,
+      "satFatG": 1.9,
+      "sugarG": 4.5
+    },
+    "updatedAt": 1700000000000
+  },
+  {
+    "id": "eg:strawberry-juice",
+    "sourceProvider": "curated_egypt-arab-foods",
+    "source": "catalog",
+    "accuracyTier": 1,
+    "category": "Egyptian Beverages",
+    "name": "Fresh strawberry juice (asair farawla)",
+    "aliases": [
+      "عصير فراولة"
+    ],
+    "region": "EG",
+    "basis": "per100g",
+    "servingSize": 200,
+    "servingUnit": "cup",
+    "servingWeightGrams": 200,
+    "servingOptions": [
+      {
+        "id": "cup",
+        "label": "1 cup (200g)",
+        "unit": "cup",
+        "grams": 200,
+        "defaultAmount": 1
+      }
+    ],
+    "nutrientsPerBasis": {
+      "calories": 49,
+      "protein": 0.4,
+      "carbs": 12.3,
+      "fat": 0.2,
+      "fiber": 1.3
+    },
+    "micronutrientsPerBasis": {
+      "sodiumMg": 4,
+      "satFatG": 0
+    },
+    "updatedAt": 1700000000000
+  }
+]

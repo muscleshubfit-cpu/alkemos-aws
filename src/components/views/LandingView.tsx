@@ -649,7 +649,7 @@ export function LandingView({
     {
       // FEATURE-DISCOVERY-REPAIR (2026-12-05): the honest layer number —
       // the platform's full food-data footprint is the open catalog's
-      // 147,971 RECORDS (an exact count, so no "+" suffix); the curated
+      // 148,042 RECORDS (an exact count, so no "+" suffix); the curated
       // library's 8,162 stays labeled as curated inside #eat below.
       // Never one number posing as the whole food base.
       value: CATALOG_TOTAL_ROWS,
@@ -955,7 +955,7 @@ export function LandingView({
               : `Real foods from our curated library of ${FOODS_PLUS} — every food's calories and per-100g macros live on its page.`}
           </p>
           {/* FEATURE-DISCOVERY (2026-12-05): the open-catalog line — the
-              147,971-record layer is a first-class part of the library,
+              148,042-record layer is a first-class part of the library,
               stated here with its own link (not a planner-side secret). */}
           <p className="mt-2 text-center text-sm font-normal leading-relaxed" style={{ color: PALETTE.textMuted }}>
             {isAr ? CATALOG_HOME_NOTE_AR : CATALOG_HOME_NOTE_EN}{" "}

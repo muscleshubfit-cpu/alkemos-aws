@@ -2,7 +2,7 @@
 
 /**
  * CatalogExplorer — the Food Library's CATALOG tab (FEATURE-DISCOVERY
- * 2026-12-05): the open food catalog (147,971 records) browsable and
+ * 2026-12-05): the open food catalog (148,042 records) browsable and
  * searchable from /foods itself, no longer discoverable only through
  * the meal planner's combobox.
  *
@@ -66,6 +66,10 @@ export type CatalogRow = {
   defaultGrams?: number;
   category?: string | null;
   sourceCode?: string;
+  /** FOODS-LIBRARY-COMPLETION (2026-12-09) — additive display fields:
+   * fiber per 100g when documented + the Arabic-name aliases (the pack rows). */
+  fiber?: number;
+  aliases?: string[];
 };
 
 type ApiResponse = {
@@ -445,8 +449,32 @@ export function CatalogExplorer({
                         className="text-sm font-semibold tracking-tight"
                         dir="auto"
                       >
-                        {row.name}
+                        {/* FOODS-LIBRARY-COMPLETION (2026-12-09): every row
+                            now opens its own detail page — bilingual names,
+                            the per-gram calculator, the record's source +
+                            accuracy tier + recipe (the pack dishes). */}
+                        {row.catalogId ? (
+                          <Link
+                            href={`${base}/foods/catalog/${encodeURIComponent(row.catalogId)}`}
+                            className="transition-colors hover:text-[#0071e3]"
+                          >
+                            {row.name}
+                          </Link>
+                        ) : (
+                          row.name
+                        )}
                       </h3>
+                      {/* the pack rows' Arabic name rides the aliases — shown
+                          beside the Latin name (the bilingual-names law). */}
+                      {row.aliases &&
+                        row.aliases.find((a) => /[\u0600-\u06FF]/.test(a)) && (
+                          <p
+                            className="mt-0.5 text-xs text-[var(--muted-foreground)]"
+                            dir="rtl"
+                          >
+                            {row.aliases.find((a) => /[\u0600-\u06FF]/.test(a))}
+                          </p>
+                        )}
                       {row.brand && (
                         <p className="mt-0.5 text-xs text-[var(--muted-foreground)]" dir="auto">
                           {row.brand}
@@ -582,6 +610,14 @@ export function CatalogExplorer({
                             {isAr ? "خيارات التقديم:" : "Serving options:"}
                           </span>{" "}
                           {row.servingOptions.map((s) => s.label).join(" · ")}
+                        </p>
+                      )}
+                      {row.fiber != null && (
+                        <p className="mt-2 text-[11px] text-[var(--muted-foreground)]">
+                          <span className="font-medium text-[var(--text)]">
+                            {isAr ? `الألياف: ${row.fiber} جم` : `Fiber: ${row.fiber}g`}
+                          </span>{" "}
+                          {isAr ? "لكل 100 جم كما وثّقها المصدر" : "per 100g as documented by the source"}
                         </p>
                       )}
                       {row.barcode && (

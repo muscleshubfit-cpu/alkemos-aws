@@ -8,7 +8,7 @@ wins and this document is updated first.
 **Count sync note (2026-12-09):** the food numbers below follow the post-deletion reality
 (668 pork/alcohol rows deleted 2026-11-12): the **curated library is 8,162 foods**
 (`FOODS_COUNT`, `foods-shared.ts`, pinned by `foods-count-consistency.test.ts`) and the
-**open catalog is a SEPARATE layer of 147,971 records + 128,988 distinct names**
+**open catalog is a SEPARATE layer of 148,042 records + 129,059 distinct names**
 (`CATALOG_TOTAL_ROWS` / `CATALOG_UNIQUE_NAMES` in `foods-shared.ts`, guarded by
 `catalog-constants.test.ts`) — different layers, different numbers, never mixed. 8,830 is the
 pre-deletion historical total and must not appear as a current count anywhere.
@@ -22,7 +22,7 @@ Alkemos is a bilingual (Arabic-first + English) fitness and nutrition platform t
 | Surface | Reality (from code) |
 |---|---|
 | Exercise library | 868 exercises, per-muscle and per-equipment hubs (`exercises-shared.ts`, test-pinned) |
-| Food database | Curated library: 8,162 foods with calories/macros per 100 g (`foods-shared.ts`, test-pinned). On top: a separate open catalog — 147,971 records (USDA/CNF/Open Food Facts) behind unified search (`CATALOG_TOTAL_ROWS`, test-pinned) |
+| Food database | Curated library: 8,162 foods with calories/macros per 100 g (`foods-shared.ts`, test-pinned). On top: a separate open catalog — 148,042 records (USDA/CNF/Open Food Facts) behind unified search (`CATALOG_TOTAL_ROWS`, test-pinned) |
 | Free tools | 8: calorie, BMI, macro, body-fat calculators + water tracker + meal planner + AI meal planner + AI workout planner (`tools-shared.ts`) |
 | Diet plan library | 24 ready-made daily plans (6 calorie levels × 4 systems), in grams (`diet-plan-matrix.ts`) |
 | Workout programs | 7 ready-made programs, home + gym, 6–12 weeks (`workout-programs.ts`) |
@@ -162,7 +162,7 @@ Tool names (fixed, used by hub, nav, footer, cross-links, schema):
 
 ### Numbers (facts that must stay in sync — derive from code, never hardcode)
 
-868 exercises · 8,162 curated foods · 147,971 open-catalog records (separate layer, never mixed
+868 exercises · 8,162 curated foods · 148,042 open-catalog records (separate layer, never mixed
 with the library count) · 8 tools · 24 diet plans · 7 programs · prices
 $14.99/$119 · $29.99/$239 · $39.99/$359 · free pool 2 generations/month (visitors too) ·
 premium 4 · pro/coaching 8 · swaps 3/wk (premium) 6/wk (pro+) · EVO free chat 10 msgs/day ·

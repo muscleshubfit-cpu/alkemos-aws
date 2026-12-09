@@ -101,19 +101,32 @@ export const FOODS_COUNT = 8162;
 // Re-measure after any catalog refresh (the /api/catalog-foods route's
 // `total` is the live value; these constants are the pinned display face
 // guarded by src/lib/__tests__/catalog-constants.test.ts).
+//
+// RE-MEASURED 2026-12-09 (FOODS-LIBRARY-COMPLETION batch 2 — migration 0145
+// lands +71 rows of the SAME Egypt/Arab pack family): the projected
+// post-landing numbers below are pinned by the egypt-food-pack-b2 canary
+// against the pack cores (232 + 71 = 303 family rows) and were LIVE-VERIFIED
+// against production PostgREST after the landing: total 148,042 · pack family
+// 303 · categorized 35,521 (all 71 new rows carry a category) · distinct
+// names 129,059 (the 71 new authored names are unique and disjoint — proven
+// by the canary; each new name resolves to exactly one row live).
+//   distinct categories 366 → 367 (the batch adds the ONE new taxonomy
+//                                  value "Arab Dishes" — 16 rows).
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Total RECORDS in the open catalog (food_catalog) — measured 2026-12-05. */
-export const CATALOG_TOTAL_ROWS = 147_971;
+/** Total RECORDS in the open catalog (food_catalog) — measured 2026-12-05,
+ * +71 batch-2 Egypt/Arab pack rows landed by migration 0145 (2026-12-09,
+ * live-verified: 148,042). */
+export const CATALOG_TOTAL_ROWS = 148_042;
 
 /** Distinct food NAMES in the open catalog (case-insensitive) — the
  * honest second number the library page shows beside the record count
  * («عدد الأطعمة الفريدة مقابل عدد السجلات» — they differ). */
-export const CATALOG_UNIQUE_NAMES = 128_988;
+export const CATALOG_UNIQUE_NAMES = 129_059;
 
 /** The catalog rows that carry a category value (the rest are
  * uncategorized — mostly Open Food Facts products). */
-export const CATALOG_CATEGORIZED_ROWS = 35_450;
+export const CATALOG_CATEGORIZED_ROWS = 35_521;
 
 /** Rows in the open catalog with NO category value. */
 export const CATALOG_UNCATEGORIZED_ROWS = 112_521;
@@ -181,7 +194,9 @@ export const CATALOG_SOURCE_GROUPS: CatalogSourceGroup[] = [
  * other source. The 11 counts sum to CATALOG_TOTAL_ROWS EXACTLY
  * (pinned by catalog-browse-discovery.test.ts) — the phase-564 report
  * carried an earlier mixed-up distribution (sum 147,873) that this
- * constant set supersedes.
+ * constant set supersedes. The Egypt/Arab family count is 303 since
+ * 2026-12-09 (batch 2: migration 0145 — canary-cross-pinned to the pack
+ * cores 232 + 71).
  */
 export const CATALOG_SOURCE_COUNTS: Record<string, number> = {
   openfoodfacts: 112_315,
@@ -189,7 +204,7 @@ export const CATALOG_SOURCE_COUNTS: Record<string, number> = {
   usda_sr_legacy: 5_955,
   usda_fndds: 4_088,
   cnf: 3_076,
-  "curated_egypt-arab-foods": 232,
+  "curated_egypt-arab-foods": 303,
   "curated_ph-foods": 206,
   "curated_asian-dishes": 34,
   "curated_restaurant-chains": 40,

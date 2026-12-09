@@ -29,7 +29,7 @@ export const FAQS_EN = [
   // stated by their implemented quotas (tier-limits.ts).
   {
     q: "Does Alkemos have a food diary and meal scanning?",
-    a: "Yes. Signed-in members get a daily food diary with barcode scanning (free accounts included), searching an 8,162-food curated library plus a 147,971-row open catalog. Paid memberships add AI meal-photo scanning and nutrition-label OCR — 2 scans a day, renewing daily, an independent budget from plan generation and swaps.",
+    a: "Yes. Signed-in members get a daily food diary with barcode scanning (free accounts included), searching an 8,162-food curated library plus a 148,042-row open catalog. Paid memberships add AI meal-photo scanning and nutrition-label OCR — 2 scans a day, renewing daily, an independent budget from plan generation and swaps.",
     links: [{ label: "See the tiers", href: "/memberships" }],
   },
   {
@@ -53,7 +53,7 @@ export const FAQS_AR = [
   // SITE-CONTENT-SYNC 2026-12-05: مرايا أسطح الموجة بحصصها المنفذة.
   {
     q: "هل لدى Alkemos يوميات طعام ومسح للوجبات؟",
-    a: "نعم. الأعضاء المسجّلون يحصلون على يومية طعام يومية بمسح الباركود (المجانيون مشمولون)، ببحث يصل إلى مكتبة منسّقة بـ8,162 صنف وكتالوج مفتوح بـ147,971 صفًا. والعضويات المدفوعة تضيف مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي — حصتان يوميًا تتجددان يوميًا، بميزانية مستقلة عن توليد الخطط والتبديلات.",
+    a: "نعم. الأعضاء المسجّلون يحصلون على يومية طعام يومية بمسح الباركود (المجانيون مشمولون)، ببحث يصل إلى مكتبة منسّقة بـ8,162 صنف وكتالوج مفتوح بـ148,042 صفًا. والعضويات المدفوعة تضيف مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي — حصتان يوميًا تتجددان يوميًا، بميزانية مستقلة عن توليد الخطط والتبديلات.",
     links: [{ label: "اطّلع على الباقات", href: "/ar/memberships" }],
   },
   {

@@ -190,7 +190,7 @@ export const MACRO_ACCURACY_GUIDE_FAQ_EN: ReadonlyArray<{ q: string; a: string }
   },
   {
     q: "Does Alkemos have a daily food diary?",
-    a: "Yes — signed-in members get a daily food diary: log what you actually ate, search the curated library plus a 147,971-row open catalog, and scan barcodes; paid tiers add AI meal-photo and nutrition-label scanning. The planning tools (calculator, meal planner, food pages) stay account-free at the planning level, and weekly check-ins capture weight and measurements to verify the outcome.",
+    a: "Yes — signed-in members get a daily food diary: log what you actually ate, search the curated library plus a 148,042-row open catalog, and scan barcodes; paid tiers add AI meal-photo and nutrition-label scanning. The planning tools (calculator, meal planner, food pages) stay account-free at the planning level, and weekly check-ins capture weight and measurements to verify the outcome.",
   },
   {
     q: "Where do Alkemos food values come from?",
@@ -225,7 +225,7 @@ export const MACRO_ACCURACY_GUIDE_FAQ_AR: ReadonlyArray<{ q: string; a: string }
   },
   {
     q: "هل لدى Alkemos يوميات طعام يومية؟",
-    a: "نعم — الأعضاء المسجّلون يحصلون على يوميات طعام يومية: سجّل ما أكلته فعلًا، وابحث في المكتبة المنسّقة مع كتالوج مفتوح بـ147,971 صفًا، وامسح الباركود؛ والاشتراكات المدفوعة تضيف مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي. أما أدوات التخطيط (الحاسبة ومخطط الوجبات وصفحات الأطعمة) فتبقى بلا حساب على مستوى التخطيط، والتسجيلات الأسبوعية تلتقط الوزن والقياسات للتحقق من النتيجة.",
+    a: "نعم — الأعضاء المسجّلون يحصلون على يوميات طعام يومية: سجّل ما أكلته فعلًا، وابحث في المكتبة المنسّقة مع كتالوج مفتوح بـ148,042 صفًا، وامسح الباركود؛ والاشتراكات المدفوعة تضيف مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي. أما أدوات التخطيط (الحاسبة ومخطط الوجبات وصفحات الأطعمة) فتبقى بلا حساب على مستوى التخطيط، والتسجيلات الأسبوعية تلتقط الوزن والقياسات للتحقق من النتيجة.",
   },
   {
     q: "من أين تأتي قيم الأطعمة في Alkemos؟",

@@ -1208,6 +1208,41 @@ PROBES: list[dict] = [
              "expect": 0},
         ],
     },
+    # 0145 — FOODS-LIBRARY-COMPLETION batch 2 (owner order 2026-12-09
+    # «بناء وإطلاق مكتبة الأطعمة الكاملة داخل مشروع Alkemos الرئيسي»):
+    # the second authored expansion of the Egyptian/Arab curated CC0 pack
+    # — 71 NEW rows (59 computed recipes + 12 documented straights) under
+    # the SAME family source 'curated_egypt-arab-foods' (232 + 71 = 303 —
+    # one family, one code). Strong probes: the family count lives past
+    # the batch-1 threshold (offset 300 returns a row only if the family
+    # grew past 301), the CNF-anchored lupini straight at its documented
+    # 116 kcal (Health Canada CNF 'Lupins, Salted (Boiled)' = catalog row
+    # cnf:3358), and a computed batch-2 recipe at its pinned output
+    # (eg:hummus-dip 163 kcal — inside the project's own USDA/CNF
+    # home-prepared hummus family 177).
+    {
+        "file": "20261209120000_0145_egypt_arab_food_pack_batch2.sql",
+        "label": "0145 EGYPT-ARAB-FOOD-PACK-BATCH2",
+        "strength": "strong",
+        "checks": [
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id"
+                      "&source=eq.curated_egypt-arab-foods"
+                      "&order=id.asc&limit=1&offset=300"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id,calories"
+                      "&id=eq.eg:lupini&calories=eq.116"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id,calories,protein,carbs,fat,fiber"
+                      "&id=eq.eg:hummus-dip&calories=eq.163"),
+             "transform": "count_rows",
+             "expect": 1},
+        ],
+    },
 ]
 # fmt on
 

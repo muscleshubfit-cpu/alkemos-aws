@@ -16,7 +16,7 @@ export type FoodsQuery = {
   maxcal: string;
   page: number;
   /** FEATURE-DISCOVERY (2026-12-05): the library page's TAB — "library"
-   * (default, the curated 8,162 grid) or "catalog" (the open 147,971
+   * (default, the curated 8,162 grid) or "catalog" (the open 148,042
    * catalog explorer). Shared ?q= — one search box, two layers. */
   tab: "library" | "catalog";
 };

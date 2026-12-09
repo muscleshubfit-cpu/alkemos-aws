@@ -31,7 +31,7 @@ import { AffiliateStoreSuggestStrip } from "@/components/affiliate-store/Affilia
  *   - AI meal planner: subscriber feature (Premium and above) with a
  *     unified monthly quota (success-only).
  *   - Food database: 8,162+ curated foods with macros, browseable,
- *     bilingual; the diary/search surfaces reach a 147,971-row open
+ *     bilingual; the diary/search surfaces reach a 148,042-row open
  *     catalog too.
  *   - Water tracker: device-local daily log.
  *   - Weight/measurement tracking: weekly check-ins, photos, chart.

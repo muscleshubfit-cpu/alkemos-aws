@@ -8,7 +8,7 @@ import {
 
 /**
  * GET /api/catalog-foods — the Food Library's CATALOG tab read path
- * (FEATURE-DISCOVERY 2026-12-05: the 147,971-row open catalog becomes
+ * (FEATURE-DISCOVERY 2026-12-05: the 148,042-row open catalog becomes
  * browsable/searchable from /foods itself — no more planner-only
  * discovery).
  *
@@ -39,7 +39,7 @@ import {
  *          null when withCount=0.
  *   hasMore — the honest pagination verdict.
  *   catalogTotal / uniqueNames — the pinned measurement constants
- *          (147,971 records / 128,988 distinct names) so the UI badge
+ *          (148,042 records / 129,059 distinct names) so the UI badge
  *          never hardcodes a stale literal.
  *
  * Failure law: a FAILED catalog read (env missing / network / timeout /

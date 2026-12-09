@@ -95,10 +95,20 @@ export function loadCuratedFromFiles(
     const packSlug = path.basename(file.filename, path.extname(file.filename));
     for (const raw of list) {
       if (!raw || typeof raw !== 'object') continue;
-      const item = raw as FoodItem & { legacyIds?: string[] };
+      const item = raw as FoodItem & { legacyIds?: string[]; sourceProvider?: string };
+      // NEW (egypt pack batch 2, 2026-12-09 — the legacyIds additive
+      // precedent): an EXPLICIT sourceProvider on the pack JSON rows overrides
+      // the filename-derived code, so ONE pack family can ship multiple batch
+      // files (egypt-arab-foods.json + egypt-arab-foods-b2.json) under the
+      // SAME source 'curated_egypt-arab-foods' — one family, one code — and
+      // future F3-а catalog rebuilds keep both batches together.
+      const sourceProvider =
+        typeof item.sourceProvider === 'string' && item.sourceProvider.length > 0
+          ? item.sourceProvider
+          : `curated_${packSlug}`;
       const converted = foodItemToCuratedCatalogInput(
         item,
-        `curated_${packSlug}`,
+        sourceProvider,
         Array.isArray(item.legacyIds) ? item.legacyIds : undefined
       );
       if (converted) results.push(converted);

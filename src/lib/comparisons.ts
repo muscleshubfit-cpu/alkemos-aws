@@ -116,8 +116,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "Food database size",
         labelAr: "حجم قاعدة الأطعمة",
-        alkemosValue: "8,162+ curated library + 147,971-row open catalog behind unified search",
-        alkemosValueAr: "مكتبة منسّقة 8,162+ وكتالوج مفتوح 147,971 صفًا خلف البحث الموحد",
+        alkemosValue: "8,162+ curated library + 148,042-row open catalog behind unified search",
+        alkemosValueAr: "مكتبة منسّقة 8,162+ وكتالوج مفتوح 148,042 صفًا خلف البحث الموحد",
         competitorValue: "Millions (user-contributed, varying accuracy)",
         competitorValueAr: "ملايين الأصناف (مدخلات من المستخدمين بدقة متفاوتة)",
         outcome: "loss",
@@ -217,7 +217,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "Where MyFitnessPal wins",
         paragraphs: [
-          "MyFitnessPal has the largest food database on the internet — millions of user-contributed entries, including restaurant meals, packaged foods, and regional brands. If your primary goal is calorie tracking and you eat a lot of packaged foods, MyFitnessPal's barcode scanner (premium feature) and 14-million-food database are unmatched. Alkemos pairs an 8,162+-food curated library with a 147,971-row open catalog behind its unified food search (plus live product data), but it cannot compete on raw count.",
+          "MyFitnessPal has the largest food database on the internet — millions of user-contributed entries, including restaurant meals, packaged foods, and regional brands. If your primary goal is calorie tracking and you eat a lot of packaged foods, MyFitnessPal's barcode scanner (premium feature) and 14-million-food database are unmatched. Alkemos pairs an 8,162+-food curated library with a 148,042-row open catalog behind its unified food search (plus live product data), but it cannot compete on raw count.",
           "MyFitnessPal also has a 20-year head start on mobile UX. The app is polished, syncs with every wearable (Apple Watch, Garmin, Fitbit), and has social features that Alkemos does not (friend feeds, challenges). If you want a pure tracker that integrates with your existing fitness ecosystem, MyFitnessPal remains the safer bet.",
         ],
       },
@@ -241,7 +241,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "أين يتفوّق MyFitnessPal",
         paragraphs: [
-          "MyFitnessPal يملك أكبر قاعدة أطعمة على الإنترنت — ملايين المدخلات المُساهمة من المستخدمين، بما في ذلك وجبات المطاعم، الأطعمة المُعلّبة، والعلامات الإقليمية. إذا كان هدفك الأساسي تتبّع السعرات وتتناول الكثير من الأطعمة المُعلّبة، ماسح الباركود في MyFitnessPal (ميزة مدفوعة) وقاعدة الـ14 مليون طعام لا تُضاهى. Alkemos يجمع مكتبة منسّقة بـ8,162+ صنفًا مع كتالوج مفتوح بـ147,971 صفًا خلف البحث الموحد (مع بيانات منتجات حية)، لكنها لا تنافس في حجم القاعدة الخام.",
+          "MyFitnessPal يملك أكبر قاعدة أطعمة على الإنترنت — ملايين المدخلات المُساهمة من المستخدمين، بما في ذلك وجبات المطاعم، الأطعمة المُعلّبة، والعلامات الإقليمية. إذا كان هدفك الأساسي تتبّع السعرات وتتناول الكثير من الأطعمة المُعلّبة، ماسح الباركود في MyFitnessPal (ميزة مدفوعة) وقاعدة الـ14 مليون طعام لا تُضاهى. Alkemos يجمع مكتبة منسّقة بـ8,162+ صنفًا مع كتالوج مفتوح بـ148,042 صفًا خلف البحث الموحد (مع بيانات منتجات حية)، لكنها لا تنافس في حجم القاعدة الخام.",
           "لدى MyFitnessPal أيضًا نحو عشرين عامًا من السبق في تجربة الاستخدام على الجوال. التطبيق مصقول، يتزامن مع كل ساعة ذكية (Apple Watch، Garmin، Fitbit)، وله ميزات اجتماعية لا يملكها Alkemos (موجز منشورات الأصدقاء، التحدّيات). إذا كنت تريد متتبّعًا خالصًا يتكامل مع نظام لياقتك الحالي، MyFitnessPal يبقى الخيار الأكثر أمانًا.",
         ],
       },
@@ -681,13 +681,13 @@ export const COMPARISONS: Comparison[] = [
       {
         // Still Cronometer's honest win: its NCCDB/USDA-sourced database is
         // curated by dietitians and cited as the accuracy standard. Alkemos
-        // now pairs the curated 8,162+ private library with a 147,971-row
+        // now pairs the curated 8,162+ private library with a 148,042-row
         // open catalog (USDA/CNF/OFF) behind unified search (SITE-CONTENT-SYNC
         // 2026-12-05) — breadth, not a dietitian-curated single database.
         labelEn: "Nutrition-data accuracy",
         labelAr: "دقّة بيانات التغذية",
-        alkemosValue: "8,162+ curated library + 147,971-row open catalog (USDA/CNF/OFF) behind unified search",
-        alkemosValueAr: "مكتبة منسّقة 8,162+ وكتالوج مفتوح 147,971 صفًا (USDA/CNF/OFF) خلف البحث الموحد",
+        alkemosValue: "8,162+ curated library + 148,042-row open catalog (USDA/CNF/OFF) behind unified search",
+        alkemosValueAr: "مكتبة منسّقة 8,162+ وكتالوج مفتوح 148,042 صفًا (USDA/CNF/OFF) خلف البحث الموحد",
         competitorValue: "Curated NCCDB/USDA database — the accuracy benchmark",
         competitorValueAr: "قاعدة منسّقة من مصادر NCCDB و USDA — معيار الدقّة",
         outcome: "loss",

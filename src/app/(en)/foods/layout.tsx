@@ -10,9 +10,9 @@ export const metadata: Metadata = {
   // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 245 → 157 chars
   // — Google truncates ~155–160, so the tail (search/filter/compute
   // value props) never rendered. Every fact and number is preserved
-  // (8,162 curated · 147,971 catalog · per-100g · EN/AR · gram math).
+  // (8,162 curated · 148,042 catalog · per-100g · EN/AR · gram math).
   description:
-    "Food database: per-100g calories and macros — 8,162 curated foods plus an open 147,971-record catalog. Search in English or Arabic, compute amounts in grams.",
+    "Food database: per-100g calories and macros — 8,162 curated foods plus an open 148,042-record catalog. Search in English or Arabic, compute amounts in grams.",
   keywords: [
     "food database",
     "calories",

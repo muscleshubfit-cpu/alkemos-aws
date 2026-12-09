@@ -48,9 +48,13 @@
 ## 2.1) The platform-authored Egyptian/Arab curated pack (F3-ج — CC0 1.0)
 
 - **Where:** `public.food_catalog` rows with `source='curated_egypt-arab-foods'`
-  (migration `20261130235000_0142_egypt_arab_food_pack.sql`; authored in
-  `src/lib/egypt-food-pack.ts`; the pack also rides the F3-أ build line at
-  `scripts/food-catalog/data/curated/egypt-arab-foods.json`).
+  (migration `20261130235000_0142_egypt_arab_food_pack.sql` — batch 1, 232 rows;
+  migration `20261209120000_0145_egypt_arab_food_pack_batch2.sql` — batch 2, 71
+  rows; authored in `src/lib/egypt-food-pack.ts` + `src/lib/egypt-food-pack-b2.ts`;
+  the pack rides the F3-أ build line at
+  `scripts/food-catalog/data/curated/egypt-arab-foods.json` +
+  `egypt-arab-foods-b2.json` — one family, one source code, explicit
+  sourceProvider).
 - **License:** **CC0 1.0 — authored with the platform's own ownership and
   dedicated to the public domain by us** (the plan's 05 §1.7 decision). CC0
   rows are compatible with the ODbL aggregate (they add no obligations); the
@@ -66,8 +70,18 @@
   as an independent verification reference on a live sample (the record:
   `scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md`).
 - **Attribution statement:** "Alkemos Egyptian/Arab Curated Food Pack —
-  CC0 1.0 (platform-authored)." (Rides the migration header; nothing
-  user-facing needs attribution — CC0 imposes no obligation.)
+  CC0 1.0 (platform-authored)." (Rides the migration headers of both batches;
+  nothing user-facing needs attribution — CC0 imposes no obligation.)
+- **Batch 2 (2026-12-09, migration 0145 — FOODS-LIBRARY-COMPLETION):** 71 new
+  rows under the same CC0 dedication — 59 computed recipes + 12 documented
+  straights. New documented anchors used (all comparison/anchor only, zero
+  rows copied): **Health Canada CNF** "Lupins, Salted (Boiled)" (catalog row
+  cnf:3358 → eg:lupini 116 kcal — OGL-Canada attribution practice unchanged)
+  and **USDA FNDDS** "Coffee, Brewed" (catalog row usda:2710375 → the 1
+  kcal/100g coffee base inside the arabic-coffee recipe). Open Food Facts was
+  again used ONLY as a verification reference — all 2026-12-09 attempts were
+  shield-blocked (503), recorded honestly; zero values taken. The ledger:
+  `scripts/food-catalog/data/curated/EGYPT-ARAB-PACK.md` §10.
 
 ## 3) Rules (binding on every future data import)
 

@@ -106,7 +106,7 @@ export const NUTRITION_SECTION_INTRO_EN =
  *                         adjustment card, and the CSV export button.
  *   /nutrition-profile .. the member's nutrition profile (authed).
  *   /foods .............. the food library (curated 8,162 tab + the
- *                         open-catalog 147,971 tab, shared ?q=).
+ *                         open-catalog 148,042 tab, shared ?q=).
  *   /meal-planner ....... the manual planner + the unified search
  *                         (public).
  */
@@ -224,5 +224,5 @@ export const NUTRITION_TOOLS_COUNT = NUTRITION_TOOLS.length;
  * single source — the same module the /tools hub and the foods page
  * render from. Numbers derive from foods-shared's pinned constants.)
  */
-export const CATALOG_HOME_NOTE_AR = `وفي المكتبة نفسها تبويب «الكتالوج المفتوح»: 147,971 سجلًا غذائيًا من USDA وCNF ومنتجات Open Food Facts — بالبحث والتصفية من نفس الصفحة.`;
-export const CATALOG_HOME_NOTE_EN = `Inside the same library, the "Open catalog" tab adds 147,971 food records from USDA, CNF, and Open Food Facts products — searchable and filterable on the same page.`;
+export const CATALOG_HOME_NOTE_AR = `وفي المكتبة نفسها تبويب «الكتالوج المفتوح»: 148,042 سجلًا غذائيًا من USDA وCNF ومنتجات Open Food Facts — بالبحث والتصفية من نفس الصفحة.`;
+export const CATALOG_HOME_NOTE_EN = `Inside the same library, the "Open catalog" tab adds 148,042 food records from USDA, CNF, and Open Food Facts products — searchable and filterable on the same page.`;

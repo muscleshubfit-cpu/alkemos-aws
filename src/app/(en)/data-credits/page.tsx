@@ -104,7 +104,7 @@ export default function DataCreditsPage() {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: "Alkemos Open Food Catalog",
-    description: `The ODbL-1.0 open food catalog behind Alkemos search: 147,971 rows compiled from USDA FoodData Central (CC0), Health Canada CNF (OGL-Canada 2.0), Open Food Facts (ODbL), and curated regional packs. Sources and licenses documented at ${URL}.`,
+    description: `The ODbL-1.0 open food catalog behind Alkemos search: 148,042 rows compiled from USDA FoodData Central (CC0), Health Canada CNF (OGL-Canada 2.0), Open Food Facts (ODbL), and curated regional packs. Sources and licenses documented at ${URL}.`,
     url: URL,
     creator: getOrganizationSchema("en"),
     license: "https://opendatacommons.org/licenses/odbl/1-0/",
@@ -134,7 +134,7 @@ export default function DataCreditsPage() {
             {META.h1En}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            Reference documentation · Published {PUBLISHED} · Open catalog: 147,971 rows · Library: 8,162 foods
+            Reference documentation · Published {PUBLISHED} · Open catalog: 148,042 rows · Library: 8,162 foods
           </p>
           <p className="mt-6 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] md:text-xl">
             {META.introEn}
