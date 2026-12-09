@@ -34,6 +34,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getLimits, type MembershipTier } from "@/lib/memberships";
+// TOOL-SERVING-TRUTH (2026-12-10): the documented-serving resolver — the
+// deep-link add and the in-card search pick both prefill ONLY the row's
+// own documented serving weight; a row without one asks the member for
+// the quantity (never a fabricated 100).
+import { documentedServingGrams } from "@/lib/nutrition-totals";
 import { AffiliateStoreSuggestStrip } from "@/components/affiliate-store/AffiliateStoreSuggestStrip";
 
 // Content-strategy terminology law: bare Latin tier slugs never appear
@@ -60,6 +65,13 @@ type MealItem = {
   // F1-أ (2026-11-29): "catalog" = the open food catalog layer of
   // /api/food-search (additive source value — pinned by the route canary).
   source: "local" | "catalog" | "openfoodfacts";
+  // TOOL-SERVING-TRUTH: the row's own id (catalogId / library slug) so
+  // the selected item reaches the tool — and the saved plan — with its
+  // identity, not just its values. null for hand-typed items.
+  sourceId?: string | null;
+  // The item's gram quantity. 0 = the member must set it (the source
+  // documented no serving — the anti-fabrication law: the ask is
+  // visible, never a silent 100).
   grams: number;
   per100g: Per100g;
 };
@@ -74,6 +86,20 @@ type SearchResult = {
   name: string;
   source: "local" | "catalog" | "openfoodfacts";
   per100g: Per100g;
+  // TOOL-SERVING-TRUTH: the additive fields the search API already
+  // returns — the row's identity (slug/catalogId) and its documented
+  // serving (defaultGrams / servingOptions) ride the pick so the item
+  // lands in the meal with BOTH its id and its documented weight.
+  slug?: string;
+  catalogId?: string;
+  defaultGrams?: number;
+  servingOptions?: Array<{
+    id: string;
+    label: string;
+    unit: string;
+    grams: number;
+    defaultAmount: number;
+  }>;
 };
 
 // ===== Helpers =====
@@ -212,9 +238,15 @@ export default function MealPlannerPage() {
   // food rows' «ابنِ وجبة» button lands here as ?add=catalog:<id> (or
   // ?add=library:<slug> from the curated detail pages) — the food is
   // fetched and ADDED to the first meal right away (the owner's law:
-  // the builder opens with the selected item already in), at the row's
-  // documented default grams (never an invented weight). One-shot: the
-  // param is stripped after the add so a refresh does not re-add.
+  // the builder opens with the selected item already in) with its data
+  // AND its id. TOOL-SERVING-TRUTH (the 2026-12-10 corrective review of
+  // this very path): the grams are the row's DOCUMENTED serving only —
+  // its recorded serving weight, else its documented household serving
+  // (the card's «حصة موثقة»). A row that documents none is added at 0
+  // grams and the member is ASKED for the quantity — a fabricated 100
+  // presented as a serving is the exact defect this review removed.
+  // One-shot: the param is stripped after the add so a refresh does not
+  // re-add. A FAILED fetch is SHOWN (toast), never silent.
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const add = sp.get("add");
@@ -239,35 +271,71 @@ export default function MealPlannerPage() {
 
     let cancelled = false;
     (async () => {
+      const failToast = () =>
+        toast.error(
+          isAr
+            ? "تعذّر جلب الصنف المحدد — جرّب مرة أخرى أو أضفه بالبحث داخل الصفحة"
+            : "Couldn't load the selected food — try again or add it via the search here",
+        );
       try {
         const res = await fetch(url);
-        if (!res.ok) return;
+        if (!res.ok) {
+          // VISIBLE failure — the member acted on a button; a silent
+          // nothing is the dishonest failure (the honest-failure law).
+          if (!cancelled) failToast();
+          return;
+        }
         const data = (await res.json()) as {
           rows?: Array<{
             name: string;
             source: "local" | "catalog";
+            slug?: string;
+            catalogId?: string;
             per100g: Per100g;
             defaultGrams?: number;
+            servingOptions?: Array<{
+              id: string;
+              label: string;
+              unit: string;
+              grams: number;
+              defaultAmount: number;
+            }>;
           }>;
         };
         const row = data.rows?.[0];
-        if (cancelled || !row) return;
+        if (cancelled || !row) {
+          if (!cancelled) failToast();
+          return;
+        }
         const meal = meals[0];
         if (!meal) return;
+        const doc = documentedServingGrams(row);
         addItemToMeal(meal.id, {
           id: newId(),
           name: row.name,
           source: row.source === "local" ? "local" : "catalog",
-          grams: row.defaultGrams && row.defaultGrams > 0 ? row.defaultGrams : 100,
+          sourceId: row.catalogId ?? row.slug ?? null,
+          grams: doc ?? 0,
           per100g: row.per100g,
         });
-        toast.success(
-          isAr
-            ? `أُضيف «${row.name}» إلى «${meal.name}»`
-            : `Added "${row.name}" to "${meal.name}"`,
-        );
+        if (doc !== null) {
+          toast.success(
+            isAr
+              ? `أُضيف «${row.name}» إلى «${meal.name}» بالحصة الموثقة ${doc} جم`
+              : `Added "${row.name}" to "${meal.name}" at its documented serving (${doc}g)`,
+          );
+        } else {
+          // The honest ask: no documented serving exists — the item is
+          // in, the quantity is the member's to set.
+          toast.message(
+            isAr
+              ? `أُضيف «${row.name}» إلى «${meal.name}» — المصدر لا يوثّق حصة؛ أدخل الكمية بالجرام`
+              : `Added "${row.name}" to "${meal.name}" — the source documents no serving; enter the grams`,
+          );
+        }
       } catch {
-        /* silent — the planner stays usable; never a fake add */
+        // VISIBLE failure (network/abort) — never a silent fake add.
+        if (!cancelled) failToast();
       }
     })();
     return () => {
@@ -336,6 +404,18 @@ export default function MealPlannerPage() {
       toast.error(isAr ? "أضف صنفًا غذائيًا واحدًا على الأقل" : "Add at least one food");
       return;
     }
+    // TOOL-SERVING-TRUTH: an item whose source documented no serving
+    // waits for the member's quantity — saving it at 0 grams would store
+    // a meaningless row, so the ask is enforced at the save gate too.
+    const missingGrams = meals.some((m) => m.items.some((i) => !(i.grams > 0)));
+    if (missingGrams) {
+      toast.error(
+        isAr
+          ? "أدخل الكمية بالجرام لكل صنف لا يوثّق مصدره حصة قبل الحفظ"
+          : "Enter grams for every item without a documented serving before saving",
+      );
+      return;
+    }
 
     setSaving(true);
     try {
@@ -352,6 +432,10 @@ export default function MealPlannerPage() {
                 items: m.items.map((i) => ({
                   name: i.name,
                   source: i.source,
+                  // TOOL-SERVING-TRUTH: the row's own id (catalogId /
+                  // library slug) rides the saved plan too — the selected
+                  // item keeps its identity beyond the builder.
+                  ...(i.sourceId ? { sourceId: i.sourceId } : {}),
                   grams: i.grams,
                   per100g: i.per100g,
                 })),
@@ -768,6 +852,16 @@ function ItemRow({
           {" · "}
           {isAr ? `${item.per100g.calories} سعرة / 100 جم` : `${item.per100g.calories} kcal / 100g`}
         </p>
+        {/* TOOL-SERVING-TRUTH: grams 0 = the source documented no
+            serving — the quantity is the member's to set (the visible
+            ask), and the input below wears the amber required state. */}
+        {item.grams <= 0 && (
+          <p className="mt-0.5 text-[11px] font-medium text-[#8a6116]">
+            {isAr
+              ? "حدّد الكمية بالجرام — المصدر لا يوثّق حصة"
+              : "Set the grams — the source documents no serving"}
+          </p>
+        )}
       </div>
       {/* Grams input */}
       <div className="flex items-center gap-1">
@@ -775,8 +869,12 @@ function ItemRow({
           type="number"
           value={item.grams || ""}
           onChange={(e) => onUpdateGrams(Math.max(0, parseFloat(e.target.value) || 0))}
-          placeholder="100"
-          className="w-20 rounded-full border border-[var(--edge)] bg-[var(--tint)] px-3 py-1.5 text-sm font-medium text-center outline-none focus:border-[var(--chrome-edge)]"
+          placeholder={isAr ? "الكمية" : "grams"}
+          className={`w-20 rounded-full border px-3 py-1.5 text-sm font-medium text-center outline-none ${
+            item.grams > 0
+              ? "border-[var(--edge)] bg-[var(--tint)] focus:border-[var(--chrome-edge)]"
+              : "border-[#8a6116] bg-[#8a6116]/5 focus:border-[#8a6116]"
+          }`}
           dir="ltr"
         />
         <span className="text-xs text-[var(--muted-foreground)]">{isAr ? "جم" : "g"}</span>
@@ -872,13 +970,24 @@ function FoodSearchInput({
   }, [query]);
 
   const pick = (r: SearchResult) => {
+    // TOOL-SERVING-TRUTH: the documented serving only — a row without
+    // one is added at 0 grams and the member is asked (never a 100).
+    const doc = documentedServingGrams(r);
     onPick({
       id: newId(),
       name: r.name,
       source: r.source,
-      grams: 100,
+      sourceId: r.catalogId ?? r.slug ?? null,
+      grams: doc ?? 0,
       per100g: r.per100g,
     });
+    if (doc === null) {
+      toast.message(
+        isAr
+          ? `أُضيف «${r.name}» بلا كمية — المصدر لا يوثّق حصة؛ أدخل الكمية بالجرام`
+          : `Added "${r.name}" without a quantity — the source documents no serving; enter the grams`,
+      );
+    }
     setQuery("");
     setResults([]);
     setOpen(false);

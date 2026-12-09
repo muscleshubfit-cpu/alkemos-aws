@@ -819,7 +819,13 @@ export function CatalogExplorer({
                           {row.barcode}
                         </p>
                       )}
-                      {row.defaultGrams && row.defaultGrams !== 100 && (
+                      {/* TOOL-SERVING-TRUTH: defaultGrams now means ONLY the
+                          documented serving weight (mapCatalogRow sets it
+                          solely from serving_weight_grams — the retired
+                          100 basis fallback is gone), so presence alone
+                          decides: a genuinely documented 100g serving
+                          shows too; absence = absent. */}
+                      {row.defaultGrams && (
                         <p className="mt-2 text-[11px] text-[var(--muted-foreground)]">
                           {isAr
                             ? `الحصة الافتراضية الموثقة: ${row.defaultGrams} جم`

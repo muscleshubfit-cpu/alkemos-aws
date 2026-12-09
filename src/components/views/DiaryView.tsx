@@ -65,6 +65,11 @@ import type { FoodLog } from "@/lib/supabase/types";
 import { ServingOptionsPicker } from "@/components/foods/ServingOptionsPicker";
 import { MicrosPanel } from "@/components/foods/MicrosPanel";
 import { BarcodeScanner } from "@/components/foods/BarcodeScanner";
+// TOOL-SERVING-TRUTH (2026-12-10): the documented-serving resolver — the
+// compose form prefills ONLY the row's own documented serving weight; a
+// row without one leaves the amount EMPTY and asks the member (never
+// a fabricated 100).
+import { documentedServingGrams } from "@/lib/nutrition-totals";
 // F2-ج: the meal-photo scan panel (capture → queue → HITL review).
 import { MealScanPanel } from "@/components/diary/MealScanPanel";
 // F2-د (Wave 4 item 1): the nutrition-label OCR panel (capture → queue →
@@ -175,7 +180,10 @@ export function DiaryView() {
   // barcode rung-0 row / a pin snapshot, and FROZEN into the log's
   // nutrition snapshot at logging time (blank = no fiber data — absent
   // means absent, the data-honesty law).
-  const [form, setForm] = useState({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "", fiber: "" });
+  // TOOL-SERVING-TRUTH: grams starts EMPTY — an amount enters the form
+  // only from a documented serving or the member's own entry (never a
+  // silent 100; save() enforces grams > 0).
+  const [form, setForm] = useState({ name: "", grams: "", cal: "", protein: "", carbs: "", fat: "", fiber: "" });
   const [saving, setSaving] = useState(false);
   // F1-ب: the picked row's serving options + micronutrients (catalog rows
   // that carry them — the additive search fields) ride the compose form:
@@ -183,6 +191,10 @@ export function DiaryView() {
   // scales with the CURRENT grams (live, from the row's per-100g record).
   const [composeServingOptions, setComposeServingOptions] = useState<SearchResult["servingOptions"]>(undefined);
   const [composeMicros, setComposeMicros] = useState<SearchResult["micros"]>(undefined);
+  // TOOL-SERVING-TRUTH: true while the picked row documents NO serving —
+  // the compose form shows the honest ask under the amount field
+  // (the member sets the grams; nothing is presented as documented).
+  const [composeNoServing, setComposeNoServing] = useState(false);
   const [composeTier, setComposeTier] = useState<number | undefined>(undefined);
 
   // search (debounced — the meal-planner pattern)
@@ -366,7 +378,13 @@ export function DiaryView() {
     setComposeBarcode(prefill?.barcode ?? null);
     setForm({
       name: prefill?.name ?? "",
-      grams: String(prefill?.grams ?? 100),
+      // TOOL-SERVING-TRUTH: only a pin's OWN frozen grams (the member's
+      // own logged amount) prefill the amount — a raw add starts EMPTY
+      // (never a 100 the member never chose).
+      grams:
+        prefill?.grams != null && prefill.grams > 0
+          ? String(prefill.grams)
+          : "",
       cal: prefill?.snapshot ? String(prefill.snapshot.calories) : "",
       protein: prefill?.snapshot ? String(prefill.snapshot.protein) : "",
       carbs: prefill?.snapshot ? String(prefill.snapshot.carbs) : "",
@@ -385,6 +403,9 @@ export function DiaryView() {
     setComposeServingOptions(undefined);
     setComposeMicros(prefill?.snapshot?.micros);
     setComposeTier(undefined);
+    // TOOL-SERVING-TRUTH: a plain/pin open has no catalog serving claim —
+    // the no-serving ask belongs to a pick that documented none.
+    setComposeNoServing(false);
     // F2-ب: a plain open (per-meal + / raw add / pin) starts with NO
     // scan flow — the banner belongs to the scan handoff only.
     setScanFlow("none");
@@ -431,7 +452,10 @@ export function DiaryView() {
         setComposeTier(4);
         setForm({
           name: row.name,
-          grams: "100",
+          // TOOL-SERVING-TRUTH: the member's own custom row carries no
+          // serving documentation — the amount is his to enter (empty,
+          // never a 100).
+          grams: "",
           cal: String(row.per100g.calories),
           protein: String(row.per100g.protein),
           carbs: String(row.per100g.carbs),
@@ -470,7 +494,7 @@ export function DiaryView() {
         setComposeServingOptions(undefined);
         setComposeMicros(undefined);
         setComposeTier(4);
-        setForm({ name: "", grams: "100", cal: "", protein: "", carbs: "", fat: "", fiber: "" });
+        setForm({ name: "", grams: "", cal: "", protein: "", carbs: "", fat: "", fiber: "" });
         setScanFlow("custom");
         setScanTier(4);
         setScanFound(false);
@@ -496,16 +520,22 @@ export function DiaryView() {
     setComposeSourceId(r.catalogId ?? r.slug ?? null);
     setComposeBarcode(r.barcode ?? null);
     // F1-ب: the row's serving options + micronutrients ride the pick —
-    // the default prefill stays defaultGrams ?? 100 (criterion 1: the
-    // historical law untouched; a serving option is applied only when
-    // the member actually picks one), and the micros preview scales with
+    // and TOOL-SERVING-TRUTH (2026-12-10, the corrective review of the
+    // deep-link commit): the amount prefill is the row's DOCUMENTED
+    // serving only (its recorded serving weight, else its documented
+    // household serving — the card's «حصة موثقة»). A row that documents
+    // NO serving leaves the amount EMPTY and shows the honest ask —
+    // a fabricated 100 presented as a serving is the removed defect
+    // (save() still enforces grams > 0). The micros preview scales with
     // whatever grams the form holds (the row's per-100g record).
+    const doc = documentedServingGrams(r);
     setComposeServingOptions(r.servingOptions);
     setComposeMicros(r.micros);
     setComposeTier(r.accuracyTier);
+    setComposeNoServing(doc === null);
     setForm({
       name: r.name,
-      grams: String(r.defaultGrams ?? 100),
+      grams: doc !== null ? String(doc) : "",
       cal: String(r.per100g.calories),
       protein: String(r.per100g.protein),
       carbs: String(r.per100g.carbs),
@@ -524,11 +554,14 @@ export function DiaryView() {
   // rows) or ?add=library:<slug> (the curated detail pages) opens the
   // compose form with THIS food prefilled: its data, its id, and its
   // documented serving ride the exact same pick() law as a search pick
-  // (source id frozen into the log, micros + serving options attached).
+  // (source id frozen into the log, micros + serving options attached;
+  // TOOL-SERVING-TRUTH: no documented serving → the amount stays EMPTY
+  // and the honest ask shows — never a fabricated 100).
   // One-shot: the param is stripped after the handoff so a refresh does
   // not reopen the dialog. The auth bounce (LOGIN-FLOW-REPAIR-2) already
   // preserves the full ?add= URL through /auth?next=, so the selected
-  // item survives the login hop.
+  // item survives the login hop. A FAILED fetch is SHOWN (toast),
+  // never silent — the member acted on a button.
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const add = sp.get("add");
@@ -555,9 +588,19 @@ export function DiaryView() {
 
     let cancelled = false;
     (async () => {
+      const failToast = () =>
+        toast.error(
+          isAr
+            ? "تعذّر جلب الصنف المحدد — جرّب مرة أخرى أو ابحث عنه هنا"
+            : "Couldn't load the selected food — try again or search for it here",
+        );
       try {
         const res = await fetch(url);
-        if (!res.ok) return;
+        if (!res.ok) {
+          // VISIBLE failure — never a silent nothing (honest-failure law).
+          if (!cancelled) failToast();
+          return;
+        }
         const data = (await res.json()) as {
           rows?: Array<{
             name: string;
@@ -574,7 +617,10 @@ export function DiaryView() {
           }>;
         };
         const row = data.rows?.[0];
-        if (cancelled || !row) return;
+        if (cancelled || !row) {
+          if (!cancelled) failToast();
+          return;
+        }
         pick({
           name: row.name,
           source: row.source,
@@ -590,7 +636,8 @@ export function DiaryView() {
         });
         setAddOpen(true);
       } catch {
-        /* silent — the member can still add manually; never a fake prefill */
+        // VISIBLE failure (network/abort) — never a silent fake prefill.
+        if (!cancelled) failToast();
       }
     })();
     return () => {
@@ -1156,6 +1203,16 @@ export function DiaryView() {
                 value={form.grams}
                 onChange={(e) => setForm({ ...form, grams: e.target.value })}
               />
+              {/* TOOL-SERVING-TRUTH: the picked row documents NO serving —
+                  the amount is the member's to enter; nothing is presented
+                  as a documented portion (never a fabricated 100). */}
+              {composeNoServing && !form.grams && (
+                <p className="mt-1 text-[11px] font-medium text-[#8a6116]">
+                  {isAr
+                    ? "المصدر لا يوثّق حصة — أدخل الكمية بالجرام"
+                    : "The source documents no serving — enter the amount in grams"}
+                </p>
+              )}
             </div>
             {/* F1-ب: serving options of the picked row (cup/spoon/portion) —
                 renders ONLY when the row carries them; resolving a serving
@@ -1306,7 +1363,9 @@ export function DiaryView() {
           setComposeTier(4);
           setForm({
             name: display.name,
-            grams: "100",
+            // TOOL-SERVING-TRUTH: the member's own saved food carries no
+            // serving documentation — the amount is his to enter.
+            grams: "",
             cal: String(display.per100g.calories),
             protein: String(display.per100g.protein),
             carbs: String(display.per100g.carbs),

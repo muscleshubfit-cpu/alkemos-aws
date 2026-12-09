@@ -1090,8 +1090,14 @@ export async function browseFoodCatalog(
  * scaled to per-100g via serving_weight_grams when it exists and SKIPPED
  * when it does not (the response contract is per-100g — an unscaled
  * per-serving row would lie). The measured import (0124-0132) carries ZERO
- * serving-basis rows; the guard protects future refreshes. */
-function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
+ * serving-basis rows; the guard protects future refreshes.
+ *
+ * TOOL-SERVING-TRUTH (2026-12-10): `defaultGrams` is set ONLY from the
+ * row's OWN serving_weight_grams — never a 100 fallback for per-100g
+ * rows. Exported additively (the parseMicros/parseServingOptions
+ * additive-export precedent) so the anti-fabrication law is unit-tested
+ * directly. */
+export function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
   if (!row || typeof row.name !== "string" || !row.name) return null;
   let calories = Number(row.calories);
   let protein = Number(row.protein);
@@ -1126,11 +1132,13 @@ function mapCatalogRow(row: CatalogDbRow): CatalogFoodRow | null {
   if (row.brand) out.brand = row.brand;
   if (typeof row.id === "string" && row.id) out.catalogId = row.id;
   if (Number.isFinite(row.accuracy_tier)) out.accuracyTier = row.accuracy_tier;
-  // defaultGrams: the honest default portion — the serving weight when the
-  // row carries one, else 100 for per-100g rows (the library's fallback law).
+  // defaultGrams: the DOCUMENTED serving weight — serving_weight_grams
+  // when the row carries one (any basis). TOOL-SERVING-TRUTH
+  // (2026-12-10): there is NO 100 fallback for per-100g rows without a
+  // serving weight — absence is absence; the tools must ask for the
+  // quantity instead of receiving a fabricated "serving".
   const w = Number(row.serving_weight_grams);
-  if (row.basis !== "serving" && Number.isFinite(w) && w > 0) out.defaultGrams = Math.round(w);
-  else if (row.basis === "per100g") out.defaultGrams = 100;
+  if (Number.isFinite(w) && w > 0) out.defaultGrams = Math.round(w);
   const micros = parseMicros(row.micronutrients_json);
   if (micros) out.micros = micros;
   const servingOptions = parseServingOptions(row.serving_options_json);

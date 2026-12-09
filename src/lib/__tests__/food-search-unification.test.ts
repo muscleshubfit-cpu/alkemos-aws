@@ -81,7 +81,10 @@ type Row = {
 };
 
 /** A synthetic catalog row with full additive fields (dedup-clean: no
- * library collision — a name the 8,162-row library does not carry). */
+ * library collision — a name the 8,162-row library does not carry).
+ * TOOL-SERVING-TRUTH: defaultGrams models the row's DOCUMENTED serving
+ * weight (a real serving_weight_grams — never the retired 100 basis
+ * fallback this fixture used to carry). */
 const catalogRow = (over: Partial<Row> = {}): Row => ({
   name: "Kvarg skimmed quark dessert",
   source: "catalog",
@@ -90,7 +93,7 @@ const catalogRow = (over: Partial<Row> = {}): Row => ({
   accuracyTier: 4,
   barcode: "4005500123456",
   brand: "Example Dairy",
-  defaultGrams: 100,
+  defaultGrams: 150,
   micros: { sodiumMg: 40 },
   servingOptions: [{ id: "g", label: "g", unit: "g", grams: 1, defaultAmount: 100 }],
   ...over,
@@ -296,7 +299,7 @@ describe("F1-أ (3) — layer order: local → catalog → openfoodfacts (criter
     expect(cat.servingOptions).toEqual([
       { id: "g", label: "g", unit: "g", grams: 1, defaultAmount: 100 },
     ]);
-    expect(cat.defaultGrams).toBe(100);
+    expect(cat.defaultGrams).toBe(150); // the DOCUMENTED serving weight passes verbatim
     expect(cat.slug).toBeUndefined(); // no /foods page for catalog rows
     expect(cat.url).toBeUndefined();
   });

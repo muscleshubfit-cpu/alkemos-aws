@@ -38,6 +38,12 @@ import {
   EMPTY_FOODS_QUERY,
   type FoodsQuery,
 } from "../../components/foods/url";
+// TOOL-SERVING-TRUTH (2026-12-10 corrective review of 7eb265b4): the
+// real functions behind the honest-serving law — the canary proves the
+// BEHAVIOR (documented → used; absent → absent, never a 100) instead of
+// pinning the retired fabricated expression.
+import { documentedServingGrams, servingGramsFor } from "../nutrition-totals";
+import { mapCatalogRow } from "../food-catalog-search";
 
 const src = (p: string) =>
   readFileSync(resolve(process.cwd(), p), "utf8");
@@ -210,7 +216,38 @@ describe("D. the action buttons carry the row itself", () => {
   it("the planner ADDS the item to the first meal (not a generic page)", () => {
     expect(planner).toContain('sp.get("add")');
     expect(planner).toContain("addItemToMeal(meal.id");
-    expect(planner).toContain("row.defaultGrams && row.defaultGrams > 0 ? row.defaultGrams : 100");
+  });
+
+  it("TOOL-SERVING-TRUTH: the planner's add uses the documented serving ONLY — the retired `? row.defaultGrams : 100` fabrication is GONE", () => {
+    // THE REMOVED DEFECT (the independent review's exact finding): the
+    // deep-link add used to convert a missing serving weight into a
+    // default 100 and present it as the item's grams. It must never
+    // come back — in EITHER path.
+    expect(planner).not.toContain("? row.defaultGrams : 100");
+    expect(planner).not.toContain("row.defaultGrams ?? 100");
+    expect(diary).not.toContain("r.defaultGrams ?? 100");
+    // the shared documented-serving law drives the add instead…
+    expect(planner).toContain("documentedServingGrams");
+    expect(diary).toContain("documentedServingGrams(r)");
+    // …and an undocumented row ASKS for the quantity (0-grams item in
+    // the planner, EMPTY amount in the diary's compose form):
+    expect(planner).toContain("grams: doc ?? 0");
+    expect(diary).toContain('grams: doc !== null ? String(doc) : ""');
+  });
+
+  it("TOOL-SERVING-TRUTH: a FAILED deep-link fetch is SHOWN in both tools — never a silent nothing", () => {
+    // the planner's add handler:
+    expect(planner).toContain("تعذّر جلب الصنف المحدد");
+    expect(planner).toContain("Couldn't load the selected food");
+    // the diary's add handler:
+    expect(diary).toContain("تعذّر جلب الصنف المحدد");
+    expect(diary).toContain("Couldn't load the selected food");
+  });
+
+  it("TOOL-SERVING-TRUTH: the row's ID reaches the tools (sourceId in the planner item, frozen source id in the diary)", () => {
+    expect(planner).toContain("sourceId: row.catalogId ?? row.slug ?? null");
+    expect(planner).toContain("sourceId: r.catalogId ?? r.slug ?? null");
+    expect(diary).toContain("setComposeSourceId(r.catalogId ?? r.slug ?? null)");
   });
 
   it("the API serves the single-row reads behind both deep links", () => {
@@ -254,5 +291,174 @@ describe("E. the second language's name on every list card", () => {
     expect(shared).toContain("otherTitle: string | null");
     const server = src("src/lib/recipes-server.ts");
     expect(server).toContain("recipe_versions(language, title)");
+  });
+});
+
+// ─── F. THE TOOL-SERVING-TRUTH LAW ────────────────────────────────────────
+//
+// The 2026-12-10 corrective review of commit 7eb265b4 (the independent
+// finding: `row.defaultGrams && row.defaultGrams > 0 ? row.defaultGrams
+// : 100` in the meal planner) ordered: a missing serving weight must
+// NEVER become a default weight presented as documented. These are the
+// BEHAVIOR tests of the shared law — real function calls, real DB-row
+// fixtures, no source-string trust.
+
+describe("F. TOOL-SERVING-TRUTH — documented → used · absent → absent (never a 100)", () => {
+  it("documentedServingGrams: the row's OWN serving weight wins (the documented truth)", () => {
+    expect(documentedServingGrams({ defaultGrams: 150 })).toBe(150);
+    expect(
+      documentedServingGrams({
+        defaultGrams: 150,
+        servingOptions: [{ id: "tbsp", grams: 14, defaultAmount: 1 }],
+      }),
+    ).toBe(150);
+  });
+
+  it("documentedServingGrams: no serving weight, a documented household serving → its weight (the card's «حصة موثقة»)", () => {
+    // the canola-oil shape: per-100g row, no serving_weight_grams, a
+    // documented 1 tbsp = 14g — the card displays «حصة موثقة: 1 tbsp =
+    // 14 جم» and the tools must use EXACTLY that (not a 100).
+    expect(
+      documentedServingGrams({
+        servingOptions: [
+          { id: "tbsp", grams: 14, defaultAmount: 1 },
+          { id: "g", grams: 1, defaultAmount: 100 },
+        ],
+      }),
+    ).toBe(14);
+    // the option's own defaultAmount composes (the ServingOptionsPicker
+    // resolver law):
+    expect(
+      documentedServingGrams({
+        servingOptions: [{ id: "tbsp", grams: 14, defaultAmount: 2 }],
+      }),
+    ).toBe(28);
+  });
+
+  it("documentedServingGrams: NO documented serving → null — the absence is proven, never converted to a default", () => {
+    expect(documentedServingGrams({})).toBeNull();
+    expect(documentedServingGrams({ defaultGrams: undefined })).toBeNull();
+    expect(documentedServingGrams({ defaultGrams: 0 })).toBeNull();
+    expect(documentedServingGrams({ defaultGrams: -5 })).toBeNull();
+    expect(documentedServingGrams({ defaultGrams: null })).toBeNull();
+    // a bare-weight option is the per-100g BASIS, not a serving:
+    expect(
+      documentedServingGrams({
+        servingOptions: [{ id: "g", grams: 1, defaultAmount: 100 }],
+      }),
+    ).toBeNull();
+    expect(
+      documentedServingGrams({
+        servingOptions: [{ id: "oz", grams: 28.35, defaultAmount: 1 }],
+      }),
+    ).toBeNull();
+    // a broken option documents nothing:
+    expect(
+      documentedServingGrams({
+        servingOptions: [{ id: "cup", grams: 0, defaultAmount: 1 }],
+      }),
+    ).toBeNull();
+  });
+
+  it("documentedServingGrams: null NEVER equals the retired fallback — the tools ASK instead", () => {
+    const doc = documentedServingGrams({});
+    // the exact inversion of the removed defect: absence stays absence —
+    // the planner adds at 0 grams (the visible ask) and the diary leaves
+    // the amount EMPTY; neither may turn null into 100.
+    expect(doc).not.toBe(100);
+    expect(doc).toBeNull();
+  });
+
+  it("mapCatalogRow: a per-100g DB row WITH a serving weight carries its DOCUMENTED defaultGrams", () => {
+    const row = mapCatalogRow({
+      id: "usda:12345",
+      barcode: null,
+      source: "usda_sr_legacy",
+      accuracy_tier: 3,
+      name: "Test food with serving",
+      brand: null,
+      basis: "per100g",
+      serving_size: 30,
+      serving_unit: "g",
+      serving_weight_grams: 30,
+      calories: 120,
+      protein: 5,
+      carbs: 10,
+      fat: 3,
+      fiber: 2,
+      micronutrients_json: "",
+      serving_options_json: "",
+      search_rank: 0,
+    });
+    expect(row).not.toBeNull();
+    expect(row!.defaultGrams).toBe(30);
+  });
+
+  it("mapCatalogRow: a per-100g DB row WITHOUT a serving weight carries NO defaultGrams — the fabrication is gone", () => {
+    // THE removed server-side defect: this row used to get
+    // defaultGrams = 100 (the «library fallback law») — presented
+    // downstream as if it were a documented serving. It must now carry
+    // NOTHING (absent means absent; the tools ask for the quantity).
+    const row = mapCatalogRow({
+      id: "usda:67890",
+      barcode: null,
+      source: "usda_sr_legacy",
+      accuracy_tier: 3,
+      name: "Test food without serving",
+      brand: null,
+      basis: "per100g",
+      serving_size: 0,
+      serving_unit: "",
+      serving_weight_grams: null,
+      calories: 40,
+      protein: 1,
+      carbs: 9,
+      fat: 0.2,
+      fiber: null,
+      micronutrients_json: "",
+      serving_options_json: "",
+      search_rank: 0,
+    });
+    expect(row).not.toBeNull();
+    expect(row!.defaultGrams).toBeUndefined();
+    // and its household serving option (when documented) still rides:
+    const withOption = mapCatalogRow({
+      id: "eg:probe",
+      barcode: null,
+      source: "curated_egypt-arab-foods",
+      accuracy_tier: 1,
+      name: "Probe oil",
+      brand: null,
+      basis: "per100g",
+      serving_size: 0,
+      serving_unit: "",
+      serving_weight_grams: null,
+      calories: 884,
+      protein: 0,
+      carbs: 0,
+      fat: 100,
+      fiber: null,
+      micronutrients_json: "",
+      serving_options_json:
+        '[{"id":"g","label":"g","unit":"g","grams":1,"defaultAmount":100},{"id":"tbsp","label":"1 tbsp","unit":"حصة","grams":14,"defaultAmount":1}]',
+      search_rank: 0,
+    });
+    expect(withOption).not.toBeNull();
+    expect(withOption!.defaultGrams).toBeUndefined();
+    expect(withOption!.servingOptions?.find((o) => o.id === "tbsp")?.grams).toBe(14);
+    // the resolver reads that documented household serving (the card's
+    // display and the tools' prefill agree — 14, never 100):
+    expect(documentedServingGrams(withOption!)).toBe(14);
+  });
+
+  it("the shared source no longer fabricates — the retired expressions are absent from the whole frame", () => {
+    expect(src("src/lib/food-catalog-search.ts")).not.toContain("out.defaultGrams = 100");
+    expect(src("src/lib/catalog-food-detail.ts")).not.toContain("defaultGrams ?? 100");
+    expect(src("src/lib/catalog-food-detail.ts")).not.toContain("household.grams : 100");
+    // the pure resolver is the single shared law both tools call:
+    expect(src("src/app/(en)/meal-planner/page.tsx")).toContain("documentedServingGrams");
+    expect(src("src/components/views/DiaryView.tsx")).toContain("documentedServingGrams");
+    // the resolver's own math is the picker's resolver (one law):
+    expect(servingGramsFor({ grams: 14, defaultAmount: 1 }, 1)).toBe(14);
   });
 });

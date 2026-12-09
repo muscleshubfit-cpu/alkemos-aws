@@ -246,6 +246,20 @@ export default function CatalogFoodDetailClient({
             <label className="block text-sm font-medium text-[#1d1d1f]" htmlFor="catalog-grams-input">
               {isAr ? "الجرامات" : "Grams"}
             </label>
+            {/* TOOL-SERVING-TRUTH: the calculator's starting amount is
+                the DOCUMENTED serving when the record carries one; when
+                the source documents none, 100g is the CALCULATION BASIS
+                ONLY (the per-100g reference above) — stated as such,
+                never presented as a serving. */}
+            <p className="mt-1 text-xs text-[#6e6e73]">
+              {food.defaultGrams != null
+                ? isAr
+                  ? `الحصة الموثقة في المصدر: ${food.defaultGrams} جم — نقطة البدء.`
+                  : `Documented serving in the source: ${food.defaultGrams}g — the starting point.`
+                : isAr
+                  ? "لا حصة موثقة في المصدر — الكمية المبدئية 100 جم أساس حسابي فقط (القيم لكل 100 جم)؛ أدخل كميتك."
+                  : "No documented serving in the source — the starting 100g is a calculation basis only (values are per 100g); enter your amount."}
+            </p>
             <div className="mt-2 flex items-center gap-3">
               <input
                 id="catalog-grams-input"
@@ -482,9 +496,16 @@ export default function CatalogFoodDetailClient({
             </Link>
           </div>
           <p className="mt-3 text-xs text-[#6e6e73]">
-            {isAr
-              ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه وحصص تقديمه الموثقة، ومخطط الوجبات يضيفه إلى وجبتك مباشرة — الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
-              : "Logging opens with this food prefilled — its data, id, and documented servings; the meal planner adds it to your meal for you. This page itself is free and requires no login."}
+            {/* TOOL-SERVING-TRUTH: the caption claims documented servings
+                only when the record actually carries them — otherwise it
+                says the tools will ASK for the quantity. */}
+            {food.servingOptions && food.servingOptions.length > 0
+              ? isAr
+                ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه وحصص تقديمه الموثقة، ومخطط الوجبات يضيفه إلى وجبتك مباشرة — الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
+                : "Logging opens with this food prefilled — its data, id, and documented servings; the meal planner adds it to your meal for you. This page itself is free and requires no login."
+              : isAr
+                ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه — لا حصة موثقة في المصدر فتُطلب منك الكمية، ومخطط الوجبات يضيفه لوجبتك ويطلب الكمية. الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
+                : "Logging opens with this food's data and id — the source documents no serving, so you'll be asked for the amount; the meal planner adds it to your meal and asks for the grams. This page itself is free and requires no login."}
           </p>
         </section>
       </main>

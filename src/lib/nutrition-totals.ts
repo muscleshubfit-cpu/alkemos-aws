@@ -122,6 +122,49 @@ export function servingGramsFor(
 }
 
 /**
+ * TOOL-SERVING-TRUTH (2026-12-10 owner order — المراجعة التصحيحية
+ * للكوميت 7eb265b4): the DOCUMENTED serving weight of a row, for the
+ * tools' prefills — NEVER an invented weight.
+ *
+ * Resolution order (both sources are the row's OWN documentation):
+ *   1. `defaultGrams` — the serving weight the source recorded
+ *      (serving_weight_grams; the curated library's own defaultGrams);
+ *   2. else the FIRST household serving option's documented weight
+ *      (id not "g"/"oz" — the same documented serving the food card
+ *      displays, e.g. «1 tbsp = 14 جم»), resolved through
+ *      servingGramsFor with the option's own defaultAmount;
+ *   3. else null — ABSENCE IS ABSENCE.
+ *
+ * THE ANTI-FABRICATION LAW: a null MUST NOT become 100 (or any other
+ * default). The calling tool either clearly labels the per-100g
+ * calculation basis or asks the member for the quantity — it never
+ * presents a fabricated weight as if it were the item's documented
+ * serving. This law replaces the retired `?? 100` / `: 100` fallbacks
+ * of the deep-link paths (planner add + diary pick).
+ *
+ * Client-safe pure law: no data import — everything arrives via the row.
+ */
+export function documentedServingGrams(row: {
+  defaultGrams?: number | null;
+  servingOptions?:
+    | Array<
+        ServingOptionLike & {
+          id: string;
+        }
+      >
+    | null
+    | undefined;
+}): number | null {
+  const g = Number(row?.defaultGrams);
+  if (Number.isFinite(g) && g > 0) return g;
+  const opt = row?.servingOptions?.find(
+    (o) => o && o.id !== "g" && o.id !== "oz",
+  );
+  const resolved = opt ? servingGramsFor(opt, opt.defaultAmount ?? 1) : null;
+  return resolved !== null && resolved > 0 ? resolved : null;
+}
+
+/**
  * NUTRITION-TOTALS — the coach plan editor's pure math leaf.
  *
  * PLAN-EDIT-2026-10-24 (owner order — «اضافة صنف… اختيارات من مكتبة

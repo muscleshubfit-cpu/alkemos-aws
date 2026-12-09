@@ -162,11 +162,17 @@ const CHICK_RESULTS = [
   {
     name: "Chickpea Paste",
     source: "local",
+    // TOOL-SERVING-TRUTH: the real /api/food-search contract — the
+    // row's DOCUMENTED serving weight rides the result (library rows
+    // always carry one). The pick must land at THESE grams.
+    defaultGrams: 120,
     per100g: { calories: 180, protein: 8, carbs: 30, fat: 4 },
   },
   {
     name: "Chickpea Crumbs",
     source: "local",
+    // no defaultGrams/servingOptions — a row that documents NO serving:
+    // the pick must ASK for the quantity (never a fabricated 100).
     per100g: { calories: 140, protein: 7, carbs: 22, fat: 3 },
   },
 ];
@@ -493,7 +499,7 @@ describe("W1-4c behavior — the real page through the B-03 race", () => {
     view.unmount();
   });
 
-  it("pick end-to-end: the chosen food lands in the meal plan and the surface resets", async () => {
+  it("pick end-to-end: the DOCUMENTED serving lands in the meal plan (120g — never a fabricated 100) and the surface resets", async () => {
     const { rtl, view } = await mountPage("en");
     await type(rtl, "chick");
     await advanceDebounce(rtl);
@@ -508,11 +514,47 @@ describe("W1-4c behavior — the real page through the B-03 race", () => {
     // chips only exist inside an ItemRow.
     expect(document.querySelector('input[type="number"]')).toBeTruthy();
     expect(document.body.textContent).toContain("Chickpea Paste");
-    expect(document.body.textContent).toMatch(/P8/); // protein chip
+    // TOOL-SERVING-TRUTH: the row's OWN documented serving (120g) is what
+    // landed — the chips scale to 120g, not to a fabricated 100g:
+    expect(document.body.textContent).toMatch(/P10/); // 8 × 1.2
+    expect(document.body.textContent).toMatch(/C36/); // 30 × 1.2
+    expect(document.body.textContent).toMatch(/F5/); // 4 × 1.2
+    expect(document.body.textContent).toContain("216 kcal"); // 180 × 1.2
+    // …and the no-serving ask does NOT show (this row is documented):
+    expect(document.body.textContent).not.toContain(
+      "the source documents no serving",
+    );
     // The surface reset exactly as before:
     expect(searchBox().value).toBe("");
     expect(dropdown()).toBeNull();
     expect(spinner()).toBeNull();
+    view.unmount();
+  });
+
+  it("TOOL-SERVING-TRUTH end-to-end: a row that documents NO serving is added at 0 grams with the visible ask — never a fabricated 100", async () => {
+    const { rtl, view } = await mountPage("en");
+    await type(rtl, "chick");
+    await advanceDebounce(rtl);
+    await settleCall(rtl, 0, "settle", CHICK_RESULTS);
+
+    // The SECOND result (Chickpea Crumbs) documents no serving.
+    const second = dropdown()!.querySelectorAll("button")[1]!;
+    await rtl.act(async () => {
+      rtl.fireEvent.click(second);
+    });
+    expect(document.body.textContent).toContain("Chickpea Crumbs");
+    // The item is IN the meal, but its quantity is the member's to set:
+    const gramsInput = document.querySelector(
+      'input[type="number"]',
+    ) as HTMLInputElement;
+    expect(gramsInput.value).toBe(""); // empty — not a silent 100
+    expect(document.body.textContent).toContain(
+      "Set the grams — the source documents no serving",
+    );
+    // The macros honestly contribute NOTHING until the quantity is set
+    // (the three chips render together: P0 C0 F0):
+    expect(document.body.textContent).toContain("P0C0F0");
+    expect(document.body.textContent).toContain("0 kcal");
     view.unmount();
   });
 

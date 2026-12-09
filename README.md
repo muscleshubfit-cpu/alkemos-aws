@@ -79,7 +79,16 @@ is **proprietary and confidential** (see [License](#-license)).
   link preserved, so the selected food survives the login hop
   (`/api/catalog-foods?id=…&slug=…` serves the single-row reads;
   `src/components/foods/CatalogExplorer.tsx` and the two detail clients
-  carry the links).
+  carry the links). **TOOL-SERVING-TRUTH** (the 2026-12-10 corrective
+  review): the tools' prefill is the row's DOCUMENTED serving only —
+  its recorded serving weight, else its documented household serving
+  (the card's `1 tbsp = 14g`); a row that documents NO serving is
+  presented as per-100g and the member is ASKED for the quantity (a
+  0-grams planner item with the visible amber ask / an empty diary
+  amount with the honest-ask hint) — never a fabricated 100g posing as
+  a serving (`src/lib/nutrition-totals.ts` `documentedServingGrams`
+  is the one shared law; a failed deep-link fetch shows an honest
+  toast, never a silent nothing).
 - **Arabic search works across all three libraries** (query-side only —
   zero data is invented or renamed): the shared normalizer
   (`normalizeFoodText` in `src/lib/foods-shared.ts`) strips diacritics,
@@ -338,8 +347,11 @@ is **proprietary and confidential** (see [License](#-license)).
   search row carries household servings (cup / spoon / piece / pack —
   the catalog's own `servingOptions`), the add dialog shows a serving
   selector that resolves the choice into grams and feeds the SAME
-  per-100g scaling; the prefill law is untouched (`defaultGrams ?? 100` —
-  full backward compat). Rows carrying micronutrients render a **neutral
+  per-100g scaling; the prefill law is TOOL-SERVING-TRUTH (2026-12-10
+  corrective review): the row's documented serving only
+  (`documentedServingGrams` — `defaultGrams`, else the first documented
+  household option); a row documenting none leaves the amount to the
+  member (never `?? 100`). Rows carrying micronutrients render a **neutral
   micros panel** (the 18 nutrients the open catalog carries — values as
   the row said them, units attached, source + accuracy tier documented,
   and zero judgmental warnings — adherence stays the member's own

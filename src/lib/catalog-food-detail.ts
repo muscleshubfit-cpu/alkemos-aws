@@ -36,6 +36,11 @@ import {
 import { B2_EXTRA_INGREDIENTS, B2_STRAIGHTS, buildEgyptPackBatch2 } from "./egypt-food-pack-b2";
 import { CATALOG_SOURCE_GROUPS } from "./foods-shared";
 import { getCatalogFoodById, isValidCatalogId } from "./food-catalog-search";
+// TOOL-SERVING-TRUTH (2026-12-10): the documented-serving resolver —
+// defaultGrams carries ONLY the row's own documented serving (never a
+// 100 fallback; the calculator labels its per-100g basis explicitly
+// when none exists).
+import { documentedServingGrams } from "./nutrition-totals";
 
 /** The Egypt/Arab pack family's source code (both batches, one family). */
 export const EGYPT_PACK_SOURCE = "curated_egypt-arab-foods";
@@ -146,7 +151,16 @@ function egPackRowToPageData(entry: {
     fiber: row.per100g.fiber,
     micros: Object.keys(row.micros).length > 0 ? row.micros : null,
     servingOptions: row.servingOptions,
-    defaultGrams: household ? household.grams : 100,
+    // TOOL-SERVING-TRUTH: the pack row's DOCUMENTED serving only — its
+    // first household option's weight (the card's «حصة موثقة»); a pack
+    // row without a household option documents NO default serving
+    // (undefined — never a 100; the calculator labels its basis).
+    defaultGrams:
+      household != null
+        ? documentedServingGrams({
+            servingOptions: [household],
+          }) ?? undefined
+        : undefined,
     fromPackCore: true,
     isEgyptPack: true,
     evidence: row.evidence,
@@ -209,7 +223,10 @@ export async function getCatalogFoodPageData(
     fiber: row.fiber,
     micros: row.micros ?? null,
     servingOptions: row.servingOptions ?? null,
-    defaultGrams: row.defaultGrams ?? 100,
+    // TOOL-SERVING-TRUTH: only the live row's own documented serving
+    // weight (mapCatalogRow sets it solely from serving_weight_grams);
+    // undefined when the source documented none — never a 100 fallback.
+    defaultGrams: row.defaultGrams,
     fromPackCore: false,
     isEgyptPack: false,
   };

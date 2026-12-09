@@ -12,9 +12,11 @@
 // values through the existing scaling; this component computes NO
 // nutrition of its own.
 //
-// Criterion 1 («defaultGrams القائم لا يُمس»): the picker renders ONLY
-// when the picked row actually carries servingOptions; rows without them
-// keep the historical defaultGrams/100 prefill untouched.
+// Criterion 1 («defaultGrams القائم لا يُمس» — the 2026-12-10
+// TOOL-SERVING-TRUTH restatement): the picker renders ONLY when the
+// picked row actually carries servingOptions; rows without them leave
+// the amount to the member (the honest ask) — a documented serving is
+// applied only from the row's own fields, never a fabricated 100.
 //
 // Client-safe by construction: no data import (the foods-shared bundle
 // law) — everything arrives via props.

@@ -91,8 +91,14 @@ describe("F1-ب criterion 1 — defaultGrams القائم لا يُمس (توا�
     expect(by("tuna")?.defaultGrams).toBe(100);
   });
 
-  it("the diary's pick prefill keeps the HISTORICAL expression verbatim (defaultGrams ?? 100)", () => {
-    expect(view()).toContain("grams: String(r.defaultGrams ?? 100)");
+  it("TOOL-SERVING-TRUTH (2026-12-10): the diary's pick prefill is the DOCUMENTED serving — the retired `defaultGrams ?? 100` is gone", () => {
+    // the corrective review of 7eb265b4: the member's amount is the
+    // row's OWN documented serving (defaultGrams, else its documented
+    // household option) — a row that documents none leaves the amount
+    // EMPTY and asks (never a fabricated 100).
+    expect(view()).toContain("const doc = documentedServingGrams(r);");
+    expect(view()).toContain('grams: doc !== null ? String(doc) : ""');
+    expect(view()).not.toContain("r.defaultGrams ?? 100");
   });
 
   it("the coach editor's pick keeps the HISTORICAL prefill ladder (parseGrams ?? defaultGrams ?? 100)", () => {
@@ -132,13 +138,15 @@ describe("F1-ب criterion 1 — defaultGrams القائم لا يُمس (توا�
     });
   });
 
-  it("serving options render ONLY when the row carries them (rows without them keep the prefill)", () => {
+  it("serving options render ONLY when the row carries them (rows without them leave the amount to the member)", () => {
     // The diary gates the picker behind the row's own field:
     expect(view()).toContain("composeServingOptions && composeServingOptions.length > 0");
     // The coach gates the chips behind the BOUND row's own field:
     expect(coach()).toContain("boundFoods[`${mealIdx}:${itemIdx}`]?.servingOptions?.length");
-    // No serving option ever REPLACES the default prefill at pick time —
-    // the pick fills form.grams from defaultGrams ?? 100 (pinned above).
+    // TOOL-SERVING-TRUTH: no serving option ever REPLACES the prefill at
+    // pick time — the pick fills form.grams from the row's documented
+    // serving only (pinned above); none documented → the member is
+    // asked (empty amount + the honest-ask hint).
   });
 });
 

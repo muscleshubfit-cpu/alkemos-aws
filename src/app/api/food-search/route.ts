@@ -147,9 +147,12 @@ type SearchResult = {
   /** PLAN-EDIT-2026-10-24 (owner order — coach plan-editor autocomplete):
    * the LOCAL row's default serving size (grams + Arabic/English label)
    * so the editor can prefill "150 جرام" on pick. Open Food Facts rows
-   * carry no serving — consumers fall back to 100g. Additive + optional:
+   * carry no serving — the compose form leaves the amount to the member
+   * (the honest ask; TOOL-SERVING-TRUTH 2026-12-10). Additive + optional:
    * the historical contract is unchanged. F1-أ: catalog rows carry a
-   * plain defaultGrams (100 for per-100g rows) when applicable. */
+   * plain defaultGrams (the row's DOCUMENTED serving weight — set only
+   * from serving_weight_grams, never a 100 fallback; TOOL-SERVING-TRUTH
+   * 2026-12-10) when applicable. */
   defaultGrams?: number;
   servingAr?: string;
   servingEn?: string;
