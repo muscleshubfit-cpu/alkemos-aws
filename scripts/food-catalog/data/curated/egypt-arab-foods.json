@@ -10,10 +10,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 14,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 14,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (14g)",
+        "unit": "tbsp",
+        "grams": 14,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (4.7g)",
+        "unit": "tsp",
+        "grams": 4.7,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -46,10 +60,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 14,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 14,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (14g)",
+        "unit": "tbsp",
+        "grams": 14,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (4.7g)",
+        "unit": "tsp",
+        "grams": 4.7,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -82,10 +110,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 14,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 14,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (14g)",
+        "unit": "tbsp",
+        "grams": 14,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (4.7g)",
+        "unit": "tsp",
+        "grams": 4.7,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -118,10 +160,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 14,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 14,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (14g)",
+        "unit": "tbsp",
+        "grams": 14,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (4.7g)",
+        "unit": "tsp",
+        "grams": 4.7,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -154,10 +210,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 14,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 14,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (14g)",
+        "unit": "tbsp",
+        "grams": 14,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (4.7g)",
+        "unit": "tsp",
+        "grams": 4.7,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -710,10 +780,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 244,
+    "servingUnit": "cup",
+    "servingWeightGrams": 244,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (244g)",
+        "unit": "cup",
+        "grams": 244,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -1527,10 +1604,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 154,
+    "servingUnit": "fillet",
+    "servingWeightGrams": 154,
     "servingOptions": [
+      {
+        "id": "fillet",
+        "label": "fillet (154g)",
+        "unit": "fillet",
+        "grams": 154,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -1641,10 +1725,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 154,
+    "servingUnit": "fillet",
+    "servingWeightGrams": 154,
     "servingOptions": [
+      {
+        "id": "fillet",
+        "label": "fillet (154g)",
+        "unit": "fillet",
+        "grams": 154,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2097,10 +2188,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 158,
+    "servingUnit": "cup",
+    "servingWeightGrams": 158,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (158g)",
+        "unit": "cup",
+        "grams": 158,
+        "defaultAmount": 1
+      },
+      {
+        "id": "bowl",
+        "label": "bowl (200g)",
+        "unit": "bowl",
+        "grams": 200,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2129,10 +2234,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 185,
+    "servingUnit": "cup",
+    "servingWeightGrams": 185,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (185g)",
+        "unit": "cup",
+        "grams": 185,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2161,10 +2273,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 185,
+    "servingUnit": "cup",
+    "servingWeightGrams": 185,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (185g)",
+        "unit": "cup",
+        "grams": 185,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2193,10 +2312,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 185,
+    "servingUnit": "cup",
+    "servingWeightGrams": 185,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (185g)",
+        "unit": "cup",
+        "grams": 185,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2392,10 +2518,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 80,
+    "servingUnit": "cup",
+    "servingWeightGrams": 80,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (80g)",
+        "unit": "cup",
+        "grams": 80,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tbsp",
+        "label": "tbsp (5g)",
+        "unit": "tbsp",
+        "grams": 5,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2488,10 +2628,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 120,
+    "servingUnit": "cup",
+    "servingWeightGrams": 120,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (120g)",
+        "unit": "cup",
+        "grams": 120,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tbsp",
+        "label": "tbsp (8g)",
+        "unit": "tbsp",
+        "grams": 8,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2520,10 +2674,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 120,
+    "servingUnit": "cup",
+    "servingWeightGrams": 120,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (120g)",
+        "unit": "cup",
+        "grams": 120,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tbsp",
+        "label": "tbsp (8g)",
+        "unit": "tbsp",
+        "grams": 8,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2552,10 +2720,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 120,
+    "servingUnit": "cup",
+    "servingWeightGrams": 120,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (120g)",
+        "unit": "cup",
+        "grams": 120,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tbsp",
+        "label": "tbsp (8g)",
+        "unit": "tbsp",
+        "grams": 8,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -2885,10 +3067,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 3,
+    "servingUnit": "clove",
+    "servingWeightGrams": 3,
     "servingOptions": [
+      {
+        "id": "clove",
+        "label": "clove (3g)",
+        "unit": "clove",
+        "grams": 3,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3113,10 +3302,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 90,
+    "servingUnit": "cup",
+    "servingWeightGrams": 90,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (90g)",
+        "unit": "cup",
+        "grams": 90,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3250,10 +3446,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 30,
+    "servingUnit": "cup",
+    "servingWeightGrams": 30,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (30g)",
+        "unit": "cup",
+        "grams": 30,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3413,10 +3616,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 90,
+    "servingUnit": "cup",
+    "servingWeightGrams": 90,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (90g)",
+        "unit": "cup",
+        "grams": 90,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3445,10 +3655,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 90,
+    "servingUnit": "cup",
+    "servingWeightGrams": 90,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (90g)",
+        "unit": "cup",
+        "grams": 90,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3477,10 +3694,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 90,
+    "servingUnit": "cup",
+    "servingWeightGrams": 90,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (90g)",
+        "unit": "cup",
+        "grams": 90,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3548,10 +3772,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 150,
+    "servingUnit": "medium",
+    "servingWeightGrams": 150,
     "servingOptions": [
+      {
+        "id": "medium",
+        "label": "medium (150g)",
+        "unit": "medium",
+        "grams": 150,
+        "defaultAmount": 1
+      },
+      {
+        "id": "large",
+        "label": "large (213g)",
+        "unit": "large",
+        "grams": 213,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3644,10 +3882,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 30,
+    "servingUnit": "cup",
+    "servingWeightGrams": 30,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (30g)",
+        "unit": "cup",
+        "grams": 30,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3676,10 +3921,17 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 30,
+    "servingUnit": "cup",
+    "servingWeightGrams": 30,
     "servingOptions": [
+      {
+        "id": "cup",
+        "label": "cup (30g)",
+        "unit": "cup",
+        "grams": 30,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -3804,10 +4056,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 110,
+    "servingUnit": "medium",
+    "servingWeightGrams": 110,
     "servingOptions": [
+      {
+        "id": "medium",
+        "label": "medium (110g)",
+        "unit": "medium",
+        "grams": 110,
+        "defaultAmount": 1
+      },
+      {
+        "id": "cup",
+        "label": "cup (160g)",
+        "unit": "cup",
+        "grams": 160,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -4934,10 +5200,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 15,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 15,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (15g)",
+        "unit": "tbsp",
+        "grams": 15,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (5g)",
+        "unit": "tsp",
+        "grams": 5,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5053,10 +5333,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 15,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 15,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (15g)",
+        "unit": "tbsp",
+        "grams": 15,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (5g)",
+        "unit": "tsp",
+        "grams": 5,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5089,10 +5383,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 15,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 15,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (15g)",
+        "unit": "tbsp",
+        "grams": 15,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (5g)",
+        "unit": "tsp",
+        "grams": 5,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5125,10 +5433,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 15,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 15,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (15g)",
+        "unit": "tbsp",
+        "grams": 15,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (5g)",
+        "unit": "tsp",
+        "grams": 5,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5157,10 +5479,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 15,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 15,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (15g)",
+        "unit": "tbsp",
+        "grams": 15,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (5g)",
+        "unit": "tsp",
+        "grams": 5,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5270,10 +5606,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 12.5,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 12.5,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (12.5g)",
+        "unit": "tbsp",
+        "grams": 12.5,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (4.2g)",
+        "unit": "tsp",
+        "grams": 4.2,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5305,10 +5655,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 12.5,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 12.5,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (12.5g)",
+        "unit": "tbsp",
+        "grams": 12.5,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (4.2g)",
+        "unit": "tsp",
+        "grams": 4.2,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5340,10 +5704,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 21,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 21,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (21g)",
+        "unit": "tbsp",
+        "grams": 21,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (7g)",
+        "unit": "tsp",
+        "grams": 7,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
@@ -5372,10 +5750,24 @@
     ],
     "region": "EG",
     "basis": "per100g",
-    "servingSize": 100,
-    "servingUnit": "g",
-    "servingWeightGrams": null,
+    "servingSize": 15,
+    "servingUnit": "tbsp",
+    "servingWeightGrams": 15,
     "servingOptions": [
+      {
+        "id": "tbsp",
+        "label": "tbsp (15g)",
+        "unit": "tbsp",
+        "grams": 15,
+        "defaultAmount": 1
+      },
+      {
+        "id": "tsp",
+        "label": "tsp (5g)",
+        "unit": "tsp",
+        "grams": 5,
+        "defaultAmount": 1
+      },
       {
         "id": "g",
         "label": "g",
