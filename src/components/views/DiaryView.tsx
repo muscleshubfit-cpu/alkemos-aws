@@ -92,7 +92,10 @@ import { toast } from "sonner";
 
 type SearchResult = {
   name: string;
-  source: "local" | "catalog" | "openfoodfacts";
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): "recipe" = a published
+  // recipe serving (the ?add=recipe:<slug> deep link — the compose
+  // form freezes it as the diary's "recipe" source [0147]).
+  source: "local" | "catalog" | "openfoodfacts" | "recipe";
   slug?: string;
   per100g: { calories: number; protein: number; carbs: number; fat: number };
   defaultGrams?: number;
@@ -144,7 +147,9 @@ const SOURCE_LABEL = (s: FoodLog["source"], isAr: boolean) =>
         ? isAr ? "منتج" : "Product"
         : s === "custom"
           ? isAr ? "صنفك" : "Your food"
-          : isAr ? "يدوي" : "Manual";
+          : s === "recipe"
+            ? isAr ? "وصفة" : "Recipe"
+            : isAr ? "يدوي" : "Manual";
 
 /** F2-ب — the accuracy-tier wording (the catalog's documented ladder,
  * the MicrosPanel vocabulary — one ladder, one wording, both languages). */
@@ -579,10 +584,16 @@ export function DiaryView() {
     const sep = add.indexOf(":");
     const kind = sep > 0 ? add.slice(0, sep) : "";
     const ref = sep > 0 ? add.slice(sep + 1) : "";
-    if (!ref || (kind !== "catalog" && kind !== "library")) return;
+    // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): "recipe" joins the
+    // deep-link kinds — a recipe serving prefills the compose form from
+    // /api/recipes/add-row (its documented serving weight + its own
+    // converted per100g; the log freezes as the "recipe" source [0147]).
+    if (!ref || (kind !== "catalog" && kind !== "library" && kind !== "recipe")) return;
 
     const url =
-      kind === "catalog"
+      kind === "recipe"
+        ? `/api/recipes/add-row?slug=${encodeURIComponent(ref)}&lang=${isAr ? "ar" : "en"}`
+        : kind === "catalog"
         ? `/api/catalog-foods?id=${encodeURIComponent(ref)}`
         : `/api/catalog-foods?slug=${encodeURIComponent(ref)}&lang=${isAr ? "ar" : "en"}`;
 
@@ -615,7 +626,33 @@ export function DiaryView() {
             micros?: Record<string, number>;
             accuracyTier?: number;
           }>;
+          // The recipe channel's shape — one unified add row.
+          row?: {
+            name: string;
+            nameAr?: string | null;
+            sourceId?: string | null;
+            per100g: { calories: number; protein: number; carbs: number; fat: number };
+            defaultGrams?: number;
+            servingOptions?: SearchResult["servingOptions"];
+          };
         };
+        if (kind === "recipe") {
+          const rrow = data.row;
+          if (cancelled || !rrow) {
+            if (!cancelled) failToast();
+            return;
+          }
+          pick({
+            name: rrow.name,
+            source: "recipe",
+            slug: rrow.sourceId ?? undefined,
+            per100g: rrow.per100g,
+            defaultGrams: rrow.defaultGrams,
+            servingOptions: rrow.servingOptions,
+          });
+          setAddOpen(true);
+          return;
+        }
         const row = data.rows?.[0];
         if (cancelled || !row) {
           if (!cancelled) failToast();

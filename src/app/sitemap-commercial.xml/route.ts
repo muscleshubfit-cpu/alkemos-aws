@@ -72,6 +72,11 @@ export async function GET() {
     // §12.32: the AI workout-planner pair (generation for subscribers, Premium and above).
     { loc: `${base}/ai-workout-planner`, changefreq: "monthly", priority: 0.8, alternates: { en: `${base}/ai-workout-planner`, ar: `${base}/ar/ai-workout-planner` } },
     { loc: `${base}/ar/ai-workout-planner`, changefreq: "monthly", priority: 0.8, alternates: { en: `${base}/ai-workout-planner`, ar: `${base}/ar/ai-workout-planner` } },
+    // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the manual workout
+    // planner pair (the meal planner's training twin — free builder,
+    // tier-capped saves).
+    { loc: `${base}/workout-planner`, changefreq: "monthly", priority: 0.8, alternates: { en: `${base}/workout-planner`, ar: `${base}/ar/workout-planner` } },
+    { loc: `${base}/ar/workout-planner`, changefreq: "monthly", priority: 0.8, alternates: { en: `${base}/workout-planner`, ar: `${base}/ar/workout-planner` } },
     // P0 SEO audit (2026-09-30, finding #1): the two search-intent landing
     // pairs — "workout tracker" and "macro tracker" queries had ZERO
     // matching pages while the tracking features live behind login.

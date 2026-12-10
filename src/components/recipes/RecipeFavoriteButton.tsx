@@ -96,26 +96,40 @@ export function RecipeFavoriteButton({
   }
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      disabled={busy}
-      aria-pressed={favorited}
-      aria-busy={!checked || busy}
-      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 print:hidden ${
-        favorited
-          ? "bg-[#ff3b30] text-white"
-          : "bg-[var(--tint)] text-[var(--text)] hover:bg-[var(--card)]"
-      }`}
-    >
-      <Heart className="h-4 w-4" fill={favorited ? "currentColor" : "none"} aria-hidden="true" />
-      {favorited
-        ? isAr
-          ? "محفوظة"
-          : "Saved"
-        : isAr
-          ? "حفظ الوصفة"
-          : "Save recipe"}
-    </button>
+    <span className="inline-flex flex-wrap items-center gap-2 print:hidden">
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={busy}
+        aria-pressed={favorited}
+        aria-busy={!checked || busy}
+        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
+          favorited
+            ? "bg-[#ff3b30] text-white"
+            : "bg-[var(--tint)] text-[var(--text)] hover:bg-[var(--card)]"
+        }`}
+      >
+        <Heart className="h-4 w-4" fill={favorited ? "currentColor" : "none"} aria-hidden="true" />
+        {favorited
+          ? isAr
+            ? "محفوظة"
+            : "Saved"
+          : isAr
+            ? "حفظ الوصفة"
+            : "Save recipe"}
+      </button>
+      {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the review
+          destination of the favorite action — the saved-recipes section
+          on the profile (the review-the-destination law; the toggle
+          alone left the list with nowhere to view it). */}
+      {favorited && (
+        <a
+          href="/profile#saved-recipes"
+          className="text-xs font-medium text-[var(--muted-foreground)] underline decoration-dotted underline-offset-4 transition-colors hover:text-[var(--text)]"
+        >
+          {isAr ? "عرض محفوظاتك ›" : "View your saved recipes ›"}
+        </a>
+      )}
+    </span>
   );
 }

@@ -35,8 +35,9 @@ import type { Food } from "@/lib/foods-shared";
 
 /** The unified in-place-add row — ONE shape for every food source.
  * `source`/`sourceId` are the provenance pair the writes freeze:
- * the diary stores source "library"|"catalog" + source_id (0135 CHECK),
- * the planner stores source "local"|"catalog" + sourceId (MealItem). */
+ * the diary stores source "library"|"catalog"|"recipe" + source_id
+ * (0135 CHECK + 0147's 'recipe' extension), the planner stores source
+ * "local"|"catalog"|"recipe"|"diet-plan" + sourceId (MealItem). */
 export type InPlaceAddRow = {
   /** The row's primary name — the UI language's name for curated foods
    * (the API pick() contract), the row's own name for catalog rows. */
@@ -44,8 +45,10 @@ export type InPlaceAddRow = {
   /** The row's Arabic name (frozen as the diary's name_ar). */
   nameAr?: string | null;
   /** "local" = the curated library (diary "library" · planner "local");
-   * "catalog" = the open catalog's rows (both tools "catalog"). */
-  source: "catalog" | "local";
+   * "catalog" = the open catalog's rows (both tools "catalog");
+   * "recipe" = a published recipe serving (diary "recipe" [0147] ·
+   * planner "recipe") — RESOURCES-UNIFY-INPLACE-USE. */
+  source: "catalog" | "local" | "recipe";
   /** The row's stable id — a curated slug or a catalog id. */
   sourceId?: string | null;
   per100g: { calories: number; protein: number; carbs: number; fat: number };

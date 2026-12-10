@@ -334,6 +334,9 @@ export const PUBLIC_INDEX_MIRRORS: ReadonlyArray<Readonly<{ en: string; ar: stri
   { en: "/recipes", ar: "/ar/recipes" },
   { en: "/terms", ar: "/ar/terms" },
   { en: "/tools", ar: "/ar/tools" },
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the manual workout planner
+  // pair (the meal planner's training twin).
+  { en: "/workout-planner", ar: "/ar/workout-planner" },
   { en: "/workout-tracker", ar: "/ar/workout-tracker" },
 ];
 

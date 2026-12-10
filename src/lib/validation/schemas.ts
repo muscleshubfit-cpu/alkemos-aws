@@ -230,6 +230,19 @@ export const savedMealPlanBodySchema = z.object({
 
 export type SavedMealPlanBody = z.infer<typeof savedMealPlanBodySchema>;
 
+// ── /api/tools/save-workout-plan (auth-gated, tier-limited) ──
+// RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the workout planner's save —
+// the exact savedMealPlanBodySchema twin (title ceiling + the 32KB byte
+// bound; the route's own days/items walk is the structural contract).
+
+/** POST body of /api/tools/save-workout-plan. */
+export const savedWorkoutPlanBodySchema = z.object({
+  title: z.string().max(MAX_TITLE_LEN).optional(),
+  plan_data: jsonBytesBounded(MAX_PLAN_JSON_BYTES),
+});
+
+export type SavedWorkoutPlanBody = z.infer<typeof savedWorkoutPlanBodySchema>;
+
 // ── /api/notifications/broadcast (staff-gated) ──
 
 export const BROADCAST_TARGETS = ["all", "selected", "single"] as const;

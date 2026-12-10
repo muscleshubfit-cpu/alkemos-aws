@@ -46,8 +46,10 @@ const ORIGINAL_SENTENCES = [
   },
   {
     goalEn: "Your goal is building muscle",
-    ar: "ابدأ بالماكروز (بروتينك أولًا) بجانب حاسبة السعرات، وولّد تقسيمتك من مخطط التمارين بالذكاء الاصطناعي أو من برامج التدريب الجاهزة.",
-    en: "Start with the Macro Calculator (your protein first) alongside the Calorie Calculator, and generate your split from the AI Workout Planner or the ready programs.",
+    // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the lane now also names
+    // the manual Workout Planner (the new tool) — updated consciously.
+    ar: "ابدأ بالماكروز (بروتينك أولًا) بجانب حاسبة السعرات، وولّد تقسيمتك من مخطط التمارين بالذكاء الاصطناعي أو من برامج التدريب الجاهزة أو ابنِها بنفسك في مخطط التمارين.",
+    en: "Start with the Macro Calculator (your protein first) alongside the Calorie Calculator, and generate your split from the AI Workout Planner or the ready programs — or build it yourself in the Workout Planner.",
   },
   {
     goalEn: "You're starting with general health",
@@ -70,6 +72,7 @@ const EXPECTED_LANE_HREFS: Record<string, string[]> = {
     "/tools/calorie-calculator",
     "/ai-workout-planner",
     "/programs",
+    "/workout-planner",
   ],
   "You're starting with general health": [
     "/tools/bmi-calculator",
@@ -120,9 +123,11 @@ describe("ORGANIC-GROWTH-P0-B — the tools-hub starting lanes carry crawlable l
   it("≥8 crawlable lane links per language — the roadmap's verification bar (×2 languages)", () => {
     expect(STARTING_LANE_LINK_COUNTS.ar).toBeGreaterThanOrEqual(8);
     expect(STARTING_LANE_LINK_COUNTS.en).toBeGreaterThanOrEqual(8);
-    // Both trees carry the SAME count (one bilingual source, 11 links).
+    // Both trees carry the SAME count (one bilingual source, 12 links —
+    // RESOURCES-UNIFY-INPLACE-USE added the Workout Planner to the muscle
+    // lane, consciously re-pinned from 11).
     expect(STARTING_LANE_LINK_COUNTS.ar).toBe(STARTING_LANE_LINK_COUNTS.en);
-    expect(STARTING_LANE_LINK_COUNTS.en).toBe(11);
+    expect(STARTING_LANE_LINK_COUNTS.en).toBe(12);
   });
 
   it("every lane href is a REAL route in the EN tree AND has its /ar mirror (SEO-GEO-4)", () => {
@@ -133,7 +138,7 @@ describe("ORGANIC-GROWTH-P0-B — the tools-hub starting lanes carry crawlable l
         seen.add(seg.href);
       }
     }
-    expect(seen.size).toBe(7); // calorie · macro · body-fat · water · bmi · ai-workout · programs
+    expect(seen.size).toBe(8); // calorie · macro · body-fat · water · bmi · ai-workout · programs · workout-planner
     for (const href of seen) {
       expect(existsSync(`src/app/(en)${href}/page.tsx`), `EN route missing: ${href}`).toBe(true);
       expect(existsSync(`src/app/(ar)/ar${href}/page.tsx`), `AR mirror missing: ${href}`).toBe(true);

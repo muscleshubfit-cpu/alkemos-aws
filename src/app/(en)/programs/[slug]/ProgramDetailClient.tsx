@@ -14,6 +14,9 @@ import {
   type WorkoutProgram,
 } from "@/lib/workout-programs";
 import { getExerciseImages, getFallbackSVG, getExerciseImageSrcSet } from "@/lib/exercise-images";
+import { mergeProgramIntoWorkoutDraft } from "@/lib/workout-inplace-add";
+import { recordBasketAdd } from "@/lib/foods-inplace-add";
+import { SessionBasketBar } from "@/components/foods/SessionBasketBar";
 import type { ExerciseMini } from "@/lib/exercises-shared";
 import { ArrowLeft, Clock, Calendar, Dumbbell, Coffee } from "lucide-react";
 import Image from "next/image";
@@ -43,6 +46,10 @@ export default function ProgramDetailClient({
   // mirror never bounces Arabic users back to the EN canonical route.
   const base = isAr ? "/ar/programs" : "/programs";
   const [activeDay, setActiveDay] = useState(0);
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the program-start state —
+  // seeding the workout draft (success + review options after).
+  const [started, setStarted] = useState<null | { dayCount: number; itemCount: number }>(null);
+  const [startError, setStartError] = useState<string | null>(null);
 
   if (!program) {
     return (
@@ -120,6 +127,97 @@ export default function ProgramDetailClient({
             <p className="mt-2 text-base font-normal text-[var(--muted-foreground)]" dir="auto">
               {isAr ? program.descriptionAr : program.descriptionEn}
             </p>
+
+            {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): «ابدأ هذا
+                البرنامج» — the program's OWN days seeded into the
+                workout planner's draft with their DOCUMENTED sets/reps
+                frozen verbatim (the no-fabricated-prescription law),
+                APPENDED after anything already built (the
+                no-lost-progress law). One press, in place, with the
+                review destination after. */}
+            <div className="mt-5">
+              {started ? (
+                <div className="flex flex-col gap-3 rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-4">
+                  <p className="flex items-center gap-2 text-sm font-medium text-[#1d5f4a]">
+                    <Dumbbell className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {isAr
+                      ? `أُضيف «${program.nameAr}» إلى مخطط التمارين — ${program.days.length} أيام بـ${started.itemCount} تمرينًا بمجموعاتها وتكراراتها الموثقة (ما بنيته سابقًا محفوظ كما هو)`
+                      : `Added "${program.nameEn}" to the workout planner — ${program.days.length} days with ${started.itemCount} exercises at their documented sets/reps (anything you had built stays untouched)`}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={isAr ? "/ar/workout-planner" : "/workout-planner"}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text)] px-4 py-2 text-xs font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+                    >
+                      <Dumbbell className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isAr ? "راجع الخطة وجهّزها" : "Review & finish the plan"}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setStarted(null)}
+                      className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
+                    >
+                      {isAr ? "إعادة الإضافة" : "Add it again"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          const res = mergeProgramIntoWorkoutDraft(
+                            program.days.map((d) => ({
+                              name: isAr ? d.titleAr : d.titleEn,
+                              isRest: d.isRest,
+                              exercises: d.exercises.map((ex) => ({
+                                name: isAr ? ex.nameAr : ex.nameEn,
+                                exerciseSlug: ex.exerciseSlug,
+                                sets: ex.sets,
+                                reps: ex.reps,
+                              })),
+                            })),
+                          );
+                          recordBasketAdd({
+                            kind: "workout",
+                            name: isAr ? program.nameAr : program.nameEn,
+                            detail: `${program.days.length}d`,
+                          });
+                          setStarted(res);
+                        } catch (e) {
+                          setStartError(e instanceof Error ? e.message : String(e));
+                        }
+                      }}
+                      title={
+                        isAr
+                          ? "أضِف أيام هذا البرنامج بمجموعاتها وتكراراتها الموثقة إلى مخطط التمارين — دون مغادرة الصفحة"
+                          : "Add this program's days with their documented sets/reps to the workout planner — without leaving the page"
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                    >
+                      <Dumbbell className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isAr ? "ابدأ هذا البرنامج في مخطط التمارين" : "Start this program in the workout planner"}
+                    </button>
+                    <span className="text-[11px] text-[var(--muted-foreground)]">
+                      {isAr
+                        ? "ستبقى في الصفحة — راجع الخطة من الرابط بعد الإضافة وعدّل ما تشاء."
+                        : "You'll stay on this page — review the plan from the link after adding, then adjust as you like."}
+                    </span>
+                  </div>
+                  {startError && (
+                    <p className="text-xs font-medium text-[#b4451c]" role="alert">
+                      {isAr ? "تعذّرت الإضافة: " : "Couldn't add: "}
+                      {startError}
+                    </p>
+                  )}
+                </div>
+              )}
+              {/* The session basket bar — the live ledger + review
+                  destination (one unified surface across libraries). */}
+              <SessionBasketBar lang={lang} />
+            </div>
 
             {/* CONTENT-AUDIT P1-9 (2026-09-28, audit §2.3 + GEO §3-3): a
                 definition-first methodology paragraph BEFORE the schedule

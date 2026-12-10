@@ -204,7 +204,7 @@ describe("F3-b (540) — the migration-law objects ship in the same commit", () 
     // the food_custom fiber column), then 0140 → 0141 by the same frame's
     // clean-stack guard (the 0111/0113 precedent — run #49 evidence): the
     // pin exists to force exactly this same-commit update.
-    expect(index).toMatch(/الترقيم 0001 → 0145/);
+    expect(index).toMatch(/الترقيم 0001 → 0147/);
   });
 
   it("types.ts carries both new tables (the migration-law regeneration)", () => {

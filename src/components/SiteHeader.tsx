@@ -168,6 +168,9 @@ const DRAWER_GROUP_DEFS: MenuGroupDef[] = [
       // /equipment/[type] page cross-links the rest).
       { labelAr: "حسب المعدات", labelEn: "By Equipment", icon: Dumbbell, hrefAr: "/ar/equipment/bodyweight", hrefEn: "/equipment/bodyweight" },
       { labelAr: "برامج التدريب", labelEn: "Programs", icon: ClipboardList, hrefAr: "/ar/programs", hrefEn: "/programs" },
+      // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the manual workout
+      // planner joins the training group (the meal planner's twin).
+      { labelAr: "مخطط التمارين", labelEn: "Workout Planner", icon: Dumbbell, hrefAr: "/ar/workout-planner", hrefEn: "/workout-planner" },
     ],
   },
   // Group 3: Nutrition — the nutrition content services (foods hub,
@@ -419,6 +422,7 @@ const SERVICE_NAV_DEFS: ServiceNavDef[] = [
       { labelAr: "حسب المجموعة العضلية", labelEn: "By Muscle Group", hrefAr: "/ar/muscles/chest", hrefEn: "/muscles/chest" },
       { labelAr: "حسب المعدات", labelEn: "By Equipment", hrefAr: "/ar/equipment/bodyweight", hrefEn: "/equipment/bodyweight" },
       { labelAr: "برامج التدريب", labelEn: "Programs", hrefAr: "/ar/programs", hrefEn: "/programs" },
+      { labelAr: "مخطط التمارين", labelEn: "Workout Planner", hrefAr: "/ar/workout-planner", hrefEn: "/workout-planner" },
     ],
   },
   {

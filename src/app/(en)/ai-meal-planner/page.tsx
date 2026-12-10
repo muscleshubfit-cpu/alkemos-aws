@@ -83,6 +83,30 @@ export default function AiMealPlannerPage() {
 
   // ── HYDRATION: restore the plan so navigation/refresh never loses it.
   // Member → account copy (cross-device); guest → localStorage copy.
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the ?calories= one-shot
+  // prefill — the calculators' result bridge (DietPlanResultBridge)
+  // now carries the member's OWN computed number as data instead of a
+  // plain navigation that makes him re-enter it. Read FIRST, stripped
+  // immediately (a refresh never re-applies), applied only when the
+  // member has no restored plan of his own (the restore effect below
+  // wins when it brings inputs — the saved plan is the member's truth).
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const cal = sp.get("calories");
+    if (cal === null) return;
+    sp.delete("calories");
+    const qs = sp.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash,
+    );
+    const n = parseInt(cal, 10);
+    if (Number.isFinite(n) && n >= 500 && n <= 8000) {
+      setCalories(String(n));
+    }
+  }, []);
+
   // HOME HAND-OFF (owner directive 2026-09-24: «الخطة المولده لا تظهر
   // فى صفحة الأداة»): the homepage builders persist their generated
   // plans via the SAME plan-persistence envelope — so the localStorage

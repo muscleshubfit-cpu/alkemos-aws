@@ -101,10 +101,30 @@ export function DietPlanResultBridge({
           </Link>
         ))}
       </div>
+      {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the DATA handoff the
+          bridge previously lacked — the member's own computed number now
+          rides the link to the AI meal planner (?calories= prefills its
+          form, stripped one-shot after read) instead of a plain
+          navigation that makes him re-enter the number downstream. */}
+      <div className="mt-3">
+        <Link
+          href={
+            isAr
+              ? `/ar/ai-meal-planner?calories=${encodeURIComponent(String(calories))}`
+              : `/ai-meal-planner?calories=${encodeURIComponent(String(calories))}`
+          }
+          onClick={() => trackClick("ai-meal-planner")}
+          className="block rounded-full bg-[var(--text)] px-4 py-2.5 text-center text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+        >
+          {isAr
+            ? `أو خصّصها بالذكاء الاصطناعي بـ${calories.toLocaleString("en-US")} سعرة ›`
+            : `Or customize it with AI at ${calories.toLocaleString("en-US")} calories ›`}
+        </Link>
+      </div>
       <p className="mt-4 text-xs font-normal leading-relaxed text-[var(--muted-foreground)]">
         {isAr
-          ? "الخطط الجاهزة تُنشر بمستويات ثابتة (1200–3000 سعرة) ويُقرَّب رقمك إلى أقرب مستوى منشور؛ أرقام كل خطة النهائية بالغرامات والسعرات تُعرض من صفحة الخطة نفسها."
-          : "The ready-made plans are published at fixed levels (1200–3000 calories) and your number is rounded to the nearest published level; each plan's final grams and calories are shown on the plan's own page."}
+          ? "الخطط الجاهزة تُنشر بمستويات ثابتة (1200–3000 سعرة) ويُقرَّب رقمك إلى أقرب مستوى منشور؛ أرقام كل خطة النهائية بالغرامات والسعرات تُعرض من صفحة الخطة نفسها. والتوليد بالذكاء الاصطناعي متاح لمشتركي بريميوم وأعلى."
+          : "The ready-made plans are published at fixed levels (1200–3000 calories) and your number is rounded to the nearest published level; each plan's final grams and calories are shown on the plan's own page. AI generation is available to subscribers (Premium and above)."}
       </p>
     </section>
   );

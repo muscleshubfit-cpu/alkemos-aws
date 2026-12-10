@@ -149,10 +149,13 @@ export function InPlaceAddPanel({
           meal,
           name: row.name,
           name_ar: arabicName,
-          // The diary's own frozen-provenance law (0135 CHECK + pick()'s
-          // "local" -> "library"): the curated library's rows freeze as
-          // "library", the catalog's as "catalog".
-          source: row.source === "local" ? "library" : "catalog",
+          // The diary's own frozen-provenance law (0135 CHECK + 0147's
+          // 'recipe' + pick()'s "local" -> "library"): the curated
+          // library's rows freeze as "library"; the catalog's as
+          // "catalog"; a published recipe's serving freezes as
+          // "recipe" (RESOURCES-UNIFY-INPLACE-USE) — every other source
+          // value passes through under its own name.
+          source: row.source === "local" ? "library" : row.source,
           source_id: row.sourceId ?? null,
           barcode: row.barcode ?? null,
           grams,
@@ -450,7 +453,7 @@ export function InPlaceAddPanel({
                 href={
                   row.sourceId
                     ? `/auth?next=${encodeURIComponent(
-                        `/diary?add=${row.source === "local" ? "library" : "catalog"}:${encodeURIComponent(row.sourceId)}`,
+                        `/diary?add=${row.source === "local" ? "library" : row.source}:${encodeURIComponent(row.sourceId)}`,
                       )}`
                     : "/auth?next=%2Fdiary"
                 }

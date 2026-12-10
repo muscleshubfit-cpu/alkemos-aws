@@ -178,7 +178,9 @@ const FILL_WRAPPERS: { file: string; wrapper: string; note: string }[] = [
     note: "exercise detail start/end pair",
   },
   {
-    file: "src/components/exercises/ExercisesExplorer.tsx",
+    // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the card (and its image
+    // wrapper) moved into the ExerciseCard client island.
+    file: "src/components/exercises/ExerciseCard.tsx",
     wrapper: "relative aspect-[4/3] w-full",
     note: "exercise grid card",
   },

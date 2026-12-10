@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import {
   DIET_LEVELS,
   DIET_SYSTEMS,
+  FOODS,
   LEVEL_GUIDANCE,
   SYSTEM_GUIDANCE,
   buildCellIntro,
@@ -15,6 +16,7 @@ import {
   macroTargets,
   solveDayPlan,
 } from "@/lib/diet-plan-matrix";
+import { DietPlanDayActions } from "@/components/diet-plan/DietPlanDayActions";
 
 const SITE_URL = "https://alkemos.com";
 
@@ -96,6 +98,29 @@ export default async function DietPlanCellPage({ params }: Params) {
   const intro = buildCellIntro(lv, sys, targets);
   const url = `${SITE_URL}/ar/diet-plan/${lv}/${sys.slug}`;
 
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the merge island's own
+  // serialized day — each solved item rides its matrix FOODS per-100g
+  // source values verbatim (never re-derived); the AR surface keeps the
+  // matrix's Arabic keys as the item/meal names (they ARE the Arabic
+  // display layer), provenance = the leaf key.
+  const mergeMeals = day.meals.map((meal) => ({
+    name: meal.name,
+    sourceId: `${lv}-${sys.slug}`,
+    items: meal.items.map((item) => ({
+      name: item.food,
+      grams: item.grams,
+      per100g: (() => {
+        const f = FOODS[item.food];
+        return {
+          calories: f?.kcal ?? 0,
+          protein: f?.protein ?? 0,
+          carbs: f?.carbs ?? 0,
+          fat: f?.fat ?? 0,
+        };
+      })(),
+    })),
+  }));
+
   const breadcrumb = getBreadcrumbSchema([
     { name: "الرئيسية", url: "/ar" },
     { name: "مكتبة الخطط الغذائية الجاهزة", url: "/ar/diet-plan" },
@@ -158,6 +183,18 @@ export default async function DietPlanCellPage({ params }: Params) {
           <h2 className="mt-10 text-xl font-semibold tracking-tight text-[var(--text)]">
             {`خطة اليوم كاملة بالغرامات (${day.kcal} سعرة)`}
           </h2>
+
+          {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): استخدم هذا اليوم
+              في خطتك — ضغطة واحدة تدمج اليوم كاملًا في مسودة مخطط
+              الوجبات (إضافيًا، دون مغادرة الصفحة). */}
+          <div className="mt-4">
+            <DietPlanDayActions
+              meals={mergeMeals}
+              lang="ar"
+              dayTitle={`خطة ${lv} سعرة — ${sys.nameAr}`}
+            />
+          </div>
+
           <div className="mt-4 space-y-4">
             {day.meals.map((meal) => (
               <div key={meal.name} className="rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-4">

@@ -8,6 +8,8 @@ import {
   type ScalerNutrition,
 } from "@/components/recipes/RecipeServingsScaler";
 import { RecipeFavoriteButton } from "@/components/recipes/RecipeFavoriteButton";
+import { RecipeAddActions } from "@/components/recipes/RecipeAddActions";
+import { recipeDetailToAddRow } from "@/lib/recipes-add-shared";
 import { RecipeCard } from "@/components/recipes/RecipeCard";
 import { PrintButtonClient } from "@/components/recipes/PrintButtonClient";
 import { buildShareLinks } from "@/lib/share-links";
@@ -148,6 +150,15 @@ export async function RecipeDetailView({
             <RecipeFavoriteButton recipeId={detail.id} initialFavorited={favorited} lang={lang} />
             <PrintButton lang={lang} />
             <ShareRow links={share} lang={lang} />
+          </div>
+
+          {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the SAME two
+              in-place add actions the food surfaces carry — the recipe's
+              own documented per-serving values mapped server-side into
+              the unified row (recipes-add-shared.ts), the panel opens
+              inline, no navigation. */}
+          <div className="mt-3 print:hidden">
+            <RecipeAddActions row={recipeDetailToAddRow(detail, lang)} lang={lang} />
           </div>
         </header>
 

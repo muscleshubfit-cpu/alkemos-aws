@@ -100,7 +100,7 @@ src/
 │   ├── (en)/                    # الموقع العام الإنجليزي (المرجع)
 │   │   ├── (home)/              # الرئيسية (LandingView)
 │   │   ├── tools/               # الحاسبات المجانية (قائمة الأدوات ومصدرها الوحيد src/lib/tools-shared.ts)
-│   │   ├── meal-planner/ · ai-meal-planner/ · ai-workout-planner/
+│   │   ├── meal-planner/ · ai-meal-planner/ · ai-workout-planner/ · workout-planner/
 │   │   ├── exercises/ · foods/ · programs/ · diet-plan/
 │   │   ├── blog/ · authors/ · compare/ · collections/
 │   │   ├── muscles/ · equipment/ · faq/ · for-coaches/ · coaches/ · coaching/ · evo/

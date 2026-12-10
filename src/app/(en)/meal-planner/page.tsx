@@ -64,7 +64,11 @@ type MealItem = {
   name: string;
   // F1-أ (2026-11-29): "catalog" = the open food catalog layer of
   // /api/food-search (additive source value — pinned by the route canary).
-  source: "local" | "catalog" | "openfoodfacts";
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): "recipe" = a published
+  // recipe serving (sourceId = the recipe listing slug — frozen
+  // per100g from its own documented values), "diet-plan" = an item
+  // merged from a ready-made diet-plan leaf (sourceId = the leaf key).
+  source: "local" | "catalog" | "openfoodfacts" | "recipe" | "diet-plan";
   // TOOL-SERVING-TRUTH: the row's own id (catalogId / library slug) so
   // the selected item reaches the tool — and the saved plan — with its
   // identity, not just its values. null for hand-typed items.
@@ -262,10 +266,16 @@ export default function MealPlannerPage() {
     const sep = add.indexOf(":");
     const kind = sep > 0 ? add.slice(0, sep) : "";
     const ref = sep > 0 ? add.slice(sep + 1) : "";
-    if (!ref || (kind !== "catalog" && kind !== "library")) return;
+    // RESOURCES-UNIFY-INPLACE-USE: "recipe" joins the deep-link kinds —
+    // a recipe's add row arrives from /api/recipes/add-row (its own
+    // documented serving prefills the grams; the source freezes as
+    // "recipe" with the listing slug as its id).
+    if (!ref || (kind !== "catalog" && kind !== "library" && kind !== "recipe")) return;
 
     const url =
-      kind === "catalog"
+      kind === "recipe"
+        ? `/api/recipes/add-row?slug=${encodeURIComponent(ref)}&lang=${isAr ? "ar" : "en"}`
+        : kind === "catalog"
         ? `/api/catalog-foods?id=${encodeURIComponent(ref)}`
         : `/api/catalog-foods?slug=${encodeURIComponent(ref)}&lang=${isAr ? "ar" : "en"}`;
 
@@ -301,14 +311,59 @@ export default function MealPlannerPage() {
               defaultAmount: number;
             }>;
           }>;
+          // RESOURCES-UNIFY-INPLACE-USE: the recipe channel's shape —
+          // one unified add row (foods-add-shared.ts InPlaceAddRow).
+          row?: {
+            name: string;
+            sourceId?: string | null;
+            per100g: Per100g;
+            defaultGrams?: number;
+            servingOptions?: Array<{
+              id: string;
+              label: string;
+              unit: string;
+              grams: number;
+              defaultAmount: number;
+            }>;
+          };
         };
+        const meal = meals[0];
+        if (!meal) return;
+        if (kind === "recipe") {
+          const rrow = data.row;
+          if (cancelled || !rrow) {
+            if (!cancelled) failToast();
+            return;
+          }
+          const doc = documentedServingGrams(rrow);
+          addItemToMeal(meal.id, {
+            id: newId(),
+            name: rrow.name,
+            source: "recipe",
+            sourceId: rrow.sourceId ?? null,
+            grams: doc ?? 0,
+            per100g: rrow.per100g,
+          });
+          if (doc !== null) {
+            toast.success(
+              isAr
+                ? `أُضيفت «${rrow.name}» إلى «${meal.name}» بحصة الوصفة الموثقة ${doc} جم`
+                : `Added "${rrow.name}" to "${meal.name}" at its documented serving (${doc}g)`,
+            );
+          } else {
+            toast.message(
+              isAr
+                ? `أُضيفت «${rrow.name}» إلى «${meal.name}» — الوصفة لا توثّق وزن الحصة؛ أدخل الجرامات`
+                : `Added "${rrow.name}" to "${meal.name}" — the recipe documents no serving weight; enter the grams`,
+            );
+          }
+          return;
+        }
         const row = data.rows?.[0];
         if (cancelled || !row) {
           if (!cancelled) failToast();
           return;
         }
-        const meal = meals[0];
-        if (!meal) return;
         const doc = documentedServingGrams(row);
         addItemToMeal(meal.id, {
           id: newId(),
@@ -848,6 +903,10 @@ function ItemRow({
             ? isAr ? "محلي" : "Local"
             : item.source === "catalog"
             ? isAr ? "كتالوج" : "Catalog"
+            : item.source === "recipe"
+            ? isAr ? "وصفة" : "Recipe"
+            : item.source === "diet-plan"
+            ? isAr ? "خطة جاهزة" : "Diet plan"
             : isAr ? "منتج" : "Product"}
           {" · "}
           {isAr ? `${item.per100g.calories} سعرة / 100 جم` : `${item.per100g.calories} kcal / 100g`}

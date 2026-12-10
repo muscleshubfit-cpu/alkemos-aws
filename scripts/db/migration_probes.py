@@ -1243,6 +1243,49 @@ PROBES: list[dict] = [
              "expect": 1},
         ],
     },
+    # 0146 — RESOURCES-UNIFY-INPLACE-USE (owner order 2026-12-11 «نفّذ
+    # مرحلة التوسع الشامل لتجربة الإضافة والاستخدام داخل Alkemos» —
+    # the training leg): the workout planner's OWN save destination —
+    # the exact meal_plans twin. The table is BORN EMPTY and RLS-private
+    # (owner-only CRUD, anon nothing — rest probes would honestly return
+    # nothing/401 for the anon channel), so the strong probes are
+    # STRUCTURAL (the 0135/0137 born-empty posture): the table + the
+    # plan_data/day_count columns that define the save contract.
+    # Behavior (RLS owner CRUD) is pinned by the SQL canary
+    # (src/lib/__tests__/resources-unify-inplace-use.test.ts), not by
+    # probes.
+    {
+        "file": "20261211120000_0146_workout_plans_foundation.sql",
+        "label": "0146 WORKOUT-PLANS-FOUNDATION",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "workout_plans"},
+            {"type": "swagger_column", "table": "workout_plans",
+             "column": "plan_data"},
+            {"type": "swagger_column", "table": "workout_plans",
+             "column": "day_count"},
+        ],
+    },
+    # 0147 — RESOURCES-UNIFY-INPLACE-USE (the recipes leg): the
+    # food_logs source CHECK extension — adds 'recipe' (the sanctioned
+    # 0137 'custom' precedent: 0135's file untouched, the constraint
+    # re-created HERE with the five historical values plus the new one).
+    # A CHECK constraint is not visible through the PostgREST swagger
+    # channel, so the probe pins the STRUCTURE it evolves (the food_logs
+    # table + its source/source_id provenance pair); the union law is
+    # pinned by the canary (resources-unify-inplace-use.test.ts).
+    {
+        "file": "20261211120100_0147_food_logs_recipe_source.sql",
+        "label": "0147 FOOD-LOGS-RECIPE-SOURCE",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "food_logs"},
+            {"type": "swagger_column", "table": "food_logs",
+             "column": "source"},
+            {"type": "swagger_column", "table": "food_logs",
+             "column": "source_id"},
+        ],
+    },
 ]
 # fmt on
 

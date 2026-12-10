@@ -24,6 +24,9 @@ const ALL_TOOLS = [
   { slug: "water-tracker", nameAr: "متتبع شرب الماء", nameEn: "Water Tracker", icon: "hydration" },
   // §12.32: the AI workout-planner trial joins the bottom-of-page tool nav.
   { slug: "/ai-workout-planner", nameAr: "مخطط التمارين بالذكاء الاصطناعي", nameEn: "AI Workout Planner", icon: "dumbbell" },
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the manual workout planner
+  // (the meal planner's training twin) joins the bottom-of-page tool nav.
+  { slug: "/workout-planner", nameAr: "مخطط التمارين", nameEn: "Workout Planner", icon: "dumbbell" },
 ];
 
 // The content libraries cluster (DELIVERY 0050 + §12.33).

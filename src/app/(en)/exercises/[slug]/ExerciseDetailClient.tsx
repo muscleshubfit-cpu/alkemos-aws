@@ -1,8 +1,11 @@
 "use client";
 
 import { useI18n, type Lang } from "@/lib/i18n";
+import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ShareButtons } from "@/components/ShareButtons";
+import { ExerciseAddPanel } from "@/components/exercises/ExerciseAddPanel";
+import { SessionBasketBar } from "@/components/foods/SessionBasketBar";
 import { getExerciseImages, getFallbackSVG, getExerciseImageSrcSet } from "@/lib/exercise-images";
 import {
   CATEGORY_LABELS,
@@ -59,6 +62,9 @@ export default function ExerciseDetailClient({
   const lang = langProp ?? ctxLang;
   const isAr = lang === "ar";
   const base = isAr ? "/ar/exercises" : "/exercises";
+  // RESOURCES-UNIFY-INPLACE-USE: the inline add panel's open state (must
+  // sit BEFORE the not-found early return — the hooks law).
+  const [adding, setAdding] = useState(false);
 
   if (!exercise) {
     return (
@@ -170,6 +176,46 @@ export default function ExerciseDetailClient({
             <p className="mt-1 text-base font-normal text-[#6e6e73]" dir="ltr">
               {isAr ? exercise.nameEn : exercise.nameAr}
             </p>
+
+            {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the in-place
+                add — the SAME action the library's cards carry, on the
+                detail surface too (the foods unify law). The panel opens
+                inline; the member adds several exercises in a row and
+                reviews from the basket bar below. */}
+            <div className="mt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAdding((a) => !a)}
+                  aria-expanded={adding}
+                  title={
+                    isAr
+                      ? "أضِف هذا التمرين إلى خطة التمرين هنا — دون مغادرة الصفحة"
+                      : "Add this exercise to your workout plan right here — without leaving the page"
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                >
+                  <Dumbbell className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isAr ? "أضِف إلى خطة التمرين" : "Add to workout plan"}
+                </button>
+              </div>
+              {adding && (
+                <ExerciseAddPanel
+                  name={isAr ? exercise.nameAr : exercise.nameEn}
+                  exerciseSlug={exercise.slug}
+                  lang={lang}
+                  origin="detail"
+                  onClose={() => setAdding(false)}
+                  onAdded={() => {
+                    /* The basket bar below re-syncs through the basket
+                       event. */
+                  }}
+                />
+              )}
+              {/* The session basket bar — the live ledger + review
+                  destination (the foods detail law). */}
+              <SessionBasketBar lang={lang} />
+            </div>
 
             {/* Target muscles */}
             <div className="mt-6">

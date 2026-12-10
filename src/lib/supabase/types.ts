@@ -1396,6 +1396,41 @@ export type Database = {
           { foreignKeyName: "ai_jobs_requested_by_fkey"; columns: ["requested_by"]; isOneToOne: false; referencedRelation: "users"; referencedColumns: ["id"] },
         ];
       };
+      // 0146 (RESOURCES-UNIFY-INPLACE-USE) — the workout planner's OWN
+      // save destination, the exact meal_plans twin: the member's saved
+      // manual workout plans (plan_data = the draft's days/items shape;
+      // day_count/total_sets/total_exercises = the honest aggregates the
+      // save route computes). Owner-only CRUD (RLS), anon nothing.
+      workout_plans: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string | null;
+          plan_data: Json;
+          day_count: number | null;
+          total_sets: number | null;
+          total_exercises: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title?: string | null;
+          plan_data: Json;
+          day_count?: number | null;
+          total_sets?: number | null;
+          total_exercises?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          title?: string | null;
+          plan_data?: Json;
+          day_count?: number | null;
+          total_sets?: number | null;
+          total_exercises?: number | null;
+        };
+        Relationships: [];
+      };
       meal_plans: {
         Row: {
           id: string;
@@ -3022,7 +3057,10 @@ export type Database = {
           name_ar: string | null;
           // 0137 (F2-ب) adds 'custom' — a row logged from the member's
           // OWN saved custom food (source_id = the food_custom row id).
-          source: "library" | "catalog" | "openfoodfacts" | "manual" | "custom";
+          // 0147 (RESOURCES-UNIFY-INPLACE-USE) adds 'recipe' — a serving
+          // logged from a published recipe (source_id = the recipe id;
+          // the snapshot freezes the recipe's own computed values).
+          source: "library" | "catalog" | "openfoodfacts" | "manual" | "custom" | "recipe";
           source_id: string | null;
           barcode: string | null;
           grams: number;
@@ -3043,7 +3081,7 @@ export type Database = {
           meal?: "breakfast" | "lunch" | "dinner" | "snack";
           name: string;
           name_ar?: string | null;
-          source?: "library" | "catalog" | "openfoodfacts" | "manual" | "custom";
+          source?: "library" | "catalog" | "openfoodfacts" | "manual" | "custom" | "recipe";
           source_id?: string | null;
           barcode?: string | null;
           grams: number;
@@ -3061,7 +3099,7 @@ export type Database = {
           meal?: "breakfast" | "lunch" | "dinner" | "snack";
           name?: string;
           name_ar?: string | null;
-          source?: "library" | "catalog" | "openfoodfacts" | "manual" | "custom";
+          source?: "library" | "catalog" | "openfoodfacts" | "manual" | "custom" | "recipe";
           source_id?: string | null;
           barcode?: string | null;
           grams?: number;
@@ -3573,6 +3611,8 @@ export type Notification = Database["public"]["Tables"]["notifications"]["Row"];
 export type AdminNotification = Database["public"]["Tables"]["admin_notifications"]["Row"];
 export type SavedResult = Database["public"]["Tables"]["saved_results"]["Row"];
 export type MealPlan = Database["public"]["Tables"]["meal_plans"]["Row"];
+/** 0146 — the workout-planner save row (the MealPlan twin). */
+export type WorkoutPlanRow = Database["public"]["Tables"]["workout_plans"]["Row"];
 export type SubscriptionRequest = Database["public"]["Tables"]["subscription_requests"]["Row"];
 // 0104 (LOCAL-PAYMENT-EGP) row types
 export type LocalPrice = Database["public"]["Tables"]["local_prices"]["Row"];

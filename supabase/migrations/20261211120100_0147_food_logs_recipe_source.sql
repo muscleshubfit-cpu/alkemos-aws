@@ -1,0 +1,43 @@
+-- ============================================================================
+-- 20261211120100_0147_food_logs_recipe_source.sql
+-- 0147 — RESOURCES-UNIFY-INPLACE-USE (owner order 2026-12-11 «نفّذ مرحلة
+--        التوسع الشامل لتجربة الإضافة والاستخدام داخل Alkemos»): the
+--        food_logs source CHECK extension — adds 'recipe' (a serving
+--        logged from a published recipe page; source_id carries the
+--        recipe's id). This is the sanctioned schema-evolution path used
+--        by 0137 for 'custom': migration 0135's FILE is never edited (the
+--        edit-guard law) — the constraint is dropped and re-created HERE
+--        with the five historical values plus the new one, additively
+--        (existing rows unaffected: every stored value remains valid
+--        under the new CHECK).
+--
+-- WHY: recipes are a food resource (computed per-serving nutrition,
+-- migration 0108) — the unified in-place add (InPlaceAddPanel) now serves
+-- the recipe detail pages and cards exactly like the curated library and
+-- the open catalog, and the diary row must keep its honest provenance
+-- («وصفة» — the recipe it came from), never masquerade as 'manual' or
+-- 'library'. The nutrition snapshot freezes the recipe's own computed
+-- per-serving values converted per-100g (recipes-add-shared.ts, the same
+-- commit); nothing about existing rows changes.
+--
+-- Migration law compliance (AGENTS §6 — all in this same commit):
+-- INDEX.md row + types.ts (source union + 'recipe') + probe row in
+-- scripts/db/migration_probes.py (structural — the born-empty CHECK
+-- posture: a rest probe over the anon channel cannot read a constraint,
+-- so the probe is the 0137-style structural set on the food_logs table
+-- the extension targets) + canary test
+-- src/lib/__tests__/resources-unify-inplace-use.test.ts (the source
+-- union law).
+-- ============================================================================
+
+-- ============================================================
+-- 1) food_logs.source CHECK extension — add 'recipe' (additive:
+--    0135's file stays untouched; the constraint evolves HERE,
+--    the exact 0137 'custom' precedent)
+-- ============================================================
+-- 0137's CHECK (the current live constraint) is dropped-if-exists and
+-- re-created with the five historical values plus 'recipe' — idempotent
+-- statement by statement.
+alter table public.food_logs drop constraint if exists food_logs_source_check;
+alter table public.food_logs add constraint food_logs_source_check
+  check (source in ('library', 'catalog', 'openfoodfacts', 'manual', 'custom', 'recipe'));

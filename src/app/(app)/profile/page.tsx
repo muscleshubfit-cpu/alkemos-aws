@@ -40,6 +40,7 @@ import {
   Bookmark,
   Trash2,
   Utensils,
+  Heart,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -634,6 +635,12 @@ export default function ProfilePage() {
         {/* Saved meal plans */}
         <SavedMealPlansSection isAr={isAr} userId={profile?.id} />
 
+        {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the saved workout
+            plans + the saved recipes — the review destinations of the
+            workout planner's save and the recipe favorite action. */}
+        <SavedWorkoutPlansSection isAr={isAr} userId={profile?.id} />
+        <SavedRecipesSection isAr={isAr} userId={profile?.id} />
+
         {/* Quick links */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {[
@@ -1199,6 +1206,297 @@ function SavedMealPlansSection({ isAr, userId }: { isAr: boolean; userId?: strin
                     })}
                   </div>
                 )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the workout planner's saved
+// plans — the review destination of «حفظ الخطة» on /workout-planner
+// (the SavedMealPlansSection twin over the workout_plans table).
+function SavedWorkoutPlansSection({ isAr, userId }: { isAr: boolean; userId?: string }) {
+  /** saved-workout-plans API row — only the fields this section renders. */
+  type SavedWorkoutPlanRow = {
+    id: string;
+    title?: string | null;
+    created_at?: string;
+    day_count?: number | null;
+    total_sets?: number | null;
+    total_exercises?: number | null;
+    plan_data?: {
+      days?: {
+        name?: string;
+        items?: {
+          name?: string;
+          exerciseSlug?: string | null;
+          sets?: number;
+          reps?: string;
+        }[];
+      }[];
+    } | null;
+  };
+  const [plans, setPlans] = useState<SavedWorkoutPlanRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    (async () => {
+      try {
+        const res = await fetch("/api/tools/saved-workout-plans");
+        if (res.ok) {
+          const data = await res.json();
+          setPlans(data.results || []);
+        }
+      } catch {
+        // silent
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [userId]);
+
+  const handleDelete = async (id: string) => {
+    try {
+      await fetch(`/api/tools/saved-workout-plans?id=${id}`, { method: "DELETE" });
+      setPlans((prev) => prev.filter((p) => p.id !== id));
+      toast.success(isAr ? "تم الحذف" : "Deleted");
+    } catch {
+      toast.error(isAr ? "فشل الحذف" : "Failed");
+    }
+  };
+
+  return (
+    <div className="mt-4 rounded-3xl bg-white p-6 md:p-8">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold tracking-tight">
+          {isAr ? "خطط التمارين المحفوظة" : "Saved Workout Plans"}
+        </h2>
+        <span className="text-xs font-normal text-[#6e6e73]">
+          {plans.length} {isAr ? "خطة" : "plans"}
+        </span>
+      </div>
+
+      {loading ? (
+        <div className="mt-4 flex justify-center py-8">
+          <Loader2 className="h-6 w-6 animate-spin text-[#0071e3]" />
+        </div>
+      ) : plans.length === 0 ? (
+        <div className="mt-4 rounded-2xl bg-[#f5f5f7] p-8 text-center">
+          <Dumbbell className="mx-auto h-8 w-8 text-[#d2d2d7]" />
+          <p className="mt-3 text-sm font-normal text-[#6e6e73]">
+            {isAr
+              ? "لا توجد خطط تمارين محفوظة بعد. ابدأ ببناء خطة تمارينك."
+              : "No saved workout plans yet. Start building your workout plan."}
+          </p>
+          <a
+            href="/workout-planner"
+            className="mt-3 inline-block text-sm font-medium text-[#0071e3] hover:underline"
+          >
+            {isAr ? "افتح مخطط التمارين ›" : "Open Workout Planner ›"}
+          </a>
+        </div>
+      ) : (
+        <div className="mt-4 space-y-2">
+          {plans.map((p) => {
+            const isExpanded = expandedId === p.id;
+            const dayCount = p.day_count ?? p.plan_data?.days?.length ?? 0;
+            const totalExercises = p.total_exercises ?? 0;
+            const totalSets = p.total_sets ?? 0;
+            return (
+              <div key={p.id} className="rounded-xl bg-[#f5f5f7] p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    onClick={() => setExpandedId(isExpanded ? null : p.id)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-start"
+                  >
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0071e3]/10 text-[#0071e3]">
+                      <Dumbbell className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">
+                        {p.title || (isAr ? "خطة تمارين" : "Workout Plan")}
+                      </p>
+                      <p className="mt-0.5 text-xs font-normal text-[#6e6e73]" dir="ltr">
+                        {dayCount} {isAr ? "أيام" : "days"} · {totalExercises} {isAr ? "تمارين" : "exercises"} · {totalSets} {isAr ? "مجموعات" : "sets"} · {new Date(p.created_at ?? "").toLocaleDateString()}
+                      </p>
+                    </div>
+                  </button>
+                  <div className="flex items-center gap-1">
+                    <a
+                      href="/workout-planner"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#0071e3] transition-colors hover:bg-[#0071e3]/5"
+                      title={isAr ? "افتح المخطط" : "Open planner"}
+                    >
+                      <Dumbbell className="h-4 w-4" />
+                    </a>
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#ff3b30] transition-colors hover:bg-[#ff3b30]/5"
+                      title={isAr ? "حذف" : "Delete"}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {isExpanded && p.plan_data?.days && (
+                  <div className="mt-3 space-y-2 border-t border-[#d2d2d7] pt-3">
+                    {p.plan_data.days.map((day, di) => (
+                      <div key={di} className="rounded-lg bg-white p-3">
+                        <p className="text-sm font-medium">{day.name}</p>
+                        {(day.items || []).length > 0 && (
+                          <ul className="mt-2 space-y-0.5">
+                            {(day.items ?? []).map((item, ii) => (
+                              <li
+                                key={ii}
+                                className="flex items-center justify-between text-xs text-[#6e6e73]"
+                              >
+                                <span className="truncate">{item.name}</span>
+                                <span className="shrink-0 ms-2" dir="ltr">
+                                  {item.sets}×{item.reps}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the member's saved recipes —
+// the review destination of the recipe favorite action (the toggle
+// previously wrote to a list with nowhere to view it). Each card links
+// to its own-language published page; unfavorite uses the same
+// /api/recipes/favorite DELETE the detail page's button owns.
+function SavedRecipesSection({ isAr, userId }: { isAr: boolean; userId?: string }) {
+  type FavoriteRecipeRow = {
+    id: string;
+    recipeId: string;
+    createdAt: string;
+    imageUrl: string | null;
+    imageAltEn: string | null;
+    imageAltAr: string | null;
+    en: { title: string; slug: string } | null;
+    ar: { title: string; slug: string } | null;
+  };
+  const [favorites, setFavorites] = useState<FavoriteRecipeRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    (async () => {
+      try {
+        const res = await fetch("/api/recipes/favorites");
+        if (res.ok) {
+          const data = await res.json();
+          setFavorites(data.favorites || []);
+        }
+      } catch {
+        // silent
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [userId]);
+
+  const handleUnfavorite = async (recipeId: string) => {
+    try {
+      const res = await fetch("/api/recipes/favorite", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipeId }),
+      });
+      if (res.ok) {
+        setFavorites((prev) => prev.filter((f) => f.recipeId !== recipeId));
+        toast.success(isAr ? "أُزيلت من المحفوظات" : "Removed from saved");
+      }
+    } catch {
+      toast.error(isAr ? "فشل الإزالة" : "Failed");
+    }
+  };
+
+  const listing = isAr
+    ? favorites.map((f) => ({ f, v: f.ar }))
+    : favorites.map((f) => ({ f, v: f.en }));
+
+  return (
+    <div id="saved-recipes" className="mt-4 scroll-mt-24 rounded-3xl bg-white p-6 md:p-8">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold tracking-tight">
+          {isAr ? "الوصفات المحفوظة" : "Saved Recipes"}
+        </h2>
+        <span className="text-xs font-normal text-[#6e6e73]">
+          {favorites.length} {isAr ? "وصفة" : "recipes"}
+        </span>
+      </div>
+
+      {loading ? (
+        <div className="mt-4 flex justify-center py-8">
+          <Loader2 className="h-6 w-6 animate-spin text-[#0071e3]" />
+        </div>
+      ) : listing.length === 0 ? (
+        <div className="mt-4 rounded-2xl bg-[#f5f5f7] p-8 text-center">
+          <Heart className="mx-auto h-8 w-8 text-[#d2d2d7]" />
+          <p className="mt-3 text-sm font-normal text-[#6e6e73]">
+            {isAr
+              ? "لا توجد وصفات محفوظة بعد. احفظ وصفة من صفحتها بزر «حفظ الوصفة»."
+              : "No saved recipes yet. Save one from its page with the Save recipe button."}
+          </p>
+          <a
+            href={isAr ? "/ar/recipes" : "/recipes"}
+            className="mt-3 inline-block text-sm font-medium text-[#0071e3] hover:underline"
+          >
+            {isAr ? "تصفّح الوصفات ›" : "Browse recipes ›"}
+          </a>
+        </div>
+      ) : (
+        <div className="mt-4 space-y-2">
+          {listing.map(({ f, v }) => {
+            const href = v
+              ? `${isAr ? "/ar/recipes" : "/recipes"}/${v.slug}`
+              : "#";
+            return (
+              <div key={f.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#f5f5f7] p-3">
+                <a href={href} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ff3b30]/10 text-[#ff3b30]">
+                    <Heart className="h-4 w-4" fill="currentColor" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium" dir={isAr ? "rtl" : "ltr"}>
+                      {v ? v.title : (isAr ? "وصفة" : "Recipe")}
+                    </p>
+                    <p className="mt-0.5 text-xs font-normal text-[#6e6e73]" dir="ltr">
+                      {new Date(f.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </a>
+                <button
+                  onClick={() => void handleUnfavorite(f.recipeId)}
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#ff3b30] transition-colors hover:bg-[#ff3b30]/5"
+                  title={isAr ? "إزالة من المحفوظات" : "Remove from saved"}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
             );
           })}

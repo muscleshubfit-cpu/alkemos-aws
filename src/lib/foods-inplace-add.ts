@@ -37,15 +37,20 @@
 
 /** The basket entry — one CONFIRMED in-place add. */
 export type BasketEntry = {
-  /** The added food's display name (the row's primary name). */
+  /** The added item's display name (the row's primary name). */
   name: string;
-  /** The gram quantity actually written. */
-  grams: number;
-  /** "diary" — logged to the member's food diary; "meal" — appended to
-   * the meal-planner draft's first meal. */
-  kind: "diary" | "meal";
+  /** The gram quantity actually written (diary/meal adds). */
+  grams?: number;
+  /** "diary" — logged to the member's food diary; "meal" — appended
+   * to the meal-planner draft (a food item or a merged diet-plan day);
+   * "workout" — appended to the workout-planner draft (an exercise or
+   * a seeded program — RESOURCES-UNIFY-INPLACE-USE). */
+  kind: "diary" | "meal" | "workout";
   /** The diary meal period (diary adds only) — for the review copy. */
   meal?: string;
+  /** The non-gram quantity label (workout adds — e.g. "3×8-12";
+   * diary/meal adds carry grams instead). */
+  detail?: string;
   /** ISO timestamp (recency ordering in the bar). */
   at: string;
 };
@@ -58,11 +63,16 @@ export const BASKET_EVENT = "mhe:foods-basket-changed";
 const PLANNER_DRAFT_KEY = "mhe:meal-planner-draft";
 
 /** The planner's MealItem shape (kept structurally identical so the
- * planner's restore path needs zero changes). */
+ * planner's restore path needs zero changes). RESOURCES-UNIFY-INPLACE-
+ * USE (2026-12-11) widens the source union additively: "recipe" = a
+ * published recipe serving (sourceId = the recipe id), "diet-plan" =
+ * an item merged from a ready-made diet-plan leaf (sourceId = the
+ * leaf key, e.g. "1500-high-protein") — both freeze their own per100g
+ * exactly like every other source. */
 export type PlannerMealItem = {
   id: string;
   name: string;
-  source: "local" | "catalog" | "openfoodfacts";
+  source: "local" | "catalog" | "openfoodfacts" | "recipe" | "diet-plan";
   sourceId?: string | null;
   grams: number;
   per100g: { calories: number; protein: number; carbs: number; fat: number };
@@ -136,7 +146,7 @@ export type DraftAddResult = {
  */
 export function addToMealPlannerDraft(input: {
   name: string;
-  source: "local" | "catalog" | "openfoodfacts";
+  source: "local" | "catalog" | "openfoodfacts" | "recipe" | "diet-plan";
   sourceId?: string | null;
   grams: number;
   per100g: { calories: number; protein: number; carbs: number; fat: number };
@@ -199,4 +209,79 @@ export function peekFirstMeal(): { name: string; itemCount: number } | null {
   } catch {
     return null;
   }
+}
+
+/* ── The diet-plan day merge (RESOURCES-UNIFY-INPLACE-USE) ─────────────── */
+
+/** One merged meal — the diet-plan leaf's own solved shape, mapped
+ * server-side (names localized, per100g from the matrix FOODS source
+ * values — nothing invented, nothing re-derived). */
+export type MergeMealInput = {
+  name: string;
+  sourceId: string | null;
+  items: Array<{
+    name: string;
+    grams: number;
+    per100g: { calories: number; protein: number; carbs: number; fat: number };
+  }>;
+};
+
+export type MergeResult = {
+  /** Meals now in the draft (after the merge). */
+  mealCount: number;
+  /** Items across the merged meals. */
+  itemCount: number;
+};
+
+/**
+ * Merge whole meals (a ready-made diet-plan day) into the meal
+ * planner's draft — APPENDED at the end, additive by design: any meals
+ * the member already built stay untouched (the no-lost-progress law),
+ * and the merged day lands as its own named meals. Items keep the
+ * "diet-plan" source with the leaf key as sourceId (honest provenance
+ * of where the values came from).
+ *
+ * A corrupted/legacy draft shape never blocks the merge: unparseable
+ * drafts are replaced with a fresh draft (the planner's own restore
+ * path ignores them the same way).
+ */
+export function mergeMealsIntoPlannerDraft(
+  meals: MergeMealInput[],
+): MergeResult {
+  let draft: PlannerDraft = {};
+  try {
+    const raw = localStorage.getItem(PLANNER_DRAFT_KEY);
+    if (raw) draft = JSON.parse(raw) as PlannerDraft;
+  } catch {
+    draft = {};
+  }
+  if (!Array.isArray(draft.meals)) draft.meals = [];
+
+  let itemCount = 0;
+  for (const meal of meals) {
+    if (!meal || !Array.isArray(meal.items)) continue;
+    draft.meals.push({
+      id: newId(),
+      name: meal.name,
+      items: meal.items.map((item) => ({
+        id: newId(),
+        name: item.name,
+        source: "diet-plan" as const,
+        sourceId: meal.sourceId,
+        grams: item.grams,
+        per100g: item.per100g,
+      })),
+    });
+    itemCount += meal.items.length;
+  }
+
+  try {
+    localStorage.setItem(PLANNER_DRAFT_KEY, JSON.stringify(draft));
+  } catch (e) {
+    // The honest-failure law (same as addToMealPlannerDraft).
+    throw new Error(
+      e instanceof Error ? e.message : "meal-planner draft write failed",
+    );
+  }
+  return { mealCount: draft.meals.length, itemCount };
 }

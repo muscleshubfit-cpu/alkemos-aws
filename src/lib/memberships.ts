@@ -92,6 +92,12 @@ export type MembershipLimits = {
   mealPlannerMaxMeals: number | null; // max meals per plan
   mealPlannerMaxSaved: number | null; // max saved plans
   mealPlannerExport: boolean;
+  // Workout Planner (RESOURCES-UNIFY-INPLACE-USE 2026-12-11) — the
+  // meal planner's exact twin values, translated to the training
+  // domain (days instead of meals). No new economics invented.
+  workoutPlannerMaxDays: number | null; // max days per plan
+  workoutPlannerMaxSaved: number | null; // max saved plans
+  workoutPlannerExport: boolean;
   // Saved tool results
   savedResultsLimit: number | null;
   savedResultsExport: boolean;
@@ -146,6 +152,9 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       mealPlannerMaxMeals: 3,
       mealPlannerMaxSaved: 1,
       mealPlannerExport: false,
+      workoutPlannerMaxDays: 3,
+      workoutPlannerMaxSaved: 1,
+      workoutPlannerExport: false,
       savedResultsLimit: 3,
       savedResultsExport: false,
       premiumContent: false,
@@ -211,6 +220,9 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       mealPlannerMaxMeals: 6,
       mealPlannerMaxSaved: 10,
       mealPlannerExport: true,
+      workoutPlannerMaxDays: 6,
+      workoutPlannerMaxSaved: 10,
+      workoutPlannerExport: true,
       savedResultsLimit: 50,
       savedResultsExport: true,
       premiumContent: false,
@@ -270,6 +282,9 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       mealPlannerMaxMeals: 8,
       mealPlannerMaxSaved: 50,
       mealPlannerExport: true,
+      workoutPlannerMaxDays: 8,
+      workoutPlannerMaxSaved: 50,
+      workoutPlannerExport: true,
       savedResultsLimit: 200,
       savedResultsExport: true,
       premiumContent: true,
@@ -322,6 +337,9 @@ export const MEMBERSHIPS: MembershipInfo[] = [
       mealPlannerMaxMeals: 8,
       mealPlannerMaxSaved: 50,
       mealPlannerExport: true,
+      workoutPlannerMaxDays: 8,
+      workoutPlannerMaxSaved: 50,
+      workoutPlannerExport: true,
       savedResultsLimit: 200,
       savedResultsExport: true,
       premiumContent: true,

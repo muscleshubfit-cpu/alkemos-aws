@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PageBanner } from "@/components/PageBanner";
@@ -8,22 +7,20 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { ServerPagination } from "@/components/ServerPagination";
 import { MembershipPromo, ExploreMore } from "@/components/PageBottomPromo";
 import { ExercisesFilters } from "@/components/exercises/ExercisesFilters";
+import { ExerciseCard } from "@/components/exercises/ExerciseCard";
+import { SessionBasketBar } from "@/components/foods/SessionBasketBar";
 import {
   buildExercisesHref,
   type ExercisesQuery,
 } from "@/components/exercises/url";
 import {
-  getExerciseImages,
-  getFallbackSVG,
   getExerciseImageUrl,
-  getExerciseImageSrcSet,
 } from "@/lib/exercise-images";
 import { filterExercises } from "@/lib/exercises";
 import { MUSCLE_HUBS, EQUIPMENT_HUBS } from "@/lib/hub-collections";
 import {
   CATEGORY_LABELS,
   EQUIPMENT_LABELS,
-  LEVEL_LABELS,
   EXERCISES_COUNT,
   type ExerciseCategory,
   type Equipment,
@@ -162,6 +159,12 @@ export function ExercisesExplorer({
           {isAr ? "تمرين" : "exercises"}
         </p>
 
+        {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the session basket
+            bar — the SAME live ledger the foods library renders, so a
+            member adding exercises in place sees the confirmed counts
+            and the review destination without leaving. */}
+        <SessionBasketBar lang={lang} />
+
         {/* Exercises grid — server-rendered */}
         {filtered.length === 0 ? (
           <div className="mt-10 marble-card p-12 text-center">
@@ -186,89 +189,22 @@ export function ExercisesExplorer({
         ) : (
           <>
             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleExercises.map((exercise) => {
-                const imgUrls = getExerciseImages(exercise.imageKey);
-                return (
-                  <a
-                    key={exercise.slug}
-                    href={`${base}/${exercise.slug}`}
-                    className="card-hover group overflow-hidden marble-card"
-                  >
-                    {/* Images — show both side by side */}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--card)]">
-                      {imgUrls.length > 0 ? (
-                        <div className="grid h-full grid-cols-2 gap-0.5">
-                          {imgUrls.slice(0, 2).map((url, idx) => (
-                            <div key={idx} className="relative">
-                              {/* P1-2 (PERFORMANCE-AUDIT-2026-11-08):
-                                  prebuilt responsive srcset (400w/200w) —
-                                  cards display ~175px per half; ~80% waste
-                                  measured by the audit is gone. */}
-                              <ImageWithFallback
-                                src={url}
-                                alt={`${isAr ? exercise.nameAr : exercise.nameEn} ${idx + 1}`}
-                                fill
-                                srcSet={getExerciseImageSrcSet(url)}
-                                sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 15vw"
-                                className="object-contain"
-                                fallbackSrc={getFallbackSVG(exercise.category)}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <Image
-                          src={getFallbackSVG(exercise.category)}
-                          alt={isAr ? exercise.nameAr : exercise.nameEn}
-                          fill
-                          className="object-contain"
-                        />
-                      )}
-                    </div>
-                    {/* Content */}
-                    <div className="p-5">
-                      <div className="flex items-center gap-2">
-                        <span className="seal-chip">
-                          {isAr ? CATEGORY_LABELS[exercise.category].ar : CATEGORY_LABELS[exercise.category].en}
-                        </span>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-                          style={{
-                            backgroundColor: `${LEVEL_LABELS[exercise.level].color}15`,
-                            color: LEVEL_LABELS[exercise.level].color,
-                          }}
-                        >
-                          {isAr ? LEVEL_LABELS[exercise.level].ar : LEVEL_LABELS[exercise.level].en}
-                        </span>
-                      </div>
-                      {/* CARD-BILINGUAL-LAW (2026-12-10, owner order «تصميم
-                          بطاقات العناصر»): the UI language's name is the
-                          primary; the other language rides below, smaller
-                          but readable, each with its own dir — the same law
-                          as the food cards, one consistent pattern. */}
-                      <h3
-                        className="mt-2 text-lg font-semibold tracking-tight"
-                        dir={isAr ? "rtl" : "ltr"}
-                      >
-                        {isAr ? exercise.nameAr : exercise.nameEn}
-                      </h3>
-                      <p
-                        className="mt-0.5 text-xs font-normal leading-snug text-[var(--muted-foreground)]"
-                        dir={isAr ? "ltr" : "rtl"}
-                      >
-                        {isAr ? exercise.nameEn : exercise.nameAr}
-                      </p>
-                      <p className="mt-1 text-xs font-normal text-[var(--muted-foreground)]">
-                        {isAr ? "المعدات: " : "Equipment: "}
-                        {isAr ? EQUIPMENT_LABELS[exercise.equipment].ar : EQUIPMENT_LABELS[exercise.equipment].en}
-                      </p>
-                      <p className="mt-3 chrome-text text-sm font-semibold">
-                        {isAr ? "اعرف أكثر ›" : "Learn more ›"}
-                      </p>
-                    </div>
-                  </a>
-                );
-              })}
+              {visibleExercises.map((exercise) => (
+                <ExerciseCard
+                  key={exercise.slug}
+                  exercise={{
+                    slug: exercise.slug,
+                    nameAr: exercise.nameAr,
+                    nameEn: exercise.nameEn,
+                    category: exercise.category,
+                    equipment: exercise.equipment,
+                    level: exercise.level,
+                    imageKey: exercise.imageKey,
+                  }}
+                  lang={lang}
+                  base={base}
+                />
+              ))}
             </div>
             <ServerPagination
               page={page}

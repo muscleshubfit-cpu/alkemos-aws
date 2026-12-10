@@ -91,7 +91,18 @@ is **proprietary and confidential** (see [License](#-license)).
   / the meal planner). Guests get the honest ask with the FULL deep
   link preserved through `/auth?next=` (`/diary?add=library:<slug>` or
   `?add=catalog:<id>`), so the selected food survives the login hop;
-  meal building needs no account. **TOOL-SERVING-TRUTH** (the
+  meal building needs no account. RESOURCES-UNIFY-INPLACE-USE (2026-12-11)
+  extends the SAME panel to every addable resource: **recipe cards and
+  detail pages** carry the same two buttons (the recipe's own documented
+  per-serving values converted per-100g by one factor —
+  `src/lib/recipes-add-shared.ts`; the diary freezes source `recipe`,
+  migration 0147; card presses lazy-fetch `/api/recipes/add-row`), the
+  24 ready-made diet-plan leaf pages offer **Add this day to the meal
+  planner** (whole-day merge, appended additively, values from the
+  plan matrix verbatim), and recipe favorites gained their missing review
+  surface (the profile's Saved Recipes section + the saved-state link).
+  One session basket serves both libraries (diary / meal / workout
+  chips). **TOOL-SERVING-TRUTH** (the
   2026-12-10 corrective review): the prefill is the row's DOCUMENTED
   serving only — its recorded serving weight, else its documented
   household serving (the card's `1 tbsp = 14g`); a row that documents
@@ -114,10 +125,31 @@ is **proprietary and confidential** (see [License](#-license)).
   Arabic names (the Egypt/Arab pack first).
 - **Workout programs** — structured, ready-to-follow programs for home,
   home-equipment, and gym, from beginner to advanced
-  (`src/lib/workout-programs.ts`)
+  (`src/lib/workout-programs.ts`); each program page's **Start this
+  program** button seeds its whole weekly schedule (documented sets/reps
+  frozen verbatim) into the Workout Planner's draft — in place, appended
+  after anything already built
+- **Workout Planner** (`/workout-planner` + the `/ar` mirror — the manual
+  meal planner's training twin): build a workout day by day from the
+  868-exercise library (in-page server-side search — the full array never
+  ships to the browser), edit sets/reps inline, and save the plan to your
+  account (tier-capped: the meal planner's own limits translated to days).
+  The exercise library's cards and detail pages carry **Add to workout
+  plan** buttons that open an inline panel — no navigation, consecutive
+  adds, and after each add the success state + the session basket bar
+  offer the review destination. Honest prescription law: the library
+  documents no sets/reps, so the panel asks (empty fields, disabled
+  button); programs carry their own documented prescriptions. Draft lives
+  in `mhe:workout-planner-draft` (`src/lib/workout-inplace-add.ts`);
+  saves land in the `workout_plans` table (migration 0146) through
+  `POST /api/tools/save-workout-plan` and are reviewable in the profile's
+  Saved Workout Plans section
 - **Free tools** — calorie calculator, BMI, macros, body-fat %, water tracker,
-  and an interactive meal planner, each with optional email delivery of
-  results (`src/lib/tools-shared.ts` is the single source of the tools list).
+  an interactive meal planner, and the workout planner, each with optional
+  email delivery of results (`src/lib/tools-shared.ts` is the single source
+  of the tools list). The calculators' result bridge carries the visitor's
+  own number as data to the AI meal planner (`?calories=` prefills its
+  form — no re-entry downstream).
   Every tool page ends with a "how to use your result" guide strip linking
   the published articles that interpret that tool's number, and each of
   those articles links back to its tool ("try the calculator") from the

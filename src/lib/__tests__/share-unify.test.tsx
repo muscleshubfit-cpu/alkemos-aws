@@ -286,6 +286,9 @@ const REGISTERED_SURFACES: Array<{
   { file: "src/app/(en)/coaching/page.tsx", component: "ShareButtons", pathExpr: 'path="/coaching"' },
   { file: "src/app/(en)/memberships/page.tsx", component: "ShareButtons", pathExpr: 'path="/memberships"' },
   { file: "src/app/(en)/meal-planner/page.tsx", component: "ShareButtons", pathExpr: 'path="/meal-planner"' },
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the workout planner's share
+  // surface (the meal planner's training twin).
+  { file: "src/app/(en)/workout-planner/page.tsx", component: "ShareButtons", pathExpr: 'path="/workout-planner"' },
   { file: "src/app/(en)/tools/bmi-calculator/page.tsx", component: "ShareButtons", pathExpr: 'path="/tools/bmi-calculator"' },
   { file: "src/app/(en)/tools/body-fat-calculator/page.tsx", component: "ShareButtons", pathExpr: 'path="/tools/body-fat-calculator"' },
   { file: "src/app/(en)/tools/calorie-calculator/page.tsx", component: "ShareButtons", pathExpr: 'path="/tools/calorie-calculator"' },

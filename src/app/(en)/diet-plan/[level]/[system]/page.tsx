@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import {
   DIET_LEVELS,
   DIET_SYSTEMS,
+  FOODS,
   FOOD_NAMES_EN,
   LEVEL_GUIDANCE_EN,
   MEAL_NAME_EN,
@@ -17,6 +18,7 @@ import {
   macroTargets,
   solveDayPlan,
 } from "@/lib/diet-plan-matrix";
+import { DietPlanDayActions } from "@/components/diet-plan/DietPlanDayActions";
 
 const SITE_URL = "https://alkemos.com";
 
@@ -98,6 +100,28 @@ export default async function DietPlanCellPageEn({ params }: Params) {
   const intro = buildCellIntroEn(lv, sys, targets);
   const url = `${SITE_URL}/diet-plan/${lv}/${sys.slug}`;
 
+  // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the merge island's own
+  // serialized day — each solved item rides its matrix FOODS per-100g
+  // source values verbatim (never re-derived), names localized for
+  // this surface, provenance = the leaf key.
+  const mergeMeals = day.meals.map((meal) => ({
+    name: MEAL_NAME_EN[meal.name] ?? meal.name,
+    sourceId: `${lv}-${sys.slug}`,
+    items: meal.items.map((item) => ({
+      name: FOOD_NAMES_EN[item.food] ?? item.food,
+      grams: item.grams,
+      per100g: (() => {
+        const f = FOODS[item.food];
+        return {
+          calories: f?.kcal ?? 0,
+          protein: f?.protein ?? 0,
+          carbs: f?.carbs ?? 0,
+          fat: f?.fat ?? 0,
+        };
+      })(),
+    })),
+  }));
+
   const breadcrumb = getBreadcrumbSchema([
     { name: "Home", url: "/" },
     { name: "Diet Plan Library", url: "/diet-plan" },
@@ -162,6 +186,18 @@ export default async function DietPlanCellPageEn({ params }: Params) {
           <h2 className="mt-10 text-xl font-semibold tracking-tight text-[var(--text)]">
             {`The full day in grams (${day.kcal} calories)`}
           </h2>
+
+          {/* RESOURCES-UNIFY-INPLACE-USE (2026-12-11): use this day in
+              your own plan — one press merges the whole day into the
+              meal planner's draft (additive, in place). */}
+          <div className="mt-4">
+            <DietPlanDayActions
+              meals={mergeMeals}
+              lang="en"
+              dayTitle={`${lv}-Calorie ${sys.nameEn} Diet Plan`}
+            />
+          </div>
+
           <div className="mt-4 space-y-4">
             {day.meals.map((meal) => (
               <div key={meal.name} className="rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-4">

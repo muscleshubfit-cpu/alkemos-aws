@@ -232,7 +232,10 @@ describe("D. the action buttons add IN PLACE (the library stays open)", () => {
     // "library" — 0135 CHECK + pick()'s own mapping) and freezes fiber,
     // sugar (the curated core documents it) and micros.
     expect(panel).toContain('source_id: row.sourceId ?? null');
-    expect(panel).toContain('source: row.source === "local" ? "library" : "catalog"');
+    // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the passthrough law —
+    // "local" rows freeze as "library"; every other source value
+    // ("catalog", "recipe" [0147]) freezes under its own name.
+    expect(panel).toContain('source: row.source === "local" ? "library" : row.source');
     expect(panel).toContain("micros: row.micros");
     expect(panel).toContain("fiber: row.fiber");
     expect(panel).toContain("sugar: row.sugar");
@@ -423,7 +426,10 @@ describe("E. the second language's name on every list card", () => {
   });
 
   it("the exercises grid: both names, each with its own dir", () => {
-    const ex = src("src/components/exercises/ExercisesExplorer.tsx");
+    // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the card markup moved into
+    // the ExerciseCard client island (the add buttons' law) — the
+    // bilingual-names law itself is unchanged, pinned at its new home.
+    const ex = src("src/components/exercises/ExerciseCard.tsx");
     expect(ex).toContain('dir={isAr ? "rtl" : "ltr"}');
     expect(ex).toContain('dir={isAr ? "ltr" : "rtl"}');
     expect(ex).toContain("exercise.nameEn : exercise.nameAr");

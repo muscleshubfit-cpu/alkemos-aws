@@ -79,6 +79,8 @@ export const STARTING_LANES: StartingLane[] = [
       { text: "مخطط التمارين بالذكاء الاصطناعي", href: "/ai-workout-planner" },
       { text: " أو من " },
       { text: "برامج التدريب الجاهزة", href: "/programs" },
+      { text: " أو ابنِها بنفسك في " },
+      { text: "مخطط التمارين", href: "/workout-planner" },
       { text: "." },
     ],
     segEn: [
@@ -90,6 +92,8 @@ export const STARTING_LANES: StartingLane[] = [
       { text: "AI Workout Planner", href: "/ai-workout-planner" },
       { text: " or the " },
       { text: "ready programs", href: "/programs" },
+      { text: " — or build it yourself in the " },
+      { text: "Workout Planner", href: "/workout-planner" },
       { text: "." },
     ],
   },

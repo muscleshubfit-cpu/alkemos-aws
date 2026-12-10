@@ -98,8 +98,12 @@ export interface DietSystem {
 export const DIET_LEVELS = [1200, 1500, 1800, 2000, 2500, 3000] as const;
 export type DietLevel = (typeof DIET_LEVELS)[number];
 
-/** Per-100 g values (USDA-rounded, plain preparation). */
-const FOODS: Record<string, FoodItem> = {
+/** Per-100 g values (USDA-rounded, plain preparation).
+ * RESOURCES-UNIFY-INPLACE-USE (2026-12-11): now EXPORTED — the leaf
+ * pages serialize each solved item's own per-100g source values into
+ * the diet-plan merge island (DietPlanDayActions) so a merged day
+ * lands in the meal planner with its values, never re-derived. */
+export const FOODS: Record<string, FoodItem> = {
   "بيض مسلوق": { kcal: 155, protein: 13, carbs: 1.1, fat: 11 },
   "بياض بيض مسلوق": { kcal: 52, protein: 11, carbs: 0.7, fat: 0.2 },
   "خبز بلدي": { kcal: 275, protein: 9, carbs: 55, fat: 1.5 },
