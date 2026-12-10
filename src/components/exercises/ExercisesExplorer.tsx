@@ -96,6 +96,23 @@ export function ExercisesExplorer({
             {EXERCISES_COUNT.toLocaleString("en-US")}{" "}
             {isAr ? "تمرين" : "exercises"}
           </p>
+          {/* FINAL-CORRECTIVE-REVIEW (2026-12-11, owner order §3): the
+              library hub itself carries a direct crawlable entry to the
+              manual workout planner — before this the only in-page route
+              was the post-add link inside ExerciseAddPanel; the hub
+              surface had none. The planner's source grid already links
+              back here (the round trip). Bilingual + crawlable (server
+              rendered, zero-JS). */}
+          <p className="mt-4">
+            <Link
+              href={isAr ? "/ar/workout-planner" : "/workout-planner"}
+              className="inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--card)] px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--chrome-edge)]"
+            >
+              {isAr
+                ? "ابنِ خطة تمرينك من هذه المكتبة — افتح مخطط التمارين"
+                : "Build your workout plan from this library — open the Workout Planner"}
+            </Link>
+          </p>
         </div>
 
         {/* Search + Filters */}

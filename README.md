@@ -143,7 +143,16 @@ is **proprietary and confidential** (see [License](#-license)).
   in `mhe:workout-planner-draft` (`src/lib/workout-inplace-add.ts`);
   saves land in the `workout_plans` table (migration 0146) through
   `POST /api/tools/save-workout-plan` and are reviewable in the profile's
-  Saved Workout Plans section
+  Saved Workout Plans section. **Save caps are verified, never guessed
+  (the 2026-12-11 corrective review):** if the saved-plan count query
+  itself fails, the save is refused with 503 "Could not verify limit"
+  instead of silently treating the unknown as zero — the same law on both
+  planner twins (`save-workout-plan` + `save-meal-plan`), with staff
+  unlimited untouched. The planner is reachable from the header's
+  Training menu (desktop groups + mobile drawer, EN/AR), the tools hub's
+  starting paths, OtherTools, sitemap-commercial, and direct crawlable
+  CTAs on the `/exercises` and `/programs` hubs (llms-full.txt carries
+  the pair)
 - **Free tools** — calorie calculator, BMI, macros, body-fat %, water tracker,
   an interactive meal planner, and the workout planner, each with optional
   email delivery of results (`src/lib/tools-shared.ts` is the single source

@@ -18,6 +18,7 @@ import {
 } from "@/lib/workout-programs";
 import { getFAQSchema, jsonLd } from "@/lib/seo";
 import Image from "next/image";
+import Link from "next/link";
 
 /**
  * Workout programs grid — /programs (canonical EN) + /ar/programs mirror.
@@ -115,6 +116,23 @@ export default function ProgramsPage({ lang: langProp }: { lang?: Lang } = {}) {
             {isAr
               ? "برامج تدريبية جاهزة لكل المستويات والأهداف — في المنزل أو النادي الرياضي أو بمعدات بسيطة."
               : "Ready-to-use training programs for all levels and goals — home, gym, or minimal equipment."}
+          </p>
+          {/* FINAL-CORRECTIVE-REVIEW (2026-12-11, owner order §3): the
+              programs hub carries a direct entry to the manual workout
+              planner — every program detail page already plants its days
+              via «Start this program» (ProgramDetailClient); the hub
+              surface itself had no planner link. The planner's source
+              grid already links back here (the round trip). Bilingual
+              (AR/EN mirrors share this page) and a real crawlable <Link>. */}
+          <p className="mt-4">
+            <Link
+              href={isAr ? "/ar/workout-planner" : "/workout-planner"}
+              className="inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--card)] px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--chrome-edge)]"
+            >
+              {isAr
+                ? "ابدأ أيًا منها في خطة تمرينك — افتح مخطط التمارين"
+                : "Start any of them in your own plan — open the Workout Planner"}
+            </Link>
           </p>
         </div>
 

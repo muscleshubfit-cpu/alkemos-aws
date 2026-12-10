@@ -512,6 +512,15 @@ export default function MealPlannerPage() {
               ? `الحد الأقصى لحسابك ${data.limit} وجبات`
               : `Max ${data.limit} meals for your tier`,
           );
+        } else if (data.error === "Could not verify limit") {
+          // FAIL-CLOSED (corrective review 2026-12-11): the server could
+          // not read the saved-plan count — the save was refused so the
+          // cap is never guessed. Tell the member honestly.
+          toast.error(
+            isAr
+              ? "تعذّر التحقق من حد الحفظ الآن — لم يُحفظ شيء. أعد المحاولة بعد قليل."
+              : "Could not verify your save limit right now — nothing was saved. Please try again shortly.",
+          );
         } else {
           toast.error(data.error || (isAr ? "فشل الحفظ" : "Failed to save"));
         }

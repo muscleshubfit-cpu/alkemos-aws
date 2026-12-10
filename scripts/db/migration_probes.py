@@ -1286,6 +1286,31 @@ PROBES: list[dict] = [
              "column": "source_id"},
         ],
     },
+    # 0148 — FINAL-CORRECTIVE-REVIEW clean-stack guard (the 0111/0141
+    # precedent class, the exact treatment 0147's landing documented for
+    # the first future migration touching food_logs): re-asserts
+    # food_logs in its measured production shape so the chain is
+    # self-sufficient on a clean test stack (0135 rolls back there —
+    # its coach_read policy calls is_coach_over, which never lands on a
+    # clean stack because 0072 itself rolled back at site_coach_of
+    # creation; the GitHub run 48639454116 log is the measured root).
+    # On production the whole file is a verified no-op (the table, the
+    # six-value CHECK, the indexes, the policies and the grants all
+    # exist). The strong probe is STRUCTURAL and already-true on
+    # production (the 0141 twin): the table + the source provenance
+    # pair.
+    {
+        "file": "20261211150000_0148_food_logs_diary_clean_stack_guard.sql",
+        "label": "0148 FOOD-LOGS-DIARY-CLEAN-STACK-GUARD",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "food_logs"},
+            {"type": "swagger_column", "table": "food_logs",
+             "column": "source"},
+            {"type": "swagger_column", "table": "food_logs",
+             "column": "source_id"},
+        ],
+    },
 ]
 # fmt on
 

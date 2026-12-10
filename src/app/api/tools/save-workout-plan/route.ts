@@ -113,10 +113,34 @@ export async function POST(request: NextRequest) {
   });
 
   // Count current plans for this user (the saved-cap gate).
-  const { count } = await supabase
+  //
+  // FAIL-CLOSED (corrective review 2026-12-11, owner order «نفّذ مراجعة
+  // تصحيحية نهائية»): the count query's error is NO LONGER ignored.
+  // Comparing with the meal-plan twin exposed the shared defect — a failed
+  // count returned `null`, which `(count || 0)` silently read as ZERO, so
+  // the save proceeded WITHOUT a verified cap. The law now: when the count
+  // cannot be read, the limit cannot be verified — refuse the save (503)
+  // instead of guessing. Staff (unlimited) are untouched: their cap needs
+  // no verification, so a count failure never blocks them (the 2026-09-01
+  // owner decree «الادمن بلا حدود» keeps its exact meaning).
+  const { count, error: countError } = await supabase
     .from("workout_plans")
     .select("*", { count: "exact", head: true })
     .eq("user_id", auth.id);
+
+  if (countError && !unlimited && maxSaved !== null) {
+    console.error(
+      "[api/tools/save-workout-plan] Count query failed — refusing to save (limit unverifiable):",
+      countError.message,
+    );
+    return NextResponse.json(
+      {
+        error: "Could not verify limit",
+        message: "We could not verify your saved-plan limit. Please try again.",
+      },
+      { status: 503 },
+    );
+  }
 
   if (!unlimited && maxSaved !== null && (count || 0) >= maxSaved) {
     return NextResponse.json(
