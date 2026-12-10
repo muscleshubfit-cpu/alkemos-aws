@@ -1,10 +1,13 @@
 "use client";
 
-// InPlaceAddPanel — FOODS-IN-PLACE-ADD (2026-12-10, owner order «إصلاح
-// تجربة إضافة الأطعمة» items 3 + 4): the INLINE add surface under a food
-// library row. NOT a dialog, NOT a drawer, NOT a navigation — the member
-// stays in the library, adds several items in a row, and only then
-// chooses where to review them.
+// InPlaceAddPanel — FOODS-IN-PLACE-ADD (2026-12-10) then
+// FOODS-UNIFY-INPLACE-ADD (2026-12-11, owner order «نفّذ مراجعة تصحيحية
+// لتجربة إضافة الأطعمة»): the INLINE add surface under a food row — now
+// ONE panel for EVERY food surface (the curated tab's cards, the three
+// library tabs, /foods/[slug], /foods/catalog/[id]) fed by the ONE
+// mapping module (foods-add-shared.ts). NOT a dialog, NOT a drawer, NOT
+// a navigation — the member stays on the page, adds several items in a
+// row, and only then chooses where to review them.
 //
 // THE FLOW (per mode):
 //   diary — meal-period chips + the gram amount (TOOL-SERVING-TRUTH: the
@@ -23,11 +26,12 @@
 // natural next action, not a detour.
 //
 // UNAUTHENTICATED MEMBERS (diary mode): the panel states the honest
-// requirement and keeps the LEGACY deep link (/diary?add=catalog:<id>) —
-// the auth bounce already preserves the full URL through the login hop,
-// so the item survives into the prefilled compose form (LOGIN-FLOW-
-// REPAIR-2). Meal mode needs no account (the planner is a public tool
-// with a local draft) — it works for everyone.
+// requirement and keeps the LEGACY deep link (/diary?add=catalog:<id> or
+// ?add=library:<slug> — the row's own source decides) — the auth bounce
+// already preserves the full URL through the login hop, so the item
+// survives into the prefilled compose form (LOGIN-FLOW-REPAIR-2). Meal
+// mode needs no account (the planner is a public tool with a local
+// draft) — it works for everyone.
 //
 // Client-safe by construction: props in, localStorage + a dynamic import
 // out. Zero static data-layer edges.
@@ -46,7 +50,9 @@ import {
   recordBasketAdd,
   peekFirstMeal,
 } from "@/lib/foods-inplace-add";
-import type { CatalogRow } from "@/components/foods/CatalogExplorer";
+// FOODS-UNIFY-INPLACE-ADD (2026-12-11): the ONE unified row every food
+// source maps into (foods-add-shared.ts) — the panel is source-agnostic.
+import type { InPlaceAddRow } from "@/lib/foods-add-shared";
 
 /** The diary's meal periods — the SAME keys/labels DiaryView renders
  * (MEAL_META): one law, both surfaces. */
@@ -63,20 +69,24 @@ export function InPlaceAddPanel({
   row,
   lang,
   mode,
+  origin = "library",
   onClose,
   onAdded,
 }: {
-  /** The catalog row being added (its data, its id — the deep-link law,
-   * now the in-place law). */
-  row: CatalogRow;
+  /** The unified add row (any food source — foods-add-shared.ts). */
+  row: InPlaceAddRow;
   lang: "en" | "ar";
   /** Which tool the member pressed. */
   mode: "diary" | "meal";
+  /** The surface the panel lives on — copy only ("library": the tabs'
+   * rows; "detail": a food's detail page); the write paths are ONE. */
+  origin?: "library" | "detail";
   onClose: () => void;
   /** Notifies the parent row (e.g. to refresh the basket bar). */
   onAdded?: () => void;
 }) {
   const isAr = lang === "ar";
+  const inLibrary = origin === "library";
   const { profile, loading: authLoading } = useAuth();
 
   // TOOL-SERVING-TRUTH: the prefill is the row's OWN documented serving
@@ -118,11 +128,11 @@ export function InPlaceAddPanel({
     };
   }, [gramsValid, grams, row.per100g]);
 
-  const arabicAlias = row.aliases?.find((a) => /[\u0600-\u06FF]/.test(a));
+  const arabicName = row.nameAr ?? null;
 
   /* ── The diary add — the SAME write path the diary's compose form
-        owns: addLog(buildLogInsert(...)) with the row's id, barcode,
-        micros and fiber frozen into the snapshot. */
+        owns: addLog(buildLogInsert(...)) with the row's source/id,
+        barcode, micros, fiber and sugar frozen into the snapshot. */
   const addDiary = async () => {
     if (!profile || !gramsValid || saving || done) return;
     setSaving(true);
@@ -138,9 +148,12 @@ export function InPlaceAddPanel({
           log_date: new Date().toISOString().slice(0, 10),
           meal,
           name: row.name,
-          name_ar: arabicAlias ?? null,
-          source: "catalog",
-          source_id: row.catalogId ?? null,
+          name_ar: arabicName,
+          // The diary's own frozen-provenance law (0135 CHECK + pick()'s
+          // "local" -> "library"): the curated library's rows freeze as
+          // "library", the catalog's as "catalog".
+          source: row.source === "local" ? "library" : "catalog",
+          source_id: row.sourceId ?? null,
           barcode: row.barcode ?? null,
           grams,
           snapshot: {
@@ -150,6 +163,11 @@ export function InPlaceAddPanel({
             fat: row.per100g.fat,
             ...(typeof row.fiber === "number" && Number.isFinite(row.fiber)
               ? { fiber: row.fiber }
+              : {}),
+            // The curated core documents sugar per 100g — frozen like
+            // fiber; absent means absent (never invented).
+            ...(typeof row.sugar === "number" && Number.isFinite(row.sugar)
+              ? { sugar: row.sugar }
               : {}),
             ...(row.micros && Object.keys(row.micros).length
               ? { micros: row.micros }
@@ -183,8 +201,9 @@ export function InPlaceAddPanel({
     try {
       const res = addToMealPlannerDraft({
         name: row.name,
-        source: "catalog",
-        sourceId: row.catalogId ?? null,
+        // The planner's own MealItem shape ("local" | "catalog").
+        source: row.source,
+        sourceId: row.sourceId ?? null,
         grams,
         per100g: row.per100g,
         isAr,
@@ -254,7 +273,13 @@ export function InPlaceAddPanel({
               onClick={onClose}
               className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
             >
-              {isAr ? "متابعة الإضافة من المكتبة" : "Keep adding from the library"}
+              {isAr
+                ? inLibrary
+                  ? "متابعة الإضافة من المكتبة"
+                  : "إضافة أخرى لنفس الصنف"
+                : inLibrary
+                  ? "Keep adding from the library"
+                  : "Add more of it"}
             </button>
           </div>
         </div>
@@ -265,11 +290,19 @@ export function InPlaceAddPanel({
             <p className="text-sm font-semibold">
               {mode === "diary"
                 ? isAr
-                  ? "أضِف إلى يوميتك — دون مغادرة المكتبة"
-                  : "Add to your diary — without leaving the library"
+                  ? inLibrary
+                    ? "أضِف إلى يوميتك — دون مغادرة المكتبة"
+                    : "أضِف إلى يوميتك — دون مغادرة الصفحة"
+                  : inLibrary
+                    ? "Add to your diary — without leaving the library"
+                    : "Add to your diary — without leaving the page"
                 : isAr
-                  ? "أضِف إلى بناء الوجبة — دون مغادرة المكتبة"
-                  : "Add to your meal — without leaving the library"}
+                  ? inLibrary
+                    ? "أضِف إلى بناء الوجبة — دون مغادرة المكتبة"
+                    : "أضِف إلى بناء الوجبة — دون مغادرة الصفحة"
+                  : inLibrary
+                    ? "Add to your meal — without leaving the library"
+                    : "Add to your meal — without leaving the page"}
             </p>
             <button
               type="button"
@@ -310,13 +343,13 @@ export function InPlaceAddPanel({
           <div className="flex flex-wrap items-end gap-2">
             <div className="w-32">
               <label
-                htmlFor={`inplace-grams-${mode}-${row.catalogId ?? row.name}`}
+                htmlFor={`inplace-grams-${mode}-${row.sourceId ?? row.name}`}
                 className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
               >
                 {isAr ? "الكمية (جرام)" : "Amount (grams)"}
               </label>
               <input
-                id={`inplace-grams-${mode}-${row.catalogId ?? row.name}`}
+                id={`inplace-grams-${mode}-${row.sourceId ?? row.name}`}
                 type="number"
                 min={1}
                 inputMode="decimal"
@@ -390,8 +423,12 @@ export function InPlaceAddPanel({
               </button>
               <span className="text-[11px] text-[var(--muted-foreground)]">
                 {isAr
-                  ? "ستبقى في المكتبة — أضِف أصنافًا أخرى ثم راجعها من الشريط أعلى القائمة."
-                  : "You'll stay right here — add more items, then review them from the strip above the list."}
+                  ? inLibrary
+                    ? "ستبقى في المكتبة — أضِف أصنافًا أخرى ثم راجعها من الشريط أعلى القائمة."
+                    : "ستبقى في الصفحة — أضِف ما تشاء ثم راجعه من الروابط أعلاه."
+                  : inLibrary
+                    ? "You'll stay right here — add more items, then review them from the strip above the list."
+                    : "You'll stay on this page — review it from the links above."}
               </span>
             </div>
           ) : authLoading ? (
@@ -411,8 +448,10 @@ export function InPlaceAddPanel({
               </p>
               <Link
                 href={
-                  row.catalogId
-                    ? `/auth?next=${encodeURIComponent(`/diary?add=catalog:${encodeURIComponent(row.catalogId)}`)}`
+                  row.sourceId
+                    ? `/auth?next=${encodeURIComponent(
+                        `/diary?add=${row.source === "local" ? "library" : "catalog"}:${encodeURIComponent(row.sourceId)}`,
+                      )}`
                     : "/auth?next=%2Fdiary"
                 }
                 className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text)] px-4 py-1.5 text-xs font-medium text-[var(--bg)] transition-opacity hover:opacity-90"

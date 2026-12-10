@@ -96,11 +96,17 @@ describe("catalog detail pages — the structural laws", () => {
     expect(client).toContain("CATALOG_SOURCE_GROUPS");
     // the authored recipe transparency (pack dishes)
     expect(client).toContain("The recipe behind the values");
-    // the tools bridges + the licensing/methodology links
+    // the tools bridges + the licensing/methodology links —
+    // FOODS-UNIFY-INPLACE-ADD (2026-12-11): the two tool actions now ADD
+    // IN PLACE through the SAME panel every food surface uses; the
+    // diary/meal-planner bridges live INSIDE the panel (its success
+    // state's review destinations + the anonymous ask's preserved
+    // ?add= hop), so the detail surface pins the panel itself.
     expect(client).toContain("data-credits");
     expect(client).toContain("methodology");
-    expect(client).toContain("/diary");
-    expect(client).toContain("meal-planner");
+    expect(client).toContain("InPlaceAddPanel");
+    expect(client).toContain('origin="detail"');
+    expect(client).toContain("catalogDetailToAddRow(food)");
   });
 
   it("the JSON-LD contract on both pages", () => {

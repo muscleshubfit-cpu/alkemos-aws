@@ -22,7 +22,12 @@
  */
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Calculator, ChevronDown, ChevronUp } from "lucide-react";
+import { Calculator, ChevronDown, ChevronUp, Utensils, Pizza } from "lucide-react";
+// FOODS-UNIFY-INPLACE-ADD (2026-12-11): the detail page's two tool
+// actions now ADD IN PLACE — the SAME panel + the ONE mapping module
+// every food surface uses (the unify law).
+import { InPlaceAddPanel } from "@/components/foods/InPlaceAddPanel";
+import { catalogDetailToAddRow } from "@/lib/foods-add-shared";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
   CATALOG_SOURCE_GROUPS,
@@ -60,6 +65,9 @@ export default function CatalogFoodDetailClient({
   const isAr = lang === "ar";
   const [grams, setGrams] = useState<number>(food.defaultGrams ?? 100);
   const [showRecipe, setShowRecipe] = useState(false);
+  // FOODS-UNIFY-INPLACE-ADD: which tool panel is open on this page
+  // ("diary" | "meal" | null) — one at a time.
+  const [adding, setAdding] = useState<"diary" | "meal" | null>(null);
 
   const group = CATALOG_SOURCE_GROUPS.find((g) => g.id === food.sourceGroupId);
   const tierLabel = CATALOG_TIER_LABELS[food.accuracyTier];
@@ -475,25 +483,32 @@ export default function CatalogFoodDetailClient({
           <h2 className="text-xl font-semibold tracking-tight">
             {isAr ? "استخدم هذا الطعام في أدواتك" : "Use this food in your tools"}
           </h2>
-          {/* TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»):
-              both actions carry THIS record — the diary opens its compose
-              form prefilled with the row's data/id/serving, and the meal
-              planner adds the item to the first meal right away. The auth
-              bounce preserves the full ?add= URL through the login hop
-              (LOGIN-FLOW-REPAIR-2). */}
+          {/* FOODS-UNIFY-INPLACE-ADD (2026-12-11, owner order «نفّذ مراجعة
+              تصحيحية لتجربة إضافة الأطعمة» item 2): both actions now ADD
+              IN PLACE — the SAME panel + the SAME write paths as every
+              other food surface (the unify law): addLog's frozen snapshot
+              for the diary, the planner's own draft for the meal. The
+              ?add= deep link survives only as the anonymous diary ask's
+              login hop (LOGIN-FLOW-REPAIR-2 preserved it through login). */}
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              href={`/diary?add=catalog:${encodeURIComponent(food.id)}`}
-              className="rounded-full bg-[#0071e3] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            <button
+              type="button"
+              onClick={() => setAdding(adding === "diary" ? null : "diary")}
+              aria-expanded={adding === "diary"}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
+              <Utensils className="h-4 w-4" aria-hidden="true" />
               {isAr ? "سجّله في يوميتك" : "Log it in your diary"}
-            </Link>
-            <Link
-              href={`${isAr ? "/ar/meal-planner" : "/meal-planner"}?add=catalog:${encodeURIComponent(food.id)}`}
-              className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#1d1d1f] transition-colors hover:bg-[#f5f5f7]"
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdding(adding === "meal" ? null : "meal")}
+              aria-expanded={adding === "meal"}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#1d1d1f] transition-colors hover:bg-[#f5f5f7]"
             >
+              <Pizza className="h-4 w-4" aria-hidden="true" />
               {isAr ? "ابنِ وجبة" : "Build a meal"}
-            </Link>
+            </button>
           </div>
           <p className="mt-3 text-xs text-[#6e6e73]">
             {/* TOOL-SERVING-TRUTH: the caption describes the tools'
@@ -503,9 +518,18 @@ export default function CatalogFoodDetailClient({
                 servings» claim (a g-only row documents a weight basis,
                 not a serving). */}
             {isAr
-              ? "التسجيل يفتح هذا الصنف مُحددًا مسبقًا ببياناته ومعرّفه — حصته الموثقة تعبّئ الكمية إن وثّقها المصدر، وإلا فتُطلب منك. الصفحة نفسها مجانية ولا تتطلب تسجيل دخول."
-              : "Logging opens with this food prefilled — its data and id; a documented serving fills the amount when the source records one, otherwise you'll be asked. This page itself is free and requires no login."}
+              ? "الإضافة هنا دون مغادرة الصفحة — حصته الموثقة تعبّئ الكمية إن وثّقها المصدر، وإلا فتُطلب منك. بناء الوجبة لا يتطلب حسابًا، والتسجيل في اليومية يتطلب حسابًا مجانيًا (الصنف يبقى محفوظًا في رابط الدخول)."
+              : "Adds right here without leaving the page — a documented serving fills the amount when the source records one, otherwise you'll be asked. Building a meal needs no account; logging to the diary needs a free one (the item rides the sign-in link)."}
           </p>
+          {adding && (
+            <InPlaceAddPanel
+              row={catalogDetailToAddRow(food)}
+              lang={lang}
+              mode={adding}
+              origin="detail"
+              onClose={() => setAdding(null)}
+            />
+          )}
         </section>
       </main>
     </div>

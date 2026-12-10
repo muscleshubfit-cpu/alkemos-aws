@@ -70,25 +70,36 @@ is **proprietary and confidential** (see [License](#-license)).
   it — each with its own `dir` so the two scripts never collide — and
   food cards surface the documented serving (e.g. `1 tbsp = 14g`) and
   per-100g macros without expanding anything.
-- **Row actions carry the item itself** (the 2026-12-10 tool-deeplink
-  law): «Log it in your diary» opens `/diary?add=catalog:<id>` (or
-  `?add=library:<slug>`) and the diary's compose form comes up
-  prefilled with that food's data, id, and documented servings;
-  «Build a meal» opens the planner with the item already added to the
-  first meal. Guests bounce through `/auth?next=` with the full deep
-  link preserved, so the selected food survives the login hop
-  (`/api/catalog-foods?id=…&slug=…` serves the single-row reads;
-  `src/components/foods/CatalogExplorer.tsx` and the two detail clients
-  carry the links). **TOOL-SERVING-TRUTH** (the 2026-12-10 corrective
-  review): the tools' prefill is the row's DOCUMENTED serving only —
-  its recorded serving weight, else its documented household serving
-  (the card's `1 tbsp = 14g`); a row that documents NO serving is
-  presented as per-100g and the member is ASKED for the quantity (a
-  0-grams planner item with the visible amber ask / an empty diary
-  amount with the honest-ask hint) — never a fabricated 100g posing as
-  a serving (`src/lib/nutrition-totals.ts` `documentedServingGrams`
-  is the one shared law; a failed deep-link fetch shows an honest
-  toast, never a silent nothing).
+- **Every food surface ADDS IN PLACE** (the 2026-12-11 unify law,
+  FOODS-UNIFY-INPLACE-ADD): the two tool actions — «Log it in your
+  diary» / «سجّله في يوميتك» and «Build a meal» / «ابنِ وجبة» — add
+  the food WITHOUT NAVIGATING AWAY on EVERY food surface: the curated
+  library's cards (the original tab, `src/components/foods/CuratedFoodsGrid.tsx`), the
+  Egypt/Arab tab and the open-catalog tab's rows
+  (`src/components/foods/CatalogExplorer.tsx`), the curated detail pages
+  (`/foods/[slug]`) and the catalog detail pages
+  (`/foods/catalog/[id]`) — all through ONE panel
+  (`src/components/foods/InPlaceAddPanel.tsx`) fed by ONE mapping
+  module per source (`src/lib/foods-add-shared.ts`): the diary write
+  goes through the diary's own frozen-snapshot path
+  (`addLog(buildLogInsert(...))`, dynamic-imported on press — source
+  "library" for curated rows / "catalog" for catalog rows, 0135
+  CHECK), the meal add appends to the planner's own localStorage
+  draft. The member adds SEVERAL items in a row; after each add the
+  panel's success state + the session basket bar
+  (`src/components/foods/SessionBasketBar.tsx`) offer BOTH review destinations (the diary
+  / the meal planner). Guests get the honest ask with the FULL deep
+  link preserved through `/auth?next=` (`/diary?add=library:<slug>` or
+  `?add=catalog:<id>`), so the selected food survives the login hop;
+  meal building needs no account. **TOOL-SERVING-TRUTH** (the
+  2026-12-10 corrective review): the prefill is the row's DOCUMENTED
+  serving only — its recorded serving weight, else its documented
+  household serving (the card's `1 tbsp = 14g`); a row that documents
+  NO serving is presented as per-100g and the member is ASKED for the
+  quantity — never a fabricated 100g posing as a serving
+  (`src/lib/nutrition-totals.ts` `documentedServingGrams` is the one
+  shared law; a failed fetch shows an honest toast, never a silent
+  nothing).
 - **Arabic search works across all three libraries** (query-side only —
   zero data is invented or renamed): the shared normalizer
   (`normalizeFoodText` in `src/lib/foods-shared.ts`) strips diacritics,

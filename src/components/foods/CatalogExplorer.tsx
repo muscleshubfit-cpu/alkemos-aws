@@ -77,8 +77,12 @@ import { buildFoodsHref, type FoodsQuery } from "@/components/foods/url";
 // FOODS-IN-PLACE-ADD (2026-12-10): the INLINE add panel + the session
 // basket bar — the row's two tool actions now ADD IN PLACE (no
 // navigation, no drawer), so several items can be added in a row.
+// FOODS-UNIFY-INPLACE-ADD (2026-12-11): the panel's row now comes from
+// the ONE mapping module (foods-add-shared.ts) — same write paths, one
+// law for every food surface.
 import { InPlaceAddPanel } from "@/components/foods/InPlaceAddPanel";
 import { SessionBasketBar } from "@/components/foods/SessionBasketBar";
+import { catalogApiRowToAddRow } from "@/lib/foods-add-shared";
 
 /** One row as returned by /api/catalog-foods (the additive public shape). */
 export type CatalogRow = {
@@ -825,10 +829,12 @@ export function CatalogExplorer({
                   </div>
 
                   {/* The INLINE add panel — the focused in-place action
-                      (diary or meal mode), directly under the actions. */}
+                      (diary or meal mode), directly under the actions.
+                      FOODS-UNIFY-INPLACE-ADD: the row is mapped through
+                      the ONE shared module — the panel is source-agnostic. */}
                   {addingThis && (
                     <InPlaceAddPanel
-                      row={row}
+                      row={catalogApiRowToAddRow(row)}
                       lang={lang}
                       mode={addingThis.mode}
                       onClose={() => setAdding(null)}

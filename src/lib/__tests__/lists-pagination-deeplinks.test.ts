@@ -226,10 +226,16 @@ describe("D. the action buttons add IN PLACE (the library stays open)", () => {
     expect(panel).toContain('await import("@/lib/data/food-logs")');
     expect(panel).toContain("buildLogInsert(");
     expect(panel).toContain("addLog(");
-    // the row's identity + frozen snapshot fields ride the insert:
-    expect(panel).toContain('source_id: row.catalogId ?? null');
+    // the row's identity + frozen snapshot fields ride the insert —
+    // FOODS-UNIFY-INPLACE-ADD (2026-12-11): the unified row carries the
+    // source/id pair (diary provenance law: "local" rows freeze as
+    // "library" — 0135 CHECK + pick()'s own mapping) and freezes fiber,
+    // sugar (the curated core documents it) and micros.
+    expect(panel).toContain('source_id: row.sourceId ?? null');
+    expect(panel).toContain('source: row.source === "local" ? "library" : "catalog"');
     expect(panel).toContain("micros: row.micros");
     expect(panel).toContain("fiber: row.fiber");
+    expect(panel).toContain("sugar: row.sugar");
   });
 
   it("TOOL-SERVING-TRUTH holds in the panel: the documented serving prefills, absence asks (never a 100)", () => {
@@ -243,6 +249,9 @@ describe("D. the action buttons add IN PLACE (the library stays open)", () => {
     expect(leaf).toContain("addToMealPlannerDraft");
     expect(panel).toContain("addToMealPlannerDraft(");
     expect(leaf).toContain("sourceId?: string | null");
+    // the meal write's source follows the planner's own shape from the
+    // unified row ("local" | "catalog") — never hardcoded per surface.
+    expect(panel).toContain("source: row.source,");
     expect(leaf).toContain("per100g: { calories: number; protein: number; carbs: number; fat: number }");
   });
 
@@ -292,11 +301,50 @@ describe("D. the action buttons add IN PLACE (the library stays open)", () => {
     expect(panel).toContain("/diary?add=catalog:");
   });
 
-  it("the detail pages' two actions still carry the record's id (the deep-link surfaces)", () => {
-    expect(detail).toContain("/diary?add=catalog:${encodeURIComponent(food.id)}");
-    expect(detail).toContain("?add=catalog:${encodeURIComponent(food.id)}");
-    expect(curated).toContain("?add=library:${encodeURIComponent(food.slug)}");
-    expect(curated).toContain("/diary?add=library:");
+  it("the detail pages now ADD IN PLACE too — the SAME panel, the retired visible deep links are gone (the unify law)", () => {
+    // FOODS-UNIFY-INPLACE-ADD (2026-12-11, owner order «نفّذ مراجعة
+    // تصحيحية لتجربة إضافة الأطعمة» items 1+2): the previous fix left
+    // BOTH detail families on the ?add= deep links (they navigated away
+    // — one add per visit). Both surfaces now mount the ONE panel with
+    // origin="detail" and map their row through the ONE shared module;
+    // the ?add= hop survives only as the anonymous diary ask inside the
+    // panel (its own pin below) + the legacy-URL consumers (their own
+    // pins below).
+    expect(detail).toContain("InPlaceAddPanel");
+    expect(detail).toContain('origin="detail"');
+    expect(detail).toContain("catalogDetailToAddRow(food)");
+    expect(detail).not.toContain("/diary?add=catalog:");
+    expect(detail).not.toContain("meal-planner?add=catalog:");
+    expect(curated).toContain("InPlaceAddPanel");
+    expect(curated).toContain('origin="detail"');
+    expect(curated).toContain("curatedFoodToAddRow(food, lang)");
+    expect(curated).not.toContain("?add=library:");
+    expect(curated).not.toContain("/diary?add=library:");
+  });
+
+  it("the ORIGINAL curated library tab now carries the SAME in-place actions (the core gap this fix closed)", () => {
+    // the curated tab (the /foods default tab — the library that had NO
+    // buttons at all) delegates its grid to the CuratedFoodsGrid island:
+    // the same two buttons, the same panel, the same basket bar.
+    const explorer = src("src/components/foods/FoodsExplorer.tsx");
+    const grid = src("src/components/foods/CuratedFoodsGrid.tsx");
+    const shared = src("src/lib/foods-add-shared.ts");
+    expect(explorer).toContain("<CuratedFoodsGrid foods={visibleFoods}");
+    expect(grid).toContain('"سجّله في يوميتك"');
+    expect(grid).toContain('"ابنِ وجبة"');
+    expect(grid).toContain("<InPlaceAddPanel");
+    expect(grid).toContain("curatedFoodToAddRow(food, lang)");
+    expect(grid).toContain("<SessionBasketBar lang={lang} />");
+    // the card's detail-page link stays crawlable (the SEO law):
+    expect(grid).toContain("href={`${base}/${food.slug}`}");
+    // the ONE mapping module: the curated rows keep the API pick()
+    // contract (name localized, the documented serving as the portion
+    // option, fiber + sugar from the data, diary source "library").
+    expect(shared).toContain('source: "local"');
+    expect(shared).toContain('id: "portion"');
+    expect(shared).toContain('unit: lang === "ar" ? "حصة" : "portion"');
+    expect(shared).toContain("sugar: food.per100g.sugar");
+    expect(shared).toContain("fiber: food.per100g.fiber");
   });
 
   it("the diary still opens its compose form prefilled from the same API read (the deep-link consumer)", () => {
@@ -363,11 +411,15 @@ describe("D. the action buttons add IN PLACE (the library stays open)", () => {
 
 describe("E. the second language's name on every list card", () => {
   it("the curated foods grid: both names, each with its own dir + the documented serving", () => {
-    const foods = src("src/components/foods/FoodsExplorer.tsx");
-    expect(foods).toContain('dir={isAr ? "rtl" : "ltr"}');
-    expect(foods).toContain('dir={isAr ? "ltr" : "rtl"}');
+    // FOODS-UNIFY-INPLACE-ADD: the grid moved to the CuratedFoodsGrid
+    // island (the server still owns the data — FoodsExplorer passes the
+    // page slice only); the card law moved with it unchanged.
+    const foods = src("src/components/foods/CuratedFoodsGrid.tsx");
+    expect(foods).toContain('dir={dirOf(primaryName)}');
+    expect(foods).toContain('dir={dirOf(secondaryName)}');
     expect(foods).toContain("food.defaultServingAr");
     expect(foods).toContain("food.defaultServingEn");
+    expect(foods).toContain("${food.defaultGrams}g");
   });
 
   it("the exercises grid: both names, each with its own dir", () => {

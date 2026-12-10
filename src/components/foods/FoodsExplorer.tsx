@@ -7,6 +7,11 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { ServerPagination } from "@/components/ServerPagination";
 import { MembershipPromo, ExploreMore } from "@/components/PageBottomPromo";
 import { FoodsFilters } from "@/components/foods/FoodsFilters";
+// FOODS-UNIFY-INPLACE-ADD (2026-12-11): the curated tab's client island —
+// the SAME two in-place tool actions + the SAME panel + the SAME basket
+// bar as the catalog tabs, with the server still owning the data (the
+// page slice arrives as props; the full array never reaches the browser).
+import { CuratedFoodsGrid } from "@/components/foods/CuratedFoodsGrid";
 import { CatalogExplorer, type LibraryMatchRow } from "@/components/foods/CatalogExplorer";
 import { buildFoodsHref, type FoodsQuery } from "@/components/foods/url";
 import { filterFoods } from "@/lib/foods";
@@ -452,72 +457,15 @@ export function FoodsExplorer({
           </div>
         ) : (
           <>
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {visibleFoods.map((food) => (
-                <a
-                  key={food.slug}
-                  href={`${base}/${food.slug}`}
-                  className="card-hover group marble-card"
-                >
-                  {/* Content */}
-                  <div className="p-3">
-                    <span className="text-[10px] font-medium text-[var(--muted-foreground)]">
-                      {isAr ? CATEGORY_LABELS[food.category].ar : CATEGORY_LABELS[food.category].en}
-                    </span>
-                    {/* CARD-BILINGUAL-LAW (2026-12-10, owner order «تصميم بطاقات
-                        العناصر»): the UI language's name is the PRIMARY —
-                        clear size + weight — and the other language rides
-                        below it, smaller but readable, EACH with its own
-                        dir so the two scripts never collide. */}
-                    <h3
-                      className="mt-1 text-sm font-semibold tracking-tight"
-                      dir={isAr ? "rtl" : "ltr"}
-                    >
-                      {isAr ? food.nameAr : food.nameEn}
-                    </h3>
-                    <p
-                      className="mt-0.5 text-[11px] font-normal leading-snug text-[var(--muted-foreground)]"
-                      dir={isAr ? "ltr" : "rtl"}
-                    >
-                      {isAr ? food.nameEn : food.nameAr}
-                    </p>
-                    {/* The DOCUMENTED serving — visible on the card itself
-                        (owner order 2026-12-10: serving weight/size must
-                        not hide behind a click). Real data only. */}
-                    <p className="mt-1.5 text-[10px] font-normal leading-snug text-[var(--muted-foreground)]" dir={isAr ? "rtl" : "ltr"}>
-                      {isAr
-                        ? `${food.defaultServingAr} · ${food.defaultGrams} جم`
-                        : `${food.defaultServingEn} · ${food.defaultGrams}g`}
-                    </p>
-                    {/* Macros per 100g — HOME-REFINE-286 (owner order):
-                        all FOUR facts clearly labeled (Calories ·
-                        Protein · Carbs · Fat) in the food detail
-                        page's own color convention (kcal blue ·
-                        protein green · carbs orange · fat red) — the
-                        homepage's Food Library preview rides the SAME
-                        format. Real database values, nothing invented. */}
-                    <div className="mt-2 grid grid-cols-2 gap-1">
-                      <div className="rounded bg-white px-1.5 py-1 text-center">
-                        <p className="text-xs font-semibold leading-tight text-[#0071e3]">{food.per100g.calories}</p>
-                        <p className="text-[9px] font-normal leading-tight text-[var(--muted-foreground)]">{isAr ? "سعرة/100جم" : "kcal/100g"}</p>
-                      </div>
-                      <div className="rounded bg-white px-1.5 py-1 text-center">
-                        <p className="text-xs font-semibold leading-tight text-[#34c759]">{isAr ? `${food.per100g.protein} جم` : `${food.per100g.protein}g`}</p>
-                        <p className="text-[9px] font-normal leading-tight text-[var(--muted-foreground)]">{isAr ? "بروتين" : "Protein"}</p>
-                      </div>
-                      <div className="rounded bg-white px-1.5 py-1 text-center">
-                        <p className="text-xs font-semibold leading-tight text-[#ff9500]">{isAr ? `${food.per100g.carbs} جم` : `${food.per100g.carbs}g`}</p>
-                        <p className="text-[9px] font-normal leading-tight text-[var(--muted-foreground)]">{isAr ? "كربوهيدرات" : "Carbs"}</p>
-                      </div>
-                      <div className="rounded bg-white px-1.5 py-1 text-center">
-                        <p className="text-xs font-semibold leading-tight text-[#ff3b30]">{isAr ? `${food.per100g.fat} جم` : `${food.per100g.fat}g`}</p>
-                        <p className="text-[9px] font-normal leading-tight text-[var(--muted-foreground)]">{isAr ? "دهون" : "Fat"}</p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              ))}
-            </div>
+            {/* FOODS-UNIFY-INPLACE-ADD (2026-12-11): the curated grid
+                became the client island CuratedFoodsGrid — the ORIGINAL
+                library's tab now carries the SAME two in-place tool
+                actions as the catalog tabs (the unify law), while the
+                server keeps owning the data: this server component
+                passes ONLY the current page's 20 rows, the crawlable
+                detail-page links live in the island's cards, and the
+                pagination stays server-rendered below. */}
+            <CuratedFoodsGrid foods={visibleFoods} lang={lang} base={base} />
             <ServerPagination
               page={page}
               pageSize={PAGE_SIZE}

@@ -11,7 +11,12 @@ import {
   type Food,
 } from "@/lib/foods-shared";
 import type { FoodEnrichment } from "@/lib/foods-enrichment";
-import { ArrowLeft, Calculator, Target } from "lucide-react";
+import { ArrowLeft, Calculator, Target, Utensils, Pizza } from "lucide-react";
+// FOODS-UNIFY-INPLACE-ADD (2026-12-11): the detail page's two tool
+// actions now ADD IN PLACE — the SAME panel + the ONE mapping module
+// every food surface uses (the unify law).
+import { InPlaceAddPanel } from "@/components/foods/InPlaceAddPanel";
+import { curatedFoodToAddRow } from "@/lib/foods-add-shared";
 import type { HubLinkMini } from "@/lib/hub-collections";
 // GROWTH-PLAN batch 11 (owner order «حسّن الروابط الداخلية»): lightweight
 // link shape for the reciprocal rankings/comparisons section — rows are
@@ -79,10 +84,14 @@ export default function FoodDetailClient({
     macro: "calories" | "protein" | "carbs" | "fat";
     value: string;
   }>({ macro: "calories", value: "" });
+  // FOODS-UNIFY-INPLACE-ADD: which tool panel is open on this page
+  // ("diary" | "meal" | null) — one at a time, closed on food change.
+  const [adding, setAdding] = useState<"diary" | "meal" | null>(null);
 
   // Re-sync when food changes (e.g. user navigates to a different food)
   useEffect(() => {
     if (food) setGrams(food.defaultGrams);
+    setAdding(null);
   }, [food?.slug, food?.defaultGrams]);
 
   if (!food) {
@@ -570,25 +579,53 @@ export default function FoodDetailClient({
                   <span aria-hidden="true" className="ms-1 text-[#6e6e73]">›</span>
                 </a>
               )}
-              {food && (
-                <a
-                  href={`/diary?add=library:${encodeURIComponent(food.slug)}`}
-                  className="rounded-full bg-[#0071e3]/10 px-4 py-2 text-sm font-medium text-[#0071e3] transition-opacity hover:opacity-90"
-                >
-                  {isAr ? "سجّله في يوميتك" : "Log it in your diary"}
-                  <span aria-hidden="true" className="ms-1">›</span>
-                </a>
-              )}
-              {food && (
-                <a
-                  href={`${isAr ? "/ar/meal-planner" : "/meal-planner"}?add=library:${encodeURIComponent(food.slug)}`}
-                  className="rounded-full bg-[#0071e3]/10 px-4 py-2 text-sm font-medium text-[#0071e3] transition-opacity hover:opacity-90"
-                >
-                  {isAr ? "ابنِ وجبة منه" : "Build a meal with it"}
-                  <span aria-hidden="true" className="ms-1">›</span>
-                </a>
-              )}
             </div>
+
+            {/* FOODS-UNIFY-INPLACE-ADD (2026-12-11, owner order «نفّذ
+                مراجعة تصحيحية لتجربة إضافة الأطعمة» item 2): the two tool
+                actions now ADD IN PLACE on the detail page too — the SAME
+                panel, the SAME write paths (addLog's frozen snapshot · the
+                planner's own draft), NO navigation away. The ?add= deep
+                link survives only as the anonymous diary ask's login hop
+                (the item still rides /auth?next= through login). */}
+            {food && (
+              <div className="mt-4 rounded-2xl bg-[#f5f5f7] p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAdding(adding === "diary" ? null : "diary")}
+                    aria-expanded={adding === "diary"}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                  >
+                    <Utensils className="h-4 w-4" aria-hidden="true" />
+                    {isAr ? "سجّله في يوميتك" : "Log it in your diary"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdding(adding === "meal" ? null : "meal")}
+                    aria-expanded={adding === "meal"}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-[#1d1d1f] ring-1 ring-[#d2d2d7] transition-colors hover:bg-[#f5f5f7]"
+                  >
+                    <Pizza className="h-4 w-4" aria-hidden="true" />
+                    {isAr ? "ابنِ وجبة" : "Build a meal"}
+                  </button>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#6e6e73]">
+                  {isAr
+                    ? "الإضافة هنا دون مغادرة الصفحة — حصته الموثقة تعبّئ الكمية، وبعد الإضافة يظهر خيارا مراجعة اليومية والوجبة، ويمكنك إضافة كميات أخرى لنفس الصنف."
+                    : "Adds right here without leaving the page — its documented serving fills the amount, after the add both review options appear, and you can add more of it."}
+                </p>
+                {adding && (
+                  <InPlaceAddPanel
+                    row={curatedFoodToAddRow(food, lang)}
+                    lang={lang}
+                    mode={adding}
+                    origin="detail"
+                    onClose={() => setAdding(null)}
+                  />
+                )}
+              </div>
+            )}
           </section>
         )}
       </main>
