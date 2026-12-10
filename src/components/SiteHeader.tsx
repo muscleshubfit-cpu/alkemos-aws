@@ -916,10 +916,25 @@ export function SiteHeader({ variant = "landing" }: { variant?: "landing" | "app
           events in one declaration; aria-hidden stays as the redundant belt
           for engines without inert support. The exit animation (opacity +
           translate, never display:none) is exactly why the drawer stays
-          mounted — conditional render would kill the slide-out. */}
+          mounted — conditional render would kill the slide-out.
+          MOBILE-VIEWPORT-OVERFLOW (2026-12-10, owner order «إصلاح تجربة
+          إضافة الأطعمة»): the closed drawer translates itself FULLY outside
+          this container (translate-x-full of a w-[85vw] panel) — and on
+          mobile browsers that off-viewport box EXPANDS the layout viewport
+          (measured live: /diary after hydration grew to 703px on a 390px
+          iPhone — every fixed bar stretched, the whole page became
+          horizontally pannable = the owner's «الصفحة مشوهة على الموبايل»).
+          overflow-hidden on THIS fixed container keeps the translated panel
+          as the container's own clipped overflow — the document never sees
+          it, the layout viewport never expands. The open panel sits fully
+          inside [0, viewport] so it is never clipped; only the off-canvas
+          state is contained. The drawer mounts post-hydration only (it is
+          absent from the SSR HTML — that is why the server-rendered page
+          never showed the bug), so the containment must hold for the
+          always-mounted lifecycle, not just the open one. */}
       <div
         className={cn(
-          "fixed inset-0 z-50 transition-all duration-300",
+          "fixed inset-0 z-50 overflow-hidden transition-all duration-300",
           open ? "pointer-events-auto" : "pointer-events-none",
         )}
         aria-hidden={!open}

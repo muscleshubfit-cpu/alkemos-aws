@@ -182,38 +182,131 @@ describe("C. the row card — names first, badges on their own row, serving visi
   });
 });
 
-// ─── D. THE DEEPLINK LAW ──────────────────────────────────────────────────
+// ─── D. THE DEEPLINK LAW → THE IN-PLACE-ADD LAW ──────────────────────────
+//
+// FOODS-IN-PLACE-ADD (2026-12-10, owner order «إصلاح تجربة إضافة الأطعمة»
+// items 3+4): the LIBRARY ROWS' two tool actions now ADD IN PLACE — no
+// navigation, no drawer — so the member adds several items without
+// leaving the library, then reviews via the clear post-add destinations.
+// The ?add= deep links remain on the DETAIL PAGES and as the anonymous
+// diary ask's login hop (the item still survives login).
 
-describe("D. the action buttons carry the row itself", () => {
+describe("D. the action buttons add IN PLACE (the library stays open)", () => {
   const catalog = src("src/components/foods/CatalogExplorer.tsx");
   const detail = src("src/components/foods/CatalogFoodDetailClient.tsx");
   const curated = src("src/app/(en)/foods/[slug]/FoodDetailClient.tsx");
   const diary = src("src/components/views/DiaryView.tsx");
   const planner = src("src/app/(en)/meal-planner/page.tsx");
+  const panel = src("src/components/foods/InPlaceAddPanel.tsx");
+  const leaf = src("src/lib/foods-inplace-add.ts");
+  const bar = src("src/components/foods/SessionBasketBar.tsx");
+  const header = src("src/components/SiteHeader.tsx");
 
-  it("the rows: «سجّله في يوميتك» and «ابنِ وجبة» both carry ?add=catalog:<id>", () => {
-    expect(catalog).toContain("/diary?add=catalog:");
-    expect(catalog).toContain("?add=catalog:${encodeURIComponent(row.catalogId)}");
+  it("the rows: NO navigation — the tool buttons open the INLINE panel (the retired row deep links are gone)", () => {
+    // the row surface: zero /diary?add= and zero planner ?add= hrefs —
+    // the press opens InPlaceAddPanel under the row instead.
+    expect(catalog).not.toContain("/diary?add=catalog:");
+    expect(catalog).toContain('import { InPlaceAddPanel }');
+    expect(catalog).toContain('<InPlaceAddPanel');
+    expect(catalog).toContain('mode: "diary"');
+    expect(catalog).toContain('mode: "meal"');
   });
 
-  it("the catalog detail page's two actions carry the record's id", () => {
+  it("the details law (owner item 1): INLINE expansion, several rows may stay open — never a drawer", () => {
+    // the accordion one-at-a-time state is gone (a Set holds the open
+    // rows), the button is a toggle in place, and no Dialog/Drawer is
+    // involved in the rows' details.
+    expect(catalog).toContain("useState<Set<string>>(new Set())");
+    expect(catalog).toContain("toggleExpanded");
+    expect(catalog).not.toContain("setExpanded(isOpen ? null : key)");
+    expect(catalog).not.toContain("Dialog");
+  });
+
+  it("the diary panel writes through the diary's OWN path — addLog(buildLogInsert(...)), dynamic-imported on press", () => {
+    expect(panel).toContain('await import("@/lib/data/food-logs")');
+    expect(panel).toContain("buildLogInsert(");
+    expect(panel).toContain("addLog(");
+    // the row's identity + frozen snapshot fields ride the insert:
+    expect(panel).toContain('source_id: row.catalogId ?? null');
+    expect(panel).toContain("micros: row.micros");
+    expect(panel).toContain("fiber: row.fiber");
+  });
+
+  it("TOOL-SERVING-TRUTH holds in the panel: the documented serving prefills, absence asks (never a 100)", () => {
+    expect(panel).toContain("documentedServingGrams");
+    expect(panel).toContain('docGrams !== null ? String(docGrams) : ""');
+    expect(panel).toContain("المصدر لا يوثّق حصة — أدخل الكمية بالجرام");
+  });
+
+  it("the meal panel appends to the planner's OWN draft (the same MealItem shape, first meal)", () => {
+    expect(leaf).toContain('"mhe:meal-planner-draft"');
+    expect(leaf).toContain("addToMealPlannerDraft");
+    expect(panel).toContain("addToMealPlannerDraft(");
+    expect(leaf).toContain("sourceId?: string | null");
+    expect(leaf).toContain("per100g: { calories: number; protein: number; carbs: number; fat: number }");
+  });
+
+  it("after a confirmed add: BOTH review destinations (the owner's item 4)", () => {
+    // the panel's success state offers the diary AND the meal builder…
+    expect(panel).toContain('href={diaryHref}');
+    expect(panel).toContain('const diaryHref = "/diary"');
+    expect(panel).toContain('href={plannerBase}');
+    expect(panel).toContain("راجع يوميتك");
+    expect(panel).toContain("راجع الوجبة وجهّزها");
+    // …and the session basket bar carries the live counts + both links.
+    expect(bar).toContain("SessionBasketBar");
+    expect(bar).toContain('href="/diary"');
+    expect(bar).toContain('href={plannerBase}');
+    expect(bar).toContain("getBasket()");
+    expect(bar).toContain("BASKET_EVENT");
+    expect(catalog).toContain("<SessionBasketBar lang={lang} />");
+  });
+
+  it("confirmed adds only — the basket records AFTER the write (no phantom, no loss)", () => {
+    expect(leaf).toContain("export function recordBasketAdd");
+    // the panel records only after addLog/addToMealPlannerDraft succeed:
+    expect(panel).toContain('recordBasketAdd({ kind: "diary"');
+    expect(panel).toContain('recordBasketAdd({ kind: "meal"');
+  });
+
+  it("MOBILE-VIEWPORT-OVERFLOW: the header's closed drawer is CONTAINED (the mobile distortion root fix)", () => {
+    // the always-mounted drawer's off-canvas translate must stay inside
+    // its fixed container — the translated panel may never leak document
+    // overflow (the measured 703px-on-390px layout-viewport expansion).
+    expect(header).toContain("fixed inset-0 z-50 overflow-hidden");
+  });
+
+  it("MOBILE-VIEWPORT-OVERFLOW: the diary's two non-wrapping rows now WRAP (the measured +313px/+15px expanders)", () => {
+    const diary = src("src/components/views/DiaryView.tsx");
+    // (1) the quick-actions row — five buttons ≈654px side by side was the
+    // PRIMARY expander (sw 703 on a 390px phone);
+    // (2) the date-nav row — the native date input + three buttons ≈405px.
+    // Both must keep flex-wrap for the life of the component.
+    expect(diary).toContain('className="flex flex-wrap gap-2"');
+    expect(diary).toContain('className="flex flex-wrap items-center gap-2"');
+    expect(diary).not.toContain('className="flex gap-2"');
+  });
+
+  it("the anonymous diary ask keeps the preserved deep link (the item survives the login hop)", () => {
+    expect(panel).toContain("/auth?next=");
+    expect(panel).toContain("/diary?add=catalog:");
+  });
+
+  it("the detail pages' two actions still carry the record's id (the deep-link surfaces)", () => {
     expect(detail).toContain("/diary?add=catalog:${encodeURIComponent(food.id)}");
     expect(detail).toContain("?add=catalog:${encodeURIComponent(food.id)}");
-  });
-
-  it("the curated detail page carries the slug (?add=library:<slug>) on both actions", () => {
     expect(curated).toContain("?add=library:${encodeURIComponent(food.slug)}");
     expect(curated).toContain("/diary?add=library:");
   });
 
-  it("the diary opens the compose form prefilled from the same API read", () => {
+  it("the diary still opens its compose form prefilled from the same API read (the deep-link consumer)", () => {
     expect(diary).toContain('sp.get("add")');
     expect(diary).toContain("/api/catalog-foods?id=${encodeURIComponent(ref)}");
     expect(diary).toContain("&lang=${isAr ? \"ar\" : \"en\"}");
     expect(diary).toContain("setAddOpen(true)");
   });
 
-  it("the planner ADDS the item to the first meal (not a generic page)", () => {
+  it("the planner still ADDS the deep-linked item to the first meal (not a generic page)", () => {
     expect(planner).toContain('sp.get("add")');
     expect(planner).toContain("addItemToMeal(meal.id");
   });
@@ -226,6 +319,7 @@ describe("D. the action buttons carry the row itself", () => {
     expect(planner).not.toContain("? row.defaultGrams : 100");
     expect(planner).not.toContain("row.defaultGrams ?? 100");
     expect(diary).not.toContain("r.defaultGrams ?? 100");
+    expect(panel).not.toContain("row.defaultGrams ?? 100");
     // the shared documented-serving law drives the add instead…
     expect(planner).toContain("documentedServingGrams");
     expect(diary).toContain("documentedServingGrams(r)");

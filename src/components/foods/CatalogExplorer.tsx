@@ -29,14 +29,23 @@
  *     empty list that reads as «no results» (the F1-ج distinction).
  *   • Every row shows its source group + accuracy tier + category —
  *     the data-quality face of the catalog, never hidden.
- *   • TOOL-DEEPLINKS (2026-12-10, owner order «إصلاح أزرار الإجراءات»):
- *     the row actions carry the ROW ITSELF into the tool —
- *     «سجّله في يوميتك» opens /diary?add=catalog:<id> (the compose form
- *     opens with this row prefilled: its data, its id, its documented
- *     serving), «ابنِ وجبة» opens the planner with the item ADDED.
- *     The auth bounce preserves the full ?add= URL (LOGIN-FLOW-REPAIR-2),
- *     so the selected item survives the login hop. A row without an id
- *     falls back to the honest generic link — never a fake prefill.
+ *   • FOODS-IN-PLACE-ADD (2026-12-10, owner order «إصلاح تجربة إضافة
+ *     الأطعمة»): the row's two tool actions ADD IN PLACE —
+ *     «سجّله في يوميتك» opens the INLINE diary panel (meal period +
+ *     the documented serving + a live preview → addLog, the diary's
+ *     own frozen-snapshot write path) and «ابنِ وجبة» opens the INLINE
+ *     meal panel (→ the planner's own localStorage draft). NO
+ *     navigation, NO drawer: the member stays in the library and adds
+ *     SEVERAL items in a row (the owner's item 3). After each add the
+ *     panel + the SessionBasketBar offer BOTH review destinations —
+ *     the diary and the meal builder (item 4). The retired ?add=
+ *     deep links remain on the DETAIL pages and behind the anonymous
+ *     diary ask (the auth bounce still preserves the item through
+ *     login — LOGIN-FLOW-REPAIR-2).
+ *   • THE DETAILS LAW (owner item 1): «التفاصيل والمغذيات الدقيقة»
+ *     expands INLINE inside the card — never a drawer — and SEVERAL
+ *     rows may stay open at once (the retired one-at-a-time accordion
+ *     silently closed the previous row's details).
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -65,6 +74,11 @@ import {
 } from "@/lib/foods-shared";
 import { ServerPagination } from "@/components/ServerPagination";
 import { buildFoodsHref, type FoodsQuery } from "@/components/foods/url";
+// FOODS-IN-PLACE-ADD (2026-12-10): the INLINE add panel + the session
+// basket bar — the row's two tool actions now ADD IN PLACE (no
+// navigation, no drawer), so several items can be added in a row.
+import { InPlaceAddPanel } from "@/components/foods/InPlaceAddPanel";
+import { SessionBasketBar } from "@/components/foods/SessionBasketBar";
 
 /** One row as returned by /api/catalog-foods (the additive public shape). */
 export type CatalogRow = {
@@ -183,7 +197,25 @@ export function CatalogExplorer({
   const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  // FOODS-IN-PLACE-ADD — the details law (owner order item 1): the
+  // «التفاصيل والمغذيات الدقيقة» button expands INLINE inside the card
+  // (never a drawer, never a navigation) and SEVERAL rows may be open at
+  // once — the retired single-`expanded` accordion silently closed the
+  // previous row when a second was opened, which read as details
+  // "disappearing" while comparing foods.
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // The row currently showing the in-place add panel (one at a time —
+  // the panel is a focused action, unlike the passive details).
+  const [adding, setAdding] = useState<{ key: string; mode: "diary" | "meal" } | null>(null);
+
+  const toggleExpanded = (key: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   // The debounced search text — the EFFECTIVE query the URL will carry.
   const [debounced, setDebounced] = useState(query.q);
@@ -299,7 +331,8 @@ export function CatalogExplorer({
   // (it equals `debounced` after the debounce settle).
   useEffect(() => {
     void fetchPage(page);
-    setExpanded(null);
+    setExpanded(new Set());
+    setAdding(null);
   }, [fetchPage, page]);
 
   const catMap = new Map(
@@ -572,12 +605,18 @@ export function CatalogExplorer({
         </div>
       )}
 
+      {/* The session basket bar — FOODS-IN-PLACE-ADD item 4: after any
+          in-place add, the live counts + the two review destinations sit
+          ABOVE the results (survives pagination — session-scoped). */}
+      <SessionBasketBar lang={lang} />
+
       {/* The rows. */}
       {rows.length > 0 && (
         <ul className="mt-4 space-y-3" aria-busy={loading}>
           {rows.map((row) => {
             const key = row.catalogId ?? row.name;
-            const isOpen = expanded === key;
+            const isOpen = expanded.has(key);
+            const addingThis = adding?.key === key ? adding : null;
             const group = CATALOG_SOURCE_GROUPS.find((g) =>
               row.sourceCode ? g.values.includes(row.sourceCode) : false,
             );
@@ -604,15 +643,10 @@ export function CatalogExplorer({
                   ? arabicAlias
                   : undefined;
             const serving = documentedServing(row);
-            // TOOL-DEEPLINKS: the row's id rides BOTH action links; the
-            // tools fetch this exact row and prefill/add it.
-            const diaryHref = row.catalogId
-              ? `/diary?add=catalog:${encodeURIComponent(row.catalogId)}`
-              : "/diary";
-            const plannerBase = isAr ? "/ar/meal-planner" : "/meal-planner";
-            const plannerHref = row.catalogId
-              ? `${plannerBase}?add=catalog:${encodeURIComponent(row.catalogId)}`
-              : plannerBase;
+            // FOODS-IN-PLACE-ADD: the retired deep-link hrefs (diary /
+            // planner) are gone from the rows — the buttons now add in
+            // place. The DETAIL PAGES keep their deep links (the
+            // in-place panel is the library-rows surface).
             return (
               <li key={key} className="marble-card overflow-hidden">
                 <div className="p-4">
@@ -727,11 +761,17 @@ export function CatalogExplorer({
                     </div>
                   </div>
 
-                  {/* Expand / actions. */}
+                  {/* Expand / actions — FOODS-IN-PLACE-ADD (owner order
+                      2026-12-10 items 1+3): the details button expands
+                      INLINE (several rows may stay open — the details
+                      law), and the two tool buttons ADD IN PLACE — a
+                      press opens the INLINE add panel under the row (no
+                      navigation, no drawer): the member stays in the
+                      library and can add several items in a row. */}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setExpanded(isOpen ? null : key)}
+                      onClick={() => toggleExpanded(key)}
                       aria-expanded={isOpen}
                       className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                     >
@@ -742,31 +782,63 @@ export function CatalogExplorer({
                       )}
                       {isAr ? "التفاصيل والمغذيات الدقيقة" : "Details & micronutrients"}
                     </button>
-                    <Link
-                      href={diaryHref}
-                      className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAdding(
+                          addingThis?.mode === "diary"
+                            ? null
+                            : { key, mode: "diary" },
+                        )
+                      }
+                      aria-expanded={addingThis?.mode === "diary"}
                       title={
                         isAr
-                          ? "افتح مسار التسجيل في يوميتك وهذا الصنف مُحددًا مسبقًا ببياناته وحصته الموثقة"
-                          : "Open the diary logging flow with this food prefilled — its data, id, and documented serving"
+                          ? "أضِف هذا الصنف إلى يوميتك هنا — دون مغادرة المكتبة"
+                          : "Add this food to your diary right here — without leaving the library"
                       }
+                      className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                     >
                       <Utensils className="h-3.5 w-3.5" aria-hidden="true" />
                       {isAr ? "سجّله في يوميتك" : "Log it in your diary"}
-                    </Link>
-                    <Link
-                      href={plannerHref}
-                      className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAdding(
+                          addingThis?.mode === "meal"
+                            ? null
+                            : { key, mode: "meal" },
+                        )
+                      }
+                      aria-expanded={addingThis?.mode === "meal"}
                       title={
                         isAr
-                          ? "ابنِ وجبة من هذا الصنف في مخطط الوجبات — الصنف مضاف بالفعل"
-                          : "Build a meal around it in the meal planner — the item is added for you"
+                          ? "أضِف هذا الصنف إلى بناء الوجبة هنا — دون مغادرة المكتبة"
+                          : "Add this food to your meal build right here — without leaving the library"
                       }
+                      className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                     >
                       <Pizza className="h-3.5 w-3.5" aria-hidden="true" />
                       {isAr ? "ابنِ وجبة" : "Build a meal"}
-                    </Link>
+                    </button>
                   </div>
+
+                  {/* The INLINE add panel — the focused in-place action
+                      (diary or meal mode), directly under the actions. */}
+                  {addingThis && (
+                    <InPlaceAddPanel
+                      row={row}
+                      lang={lang}
+                      mode={addingThis.mode}
+                      onClose={() => setAdding(null)}
+                      onAdded={() => {
+                        /* The basket bar syncs through the basket event —
+                           nothing to do here beyond keeping the panel
+                           mounted for its success state. */
+                      }}
+                    />
+                  )}
 
                   {/* The expanded detail — micros (per 100g, source-documented),
                       serving options, barcode. Absent means absent. */}

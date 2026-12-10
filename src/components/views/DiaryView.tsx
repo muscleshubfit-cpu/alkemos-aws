@@ -830,7 +830,14 @@ export function DiaryView() {
               : "Log your meals day by day — values are saved as you logged them"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        {/* MOBILE-VIEWPORT-OVERFLOW (2026-12-10): the date-nav row must
+            wrap — the native date input's intrinsic width plus the three
+            buttons measures ~405px on a 390px phone (the measured +15px
+            layout-viewport expansion; hiding this row is what dropped
+            scrollWidth back to 390 in the bisect). Wrapping keeps the
+            picker + arrows on the first line and «اليوم/Today» flows to
+            the second only when needed. */}
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="icon"
@@ -891,7 +898,15 @@ export function DiaryView() {
             <Pin className="h-4 w-4 text-[var(--muted-foreground)]" />
             {isAr ? "الأصناف المتكررة" : "Frequent foods"}
           </p>
-          <div className="flex gap-2">
+          {/* MOBILE-VIEWPORT-OVERFLOW (2026-12-10, owner order «إصلاح
+              تجربة إضافة الأطعمة» item 2): this row MUST wrap — five
+              action buttons measure ~654px side by side, which on a
+              390px phone expanded the layout viewport to ~703px (the
+              measured mobile distortion: every fixed bar stretched, the
+              whole diary became horizontally pannable behind the compose
+              dialog). flex-wrap keeps the actions one tap away on every
+              width without leaking document overflow. */}
+          <div className="flex flex-wrap gap-2">
             {/* F5-هـ (Wave 5 item 5): the member's nutrition profile —
                 the summary page (trend · adherence · frequent foods ·
                 notes) linking the next plan and the coach chat. */}
