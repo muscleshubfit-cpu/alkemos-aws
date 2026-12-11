@@ -1415,7 +1415,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
     gates: ["parseDemoPlanText + ±20% calorie deviation (honest 422)", "subscriber-only monthly quota (success-only — 402 for free/guest)"],
     metering: { scope: "meal-demo" },
-    entry: { surface: "vercel-sync", trigger: "visitor /ai-meal-planner demo (no signup)" },
+    entry: { surface: "vercel-sync", trigger: "visitor /ai-meal-planner demo (page public; generation subscriber-only — 402 for free/guest)" },
     knobs: ["AI_CHAIN_TOTAL_BUDGET_MS"],
     doc: {
       since: "demo surfaces (EVO interactive pattern)",
@@ -1440,7 +1440,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
     gates: ["parseWorkoutPlanText + shape check", "subscriber-only monthly quota (success-only — 402 for free/guest)"],
     metering: { scope: "workout-demo" },
-    entry: { surface: "vercel-sync", trigger: "visitor /ai-workout-planner demo (no signup)" },
+    entry: { surface: "vercel-sync", trigger: "visitor /ai-workout-planner demo (page public; generation subscriber-only — 402 for free/guest)" },
     knobs: ["AI_CHAIN_TOTAL_BUDGET_MS"],
     doc: {
       since: "demo surfaces (EVO interactive pattern)",

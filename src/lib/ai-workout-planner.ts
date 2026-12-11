@@ -8,11 +8,14 @@
  * validator. The route stays thin; everything here is unit-testable.
  *
  * LAWS (guarded in src/lib/__tests__/ai-workout-planner.test.ts):
- *   - TRIAL FOR EVERYONE, NO SIGNUP WALL (Phase 183 «البوول الموحد»):
- *     one synchronous demo call on the free-chain — no ai_jobs queue,
- *     no membership gate. Generation is gated by the caller's unified
- *     monthly quota (subscriber-only — free/guest get a 402) counted
- *     SUCCESS-ONLY;
+ *   - GENERATION IS A PAID FEATURE (Phase 183 «البوول الموحد» retired
+ *     the old IP-keyed trial ceiling; the 2026-11-14 quota orders made
+ *     generation subscriber-only): one synchronous demo call on the
+ *     free-chain — no ai_jobs queue, no signup wall on the ROUTE (the
+ *     auth is getAuthUser, and the response for a free member/guest is
+ *     an honest 402 with the subscribe CTA). Generation is gated by the
+ *     caller's unified monthly quota (subscriber-only — free/guest get
+ *     a 402) counted SUCCESS-ONLY;
  *     the route auto-saves member plans to the `plans` table and guests
  *     keep theirs in localStorage (plan-persistence.ts).
  *   - COST CEILING: an IP burst guard runs BEFORE any provider call

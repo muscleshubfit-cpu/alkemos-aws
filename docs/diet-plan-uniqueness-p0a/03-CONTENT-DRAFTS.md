@@ -37,7 +37,7 @@ Read the macro split against the day above rather than as a separate theory: lun
 
 **5. بطاقة التخصيص (الروابط الثلاثة ومراسيها كما هي — النص المحيط فقط يُستبدل):**
 
-- الفقرة 1: Two numbers carry this page when you customize it: the day total of 2499 kcal and the protein anchor of 188 g — hold those two and rearrange the rest of the day freely. The fastest route: **plan your meals with AI** — it regenerates a complete day in grams from your number, system, and preferences, free for everyone. For exact manual control, open the **meal planner** — it works for visitors, free to try — and enter this plan's items (the 250 g of rice, the tilapia, the measured oils) at your own grams, watching the totals build live until your day lands on target.
+- الفقرة 1: Two numbers carry this page when you customize it: the day total of 2499 kcal and the protein anchor of 188 g — hold those two and rearrange the rest of the day freely. The fastest route is **plan your meals with AI** — it regenerates a complete day in grams from your number, system, and preferences (AI generation is a paid subscriber feature — Premium and above). For exact manual control that stays free, open the **meal planner** — it works for visitors without an account — and enter this plan's items (the 250 g of rice, the tilapia, the measured oils) at your own grams, watching the totals build live until your day lands on target.
 - الفقرة 2: And if 2500 is not yet a verified number for you, the **calorie calculator** comes first: honest age, weight, height, and activity — and if your figure lands at a neighboring level, 2000 or 3000, the library already holds that level too.
 
 **6. تسمية الماكروز (برابطها كما هو):** The table above and the day plan tell the same story twice — once as targets, once as weighed food. To tune the split itself (more protein, fewer carbs), the **macro calculator** computes any variant from your calories in copyable grams.
@@ -70,7 +70,7 @@ Nearly three quarters of this day — 1750 of 2501 kcal — rides on 194 g of fa
 
 **5. بطاقة التخصيص (الروابط كما هي):**
 
-- الفقرة 1: Customizing a keto day has one rule this page makes visible: protect the fat architecture first — the measured butters and oils are what hold the day at 2501 kcal. Adjust from there: **plan your meals with AI** regenerates the day from your number and preferences in seconds, free; or open the **meal planner** — it works for visitors, free to try — and enter this day's items (the avocado, the weighed butter, the walnuts) at your own grams, keeping an eye on the fat total as it builds live.
+- الفقرة 1: Customizing a keto day has one rule this page makes visible: protect the fat architecture first — the measured butters and oils are what hold the day at 2501 kcal. Adjust from there: **plan your meals with AI** regenerates the day from your number and preferences in seconds (a paid subscriber feature — Premium and above); or open the **meal planner** — free for every visitor, no account needed — and enter this day's items (the avocado, the weighed butter, the walnuts) at your own grams, keeping an eye on the fat total as it builds live.
 - الفقرة 2: And if 2500 is not your verified number, run the **calorie calculator** before touching a gram — keto at the wrong calorie level is the most expensive way to learn it; the library holds this system at every level from 1200 to 3000.
 
 **6. تسمية الماكروز:** At 70% fat the table above is the whole game: protein at 156 g and carbs at 31 g barely move, while fat carries 1750 kcal. To see this split at a different calorie level, the **macro calculator** computes it from your calories in copyable grams.
@@ -103,7 +103,7 @@ Nearly three quarters of this day — 1750 of 2501 kcal — rides on 194 g of fa
 
 **5. بطاقة التخصيص (الروابط الثلاثة كما هي):**
 
-- الفقرة 1: رقمان يحملان هذه الصفحة عند التخصيص: إجمالي اليوم 2499 سعرة ومرساة البروتين 188 جم — احفظهما وأعد ترتيب بقية اليوم بحرية. أسرع طريق: **خطّط وجباتك بالذكاء الاصطناعي** — يعيد توليد يوم كامل بالغرامات من رقمك ونظامك وتفضيلاتك في ثوانٍ، مجانًا للجميع. وللتحكم اليدوي الدقيق افتح **مخطط الوجبات** — يعمل للزوار مجانًا — وأدخل أصناف هذا اليوم (250 جم أرز، وسمك البلطي، والزيوت المقاسة) بغراماتك أنت، وراقب الإجماليات تُبنى لحظيًا حتى يهبط يومك على هدفك.
+- الفقرة 1: رقمان يحملان هذه الصفحة عند التخصيص: إجمالي اليوم 2499 سعرة ومرساة البروتين 188 جم — احفظهما وأعد ترتيب بقية اليوم بحرية. أسرع طريق: **خطّط وجباتك بالذكاء الاصطناعي** — يعيد توليد يوم كامل بالغرامات من رقمك ونظامك وتفضيلاتك في ثوانٍ (التوليد بالذكاء الاصطناعي ميزة مشتركة مدفوعة — بريميوم وأعلى). وللتحكم اليدوي الدقيق الذي يظل مجانيًا افتح **مخطط الوجبات** — يعمل للزوار بلا حساب — وأدخل أصناف هذا اليوم (250 جم أرز، وسمك البلطي، والزيوت المقاسة) بغراماتك أنت، وراقب الإجماليات تُبنى لحظيًا حتى يهبط يومك على هدفك.
 - الفقرة 2: وإن لم يكن 2500 رقمًا متحققًا لديك بعد ف**حاسبة السعرات** أولًا: عمر ووزن وطول ونشاط صادق — وإن هبط رقمك في مستوى مجاور كـ2000 أو 3000 فالمكتبة تضم ذلك المستوى أيضًا.
 
 **6. تسمية الماكروز:** الجدول أعلاه وخطة اليوم يقولان الحكاية نفسها مرتين: مرة أهدافًا ومرة طعامًا موزونًا. وإن أردت تغيير التوزيع نفسه — بروتينًا أكثر أو كربوهيدرات أقل — ف**حاسبة الماكروز** تحسبه لك من سعراتك بغرامات قابلة للنسخ.
@@ -136,7 +136,7 @@ Nearly three quarters of this day — 1750 of 2501 kcal — rides on 194 g of fa
 
 **5. بطاقة التخصيص (الروابط كما هي):**
 
-- الفقرة 1: عند البناء رقم واحد يحكم التخصيص: إجمالي اليوم 3000 سعرة — والبروتين 225 جم خط الحماية فوقه. أسرع طريق للحفاظ عليهما: **خطّط وجباتك بالذكاء الاصطناعي** — يبني يومًا كاملًا بالغرامات من رقمك ونظامك في ثوانٍ مجانًا. ولمَن يريد التحكم يدويًا ف**مخطط الوجبات** — يعمل للزوار مجانًا — يستقبل أصناف هذا اليوم (الـ300 جم أرز، والـ270 جم دجاج، وزيت الزيتون المقاس) بغراماتك أنت وتُبنى الإجماليات لحظيًا لكل وجبة حتى تنطبق ميزانية اليوم على هدفك.
+- الفقرة 1: عند البناء رقم واحد يحكم التخصيص: إجمالي اليوم 3000 سعرة — والبروتين 225 جم خط الحماية فوقه. أسرع طريق للحفاظ عليهما: **خطّط وجباتك بالذكاء الاصطناعي** — يبني يومًا كاملًا بالغرامات من رقمك ونظامك في ثوانٍ (التوليد بالذكاء الاصطناعي ميزة مشتركة مدفوعة — بريميوم وأعلى). ولمَن يريد التحكم اليدوي المجاني ف**مخطط الوجبات** — يعمل للزوار بلا حساب — يستقبل أصناف هذا اليوم (الـ300 جم أرز، والـ270 جم دجاج، وزيت الزيتون المقاس) بغراماتك أنت وتُبنى الإجماليات لحظيًا لكل وجبة حتى تنطبق ميزانية اليوم على هدفك.
 - الفقرة 2: وإن كان 3000 تقديرًا أوليًا لا رقمًا متحققًا ف**حاسبة السعرات** تحسمه أولًا — البناء على رقم خاطئ أغلى طريق لاكتساب دهن لا عضل، والمكتبة تضم كل المستويات من 1200 إلى 3000 إن احتاج رقمك مستوى آخر.
 
 **6. تسمية الماكروز:** الجدول أعلاه ليس نِسَبًا معلقة بل ميزانية: ‏900 سعرة بروتين و1200 كربوهيدرات و900 دهون. وإن أردت اختبار توزيع آخر عند سعراتك ف**حاسبة الماكروز** تحسبه لك من سعراتك بغرامات قابلة للنسخ.

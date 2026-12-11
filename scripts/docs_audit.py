@@ -28,6 +28,15 @@ Checks (any failure = exit 1, ::error:: annotations in --ci):
      variable counts (the AGENTS.md §3.8 single-source law). Numbers
      live in the code / INDEX.md only. This check was SENSITIVITY-PROVEN
      against the pre-Phase-107 docs (13 hits) before they were stripped.
+     D was EXTENDED (2026-12-11 consistency law, same family — the
+     budget law is respected, no new family letter) with VALUE-
+     INDEPENDENT volatile FOOD-number patterns: any comma-form
+     catalog/library record, row, distinct-name or food/item count,
+     and any Egyptian/Arab pack count (EN or AR word order) fails —
+     those constants live ONLY in src/lib/foods-shared.ts.
+     Sensitivity-proven 13/13 against the historical drift lines
+     (147,971/128,988/148,042/129,059/8,162/232/303), zero false
+     positives on the current docs.
   E. AGENTS.md: no duplicate section numbers (### N.N / ## N.) — born
      from the real duplicated §3.6 (lines 134 + 191).
   F. Merged status law (Phase 115, owner «الأمر الخامس»): PROGRESS.md /
@@ -207,6 +216,17 @@ for rel in ("archive/PROGRESS.md", "archive/QA_CHECKLIST.md"):
              f"frozen status files in archive/ (owner «الأمر الخامس»)")
 
 # ------------------------------------------------------------------ D
+# VOLATILE-FOOD-COUNTS EXTENSION (consistency law 2026-12-11, merged
+# INTO the existing D family — check-family budget law respected: no
+# new family letter, same H5-into-H precedent): the food-catalog numbers
+# are MEASURED, VOLATILE constants that moved 147,971→148,042 records in
+# a single migration (0145, 2026-12-09) and regressed into README.md
+# more than once. The patterns below are VALUE-INDEPENDENT: whatever the
+# current constant is, it may never be hard-coded in README/GUIDE —
+# the live numbers live ONLY in src/lib/foods-shared.ts (FOODS_COUNT /
+# CATALOG_TOTAL_ROWS / CATALOG_UNIQUE_NAMES / EGYPT_ARAB_PACK_COUNT).
+# Sensitivity-proven (2026-12-11): 13/13 planted historical drift lines
+# caught (EN+AR), zero false positives on the current README/GUIDE.
 FORBIDDEN: list[tuple[str, str]] = [
     (r"\d+\s+SQL\s+files?", "SQL file count"),
     (r"\d+\s*ملف(?:ات)?\s*SQL", "SQL file count (Arabic)"),
@@ -220,6 +240,21 @@ FORBIDDEN: list[tuple[str, str]] = [
     (r"\d+\s+views?\b", "view count (loose)"),
     (r"\d+\s+components?\b", "component count"),
     (r"0001\s*(?:→|…|\.\.\.)\s*\d", "registry range 0001→NNNN"),
+    (r"\b\d{1,3}(?:,\d{3})+\s*(?:records?|rows?|سجل\w*)\b",
+     "catalog record/row count (volatile food number)"),
+    (r"\b\d{1,3}(?:,\d{3})+\s+(?:distinct|unique)\s+(?:food\s+)?names?\b",
+     "catalog distinct-name count (volatile food number)"),
+    (r"\b\d{1,3}(?:,\d{3})+\s+(?:أسماء|اسم\S*)\s+(?:فريد\S*)",
+     "catalog distinct-name count, Arabic (volatile food number)"),
+    (r"\b\d{1,3}(?:,\d{3})+\s+(?:foods?|أطعمة|صنف\w*|أصناف|items?)\b",
+     "food library count (volatile food number)"),
+    (r"\b\d{1,4}(?:\s+\w+){0,2}\s+"
+     r"(?:Egyptian(?:[-\s]?Arab(?:ic)?)?|Arab(?:ic)?)[\s-]*"
+     r"(?:food|foods|pack|recipe|recipes|meal|meals)\b",
+     "Egyptian/Arab pack count (volatile food number)"),
+    (r"\b\d{1,4}\s+(?:صنف\S*|أصناف|وصف\S*|أطعمة|عناصر)\s+"
+     r"(?:مصري\S*|مصرية|عربي\S*|عربية)",
+     "Egyptian/Arab pack count, Arabic order (volatile food number)"),
 ]
 for rel in ("README.md", "DEVELOPER_GUIDE.md"):
     text = read(rel)
@@ -230,6 +265,8 @@ for rel in ("README.md", "DEVELOPER_GUIDE.md"):
                      f"{rel}:{ln_no} contains a variable count ({label}, "
                      f"pattern /{pat}/) — AGENTS.md §3.8 single-source "
                      f"law: numbers live in the code or INDEX.md only; "
+                     f"if this is a volatile FOOD number it lives ONLY in "
+                     f"src/lib/foods-shared.ts; "
                      f"line: {ln.strip()[:110]!r}")
 
 # ------------------------------------------------------------------ D2

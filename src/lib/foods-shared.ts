@@ -77,11 +77,15 @@ export const TAG_LABELS: Record<string, { ar: string; en: string; color: string 
 /**
  * Total foods in the CURATED food library ONLY — the foods.ts array
  * (8,162 items). NOT the whole food data: the OPEN CATALOG
- * (food_catalog) is a separate layer with 147,971 records
- * (CATALOG_TOTAL_ROWS) and 128,988 distinct food names
- * (CATALOG_UNIQUE_NAMES) — different layers, different numbers; do
- * not mix them. Keep in sync with foods.ts (test-enforced by
- * library-counts.test.ts).
+ * (food_catalog) is a separate layer with 148,042 records
+ * (CATALOG_TOTAL_ROWS — live-verified 2026-12-09 after migration 0145's
+ * +71 batch-2 rows) and 129,059 distinct food names
+ * (CATALOG_UNIQUE_NAMES), and the Egyptian & Arabic pack family inside
+ * it counts 303 documented CC0 foods (EGYPT_ARAB_PACK_COUNT) —
+ * different layers, different numbers; do not mix them. Keep in sync
+ * with foods.ts (test-enforced by library-counts.test.ts) and with the
+ * measured constants below (test-enforced by catalog-constants.test.ts
+ * + foods-count-consistency.test.ts).
  */
 export const FOODS_COUNT = 8162;
 

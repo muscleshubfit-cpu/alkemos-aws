@@ -101,6 +101,11 @@ scripts/qa/**/__pycache__/
 !/scripts/migration_audit.py
 !/scripts/docs_parity.py
 !/scripts/docs_audit.py
+!/scripts/test_docs_audit_check_d.py
+#   scripts/test_docs_audit_check_d.py → the Check-D VOLATILE-FOOD-NUMBERS unit suite
+#   (DOCS-CONSISTENCY-REVIEW 2026-12-11 — proves the volatile-food-number guard end-to-end
+#   against planted temp repos via the REPO_ROOT env-var; hit the same /scripts/* blanket
+#   trap as worklog_rotate in 288 — exception added in the same frame)
 !/scripts/db-backup.mjs
 !/scripts/db-restore.mjs
 !/scripts/retro-pair-blog.mjs

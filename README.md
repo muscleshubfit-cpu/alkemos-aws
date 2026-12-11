@@ -163,9 +163,15 @@ is **proprietary and confidential** (see [License](#-license)).
   the published articles that interpret that tool's number, and each of
   those articles links back to its tool ("try the calculator") from the
   same pair source (`src/lib/tool-article-links.ts`)
-- **AI planners** — AI meal planner and AI workout planner with a free trial,
-  no signup required (a plan generated without an account stays on that device
-  until you create one, then syncs to the account)
+- **AI planners** — the AI meal planner and AI workout planner pages are
+  public, but AI plan GENERATION is a paid feature: it starts with the
+  Premium tier and above (free members and guests get an honest 402 with the
+  subscribe CTA — the manual planners and every calculator stay completely
+  free). Successful generations draw from the caller's unified monthly
+  generation quota and swaps from the unified monthly swap quota
+  (`src/lib/memberships.ts` + the quota engine `src/lib/tier-limits.ts` —
+  quotas, prices, and tier features live in those single sources, never
+  hard-coded here)
 - **Blog & comparison hub** — bilingual articles plus focused
   "Alkemos vs …" comparison pages (`/blog`, `/compare`)
 

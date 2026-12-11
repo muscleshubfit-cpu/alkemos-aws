@@ -1,17 +1,20 @@
 # Alkemos Content Strategy — Source of Truth (Non-Blog Pages)
 
-**Version:** 1.2 · **Date:** 2026-09-19 (v1.1 gate) / 2026-12-09 count sync (Africa/Cairo) · **Owner scope:** every public non-blog page, Arabic and English.
+**Version:** 1.3 · **Date:** 2026-09-19 (v1.1 gate) / 2026-12-09 count sync / 2026-12-11 entitlement honesty pass (Africa/Cairo) · **Owner scope:** every public non-blog page, Arabic and English.
 **Law of this document:** when any page copy, metadata string, schema text, or card label disagrees
 with this document, this document wins — unless it disagrees with the code, in which case the code
 wins and this document is updated first.
 
 **Count sync note (2026-12-09):** the food numbers below follow the post-deletion reality
-(668 pork/alcohol rows deleted 2026-11-12): the **curated library is 8,162 foods**
-(`FOODS_COUNT`, `foods-shared.ts`, pinned by `foods-count-consistency.test.ts`) and the
-**open catalog is a SEPARATE layer of 148,042 records + 129,059 distinct names**
-(`CATALOG_TOTAL_ROWS` / `CATALOG_UNIQUE_NAMES` in `foods-shared.ts`, guarded by
-`catalog-constants.test.ts`) — different layers, different numbers, never mixed. 8,830 is the
-pre-deletion historical total and must not appear as a current count anywhere.
+(668 pork/alcohol rows deleted 2026-11-12). THREE separate food layers exist, never mixed:
+(1) the **curated library is 8,162 foods** (`FOODS_COUNT`, `foods-shared.ts`, pinned by
+`foods-count-consistency.test.ts`); (2) the **open catalog is a SEPARATE layer of 148,042
+records + 129,059 distinct names** (`CATALOG_TOTAL_ROWS` / `CATALOG_UNIQUE_NAMES` in
+`foods-shared.ts`, guarded by `catalog-constants.test.ts`); (3) the **Egyptian & Arab food
+pack inside the catalog — 303 documented CC0 foods** (`EGYPT_ARAB_PACK_COUNT` in
+`foods-shared.ts` + `egypt-food-pack.ts`, with family detail pages) — different layers,
+different numbers, never mixed. 8,830 is the pre-deletion historical total and must not
+appear as a current count anywhere.
 
 ---
 
@@ -22,19 +25,19 @@ Alkemos is a bilingual (Arabic-first + English) fitness and nutrition platform t
 | Surface | Reality (from code) |
 |---|---|
 | Exercise library | 868 exercises, per-muscle and per-equipment hubs (`exercises-shared.ts`, test-pinned) |
-| Food database | Curated library: 8,162 foods with calories/macros per 100 g (`foods-shared.ts`, test-pinned). On top: a separate open catalog — 148,042 records (USDA/CNF/Open Food Facts) behind unified search (`CATALOG_TOTAL_ROWS`, test-pinned) |
-| Free tools | 8: calorie, BMI, macro, body-fat calculators + water tracker + meal planner + AI meal planner + AI workout planner (`tools-shared.ts`) |
+| Food database | THREE layers, never mixed: curated library (8,162 foods, calories/macros per 100 g — `foods-shared.ts`, test-pinned) · open catalog (148,042 records + 129,059 distinct names, USDA/CNF/Open Food Facts, behind unified search — `CATALOG_TOTAL_ROWS`, test-pinned) · Egyptian & Arab CC0 pack inside the catalog (303 documented foods with family pages — `EGYPT_ARAB_PACK_COUNT`) |
+| Tools | 8 hub tools (`tools-shared.ts`): **6 free** — calorie, BMI, macro, body-fat calculators + water tracker + the manual meal planner — **+ 2 AI planners** (meal + workout) whose PAGES are public but whose AI GENERATION is a paid subscriber feature (Premium and above; honest 402 for free/guest — `memberships.ts` + `tier-limits.ts`) |
 | Diet plan library | 24 ready-made daily plans (6 calorie levels × 4 systems), in grams (`diet-plan-matrix.ts`) |
 | Workout programs | 7 ready-made programs, home + gym, 6–12 weeks (`workout-programs.ts`) |
-| EVO | AI coach on every page: free 10 msgs/day; answers from platform blog with links; guides to platform pages; builds plans from the unified monthly pool |
+| EVO | AI coach on every page: free 10 msgs/day; answers from platform blog with links; guides to platform pages; plan generation & swaps are subscriber features drawing from the unified monthly quota (`memberships.ts`) |
 | Memberships | Free $0 · Premium $14.99/mo \| $119/yr · Pro $29.99/mo \| $239/yr · Coaching $39.99/mo \| $359/yr (`memberships.ts`) |
 | Coaching tier | Personal coach: plans, weekly check-in reminders, manual swaps, direct contact, priority support + all Pro limits |
 | For coaches | Free registration, instant activation; coach sets client prices and collects directly (0% commission); platform charges a fixed per-active-client activation fee from the coach wallet |
 | Payments | PayPal (automatic), InstaPay + Vodafone Cash (manual receipt, reviewed within 24 h) |
 
 **One-line positioning:**
-- **EN:** Alkemos is the bilingual fitness platform that turns your numbers into plans: 868 exercises, 8,162 curated foods, 8 free tools, ready programs and diets — with EVO, an AI coach that knows your data, and optional personal coaching.
-- **AR:** Alkemos منصة لياقة وتغذية ثنائية اللغة تحوّل أرقامك إلى خطط: 868+ تمرينًا، و8,162+ صنفًا غذائيًا، و8 أدوات مجانية، وبرامج وخطط جاهزة — مع EVO مدرب ذكي يعرف بياناتك، وكوتشينج خاص اختياري.
+- **EN:** Alkemos is the bilingual fitness platform that turns your numbers into plans: 868 exercises, 8,162 curated foods, 6 free tools plus AI meal & workout planners (generation with Premium and above), ready programs and diets — with EVO, an AI coach that knows your data, and optional personal coaching.
+- **AR:** Alkemos منصة لياقة وتغذية ثنائية اللغة تحوّل أرقامك إلى خطط: 868+ تمرينًا، و8,162+ صنفًا غذائيًا، و6 أدوات مجانية، ومخططا وجبات وتمارين بالذكاء الاصطناعي (التوليد لمشتركي بريميوم وأعلى)، وبرامج وخطط جاهزة — مع EVO مدرب ذكي يعرف بياناتك، وكوتشينج خاص اختياري.
 
 **Positioning ladder (who it's for):** Arabic speaker underserved by Western fitness apps (primary),
 and any lifter/learner worldwide who wants free, no-signup tools + reference content (secondary).
@@ -77,7 +80,7 @@ benchmarks we assert to beat.
 | Query cluster | Intent | What the results showed (source file) | Alkemos angle |
 |---|---|---|---|
 | calorie calculator / TDEE calculator | Compute numbers | **(desk)** mature, long-established tool space; not captured in this pass | Method transparency, no-signup use, free JSON export |
-| AI meal planner free no signup | Generate a plan now | strongrfastr, dishgen, easy-peasy, template.net, clove.kitchen, calfix — "free, no signup" is the entry ticket (`en-aimeal-serp`) | Lead with "2 free generations/month, no signup, grams-level, Arab-kitchen foods" |
+| AI meal planner free no signup | Generate a plan now | strongrfastr, dishgen, easy-peasy, template.net, clove.kitchen, calfix — "free, no signup" is the entry ticket (`en-aimeal-serp`) | Do NOT match the false promise: our angle is the honest split — the manual meal planner + unified food search are free with no signup (grams-level, Arab-kitchen foods), while AI plan GENERATION is a paid subscriber feature (Premium and above) with a monthly quota. Compete on honesty + grams + the Arab kitchen, never on a free-generation claim (banned register, §5) |
 | exercise database / library | Browse exercises with instructions | muscleandstrength (1500+), kilo (1400+), legend-tracker (1600+), ACE (`en-exdb-serp`) | We are smaller on count — compete on bilingual depth, linked programs, integrated planner, clean UX |
 | AI fitness coach | Chat-based advice | BodBot, budy.fit, generic chatbots; press coverage of ChatGPT trainers (`en-aicoach-serp`) | EVO = reads your data + platform-grounded answers with links |
 | MyFitnessPal alternatives | Leave MFP | Fitia, PlateLens, FoodNoms, eatthismuch, mealthinker, nutriscan (`en-mfp-alt-serp`) | Free basics not paywalled, Arabic, AI plans — barcode scanning IS available (diary EAN/UPC scan; resolves through open-catalog sources + live product data, manual/custom entry on a miss), while the curated library itself carries no barcodes (be honest about that split, never a bare "no barcode") |
@@ -99,7 +102,7 @@ benchmarks we assert to beat.
 | `/tools/body-fat-calculator` → AR | body fat calculator / حاسبة نسبة الدهون | Navy method, طريقة البحرية الأمريكية | Tool |
 | `/tools/water-tracker` → AR | water tracker / متتبع شرب الماء | daily water intake, كمية الماء اليومية | Tool |
 | `/meal-planner` → AR | meal planner / مخطط الوجبات | build meals with macros, بناء وجبات بالماكروز | Tool |
-| `/ai-meal-planner` → AR | AI meal planner / مخطط الوجبات بالذكاء الاصطناعي | free meal plan generator, توليد خطة غذائية | Tool |
+| `/ai-meal-planner` → AR | AI meal planner / مخطط الوجبات بالذكاء الاصطناعي | AI meal plan generator (honest split: the manual planner is the free surface; AI generation is Premium+), توليد خطة غذائية | Tool |
 | `/ai-workout-planner` → AR | AI workout planner / مخطط التمارين بالذكاء الاصطناعي | weekly split generator, تقسيمة أسبوعية | Tool |
 | `/diet-plan` → AR | diet plan library / خطط غذائية جاهزة | 1200-calorie meal plan, نظام غذائي للتخسيس, جدول وجبات | Informational |
 | `/exercises` → AR | exercise library / مكتبة التمارين | workout database with instructions | Informational |
@@ -162,11 +165,13 @@ Tool names (fixed, used by hub, nav, footer, cross-links, schema):
 
 ### Numbers (facts that must stay in sync — derive from code, never hardcode)
 
-868 exercises · 8,162 curated foods · 148,042 open-catalog records (separate layer, never mixed
-with the library count) · 8 tools · 24 diet plans · 7 programs · prices
-$14.99/$119 · $29.99/$239 · $39.99/$359 · free pool 2 generations/month (visitors too) ·
-premium 4 · pro/coaching 8 · swaps 3/wk (premium) 6/wk (pro+) · EVO free chat 10 msgs/day ·
-meal planner caps 3/1, 6/10, 8/50 · saved results 3/50/200 · refund 7 days if no paid feature used.
+868 exercises · 8,162 curated foods · 148,042 open-catalog records + 129,059 distinct names
+(separate layer, never mixed with the library count) · 303 Egyptian-Arab CC0 foods inside the
+catalog · 8 tools (6 free + 2 AI planners with paid generation) · 24 diet plans · 7 programs ·
+prices $14.99/$119 · $29.99/$239 · $39.99/$359 · AI generation subscriber-only (free 0 ·
+premium 4 · pro 8 · coaching 8 per month) · unified swap quota (free 0 · premium 8 · pro 16 ·
+coaching 16 per month) · EVO free chat 10 msgs/day · meal planner caps 3/1, 6/10, 8/50 ·
+saved results 3/50/200 · refund 7 days if no paid feature used.
 
 Number grammar (AR): after 868 / 8,162 (compounds ending 11–99) the counted noun is singular
 accusative: "868+ تمرينًا", "8,162+ صنفًا غذائيًا". After 8: "8 أدوات".
@@ -215,10 +220,14 @@ accusative: "868+ تمرينًا", "8,162+ صنفًا غذائيًا". After 8: 
 
 ## 5. Approved claims register
 
-**Approved (backed by code/tests):** library counts; tier limits and prices; 2 free generations
-for every visitor with no signup; plans stay on-device without an account, saved + synced with a
-free account; only successful generations count; pool resets on the 1st (UTC); swaps reset
-Mondays; 7-day refund if no paid feature used; payment methods (PayPal automatic, InstaPay/
+**Approved (backed by code/tests):** library counts; tier limits and prices; AI plan generation
+is a paid subscriber feature (Premium and above — free members/guests get an honest 402 with the
+subscribe CTA; the pages, calculators, manual planners, libraries and EVO chat stay free);
+manual meal planning free for everyone; only successful generations count; generation quota
+0/4/8/8 (free/premium/pro/coaching per month) + unified swap quota 0/8/16/16 (monthly,
+success-only — `memberships.ts`); quotas renew with the SUBSCRIPTION cycle (anchored to the
+oldest active paid subscription's start date; calendar-month fallback when no anchor);
+7-day refund if no paid feature used; payment methods (PayPal automatic, InstaPay/
 Vodafone Cash manual, reviewed within 24 h); PWA installable; data access controlled at the
 database level (RLS); EVO answers from the platform blog with links; EVO memory free with an
 account; weekly knowledge distillation from anonymized platform plans.
@@ -231,7 +240,10 @@ account; weekly knowledge distillation from anonymized platform plans.
 - "المنصة الأولى" / "the leading platform" → aspirational vision phrased as ambition, not fact.
 - "Best platform / أفضل منصة", "#1", invented user counts, invented review scores.
 - Time-to-result promises ("see abs in 30 days").
-- "5 generations per day" (stale) → unified pool: 2/month free visitors.
+- "5 generations per day" (stale) and every free-visitor generation claim ("2 free
+  generations/month, no signup", "free trial", "مجانًا للجميع" next to AI generation) →
+  generation is subscriber-only (free 0/month — `memberships.ts`, the 2026-11-14 orders +
+  §8 completion order).
 - "Nothing is saved" for AI planners (stale) → plans persist on device/account.
 - Water tracker "Reminder" (no reminder feature exists) → "daily hydration goal & log".
 
