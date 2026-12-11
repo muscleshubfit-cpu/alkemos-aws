@@ -27,8 +27,10 @@ BASE="https://alkemos.com"
 PASS=0; FAIL=0; HITS=0
 ok(){ echo "PASS: $*"; PASS=$((PASS+1)); }
 bad(){ echo "FAIL: $*"; FAIL=$((FAIL+1)); }
-req(){ HITS=$((HITS+1)); curl -s -m 30 "$@"; }
+req(){ printf 'x\n' >> "${HITS_FILE:?}"; curl -s -m 30 "$@"; }
+HITS_FILE="$(mktemp)"; : > "$HITS_FILE"
 J='Content-Type: application/json'
+MD='Accept: text/markdown'
 
 echo "=== FOOTPRINT open: 0 — $(date -u +%FT%TZ) ==="
 
@@ -83,33 +85,33 @@ sleep 65
 python3 "$HERE/_mcp_rate_probe.py" && ok "rate probe passed" || bad "rate probe deviated"
 
 echo "--- 5) agent surface (WebMCP + search + cards + skills + auth.md) ---"
-sen=$(req -w '\n%{http_code}' "$BASE/.well-known/search?q=protein")
+sen=$(req -H "$MD" -w '\n%{http_code}' "$BASE/.well-known/search?q=protein")
 scode=$(echo "$sen" | tail -1); sbody=$(echo "$sen" | head -n -1)
 [ "$scode" = "200" ] && ok "/.well-known/search EN 200" || bad "search EN: $scode"
 head1=$(printf '%s' "$sbody" | head -1)
 case "$head1" in '# Search results for: "protein"'*) ok "search header contract EN";; *) bad "search header EN: $head1";; esac
-grep -q 'agent:method' <<<"$sbody" && ok "agent:method tag present" || bad "agent:method missing"
+grep -q 'agent:method' <<<"$(req "$BASE/")" && grep -q 'agent:documentation' <<<"$(req "$BASE/")" && ok "agent:method/agent:documentation meta tags on / " || bad "agent: method/documentation tags missing"
 saq='%D8%A8%D8%B1%D9%88%D8%AA%D9%8A%D9%86'
-sar=$(req -w '\n%{http_code}' "$BASE/.well-known/search?q=$saq")
+sar=$(req -H "$MD" -w '\n%{http_code}' "$BASE/.well-known/search?q=$saq")
 sacode=$(echo "$sar" | tail -1); sabody=$(echo "$sar" | head -n -1)
 [ "$sacode" = "200" ] && ok "search AR (بروتين) 200" || bad "search AR: $sacode"
 case "$(printf '%s' "$sabody" | head -1)" in '# Search results for: "بروتين"'*) ok "search header contract AR";; *) bad "search header AR: $(printf '%s' "$sabody" | head -1)";; esac
-nres=$(printf '%s' "$sabody" | grep -c '^1\. ' || true)
+nres=$(printf '%s' "$sabody" | grep -c '^- \[' || true)
 [ "${nres:-0}" -ge 1 ] 2>/dev/null && ok "AR search returned results" || echo "NOTE: AR result count marker not counted (inspect manually)"
 card=$(req -o /dev/null -w '%{http_code}' "$BASE/.well-known/mcp/server-card.json")
 [ "$card" = "200" ] && ok "server card 200" || bad "server card: $card"
 idx=$(req "$BASE/.well-known/agent-skills/index.json")
 iok=$(echo "$idx" | jq -r 'if type=="object" then "obj" else "other" end' 2>/dev/null)
-skillpath=$(echo "$idx" | jq -r '(.skills[0].path? // .[0].path? // .skills[0]? // .[0]? // empty)' 2>/dev/null | head -1)
+skillurl=$(echo "$idx" | jq -r '.skills[0].url // empty' 2>/dev/null)
 [ "$iok" = "obj" ] && ok "agent-skills index.json valid" || bad "agent-skills index: $iok"
-sk=$(req -o /dev/null -w '%{http_code}' "$BASE/.well-known/agent-skills/${skillpath}SKILL.md")
-[ "$sk" = "200" ] && ok "SKILL.md 200 ($skillpath)" || bad "SKILL.md: $sk"
+sk=$(req -o /dev/null -w '%{http_code}' "$skillurl")
+[ "$sk" = "200" ] && ok "SKILL.md 200 ($skillurl)" || bad "SKILL.md: $sk ($skillurl)"
 am=$(req -o /dev/null -w '%{http_code}' "$BASE/auth.md")
 [ "$am" = "200" ] && ok "auth.md 200" || bad "auth.md: $am"
 
 echo "--- 6) WAF (legal two 200; sensitive blocked 403) ---"
 w1=$(req -o /dev/null -w '%{http_code}' "$BASE/auth.md"); [ "$w1" = "200" ] || bad "auth.md waf: $w1"
-w2=$(req -o /dev/null -w '%{http_code}' "$BASE/.well-known/agent-skills/${skillpath}SKILL.md"); [ "$w2" = "200" ] || bad "SKILL waf: $w2"
+w2=$(req -o /dev/null -w '%{http_code}' "$skillurl"); [ "$w2" = "200" ] || bad "SKILL waf: $w2"
 rmd=$(req -o /dev/null -w '%{http_code}' "$BASE/closure-battery-probe.md")
 [ "$rmd" = "403" ] && ok "random .md -> 403" || bad "random .md: $rmd"
 renv=$(req -o /dev/null -w '%{http_code}' "$BASE/.env")
@@ -131,6 +133,6 @@ grep -q 'Content-Signal: ai-train=no, search=yes, ai-input=yes' <<<"$rb" \
   && ok "Content-Signal: ai-train=no, search=yes, ai-input=yes" \
   || bad "Content-Signal line missing/changed"
 
-echo "=== FOOTPRINT close: $HITS requests — $(date -u +%FT%TZ) ==="
+echo "=== FOOTPRINT close: $(wc -l < "$HITS_FILE" | tr -d ' ') requests — $(date -u +%FT%TZ) ==="
 echo "BATTERY RESULT: PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

@@ -20,14 +20,24 @@ import time
 
 HOST = "alkemos.com"
 N = 65
-PACE = 0.33
+# Deterministic pacing: sleep 0.05s + RTT (measured 0.27-0.8s) => cycle
+# 0.32-0.85s => 61 requests in 20-52s: always inside the first-request-
+# aligned 60s window, and the request rate (1.2-3.1/s) stays under the
+# Cloudflare /api/* edge rule (50/10s = 5/s) so only the app-level 60/min
+# cap is exercised. Slower pacings (0.33s) measured able to straddle the
+# window edge on a far colo and miss the 429 — see the closure report.
+# The probe prints its span + per-request latency as evidence.
+PACE = 0.05
 
 
 def main():
     conn = http.client.HTTPSConnection(HOST, 443, timeout=20)
     results = []
+    durs = []
+    t0 = time.time()
     try:
         for i in range(1, N + 1):
+            ts = time.time()
             body = json.dumps({"jsonrpc": "2.0", "id": i, "method": "ping"})
             conn.request(
                 "POST",
@@ -40,11 +50,17 @@ def main():
             )
             r = conn.getresponse()
             payload = r.read()
+            durs.append(time.time() - ts)
             results.append((i, r.status, r.getheader("Retry-After"), len(payload)))
             if i < N:
                 time.sleep(PACE)
     finally:
         conn.close()
+    span = time.time() - t0
+    print(
+        f"probe span={span:.1f}s avg-req={sum(durs)/len(durs):.3f}s "
+        f"min={min(durs):.3f} max={max(durs):.3f} (single stable identity)"
+    )
 
     first_429 = next((i for i, s, _, _ in results if s == 429), None)
     for i, status, retry, ln in results:

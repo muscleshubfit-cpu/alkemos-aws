@@ -57,7 +57,15 @@ def client():
 
 
 def fetch_cf_v4():
-    with urllib.request.urlopen(CF_V4_URL, timeout=20) as r:
+    req = urllib.request.Request(
+        CF_V4_URL,
+        headers={
+            # www.cloudflare.com 403s the default python-urllib UA (measured
+            # 2026-12-12); curl works — send a curl-like UA.
+            "User-Agent": "curl/8.14.1"
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
         ranges = [ln.strip() for ln in r.read().decode().splitlines() if ln.strip()]
     if len(ranges) < 10:
         sys.exit(f"FATAL: Cloudflare list implausible ({len(ranges)} ranges) — aborting")
@@ -97,7 +105,8 @@ def put(c, rules, label):
 
 def normalize(rules):
     return sorted(
-        (r["fromPort"], r["toPort"], r["protocol"], tuple(r["cidrs"])) for r in rules
+        (r["fromPort"], r["toPort"], r["protocol"], tuple(sorted(r["cidrs"])))
+        for r in rules
     )
 
 
