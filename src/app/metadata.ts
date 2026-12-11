@@ -136,6 +136,8 @@ export const metadata: Metadata = {
     "agent:endpoint": "https://alkemos.com/.well-known/search?q={query}",
     "agent:instructions":
       "Use this search API to find relevant content across this site (foods, exercises, programs, tools, plans, pricing) with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown with source URLs.",
+    "agent:method": "GET",
+    "agent:documentation": "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/",
   },
 };
 

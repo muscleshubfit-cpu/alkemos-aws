@@ -145,16 +145,18 @@ describe("agent-search — unified search", () => {
 });
 
 describe("agent-search — markdown formatter", () => {
-  it("renders the Markdown search contract (EN)", () => {
+  it("renders the Search-for-Agents scanner heading contract (EN)", () => {
     const search = searchAll("chicken breast");
     const md = formatAgentSearchMarkdown(search, "en");
-    expect(md).toContain("# Alkemos search results for");
+    // The SKILL.md law: the body must START with `# Search results for: "<q>"`.
+    expect(md.startsWith(`# Search results for: "chicken breast"`)).toBe(true);
     expect(md).toContain("](https://alkemos.com/");
   });
 
-  it("renders the Markdown search contract (AR)", () => {
+  it("keeps the scanner heading verbatim in Arabic mode + translated subtitle", () => {
     const search = searchAll("صدور الدجاج");
     const md = formatAgentSearchMarkdown(search, "ar");
+    expect(md.startsWith(`# Search results for: "صدور الدجاج"`)).toBe(true);
     expect(md).toContain("نتائج البحث في Alkemos");
     expect(md).toContain("](https://alkemos.com/ar/");
   });

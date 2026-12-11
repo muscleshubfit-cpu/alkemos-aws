@@ -1,4 +1,7 @@
-# Alkemos — auth for AI agents
+# auth.md — Alkemos agent authentication
+
+(Standard auth.md discovery file — the H1 carries the protocol name;
+this site's policy is below in prose.)
 
 Alkemos (alkemos.com) is a bilingual (English/Arabic) fitness & nutrition
 platform. This file tells agents how authentication works on this site.

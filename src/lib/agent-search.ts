@@ -493,10 +493,15 @@ export function formatAgentSearchMarkdown(
   lang: AgentSearchLang = "en",
 ): string {
   const ar = lang === "ar";
-  const header = ar
-    ? `# نتائج البحث في Alkemos عن «${search.query}»`
-    : `# Alkemos search results for "${search.query}"`;
-  const lines: string[] = [header, ""];
+  // The heading format is the Search-for-Agents scanner contract (the
+  // SKILL.md law): the body MUST start with `# Search results for: "<q>"`
+  // (and/or an Accept-Query header) so agents can tell results from an
+  // ordinary page — keep it verbatim in both languages, with a translated
+  // subtitle beneath for the Arabic surface.
+  const lines: string[] = [`# Search results for: "${search.query}"`];
+  if (ar) {
+    lines.push(`نتائج البحث في Alkemos عن «${search.query}»`);
+  }
   lines.push(
     ar
       ? `وُجد ${search.count} نتيجة عبر الأطعمة والتمارين والبرامج والأدوات والخطط والصفحات. المصدر: alkemos.com`
