@@ -530,6 +530,40 @@ RULES, not the zone setting, are the source):
   updated in the same commit (§3.8) — a code-only cache change that
   contradicts this rule is a documentation defect.
 
+### Origin lockdown — Cloudflare-only ingress (Phase 576 final closure, 2026-12-12)
+
+The production origin (Lightsail `alkemos-test`, eu-north-1) accepts
+website traffic through Cloudflare ONLY. The Lightsail firewall
+(`put_instance_public_ports`) holds exactly:
+
+| Port | Protocol | Allowed sources | Purpose |
+|---|---|---|---|
+| 22 | tcp | `0.0.0.0/0` | SSH — GitHub Actions deploys + owner access (unchanged by design) |
+| 80 | tcp | Cloudflare IPv4 ranges (`https://www.cloudflare.com/ips-v4` — 15 CIDRs, fetched live at apply time) | HTTP→HTTPS redirect via the edge |
+| 443 | tcp | Cloudflare IPv4 ranges (same list) | all site + API traffic via the edge |
+
+- **Why:** closes the residual path documented in the corrective report
+  §12.4 — an attacker bypassing Cloudflare straight to the origin IP
+  could spoof `CF-Connecting-IP` and bypass the edge (WAF, rate limits,
+  cache). Direct-to-origin on 80/443 from any other address now times
+  out at the firewall (measured before AND after — see the closure report).
+- **No IPv6 ingress surface:** the instance has no IPv6 address, so the
+  IPv6 list needs no rules; the edge reaches the origin over IPv4.
+- **Deploy compatibility (proven on real runs, not assumed):** SSH
+  deploys are untouched; `deploy-aws.yml` verify battery rides Cloudflare
+  (`/api/*` is DYNAMIC at the edge, so build-info still measures the
+  origin); `caddy-edge-activate.yml` verifies server-side over the same
+  SSH session (loopback `--resolve alkemos.com:443:127.0.0.1`).
+- **Recovery (documented BEFORE applying, per the owner's order):** one
+  `put_instance_public_ports` call restores the previous state; the
+  exact payload is printed by `scripts/ops/origin_lockdown.py` before
+  any change and is reproducible via `scripts/ops/origin_lockdown.py
+  revert` (or the Lightsail console). Port 22 stays open throughout, so
+  server access is never lost even in the worst case.
+- **Source of truth for the range list:** `https://www.cloudflare.com/ips-v4`
+  at apply time. A future change to that list is an infra owner decision
+  — re-run the apply subcommand to refresh the rules.
+
 ---
 
 ## 11. Authentication & Authorization Summary

@@ -97,6 +97,21 @@ scripts/qa/**/__pycache__/
 #   2026-10-26 — the single guarded lifecycle instrument of the Test-Accounts Channel; hit the
 #   same /scripts/* blanket trap as geo/ and vercel/ — exception added in the same frame)
 !/scripts/legacy-msa-patches/
+!/scripts/ops/
+scripts/ops/**/__pycache__/
+#   scripts/ops/ → infrastructure operations scripts (PHASE-576-FINAL-CLOSURE
+#   2026-12-12): ops/origin_lockdown.py — the Lightsail origin firewall
+#   apply/revert/status instrument for the Cloudflare-only ingress lockdown
+#   documented in SECURITY.md §10; hit the same /scripts/* blanket trap as
+#   geo/ — exception added in the same frame.
+!/scripts/live-verify/
+scripts/live-verify/**/__pycache__/
+#   scripts/live-verify/ → the committed live-verification battery family
+#   (AGENTS §12.5.1 evidence law — an entry citing evidence must point at a
+#   committed path): phase-576-final-closure.sh + its probes (_mcp_rate_probe.py
+#   stable-identity 60/min proof, _cf_edge_rule_probe.sh behavioral probe for
+#   the legacy dashboard /api/* rule); hit the same /scripts/* blanket trap —
+#   exception added in the same frame.
 !/scripts/check-stale-refs.sh
 !/scripts/migration_audit.py
 !/scripts/docs_parity.py

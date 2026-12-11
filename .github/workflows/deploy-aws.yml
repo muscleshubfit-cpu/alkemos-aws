@@ -46,10 +46,13 @@ name: Deploy to AWS origin (alkemos)
 # Post-deploy verify battery (plan ملحق و step 9, automated): job
 # `verify` runs (A) server-side checks over SSH (PM2 table, RAM/swap,
 # disk, direct :3000 probes, shared/.env key NAMES) and (B) edge checks
-# from the runner against Caddy :443 via --resolve alkemos.com:<ip>
-# (tls-internal — no DNS needed): bilingual pages, login page,
-# build-info SHA, sitemaps, the 7 security headers, Cache-Control
-# parity (images/brand/sw.js/_next/static), Arabic og-image generation
+# from the runner THROUGH Cloudflare (the real user path — since the
+# Phase 576 final closure the Lightsail firewall accepts 80/443 from
+# Cloudflare's published ranges only, so a runner cannot reach the
+# origin directly anymore): bilingual pages, login page, build-info
+# SHA (/api/* is DYNAMIC at the edge — uncached origin truth),
+# sitemaps, the 7 security headers, Cache-Control parity
+# (images/brand/sw.js/_next/static), Arabic og-image generation
 # (Satori+Harfbuzz — the memory-spike path), an anonymous SSE chat
 # probe (no 5xx), and www/http redirects.
 #
@@ -513,7 +516,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      EDGE_HOST: ${{ secrets.AWS_DEPLOY_HOST }}
       RELEASE_SHA: ${{ github.sha }}
     steps:
       # -------- A. server-side (SSH → host vitals + direct :3000) ------
@@ -544,14 +546,17 @@ jobs:
               echo "  $p -> $code"
             done
 
-      # -------- B. edge-side (runner → Caddy :443, tls-internal) --------
-      - name: B) Edge checks (from the runner via SNI resolve)
+      # -------- B. edge-side (runner → Cloudflare → Caddy origin) --------
+      # Phase 576 final closure: the Lightsail firewall accepts 80/443
+      # from Cloudflare's published ranges ONLY, so the battery rides the
+      # real user path. /api/* is excluded from every cache rule (DYNAMIC)
+      # — build-info and the SSE/og-image probes still measure the origin.
+      - name: B) Edge checks (from the runner through Cloudflare)
         run: |
           set -u
-          H="$EDGE_HOST"
           S="$RELEASE_SHA"
           BASE="https://alkemos.com"
-          R() { curl -sk --resolve "alkemos.com:443:$H" -m 30 "$@"; }
+          R() { curl -s -m 30 "$@"; }
           pass=0; fail=0
           ok()  { echo "PASS: $1"; pass=$((pass+1)); }
           bad() { echo "FAIL: $1"; fail=$((fail+1)); }
@@ -601,7 +606,15 @@ jobs:
           for h in X-Content-Type-Options X-Frame-Options Referrer-Policy Strict-Transport-Security Permissions-Policy Content-Security-Policy Content-Security-Policy-Report-Only; do
             grep -qi "^$h:" /tmp/hdrs && ok "header $h present" || bad "header $h MISSING"
           done
-          if grep -qi '^server:' /tmp/hdrs; then bad "Server header exposed"; else ok "Server header hidden"; fi
+          if grep -qi '^server:' /tmp/hdrs; then
+            srv="$(tr -d '\r' < /tmp/hdrs | awk -F': ' 'tolower($1)=="server"{print tolower($2)}' | head -1)"
+            case "$srv" in
+              cloudflare|"") ok "Server header hidden at origin (edge stamps server: cloudflare — expected via CF)" ;;
+              *) bad "Server header exposed: $srv" ;;
+            esac
+          else
+            ok "Server header hidden"
+          fi
 
           echo "== Cache-Control parity with the documented edge policy =="
           cc() { R -I "$BASE$1" | tr -d '\r' | awk -F': ' 'tolower($1)=="cache-control"{print $2}'; }
@@ -631,7 +644,7 @@ jobs:
           fi
 
           echo "== SSE chat endpoint (anonymous POST — AI provider keys may be absent) =="
-          code=$(curl -sk --resolve "alkemos.com:443:$H" -m 40 -o /tmp/sse -w '%{http_code}' \
+          code=$(curl -s -m 40 -o /tmp/sse -w '%{http_code}' \
             -X POST -H 'Content-Type: application/json' \
             -d '{"message":"deploy battery ping"}' "$BASE/api/ai/chat" 2>/dev/null || true)
           [ -n "$code" ] || code=000
@@ -651,12 +664,12 @@ jobs:
           esac
 
           echo "== redirects =="
-          www=$(curl -sk --resolve "www.alkemos.com:443:$H" -o /dev/null -w '%{http_code} %{redirect_url}' -m 20 "https://www.alkemos.com/")
+          www=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -m 20 "https://www.alkemos.com/")
           case "$www" in
             308*alkemos.com*|301*alkemos.com*|302*alkemos.com*) ok "www -> apex redirect ($www)" ;;
             *) bad "www redirect : $www" ;;
           esac
-          httpred=$(curl -s --resolve "alkemos.com:80:$H" -o /dev/null -w '%{http_code} %{redirect_url}' -m 20 "http://alkemos.com/")
+          httpred=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -m 20 "http://alkemos.com/")
           case "$httpred" in
             30*https://alkemos.com*) ok "http -> https redirect ($httpred)" ;;
             *) bad "http redirect : $httpred" ;;

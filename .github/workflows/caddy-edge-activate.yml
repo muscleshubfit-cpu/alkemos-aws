@@ -30,12 +30,16 @@ name: Caddy edge activation (alkemos)
 #   5. `sudo install -m 0644` + `sudo systemctl reload caddy` +
 #      `systemctl is-active` (a failed reload keeps the old config
 #      serving — caddy keeps the last good config on error).
-#   6. Post-activation verification DIRECT TO ORIGIN (--resolve →
-#      Caddy :443, bypasses Cloudflare cache so it measures the change
-#      itself): mainstream-browser Accept-Encoding → `content-encoding:
-#      br` for /_next/static (was gzip), gzip-only clients still get
-#      gzip, `Vary: Accept-Encoding` present, CSP-Report-Only free of
-#      va.vercel-scripts.com, bilingual smoke 200s.
+#   6. Post-activation verification SERVER-SIDE in the same SSH
+#      session (--resolve → 127.0.0.1:443 — still direct to Caddy and
+#      still bypassing the Cloudflare cache, so it measures the change
+#      itself). Moved off the runner at the Phase 576 final closure:
+#      the Lightsail firewall now accepts 80/443 from Cloudflare's
+#      published ranges only, so a runner can no longer reach the
+#      origin directly. Checks unchanged: mainstream Accept-Encoding →
+#      `content-encoding: br` for /_next/static (was gzip), gzip-only
+#      clients still get gzip, `Vary: Accept-Encoding` present,
+#      CSP-Report-Only free of va.vercel-scripts.com, bilingual smoke.
 #
 # ROLLBACK (documented §5 of the governing report):
 #   sudo cp /etc/caddy/Caddyfile.backup-<timestamp> /etc/caddy/Caddyfile \
@@ -116,16 +120,55 @@ jobs:
           fi
           if sudo cmp -s /etc/caddy/Caddyfile /srv/alkemos/current/deploy/Caddyfile; then
             echo "already identical — idempotent no-op (no backup, no install, no reload)"
-            exit 0
+          else
+            BACKUP="/etc/caddy/Caddyfile.backup-$(date +%Y%m%d%H%M%S)"
+            sudo cp /etc/caddy/Caddyfile "$BACKUP"
+            echo "backup of previous edge config: $BACKUP"
+            sudo install -m 0644 /srv/alkemos/current/deploy/Caddyfile /etc/caddy/Caddyfile
+            sudo systemctl reload caddy
+            sleep 1
+            sudo systemctl is-active caddy
+            echo "§5 DONE: edge config installed + caddy reloaded"
           fi
-          BACKUP="/etc/caddy/Caddyfile.backup-$(date +%Y%m%d%H%M%S)"
-          sudo cp /etc/caddy/Caddyfile "$BACKUP"
-          echo "backup of previous edge config: $BACKUP"
-          sudo install -m 0644 /srv/alkemos/current/deploy/Caddyfile /etc/caddy/Caddyfile
-          sudo systemctl reload caddy
-          sleep 1
-          sudo systemctl is-active caddy
-          echo "§5 DONE: edge config installed + caddy reloaded"
+
+          # ---- post-activation verification, SERVER-SIDE in this same SSH
+          # session (direct to Caddy on 127.0.0.1 — still bypasses the
+          # Cloudflare cache, so it measures the change itself). Moved off
+          # the runner at the Phase 576 final closure: the Lightsail
+          # firewall now accepts 80/443 from Cloudflare's ranges only.
+          base="https://alkemos.com"
+          R="--resolve alkemos.com:443:127.0.0.1"
+          CHUNK="$(curl -s $R "$base/" | grep -oE '/_next/static/chunks/[a-z0-9_.-]+\.js' | head -1 || true)"
+          if [ -z "$CHUNK" ]; then echo "FATAL: no /_next/static chunk found on the homepage"; exit 1; fi
+          echo "probe chunk: $CHUNK"
+          ENC="$(curl -s $R -o /dev/null -D - -H 'Accept-Encoding: gzip, deflate, br, zstd' "$base$CHUNK" | tr -d '\r' | awk 'tolower($1)=="content-encoding:"{print tolower($2)}')"
+          if [ "$ENC" != "br" ]; then echo "FAIL: mainstream-AE content-encoding is '$ENC' (expected br)"; exit 1; fi
+          echo "OK  1/6 /_next/static serves brotli to mainstream browsers (was gzip)"
+          ENC2="$(curl -s $R -o /dev/null -D - -H 'Accept-Encoding: gzip' "$base$CHUNK" | tr -d '\r' | awk 'tolower($1)=="content-encoding:"{print tolower($2)}')"
+          if [ "$ENC2" != "gzip" ]; then echo "FAIL: gzip-only content-encoding is '$ENC2' (expected gzip)"; exit 1; fi
+          echo "OK  2/6 gzip-only clients still get gzip"
+          if curl -s $R -o /dev/null -D - -H 'Accept-Encoding: br' "$base$CHUNK" | tr -d '\r' | grep -qi '^vary:.*accept-encoding'; then
+            echo "OK  3/6 Vary: Accept-Encoding present"
+          else
+            echo "FAIL: Vary: Accept-Encoding missing on /_next/static"; exit 1
+          fi
+          if curl -s $R -o /dev/null -D - "$base$CHUNK" | tr -d '\r' | grep -qi '^cache-control:.*immutable'; then
+            echo "OK  4/6 cache-control immutable preserved"
+          else
+            echo "FAIL: immutable cache-control missing"; exit 1
+          fi
+          CSP="$(curl -s $R -o /dev/null -D - "$base/" | tr -d '\r' | grep -i '^content-security-policy-report-only:' || true)"
+          if [ -z "$CSP" ]; then echo "FAIL: CSP-Report-Only header absent"; exit 1; fi
+          if echo "$CSP" | grep -q 'va.vercel-scripts.com'; then
+            echo "FAIL: va.vercel-scripts.com still present in CSP-Report-Only"; exit 1
+          fi
+          echo "OK  5/6 CSP-Report-Only free of va.vercel-scripts.com"
+          for p in / /ar /tools /ar/tools /blog /ar/blog /coaching /ar/coaching /api/build-info; do
+            CODE="$(curl -s $R -o /dev/null -w '%{http_code}' "$base$p")"
+            if [ "$CODE" != "200" ]; then echo "FAIL: $p → $CODE (server-side loopback)"; exit 1; fi
+          done
+          echo "OK  6/6 bilingual smoke 9/9 → 200 (server-side, direct to Caddy)"
+          echo "=== §5 VERIFIED ON THE LIVE ORIGIN (server-side loopback) ==="
           EOS
           echo "staged $RUNNER_TEMP/edge5.sh"
 
@@ -221,59 +264,3 @@ jobs:
           echo "FATAL: could not activate via Lightsail temporary SSH (both attempts failed)"
           exit 1
 
-      - name: Verify the live edge DIRECT TO ORIGIN (bypasses Cloudflare cache)
-        if: inputs.dry_run != true
-        env:
-          ORIGIN_IP: ${{ secrets.AWS_DEPLOY_HOST }}
-        run: |
-          set -euo pipefail
-          base="https://alkemos.com"
-          R="--resolve alkemos.com:443:${ORIGIN_IP}"
-          # a real /_next/static chunk URL from the served homepage
-          CHUNK="$(curl -s $R "$base/" | grep -oE '/_next/static/chunks/[a-z0-9_.-]+\.js' | head -1 || true)"
-          if [ -z "$CHUNK" ]; then echo "FATAL: no /_next/static chunk found on the homepage"; exit 1; fi
-          echo "probe chunk: $CHUNK"
-
-          # GET with header dump (-D - -o /dev/null): for Caddy file_server
-          # precompressed the negotiated Content-Encoding is authoritative on GET
-          # responses (HEAD behavior varies by version — measured caution).
-
-          # 1) mainstream browsers (gzip, deflate, br, zstd) must now get brotli (was gzip — the §2-ب measured defect)
-          ENC="$(curl -s $R -o /dev/null -D - -H 'Accept-Encoding: gzip, deflate, br, zstd' "$base$CHUNK" | tr -d '\r' | awk 'tolower($1)=="content-encoding:"{print tolower($2)}')"
-          if [ "$ENC" != "br" ]; then echo "FAIL: mainstream-AE content-encoding is '$ENC' (expected br)"; exit 1; fi
-          echo "OK  1/6 /_next/static serves brotli to mainstream browsers (was gzip)"
-
-          # 2) gzip-only clients must still receive gzip (precompressed fallback)
-          ENC2="$(curl -s $R -o /dev/null -D - -H 'Accept-Encoding: gzip' "$base$CHUNK" | tr -d '\r' | awk 'tolower($1)=="content-encoding:"{print tolower($2)}')"
-          if [ "$ENC2" != "gzip" ]; then echo "FAIL: gzip-only content-encoding is '$ENC2' (expected gzip)"; exit 1; fi
-          echo "OK  2/6 gzip-only clients still get gzip"
-
-          # 3) explicit Vary (caddy 2.8 does not add it on its own — P1-4 note)
-          if curl -s $R -o /dev/null -D - -H 'Accept-Encoding: br' "$base$CHUNK" | tr -d '\r' | grep -qi '^vary:.*accept-encoding'; then
-            echo "OK  3/6 Vary: Accept-Encoding present"
-          else
-            echo "FAIL: Vary: Accept-Encoding missing on /_next/static"; exit 1
-          fi
-
-          # 4) immutable cache-control preserved inside the new handle
-          if curl -s $R -o /dev/null -D - "$base$CHUNK" | tr -d '\r' | grep -qi '^cache-control:.*immutable'; then
-            echo "OK  4/6 cache-control immutable preserved"
-          else
-            echo "FAIL: immutable cache-control missing"; exit 1
-          fi
-
-          # 5) CSP-Report-Only must be free of the dead Vercel entry (P0-ب)
-          CSP="$(curl -s $R -o /dev/null -D - "$base/" | tr -d '\r' | grep -i '^content-security-policy-report-only:' || true)"
-          if [ -z "$CSP" ]; then echo "FAIL: CSP-Report-Only header absent"; exit 1; fi
-          if echo "$CSP" | grep -q 'va.vercel-scripts.com'; then
-            echo "FAIL: va.vercel-scripts.com still present in CSP-Report-Only"; exit 1
-          fi
-          echo "OK  5/6 CSP-Report-Only free of va.vercel-scripts.com"
-
-          # 6) bilingual smoke through the new config, direct to origin
-          for p in / /ar /tools /ar/tools /blog /ar/blog /coaching /ar/coaching /api/build-info; do
-            CODE="$(curl -s $R -o /dev/null -w '%{http_code}' "$base$p")"
-            if [ "$CODE" != "200" ]; then echo "FAIL: $p → $CODE (direct to origin)"; exit 1; fi
-          done
-          echo "OK  6/6 bilingual smoke 9/9 → 200 (direct to origin)"
-          echo "=== §5 VERIFIED ON THE LIVE ORIGIN ==="
