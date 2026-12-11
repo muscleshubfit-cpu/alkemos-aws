@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "alkemos-agent-guide",
+      "type": "skill",
+      "description": "How to search Alkemos (alkemos.com) as an AI agent: the Search-for-Agents endpoint, the read-only MCP tools, bilingual citation rules and the no-medical-advice policy.",
+      "url": "https://alkemos.com/.well-known/agent-skills/alkemos-agent-guide/SKILL.md",
+      "sha256": "498068a07b641b6cd34a77db1c58c9d78a2d332b83bcb507c224edde6e16d164"
+    }
+  ]
+}

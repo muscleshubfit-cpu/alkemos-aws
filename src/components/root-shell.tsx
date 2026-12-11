@@ -8,6 +8,7 @@ import { ReferralCookieChecker } from "@/components/ReferralCookieChecker";
 import { CoachSlugClaimer } from "@/components/CoachSlugClaimer";
 import { CookieConsent } from "@/components/CookieConsent";
 import { EvoWidgetLazy } from "@/components/EvoWidgetLazy";
+import { WebMcpTools } from "@/components/webmcp-tools";
 import { getOrganizationSchema, getWebSiteSchema, jsonLd } from "@/lib/seo";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "";
@@ -233,6 +234,11 @@ export default function RootShell({
         />
         <ReferralCookieChecker />
         <CookieConsent initialLang={lang} />
+        {/* AGENT-READINESS (Phase 576, 2026-12-11): registers the site's
+            read-only WebMCP tools with in-browser modelContext hosts
+            (Chrome AI / in-browser assistants). Feature-detected no-op
+            in browsers without the API — zero render output. */}
+        <WebMcpTools />
         <I18nProvider urlLocale={lang}>
           <AuthProvider>
             {/* COACH ATTRIBUTION (0033) — claims a coach-signup cookie for

@@ -822,6 +822,41 @@ a 7-day conditional refund (no-features-used, ledger-based —
   manual rails keep the exact locked EGP transfer figure. Governing report:
   `docs/DUAL-CURRENCY-DISPLAY-2026-11-13.md`
 
+### AI-agent surface — read-only agent tools (agent readiness)
+
+What it is: the machine-facing surface that lets AI agents (search
+assistants, IDE agents, in-browser assistants) DISCOVER and QUERY the
+platform's public data without scraping pages — shipped first-party with
+no third-party service (Phase 576; governing report:
+`docs/archive/CLOUDFLARE-AGENT-READINESS-2026-12-11.md`):
+
+- `/.well-known/search?q=…` — the "Search for Agents" endpoint: one
+  query, Markdown (or JSON by `Accept`) results across foods,
+  exercises, programs, tools, plans and pages, every row with its
+  English + Arabic source URL. Backed by `src/lib/agent-search.ts`
+  (local data only — no DB, no egress).
+- `POST /api/mcp` — a stateless MCP server (JSON-RPC 2.0, streamable
+  http) with read-only tools (`search_foods`, `get_food`,
+  `search_exercises`, `get_programs`, `get_diet_plans`,
+  `get_memberships`, `get_tools`, `search_site`, `get_llms_index`);
+  definitions + dispatch in `src/lib/mcp-server.ts`. **Every tool is
+  `readOnlyHint` — there is no write surface and no member action**
+  (purchases, plan generation and diary stay on the authenticated
+  website, as declared in `/auth.md`).
+- Discovery family: `/.well-known/mcp/server-card.json` (+ the
+  `server-cards.json` / `mcp.json` aliases), `/.well-known/api-catalog`
+  (RFC 9727 linkset), `/.well-known/agent-skills/index.json` +
+  `SKILL.md` (how to use the tools + citation rules), the `Link`
+  response header on every public page (RFC 8288), the
+  `agent:endpoint`/`agent:instructions` meta pair, and the
+  `Content-Signal` line in `robots.txt`.
+- In-browser WebMCP: `src/components/webmcp-tools.tsx` registers the
+  same read-only search tools with `navigator.modelContext` when the
+  browser supports it (feature-detected no-op otherwise).
+
+How to use: point any MCP client at `https://alkemos.com/api/mcp`, or
+just fetch `https://alkemos.com/.well-known/search?q=protein`.
+
 ---
 
 ## 🏗️ Architecture at a glance

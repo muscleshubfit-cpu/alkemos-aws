@@ -125,6 +125,18 @@ export const metadata: Metadata = {
   //   - Noindex pages (auth, checkout, profile, (app), admin): need no
   //     canonical at all
   category: "Health & Fitness",
+  // AGENT-READINESS (Phase 576, 2026-12-11): the "Search for Agents"
+  // meta pair — the same two tags Cloudflare injects for its
+  // Search-for-Agents zones (blog.cloudflare.com/search-for-agents),
+  // served FIRST-PARTY: the endpoint below is our own
+  // /.well-known/search (rewritten to /api/agent-search) over the
+  // platform's local data. Inherited by every page that does not
+  // override `other`.
+  other: {
+    "agent:endpoint": "https://alkemos.com/.well-known/search?q={query}",
+    "agent:instructions":
+      "Use this search API to find relevant content across this site (foods, exercises, programs, tools, plans, pricing) with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown with source URLs.",
+  },
 };
 
 export const viewport: Viewport = {

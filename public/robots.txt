@@ -58,6 +58,17 @@ Allow: /api/og-image/
 Disallow: /api/
 Disallow: /preview
 
+# AGENT-READINESS (Phase 576, 2026-12-11): Content Signals
+# (contentsignals.org / IETF draft-romm-aipref-contentsignals) — the
+# site's declared preferences for AI USE of its PUBLIC content, as the
+# machine-readable robots.txt directive (all three spec fields present:
+# ai-train, search, ai-input). The values mirror the published policy
+# exactly: the unified crawl policy above allows every crawler on public
+# content, llms.txt invites citing facts with links (the GEO/AEO
+# strategy), and no noindex signal exists on any public page — so all
+# three preferences are "yes". Flipping any of them is an owner decision.
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
 # Sitemap discovery (Phase SEO-GEO-1.1 fix, 2026-09-08): GSC and Bing
 # Webmaster Tools reported "Couldn't fetch" on /sitemap-collections.xml
 # when it was ONLY discoverable via the parent /sitemap.xml index. Listing

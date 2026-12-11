@@ -84,6 +84,7 @@
 | `docs/archive/AWS-COST-AUDIT-2026-10-09.md` | AWS cost audit refresh (READ-ONLY, owner order 2026-10-09 — same order family as the 2026-10-05 audit, refresh over main 3e5f017): |
 | `docs/archive/AR-DISCOVERY-UI-SETTLE-AUDIT-2026-11-07.md` | ‡ تقرير استقرار واجهة الاكتشاف العربي (فريم 445: حاكمية URL ولغة السطح والمسجل) |
 | `docs/archive/CACHE-POLICY-AUDIT-2026-10-22.md` | تدقيق سياسة الكاش + الإصلاحات (منفذ) |
+| `docs/archive/CLOUDFLARE-AGENT-READINESS-2026-12-11.md` | فحص وتنفيذ ميزات Cloudflare Agent Readiness (المرحلة 576): إعدادات CF الحية بالدليل (خطة Free · insights مفعلة · Markdown محجوب بخطأ 1015) + Diagnostics الحي (المستوى 1: 3/15/6) + سطح وكلاء الطرف الأول المنفّذ (‎/.well-known/search + خادم MCP بـ9 أدوات قراءة-فقط + بطاقة SEP-1649 بثلاثة مسارات + api-catalog + skills + auth.md + Link + Content-Signal + WebMCP) + نتائج الاختبارات والتحقق الحي وما تعذّر بأسبابه |
 | `docs/archive/PERF-VERCEL-UNIFIED-EXECUTION-2026-11-08.md` | التنفيذ الموحد لتدقيقي 08-11 (منفذ بالكامل) |
 | `docs/archive/PERFORMANCE-AUDIT-2026-11-08.md` | تدقيق سرعة الأداء الشامل (08-11) of the live production (commit 80b1e209): 10 key pages × 2 form factors = 20 Lightho |
 | `docs/archive/VERCEL-IGNORE-STEP-ACTIVATION-2026-09-20.md` | سجل تفعيل تجاهل خطوات البناء القديمة + اختبارات A/B/C (عصر Vercel) (owner-approved per the 2026-09-19 verification report): vercel.json ` |

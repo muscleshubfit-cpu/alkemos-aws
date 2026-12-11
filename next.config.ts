@@ -204,8 +204,22 @@ const nextConfig: NextConfig = {
   // guarded on the env being present at build time.
   async rewrites() {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!supabaseUrl) return [];
+    // AGENT-READINESS (Phase 576, 2026-12-11): the .well-known agent
+    // surface is served through API routes (App Router cannot host
+    // dot-folder route groups). The PUBLIC URLs stay canonical:
+    //   /.well-known/search      → /api/agent-search (Search-for-Agents
+    //                               convention: ?q=…, Markdown by Accept)
+    //   /.well-known/api-catalog  → /api/agent-api-catalog (RFC 9727
+    //                               linkset, application/linkset+json)
+    // The static well-known files (MCP server card family + agent
+    // skills index) are served from public/.well-known/ directly.
+    const agentRewrites = [
+      { source: "/.well-known/search", destination: "/api/agent-search" },
+      { source: "/.well-known/api-catalog", destination: "/api/agent-api-catalog" },
+    ];
+    if (!supabaseUrl) return agentRewrites;
     return [
+      ...agentRewrites,
       {
         source: "/storage/v1/object/public/coach-public/:path*",
         destination: `${supabaseUrl}/storage/v1/object/public/coach-public/:path*`,
@@ -324,6 +338,28 @@ const nextConfig: NextConfig = {
             key: "Cache-Control",
             value:
               "public, max-age=0, must-revalidate, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        // AGENT-READINESS (Phase 576, 2026-12-11) — RFC 8288 Link header
+        // on every PUBLIC page response: agents that never open the HTML
+        // (HEAD-only or header-preferring clients) still discover the
+        // machine-readable surfaces — the LLM guide (llms.txt), the API
+        // catalog (RFC 9727), the MCP server card (SEP-1649) and the
+        // agent search endpoint (rel="search"). Same private-path
+        // exclusion list as the SEO-GEO-4 rule above so private surfaces
+        // emit nothing extra; the [^.]* tail keeps file paths (which have
+        // their own rules above) out.
+        source: "/((?!(?:api|admin|auth|checkout|dashboard|questionnaires|progress|plans|profile|support|referral|preview|coach|diary)(?:/|$))[^.]*)",
+        headers: [
+          {
+            key: "Link",
+            value:
+              '</llms.txt>; rel="describedby"; type="text/plain", ' +
+              '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json", ' +
+              '</.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", ' +
+              '</.well-known/search>; rel="search"; type="text/markdown"',
           },
         ],
       },

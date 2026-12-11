@@ -824,3 +824,20 @@ stays the single reference:
   (`referral_earnings.available_at`): balances exclude held amounts
   and FIFO payout unlocking honors cancellations/refunds — a
   refunded payment can never be paid out as commission.
+
+### 15.5 AI-Agent Surface (AGENT-SURFACE, Phase 576)
+
+- **Read-only by construction:** every agent-facing tool (`src/lib/mcp-server.ts`
+  + `src/lib/agent-search.ts`) queries PUBLIC catalog data only — no DB writes,
+  no auth sessions, no cookies, no PII. There is no agent path to purchase,
+  generate plans, edit accounts or touch member data; `/auth.md` declares this
+  to agents explicitly, and `/api/mcp` rejects unknown tools loudly (-32602).
+- **CORS without credentials:** `POST /api/mcp` allows browser-based agent
+  clients (`Access-Control-Allow-Origin: *`) but never sends/reads credentials —
+  the endpoint has no session surface to leak.
+- **Link header is public-only:** the RFC 8288 discovery header rides the
+  SEO-GEO-4 private-path exclusion list — private surfaces emit nothing.
+- **No secrets in the agent surface:** server card / api-catalog / skills /
+  auth.md carry public URLs only; the governing report
+  (`docs/archive/CLOUDFLARE-AGENT-READINESS-2026-12-11.md`) and the repo carry
+  zero credentials (AGENTS §3.2).
