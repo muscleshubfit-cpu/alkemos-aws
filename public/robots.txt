@@ -58,16 +58,27 @@ Allow: /api/og-image/
 Disallow: /api/
 Disallow: /preview
 
-# AGENT-READINESS (Phase 576, 2026-12-11): Content Signals
-# (contentsignals.org / IETF draft-romm-aipref-contentsignals) — the
-# site's declared preferences for AI USE of its PUBLIC content, as the
-# machine-readable robots.txt directive (all three spec fields present:
-# ai-train, search, ai-input). The values mirror the published policy
-# exactly: the unified crawl policy above allows every crawler on public
-# content, llms.txt invites citing facts with links (the GEO/AEO
-# strategy), and no noindex signal exists on any public page — so all
-# three preferences are "yes". Flipping any of them is an owner decision.
-Content-Signal: ai-train=yes, search=yes, ai-input=yes
+# AGENT-READINESS (Phase 576, 2026-12-11; CORRECTED 2026-12-11 Cairo,
+# corrective-review owner order — Phase 576 corrective review): Content
+# Signals (contentsignals.org / IETF draft-romm-aipref-contentsignals) —
+# the site's declared preferences for AI USE of its PUBLIC content, as
+# the machine-readable robots.txt directive (all three spec fields:
+# ai-train, search, ai-input; values yes/no; a missing field grants
+# nothing). The 576 first pass set all three to "yes" by reading "crawl
+# allowed" as "training allowed" — that was an assumption the owner never
+# made, and it is corrected here per the owner's directive: NO consent to
+# train AI models on Alkemos content has ever been granted (permission to
+# CRAWL is permission to index, not to train). Corrected values:
+#   - ai-train=no  — training/fine-tuning NOT permitted (rights
+#     reserved; no training license exists anywhere on the site).
+#   - search=yes   — search indexing + search results: the published
+#     crawl policy above (public content crawlable for search engines).
+#   - ai-input=yes — content as input for retrieval-grounded answers
+#     (RAG) WITH citation: llms.txt "AI usage instructions" invites
+#     exactly this (facts to cite with links — the GEO/AEO strategy).
+# Flipping any value remains an owner decision; governing corrective
+# report: docs/archive/CLOUDFLARE-AGENT-READINESS-CORRECTIVE-2026-12-11.md.
+Content-Signal: ai-train=no, search=yes, ai-input=yes
 
 # Sitemap discovery (Phase SEO-GEO-1.1 fix, 2026-09-08): GSC and Bing
 # Webmaster Tools reported "Couldn't fetch" on /sitemap-collections.xml

@@ -355,10 +355,23 @@ export async function handleAgentMcpMessage(
 }
 
 /** Entry: accepts a single JSON-RPC object or a batch array. Returns
- *  null when the whole input was notifications (→ HTTP 202). */
+ *  null when the whole input was notifications (→ HTTP 202).
+ * Corrective-review hardening (Phase-576 corrective review, 2026-12-11
+ * Cairo): batches are capped — JSON-RPC 2.0 explicitly lets servers
+ * limit batch size, and an unbounded array would let one cheap POST do
+ * unbounded sequential work (the 576 first pass had no cap). */
+export const MCP_MAX_BATCH = 64;
+
 export async function handleAgentMcpRequest(parsed: unknown): Promise<McpHttpResult> {
   if (Array.isArray(parsed)) {
     if (!parsed.length) return err(null, -32600, "Invalid Request: empty batch");
+    if (parsed.length > MCP_MAX_BATCH) {
+      return err(
+        null,
+        -32600,
+        `Invalid Request: batch of ${parsed.length} exceeds the cap of ${MCP_MAX_BATCH}`,
+      );
+    }
     const out: unknown[] = [];
     for (const m of parsed) {
       const r = await handleAgentMcpMessage(m);

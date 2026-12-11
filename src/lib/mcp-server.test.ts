@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { handleAgentMcpRequest, MCP_TOOLS } from "@/lib/mcp-server";
+import { handleAgentMcpRequest, MCP_MAX_BATCH, MCP_TOOLS } from "@/lib/mcp-server";
 
 /**
  * AGENT-READINESS (Phase 576) — behavioral tests for the stateless MCP
@@ -9,6 +9,8 @@ import { handleAgentMcpRequest, MCP_TOOLS } from "@/lib/mcp-server";
  *   - every tool is marked readOnlyHint (no write surface, ever)
  *   - unknown tools/methods fail LOUDLY with the right JSON-RPC codes
  *   - notifications produce no body (HTTP 202 at the route layer)
+ *   - batches are capped (corrective-review hardening) — an unbounded
+ *     array must never let one cheap POST do unbounded sequential work
  */
 
 const rpc = (id: number | string, method: string, params?: Record<string, unknown>) => ({
@@ -96,6 +98,23 @@ describe("mcp-server — JSON-RPC envelope", () => {
     expect(Array.isArray(body)).toBe(true);
     expect(body.length).toBe(1);
     expect((body[0] as { id: number }).id).toBe(6);
+  });
+
+  it("batch cap: a batch above the cap fails loudly (-32600), never processed", async () => {
+    const oversized = Array.from({ length: MCP_MAX_BATCH + 1 }, (_, i) => rpc(i + 1, "ping"));
+    const r = await handleAgentMcpRequest(oversized);
+    const body = r.body as { error: { code: number; message: string } };
+    expect(body.error.code).toBe(-32600);
+    expect(body.error.message).toContain(String(MCP_MAX_BATCH + 1));
+    expect(body.error.message).toContain(String(MCP_MAX_BATCH));
+  });
+
+  it("batch cap: a batch exactly at the cap still processes fully", async () => {
+    const atCap = Array.from({ length: MCP_MAX_BATCH }, (_, i) => rpc(i + 1, "ping"));
+    const r = await handleAgentMcpRequest(atCap);
+    const body = r.body as Array<{ id: number }>;
+    expect(Array.isArray(body)).toBe(true);
+    expect(body.length).toBe(MCP_MAX_BATCH);
   });
 });
 

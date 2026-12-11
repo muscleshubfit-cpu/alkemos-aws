@@ -827,8 +827,10 @@ a 7-day conditional refund (no-features-used, ledger-based —
 What it is: the machine-facing surface that lets AI agents (search
 assistants, IDE agents, in-browser assistants) DISCOVER and QUERY the
 platform's public data without scraping pages — shipped first-party with
-no third-party service (Phase 576; governing report:
-`docs/archive/CLOUDFLARE-AGENT-READINESS-2026-12-11.md`):
+no third-party service (Phase 576; hardened + content-signal corrected
+by the Phase-576 corrective review; governing reports:
+`docs/archive/CLOUDFLARE-AGENT-READINESS-2026-12-11.md` +
+`docs/archive/CLOUDFLARE-AGENT-READINESS-CORRECTIVE-2026-12-11.md`):
 
 - `/.well-known/search?q=…` — the "Search for Agents" endpoint: one
   query, Markdown (or JSON by `Accept`) results across foods,
@@ -842,14 +844,22 @@ no third-party service (Phase 576; governing report:
   definitions + dispatch in `src/lib/mcp-server.ts`. **Every tool is
   `readOnlyHint` — there is no write surface and no member action**
   (purchases, plan generation and diary stay on the authenticated
-  website, as declared in `/auth.md`).
+  website, as declared in `/auth.md`). The endpoint is guarded against
+  abuse (corrective review): a per-IP rate limit, a hard request-body
+  size cap and a JSON-RPC batch cap — constants live in the route and
+  `mcp-server.ts`; legitimate agents (initialize + tools/list + a few
+  tools/call) sit far below every cap.
 - Discovery family: `/.well-known/mcp/server-card.json` (+ the
   `server-cards.json` / `mcp.json` aliases), `/.well-known/api-catalog`
   (RFC 9727 linkset), `/.well-known/agent-skills/index.json` +
   `SKILL.md` (how to use the tools + citation rules), the `Link`
   response header on every public page (RFC 8288), the
   `agent:endpoint`/`agent:instructions` meta pair, and the
-  `Content-Signal` line in `robots.txt`.
+  `Content-Signal` line in `robots.txt` — whose values declare the
+  site's AI-content policy: search indexing allowed and
+  retrieval-grounded answers with citation allowed; **AI training NOT
+  permitted** (`ai-train=no` — no training consent exists; the value
+  is an owner decision, documented in the corrective report).
 - In-browser WebMCP: `src/components/webmcp-tools.tsx` registers the
   same read-only search tools with `navigator.modelContext` when the
   browser supports it (feature-detected no-op otherwise).

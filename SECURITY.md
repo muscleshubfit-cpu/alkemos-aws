@@ -825,19 +825,37 @@ stays the single reference:
   and FIFO payout unlocking honors cancellations/refunds — a
   refunded payment can never be paid out as commission.
 
-### 15.5 AI-Agent Surface (AGENT-SURFACE, Phase 576)
+### 15.5 AI-Agent Surface (AGENT-SURFACE, Phase 576; hardened 2026-12-11 by the Phase-576 corrective review — governing report `docs/archive/CLOUDFLARE-AGENT-READINESS-CORRECTIVE-2026-12-11.md`)
 
 - **Read-only by construction:** every agent-facing tool (`src/lib/mcp-server.ts`
   + `src/lib/agent-search.ts`) queries PUBLIC catalog data only — no DB writes,
   no auth sessions, no cookies, no PII. There is no agent path to purchase,
   generate plans, edit accounts or touch member data; `/auth.md` declares this
   to agents explicitly, and `/api/mcp` rejects unknown tools loudly (-32602).
+- **Abuse guards (corrective review):** `POST /api/mcp` enforces a per-IP
+  fixed-window rate limit (60 req/min → 429 + Retry-After, never cached), a
+  hard request-body cap of 128 KB enforced TWICE — the declared
+  `Content-Length` is checked before the body is read, and a streamed chunked
+  read is aborted the moment the cap is exceeded (→ 413) — and a JSON-RPC
+  batch cap of 64 entries (→ -32600, per the JSON-RPC 2.0 server latitude).
+  `GET /api/agent-search` (the `/.well-known/search` endpoint and the
+  in-browser WebMCP tools' endpoint) enforces its own per-IP limit (120
+  req/min → 429). A legitimate agent session (initialize + tools/list + a few
+  tools/call) sits far below every cap; limits live in the route files and
+  `mcp-server.ts` (constants exported there).
 - **CORS without credentials:** `POST /api/mcp` allows browser-based agent
   clients (`Access-Control-Allow-Origin: *`) but never sends/reads credentials —
-  the endpoint has no session surface to leak.
+  the endpoint has no session surface to leak, and no write operations exist
+  (read-only tools only; the route exports GET-405/OPTIONS/POST only).
+- **Content-Signal policy (robots.txt):** `ai-train=no, search=yes,
+  ai-input=yes` — AI training on Alkemos content is NOT permitted (no training
+  consent has ever been granted; corrected by owner order in the corrective
+  review — the 576 first pass had wrongly assumed `yes`), while search
+  indexing and retrieval-grounded answers WITH citation follow the published
+  crawl policy and `llms.txt` citation rules. Flipping any value is an owner
+  decision.
 - **Link header is public-only:** the RFC 8288 discovery header rides the
   SEO-GEO-4 private-path exclusion list — private surfaces emit nothing.
 - **No secrets in the agent surface:** server card / api-catalog / skills /
-  auth.md carry public URLs only; the governing report
-  (`docs/archive/CLOUDFLARE-AGENT-READINESS-2026-12-11.md`) and the repo carry
+  auth.md carry public URLs only; the governing reports and the repo carry
   zero credentials (AGENTS §3.2).
