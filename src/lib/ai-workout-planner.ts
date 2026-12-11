@@ -4,20 +4,21 @@
  *
  * The pure layer behind /api/ai/workout-plan-demo and the
  * /ai-workout-planner pages — the workout twin of §12.28's meal-planner
- * trial: input validation, the generation prompt, and a STRICT response
+ * demo: input validation, the generation prompt, and a STRICT response
  * validator. The route stays thin; everything here is unit-testable.
  *
  * LAWS (guarded in src/lib/__tests__/ai-workout-planner.test.ts):
  *   - GENERATION IS A PAID FEATURE (Phase 183 «البوول الموحد» retired
- *     the old IP-keyed trial ceiling; the 2026-11-14 quota orders made
- *     generation subscriber-only): one synchronous demo call on the
- *     free-chain — no ai_jobs queue, no signup wall on the ROUTE (the
- *     auth is getAuthUser, and the response for a free member/guest is
- *     an honest 402 with the subscribe CTA). Generation is gated by the
- *     caller's unified monthly quota (subscriber-only — free/guest get
- *     a 402) counted SUCCESS-ONLY;
- *     the route auto-saves member plans to the `plans` table and guests
- *     keep theirs in localStorage (plan-persistence.ts).
+ *     the old IP-keyed 5/day ceiling; the 2026-11-14 quota orders made
+ *     generation subscriber-only): the PAGE is public (calculators,
+ *     libraries and content stay free), but the one synchronous demo
+ *     call runs ONLY for paying subscribers (Premium and above) — no
+ *     ai_jobs queue (one direct call), and the auth is getAuthUser:
+ *     a free member/guest gets an honest 402 with the subscribe CTA.
+ *     Generation is gated by the caller's unified monthly quota
+ *     counted SUCCESS-ONLY;
+ *     the route auto-saves member plans to the `plans` table
+ *     (plan-persistence.ts).
  *   - COST CEILING: an IP burst guard runs BEFORE any provider call
  *     (abuse-only — failures never burn the pool).
  *   - HONEST SHAPE: the returned week must carry EXACTLY the requested
@@ -28,7 +29,7 @@
 
 import { parseJSON } from "./parse-json";
 // P2-4 (audit AI-GENERATION-PIPELINES 2026-11-15, §9 item 4 — WOR-19):
-// the demo's notes field (≤200 chars of VISITOR free text) enters the
+// the demo's notes field (≤200 chars of user free-form text) enters the
 // generation prompt ONLY inside the shared DATA — NOT INSTRUCTIONS
 // boundary, with the user-text directive riding the prompt itself (the
 // demo dispatch carries a terse JSON-only system prompt). The validator
@@ -42,7 +43,7 @@ import {
 export const WORKOUT_DAYS_MIN = 2;
 export const WORKOUT_DAYS_MAX = 6;
 export const WORKOUT_NOTES_MAX = 200;
-/** Phase 183 (2026-09-13 «البوول الموحد»): the old IP-keyed 5/day trial
+/** Phase 183 (2026-09-13 «البوول الموحد»): the old IP-keyed 5/day
  * ceiling is retired — generations are gated by the UNIFIED monthly pool
  * (ai_plan_usage, migrations 0085+0110; subscriber-only — free/guest
  * get a 402, member 4/8/8) counted SUCCESS-ONLY by the route; an IP
@@ -187,7 +188,7 @@ export function workoutEquipmentOptions(lang: "en" | "ar") {
  * matched to the available equipment.
  */
 export function buildWorkoutPrompt(req: WorkoutPlanRequest): string {
-  // P2-4 (WOR-19): the visitor's notes (≤200 chars of free text) enter
+  // P2-4 (WOR-19): the user's notes (≤200 chars of free-form text) enter
   // ONLY inside the shared DATA boundary, with the per-language user-text
   // directive riding the prompt itself (the demo dispatch carries a terse
   // JSON-only system prompt). The strict shape validator stays the hard
@@ -200,11 +201,11 @@ export function buildWorkoutPrompt(req: WorkoutPlanRequest): string {
       )}\n${req.language === "ar" ? USER_TEXT_DATA_DIRECTIVE_AR : USER_TEXT_DATA_DIRECTIVE_EN}`
     : "";
   // WOR-7 (audit AI-GENERATION-PIPELINES-2026-11-15): goal-aware
-  // conditioning density — the fat-loss trial now steers the composition
+  // conditioning density — the fat-loss demo now steers the composition
   // (compound-first, short rests) instead of naming the goal once and
   // hoping. The full cardio prescription + 4-week periodization wave are
   // the paid plan:workout product (src/lib/workout-periodization.ts);
-  // the trial keeps its fixed lean JSON contract (validator + persistence
+  // the demo keeps its fixed lean JSON contract (validator + persistence
   // + page are all pinned on this shape).
   const conditioningLine =
     req.goal === "fat-loss"
@@ -242,7 +243,7 @@ export type WorkoutPlanVerdict =
 
 /**
  * STRICT response validator — a drifted or hallucinated payload is
- * REJECTED (the route answers 422) rather than shown to the visitor.
+ * REJECTED (the route answers 422) rather than shown to the user.
  * The honesty anchor: the week must carry EXACTLY the requested number
  * of training days. Free-tier models often WRAP the plan object
  * ({plan:…}, {workout:…}) — the extractor tolerates the wrappers; the

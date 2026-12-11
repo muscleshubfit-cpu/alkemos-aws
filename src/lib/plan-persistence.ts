@@ -29,8 +29,9 @@
  * counts a salted hash of the client IP (hashIpKey) and reads
  * used = max(browser, network). So a brand-new incognito window (or
  * cleared storage) can NO LONGER reset the monthly balance — the same
- * network still meets its own history. No signup wall: the id is
- * transparent to the visitor; the signup nudge stays soft.
+ * network still meets its own history. The id is minted transparently
+ * client-side (never a form, never an auth step); the signup nudge stays
+ * soft.
  *
  * LAW (fail-safe): every read validates the stored shape — a corrupt
  * or drifted payload is discarded (null), never rendered.

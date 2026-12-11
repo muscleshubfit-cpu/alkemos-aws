@@ -374,9 +374,9 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       maxModels: 3,
       budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",
     },
-    gates: ["validateRegeneratedMeal", "swap-ownership law (member weekly quota / staff unlimited)"],
+    gates: ["validateRegeneratedMeal", "swap-ownership law (member unified monthly quota / staff unlimited)"],
     metering: { scope: "plan:nutrition-alt" },
-    entry: { surface: "ai_jobs", trigger: "member/coach meal swap → weekly quota gate → queue" },
+    entry: { surface: "ai_jobs", trigger: "member/coach meal swap → unified monthly quota gate → queue" },
     knobs: ["AI_CHAIN_TOTAL_BUDGET_MS"],
     doc: {
       since: "swap durability frames (0102/0103) · INF-9/P2-2 2026-11-15 (temperature 0.8→0.6)",
@@ -401,7 +401,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
     gates: ["validateRegeneratedFoodItem"],
     metering: { scope: "plan:item-regen" },
-    entry: { surface: "ai_jobs", trigger: "member/coach food-item swap → weekly quota gate → queue" },
+    entry: { surface: "ai_jobs", trigger: "member/coach food-item swap → unified monthly quota gate → queue" },
     knobs: ["AI_CHAIN_TOTAL_BUDGET_MS"],
     doc: {
       since: "swap durability frames · INF-9/P2-2 2026-11-15 (temperature 0.7→0.5)",
@@ -428,7 +428,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
     gates: ["validateRegeneratedWorkoutDay", "findExerciseInLibrary (post-shape)"],
     metering: { scope: "plan:day-regen" },
-    entry: { surface: "ai_jobs", trigger: "member/coach day regeneration → weekly quota gate → queue" },
+    entry: { surface: "ai_jobs", trigger: "member/coach day regeneration → unified monthly quota gate → queue" },
     knobs: ["AI_CHAIN_TOTAL_BUDGET_MS"],
     doc: {
       since: "swap durability frames · INF-9/P2-2 2026-11-15 (temperature 0.7→0.5)",

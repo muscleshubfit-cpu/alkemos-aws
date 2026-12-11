@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── One synchronous free-chain call (EVO's interactive pattern),
+    // ── One synchronous direct call (EVO's interactive pattern),
     // with a single bounded retry when the model misses the JSON shape
     // (the retry stays inside the SAME request so the burst slot is
     // spent once — and neither attempt burns the pool: success-only). ──

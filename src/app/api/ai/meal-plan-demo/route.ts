@@ -20,7 +20,7 @@ import {
 } from "@/lib/ai-meal-planner";
 // GAP-18 completion (owner clarification 2026-11-17 — «تأكد من ظهوره في
 // جميع مسارات توليد الخطط، سواء AI أو Local»): the planner's notes field
-// is free visitor text that routinely carries declared conditions — the
+// is free-form user text that routinely carries declared conditions — the
 // SAME clinical detection + medical disclosure the questionnaire paths
 // use now rides this generation surface too (one canonical module, no
 // alternative warning path).
@@ -31,7 +31,7 @@ import { detectClinicalConditions, medicalDisclosureFor } from "@/lib/plan-clini
  * (§12.28 → Phase 183, owner decree 2026-09-13 «البوول الموحد» — spec
  * "Alkemos — Membership & Plan Changes").
  *
- * ONE synchronous free-chain generation per request. Gates, in order:
+ * ONE synchronous direct (non-queued) generation per request. Gates, in order:
  *
  *   1. INPUT: calories 1200–4000 · one of the 4 site systems · en|ar ·
  *      notes ≤200 chars (validated BEFORE anything else).
@@ -148,10 +148,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── One synchronous free-chain call (EVO's interactive pattern),
+    // ── One synchronous direct call (EVO's interactive pattern),
     // with a single bounded retry when the model misses the JSON shape
     // (free-tier models drift; the retry stays inside the SAME request
-    // so the visitor's burst slot is spent once — and neither attempt
+    // so the caller's burst slot is spent once — and neither attempt
     // burns the pool: success-only). ──
     // R3 (AI-Router unification): policy (3000 tokens · 0.4 · json · 20s
     // two-attempt budget · engine-default depth 2) resolves from the
@@ -227,12 +227,11 @@ export async function POST(request: NextRequest) {
     });
 
     // ── GAP-18 completion: the medical disclosure for THIS generation —
-    // computed from the visitor's own notes text (the only declared-
+    // computed from the user's own notes text (the only declared-
     // conditions surface this tool has). Condition-aware when the table
     // classifies, declared-but-unclassified/explicit when it cannot, the
     // general form when no notes — the one medicalDisclosureFor law. It
-    // rides BOTH the response (the page renders it for guests AND
-    // members) and the saved account copy (the /plans banner renders it).
+    // rides BOTH the response (the page renders it for the user) AND and the saved account copy (the /plans banner renders it).
     const disclosure = medicalDisclosureFor(
       detectClinicalConditions({ healthText: req.notes ?? "" }),
       req.notes ?? "",

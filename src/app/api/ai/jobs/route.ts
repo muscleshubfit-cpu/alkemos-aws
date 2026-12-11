@@ -716,7 +716,7 @@ export async function POST(request: NextRequest) {
       // Soft-quota convention: the enqueue check reads SUCCESS rows —
       // a pending-but-unfinished job isn't counted yet, so two quick
       // enqueues can race past by a 1-off (same documented parity as
-      // the weekly swaps).
+      // the swap quota).
       const clientQuota = await checkUnifiedPlanQuota({ userId: clientId });
       // NUT-9 (audit AI-GENERATION-PIPELINES 2026-11-15, P1 bucket 9):
       // the quota check counts SUCCESS rows only, so N parallel enqueues
