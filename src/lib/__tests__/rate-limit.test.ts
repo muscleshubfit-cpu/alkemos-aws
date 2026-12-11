@@ -31,6 +31,53 @@ function mockFetch(jsonBody: unknown) {
   return { calls, spy };
 }
 
+describe("clientIp — Cloudflare-topology identity (Phase-576 corrective review, 2026-12-12)", () => {
+  // LIVE-MEASURED DEFECT: on the production chain (client → Cloudflare →
+  // Caddy → PM2) the LAST XFF entry is a Cloudflare edge IP that rotates
+  // per connection, so XFF-LAST-keyed buckets diluted and NO rate limit
+  // on any route ever fired in production. CF-Connecting-IP (set by
+  // Cloudflare, unspoofable through it) is the stable per-visitor key.
+  // These tests pin the corrected derivation order.
+  const req = (headers: Record<string, string>) =>
+    ({ headers: new Headers(headers) }) as Parameters<
+      typeof import("../rate-limit")["clientIp"]
+    >[0];
+
+  it("prefers CF-Connecting-IP over a longer XFF chain (production path)", async () => {
+    const { clientIp } = await import("../rate-limit");
+    const r = clientIp(
+      req({
+        "CF-Connecting-IP": "203.0.113.7",
+        "X-Forwarded-For": "203.0.113.7, 104.21.1.1",
+      }),
+    );
+    expect(r).toBe("203.0.113.7");
+  });
+
+  it("falls back to XFF-LAST when there is no Cloudflare hop (audit-H3 law unchanged)", async () => {
+    const { clientIp } = await import("../rate-limit");
+    const r = clientIp(req({ "X-Forwarded-For": "198.51.100.9, 10.0.0.5" }));
+    expect(r).toBe("10.0.0.5");
+  });
+
+  it("blank CF-Connecting-IP is skipped, not treated as an identity", async () => {
+    const { clientIp } = await import("../rate-limit");
+    const r = clientIp(req({ "CF-Connecting-IP": "  ", "X-Forwarded-For": "198.51.100.9" }));
+    expect(r).toBe("198.51.100.9");
+  });
+
+  it("no headers at all → unknown (local dev / direct hits)", async () => {
+    const { clientIp } = await import("../rate-limit");
+    expect(clientIp(req({}))).toBe("unknown");
+  });
+
+  it("XFF with trailing empty entry does not leak a blank identity", async () => {
+    const { clientIp } = await import("../rate-limit");
+    const r = clientIp(req({ "X-Forwarded-For": "198.51.100.9, " , "X-Real-IP": "192.0.2.3" }));
+    expect(r).toBe("192.0.2.3");
+  });
+});
+
 describe("rateLimit — Upstash wiring", () => {
   beforeEach(() => {
     vi.resetModules();

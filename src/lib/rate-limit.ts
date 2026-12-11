@@ -27,13 +27,36 @@ export type RateLimitResult = {
 };
 
 /**
- * SECURITY (audit H3, 2026-09-07): derive the client IP for rate-limit
- * keys. The OLD pattern `x-forwarded-for.split(",")[0]` takes the FIRST
- * entry, which is attacker-appendable when a chain is present. The LAST
- * entry is the one appended by the closest trusted proxy (Vercel), so it
- * is the reliable client identity; x-real-ip is the platform fallback.
+ * SECURITY (audit H3, 2026-09-07; corrected 2026-12-12 by the Phase-576
+ * corrective review's live re-verification): derive the client IP for
+ * rate-limit keys.
+ *
+ * The production topology is client → Cloudflare → Caddy → PM2 (single
+ * fork, ecosystem.config.js). Cloudflare sets `CF-Connecting-IP` to the
+ * REAL visitor IP (overwriting anything the client sent) and forwards
+ * `X-Forwarded-For: <visitor>`; Caddy then APPENDS its own peer — a
+ * Cloudflare edge IP — as the LAST XFF entry. Deriving identity from
+ * XFF-LAST therefore keyed buckets on the CF edge IP, which rotates per
+ * connection → buckets diluted → **no rate limit on any route ever
+ * fired in production** (measured live 2026-12-12: 65 concurrent
+ * /api/mcp pings at a 60/min cap and 25 rapid /api/ai/feedback posts at
+ * a 20/min cap → zero 429s, while the body/batch caps on the same
+ * deployment demonstrably fired).
+ *
+ * Fix: prefer CF-Connecting-IP — the one identity that is stable per
+ * visitor on this path and cannot be spoofed THROUGH Cloudflare. The
+ * XFF-LAST law below stays as the fallback for chains without the
+ * Cloudflare hop (local dev, tests, other proxies — same semantics as
+ * audit H3: the last entry is the closest trusted proxy). Residual,
+ * documented in docs/archive/CLOUDFLARE-AGENT-READINESS-CORRECTIVE-
+ * 2026-12-11.md: an attacker bypassing Cloudflare to hit the origin
+ * directly could forge CF-Connecting-IP — strictly better than the
+ * fully-ineffective state this replaces; true origin IP allowlisting
+ * is an owner/infra decision.
  */
 export function clientIp(request: { headers: { get(name: string): string | null } }): string {
+  const cip = request.headers.get("cf-connecting-ip")?.trim();
+  if (cip) return cip;
   const xff = request.headers.get("x-forwarded-for") || "";
   const last = xff.split(",").pop()?.trim();
   if (last) return last;

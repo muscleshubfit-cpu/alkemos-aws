@@ -840,7 +840,14 @@ stays the single reference:
   batch cap of 64 entries (→ -32600, per the JSON-RPC 2.0 server latitude).
   `GET /api/agent-search` (the `/.well-known/search` endpoint and the
   in-browser WebMCP tools' endpoint) enforces its own per-IP limit (120
-  req/min → 429). A legitimate agent session (initialize + tools/list + a few
+  req/min → 429). Rate-limit identity (`src/lib/rate-limit.ts` `clientIp`)
+  prefers `CF-Connecting-IP` (the visitor IP Cloudflare attests on the
+  production chain client → CF → Caddy → PM2) with the audit-H3
+  XFF-last fallback for chains without the Cloudflare hop — corrected
+  2026-12-12 after live measurement showed XFF-last keyed every bucket on
+  a rotating Cloudflare edge IP, so no per-IP limit on ANY route ever
+  fired in production (65 concurrent /api/mcp pings and 25 rapid
+  /api/ai/feedback posts at a 20/min cap → zero 429s). A legitimate agent session (initialize + tools/list + a few
   tools/call) sits far below every cap; limits live in the route files and
   `mcp-server.ts` (constants exported there).
 - **CORS without credentials:** `POST /api/mcp` allows browser-based agent
