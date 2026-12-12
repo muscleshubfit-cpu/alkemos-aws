@@ -530,7 +530,7 @@ RULES, not the zone setting, are the source):
   updated in the same commit (§3.8) — a code-only cache change that
   contradicts this rule is a documentation defect.
 
-### Origin lockdown — Cloudflare-only ingress (Phase 576 final closure, 2026-12-12)
+### Origin lockdown — Cloudflare-only ingress (Phase 576 final closure, 2026-12-11 — date corrected 2026-12-12: git stamps are the single reference; the applying commits are 107c069d 22:34:25 and e5cf189f 23:16:35 Cairo)
 
 The production origin (Lightsail `alkemos-test`, eu-north-1) accepts
 website traffic through Cloudflare ONLY. The Lightsail firewall
@@ -561,8 +561,13 @@ website traffic through Cloudflare ONLY. The Lightsail firewall
   revert` (or the Lightsail console). Port 22 stays open throughout, so
   server access is never lost even in the worst case.
 - **Source of truth for the range list:** `https://www.cloudflare.com/ips-v4`
-  at apply time. A future change to that list is an infra owner decision
-  — re-run the apply subcommand to refresh the rules.
+  at apply time. A future change to that list is an infra owner decision —
+  the full free follow-up mechanism (how to detect a Cloudflare list
+  change, compare it with the applied rules, and refresh them safely
+  with the documented recovery path) is codified in
+  [`docs/CLOUDFLARE-IP-WATCH.md`](docs/CLOUDFLARE-IP-WATCH.md) — added
+  2026-12-12 by the owner-ordered post-closure verification; no paid
+  services involved (all sources are Cloudflare's free public endpoints).
 
 ---
 

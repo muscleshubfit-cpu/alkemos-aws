@@ -10659,3 +10659,19 @@ Work Log:
 Stage Summary:
 - الحصيلة: البندان 1 و3 مثبتان حيًا محليًا بالقياس (رفض 403 حي بلا صف ثانٍ على المسارين + الروابط تعمل EN/AR ديسكتوب/موبايل بلا تمدد)، والبند 2 حرسه جاهز بجذره المقيس من سجل التشغيل نفسه، والبوابات المحلية كلها خضراء (340/8,404 + tsc/eslint صفر + build). المتبقي: الدفع ثم متابعة CI (db-migrate يجب أن تخضرّ عبر 0148) والنشر ثم التحقق الحي على alkemos.com ومدخل الإغلاق الحي.
 
+
+<!-- rotated 2026-12-12 by scripts/worklog_rotate.py (Phase 288, ARCH-REMEDIATION): 1 entries moved verbatim from worklog.md -->
+---
+Task ID: FINAL-CORRECTIVE-REVIEW-2026-12-11-LIVE-VERIF
+Agent: Main (Z User)
+Task: الإغلاق الحي لأمر المراجعة التصحيحية: الدفع والبوابات وهبوط 0148 والتحقق المباشر على alkemos.com (لا ادعاء قبل القياس).
+
+Work Log:
+- **(الدفع والبوابات — كوميت c7811ab1 على main):** Quality gate أخضر (البطارية الكاملة على CI) · Docs parity أخضر · Anti-regression أخضر · Migration state audit أخضر · **Deploy to AWS origin أخضر** — **نشر حي متحقق: build-info = c7811ab1d5e2fe0979e181cf0e93bb9bb98740d3 مطابق حرفيًا**.
+- **(بوابة الستاك النظيف — الخضراء المقيسة):** من سجل db-migrate الحرفي: `ok 0146` · `##[warning] أساس تاريخي 0147` (كما 0140 قبل 0141 — التاريخ كما هو) · **`ok 20261211150000_0148_food_logs_diary_clean_stack_guard.sql`** · «18 pre-existing baseline failure(s) — documented above as warnings» · **«test-stack apply: NEW files all green (1 attributed)»** (CHANGED_FILES=0148 وحده — الإسناد صحيح فصار 0146/0147 أساسًا موثقًا) — بوابة قاعدة البيانات النظيفة خضراء لأول مرة منذ هبوط 0147.
+- **(هبوط 0148 على الإنتاج — خط الترحيل قبل الكود):** مهمة «db migrate (apply or gate — before the code goes live)»: «Verdict: **APPLIED** — latest migration 20261211150000_0148 probes PASS on production (**all 52 registered probes green**)» ومجس 0148 نفسه PASS (food_logs + source + source_id) — الميجريشن المطبق سليمًا لم يُمس وصفر تصحيح مطلوب للإنتاج كما وثّق التشخيص.
+- **(التحقق الحي — متصفح حقيقي على alkemos.com بحساب QA المجاني الرسمي qa.final-corrective-review@alkemos-test.com):** **حدود الحفظ حيًا بالمسارين:** تمارين: حفظ #1 → «Plan saved ✅» + صف قاعدة إنتاج كامل (day_count=1 · total_sets=3) ثم #2 → **رفض 403 حي «Save limit reached (1)» بلا صف ثانٍ**؛ وجبات: حفظ #1 → 200 + صف (389 سعرة بلقطة مجمدة) ثم #2 → **رفض 403 حي بلا صف ثانٍ**؛ ثم حذف الصفين عبر الملف الشخصي ف0/0 · **بطاقتا CTA حيًا:** /programs و/ar/programs طازجتان من الأصل بالبطاقة؛ /exercises و/ar/exercises الأصل يقدّم البناء الجديد بالبطاقة (مقيس بمتغير معامل — cf-cache-status HIT للمتغير) وعنوان URL المجرد يحمل نسخة حافة ما قبل النشر ضمن TTL الموثقة (≤12س من 20:38Z؛ تعافٍ ذاتي) — قناة التنقية الفورية تحتاج مفاتيح Cloudflare التي ضاعت مع انقطاع سياق الجلسة السابقة (غير موجودة بهذه البيئة وغير قابلة للاختلاق) — موثق بصدق وفق قانون CACHE-POLICY نفسه (absent vars → honest reported skip + self-heal ضمن TTL).
+
+Stage Summary:
+- الحصيلة: المراجعة التصحيحية النهائية مغلقة حيًّا بالقياس المباشر: البوابات الست على CI خضراء (وبوابة قاعدة البيانات النظيفة خضراء لأول مرة منذ 0147 عبر حرس 0148 الذي هبط على الإنتاج قبل الكود بكل المجسات الـ52)، وحدود الحفظ مثبتة حيًا على الإنتاج (رفض 403 بلا صف ثانٍ بالمسارين + صفان كاملان مجمدان ثم 0/0)، وبطاقتا CTA تعملان من الأصل بالنسختين مع توثيق صادق لحالة حافة /exercises ضمن TTL، وكل ذلك دون إعادة تنفيذ أي مكتمل ودون مساس أي مطبق أو اقتصاد.
+

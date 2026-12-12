@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Phase 576 final closure — live verification battery (owner order 2026-12-12).
+# Phase 576 final closure — live verification battery (owner order 2026-12-11
+# evening Cairo — date corrected 2026-12-12: git stamps are the single reference).
 # Evidence artifact for worklog entry PHASE-576-FINAL-CLOSURE-2026-12-12
 # (AGENTS §12.5.1: an entry citing evidence must point at a committed path).
 #

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Lightsail origin firewall for alkemos.com — Cloudflare-only ingress.
 
-Phase 576 final closure (owner order 2026-12-12; governing report:
+Phase 576 final closure (owner order 2026-12-11 evening Cairo — date corrected
+2026-12-12: git stamps are the single reference; governing report:
 docs/archive/CLOUDFLARE-AGENT-READINESS-FINAL-CLOSURE-2026-12-12.md).
 
 Target state (one atomic put_instance_public_ports call — the op
@@ -38,7 +39,8 @@ from botocore.exceptions import ClientError
 REGION = "eu-north-1"
 INSTANCE = "alkemos-test"
 CF_V4_URL = "https://www.cloudflare.com/ips-v4"
-# The documented pre-lockdown state (measured 2026-12-12 before apply).
+# The documented pre-lockdown state (measured 2026-12-11 evening Cairo, before apply —
+# date corrected 2026-12-12 from the git stamps).
 PRE_LOCKDOWN = [
     {"fromPort": 22, "toPort": 22, "protocol": "tcp", "cidrs": ["0.0.0.0/0"]},
     {"fromPort": 80, "toPort": 80, "protocol": "tcp", "cidrs": ["0.0.0.0/0"]},
@@ -61,7 +63,8 @@ def fetch_cf_v4():
         CF_V4_URL,
         headers={
             # www.cloudflare.com 403s the default python-urllib UA (measured
-            # 2026-12-12); curl works — send a curl-like UA.
+            # 2026-12-11 evening Cairo; date corrected 2026-12-12); curl works —
+            # send a curl-like UA.
             "User-Agent": "curl/8.14.1"
         },
     )
