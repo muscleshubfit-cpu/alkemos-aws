@@ -32,12 +32,28 @@
 # blocking as PROVEN only when both direct ports failed at the connection level
 # AND the edge is provably alive — every other outcome is reported as exactly
 # what it is, with the measured evidence printed on the lines above it.
+#
+# 2026-12-12 final-closure pass 3 (owner order «الإغلاق النهائي»): the three
+# evidence LAYERS are now stated explicitly and never conflated — [1] Lightsail
+# rule match is CONFIGURATION evidence only, [1b] direct probes are the origin's
+# measured network behavior, and the via-edge probes are the visitor's real
+# path. Sections [1] (AWS) and [2] (Supabase) were executed live in this pass
+# with session credentials (closing the gap of the pass-2 session, which had no
+# AWS/Supabase keys in its environment), and the [1b] classifier was validated
+# by a local battery: real listeners for ANSWERED / TLS_FAIL / CONN_FAILED /
+# CONN_TIMEOUT, real curl rc=6 reproduced for DNS, and classifier unit tests
+# (stubbed exit codes + error text) for the CONN_REFUSED / DNS_FAIL branches.
 set -u
 ORIGIN_IP="13.49.60.100"
 S1=107c069d0953817507d9b79262b3a59a4942f9be
 S2=e5cf189f9fa0e6b26d61cfd184ec4fef72162cce
 
 echo "=== [1] Lightsail firewall (AWS API, read-only) vs official Cloudflare list ==="
+# LAYER A — CONFIGURATION ONLY: an EXACT-MATCH below proves the Lightsail rules
+# equal the official Cloudflare v4 list. It is NOT by itself proof that direct
+# origin access is blocked — that is Layer B (measured behavior in [1b]);
+# Layer C (via the Cloudflare edge) is the visitor's real path, also measured in [1b].
+# The three layers are kept distinct and never conflated.
 python3 - "$ORIGIN_IP" <<'EOF'
 import json, os, sys, urllib.request
 import boto3
@@ -132,6 +148,7 @@ edge_code=$(printf '%s' "$e443" | tail -n1 | sed -n 's/^http=\([0-9][0-9][0-9]\)
 c443=$(cat "$PROBE_DIR/443.class" 2>/dev/null || printf MISSING)
 c80=$(cat "$PROBE_DIR/80.class" 2>/dev/null || printf MISSING)
 echo "  ---- direct-origin blocking verdict (announced only under its conditions) ----"
+echo "    three layers, kept distinct: [1] Lightsail-rule match = configuration only · direct probes here = origin network behavior · via-edge = the visitor's real path"
 echo "    classes: direct :443(https)=$c443 · direct :80(http)=$c80 · via edge https=$edge_code"
 if [ "$c443" = "ANSWERED" ] || [ "$c80" = "ANSWERED" ]; then
   echo "    VERDICT: blocking NOT PROVEN — the origin answered a direct probe (the lockdown is NOT effective); measured evidence above."
