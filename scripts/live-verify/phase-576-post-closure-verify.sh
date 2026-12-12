@@ -16,12 +16,22 @@
 #   2) evo_feedback: the 25 deleted test rows gone, the real row intact (read-only)
 #   3) GitHub Actions for 107c069d & e5cf189f + main ancestry order
 #
-# 2026-12-12 corrective fix (owner order): the direct :80 probe used to send
+# 2026-12-12 corrective fix, pass 1 (owner order): the direct :80 probe used to send
 # https:// to port 80 — a TLS handshake that never exercises HTTP at all and
 # times out for the wrong reason. Now :80 is probed with plain http:// and :443
 # with https:// (each port with its own protocol), and every probe prints its
 # REAL observed outcome (curl exit code + error text / http_code) — a bare
 # timeout is never presented as the test result without the observed evidence.
+#
+# 2026-12-12 corrective fix, pass 2 (owner order, same day): every probe in [1b]
+# now runs with --noproxy '*' (a proxy in the environment would make --resolve
+# a lie and could answer for the origin); direct-probe failures are CLASSIFIED
+# from curl's exit code + its own error text + time_connect (connection refused
+# / connection timed out / DNS / TLS / stall-reset-other), and NO curl error is
+# automatically evidence of network blocking; the closing verdict announces
+# blocking as PROVEN only when both direct ports failed at the connection level
+# AND the edge is provably alive — every other outcome is reported as exactly
+# what it is, with the measured evidence printed on the lines above it.
 set -u
 ORIGIN_IP="13.49.60.100"
 S1=107c069d0953817507d9b79262b3a59a4942f9be
@@ -53,26 +63,87 @@ for port in (80, 443):
 EOF
 
 echo
-echo "=== [1b] direct-origin vs via-edge (each port probed with its OWN protocol) ==="
-# 80 speaks plain HTTP, 443 speaks TLS. Read-only GETs; each probe reports its
-# actual observed outcome so a timeout is evidence, never an assumption.
+echo "=== [1b] direct-origin vs via-edge (each port with its OWN protocol; --noproxy '*') ==="
+# 80 speaks plain HTTP, 443 speaks TLS. Read-only GETs.
+# Evidence discipline (owner order 2026-12-12, pass 2):
+#  - every probe runs with --noproxy '*' — a proxy in the environment would
+#    make --resolve a lie and could answer for the origin;
+#  - each direct probe prints its REAL observed outcome (curl exit code,
+#    curl's own error text, http_code, time_connect) — never an assumption;
+#  - NO curl error is automatically evidence of network blocking: the error
+#    CLASS decides what the observation supports —
+#      no TCP connection at all (refused / connect timeout)
+#        -> consistent with a network-layer block (no protocol response was possible);
+#      DNS failure -> a resolver problem, not blocking;
+#      TLS failure -> TCP DID connect — a TLS-layer outcome, not network blocking;
+#      stall/reset/other after connecting -> not blocking evidence by itself;
+#  - the closing verdict announces blocking as PROVEN only when both direct
+#    ports failed at the connection level AND the edge is provably alive;
+#    every other outcome is reported as exactly what it is.
+PROBE_DIR=$(mktemp -d); trap 'rm -rf "$PROBE_DIR"' EXIT
+conn_level_class() { # class -> 0 when it is a connection-level failure
+  case "$1" in CONN_REFUSED|CONN_FAILED|CONN_TIMEOUT) return 0 ;; *) return 1 ;; esac
+}
 direct_probe() { # port scheme
-  local port="$1" scheme="$2" rc out
-  out=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 \
-        --resolve "alkemos.com:$port:$ORIGIN_IP" \
-        "$scheme://alkemos.com:$port/" 2>&1); rc=$?
+  local port="$1" scheme="$2" rc wout errtext http tconn class detail ev tcp_up
+  wout=$(curl -sS -o /dev/null -w '%{http_code} %{time_connect}' --max-time 10 \
+        --noproxy '*' --resolve "alkemos.com:$port:$ORIGIN_IP" \
+        "$scheme://alkemos.com:$port/" 2>"$PROBE_DIR/$port.err"); rc=$?
+  errtext=$(head -n1 "$PROBE_DIR/$port.err" 2>/dev/null | sed 's/^curl: //' | tr -d '\r')
+  http=${wout%% *}; tconn=${wout##* }
+  tcp_up=$(awk -v t="$tconn" 'BEGIN{print (t+0>0)?1:0}')
   if [ "$rc" -eq 0 ]; then
-    echo "  direct :$port $scheme exit=0 http=$out — ORIGIN ANSWERED (lock NOT effective!)"
+    class="ANSWERED"; detail="origin answered at the HTTP layer — lockdown NOT effective on this port"
+  elif [ "$rc" -eq 6 ]; then
+    class="DNS_FAIL"; detail="DNS resolution failed — a resolver problem, NOT network blocking"
+  elif [ "$tcp_up" -eq 1 ]; then
+    case "$rc" in
+      35) class="TLS_FAIL";            detail="TLS handshake failed AFTER TCP connected — a TLS-layer outcome, NOT network-layer blocking" ;;
+      28) class="STALL_AFTER_CONNECT"; detail="timed out AFTER connecting (origin took TCP, never answered) — not a connect-level block" ;;
+      56) class="RESET_AFTER_CONNECT"; detail="connection reset AFTER connecting — ambiguous, not blocking evidence by itself" ;;
+      *)  class="OTHER_AFTER_CONNECT";  detail="exit $rc after TCP connected — unclassified, not blocking evidence by itself" ;;
+    esac
   else
-    echo "  direct :$port $scheme exit=$rc — result: $(printf '%s' "$out" | head -n1 | sed 's/^curl: //') — no HTTP response of any kind: network-layer block (expected under the lockdown)"
+    case "$rc" in
+      7)  if printf '%s' "$errtext" | grep -qi 'refus'; then
+            class="CONN_REFUSED"; detail="connection REFUSED (active RST) — no TCP connection, no protocol response"
+          else
+            class="CONN_FAILED";  detail="connect failed — no TCP connection, no protocol response"
+          fi ;;
+      28) class="CONN_TIMEOUT"; detail="connection TIMED OUT (silent drop) — no TCP connection, no protocol response" ;;
+      *)  class="OTHER_NO_CONNECT"; detail="exit $rc with no TCP connection — unclassified, not blocking evidence by itself" ;;
+    esac
   fi
+  ev=""; [ -n "$errtext" ] && ev=" — curl: $errtext"
+  echo "  direct :$port $scheme exit=$rc http=$http tconn=$tconn$ev"
+  echo "    -> class=$class: $detail"
+  printf '%s' "$class" > "$PROBE_DIR/$port.class"
 }
 direct_probe 443 https
 direct_probe 80  http
-curl -sS -o /dev/null -w '  via CF :443 https /   http=%{http_code} server=%header{server}\n' --max-time 20 https://alkemos.com/
-curl -sS -o /dev/null -w '  via CF :443 https /ar http=%{http_code}\n' --max-time 20 https://alkemos.com/ar
-curl -sS -o /dev/null -w '  via CF :80  http  /   http=%{http_code} redirect=%header{location} server=%header{server}\n' --max-time 20 http://alkemos.com/
-curl -sS --max-time 20 https://alkemos.com/api/build-info | head -c 300; echo
+# via the edge — same no-proxy client condition; the :443 code feeds the verdict
+e443=$(curl -sS -o /dev/null -w 'http=%{http_code} server=%header{server}' --max-time 20 --noproxy '*' https://alkemos.com/ 2>&1)
+echo "  via CF :443 https /    $e443"
+ear=$(curl -sS -o /dev/null -w 'http=%{http_code}' --max-time 20 --noproxy '*' https://alkemos.com/ar 2>&1)
+echo "  via CF :443 https /ar $ear"
+e80=$(curl -sS -o /dev/null -w 'http=%{http_code} redirect=%header{location} server=%header{server}' --max-time 20 --noproxy '*' http://alkemos.com/ 2>&1)
+echo "  via CF :80  http  /    $e80"
+edge_code=$(printf '%s' "$e443" | tail -n1 | sed -n 's/^http=\([0-9][0-9][0-9]\).*/\1/p')
+c443=$(cat "$PROBE_DIR/443.class" 2>/dev/null || printf MISSING)
+c80=$(cat "$PROBE_DIR/80.class" 2>/dev/null || printf MISSING)
+echo "  ---- direct-origin blocking verdict (announced only under its conditions) ----"
+echo "    classes: direct :443(https)=$c443 · direct :80(http)=$c80 · via edge https=$edge_code"
+if [ "$c443" = "ANSWERED" ] || [ "$c80" = "ANSWERED" ]; then
+  echo "    VERDICT: blocking NOT PROVEN — the origin answered a direct probe (the lockdown is NOT effective); measured evidence above."
+elif conn_level_class "$c443" && conn_level_class "$c80"; then
+  case "$edge_code" in
+    [23]??) echo "    VERDICT: direct-origin blocking PROVEN — neither :80(http) nor :443(https) could establish a TCP connection to the origin (exit codes, curl error text and time_connect printed above), while the same host answers via the Cloudflare edge (http=$edge_code). No curl error was assumed: each port was classified by its own measured evidence." ;;
+    *)      echo "    VERDICT: NOT PROVEN — no direct connection on either port, but the edge did not answer either (http=$edge_code); the failures cannot be attributed to blocking." ;;
+  esac
+else
+  echo "    VERDICT: INCONCLUSIVE — a non-connection-level error class is present (see classes above); by this script's law no curl error is automatic evidence of blocking."
+fi
+curl -sS --max-time 20 --noproxy '*' https://alkemos.com/api/build-info | head -c 300; echo
 timeout 10 bash -c "cat < /dev/null > /dev/tcp/$ORIGIN_IP/22" 2>/dev/null && echo "  tcp :22 OPEN (SSH reachable)" || echo "  tcp :22 BLOCKED"
 
 echo
