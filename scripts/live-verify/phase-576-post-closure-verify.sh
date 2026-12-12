@@ -15,6 +15,13 @@
 #      direct origin blocked, site+deploy reachable via the edge
 #   2) evo_feedback: the 25 deleted test rows gone, the real row intact (read-only)
 #   3) GitHub Actions for 107c069d & e5cf189f + main ancestry order
+#
+# 2026-12-12 corrective fix (owner order): the direct :80 probe used to send
+# https:// to port 80 — a TLS handshake that never exercises HTTP at all and
+# times out for the wrong reason. Now :80 is probed with plain http:// and :443
+# with https:// (each port with its own protocol), and every probe prints its
+# REAL observed outcome (curl exit code + error text / http_code) — a bare
+# timeout is never presented as the test result without the observed evidence.
 set -u
 ORIGIN_IP="13.49.60.100"
 S1=107c069d0953817507d9b79262b3a59a4942f9be
@@ -46,13 +53,25 @@ for port in (80, 443):
 EOF
 
 echo
-echo "=== [1b] direct-origin vs via-edge (direct must time out; edge must answer) ==="
-for port in 443 80; do
-  curl -s -o /dev/null --max-time 10 --resolve "alkemos.com:$port:$ORIGIN_IP" "https://alkemos.com:$port/" 2>/dev/null
-  echo "  direct :$port curl_exit=$? (28=timeout => blocked as required)"
-done
-curl -sS -o /dev/null -w '  via CF /     http=%{http_code} server=%header{server}\n' --max-time 20 https://alkemos.com/
-curl -sS -o /dev/null -w '  via CF /ar   http=%{http_code}\n' --max-time 20 https://alkemos.com/ar
+echo "=== [1b] direct-origin vs via-edge (each port probed with its OWN protocol) ==="
+# 80 speaks plain HTTP, 443 speaks TLS. Read-only GETs; each probe reports its
+# actual observed outcome so a timeout is evidence, never an assumption.
+direct_probe() { # port scheme
+  local port="$1" scheme="$2" rc out
+  out=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 \
+        --resolve "alkemos.com:$port:$ORIGIN_IP" \
+        "$scheme://alkemos.com:$port/" 2>&1); rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "  direct :$port $scheme exit=0 http=$out — ORIGIN ANSWERED (lock NOT effective!)"
+  else
+    echo "  direct :$port $scheme exit=$rc — result: $(printf '%s' "$out" | head -n1 | sed 's/^curl: //') — no HTTP response of any kind: network-layer block (expected under the lockdown)"
+  fi
+}
+direct_probe 443 https
+direct_probe 80  http
+curl -sS -o /dev/null -w '  via CF :443 https /   http=%{http_code} server=%header{server}\n' --max-time 20 https://alkemos.com/
+curl -sS -o /dev/null -w '  via CF :443 https /ar http=%{http_code}\n' --max-time 20 https://alkemos.com/ar
+curl -sS -o /dev/null -w '  via CF :80  http  /   http=%{http_code} redirect=%header{location} server=%header{server}\n' --max-time 20 http://alkemos.com/
 curl -sS --max-time 20 https://alkemos.com/api/build-info | head -c 300; echo
 timeout 10 bash -c "cat < /dev/null > /dev/tcp/$ORIGIN_IP/22" 2>/dev/null && echo "  tcp :22 OPEN (SSH reachable)" || echo "  tcp :22 BLOCKED"
 
