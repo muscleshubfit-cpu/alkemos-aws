@@ -1311,6 +1311,23 @@ PROBES: list[dict] = [
              "column": "source_id"},
         ],
     },
+    # 0149 — SITE-REVIEW-STAMP-RPC (the third corrective round of the
+    # 2026-12-15 site review, owner order on commit 6cb64121): the atomic
+    # bundle CAS for the queue-row stamps (public.stamp_queue_bundle_cas)
+    # — the base-match check and the merge write as ONE UPDATE statement
+    # inside the database; the RPC args ride the POST body, never the URL
+    # (the F-2 414 law holds structurally). Service-role only (the 0133
+    # style — revoked from anon/authenticated). Strong probe: the RPC is
+    # present in the PostgREST OpenAPI spec (fetched with the service key,
+    # so service-role-only functions are visible to the state gate).
+    {
+        "file": "20261215180000_0149_blog_queue_stamp_bundle_cas_rpc.sql",
+        "label": "0149 SITE-REVIEW-STAMP-RPC",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_rpc", "rpc": "stamp_queue_bundle_cas"},
+        ],
+    },
 ]
 # fmt on
 

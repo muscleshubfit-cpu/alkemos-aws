@@ -207,8 +207,10 @@ describe("F3-b (540) — the migration-law objects ship in the same commit", () 
     // 0146 → 0147 by RESOURCES-UNIFY-INPLACE-USE (2026-12-11), then
     // 0147 → 0148 by the FINAL-CORRECTIVE-REVIEW clean-stack guard
     // (2026-12-11 — the 0141 twin for food_logs, run 48639454116
-    // evidence).
-    expect(index).toMatch(/الترقيم 0001 → 0148/);
+    // evidence), then 0148 → 0149 by SITE-REVIEW-STAMP-RPC (2026-12-15,
+    // the third corrective round of the site review — the atomic
+    // stamp_queue_bundle_cas RPC).
+    expect(index).toMatch(/الترقيم 0001 → 0149/);
   });
 
   it("types.ts carries both new tables (the migration-law regeneration)", () => {

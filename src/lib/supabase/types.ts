@@ -3281,6 +3281,22 @@ export type Database = {
           total_ok: boolean;
         }[];
       };
+      // 0149 (SITE-REVIEW-STAMP-RPC — the third corrective round of the
+      // 2026-12-15 site review): the atomic bundle CAS for the queue-row
+      // stamps (stampQueueBundleField). p_expected (NULL = the NULL-bundle
+      // CAS) is matched against the live article_bundle and the merged
+      // p_next written as ONE statement inside the database — no concurrent
+      // writer can land between the check and the write. Args ride the
+      // POST body, never the URL (the 414 law). Service-role only
+      // (revoked from anon/authenticated — ops telemetry, the 0133 style).
+      stamp_queue_bundle_cas: {
+        Args: {
+          p_queue_id: string;
+          p_expected: string | null;
+          p_next: string;
+        };
+        Returns: boolean;
+      };
       // 0138 (OPENCALORY-F2C-MEAL-SCAN) — the ATOMIC enqueue door for the
       // meal-scan quota: advisory-locked daily(2/day/member)+monthly(900)
       // accounting + twin dedup + the ai_jobs insert, one transaction.

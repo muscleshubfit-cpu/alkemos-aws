@@ -36,6 +36,11 @@ vi.mock("@/lib/auth-server", () => ({
 // `.eq().is().select().maybeSingle()` NULL-CAS chain, and a WRITE-THROUGH
 // store so the post-write verify read sees the persisted bytes exactly
 // like strongly-consistent PostgREST would.
+// F-12 (2026-12-15, third corrective round): the rpc entry models the
+// migration-0149 atomic CAS (public.stamp_queue_bundle_cas) — ONE step
+// against the row store performs the base-match check and the write, so
+// every R5 stamp below exercises the production PRIMARY path; a CAS win
+// records into the same UPDATE_WRITES log the assertions read.
 type Row = Record<string, unknown>;
 let SCRIPTED: Record<string, { rows: Row[]; error?: string | null }> = {};
 const UPDATE_WRITES: Array<{ table: string; payload: Row }> = [];
@@ -44,6 +49,39 @@ const WRITE_THROUGH: Record<string, Row | null> = {};
 vi.mock("@/lib/supabase/admin", () => ({
   isSupabaseAdminConfigured: true,
   supabaseAdmin: {
+    // F-12: the migration-0149 RPC — a faithful atomic CAS: the
+    // match-check and the write are ONE step against the row store
+    // (WRITE_THROUGH first, the scripted projection as the base row).
+    rpc: vi.fn((fn: string, args: Record<string, unknown>) => {
+      if (fn !== "stamp_queue_bundle_cas") {
+        return Promise.resolve({
+          data: null,
+          error: { message: `function public.${fn} does not exist` },
+        });
+      }
+      const t = "blog_generation_queue";
+      const live = WRITE_THROUGH[t] as { article_bundle?: unknown } | undefined;
+      const scripted = SCRIPTED[`${t}|article_bundle`]?.rows[0] as
+        | { article_bundle?: unknown }
+        | undefined;
+      const raw =
+        live !== undefined
+          ? live.article_bundle
+          : (scripted?.article_bundle ?? null);
+      const current = typeof raw === "string"
+        ? raw
+        : raw === null || raw === undefined
+          ? null
+          : JSON.stringify(raw);
+      const expected = (args.p_expected as string | null) ?? null;
+      if (current !== expected) {
+        return Promise.resolve({ data: false, error: null }); // atomic rejection — nothing written
+      }
+      const next = args.p_next as string;
+      UPDATE_WRITES.push({ table: t, payload: { article_bundle: next } });
+      WRITE_THROUGH[t] = { article_bundle: next };
+      return Promise.resolve({ data: true, error: null });
+    }),
     from: vi.fn((table: string) => {
       let projection = "";
       const step = () => {

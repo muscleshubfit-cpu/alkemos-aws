@@ -499,15 +499,31 @@ export function bundleResearchSource(
  * by ART-16 design), a concurrent writer landing between that snapshot
  * and the unconditional id-filtered write was silently CLOBBERED — and
  * the verify read then saw our own bytes back and declared victory. The
- * string path now re-reads the row immediately BEFORE writing
- * (verify-before-write guard): the write only fires while the bundle is
- * byte-identical to the base we mutated; any newer value discards `next`
- * (stale bytes are never written) and re-merges onto the fresh value on
- * the next attempt — merge, never overwrite. The NULL-CAS branch is
- * untouched (already atomic via `.is()`), and the residual window is the
- * single in-flight write request — far below the queue's GHA-serialized
- * writer granularity; the full-atomic options (RPC / version column)
- * stay out of scope exactly as F-2 documented them. ───────────────── */
+ * string path then re-read the row immediately BEFORE writing
+ * (verify-before-write guard): the write only fired while the bundle was
+ * byte-identical to the base we mutated; any newer value discarded `next`
+ * (stale bytes are never written) and re-merged onto the fresh value on
+ * the next attempt — merge, never overwrite.
+ *
+ * F-12 (SITE-REVIEW-STAMP-RPC-2026-12-15 — the third corrective round,
+ * owner order on commit 6cb64121): the F-11 guard SHRINKS the window but
+ * is not an atomic CAS — a writer landing between the guard read and the
+ * id-filtered write was still clobbered. The full-atomic option F-2/F-11
+ * documented as out-of-scope is now IN scope by the owner's order: the
+ * server-side CAS RPC (migration 0149, public.stamp_queue_bundle_cas)
+ * performs the base-match check and the merge write as ONE UPDATE
+ * statement inside the database. The string path (and the NULL-CAS path)
+ * now call the RPC FIRST — the args ride the POST body, so the 414 law
+ * holds structurally (nothing bundle-sized ever rides a URL). On a clean
+ * CAS loss the raced value is checked with the SAME carriesStamp
+ * predicate (an in-flight duplicate that already carries this stamp's
+ * effect means done — the repairLoop counter cannot double-count), else
+ * the attempt re-merges onto the fresh value. When the RPC is
+ * UNAVAILABLE (migration not applied / schema cache cold / transient
+ * error) the writer degrades LOUDLY, once, to the F-11 client path —
+ * guard read + short id-filtered write + verify read, and the atomic
+ * .is() NULL-CAS — exactly as they stood, so the marker still lands
+ * (E-03's lesson: a stamp that stops landing blinds the R5 telemetry). */
 async function stampQueueBundleField(
   queueId: string,
   mutate: (base: Record<string, unknown>) => void,
@@ -523,10 +539,12 @@ async function stampQueueBundleField(
    *  from "a replace-writer erased it" (retry). Counter-style stamps MUST
    *  supply it (else a merge-preserved marker would double-count on
    *  retry); idempotent marker stamps may omit it (byte equality then
-   *  decides). F-11: the SAME predicate now also decides the pre-write
+   *  decides). F-11: the SAME predicate also decides the pre-write
    *  guard — a raced-in duplicate stamp that already carried this
    *  effect means done, so the repairLoop counter can never
-   *  double-count through the read→write window either. */
+   *  double-count through the read→write window either. F-12: it ALSO
+   *  decides the RPC CAS-loss branch (the raced value after an atomic
+   *  rejection) — the double-count guard covers the atomic path too. */
   carriesStamp?: (fresh: Record<string, unknown> | null) => boolean,
 ): Promise<void> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return;
@@ -542,6 +560,27 @@ async function stampQueueBundleField(
         : JSON.stringify(v);
   const preRead =
     preReadBundle === undefined ? undefined : toBytes(preReadBundle);
+  // F-12: does a freshly-read bundle already carry this stamp's effect?
+  // The raced-duplicate guard shared by the RPC CAS-loss branch and the
+  // post-write verify — parse-gated so garbage never counts.
+  const carriesEffect = (bytes: string | null): boolean => {
+    if (bytes === null || !carriesStamp) return false;
+    try {
+      const parsed = JSON.parse(bytes) as Record<string, unknown> | null;
+      return (
+        parsed !== null &&
+        typeof parsed === "object" &&
+        carriesStamp(parsed) === true
+      );
+    } catch {
+      return false;
+    }
+  };
+  // F-12: the atomic server-side CAS (migration 0149) — ONE UPDATE inside
+  // Postgres performs the base-match check and the merge write. Degrades
+  // LOUDLY to the F-11 client path when the RPC is unavailable; the flag
+  // flips off ONCE per call so at most one round trip is wasted.
+  let rpcUsable = typeof supabaseAdmin.rpc === "function";
   for (let attempt = 0; attempt < 3; attempt++) {
     let existing: string | null;
     if (attempt === 0 && preRead !== undefined) {
@@ -571,6 +610,92 @@ async function stampQueueBundleField(
     mutate(base);
     const next = JSON.stringify(base);
     if (next === existing) return; // nothing to change
+    // ── F-12: the atomic CAS via the RPC (migration 0149) ──────────────
+    // Both the NULL-bundle CAS and the string-bundle CAS ride this ONE
+    // call: p_expected = null matches only a NULL bundle (what .is() did,
+    // now server-side), a string is matched semantically as jsonb. The
+    // args travel in the POST body — never the URL (the 414 law).
+    if (rpcUsable) {
+      const { data: won, error: rpcErr } = await supabaseAdmin.rpc(
+        "stamp_queue_bundle_cas",
+        { p_queue_id: queueId, p_expected: existing, p_next: next },
+      );
+      if (!rpcErr && won === true) {
+        // The CAS won atomically — our bytes are live. Post-write verify
+        // (F-2 semantics preserved): a replace-writer racing AFTER the
+        // win is still detected here and re-merged on retry; a merge-writer
+        // that carried the marker onward means done.
+        const { data: after, error: verifyErr } = await supabaseAdmin
+          .from("blog_generation_queue")
+          .select("article_bundle")
+          .eq("id", queueId)
+          .maybeSingle();
+        if (verifyErr) {
+          console.warn(
+            `[blog-queue] stampQueueBundleField verify read failed (attempt ${attempt + 1}): ${verifyErr.message}`,
+          );
+          return;
+        }
+        if (!after) {
+          console.warn(
+            `[blog-queue] stampQueueBundleField: row ${queueId} vanished after write (attempt ${attempt + 1}) — marker unverifiable`,
+          );
+          return;
+        }
+        const current = toBytes(
+          (after as { article_bundle?: unknown }).article_bundle,
+        );
+        if (current === next) return; // our exact bytes are live — the stamp won
+        if (carriesEffect(current)) {
+          return; // a concurrent merge-writer carried the marker onward — done
+        }
+        continue; // erased by a replace-writer → re-merge onto the fresh value
+      }
+      if (!rpcErr && won === false) {
+        // The atomic CAS was REJECTED: the live value moved under the base
+        // we merged on (or the row vanished) — the concurrent writer's
+        // bytes were NEVER overwritten by us. Read the raced value and
+        // apply the F-11 guard-mismatch semantics: a raced-in duplicate
+        // that already carries this stamp's effect means done (the
+        // repairLoop counter cannot double-count), anything newer discards
+        // `next` and re-merges fresh next attempt — merge, never overwrite.
+        const { data: racedRow, error: racedErr } = await supabaseAdmin
+          .from("blog_generation_queue")
+          .select("article_bundle")
+          .eq("id", queueId)
+          .maybeSingle();
+        if (racedErr) {
+          console.warn(
+            `[blog-queue] stampQueueBundleField raced read failed (attempt ${attempt + 1}): ${racedErr.message}`,
+          );
+          return;
+        }
+        if (!racedRow) {
+          console.warn(
+            `[blog-queue] stampQueueBundleField: row ${queueId} vanished before write (attempt ${attempt + 1}) — writing nothing`,
+          );
+          return;
+        }
+        if (
+          carriesEffect(
+            toBytes((racedRow as { article_bundle?: unknown }).article_bundle),
+          )
+        ) {
+          return; // the raced-in writer already carried this stamp — done
+        }
+        continue; // NEVER write stale bytes over a newer value
+      }
+      // The RPC itself failed (migration 0149 not applied / schema cache
+      // cold / transient): degrade LOUDLY, once, to the F-11 client path
+      // for the rest of this call — the stamp must still land (E-03's
+      // lesson: a stamp that stops landing blinds the R5 telemetry).
+      console.warn(
+        `[blog-queue] stampQueueBundleField rpc degraded to the guarded write (attempt ${attempt + 1}): ${rpcErr?.message ?? "unknown rpc error"}`,
+      );
+      rpcUsable = false;
+      // fall through: the F-11 client path below runs THIS attempt
+    }
+    // ── F-11: the client path (the fallback, preserved verbatim) ───────
     if (existing === null) {
       // ART-16: the NULL-bundle CAS — preserved from the original write.
       // A NULL bundle matches via .is() (PostgREST eq-null does not match
@@ -603,10 +728,8 @@ async function stampQueueBundleField(
     // byte-identical to the base we mutated; anything newer discards
     // `next` (stale bytes are never written) and re-merges onto the fresh
     // value next attempt — merge, never overwrite. Both sides are
-    // normalized bytes, so the comparison is exact. The residual window
-    // is the single in-flight write request (below the queue's
-    // GHA-serialized writer granularity; the atomic RPC/version-column
-    // options remain out of scope exactly as F-2 documented).
+    // normalized bytes, so the comparison is exact. With F-12 this path
+    // runs only as the RPC-unavailable fallback — kept verbatim.
     const { data: guardRow, error: guardErr } = await supabaseAdmin
       .from("blog_generation_queue")
       .select("article_bundle")
@@ -650,8 +773,7 @@ async function stampQueueBundleField(
     // <full bundle>)` filter put tens of KB on the request line → 414 at
     // the Cloudflare edge. The write filters on the short row id ONLY;
     // the race guards are the F-11 pre-write read above and the post-write
-    // verify read below (an atomic body-side CAS would need an
-    // RPC/version column — schema change, out of scope).
+    // verify read below (the RPC path above is the atomic primary).
     const { error: writeErr } = await supabaseAdmin
       .from("blog_generation_queue")
       .update({ article_bundle: next })
