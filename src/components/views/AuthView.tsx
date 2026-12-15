@@ -379,6 +379,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   className="rounded-xl border-[var(--edge)] bg-[var(--card)] px-4 py-3 text-base"
+                  autoComplete="email"
                 />
               </div>
               <button
@@ -536,6 +537,14 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
               </>
             )}
 
+            {/* E-08/M1-3 (SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15): every
+                auth input now carries its proper autocomplete token — the
+                review measured bare autocomplete="" on ALL /auth fields,
+                blinding password managers and iOS/Android autofill on the
+                pay gateway's first step. Tokens per field (login+signup):
+                fullname→name · phone→tel · email→email · password is
+                MODE-conditional (current-password at login / new-password
+                at signup — the coach register precedent for-coaches/…). */}
             <form onSubmit={submit} className="space-y-5">
               {isSignup && (
                 <>
@@ -550,6 +559,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Mohamed Ali"
                       className="rounded-xl border-[var(--edge)] bg-[var(--card)] px-4 py-3 text-base"
+                      autoComplete="name"
                     />
                   </div>
                   <div className="space-y-2">
@@ -570,6 +580,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+20 100 000 0000"
                       className="rounded-xl border-[var(--edge)] bg-[var(--card)] px-4 py-3 text-base"
+                      autoComplete="tel"
                     />
                   </div>
                 </>
@@ -586,6 +597,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   className="rounded-xl border-[var(--edge)] bg-[var(--card)] px-4 py-3 text-base"
+                  autoComplete="email"
                 />
               </div>
               <div className="space-y-2">
@@ -602,6 +614,7 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
                   placeholder="••••••••"
                   className="rounded-xl border-[var(--edge)] bg-[var(--card)] px-4 py-3 text-base"
                   aria-describedby={isSignup ? "password-strength" : undefined}
+                  autoComplete={isSignup ? "new-password" : "current-password"}
                 />
                 {/* m8 fix (DEEP-UX-AUDIT-2026-09-18): live guidance under the
                     SIGNUP password field — the form used to accept weak
