@@ -31,9 +31,15 @@ vi.mock("@/lib/auth-server", () => ({
 // ── scripted supabase admin ──────────────────────────────────────────
 // Every query the modules make keys on (table, select projection); the
 // stamp writer's UPDATE payload is captured for assertions.
+// F-2 (2026-12-15): the update chain models the REBUILT write path —
+// `.eq("id")` short-filter awaitable directly (string-bundle write), the
+// `.eq().is().select().maybeSingle()` NULL-CAS chain, and a WRITE-THROUGH
+// store so the post-write verify read sees the persisted bytes exactly
+// like strongly-consistent PostgREST would.
 type Row = Record<string, unknown>;
 let SCRIPTED: Record<string, { rows: Row[]; error?: string | null }> = {};
 const UPDATE_WRITES: Array<{ table: string; payload: Row }> = [];
+const WRITE_THROUGH: Record<string, Row | null> = {};
 
 vi.mock("@/lib/supabase/admin", () => ({
   isSupabaseAdminConfigured: true,
@@ -42,6 +48,19 @@ vi.mock("@/lib/supabase/admin", () => ({
       let projection = "";
       const step = () => {
         const entry = SCRIPTED[`${table}|${projection}`] ?? { rows: [], error: null };
+        const readRows = () => {
+          // F-2 write-through: after an article_bundle UPDATE, reads of
+          // that projection return the persisted row (verify read) —
+          // exactly what strongly-consistent PostgREST does.
+          if (
+            table === "blog_generation_queue" &&
+            projection === "article_bundle" &&
+            WRITE_THROUGH[table] !== undefined
+          ) {
+            return [WRITE_THROUGH[table] as Row];
+          }
+          return entry.rows;
+        };
         return {
           select: (p: string) => {
             projection = p;
@@ -54,12 +73,30 @@ vi.mock("@/lib/supabase/admin", () => ({
           limit: () => Promise.resolve({ data: entry.rows, error: entry.error ?? null }),
           maybeSingle: () =>
             Promise.resolve({
-              data: entry.rows[0] ?? null,
+              data: readRows()[0] ?? null,
               error: entry.error ?? null,
             }),
           update: (payload: Row) => {
-            UPDATE_WRITES.push({ table, payload });
-            return { eq: () => Promise.resolve({ error: null }) };
+            const t = table;
+            UPDATE_WRITES.push({ table: t, payload });
+            if (t === "blog_generation_queue" && "article_bundle" in payload) {
+              WRITE_THROUGH[t] = { article_bundle: payload.article_bundle ?? null };
+            }
+            const self: Record<string, unknown> = {
+              eq: () => self,
+              is: () => self,
+              select: () => self,
+              maybeSingle: async () =>
+                // NULL-CAS outcome: the write matched a row (won) when a
+                // write-through happened, else lost the race.
+                Promise.resolve({
+                  data: WRITE_THROUGH[t] !== undefined ? { id: "row" } : null,
+                  error: null,
+                }),
+              then: (onOk: unknown, onErr: unknown) =>
+                Promise.resolve({ error: null }).then(onOk as never, onErr as never),
+            };
+            return self;
           },
         };
       };
@@ -92,6 +129,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   SCRIPTED = {};
   UPDATE_WRITES.length = 0;
+  Object.keys(WRITE_THROUGH).forEach((k) => delete WRITE_THROUGH[k]);
   delete process.env.GITHUB_DISPATCH_TOKEN;
 });
 
@@ -179,6 +217,7 @@ describe("R5 stampQueueRowRepairDirective — increment + preservation", () => {
     expect(persisted.repairLoop.directives).toBe(2); // incremented from the row's own 1
 
     UPDATE_WRITES.length = 0;
+    Object.keys(WRITE_THROUGH).forEach((k) => delete WRITE_THROUGH[k]); // F-2: the row store resets with the writes
     SCRIPTED["blog_generation_queue|article_bundle"] = { rows: [], error: "connection reset" };
     await stampQueueRowRepairDirective("row-2", "p2-content");
     expect(UPDATE_WRITES).toHaveLength(0); // never a blind write

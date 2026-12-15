@@ -381,15 +381,24 @@ export async function stampQueueRowRepairDirective(
     // ART-16: optimistic-locked stamp (the observability marker can no
     // longer be erased by a racing P0 adoption write). The pre-read bundle
     // (the caller's knownBundle, or the fresh read above) rides the first
-    // CAS attempt.
+    // CAS attempt. F-2: the verify predicate — the fresh row already
+    // carries this directive's count when a merge-writer (P2/P4 re-spread
+    // the bundle) carried our marker onward; re-stamping would DOUBLE the
+    // counter, so `directives >= target` is the done-signal and only an
+    // erased marker (below target / absent) retries.
+    let directivesTarget = 0;
     await stampQueueBundleField(queueId, (base) => {
       const prev = parseBundleRepairLoop(JSON.stringify(base));
+      directivesTarget = (prev?.directives ?? 0) + 1;
       base.repairLoop = {
-        directives: (prev?.directives ?? 0) + 1,
+        directives: directivesTarget,
         lastTarget: target,
         lastAt: new Date().toISOString(),
       };
-    }, existing);
+    }, existing, (fresh) => {
+      const st = parseBundleRepairLoop(JSON.stringify(fresh ?? {}));
+      return directivesTarget > 0 && (st?.directives ?? 0) >= directivesTarget;
+    });
   } catch (e) {
     console.warn(
       `[blog-queue] stampQueueRowRepairDirective degraded: ${e instanceof Error ? e.message : e}`,
@@ -458,16 +467,44 @@ export function bundleResearchSource(
  * NO guard — two writers (a P5 repair stamp racing a P0 adoption stamp)
  * could silently erase each other's marker (a lost coachRequested marker
  * wrongly subjects the row to the daily quota). The helper below writes
- * CONDITIONALLY on the bundle bytes it read (`WHERE article_bundle =
- * <old>`): a lost race retries on the fresh value (re-merging the
- * marker), twice, then degrades with a LOUD warn — never a silent
- * erase. ──────────────────────────────────────────────────────────── */
+ * CONDITIONALLY so a lost race retries on the fresh value (re-merging the
+ * marker), twice, then degrades with a LOUD warn — never a silent erase.
+ *
+ * F-2 (SITE-REVIEW-INDEPENDENT-2026-12-15, E-03 — owner closure order
+ * 2026-12-15): the original CAS passed the ENTIRE bundle bytes as a
+ * PostgREST URL filter (.eq("article_bundle", <tens of KB>)) — filters
+ * are URL-only in PostgREST (the body is data), so the request line blew
+ * past Cloudflare's URI budget and every stamp write died 414
+ * Request-URI Too Large (production run #49421606969: the marker NEVER
+ * landed and the R5 repair telemetry was blind). The bundle bytes must
+ * NOT ride the URL. An atomic body-side WHERE would need an RPC or a
+ * version column (schema change — deliberately out of this fix's
+ * scope); the write is therefore restructured as:
+ *   1. NULL bundle → the ORIGINAL tiny `.is()` CAS stays (atomic, no
+ *      414 risk — a racing bundle-creating writer loses 0 rows here).
+ *   2. String bundle → short `.eq("id")`-only write + a post-write
+ *      VERIFY read (read-your-own-write; PostgREST/Postgres is strongly
+ *      consistent): if the row now carries our stamp — either our exact
+ *      bytes or a merge-descendant from a phase writer that re-spread
+ *      the bundle — we are done; if the marker was erased by a
+ *      replace-writer we retry on the fresh value so BOTH markers
+ *      survive. The `carriesStamp` predicate is what keeps a
+ *      merge-preserved marker from re-stamping (and a repairLoop
+ *      counter from double-counting). ──────────────────────────────── */
 async function stampQueueBundleField(
   queueId: string,
   mutate: (base: Record<string, unknown>) => void,
   /** ART-16: an optional pre-read bundle (the caller may already hold it)
    *  rides the FIRST attempt; a lost CAS re-reads fresh inside the loop. */
   preReadBundle?: string | null,
+  /** F-2: post-write verify predicate — does the freshly-read bundle
+   *  already carry THIS stamp's effect (exact bytes or merged)? Used to
+   *  distinguish "a concurrent merge-writer preserved the marker" (done)
+   *  from "a replace-writer erased it" (retry). Counter-style stamps MUST
+   *  supply it (else a merge-preserved marker would double-count on
+   *  retry); idempotent marker stamps may omit it (byte equality then
+   *  decides). */
+  carriesStamp?: (fresh: Record<string, unknown> | null) => boolean,
 ): Promise<void> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -499,29 +536,85 @@ async function stampQueueBundleField(
     mutate(base);
     const next = JSON.stringify(base);
     if (next === existing) return; // nothing to change
-    // ART-16: the conditional write — only wins when the bundle is still
-    // the bytes we read. PostgREST returns the affected row on success.
-    // ART-16: the CAS condition — a NULL bundle matches via .is(), a
-    // string bundle via .eq() (PostgREST eq-null does not match NULL).
-    // The filter rides BEFORE the terminal .maybeSingle() (the builder
-    // chain ends there).
-    const query = supabaseAdmin
+    if (existing === null) {
+      // ART-16: the NULL-bundle CAS — preserved from the original write.
+      // A NULL bundle matches via .is() (PostgREST eq-null does not match
+      // NULL); the filter is a few bytes long so it can never 414. The
+      // filter rides BEFORE the terminal .maybeSingle() (the builder
+      // chain ends there). PostgREST returns the affected row on success
+      // — a lost race updates 0 rows and we retry on the fresh value.
+      const { data: updated, error: writeErr } = await supabaseAdmin
+        .from("blog_generation_queue")
+        .update({ article_bundle: next })
+        .eq("id", queueId)
+        .is("article_bundle", null)
+        .select("id")
+        .maybeSingle();
+      if (writeErr) {
+        console.warn(`[blog-queue] stampQueueBundleField write failed: ${writeErr.message}`);
+        return;
+      }
+      if (updated) return; // won the NULL CAS
+      continue; // lost the race — re-read fresh and merge (never overwrite)
+    }
+    // F-2 (E-03): the STRING-bundle write. The old `.eq("article_bundle",
+    // <full bundle>)` filter put tens of KB on the request line → 414 at
+    // the Cloudflare edge. The write now filters on the short row id ONLY
+    // and the guard moved to the verify read below (an atomic body-side
+    // CAS would need an RPC/version column — schema change, out of scope).
+    const { error: writeErr } = await supabaseAdmin
       .from("blog_generation_queue")
       .update({ article_bundle: next })
       .eq("id", queueId);
-    const conditional = existing === null
-      ? query.is("article_bundle", null)
-      : query.eq("article_bundle", existing);
-    const { data: updated, error: writeErr } = await conditional
-      .select("id")
-      .maybeSingle();
     if (writeErr) {
       console.warn(`[blog-queue] stampQueueBundleField write failed: ${writeErr.message}`);
       return;
     }
-    if (updated) return; // won the CAS
-    // Lost the race — the bundle changed under us: retry on the fresh
-    // value so BOTH markers survive (merge, never overwrite).
+    // Verify read: did OUR bytes land — and did they SURVIVE? A value other
+    // than ours means a concurrent writer raced the write window; a
+    // merge-writer (the phase routes re-spread the bundle) preserves the
+    // marker, a replace-writer erases it — the predicate tells them apart.
+    const { data: after, error: verifyErr } = await supabaseAdmin
+      .from("blog_generation_queue")
+      .select("article_bundle")
+      .eq("id", queueId)
+      .maybeSingle();
+    if (verifyErr) {
+      console.warn(
+        `[blog-queue] stampQueueBundleField verify read failed (attempt ${attempt + 1}): ${verifyErr.message}`,
+      );
+      return;
+    }
+    if (!after) {
+      console.warn(
+        `[blog-queue] stampQueueBundleField: row ${queueId} vanished after write (attempt ${attempt + 1}) — marker unverifiable`,
+      );
+      return;
+    }
+    const readBack = (after as { article_bundle?: unknown }).article_bundle ?? null;
+    const current = typeof readBack === "string"
+      ? readBack
+      : readBack === null || readBack === undefined
+        ? null
+        : JSON.stringify(readBack); // jsonb-object read → normalize to bytes
+    if (current === next) return; // our exact bytes are live — the stamp won
+    if (current !== null) {
+      try {
+        const freshBase = JSON.parse(current) as Record<string, unknown> | null;
+        if (
+          freshBase !== null &&
+          typeof freshBase === "object" &&
+          carriesStamp?.(freshBase)
+        ) {
+          return; // a concurrent merge-writer carried the marker onward — done
+        }
+      } catch {
+        /* unparseable fresh value → fall through and re-stamp */
+      }
+    }
+    // The marker was erased by a replace-writer (or the fresh bytes are
+    // unparseable): retry on the fresh value so the marker survives
+    // (merge, never overwrite).
   }
   console.warn(
     `[blog-queue] stampQueueBundleField: 3 CAS attempts lost on ${queueId} — the marker was NOT stamped (loud by design, never a silent erase)`,
@@ -532,10 +625,17 @@ export async function markQueueRowCoachRequested(queueId: string): Promise<void>
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return;
   try {
     // ART-16: optimistic-locked stamp (a racing writer can no longer
-    // erase the coachRequested quota-exemption marker).
-    await stampQueueBundleField(queueId, (base) => {
-      base.coachRequested = true;
-    });
+    // erase the coachRequested quota-exemption marker). F-2: the stamp
+    // is idempotent AND carries its own verify predicate — a concurrent
+    // merge-writer that preserved coachRequested never re-stamps.
+    await stampQueueBundleField(
+      queueId,
+      (base) => {
+        base.coachRequested = true;
+      },
+      undefined,
+      (fresh) => fresh?.coachRequested === true,
+    );
   } catch (e) {
     console.warn(
       `[blog-queue] markQueueRowCoachRequested degraded: ${e instanceof Error ? e.message : e}`,
