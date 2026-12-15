@@ -26,7 +26,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  *      double-count.
  *   7. 3 lost attempts → 3 writes + the LOUD warn (never a silent erase).
  *   8. markQueueRowCoachRequested carries the same verify predicate.
- *   9. F-11/E-13 (SITE-REVIEW-STAMP-RACE-2026-12-16): the READ→WRITE
+ *   9. F-11/E-13 (SITE-REVIEW-STAMP-RACE-2026-12-15): the READ→WRITE
  *      window guard — a concurrent update landing between the base read
  *      and the write ABORTS the stale write; the marker re-merges onto
  *      the NEWER value (its data is never overwritten), a raced-in

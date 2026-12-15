@@ -492,7 +492,7 @@ export function bundleResearchSource(
  *      merge-preserved marker from re-stamping (and a repairLoop
  *      counter from double-counting).
  *
- * F-11 (SITE-REVIEW-STAMP-RACE-2026-12-16, E-13 — corrective review of
+ * F-11 (SITE-REVIEW-STAMP-RACE-2026-12-15, E-13 — corrective review of
  * commit 4de60668): F-2's post-write verify could not see a race that
  * landed INSIDE the read→write window. `next` is built from a snapshot
  * that can be arbitrarily old (the P5 pre-read bundle rides attempt 0
@@ -592,7 +592,7 @@ async function stampQueueBundleField(
       if (updated) return; // won the NULL CAS
       continue; // lost the race — re-read fresh and merge (never overwrite)
     }
-    // F-11 (E-13, SITE-REVIEW-STAMP-RACE-2026-12-16): the READ→WRITE guard.
+    // F-11 (E-13, SITE-REVIEW-STAMP-RACE-2026-12-15): the READ→WRITE guard.
     // `next` was merged from `existing` — a snapshot that can be
     // arbitrarily old (the P5 pre-read bundle rides attempt 0 by ART-16
     // design). A concurrent writer landing between that snapshot and the
