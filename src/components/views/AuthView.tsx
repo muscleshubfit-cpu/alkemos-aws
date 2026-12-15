@@ -481,18 +481,23 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
               {isSignup ? t("auth.signup.subtitle") : t("auth.login.subtitle")}
             </p>
 
-            {/* Banner: explain why login is needed */}
+            {/* Banner: explain why auth is needed — E-06/M1-2 (SITE-REVIEW
+                IMPLEMENTATION-PLAN-2026-12-15): the banner text now MATCHES
+                THE MODE (pre-fix it said «Log in to continue…» even in
+                signup mode — a contradictory first step on the pay path
+                /checkout → /auth?mode=…&next=/checkout…). Both lines are
+                mode-conditional i18n keys (en+ar), like the title above. */}
             {next && (
               <div className="marble-card mt-6 p-4 text-sm text-[var(--text)]">
                 <p className="font-medium">
-                  {isAr
-                    ? "سجّل الدخول لإكمال عملية الاشتراك"
-                    : "Log in to continue your subscription"}
+                  {isSignup
+                    ? t("auth.nextBanner.signupTitle")
+                    : t("auth.nextBanner.loginTitle")}
                 </p>
                 <p className="mt-1 text-[var(--muted-foreground)]">
-                  {isAr
-                    ? "ستعود تلقائيًا إلى صفحة الدفع بعد تسجيل الدخول."
-                    : "You'll be returned to checkout automatically after logging in."}
+                  {isSignup
+                    ? t("auth.nextBanner.signupSub")
+                    : t("auth.nextBanner.loginSub")}
                 </p>
               </div>
             )}

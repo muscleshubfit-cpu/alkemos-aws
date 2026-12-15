@@ -95,6 +95,14 @@ const en: Dict = {
  "auth.welcomeBack": "Logged in successfully",
  "auth.accountCreated": "Account created! Welcome aboard.",
  "auth.demoNotice": "Demo mode — no Supabase keys configured. Your data is stored locally in this browser.",
+ // E-06/M1-2 (SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15): the `next`
+ // banner on /auth is MODE-conditional — pre-fix it said «Log in…» even
+ // in signup mode (a contradictory first step on the checkout path).
+ // Both lines keyed per mode, both languages.
+ "auth.nextBanner.loginTitle": "Log in to continue your subscription",
+ "auth.nextBanner.loginSub": "You'll be returned to checkout automatically after logging in.",
+ "auth.nextBanner.signupTitle": "Sign up to continue your subscription",
+ "auth.nextBanner.signupSub": "You'll be returned to checkout automatically after creating your account.",
 
  "dash.greeting": "Welcome back",
  "dash.subscription": "Subscription",
@@ -461,6 +469,13 @@ const ar: Dict = {
  "auth.welcomeBack": "تم تسجيل الدخول بنجاح",
  "auth.accountCreated": "تم إنشاء الحساب! أهلًا بك.",
  "auth.demoNotice": "وضع تجريبي — لم يتم إعداد مفاتيح Supabase. بياناتك محفوظة محليًا في هذا المتصفح.",
+ // E-06/M1-2 (SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15): بانر «next»
+ // بصفحة الدخول أصبح شرطيًا حسب الوضع — كان يقول «سجّل الدخول…» حتى في
+ // وضع إنشاء الحساب (رسالة متناقضة بأول خطوة بمسار الدفع).
+ "auth.nextBanner.loginTitle": "سجّل الدخول لإكمال عملية الاشتراك",
+ "auth.nextBanner.loginSub": "ستعود تلقائيًا إلى صفحة الدفع بعد تسجيل الدخول.",
+ "auth.nextBanner.signupTitle": "أنشئ حسابك لإكمال عملية الاشتراك",
+ "auth.nextBanner.signupSub": "ستعود تلقائيًا إلى صفحة الدفع بعد إنشاء حسابك.",
 
  "dash.greeting": "مرحبًا بعودتك",
  "dash.subscription": "الاشتراك",
