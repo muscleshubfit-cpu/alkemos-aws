@@ -26,6 +26,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
  *      double-count.
  *   7. 3 lost attempts → 3 writes + the LOUD warn (never a silent erase).
  *   8. markQueueRowCoachRequested carries the same verify predicate.
+ *   9. F-11/E-13 (SITE-REVIEW-STAMP-RACE-2026-12-16): the READ→WRITE
+ *      window guard — a concurrent update landing between the base read
+ *      and the write ABORTS the stale write; the marker re-merges onto
+ *      the NEWER value (its data is never overwritten), a raced-in
+ *      duplicate stamp that already carries the effect means done (the
+ *      repairLoop counter cannot double-count), a row that keeps racing
+ *      on every attempt writes NOTHING and ends in the LOUD warn, and a
+ *      vanished row at the guard writes NOTHING (never a blind write).
  */
 
 // ── in-memory queue row + captured chains ────────────────────────────
@@ -35,9 +43,13 @@ let READ_ERR: string | null = null;
 const UPDATE_WRITES: Array<Row> = [];
 /** every filter that rode a URL chain: (column, value, chain) */
 const FILTERS: Array<{ column: string; value: unknown; chain: "update" | "select" }> = [];
-/** fires ONCE on the Nth maybeSingle read (ON_VERIFY_AT — the racing
- *  writer lands exactly between our write and our read-back; tests with
- *  an initial read use AT=2 so the first read sees the pre-race value). */
+/** fires ONCE on the Nth maybeSingle read. F-11 added a pre-write guard
+ *  read, so the string-path read order is: preRead attempt → guard read
+ *  → [write] → verify read; fresh-base attempts (attempt ≥ 1, or the
+ *  coach stamp) add one base read first. In practice: with a pre-read
+ *  bundle (the repair stamp) read 1 = guard, read 2 = verify; WITHOUT a
+ *  pre-read (the coach stamp) read 1 = base, read 2 = guard, read 3 =
+ *  verify. Tests with an initial read use ON_VERIFY_AT accordingly. */
 let ON_VERIFY: (() => void) | null = null;
 let ON_VERIFY_AT = 1;
 let maybeSingleCalls = 0;
@@ -163,12 +175,13 @@ describe("F-2/E-03: string-bundle stamp — short write + verify read", () => {
 
   it("verify read mismatch with an UNPARSEABLE fresh value → retries (start-fresh) and converges", async () => {
     ROW = { article_bundle: BIG };
+    ON_VERIFY_AT = 2; // the racing garbage lands at the VERIFY read (the guard is read 1)
     ON_VERIFY = () => {
       ROW = { article_bundle: "{{{not json" };
     };
     await stampQueueRowRepairDirective("row-1", "p4-review", BIG);
-    // attempt 1 wrote, verify saw garbage; attempt 2 re-read garbage →
-    // start-fresh stamp → write → verify sees our bytes
+    // attempt 1 wrote (BIG+marker), the verify read saw garbage; attempt 2
+    // re-read garbage → start-fresh stamp → write → verify sees our bytes
     expect(UPDATE_WRITES).toHaveLength(2);
     expect(parseBundleRepairLoop(ROW?.article_bundle ?? null)?.directives).toBe(1);
   });
@@ -212,8 +225,9 @@ describe("F-2/E-03: NULL-bundle CAS", () => {
 // ═══════════════════════════════════════════════════════════════
 
 describe("F-2/E-03: post-write race handling", () => {
-  it("replace-writer ERASED the marker → retry re-stamps on the fresh value", async () => {
+  it("replace-writer ERASED the marker (between write and verify) → retry re-stamps on the fresh value", async () => {
     ROW = { article_bundle: BIG };
+    ON_VERIFY_AT = 2; // fires at the verify read — AFTER our write landed
     ON_VERIFY = () => {
       ROW = { article_bundle: JSON.stringify({ outline: { title: "replaced" } }) };
     };
@@ -226,6 +240,7 @@ describe("F-2/E-03: post-write race handling", () => {
 
   it("merge-writer PRESERVED the marker → NO re-stamp (the counter cannot double-count)", async () => {
     ROW = { article_bundle: BIG };
+    ON_VERIFY_AT = 2; // the phase writer lands at the VERIFY read (after our write)
     ON_VERIFY = () => {
       // a phase writer re-spread the bundle and kept our fresh marker
       const merged = { ...JSON.parse(String(ROW?.article_bundle)), content: "phase-added" };
@@ -238,15 +253,22 @@ describe("F-2/E-03: post-write race handling", () => {
     expect(persisted.content).toBe("phase-added");
   });
 
-  it("3 consecutive erasures → 3 writes then the LOUD warn (never a silent erase)", async () => {
+  it("3 consecutive post-write replacements → 3 writes then the LOUD warn (never a silent erase)", async () => {
     ROW = { article_bundle: BIG };
-    const erase = () => {
-      ROW = { article_bundle: JSON.stringify({ outline: { title: "erased" } }) };
-      ON_VERIFY = erase; // re-arm: every subsequent read erases again
-      ON_VERIFY_AT = maybeSingleCalls + 1;
+    // The eraser lands AFTER each of our writes — at the verify read of
+    // every attempt (read 2 = verify of attempt 0, then 5 and 8 = verify
+    // of the fresh-base attempts 1 and 2).
+    const plan = [5, 8];
+    const replace = () => {
+      ROW = { article_bundle: JSON.stringify({ outline: { title: "replaced" }, seq: maybeSingleCalls }) };
+      const next = plan.shift();
+      if (next) {
+        ON_VERIFY = replace; // re-arm at the next verify position
+        ON_VERIFY_AT = next;
+      }
     };
-    ON_VERIFY = erase;
-    ON_VERIFY_AT = 1;
+    ON_VERIFY = replace;
+    ON_VERIFY_AT = 2;
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       await stampQueueRowRepairDirective("row-1", "p2-content", BIG);
@@ -279,13 +301,14 @@ describe("F-2/E-03: markQueueRowCoachRequested", () => {
 
   it("merge-writer preserved coachRequested → no re-stamp", async () => {
     ROW = { article_bundle: BIG };
+    // coach stamp reads: 1 = base, 2 = guard, 3 = verify — the phase
+    // writer re-spread our WRITTEN bundle (coachRequested already in)
+    // and added content, landing at the VERIFY read.
+    ON_VERIFY_AT = 3;
     ON_VERIFY = () => {
-      // a phase writer re-spread our WRITTEN bundle (coachRequested already
-      // in) and added content — fires on the VERIFY read, not the first one
       const merged = { ...JSON.parse(String(ROW?.article_bundle)), content: "phase-added" };
       ROW = { article_bundle: JSON.stringify(merged) };
     };
-    ON_VERIFY_AT = 2; // call 1 = the initial read; call 2 = the verify
     await markQueueRowCoachRequested("row-1");
     expect(UPDATE_WRITES).toHaveLength(1);
     const persisted = JSON.parse(String(ROW?.article_bundle));
@@ -299,5 +322,112 @@ describe("F-2/E-03: markQueueRowCoachRequested", () => {
     expect(UPDATE_WRITES).toHaveLength(1);
     const persisted = JSON.parse(String(ROW?.article_bundle));
     expect(persisted.coachRequested).toBe(true);
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// 9 — F-11/E-13: the READ→WRITE window guard — a concurrent update
+// landing between the base read and the write is NEVER overwritten
+// ═══════════════════════════════════════════════════════════════
+
+describe("F-11/E-13: read→write window guard", () => {
+  it("a concurrent update lands BETWEEN the base read and the write → the stale write is ABORTED; the marker merges onto the NEWER value", async () => {
+    ROW = { article_bundle: BIG };
+    // read 1 = the guard (the pre-read BIG rode attempt 0): the racing
+    // phase writer lands INSIDE the read→write window with NEWER data.
+    ON_VERIFY = () => {
+      const raced = { ...JSON.parse(BIG), heroImage: "raced-newer" };
+      ROW = { article_bundle: JSON.stringify(raced) };
+    };
+    await stampQueueRowRepairDirective("row-1", "p2-content", BIG);
+    // ONE write — built on the RACED value, never on the stale BIG
+    // snapshot (the pre-F-11 code clobbered heroImage here and its verify
+    // read saw our own bytes back and declared victory).
+    expect(UPDATE_WRITES).toHaveLength(1);
+    for (const w of UPDATE_WRITES) {
+      expect(JSON.parse(String(w.article_bundle)).heroImage).toBe("raced-newer");
+    }
+    const persisted = JSON.parse(String(ROW?.article_bundle));
+    expect(persisted.heroImage).toBe("raced-newer"); // the NEWER data survived
+    expect(persisted.repairLoop.directives).toBe(1); // our marker survived too
+    // URI canary still holds on the guarded path
+    for (const f of FILTERS) {
+      expect(String(f.value ?? "").length).toBeLessThanOrEqual(1024);
+    }
+  });
+
+  it("same window for the coach stamp (no pre-read): base read → guard sees the newer value → merge onto it", async () => {
+    ROW = { article_bundle: BIG };
+    // coach stamp reads: 1 = base, 2 = guard — the race lands at the
+    // guard, squarely inside the read→write window.
+    ON_VERIFY_AT = 2;
+    ON_VERIFY = () => {
+      const raced = { ...JSON.parse(BIG), heroImage: "raced-newer" };
+      ROW = { article_bundle: JSON.stringify(raced) };
+    };
+    await markQueueRowCoachRequested("row-1");
+    expect(UPDATE_WRITES).toHaveLength(1);
+    for (const w of UPDATE_WRITES) {
+      expect(JSON.parse(String(w.article_bundle)).heroImage).toBe("raced-newer");
+    }
+    const persisted = JSON.parse(String(ROW?.article_bundle));
+    expect(persisted.heroImage).toBe("raced-newer");
+    expect(persisted.coachRequested).toBe(true);
+  });
+
+  it("the raced value ALREADY carries this stamp's effect (an in-flight duplicate) → done, ZERO writes — the counter cannot double-count", async () => {
+    ROW = { article_bundle: BIG };
+    ON_VERIFY = () => {
+      // an earlier identical repair directive raced in inside the window
+      const raced = {
+        ...JSON.parse(BIG),
+        repairLoop: { directives: 1, lastTarget: "p2-content", lastAt: new Date().toISOString() },
+      };
+      ROW = { article_bundle: JSON.stringify(raced) };
+    };
+    await stampQueueRowRepairDirective("row-1", "p2-content", BIG);
+    expect(UPDATE_WRITES).toHaveLength(0); // predicate said done — no re-stamp
+    expect(parseBundleRepairLoop(ROW?.article_bundle ?? null)?.directives).toBe(1);
+  });
+
+  it("row vanishes at the guard → warn + ZERO writes (never a blind write)", async () => {
+    ROW = null; // the row is gone before the write — the caller still holds a pre-read bundle
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await stampQueueRowRepairDirective("row-1", "p2-content", BIG);
+      expect(UPDATE_WRITES).toHaveLength(0);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("vanished before write (attempt 1)"),
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("EVERY attempt loses the read→write race → ZERO stale writes + the LOUD warn (never a silent overwrite)", async () => {
+    ROW = { article_bundle: BIG };
+    const race = () => {
+      // a NEWER distinct value lands before EVERY read — the read→write
+      // window is contested on all three attempts
+      ROW = { article_bundle: JSON.stringify({ outline: { title: "raced" }, seq: maybeSingleCalls }) };
+      ON_VERIFY = race; // re-arm
+      ON_VERIFY_AT = maybeSingleCalls + 1;
+    };
+    ON_VERIFY = race;
+    ON_VERIFY_AT = 1;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await stampQueueRowRepairDirective("row-1", "p2-content", BIG);
+      expect(UPDATE_WRITES).toHaveLength(0); // stale bytes were never written
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("3 CAS attempts lost on row-1"),
+      );
+      // the last concurrent writer's value sits untouched on the row
+      const persisted = JSON.parse(String(ROW?.article_bundle));
+      expect(persisted.seq).toBe(5);
+      expect(persisted.repairLoop).toBeUndefined();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

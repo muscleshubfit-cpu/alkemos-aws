@@ -490,12 +490,32 @@ export function bundleResearchSource(
  *      replace-writer we retry on the fresh value so BOTH markers
  *      survive. The `carriesStamp` predicate is what keeps a
  *      merge-preserved marker from re-stamping (and a repairLoop
- *      counter from double-counting). ──────────────────────────────── */
+ *      counter from double-counting).
+ *
+ * F-11 (SITE-REVIEW-STAMP-RACE-2026-12-16, E-13 — corrective review of
+ * commit 4de60668): F-2's post-write verify could not see a race that
+ * landed INSIDE the read→write window. `next` is built from a snapshot
+ * that can be arbitrarily old (the P5 pre-read bundle rides attempt 0
+ * by ART-16 design), a concurrent writer landing between that snapshot
+ * and the unconditional id-filtered write was silently CLOBBERED — and
+ * the verify read then saw our own bytes back and declared victory. The
+ * string path now re-reads the row immediately BEFORE writing
+ * (verify-before-write guard): the write only fires while the bundle is
+ * byte-identical to the base we mutated; any newer value discards `next`
+ * (stale bytes are never written) and re-merges onto the fresh value on
+ * the next attempt — merge, never overwrite. The NULL-CAS branch is
+ * untouched (already atomic via `.is()`), and the residual window is the
+ * single in-flight write request — far below the queue's GHA-serialized
+ * writer granularity; the full-atomic options (RPC / version column)
+ * stay out of scope exactly as F-2 documented them. ───────────────── */
 async function stampQueueBundleField(
   queueId: string,
   mutate: (base: Record<string, unknown>) => void,
   /** ART-16: an optional pre-read bundle (the caller may already hold it)
-   *  rides the FIRST attempt; a lost CAS re-reads fresh inside the loop. */
+   *  rides the FIRST attempt; a lost CAS re-reads fresh inside the loop.
+   *  F-11: normalized to canonical bytes at entry — the same
+   *  normalization the verify read applies (an object-shaped jsonb read
+   *  is stringified), so every byte comparison below is well-defined. */
   preReadBundle?: string | null,
   /** F-2: post-write verify predicate — does the freshly-read bundle
    *  already carry THIS stamp's effect (exact bytes or merged)? Used to
@@ -503,14 +523,29 @@ async function stampQueueBundleField(
    *  from "a replace-writer erased it" (retry). Counter-style stamps MUST
    *  supply it (else a merge-preserved marker would double-count on
    *  retry); idempotent marker stamps may omit it (byte equality then
-   *  decides). */
+   *  decides). F-11: the SAME predicate now also decides the pre-write
+   *  guard — a raced-in duplicate stamp that already carried this
+   *  effect means done, so the repairLoop counter can never
+   *  double-count through the read→write window either. */
   carriesStamp?: (fresh: Record<string, unknown> | null) => boolean,
 ): Promise<void> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return;
+  // F-11: every bundle value in this loop is normalized to canonical
+  // BYTES (string values pass through verbatim — jsonb string scalars keep
+  // their exact bytes; an object-shaped jsonb read is stringified exactly
+  // like the verify read does) so all byte comparisons are well-defined.
+  const toBytes = (v: unknown): string | null =>
+    typeof v === "string"
+      ? v
+      : v === null || v === undefined
+        ? null
+        : JSON.stringify(v);
+  const preRead =
+    preReadBundle === undefined ? undefined : toBytes(preReadBundle);
   for (let attempt = 0; attempt < 3; attempt++) {
     let existing: string | null;
-    if (attempt === 0 && preReadBundle !== undefined) {
-      existing = preReadBundle;
+    if (attempt === 0 && preRead !== undefined) {
+      existing = preRead;
     } else {
       const { data, error: readErr } = await supabaseAdmin
         .from("blog_generation_queue")
@@ -523,7 +558,7 @@ async function stampQueueBundleField(
         );
         return;
       }
-      existing = (data as { article_bundle?: string | null }).article_bundle ?? null;
+      existing = toBytes((data as { article_bundle?: unknown }).article_bundle);
     }
     const base: Record<string, unknown> = {};
     if (existing) {
@@ -557,11 +592,66 @@ async function stampQueueBundleField(
       if (updated) return; // won the NULL CAS
       continue; // lost the race — re-read fresh and merge (never overwrite)
     }
+    // F-11 (E-13, SITE-REVIEW-STAMP-RACE-2026-12-16): the READ→WRITE guard.
+    // `next` was merged from `existing` — a snapshot that can be
+    // arbitrarily old (the P5 pre-read bundle rides attempt 0 by ART-16
+    // design). A concurrent writer landing between that snapshot and the
+    // unconditional id-filtered write below would be silently CLOBBERED,
+    // and the post-write verify could never see it (it reads our own
+    // bytes back and declares victory). Re-read the row immediately
+    // before writing and fire the write ONLY while the bundle is
+    // byte-identical to the base we mutated; anything newer discards
+    // `next` (stale bytes are never written) and re-merges onto the fresh
+    // value next attempt — merge, never overwrite. Both sides are
+    // normalized bytes, so the comparison is exact. The residual window
+    // is the single in-flight write request (below the queue's
+    // GHA-serialized writer granularity; the atomic RPC/version-column
+    // options remain out of scope exactly as F-2 documented).
+    const { data: guardRow, error: guardErr } = await supabaseAdmin
+      .from("blog_generation_queue")
+      .select("article_bundle")
+      .eq("id", queueId)
+      .maybeSingle();
+    if (guardErr) {
+      console.warn(
+        `[blog-queue] stampQueueBundleField guard read failed (attempt ${attempt + 1}): ${guardErr.message}`,
+      );
+      return; // unreadable right before the write → write NOTHING
+    }
+    if (!guardRow) {
+      console.warn(
+        `[blog-queue] stampQueueBundleField: row ${queueId} vanished before write (attempt ${attempt + 1}) — writing nothing`,
+      );
+      return;
+    }
+    const guard = toBytes((guardRow as { article_bundle?: unknown }).article_bundle);
+    if (guard !== existing) {
+      // A concurrent writer landed INSIDE the read→write window. If the
+      // raced value already carries this stamp's effect (an in-flight
+      // duplicate), we are done — re-stamping would double-count; else
+      // discard `next` and re-merge onto the fresh value next attempt.
+      if (guard !== null) {
+        try {
+          const raced = JSON.parse(guard) as Record<string, unknown> | null;
+          if (
+            raced !== null &&
+            typeof raced === "object" &&
+            carriesStamp?.(raced)
+          ) {
+            return; // the raced-in writer already carried this stamp — done
+          }
+        } catch {
+          /* unparseable raced value → fall through and re-merge fresh */
+        }
+      }
+      continue; // NEVER write stale bytes over a newer value
+    }
     // F-2 (E-03): the STRING-bundle write. The old `.eq("article_bundle",
     // <full bundle>)` filter put tens of KB on the request line → 414 at
-    // the Cloudflare edge. The write now filters on the short row id ONLY
-    // and the guard moved to the verify read below (an atomic body-side
-    // CAS would need an RPC/version column — schema change, out of scope).
+    // the Cloudflare edge. The write filters on the short row id ONLY;
+    // the race guards are the F-11 pre-write read above and the post-write
+    // verify read below (an atomic body-side CAS would need an
+    // RPC/version column — schema change, out of scope).
     const { error: writeErr } = await supabaseAdmin
       .from("blog_generation_queue")
       .update({ article_bundle: next })

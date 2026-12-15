@@ -184,6 +184,11 @@ describe("R5 stampQueueRowRepairDirective — increment + preservation", () => {
       research0: { keywords: ["k"] },
       coachRequested: true,
     });
+    // F-11: the stamp helper re-reads the row right before the write
+    // (the pre-write guard) — program the projection so the row is
+    // readable; the write-through store takes over after the write,
+    // exactly like strongly-consistent PostgREST.
+    SCRIPTED["blog_generation_queue|article_bundle"] = { rows: [{ article_bundle: bundle }] };
     await stampQueueRowRepairDirective("row-1", "p2-content", bundle);
     expect(UPDATE_WRITES).toHaveLength(1);
     expect(UPDATE_WRITES[0]?.table).toBe("blog_generation_queue");
@@ -198,6 +203,9 @@ describe("R5 stampQueueRowRepairDirective — increment + preservation", () => {
 
   it("successive directives INCREMENT (the exhausted-loop shape: 1 → 2 → 3)", async () => {
     let bundle: string | null = JSON.stringify({ outline: { title: "T" } });
+    // F-11: the guard re-reads the row before every write — the seeded
+    // projection serves the first guard (write-through serves the rest).
+    SCRIPTED["blog_generation_queue|article_bundle"] = { rows: [{ article_bundle: bundle }] };
     for (const n of [1, 2, 3]) {
       await stampQueueRowRepairDirective("row-1", "p4-review", bundle ?? undefined);
       const persisted = JSON.parse(String(UPDATE_WRITES[UPDATE_WRITES.length - 1]?.payload?.article_bundle));
@@ -224,6 +232,9 @@ describe("R5 stampQueueRowRepairDirective — increment + preservation", () => {
   });
 
   it("unparseable bundle → marker still stamps (start-fresh, coachRequested precedent)", async () => {
+    // F-11: the guard must see the row (with the same unparseable bytes)
+    // before the start-fresh write is allowed to fire.
+    SCRIPTED["blog_generation_queue|article_bundle"] = { rows: [{ article_bundle: "{{{not json" }] };
     await stampQueueRowRepairDirective("row-3", "p4-review", "{{{not json");
     const persisted = JSON.parse(String(UPDATE_WRITES[0]?.payload?.article_bundle));
     expect(persisted.repairLoop.directives).toBe(1);
