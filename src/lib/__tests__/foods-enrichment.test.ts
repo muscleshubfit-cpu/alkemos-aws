@@ -161,11 +161,16 @@ describe("foods-enrichment batches 1-4 (P1-1 canaries)", () => {
     }
   });
 
-  it("foods family lastmod anchor bumped to the batch-4 ship date (truthful recency)", () => {
-    // Batches 1 (2026-11-01) and 2 materially changed the family's served
-    // HTML → the sitemap-lastmod protocol requires the latest ship date,
-    // not the stale 2026-09-28 anchor. Wired in the same frame as the
-    // enrichment.
-    expect(SITEMAP_LASTMOD.foods).toBe("2026-11-04");
+  it("foods family lastmod anchor derives from the enrichment ledger (M1-5)", () => {
+    // M1-5 (2026-12-16, SITE-REVIEW): the anchor DERIVES as
+    // latest(BASE, ENRICHMENT_SHIPPED) in sitemap-lastmod.ts — enrichment
+    // ledger 2026-11-04 (P1-1 batch 4 final), base 2026-12-10
+    // (FOODS-UNIFY-INPLACE-ADD: the in-place add reached the 156 curated
+    // detail pages across both mirrors). A future enrichment batch MUST
+    // raise ENRICHMENT_SHIPPED.foods to its ship date in the SAME frame —
+    // the count pin above (78) fails until the ledger moves with the
+    // data, and the anchor then derives forward automatically.
+    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-10");
+    expect(SITEMAP_LASTMOD.foods >= "2026-11-04").toBe(true);
   });
 });

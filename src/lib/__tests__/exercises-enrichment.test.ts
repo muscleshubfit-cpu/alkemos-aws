@@ -273,10 +273,16 @@ describe("exercises-enrichment batches (P1-2 canaries)", () => {
     }
   });
 
-  it("exercises family lastmod anchor carries the P1-2 ship date (truthful recency)", () => {
-    // The 2026-11-04 title-ceiling fix already bumped the anchor; P1-2's
-    // enrichment is a second material change to the family's served HTML
-    // on the same ship date, so the anchor stays truthful at 2026-11-04.
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-11-06");
+  it("exercises family lastmod anchor derives from the enrichment ledger (M1-5)", () => {
+    // M1-5 (2026-12-16, SITE-REVIEW): the anchor DERIVES as
+    // latest(BASE, ENRICHMENT_SHIPPED) in sitemap-lastmod.ts — enrichment
+    // ledger 2026-11-06 (tail batch 2, batches 15-16), base 2026-12-10
+    // (RESOURCES-UNIFY-INPLACE-USE: the in-place add reached
+    // ExerciseDetailClient). A future batch MUST raise
+    // ENRICHMENT_SHIPPED.exercises to its ship date in the SAME frame —
+    // the count pin above fails until the ledger moves with the data,
+    // and the anchor then derives forward automatically.
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-10");
+    expect(SITEMAP_LASTMOD.exercises >= "2026-11-06").toBe(true);
   });
 });

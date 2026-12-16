@@ -19,6 +19,11 @@ import { buildUrlSet, type SitemapUrl } from "@/lib/sitemap-xml";
  *      E-E-A-T review date, src/lib/seo.ts) stays as-is and keeps
  *      serving the reviewedBy schema; only the sitemap recency
  *      anchor moves.
+ *      M1-5 (2026-12-16, SITE-REVIEW): anchors now DERIVE as
+ *      latest(FAMILY_BASE, ENRICHMENT_SHIPPED) in sitemap-lastmod.ts
+ *      (the E-12 mechanism) — the literals below pin the DERIVED
+ *      values; the derivation law itself is pinned by
+ *      sitemap-family-lastmod.test.ts.
  *   2. FORMAT: every family value is W3C day precision, and
  *      buildUrlSet actually serializes it as <lastmod>.
  */
@@ -26,8 +31,11 @@ import { buildUrlSet, type SitemapUrl } from "@/lib/sitemap-xml";
 const W3C_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 describe("sitemap lastmod anchors (#14)", () => {
-  it("foods pinned to the P1-1 batch-4 ship date (served-HTML change — exercises precedent)", () => {
-    expect(SITEMAP_LASTMOD.foods).toBe("2026-11-04");
+  it("foods carries the family's real last material change (M1-5 derivation)", () => {
+    // latest(FOODS base 2026-12-10 — FOODS-UNIFY-INPLACE-ADD: the
+    // in-place add reached the 156 curated detail pages across both
+    // mirrors, ENRICHMENT_SHIPPED 2026-11-04 — P1-1 batch 4).
+    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-10");
   });
 
   it("foods pin is NEWER than the E-E-A-T review anchor it was decoupled from", () => {
@@ -38,20 +46,21 @@ describe("sitemap lastmod anchors (#14)", () => {
     expect(SITEMAP_LASTMOD.foods > CONTENT_LAST_REVIEWED).toBe(true);
   });
 
-  it("exercises pinned to the 2026-11-06 SEO-GROWTH tail-batch-1 ship date (owner order «نفّذ جميع التحسينات الممكنة للتمارين» — 20 more pages enriched), superseding the 2026-11-04 P1-2 pin)", () => {
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-11-06");
+  it("exercises carries the family's real last material change (M1-5 derivation)", () => {
+    // latest(EXERCISES base 2026-12-10 — RESOURCES-UNIFY-INPLACE-USE:
+    // the in-place add reached ExerciseDetailClient, ENRICHMENT_SHIPPED
+    // 2026-11-06 — SEO-GROWTH tail batch 2 supersedes the 2026-11-04
+    // P1-2 enrichment date).
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-10");
   });
 
-  it("pages + comparisons carry their latest material ship dates (recipes static surfaces 11-10 · food-comparison pilot 11-05)", () => {
-    // HEALTHY-RECIPES-PLATFORM (2026-11-10): the recipes static surfaces
-    // (listing + methodology + the 30 taxonomy hubs — 64 URLs across both
-    // mirrors) joined the pages family via sitemap-pages — a material
-    // family change, so the anchor moved to the ship date (the UPDATE
-    // PROTOCOL; the comparisons-family precedent).
-    // SEO-RECOVERY (2026-11-11): the anchor moved to the internal-linking
-    // + commercial-split ship date (same protocol — footer links change
-    // every page's served HTML).
-    expect(SITEMAP_LASTMOD.pages).toBe("2026-11-11");
+  it("pages + comparisons carry their latest material ship dates (foods-hub rework 12-10 · food-comparison pilot 11-05)", () => {
+    // M1-5 (2026-12-16, SITE-REVIEW): the pages family's last material
+    // change = FOODS-UNIFY-INPLACE-ADD (6f0b2601, 2026-12-10 Cairo) —
+    // the /foods hub pair rework (FoodsExplorer + CuratedFoodsGrid);
+    // history: recipes static surfaces joined 2026-11-10, SEO-RECOVERY
+    // internal-linking + commercial split 2026-11-11.
+    expect(SITEMAP_LASTMOD.pages).toBe("2026-12-10");
     // SEO-GROWTH-P4 (2026-11-05): the food-vs-food comparison pilot (8
     // new URLs — audit 03 §4.2) is a material family change, so the
     // comparisons anchor moved to the ship date (the UPDATE PROTOCOL).

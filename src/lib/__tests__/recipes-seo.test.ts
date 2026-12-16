@@ -185,10 +185,13 @@ describe("the indexing chain (§10-3 — the audit §11 trap)", () => {
     expect(SITEMAP_PAGES).toContain("RECIPE_MEAL_TYPES");
   });
 
-  it("the pages family anchor moved to the ship date (the UPDATE PROTOCOL)", () => {
-    // SEO-RECOVERY 2026-11-11: the anchor moved again with the
-    // internal-linking fixes + the commercial split (same protocol).
-    expect(LASTMOD).toMatch(/pages: "2026-11-11"/);
+  it("the pages family anchor reflects the family's real last change (M1-5)", () => {
+    // M1-5 (2026-12-16, SITE-REVIEW): the pages family's last material
+    // change = FOODS-UNIFY-INPLACE-ADD (6f0b2601, 2026-12-10 Cairo) — the
+    // /foods hub pair rework (FoodsExplorer + CuratedFoodsGrid); the
+    // anchor lives in FAMILY_BASE.pages in sitemap-lastmod.ts (the M1-5
+    // derivation law — latest(BASE, ENRICHMENT_SHIPPED)).
+    expect(LASTMOD).toMatch(/pages: "2026-12-10"/);
   });
 });
 
