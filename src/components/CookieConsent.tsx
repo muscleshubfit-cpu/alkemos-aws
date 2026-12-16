@@ -37,7 +37,14 @@ import { useState, useEffect, useRef } from "react";
  * NO-COVER LAW (2026-08-27, kept): while visible the banner publishes
  * its height as --mhe-cookie-bar-h on :root — fixed bottom-corner UI
  * (the EVO floating chat icon) lifts itself with
- * bottom: calc(<offset> + var(--mhe-cookie-bar-h, 0px)).
+ * bottom: calc(<offset> + var(--mhe-cookie-bar-h, 0px)). Since
+ * SITE-REVIEW-M1-4 (E-07, 2026-12-16) the BODY's bottom reservation
+ * rides the same variable (globals.css `html:not([data-mhe-consent-ok])
+ * body`) with pre-paint fallbacks equal to the measured collapsed
+ * bounds (142px mobile / 94px desktop, production build) — the pre-fix
+ * static 112px under-reserved the real 142px bar, so the last 30px of
+ * cold-consent pages stayed covered (the review measured the /auth
+ * «Sign up» click landing on this banner's <summary> at 390×844).
  *
  * Consent storage: localStorage `mhe_cookie_consent`
  * {granted: boolean, timestamp: number}, 365-day validity (ePrivacy

@@ -863,17 +863,31 @@ html[data-mhe-consent-ok] .mhe-cookie-bar { display: none !important; }
    button sat under the banner on short viewports). While the banner is
    up (cold-consent visitors — the pre-paint script stamps the attribute
    for everyone else BEFORE paint), the body reserves bottom padding so
-   the last content row is always scrollable ABOVE the bar. Static CSS
-   from first parse → zero CLS; stamping the attribute (pre-paint script
-   for returning users, choose() for fresh choices) drops it atomically
-   with the bar's own hiding. 112px mobile / 88px desktop bound the
-   compact bar (2 clamped text lines + details + buttons). */
+   the last content row is always scrollable ABOVE the bar. Stamping the
+   attribute (pre-paint script for returning users, choose() for fresh
+   choices) drops the reservation atomically with the bar's own hiding.
+   SITE-REVIEW-M1-4 (E-07, 2026-12-16 — the review measured the «Sign up»
+   click on 390×844 landing on the banner's <summary>): the old STATIC
+   reservation (112px mobile / 88px desktop) under-reserved the REAL bar
+   (measured collapsed in the production build: 142px at 390px EN and AR
+   alike · 94px at desktop 1280×900), so the last 30px of every
+   cold-consent page stayed covered even fully scrolled. The reservation
+   now rides the bar's OWN published height — the NO-COVER LAW variable
+   --mhe-cookie-bar-h (set by CookieConsent's ResizeObserver) — so it is
+   exact at every width and grows with the opened <details> too; the
+   pre-paint fallbacks equal the MEASURED collapsed bounds (142px mobile
+   / 94px desktop) so the pre-hydration window is already correct, and
+   post-hydration the live var keeps it exact. */
 html:not([data-mhe-consent-ok]) body {
-  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(
+    var(--mhe-cookie-bar-h, 142px) + env(safe-area-inset-bottom, 0px)
+  );
 }
 @media (min-width: 768px) {
   html:not([data-mhe-consent-ok]) body {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(
+      var(--mhe-cookie-bar-h, 94px) + env(safe-area-inset-bottom, 0px)
+    );
   }
 }
 
