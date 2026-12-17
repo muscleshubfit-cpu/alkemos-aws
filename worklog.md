@@ -16,7 +16,7 @@ Work Log:
 Stage Summary:
 - الحصيلة: طوابع تواريخ روبوت الإغلاق تُحسب بالمنطقة الفعلية Africa/Cairo (شتاءً +02:00 وصيفًا +03:00) لا بإزاحة ثابتة — والحادثة الوحيدة الناتجة (طابع 2026-12-18 بتشغيلة 5e9bac5b) صُححت بتوثيق كامل بworklog/STATE مع حفظ السجل التاريخي.
 - التحقق بعد الدفع (VERIFY-PUBLISHED §12.2): بوابات هذا الكوميت بالـAPI + build-info الإنتاجي + تشغيلة إغلاق الروبوت الفعلية بختم تاريخ صحيح — أدلتها بالتقرير الكتابي بالمحادثة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 300f67d على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 300f67d مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-18 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: GOV-CLOSURE-GATE-CLASSIFICATION-2026-12-17
 Agent: Main (Z User)
