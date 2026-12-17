@@ -666,8 +666,9 @@ def main() -> int:
     if plan["exit"] not in (EXIT_OK,) and not blocked:
         die(plan["exit"], f"GOV-CLOSURE: {plan['reason']}")
     if not plan["changes"] and not blocked:
+        verified_target = short(plan.get("head", head))
         print("GOV-CLOSURE: clean — every pending entry already closed and "
-              f"STATE already at the verified task head {short(verified)} "
+              f"STATE already at the verified task head {verified_target} "
               f"(raw origin/main head {short(head)} — the automation-"
               "exemption bot commits riding atop it are self-evidenced).")
         return EXIT_OK
