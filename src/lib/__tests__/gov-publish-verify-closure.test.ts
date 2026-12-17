@@ -34,6 +34,10 @@ import { spawnSync } from "node:child_process";
  *                          verified head with honest wording
  *   S10 push-batch law   — a scheduled RED ride on an old commit (the
  *                          measured 6ef39f9e class) never blocks closure
+ *   S11 BLOCKED-RED      — a task entry whose OWN push batch was red
+ *                          (the live c4f4b0db class) stays pending
+ *                          honestly + red-exits, WITHOUT jamming the
+ *                          other closures or the STATE advance
  *
  * These pins verify the ACTUAL engine behavior (spawned selftest), not
  * script-text presence — plus the workflow contract pins below.
@@ -49,7 +53,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(existsSync(resolve(process.cwd(), WORKFLOW_PATH))).toBe(true);
   });
 
-  it("spawns the full regression battery — all 10 scenarios PASS", () => {
+  it("spawns the full regression battery — all 11 scenarios PASS", () => {
     const res = spawnSync("python3", [SCRIPT_PATH, "--selftest"], {
       cwd: process.cwd(),
       encoding: "utf8",
@@ -59,7 +63,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("ALL SCENARIOS PASS");
     // every scenario reports PASS — no silent skips
     const passes = res.stdout.match(/\[PASS\]/g) ?? [];
-    expect(passes.length).toBe(10);
+    expect(passes.length).toBe(11);
     // the exact regression classes the owner ordered covered — failure
     // paths included, not just the success case
     expect(res.stdout).toContain("S2 push-failure");
@@ -69,6 +73,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("S6 idempotency");
     expect(res.stdout).toContain("S7 anti-lag");
     expect(res.stdout).toContain("S10 push-batch");
+    expect(res.stdout).toContain("S11 BLOCKED-RED");
   });
 
   it("workflow contract: triggers push(main)+schedule+dispatch, waits for gates", () => {

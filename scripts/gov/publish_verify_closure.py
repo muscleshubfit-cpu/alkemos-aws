@@ -477,10 +477,15 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
             batch_runs(get_check_runs(sha, fixtures), commit_time(sha, repo)))
         eclass = classify_runs(estates)
         if eclass == "red":
-            return {"exit": EXIT_FAILED,
-                    "reason": f"RED gate on {e['task_id']} commit "
-                              f"{short(sha)} — Owner surface; no closure",
-                    "changes": False}
+            # a task whose OWN push batch was red stays OPEN (never closed
+            # dishonestly) and is an Owner surface — but it must not JAM
+            # the whole mechanism forever (the c4f4b0db lesson: one red
+            # intermediate task commit may never close, yet the other
+            # truthful closures and the STATE advance are still valid).
+            report.append(f"BLOCKED-RED {e['task_id']} ({short(sha)}) — own "
+                          "push batch had a RED gate — stays pending-push "
+                          "honestly; Owner surface (§3.7)")
+            continue
         superseded = eclass in ("pending", "cancelled") or not estates
         closes.append({
             "task_id": e["task_id"], "sha": sha, "idx": e["status_idx"],
@@ -501,7 +506,9 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
             state_line = {"idx": idx, "old": old_short,
                           "text": build_state_line(short(head), when,
                                                    deployed, chain)}
-    return {"exit": EXIT_OK, "head": head, "closes": closes,
+    return {"exit": EXIT_FAILED if any("BLOCKED-RED" in r for r in report)
+            else EXIT_OK,
+            "head": head, "closes": closes,
             "state_line": state_line, "report": report,
             "head_verified": head_verified,
             "changes": bool(closes or state_line)}
@@ -593,9 +600,10 @@ def main() -> int:
     plan = decide(REPO, head, WAIT_MINUTES)
     for r in plan.get("report", []) or []:
         print(f"  · {r}")
-    if plan["exit"] != EXIT_OK:
+    blocked = any("BLOCKED-RED" in r for r in plan.get("report", []) or [])
+    if plan["exit"] not in (EXIT_OK,) and not blocked:
         die(plan["exit"], f"GOV-CLOSURE: {plan['reason']}")
-    if not plan["changes"]:
+    if not plan["changes"] and not blocked:
         print("GOV-CLOSURE: clean — every pending entry already closed and "
               f"STATE already at the verified head {short(head)}.")
         return EXIT_OK
@@ -616,7 +624,13 @@ def main() -> int:
                              "staged for manual inspection).")
     if FIXTURES is not None:
         return EXIT_OK  # fixture/selftest mode: stop before git writes
-    return push_closure_commit(REPO, plan)
+    rc = push_closure_commit(REPO, plan)
+    if blocked:
+        die(EXIT_FAILED, "GOV-CLOSURE: green closures pushed, but "
+                         "BLOCKED-RED entry(ies) remain pending honestly "
+                         "— Owner surface (§3.7); this run stays red on "
+                         "purpose until they are resolved.")
+    return rc
 
 
 # ------------------------------------------------------------------ selftest
@@ -626,6 +640,11 @@ def _mk_repo(base: Path, commits: list[dict]) -> tuple[Path, dict]:
     repo.mkdir(parents=True, exist_ok=True)
     subprocess.run(["git", "init", "-b", "main", str(repo)],
                    capture_output=True, text=True)
+    # CI runners carry NO git identity (the sandbox does — the c4f4b0db
+    # lesson, measured live): configure the fixture committer explicitly
+    # or every fixture commit fails with «Please tell me who you are».
+    git("config", "user.name", "GOV-Closure Selftest", repo=repo)
+    git("config", "user.email", "muscleshubfit@gmail.com", repo=repo)
     for c in commits:
         (repo / c.get("file", "f.txt")).write_text(c.get("body", "x"))
         git("add", "-A", repo=repo)
@@ -919,6 +938,45 @@ def selftest() -> int:
         cases.append(("S10 push-batch window: scheduled RED ride on an old "
                       "commit (the 6ef39f9e class) never blocks closure",
                       EXIT_OK, plan))
+
+        # ---- S11 BLOCKED-RED (the c4f4b0db class, measured live
+        #      2026-12-17): a task entry whose OWN push batch was red stays
+        #      pending honestly + red-exits as Owner surface — but the
+        #      OTHER truthful closures and the STATE advance still land.
+        b = root / "s11"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: BAD1-2026-01-01\n\nw", "file": "bad.md"},
+            {"msg": "Task ID: GOOD11-2026-01-02\n\nw", "file": "gd.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["BAD1-2026-01-01", "GOOD11-2026-01-02"], old[:7],
+              pendings=[0, 1])
+        old_ct = commit_time(old, repo)
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {
+            old[:8]: [{"name": "quality", "status": "completed",
+                       "conclusion": "failure", "started_at": old_ct,
+                       "event": "push"}],  # its own batch WAS red
+            head[:8]: [{"name": "quality", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"},
+                       {"name": "build-and-deploy", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"}]},
+            {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan  # Owner surface — red run
+        closed_ids = {c["task_id"] for c in plan["closes"]}
+        assert closed_ids == {"GOOD11-2026-01-02"}, plan["closes"]
+        assert any("BLOCKED-RED BAD1" in r for r in plan["report"]), \
+            plan["report"]
+        assert plan["state_line"], plan  # STATE still advances
+        apply(repo, plan)
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE in wl  # BAD1's entry stays pending
+        cases.append(("S11 BLOCKED-RED: red-batch entry stays pending "
+                      "honestly + loud exit, WITHOUT jamming the other "
+                      "closures or the STATE advance (the c4f4b0db class)",
+                      EXIT_FAILED, plan))
 
         ok = True
         print("=" * 68)
