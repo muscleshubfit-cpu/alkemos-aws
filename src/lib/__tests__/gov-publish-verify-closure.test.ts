@@ -40,6 +40,9 @@ import { spawnSync } from "node:child_process";
  *                          other closures or the STATE advance
  *   S12 self-exclusion   — the bot never waits on its own in-flight
  *                          check-run (the live run-50138819662 class)
+ *   S13 automation       — a GOV-CLOSURE bot commit atop the verified
+ *      exemption           task head reads CLEAN — no self-perpetuating
+ *                          sync factory onto the bot's own commits
  *
  * These pins verify the ACTUAL engine behavior (spawned selftest), not
  * script-text presence — plus the workflow contract pins below.
@@ -55,7 +58,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(existsSync(resolve(process.cwd(), WORKFLOW_PATH))).toBe(true);
   });
 
-  it("spawns the full regression battery — all 12 scenarios PASS", () => {
+  it("spawns the full regression battery — all 13 scenarios PASS", () => {
     const res = spawnSync("python3", [SCRIPT_PATH, "--selftest"], {
       cwd: process.cwd(),
       encoding: "utf8",
@@ -65,7 +68,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("ALL SCENARIOS PASS");
     // every scenario reports PASS — no silent skips
     const passes = res.stdout.match(/\[PASS\]/g) ?? [];
-    expect(passes.length).toBe(12);
+    expect(passes.length).toBe(13);
     // the exact regression classes the owner ordered covered — failure
     // paths included, not just the success case
     expect(res.stdout).toContain("S2 push-failure");
@@ -77,6 +80,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("S10 push-batch");
     expect(res.stdout).toContain("S11 BLOCKED-RED");
     expect(res.stdout).toContain("S12 self-exclusion");
+    expect(res.stdout).toContain("S13 automation exemption");
   });
 
   it("workflow contract: triggers push(main)+schedule+dispatch, waits for gates", () => {

@@ -308,6 +308,26 @@ def parse_worklog(text: str) -> list[dict]:
     return entries
 
 
+def strip_bot_commits(sha: str, repo: Path | None = None) -> str:
+    """Walk down past leading GOV-CLOSURE bot commits — the automation
+    exemption (AGENTS §3.6-1b): the bot's own commit is evidenced by its
+    own green workflow run, so STATE records the last TASK commit
+    beneath it. Without this, every scheduled run would advance STATE
+    onto the previous closure commit and create a new one — an infinite
+    self-perpetuating sync factory (measured by --validate immediately
+    after the first closure: "would close 0 entries and advance STATE")."""
+    while sha:
+        subject = git("log", "-1", "--format=%s", sha,
+                      repo=repo).stdout.strip()
+        if not subject.startswith("docs(GOV-CLOSURE):"):
+            return sha
+        parent = git("rev-parse", f"{sha}~1", repo=repo).stdout.strip()
+        if not parent or parent == sha:
+            return sha  # history floor — treat as the target
+        sha = parent
+    return sha
+
+
 def map_task_commit(task_id: str, head: str,
                     repo: Path | None = None) -> str | None:
     """Task ID → its own commit (oldest match: a later commit may quote
@@ -408,16 +428,21 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
     entries = parse_worklog(wl_text)
     pending = [e for e in entries if is_pending(e["status_text"])]
 
-    # ---- gates evidence for the head (with optional wait for conclusions)
-    head_ct = commit_time(head, repo)
-    states = run_states(batch_runs(get_check_runs(head, fixtures), head_ct))
+    # automation exemption: the closure TARGET is the newest TASK commit
+    # (bot closure commits ride atop it and are self-evidenced).
+    verified = strip_bot_commits(head, repo)
+
+    # ---- gates evidence for the verified target (with optional wait)
+    head_ct = commit_time(verified, repo)
+    states = run_states(batch_runs(get_check_runs(verified, fixtures),
+                                    head_ct))
     if wait_minutes > 0:
         deadline = time.time() + wait_minutes * 60
         while time.time() < deadline:
             if classify_runs(states) == "pending":
                 time.sleep(30 if fixtures is None else 0)
                 states = run_states(
-                    batch_runs(get_check_runs(head, fixtures), head_ct))
+                    batch_runs(get_check_runs(verified, fixtures), head_ct))
             else:
                 break
     head_class = classify_runs(states)
@@ -426,7 +451,8 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
         # but the engine fetched a fresh origin/main, so a cancelled run on
         # the CURRENT head means incomplete evidence: retry later.
         return {"exit": EXIT_PENDING,
-                "reason": f"head check-runs not concluded yet ({head_class})",
+                "reason": f"verified-target check-runs not concluded yet "
+                          f"({head_class})",
                 "changes": False}
     if head_class == "red":
         reds = [f"{n}:{c}" for n, s, c in states
@@ -439,7 +465,7 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
     # ---- deploy evidence
     deployed = has_deploy_run(states)
     bi = get_build_info(fixtures)
-    build_match = bool(bi and bi.get("commitShort") == short(head))
+    build_match = bool(bi and bi.get("commitShort") == short(verified))
     if deployed and not build_match:
         # deploy suites turn green only after deploy-aws' own build-info
         # health check; allow settling (execute mode only — validate never
@@ -449,23 +475,26 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
             while not build_match and time.time() < retried_until:
                 time.sleep(60)
                 bi = get_build_info(fixtures)
-                build_match = bool(bi and bi.get("commitShort") == short(head))
+                build_match = bool(bi and bi.get("commitShort")
+                                   == short(verified))
         if not build_match:
             prod = (bi or {}).get("commitShort", "unreachable")
             return {"exit": EXIT_FAILED,
                     "reason": f"deploy verification FAILED: build-info="
-                              f"{prod} ≠ head={short(head)} (rollback/"
-                              "drift?) — Owner surface; no closure, STATE "
-                              "untouched", "changes": False}
+                              f"{prod} ≠ verified-target={short(verified)} "
+                              "(rollback/drift?) — Owner surface; no "
+                              "closure, STATE untouched",
+                    "changes": False}
     elif not deployed:
         # docs-only head (Phase 290): production legitimately sits behind;
         # it must never be diverged/ahead of the head.
         bi_sha = (bi or {}).get("commit") or (bi or {}).get("commitShort")
-        if bi_sha and not is_ancestor(bi_sha, head, repo):
+        if bi_sha and not is_ancestor(bi_sha, verified, repo):
             return {"exit": EXIT_FAILED,
                     "reason": f"build-info={short(bi_sha)} is NOT an "
-                              f"ancestor of head={short(head)} — diverged/"
-                              "rolled-back production; no closure",
+                              f"ancestor of verified-target={short(verified)}"
+                              " — diverged/rolled-back production; no "
+                              "closure",
                     "changes": False}
     head_verified = True  # gates green + deploy evidence satisfied
 
@@ -498,7 +527,8 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
         closes.append({
             "task_id": e["task_id"], "sha": sha, "idx": e["status_idx"],
             "line": closure_line_for_entry(
-                sha, head, build_match and sha == head, superseded, when)})
+                sha, verified, build_match and sha == verified, superseded,
+                when)})
         report.append(f"CLOSE {e['task_id']} ({short(sha)})"
                       + (" [superseded]" if superseded else ""))
 
@@ -507,16 +537,16 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
     state_line = None
     if rec:
         idx, old_short = rec
-        if old_short != short(head):
+        if old_short != short(verified):
             line = st_text.splitlines()[idx]
-            chain = [c for c in extract_chain(line) if c != short(head)]
+            chain = [c for c in extract_chain(line) if c != short(verified)]
             chain = [old_short] + chain[:11]  # keep the line bounded
             state_line = {"idx": idx, "old": old_short,
-                          "text": build_state_line(short(head), when,
+                          "text": build_state_line(short(verified), when,
                                                    deployed, chain)}
     return {"exit": EXIT_FAILED if any("BLOCKED-RED" in r for r in report)
             else EXIT_OK,
-            "head": head, "closes": closes,
+            "head": verified, "closes": closes,
             "state_line": state_line, "report": report,
             "head_verified": head_verified,
             "changes": bool(closes or state_line)}
@@ -1039,6 +1069,45 @@ def selftest() -> int:
         cases.append(("S12 self-exclusion: the bot never waits on its own "
                       "in-flight check-run (the run-50138819662 class)",
                       EXIT_OK, plan))
+
+        # ---- S13 automation exemption (the post-closure --validate
+        #      measurement): with a GOV-CLOSURE bot commit riding atop the
+        #      task commit, STATE already records the task commit — the
+        #      engine must report CLEAN, never advance onto the bot's own
+        #      commit (an infinite self-perpetuating sync factory).
+        b = root / "s13"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: BASE-2026-01-01\n\nw", "file": "b.md"},
+            {"msg": "Task ID: TOP-2026-01-02\n\nw", "file": "t.md"}])
+        base, head = info["shas"][0], info["head"]
+        _seed(repo, ["BASE-2026-01-01", "TOP-2026-01-02"], base[:7],
+              pendings=[0, 1])
+        head_ct = commit_time(head, repo)
+        # a green push batch for the task head; production sits at the base
+        # (ancestor — a lawful docs-only layout)
+        fx = _evidence(b, {head[:8]: [{"name": "quality",
+                                       "status": "completed",
+                                       "conclusion": "success",
+                                       "started_at": head_ct,
+                                       "event": "push"}]},
+                       {"commitShort": base[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK, plan
+        apply(repo, plan)  # STATE now at the task commit, entry closed
+        # now push a BOT closure commit atop it (author bot, subject law)
+        (repo / "z.txt").write_text("closure marker")
+        git("add", "-A", repo=repo)
+        bot_head = git("commit", "-m",
+                      "docs(GOV-CLOSURE): close-on-green "
+                      + head[:7] + " — 1 push-status entry closed",
+                      "--author=GOV-Closure Bot <muscleshubfit@gmail.com>",
+                      repo=repo).returncode
+        new_head = git("rev-parse", "HEAD", repo=repo).stdout.strip()
+        plan2 = decide(repo, new_head, 0, fx)
+        assert plan2["exit"] == EXIT_OK and not plan2["changes"], plan2
+        cases.append(("S13 automation exemption: a bot commit atop the "
+                      "verified task head reads CLEAN — no self-perpetuating "
+                      "sync factory", EXIT_OK, plan2))
 
         ok = True
         print("=" * 68)
