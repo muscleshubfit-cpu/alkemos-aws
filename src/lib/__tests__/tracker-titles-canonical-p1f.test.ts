@@ -109,6 +109,9 @@ const IN_SCOPE_SURFACES: string[] = [
   "src/app/(en)/ai-workout-planner/layout.tsx",
   "src/app/(en)/macro-tracker/layout.tsx",
   "src/app/(en)/workout-tracker/layout.tsx",
+  // SEO-META-WP (2026-12-17): the workout-planner pair — layout files
+  // created this frame; swept by the same absolute-canonical law.
+  "src/app/(en)/workout-planner/layout.tsx",
   "src/app/(en)/diet-plan/page.tsx",
   "src/app/(en)/diet-plan/[level]/[system]/page.tsx",
   "src/app/(en)/memberships/layout.tsx",
@@ -134,6 +137,8 @@ const IN_SCOPE_SURFACES: string[] = [
   "src/app/(ar)/ar/ai-workout-planner/layout.tsx",
   "src/app/(ar)/ar/macro-tracker/layout.tsx",
   "src/app/(ar)/ar/workout-tracker/layout.tsx",
+  // SEO-META-WP (2026-12-17): the workout-planner AR mirror.
+  "src/app/(ar)/ar/workout-planner/layout.tsx",
   "src/app/(ar)/ar/diet-plan/page.tsx",
   "src/app/(ar)/ar/diet-plan/[level]/[system]/page.tsx",
   "src/app/(ar)/ar/memberships/page.tsx",
@@ -315,11 +320,11 @@ describe("P1-F — site-wide guard: zero relative canonical in scope", () => {
     expect(offenders, offenders.join("\n")).toEqual([]);
   });
 
-  it("the organic-growth inventory covers 48 surfaces (24 EN + 24 AR)", () => {
-    expect(IN_SCOPE_SURFACES).toHaveLength(48);
+  it("the organic-growth inventory covers 50 surfaces (25 EN + 25 AR)", () => {
+    expect(IN_SCOPE_SURFACES).toHaveLength(50);
     expect(IN_SCOPE_SURFACES.filter((f) => f.startsWith("src/app/(en)/")))
-      .toHaveLength(24);
+      .toHaveLength(25);
     expect(IN_SCOPE_SURFACES.filter((f) => f.startsWith("src/app/(ar)/")))
-      .toHaveLength(24);
+      .toHaveLength(25);
   });
 });

@@ -56,6 +56,9 @@ const STATIC_SURFACES: { file: string; note: string }[] = [
   { file: "src/app/(en)/meal-planner/layout.tsx", note: "/meal-planner" },
   { file: "src/app/(en)/affiliate/layout.tsx", note: "/affiliate" },
   { file: "src/app/(en)/ai-workout-planner/layout.tsx", note: "/ai-workout-planner" },
+  // SEO-META-WP (2026-12-17): the workout-planner pair created this
+  // frame — pinned under the same ≤160 law as its meal-planner twin.
+  { file: "src/app/(en)/workout-planner/layout.tsx", note: "/workout-planner" },
   { file: "src/app/(en)/faq/page.tsx", note: "/faq" },
   { file: "src/app/(en)/about/page.tsx", note: "/about" },
   { file: "src/app/(en)/terms/page.tsx", note: "/terms" },
@@ -70,6 +73,7 @@ const STATIC_SURFACES: { file: string; note: string }[] = [
   { file: "src/app/(ar)/ar/tools/layout.tsx", note: "/ar/tools" },
   { file: "src/app/(ar)/ar/tools/macro-calculator/layout.tsx", note: "/ar/tools/macro-calculator" },
   { file: "src/app/(ar)/ar/meal-planner/layout.tsx", note: "/ar/meal-planner" },
+  { file: "src/app/(ar)/ar/workout-planner/layout.tsx", note: "/ar/workout-planner" },
   { file: "src/app/(ar)/ar/diet-plan/page.tsx", note: "/ar/diet-plan" },
   // ─── GEO/AEO audit 2026-12-08 additions — the surfaces measured live
   // over 160 before this frame (foods 245/197 · store 229 · recipes

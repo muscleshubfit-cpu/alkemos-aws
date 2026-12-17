@@ -156,6 +156,11 @@ const WIRED_SURFACES: Array<[string, string]> = [
   ["src/app/(ar)/ar/ai-meal-planner/layout.tsx", "og-home-ar"],
   ["src/app/(en)/ai-workout-planner/layout.tsx", "og-home-en"],
   ["src/app/(ar)/ar/ai-workout-planner/layout.tsx", "og-home-ar"],
+  // SEO-META-WP (2026-12-17): the workout-planner pair — the metadata
+  // layout this frame CREATED (the pages previously inherited the root
+  // card + og:url); pinned here like every tool-family sibling.
+  ["src/app/(en)/workout-planner/layout.tsx", "og-home-en"],
+  ["src/app/(ar)/ar/workout-planner/layout.tsx", "og-home-ar"],
   // Phase 218 (D-02): the noindex coach-landing pair — no own content
   // image, so the homepage card (the default fallback) is also its share.
   ["src/app/(en)/coaches/[slug]/page.tsx", "og-home-en"],
