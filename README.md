@@ -4,7 +4,7 @@
 > **Stack:** Next.js 16 · React 19 · TypeScript · Supabase · Tailwind CSS 4 · Vitest
 > **AI:** OpenRouter · Groq · NVIDIA NIM · Google Gemini · Cloudflare Workers AI — one unified provider layer, plus Tavily & Exa grounded-search arms
 > **Hosting:** AWS Lightsail origin (Caddy + PM2) behind Cloudflare
-> **Quality:** every push is audited by automated CI gates — types, lint, tests, schema-drift, docs parity, anti-regression
+> **Quality:** every push is audited by automated CI gates — types, lint, tests, schema-drift, docs parity, anti-regression — and every green push is CLOSED by the `publish-verify-closure.yml` GOV-CLOSURE bot (worklog push-status + `STATE.md` verified-head sync, zero extra CI runs)
 > **Status:** in production · current live status: [`STATE.md`](./STATE.md)
 
 Alkemos is a bilingual (English + full Arabic RTL mirror) fitness and nutrition

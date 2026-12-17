@@ -13,12 +13,17 @@ Usage:
   python3 scripts/worklog_rotate.py --dry-run  # report only, write nothing
 Exit:  0 = within caps (no-op) or rotated · 1 = parse error
 """
+import os
 import re
 import sys
 from datetime import date
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(os.environ.get(
+    "REPO_ROOT", Path(__file__).resolve().parent.parent))  # REPO_ROOT env
+# supported since GOV-PUBLISH-CLOSURE-AUTOMATION 2026-12-17 — same
+# convention as scripts/docs_audit.py, so the GOV-CLOSURE bot can invoke
+# the OFFICIAL rotation tool in its own checkout; the default is unchanged.
 LIVE = REPO / "worklog.md"
 ARCHIVE = REPO / "archive/WORKLOG_ARCHIVE.md"
 

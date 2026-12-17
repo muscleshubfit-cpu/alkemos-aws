@@ -1,0 +1,938 @@
+#!/usr/bin/env python3
+"""GOV-CLOSURE bot — automated VERIFY-PUBLISHED close-on-green closure
+(GOV-PUBLISH-CLOSURE-AUTOMATION, owner order 2026-12-17; implements the
+sanctioned plan item M4-3 / review finding E-10 / F-9).
+
+Root cause this closes PERMANENTLY (measured 2026-12-17): after a
+successful commit+push+deploy, worklog.md kept «Push status:
+pending-push» and STATE.md kept an OLDER commit as «آخر كوميت متحقق
+منه». The 2026-12-15 prose fix (PUBLISH-VERIFY-CLOSURE) moved the
+closure burden onto three VOLUNTARY links — same-session VERIFY-PUBLISHED
+(dies with the session: context exhaustion is the documented M1-3
+class), next-session §3.6-1b reconciliation (requires a future session),
+and a worklog closure path that DID NOT EXIST («the verification OUTCOME
+never goes in a follow-up commit»). Ten stale pending-push entries
+accumulated in three days (2026-12-15→17) with zero gate failures —
+drift invisible to every gate because docs_audit checks consistency
+(ancestry), not truth (green gates / build-info / push-status honesty).
+
+THE MECHANISM (deterministic, order-safe — AGENTS §12.2/§12.5.1/§3.6-1b):
+  on every push to main (+ 3-hourly reconcile + manual dispatch), the
+  companion workflow (.github/workflows/publish-verify-closure.yml):
+    1. PUSH evidence FIRST — a worklog entry closes ONLY if its Task-ID
+       commit is an ANCESTOR of origin/main (git merge-base --is-ancestor).
+       An unpushed commit NEVER closes anything (the push-failure case).
+    2. GATES evidence — every check-run that exists for the commit reads
+       success/skipped/neutral via the GitHub API. Any red run → closure
+       ABORTS (exit 3), files untouched, the workflow run fails red — an
+       immediate Owner surface (§3.7). Never starts new work on top.
+    3. DEPLOY evidence — for a deployed head (a build-and-deploy run
+       exists): production /api/build-info commitShort MUST equal the
+       head SHA (retried while deploys settle). For a docs-only head
+       (Phase 290: no deploy by design) build-info must be
+       ancestor-or-equal. A mismatch/red-deploy → exit 3, nothing closed.
+    4. Only then, in ONE atomic pass: stale «pending-push» worklog lines
+       close to «pushed» with their evidence, STATE.md «آخر كوميت متحقق
+       منه» advances to the verified head (old head demoted into the
+       «سابقًا» chain), scripts/docs_audit.py + scripts/docs_parity.py
+       must pass, scripts/worklog_rotate.py runs when the entry/byte cap
+       demands it, and the closure commit is pushed with the workflow's
+       GITHUB_TOKEN — pushes made with GITHUB_TOKEN trigger NO workflow
+       runs (GitHub recursion rule), so the Phase-288 cost rationale that
+       retired manual follow-up commits («doubled every task's commits and
+       re-ran 4 workflows + Supabase Preview») is structurally void:
+       zero extra CI runs, zero Supabase Preview. One task = one commit
+       stays intact for TASK commits; the GOV-CLOSURE-BOT commit class is
+       the documented automation exemption (M4-3 wording) — no worklog
+       entry of its own, GIT-IDENTITY law email kept.
+
+Exit codes: 0 = closed or already-clean · 2 = evidence PENDING (gates not
+concluded / build-info settling) · 3 = verification FAILED (red gate,
+build-info drift/rollback) — files untouched in 2 and 3 · 4 = environment
+error. The workflow maps 2/3/4 to a red run (visible), and the 3-hourly
+schedule retries pending closures until evidence lands.
+
+Usage:
+  python3 scripts/gov/publish_verify_closure.py                # execute
+  python3 scripts/gov/publish_verify_closure.py --validate     # report only
+  python3 scripts/gov/publish_verify_closure.py --wait-minutes 40
+  python3 scripts/gov/publish_verify_closure.py --selftest     # regression suite
+Environment: GITHUB_TOKEN (+ optional GITHUB_REPOSITORY) for the API in
+CI; a PAT works for local reconciliation runs. --fixtures <dir> switches
+evidence to fixture JSON (selftest).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+REPO = Path(os.environ.get("REPO_ROOT") or Path.cwd())
+
+SELFTEST = "--selftest" in sys.argv
+VALIDATE_ONLY = "--validate" in sys.argv
+DRY_RUN = "--dry-run" in sys.argv or VALIDATE_ONLY
+FIXTURES: Path | None = None
+WAIT_MINUTES = 0.0
+for _i, _a in enumerate(sys.argv):
+    if _a == "--fixtures" and _i + 1 < len(sys.argv):
+        FIXTURES = Path(sys.argv[_i + 1])
+    if _a == "--wait-minutes" and _i + 1 < len(sys.argv):
+        WAIT_MINUTES = float(sys.argv[_i + 1])
+BUILD_INFO_URL = os.environ.get("GOV_BUILD_INFO_URL",
+                                 "https://alkemos.com/api/build-info")
+
+OK_CONCLUSIONS = {"success", "skipped", "neutral"}
+RED_CONCLUSIONS = {"failure", "timed_out", "startup_failure",
+                   "action_required"}
+CANCELED = "cancelled"  # a concurrency-killed run — superseded evidence,
+# not a failure (quality-gate cancel-in-progress on rapid pushes)
+
+EXIT_OK, EXIT_PENDING, EXIT_FAILED, EXIT_ENV = 0, 2, 3, 4
+
+
+# ----------------------------------------------------------------- git/help
+def git(*args: str, repo: Path | None = None) -> subprocess.CompletedProcess:
+    """Run git in the target repo; returns CompletedProcess (never raises)."""
+    return subprocess.run(["git", "-C", str(repo or REPO)] + list(args),
+                          capture_output=True, text=True)
+
+
+def die(code: int, msg: str) -> None:
+    print(msg)
+    sys.exit(code)
+
+
+def short(sha: str | None) -> str:
+    return (sha or "")[:7]
+
+
+def cairo_now() -> str:
+    """Cairo date for the closure stamps (AGENTS §3.9 — Africa/Cairo)."""
+    return datetime.now(timezone.utc).astimezone(
+        timezone(timedelta(hours=3))).strftime("%Y-%m-%d")
+
+
+# ------------------------------------------------------------ evidence I/O
+def repo_slug() -> str | None:
+    slug = os.environ.get("GITHUB_REPOSITORY")
+    if slug:
+        return slug
+    url = git("remote", "get-url", "origin").stdout.strip()
+    m = re.search(r"github\.com[/:](.+?)(?:\.git)?$", url or "")
+    return m.group(1) if m else None
+
+
+UA = ("GOV-Closure-Bot/1.0 (alkemos-aws governance; "
+      "contact: muscleshubfit@gmail.com)")  # Cloudflare 403s the bare
+# python-urllib UA — a declared agent UA passes (measured 2026-12-17).
+
+
+def api_get(path: str) -> dict:
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        die(EXIT_ENV, "GOV-CLOSURE: GITHUB_TOKEN not set — cannot read "
+                      "check-runs evidence (the workflow passes "
+                      "secrets.GITHUB_TOKEN; local runs export a PAT).")
+    req = urllib.request.Request(
+        f"https://api.github.com{path}",
+        headers={"Authorization": f"token {token}",
+                 "Accept": "application/vnd.github+json",
+                 "User-Agent": UA,
+                 "X-GitHub-Api-Version": "2022-11-28"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        die(EXIT_ENV, f"GOV-CLOSURE: GitHub API {path} failed: {e.code}")
+    except Exception as e:  # noqa: BLE001 — surface any transport failure
+        die(EXIT_ENV, f"GOV-CLOSURE: GitHub API {path} transport error: {e}")
+    return {}
+
+
+def get_check_runs(sha: str, fixtures: Path | None = None) -> list[dict]:
+    """Check-runs for a commit. Fixture mode reads <dir>/check-runs/<sha8>.json."""
+    fixtures = fixtures if fixtures is not None else FIXTURES
+    if fixtures is not None:
+        f = fixtures / "check-runs" / f"{sha[:8]}.json"
+        if not f.exists():
+            return []
+        return json.loads(f.read_text())
+    data = api_get(f"/repos/{repo_slug()}/commits/{sha}"
+                   f"/check-runs?per_page=100")
+    return data.get("check_runs", [])
+
+
+def get_build_info(fixtures: Path | None = None) -> dict | None:
+    """Production build-info. Fixture mode reads <dir>/build-info.json."""
+    fixtures = fixtures if fixtures is not None else FIXTURES
+    if fixtures is not None:
+        f = fixtures / "build-info.json"
+        if not f.exists():
+            return None
+        return json.loads(f.read_text())
+    try:
+        req = urllib.request.Request(BUILD_INFO_URL,
+                                     headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+    except Exception as e:  # noqa: BLE001 — drift is evidence, not a crash
+        print(f"GOV-CLOSURE: build-info fetch failed ({e})")
+        return None
+
+
+PENDING_TEMPLATE = "pending-push (VERIFY-PUBLISHED due after push — §12.2)"
+
+
+def is_pending(status_text: str | None) -> bool:
+    """The §12.5.1 template VALUE — byte-exact. A closed line may narrate
+    its former pending state («من قيمة لحظة الكوميت pending-push…») and
+    must NOT re-trigger closure."""
+    return bool(status_text) and PENDING_TEMPLATE in status_text
+
+
+def commit_time(sha: str, repo: Path | None = None) -> str | None:
+    """ISO committer time — the fallback window anchor."""
+    r = git("log", "-1", "--format=%cI", sha, repo=repo)
+    return r.stdout.strip() or None
+
+
+_EVENT_CACHE: dict[int, str | None] = {}
+
+
+def _run_event_of(r: dict) -> str | None:
+    """The Actions run EVENT behind a check-run (push vs schedule vs
+    dispatch) — the authoritative push-batch discriminator. Cached."""
+    if FIXTURES is not None:
+        return r.get("event")  # fixtures declare the event explicitly
+    url = r.get("details_url") or ""
+    m = re.search(r"/actions/runs/(\d+)", url)
+    if not m:
+        return None
+    rid = int(m.group(1))
+    if rid in _EVENT_CACHE:
+        return _EVENT_CACHE[rid]
+    ev: str | None = None
+    try:
+        d = api_get(f"/repos/{repo_slug()}/actions/runs/{rid}")
+        ev = d.get("event")
+    except SystemExit:
+        ev = None  # lookup degraded — the time-window fallback decides
+    _EVENT_CACHE[rid] = ev
+    return ev
+
+
+def batch_runs(runs: list[dict], commit_iso: str | None) -> list[dict]:
+    """The PUSH-BATCH evidence law (measured 2026-12-17, two classes):
+    (1) scheduled workflows ride EVERY current head — a `generate` failure
+    at 23:40 rode M1-5's green 20:31 push batch (the E-05 evening-quota
+    class), and the 23:40 crons rode the GOV commit's 21:56 batch too. A
+    check-run is PUSH-BATCH evidence IFF its Actions run EVENT is "push";
+    schedule/dispatch rides are excluded. When the event is unknowable
+    (fixture/no details_url), the fallback window is [commit-2min,
+    commit+20min] — measured: push-gate run starts ≤ ~10min after the
+    commit; the tightest observed scheduled ride started 1h44m later."""
+    if not commit_iso:
+        return runs
+    from datetime import datetime as _dt
+    t0 = _dt.fromisoformat(commit_iso.replace("Z", "+00:00"))
+    lo = t0.timestamp() - 120
+    hi = t0.timestamp() + 20 * 60
+    keep: list[dict] = []
+    for r in runs:
+        # fixture runs declare their event directly; API runs resolve it
+        # via the run lookup (_run_event_of).
+        ev = (r.get("event") or _run_event_of(r) or "").lower()
+        if ev and ev != "push":
+            continue  # a scheduled/dispatch ride — not push evidence
+        if ev == "push":
+            keep.append(r)
+            continue
+        st = r.get("started_at") or ""
+        if not st:
+            keep.append(r)
+            continue
+        try:
+            ts = _dt.fromisoformat(st.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            keep.append(r)
+            continue
+        if lo <= ts <= hi:
+            keep.append(r)
+    return keep
+
+
+def run_states(runs: list[dict]) -> list[tuple[str, str, str]]:
+    """[(name, status, conclusion)] — the truth table for the gates layer."""
+    return [(r.get("name", "?"), r.get("status", ""),
+             r.get("conclusion") or "") for r in runs]
+
+
+# ------------------------------------------------------------- decision core
+def parse_worklog(text: str) -> list[dict]:
+    """Entries with their Task ID, line index of the push-status line and
+    the exact current status text. Mirrors the §12.5.1 template."""
+    entries: list[dict] = []
+    cur: dict | None = None
+    for i, ln in enumerate(text.splitlines()):
+        m = re.match(r"^Task ID:\s*(\S+)\s*$", ln)
+        if m:
+            if cur:
+                entries.append(cur)
+            cur = {"task_id": m.group(1), "status_idx": None,
+                   "status_text": None}
+        elif cur is not None:
+            s = re.match(r"^- Push status:\s*(.+?)\s*$", ln)
+            if s and cur["status_idx"] is None:
+                cur["status_idx"] = i
+                cur["status_text"] = s.group(1)
+    if cur:
+        entries.append(cur)
+    return entries
+
+
+def map_task_commit(task_id: str, head: str,
+                    repo: Path | None = None) -> str | None:
+    """Task ID → its own commit (oldest match: a later commit may quote
+    the id; the task's own commit is the earliest). Commit messages carry
+    the id as «Task ID: X» or «Worklog: X»."""
+    r = git("log", head, "--format=%H", "--fixed-strings",
+            f"--grep={task_id}", repo=repo)
+    shas = [l for l in r.stdout.strip().splitlines() if l]
+    return shas[-1] if shas else None
+
+
+def is_ancestor(sha: str, head: str, repo: Path | None = None) -> bool:
+    return git("merge-base", "--is-ancestor", sha, head,
+               repo=repo).returncode == 0
+
+
+def classify_runs(states: list[tuple[str, str, str]]) -> str:
+    """'green' (all concluded ok) / 'pending' (some running) /
+    'cancelled' (superseded evidence) / 'red' (hard failure)."""
+    if not states:
+        return "pending"  # zero runs = not yet registered (head) / never a
+        # push head (middle-commit entries) — the superseded path decides
+    for _name, _st, c in states:
+        if (c or "").lower() in RED_CONCLUSIONS:
+            return "red"
+    for _name, _st, c in states:
+        if (c or "").lower() == CANCELED:
+            return "cancelled"
+    for _name, st, c in states:
+        if not c and st not in ("completed",):
+            return "pending"
+    return "green"
+
+
+def has_deploy_run(states: list[tuple[str, str, str]]) -> bool:
+    return any(re.search(r"deploy", n, re.I) and c == "success"
+               for n, _s, c in states)
+
+
+def closure_line_for_entry(sha: str, head: str, build_match: bool,
+                           superseded: bool, when: str) -> str:
+    """Honest Arabic closure wording (M1-4-correction precedent class).
+    Claims ONLY measured evidence."""
+    base = f"- Push status: pushed — كوميت المهمة {short(sha)} على main"
+    if superseded:
+        return (base + f" وسلف الرأس المتحقق {short(head)} — أُغلق آليًا "
+                f"بGOV-CLOSURE-BOT بتاريخ {when} من قيمة لحظة الكوميت "
+                f"pending-push (§12.5.1 · M4-3)")
+    if build_match:
+        return (base + " وبواباته خضراء بالـAPI وbuild-info الإنتاجي = "
+                f"{short(sha)} مطابق — أُغلق آليًا CLOSE-ON-GREEN "
+                f"بGOV-CLOSURE-BOT بتاريخ {when} من قيمة لحظة الكوميت "
+                f"pending-push (§12.5.1 · M4-3)")
+    return (base + " وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT "
+            f"بتاريخ {when} من قيمة لحظة الكوميت pending-push "
+            f"(§12.5.1 · M4-3)")
+
+
+def parse_state_verified(state_text: str) -> tuple[int, str] | None:
+    """(line index, recorded short sha) of «آخر كوميت متحقق منه»."""
+    for i, ln in enumerate(state_text.splitlines()):
+        if "آخر كوميت متحقق منه" in ln and ln.startswith(">"):
+            m = re.search(r"\*\*آخر كوميت متحقق منه:\*\*\s*([0-9a-f]{7,40})",
+                          ln)
+            if m:
+                return i, m.group(1)[:7]
+    return None
+
+
+def build_state_line(head: str, when: str, deployed: bool,
+                     chain: list[str]) -> str:
+    ev = ("كل بواباته خضراء بالـAPI + build-info الإنتاجي = "
+          f"{head} مطابق" if deployed else
+          "بواباته التوثيقية خضراء بالـAPI (دفعة توثيقية — لا نشر "
+          "مطلوب بقانون Phase-290)")
+    return (f"> **آخر كوميت متحقق منه:** {head} (رأس main — {ev} — "
+            f"تحقق آلي CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ {when} "
+            f"(§3.6-1b/§12.5.1 · M4-3) — سابقًا: "
+            + " · ".join(chain) + ")")
+
+
+def extract_chain(line: str) -> list[str]:
+    m = re.search(r"سابقًا:\s*(.+)$", line)
+    if not m:
+        return []
+    return [t.strip() for t in m.group(1).split("·") if t.strip()]
+
+
+# ----------------------------------------------------------- the reconcile
+def decide(repo: Path, head: str, wait_minutes: float = 0.0,
+          fixtures: Path | None = None) -> dict:
+    """The full closure decision. Enforces the order:
+    push → gates → deploy → then file updates. Returns a plan dict."""
+    when = cairo_now()
+    wl_path, st_path = repo / "worklog.md", repo / "STATE.md"
+    wl_text = wl_path.read_text(encoding="utf-8")
+    st_text = st_path.read_text(encoding="utf-8")
+    entries = parse_worklog(wl_text)
+    pending = [e for e in entries if is_pending(e["status_text"])]
+
+    # ---- gates evidence for the head (with optional wait for conclusions)
+    head_ct = commit_time(head, repo)
+    states = run_states(batch_runs(get_check_runs(head, fixtures), head_ct))
+    if wait_minutes > 0:
+        deadline = time.time() + wait_minutes * 60
+        while time.time() < deadline:
+            if classify_runs(states) == "pending":
+                time.sleep(30 if fixtures is None else 0)
+                states = run_states(
+                    batch_runs(get_check_runs(head, fixtures), head_ct))
+            else:
+                break
+    head_class = classify_runs(states)
+    if head_class in ("pending", "cancelled"):
+        # cancelled head evidence = a newer push superseded it mid-flight —
+        # but the engine fetched a fresh origin/main, so a cancelled run on
+        # the CURRENT head means incomplete evidence: retry later.
+        return {"exit": EXIT_PENDING,
+                "reason": f"head check-runs not concluded yet ({head_class})",
+                "changes": False}
+    if head_class == "red":
+        reds = [f"{n}:{c}" for n, s, c in states
+                if (c or "").lower() in RED_CONCLUSIONS]
+        return {"exit": EXIT_FAILED,
+                "reason": "RED gate on origin/main HEAD — Owner surface "
+                          "(§3.7); no closure, STATE untouched",
+                "red": reds, "changes": False}
+
+    # ---- deploy evidence
+    deployed = has_deploy_run(states)
+    bi = get_build_info(fixtures)
+    build_match = bool(bi and bi.get("commitShort") == short(head))
+    if deployed and not build_match:
+        # deploy suites turn green only after deploy-aws' own build-info
+        # health check; allow settling (execute mode only — validate never
+        # waits), then this is drift/rollback.
+        if fixtures is None and not DRY_RUN:
+            retried_until = time.time() + 600
+            while not build_match and time.time() < retried_until:
+                time.sleep(60)
+                bi = get_build_info(fixtures)
+                build_match = bool(bi and bi.get("commitShort") == short(head))
+        if not build_match:
+            prod = (bi or {}).get("commitShort", "unreachable")
+            return {"exit": EXIT_FAILED,
+                    "reason": f"deploy verification FAILED: build-info="
+                              f"{prod} ≠ head={short(head)} (rollback/"
+                              "drift?) — Owner surface; no closure, STATE "
+                              "untouched", "changes": False}
+    elif not deployed:
+        # docs-only head (Phase 290): production legitimately sits behind;
+        # it must never be diverged/ahead of the head.
+        bi_sha = (bi or {}).get("commit") or (bi or {}).get("commitShort")
+        if bi_sha and not is_ancestor(bi_sha, head, repo):
+            return {"exit": EXIT_FAILED,
+                    "reason": f"build-info={short(bi_sha)} is NOT an "
+                              f"ancestor of head={short(head)} — diverged/"
+                              "rolled-back production; no closure",
+                    "changes": False}
+    head_verified = True  # gates green + deploy evidence satisfied
+
+    # ---- worklog closure plan (push-first rule per entry)
+    closes, report = [], []
+    for e in pending:
+        sha = map_task_commit(e["task_id"], head, repo)
+        if not sha:
+            report.append(f"UNMAPPED {e['task_id']} — no commit carries "
+                          "this Task ID; left pending (honest)")
+            continue
+        if not is_ancestor(sha, head, repo):
+            report.append(f"NOT-PUSHED {e['task_id']} ({short(sha)} not an "
+                          "ancestor of origin/main) — stays pending-push")
+            continue
+        estates = run_states(
+            batch_runs(get_check_runs(sha, fixtures), commit_time(sha, repo)))
+        eclass = classify_runs(estates)
+        if eclass == "red":
+            return {"exit": EXIT_FAILED,
+                    "reason": f"RED gate on {e['task_id']} commit "
+                              f"{short(sha)} — Owner surface; no closure",
+                    "changes": False}
+        superseded = eclass in ("pending", "cancelled") or not estates
+        closes.append({
+            "task_id": e["task_id"], "sha": sha, "idx": e["status_idx"],
+            "line": closure_line_for_entry(
+                sha, head, build_match and sha == head, superseded, when)})
+        report.append(f"CLOSE {e['task_id']} ({short(sha)})"
+                      + (" [superseded]" if superseded else ""))
+
+    # ---- STATE advance plan
+    rec = parse_state_verified(st_text)
+    state_line = None
+    if rec:
+        idx, old_short = rec
+        if old_short != short(head):
+            line = st_text.splitlines()[idx]
+            chain = [c for c in extract_chain(line) if c != short(head)]
+            chain = [old_short] + chain[:11]  # keep the line bounded
+            state_line = {"idx": idx, "old": old_short,
+                          "text": build_state_line(short(head), when,
+                                                   deployed, chain)}
+    return {"exit": EXIT_OK, "head": head, "closes": closes,
+            "state_line": state_line, "report": report,
+            "head_verified": head_verified,
+            "changes": bool(closes or state_line)}
+
+
+def apply(repo: Path, plan: dict) -> dict:
+    """Write the planned file edits (worklog closes + STATE line swap)."""
+    wl_path, st_path = repo / "worklog.md", repo / "STATE.md"
+    lines = wl_path.read_text(encoding="utf-8").splitlines()
+    for c in plan["closes"]:
+        lines[c["idx"]] = c["line"]
+    wl_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    if plan.get("state_line"):
+        slines = st_path.read_text(encoding="utf-8").splitlines()
+        slines[plan["state_line"]["idx"]] = plan["state_line"]["text"]
+        st_path.write_text("\n".join(slines) + "\n", encoding="utf-8")
+    return plan
+
+
+# ------------------------------------------------------- gates + rotation
+def run_repo_gate(repo: Path, script: str) -> int:
+    r = subprocess.run([sys.executable, str(repo / "scripts" / script)],
+                       capture_output=True, text=True,
+                       env={**os.environ, "REPO_ROOT": str(repo)})
+    tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-6:])
+    if tail:
+        print(f"[{script}] {tail}")
+    return r.returncode
+
+
+def rotate_if_needed(repo: Path) -> None:
+    """Official tool only — scripts/worklog_rotate.py (H5 caps: ≤12
+    entries / ≤128KB). REPO_ROOT env honored since this fix."""
+    r = subprocess.run([sys.executable, str(repo / "scripts"
+                                             / "worklog_rotate.py")],
+                       capture_output=True, text=True,
+                       env={**os.environ, "REPO_ROOT": str(repo)})
+    if r.stdout.strip():
+        print("[worklog_rotate]", r.stdout.strip().splitlines()[-1])
+
+
+def push_closure_commit(repo: Path, plan: dict) -> int:
+    n = len(plan["closes"])
+    msg = (f"docs(GOV-CLOSURE): close-on-green {short(plan['head'])} — "
+           f"{n} push-status entr" + ("y" if n == 1 else "ies")
+           + " closed"
+           + (" + STATE verified-head synced" if plan.get("state_line")
+              else "")
+           + "\n\nAutomated VERIFY-PUBLISHED closure (M4-3/E-10 · §12.5.1 "
+           "automation exemption): every check-run for the head green "
+           "(+ build-info match). GOV-CLOSURE-BOT commits carry no worklog "
+           "entry by law and trigger no workflows (GITHUB_TOKEN push).")
+    for _ in range(2):
+        if git("status", "--porcelain", repo=repo).stdout.strip():
+            git("add", "worklog.md", "STATE.md", repo=repo)
+            git("commit", "-m", msg,
+                "--author=GOV-Closure Bot <muscleshubfit@gmail.com>",
+                repo=repo)
+        p = git("push", "origin", "HEAD:main", repo=repo)
+        if p.returncode == 0:
+            print(p.stdout.strip() or "pushed")
+            return 0
+        print(p.stderr.strip())
+        git("fetch", "origin", repo=repo)
+        if git("rebase", "origin/main", repo=repo).returncode != 0:
+            git("rebase", "--abort", repo=repo)
+            die(EXIT_ENV, "GOV-CLOSURE: rebase onto the newer origin/main "
+                          "conflicted — aborted cleanly; the next "
+                          "scheduled run reconciles.")
+    die(EXIT_ENV, "GOV-CLOSURE: push failed twice — see output above.")
+    return EXIT_ENV
+
+
+# ------------------------------------------------------------------ execute
+def main() -> int:
+    if SELFTEST:
+        return selftest()
+    f = git("fetch", "origin", "--quiet")
+    if f.returncode != 0:
+        die(EXIT_ENV, "GOV-CLOSURE: git fetch origin failed.")
+    head = git("rev-parse", "origin/main").stdout.strip()
+    if not head:
+        die(EXIT_ENV, "GOV-CLOSURE: origin/main not resolvable.")
+    if git("status", "--porcelain").stdout.strip():
+        die(EXIT_ENV, "GOV-CLOSURE: dirty worktree — aborting (the bot "
+                      "never closes on top of uncommitted edits).")
+
+    plan = decide(REPO, head, WAIT_MINUTES)
+    for r in plan.get("report", []) or []:
+        print(f"  · {r}")
+    if plan["exit"] != EXIT_OK:
+        die(plan["exit"], f"GOV-CLOSURE: {plan['reason']}")
+    if not plan["changes"]:
+        print("GOV-CLOSURE: clean — every pending entry already closed and "
+              f"STATE already at the verified head {short(head)}.")
+        return EXIT_OK
+    if DRY_RUN:
+        print("GOV-CLOSURE (validate): drift detected — would close "
+              f"{len(plan['closes'])} entr"
+              + ("y" if len(plan["closes"]) == 1 else "ies")
+              + (" and advance STATE" if plan.get("state_line") else "")
+              + ". No writes.")
+        return EXIT_OK
+
+    apply(REPO, plan)
+    rotate_if_needed(REPO)
+    for gate in ("docs_parity.py", "docs_audit.py"):
+        if run_repo_gate(REPO, gate) != 0:
+            die(EXIT_FAILED, f"GOV-CLOSURE: {gate} FAILED after the "
+                             "closure edits — closure aborted (files left "
+                             "staged for manual inspection).")
+    if FIXTURES is not None:
+        return EXIT_OK  # fixture/selftest mode: stop before git writes
+    return push_closure_commit(REPO, plan)
+
+
+# ------------------------------------------------------------------ selftest
+def _mk_repo(base: Path, commits: list[dict]) -> tuple[Path, dict]:
+    """Fixture repo: N task commits on main."""
+    repo = base / "repo"
+    repo.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-b", "main", str(repo)],
+                   capture_output=True, text=True)
+    for c in commits:
+        (repo / c.get("file", "f.txt")).write_text(c.get("body", "x"))
+        git("add", "-A", repo=repo)
+        git("commit", "-m", c["msg"],
+            "--author=Test Agent <muscleshubfit@gmail.com>", repo=repo)
+    head = git("rev-parse", "HEAD", repo=repo).stdout.strip()
+    shas = [git("rev-parse", f"HEAD~{len(commits) - 1 - i}",
+                repo=repo).stdout.strip() for i in range(len(commits))]
+    return repo, {"head": head, "shas": shas}
+
+
+def _seed(repo: Path, ids: list[str], state_verified: str | None,
+          pendings: list[int]) -> None:
+    lines: list[str] = []
+    for i, tid in enumerate(ids):
+        lines += ["---", f"Task ID: {tid}", "Agent: Main (Z User)",
+                  f"Task: fixture {tid}", "", "Work Log:",
+                  f"- fixture work {i}", "", "Stage Summary:",
+                  f"- fixture summary {i}",
+                  "- Push status: " + (PENDING_TEMPLATE
+                                       if i in pendings else "pushed")]
+    (repo / "worklog.md").write_text("\n".join(lines) + "\n")
+    st = ["# STATE", "", "## x", ""]
+    if state_verified:
+        st += [f"> **آخر كوميت متحقق منه:** {state_verified} (رأس main — "
+               "كل بواباته خضراء) — سابقًا: aaa0000"]
+    else:
+        st += ["> **آخر كوميت متحقق منه:** aaa0000 (قديم) — سابقًا: bbb1111"]
+    (repo / "STATE.md").write_text("\n".join(st) + "\n")
+
+
+def _evidence(base: Path, runs_by_sha: dict, build_info: dict) -> Path:
+    fx = base / "fx"
+    (fx / "check-runs").mkdir(parents=True, exist_ok=True)
+    for sha8, runs in runs_by_sha.items():
+        (fx / "check-runs" / f"{sha8}.json").write_text(json.dumps(runs))
+    (fx / "build-info.json").write_text(json.dumps(build_info))
+    return fx
+
+
+def _run(c: str) -> dict:
+    return {"name": f"run-{c}", "status": "completed", "conclusion": c}
+
+
+DEPLOY_OK = {"name": "build-and-deploy", "status": "completed",
+             "conclusion": "success"}
+
+
+def selftest() -> int:
+    """Regression battery (owner order: success AND failure paths). Each
+    scenario builds a real git fixture repo + fixture evidence and runs
+    the engine's decision core, asserting file-level outcomes."""
+    cases: list[tuple[str, int, dict]] = []
+    root = Path(tempfile.mkdtemp(prefix="gov-closure-selftest-"))
+    try:
+        # ---- S1 success (head deployed, green, build-info match)
+        b = root / "s1"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: ALPHA-2026-01-01\n\nwork", "file": "a.md"},
+            {"msg": "Task ID: BETA-2026-01-02\n\nwork", "file": "b.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["ALPHA-2026-01-01", "BETA-2026-01-02"], old[:7],
+              pendings=[0, 1])
+        fx = _evidence(b, {old[:8]: [_run("success"), _run("success")],
+                       head[:8]: [_run("success"), _run("success"),
+                                  DEPLOY_OK]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK, plan
+        assert {c["task_id"] for c in plan["closes"]} == \
+               {"ALPHA-2026-01-01", "BETA-2026-01-02"}, plan["closes"]
+        assert plan["state_line"] and plan["state_line"]["old"] == old[:7]
+        assert plan["state_line"]["text"].startswith(
+            f"> **آخر كوميت متحقق منه:** {head[:7]}"), plan["state_line"]
+        apply(repo, plan)
+        wl = (repo / "worklog.md").read_text()
+        assert wl.count("- Push status: pushed") == 2
+        assert PENDING_TEMPLATE not in wl  # the closed lines narrate, the
+        # pending VALUE is gone (idempotency depends on this precision)
+        assert "build-info الإنتاجي = " + head[:7] in wl  # head entry only
+        st = (repo / "STATE.md").read_text()
+        assert f"آخر كوميت متحقق منه:** {head[:7]}" in st
+        assert old[:7] in st.split("سابقًا:")[1]
+        cases.append(("S1 success: entries closed + STATE advanced to head",
+                      EXIT_OK, plan))
+
+        # ---- S2 push-failure: entry maps to NO commit on main
+        b = root / "s2"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: GOOD-2026-01-01\n\nwork", "file": "g.md"},
+            {"msg": "Task ID: LIVE-2026-01-02\n\nwork", "file": "l.md"}])
+        gsha, head = info["shas"][0], info["head"]
+        # a LOCAL-ONLY commit on a side branch (never on main history)
+        git("checkout", "-b", "side", "HEAD~1", repo=repo)
+        (repo / "local.md").write_text("unpushed")
+        git("add", "-A", repo=repo)
+        git("commit", "-m", "Task ID: LOCAL-2026-01-03\n\nwork",
+            "--author=T <muscleshubfit@gmail.com>", repo=repo)
+        git("checkout", "main", repo=repo)
+        _seed(repo, ["GOOD-2026-01-01", "LIVE-2026-01-02",
+                     "LOCAL-2026-01-03"], gsha[:7], pendings=[0, 1, 2])
+        fx = _evidence(b, {gsha[:8]: [_run("success")],
+                      head[:8]: [_run("success"), _run("success"),
+                                 DEPLOY_OK]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK, plan
+        closed_ids = {c["task_id"] for c in plan["closes"]}
+        assert "LOCAL-2026-01-03" not in closed_ids, plan["closes"]
+        assert closed_ids == {"GOOD-2026-01-01", "LIVE-2026-01-02"}
+        assert any("UNMAPPED LOCAL" in r for r in plan["report"]), \
+            plan["report"]
+        apply(repo, plan)
+        wl = (repo / "worklog.md").read_text()
+        assert wl.count(PENDING_TEMPLATE) == 1  # LOCAL stays pending
+        assert "- Push status: pushed — كوميت المهمة" in wl  # others closed
+        cases.append(("S2 push-failure: unpushed commit never closes",
+                      EXIT_OK, plan))
+
+        # ---- S3 gate-red on the head: no closure, STATE untouched
+        b = root / "s3"
+        repo, info = _mk_repo(b, [{"msg": "Task ID: RED-2026-01-01\n\nw",
+                                   "file": "r.md"}])
+        head = info["head"]
+        _seed(repo, ["RED-2026-01-01"], "aaa0000", pendings=[0])
+        fx = _evidence(b, {head[:8]: [_run("success"), _run("failure")]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan
+        assert "no closure" in plan["reason"] and not plan["changes"]
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE in wl  # untouched
+        cases.append(("S3 gate-red: aborts loudly, nothing closed",
+                      EXIT_FAILED, plan))
+
+        # ---- S4 deploy-verification-failure: green gates, build-info≠head
+        b = root / "s4"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: OLD-2026-01-01\n\nw", "file": "o.md"},
+            {"msg": "Task ID: NEW-2026-01-02\n\nw", "file": "n.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["OLD-2026-01-01", "NEW-2026-01-02"], old[:7],
+              pendings=[0, 1])
+        fx = _evidence(b, {old[:8]: [_run("success")],
+                      head[:8]: [_run("success"), DEPLOY_OK]},
+                  {"commitShort": old[:7]})  # production stuck at OLD
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan
+        assert "build-info" in plan["reason"]
+        wl = (repo / "worklog.md").read_text()
+        assert wl.count(PENDING_TEMPLATE) == 2  # nothing closed
+        st = (repo / "STATE.md").read_text()
+        assert f"آخر كوميت متحقق منه:** {old[:7]}" in st  # STATE untouched
+        cases.append(("S4 deploy-verification-failure: STATE never claims "
+                      "an unverified head", EXIT_FAILED, plan))
+
+        # ---- S5 evidence-pending (gates still running): premature guard
+        b = root / "s5"
+        repo, info = _mk_repo(b, [{"msg": "Task ID: RUN-2026-01-01\n\nw",
+                                   "file": "p.md"}])
+        head = info["head"]
+        _seed(repo, ["RUN-2026-01-01"], "aaa0000", pendings=[0])
+        fx = _evidence(b, {head[:8]: [
+            {"name": "quality", "status": "in_progress",
+             "conclusion": ""}]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_PENDING, plan
+        assert not plan.get("changes")
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE in wl
+        cases.append(("S5 evidence-pending: NO closure before conclusions "
+                      "(order law: push→gates→deploy→then writes)",
+                      EXIT_PENDING, plan))
+
+        # ---- S6 idempotency: second run = clean no-op
+        b = root / "s6"
+        repo, info = _mk_repo(b, [{"msg": "Task ID: ID1-2026-01-01\n\nw",
+                                   "file": "i.md"}])
+        head = info["head"]
+        _seed(repo, ["ID1-2026-01-01"], "aaa0000", pendings=[0])
+        fx = _evidence(b, {head[:8]: [_run("success"), _run("success"),
+                                  DEPLOY_OK]},
+                  {"commitShort": head[:7]})
+        p1 = decide(repo, head, 0, fx)
+        assert p1["exit"] == EXIT_OK
+        apply(repo, p1)
+        before = (repo / "worklog.md").read_text()
+        p2 = decide(repo, head, 0, fx)
+        assert p2["exit"] == EXIT_OK and not p2["changes"]
+        assert (repo / "worklog.md").read_text() == before
+        cases.append(("S6 idempotency: rerun is a clean no-op", EXIT_OK, p2))
+
+        # ---- S7 anti-lag: fully-verified head + lagging STATE → advance
+        b = root / "s7"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: L1-2026-01-01\n\nw", "file": "l1.md"},
+            {"msg": "Task ID: L2-2026-01-02\n\nw", "file": "l2.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["L1-2026-01-01", "L2-2026-01-02"], old[:7],
+              pendings=[])
+        fx = _evidence(b, {head[:8]: [_run("success"), DEPLOY_OK]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK and plan["state_line"] and \
+            plan["state_line"]["old"] == old[:7]
+        apply(repo, plan)
+        st = (repo / "STATE.md").read_text()
+        assert f"آخر كوميت متحقق منه:** {head[:7]}" in st
+        cases.append(("S7 anti-lag: STATE advances to the verified head "
+                      "even with ZERO pending entries", EXIT_OK, plan))
+
+        # ---- S8 docs-only head (no deploy run) — STATE advances lawfully
+        b = root / "s8"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: PAST-2026-01-01\n\nw", "file": "p.md"},
+            {"msg": "Task ID: DOC-2026-01-02\n\nw", "file": "d.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["PAST-2026-01-01", "DOC-2026-01-02"], old[:7],
+              pendings=[0, 1])
+        fx = _evidence(b, {old[:8]: [_run("success"), DEPLOY_OK],
+                           head[:8]: [_run("success"), _run("success")]},
+                       {"commitShort": old[:7]})  # production at last deploy
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK, plan
+        assert plan["state_line"] and "لا نشر مطلوب" in \
+            plan["state_line"]["text"]
+        apply(repo, plan)
+        cases.append(("S8 docs-only head: Phase-290 no-deploy law honored "
+                      "(build-info stays ancestor)", EXIT_OK, plan))
+
+        # ---- S9 superseded closure (old entry, runs cancelled by newer)
+        b = root / "s9"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: SUP-2026-01-01\n\nw", "file": "s1.md"},
+            {"msg": "Task ID: TOP-2026-01-02\n\nw", "file": "s2.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["SUP-2026-01-01", "TOP-2026-01-02"], old[:7],
+              pendings=[0, 1])
+        fx = _evidence(b, {old[:8]: [_run("cancelled")],  # concurrency kill
+                       head[:8]: [_run("success"), _run("success"),
+                                  DEPLOY_OK]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK
+        sup = [c for c in plan["closes"] if c["task_id"] == "SUP-2026-01-01"]
+        assert sup and "سلف الرأس المتحقق" in sup[0]["line"]
+        cases.append(("S9 superseded: cancelled-run ancestor closes via "
+                      "the verified head (honest wording)", EXIT_OK, plan))
+
+        # ---- S10 push-batch window (the 6ef39f9e class, measured
+        #      2026-12-17): a scheduled RED ride hours AFTER the push must
+        #      NOT poison the green push-batch evidence of an old entry.
+        b = root / "s10"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: RID-2026-01-01\n\nw", "file": "r1.md"},
+            {"msg": "Task ID: RID2-2026-01-02\n\nw", "file": "r2.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["RID-2026-01-01", "RID2-2026-01-02"], old[:7],
+              pendings=[0, 1])
+        old_ct = commit_time(old, repo)
+        head_ct = commit_time(head, repo)
+        late = datetime.fromisoformat(head_ct).timestamp() + 5 * 3600
+        late_iso = datetime.fromtimestamp(late, tz=timezone.utc).isoformat()
+        fx = _evidence(b, {
+            old[:8]: [
+                # (a) the authoritative rule: an event=schedule RED ride
+                # pinned INSIDE the head's own minute — excluded by EVENT
+                {"name": "generate", "status": "completed",
+                 "conclusion": "failure", "started_at": old_ct,
+                 "event": "schedule"},
+                # (b) the fallback rule: an event-less RED ride hours later
+                {"name": "generate", "status": "completed",
+                 "conclusion": "failure", "started_at": late_iso},
+                # the green push batch itself
+                {"name": "parity", "status": "completed",
+                 "conclusion": "success", "started_at": old_ct,
+                 "event": "push"}],
+            head[:8]: [{"name": "quality", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"},
+                       {"name": "build-and-deploy", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"}]},
+            {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK, plan
+        closed_ids = {c["task_id"] for c in plan["closes"]}
+        assert closed_ids == {"RID-2026-01-01", "RID2-2026-01-02"}, \
+            plan["closes"]
+        cases.append(("S10 push-batch window: scheduled RED ride on an old "
+                      "commit (the 6ef39f9e class) never blocks closure",
+                      EXIT_OK, plan))
+
+        ok = True
+        print("=" * 68)
+        for name, want, plan in cases:
+            got = plan["exit"] if "exit" in plan else EXIT_OK
+            mark = "PASS" if got == want else "FAIL"
+            ok = ok and (got == want)
+            print(f"[{mark}] {name}")
+        print("=" * 68)
+        print("ALL SCENARIOS PASS" if ok else "SELFTEST FAILED")
+        return 0 if ok else 1
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

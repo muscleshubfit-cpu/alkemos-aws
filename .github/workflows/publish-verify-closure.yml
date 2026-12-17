@@ -1,0 +1,78 @@
+name: Publish-verify closure (GOV-CLOSURE bot)
+
+# ============================================================
+# GOV-PUBLISH-CLOSURE-AUTOMATION (owner order 2026-12-17) —
+# the permanent mechanism behind the VERIFY-PUBLISHED close-on-green
+# law (AGENTS §12.2/§12.5.1/§3.6-1b; implements the sanctioned plan
+# item M4-3 / review finding E-10 + F-9).
+#
+# WHY THIS EXISTS (measured 2026-12-17): after a successful commit +
+# push + green gates + production deploy (build-info == head), the
+# worklog kept «Push status: pending-push» and STATE kept an OLDER
+# commit as «آخر كوميت متحقق منه» — the closure depended on three
+# VOLUNTARY links (same-session VERIFY-PUBLISHED / next-session
+# §3.6-1b reconciliation / a worklog closure path that did not
+# exist), and nine stale pending-push entries accumulated in three
+# days with zero gate failures.
+#
+# THE MECHANISM: on every push to main (plus a 3-hourly reconcile
+# retry + manual dispatch) scripts/gov/publish_verify_closure.py
+# enforces the evidence order push → gates → deploy BEFORE any file
+# write: a Task-ID entry closes ONLY if its commit is an ancestor of
+# origin/main, its PUSH-BATCH check-runs (Actions run event == push —
+# scheduled rides excluded) are green, and for a deployed head
+# production build-info equals the SHA. Then, in one atomic pass:
+# stale pending-push lines close to «pushed», STATE advances to the
+# verified head, the docs gates must pass, and ONE closure commit is
+# pushed with the workflow's GITHUB_TOKEN.
+#
+# ZERO-COST CLOSURE (why this does not violate the Phase-288
+# retirement of follow-up commits): pushes made with GITHUB_TOKEN
+# trigger NO workflow runs (GitHub's recursion rule) — no re-run of
+# the 4 gate workflows, no Supabase Preview, no deploy (doc-only
+# commit + Phase-290 path scoping). «One task = one commit» stays
+# intact for TASK commits; the GOV-CLOSURE-BOT commit class is the
+# documented automation exemption (M4-3).
+#
+# FAILURE PATHS are LOUD by design (red run = the §3.7 Owner
+# surface; files are never touched on red): a red gate, a red
+# in-batch gate on a pending entry, a build-info mismatch/rollback,
+# or unconcluded evidence within the wait window all fail this run;
+# the 3-hourly schedule retries evidence-pending closures.
+# ============================================================
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # UTC — every 3 hours: retry evidence-pending closures + reconcile
+    # drift (cheap: a few API calls when already clean).
+    - cron: '23 */3 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write   # the closure commit push
+  checks: read      # the head/entry check-runs evidence
+
+concurrency:
+  group: gov-closure
+  cancel-in-progress: false   # every run completes; a newer head simply
+                              # makes the next run reconcile the newer truth
+
+jobs:
+  close-on-green:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout (full history — Task-ID→commit mapping needs it)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Wait for the push-batch gates + close-on-green
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 scripts/gov/publish_verify_closure.py --wait-minutes 40
