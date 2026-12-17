@@ -114,6 +114,9 @@ export interface EnrichmentBatch {
  * the failure modes NEGATIVELY: the only green path for new entries
  * is appending a new dated batch record. Records are ship-ordered
  * (dates non-decreasing); a same-day batch appends its own record.
+ * Every `shipped` date must be a REAL calendar day (isRealCalendarDay
+ * below — the residual-note fix 2026-12-17: shape-only validation
+ * accepted impossible dates such as 2026-02-30).
  *
  *   foods — P1-1 (SEO-ADSENSE-RECOVERY-PLAN-2026-10-31 · owner orders
  *     2026-11-01/04): batch 1 shipped 20 on 2026-11-01; batches 2-4
@@ -156,16 +159,44 @@ const ENRICHMENT_SHIPPED: Record<EnrichmentLedgerFamily, string> = {
 };
 
 /**
+ * REAL calendar-day check (the M1-5 residual-note fix, 2026-12-17 —
+ * owner order «نفّذ إصلاح الملاحظة المتبقية في M1-5»): W3C day-precision
+ * SHAPE alone is not validity — it accepts calendar-impossible dates
+ * (2026-02-30 · 2026-13-01 · 2026-00-15 · 2026-01-32 · 2027-02-29 on a
+ * non-leap year). A ledger date must EXIST on the calendar: month
+ * 01–12 and a day within that month's real length (leap years
+ * honored). Exported for the M1-5 canary, which also holds the
+ * anchors themselves to the same calendar truth.
+ */
+export function isRealCalendarDay(day: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!m) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const date = Number(m[3]);
+  if (month < 1 || month > 12) return false;
+  // Day 0 of the NEXT month (UTC, 0-based month index = our 1-based
+  // month) is the real last day of THIS month — the Date constructor
+  // carries the leap-year rule (2026-02 → 28 · 2028-02 → 29).
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return date >= 1 && date <= lastDay;
+}
+
+/**
  * The ledger law as a pure check — exported for the enrichment
  * canaries (the green binding against each family's LIVE data) and
  * for the M1-5 canary's NEGATIVE tests (which prove the failure
  * modes). Returns null when the ledger is bound to its data;
  * otherwise a message naming the flaw.
  *
- * Checks: non-empty · W3C day-precision dates · positive integer
- * entries · ship-ordered (non-decreasing) dates · the batch records
- * account for EXACTLY the live enrichment entry count — the binding
- * that makes «تحديث عدد العناصر دون تحديث تاريخ الدفعة» fail the
+ * Checks: non-empty · REAL calendar days (W3C day-precision SHAPE
+ * plus calendar POSSIBILITY — the residual-note fix 2026-12-17: a
+ * shape-only regex accepted impossible dates like 2026-02-30 or
+ * 2026-13-01, so a typo'd ledger date could pass validation while
+ * never existing on any calendar) · positive integer entries ·
+ * ship-ordered (non-decreasing) dates · the batch records account
+ * for EXACTLY the live enrichment entry count — the binding that
+ * makes «تحديث عدد العناصر دون تحديث تاريخ الدفعة» fail the
  * suite (a count change cannot land green without its dated record).
  */
 export function enrichmentLedgerViolation(
@@ -173,7 +204,6 @@ export function enrichmentLedgerViolation(
   batches: readonly EnrichmentBatch[],
   liveEntries: number,
 ): string | null {
-  const W3C_DAY = /^\d{4}-\d{2}-\d{2}$/;
   if (batches.length === 0) {
     return `${family} enrichment ledger: no batch records — a family with live enrichment data must carry its batches' dated records`;
   }
@@ -181,8 +211,8 @@ export function enrichmentLedgerViolation(
   let prev = "";
   for (let i = 0; i < batches.length; i++) {
     const batch = batches[i];
-    if (!W3C_DAY.test(batch.shipped)) {
-      return `${family} enrichment ledger batch #${i + 1}: shipped "${batch.shipped}" is not a W3C day-precision date`;
+    if (!isRealCalendarDay(batch.shipped)) {
+      return `${family} enrichment ledger batch #${i + 1}: shipped "${batch.shipped}" is not a real W3C calendar day (YYYY-MM-DD shape AND a calendar-possible date — month 01–12, a real day of that month, leap years honored)`;
     }
     if (!Number.isInteger(batch.entries) || batch.entries < 1) {
       return `${family} enrichment ledger batch #${i + 1}: entries ${batch.entries} must be a positive integer`;

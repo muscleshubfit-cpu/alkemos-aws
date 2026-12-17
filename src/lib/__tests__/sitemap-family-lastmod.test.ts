@@ -7,6 +7,7 @@ import {
   ENRICHMENT_SHIPPED,
   ENRICHMENT_BATCHES,
   enrichmentLedgerViolation,
+  isRealCalendarDay,
   familyLastmod,
   type SitemapFamily,
 } from "@/lib/sitemap-lastmod";
@@ -37,8 +38,9 @@ import { EXERCISES_ENRICHMENT } from "@/lib/exercises-enrichment";
  *      enrichment ship date: enrichment data cannot land without its
  *      dated batch record (the binding below), and even a stale ledger
  *      can never pull the anchor below the enrichment date.
- *   3. TRUTHFUL VALUES — every anchor is a valid W3C day and
- *      familyLastmod() serializes it at exact day precision.
+ *   3. TRUTHFUL VALUES — every anchor is a real W3C calendar day
+ *      (shape AND calendar-possible — the 2026-12-17 residual-note
+ *      fix) and familyLastmod() serializes it at exact day precision.
  *   4. CURRENT TRUTH PIN — the three M1-5 families carry the verified
  *      last-material-change date 2026-12-10 (FOODS-UNIFY-INPLACE-ADD:
  *      FoodDetailClient + the /foods hub rework; RESOURCES-UNIFY-INPLACE-USE:
@@ -112,13 +114,22 @@ describe("M1-5 — derived per-family anchors (latest(BASE, ENRICHMENT_SHIPPED))
     }
   });
 
-  it("all anchors are valid W3C day-precision dates in both ledgers", () => {
+  it("all anchors are REAL W3C calendar days in both ledgers (shape AND calendar possibility)", () => {
+    // The 2026-12-17 residual-note fix: a shape-only regex accepted
+    // calendar-impossible dates (2026-02-30 · 2026-13-01 …). Every
+    // anchor and every ledger date must EXIST on the calendar.
     for (const family of FAMILIES) {
       expect(SITEMAP_LASTMOD[family], family).toMatch(W3C_DAY);
-      expect(FAMILY_BASE[family], `${family} base`).toMatch(W3C_DAY);
+      expect(isRealCalendarDay(SITEMAP_LASTMOD[family]), family).toBe(true);
+      expect(isRealCalendarDay(FAMILY_BASE[family]), `${family} base`).toBe(true);
     }
     for (const [family, shipped] of Object.entries(ENRICHMENT_SHIPPED)) {
-      expect(shipped, `${family} enrichment ledger`).toMatch(W3C_DAY);
+      expect(isRealCalendarDay(shipped), `${family} enrichment ledger`).toBe(true);
+    }
+    for (const family of LEDGER_FAMILIES) {
+      for (const batch of ENRICHMENT_BATCHES[family]) {
+        expect(isRealCalendarDay(batch.shipped), `${family} batch ${batch.shipped}`).toBe(true);
+      }
     }
   });
 
@@ -239,19 +250,66 @@ describe("M1-5 — the enrichment ledger is bound to its data (the 2026-12-17 ha
         { shipped: "2026-11-01", entries: 28 },
       ], 78),
     ).toMatch(/regresses behind the previous batch/);
-    // A non-W3C date.
+    // A non-W3C date (shape).
     expect(
       enrichmentLedgerViolation("foods", [
         { shipped: "2026-11-04", entries: 78 },
         { shipped: "2026/11/05", entries: 1 },
       ], 79),
-    ).toMatch(/not a W3C day-precision date/);
+    ).toMatch(/not a real W3C calendar day/);
     // A non-positive entry count.
     expect(
       enrichmentLedgerViolation("foods", [{ shipped: "2026-11-04", entries: 0 }], 0),
     ).toMatch(/must be a positive integer/);
     // A family with live data but no batch records at all.
     expect(enrichmentLedgerViolation("foods", [], 78)).toMatch(/no batch records/);
+  });
+
+  it("NEGATIVE — calendar-impossible dates are rejected (the 2026-12-17 residual-note fix)", () => {
+    // The flaw being pinned: the ledger's date validation used to be a
+    // SHAPE-only regex (/^\d{4}-\d{2}-\d{2}$/) — every date below has the
+    // RIGHT SHAPE but can never exist on a calendar, and the old check
+    // let all of them through. A typo'd ledger date (e.g. 2026-02-30 for
+    // a batch really shipped 2026-11-30) had to fail — now it does, with
+    // a message naming the calendar truth the date must satisfy.
+    const IMPOSSIBLE = [
+      "2026-02-30", // February 30 — never exists
+      "2027-02-29", // Feb 29 on a NON-leap year
+      "2026-13-01", // month 13
+      "2026-00-15", // month 00
+      "2026-01-32", // day 32
+      "2026-04-31", // April 31 (30-day month)
+      "2026-06-31", // June 31 (30-day month)
+      "2026-02-00", // day 00
+      "2026-11-00", // day 00 (the swapped-month typo class)
+    ];
+    for (const day of IMPOSSIBLE) {
+      // The pure calendar predicate itself.
+      expect(isRealCalendarDay(day), day).toBe(false);
+      // …and the ledger law through the exported check: a single-batch
+      // ledger whose only record carries the impossible date is
+      // rejected BEFORE the count binding is even evaluated.
+      expect(
+        enrichmentLedgerViolation("foods", [{ shipped: day, entries: 78 }], 78),
+        day,
+      ).toMatch(/not a real W3C calendar day/);
+    }
+    // Positive controls — real calendar days (including the leap-year
+    // edge) stay green through the same ledger shape.
+    expect(isRealCalendarDay("2028-02-29")).toBe(true); // leap year
+    expect(isRealCalendarDay("2026-12-31")).toBe(true);
+    expect(
+      enrichmentLedgerViolation("foods", [{ shipped: "2028-02-29", entries: 78 }], 78),
+    ).toBeNull();
+    // The impossible date is rejected even when it is NOT the first
+    // record — a mid-ledger typo fails at its own batch index.
+    expect(
+      enrichmentLedgerViolation("exercises", [
+        { shipped: "2026-11-04", entries: 50 },
+        { shipped: "2026-11-30", entries: 20 },
+        { shipped: "2026-02-30", entries: 10 },
+      ], 80),
+    ).toMatch(/batch #3: shipped "2026-02-30" is not a real W3C calendar day/);
   });
 
   it("the only green path for new entries is a new DATED batch record — the anchor derives forward with it", () => {

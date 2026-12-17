@@ -1273,7 +1273,10 @@ enrichment canaries measure the live entry count from the data modules
 themselves), and the anchor input derives from the LAST batch's date — so
 an item-count change cannot keep the test suite green without its dated
 batch record, and the anchors can never silently fall behind the
-families' real changes — a `robots.txt`
+families' real changes. Every ledger/anchor date must additionally be a
+REAL calendar day (`isRealCalendarDay`: shape AND calendar possibility —
+month 01–12, a real day of that month, leap years honored; a typo like
+`2026-02-30` fails the suite, pinned by negative tests) — a `robots.txt`
 that welcomes AI crawlers,
 `llms.txt` + `llms-full.txt` for generative engines, bilingual RSS feeds,
 IndexNow + Bing submission, and dedicated Open Graph cards per surface
