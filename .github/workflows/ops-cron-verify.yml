@@ -1,6 +1,7 @@
 # Ops cron verify (dispatch-only — owner order 2026-10-10 step 4).
 #
-# WHY: the Vercel crons (dispatch-pipelines 23:40 UTC · progress-reminder
+# WHY: the Vercel crons (dispatch-pipelines — 23:40 UTC at retirement;
+# 00:20 UTC since M2-1 2026-12-17 · progress-reminder
 # Sun 07:00 UTC) are being retired in favor of the server-side
 # /etc/cron.d/alkemos (deploy/crontab-alkemos, installed by the owner from
 # the Lightsail console). The owner's law for this transition: the Vercel

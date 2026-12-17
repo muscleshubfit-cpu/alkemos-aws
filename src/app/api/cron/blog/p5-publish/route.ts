@@ -447,7 +447,7 @@ export async function GET(request: NextRequest) {
     // deterministic quality battery (G2-G6; G1 length ran above).
     // Same mechanism as the Latin gate and the Phase-0 length floor:
     // any violation fails the row HONESTLY with a diagnostic naming the
-    // gate, and the 23:40 UTC dispatch backstop tops the day's slot up
+    // gate, and the 00:20 UTC dispatch backstop (M2-1 2026-12-17) tops the day's slot up
     // with a fresh run (audit: «أي فشل → إعادة توليد… markFailed +
     // backstop»). The whole blog is YMYL health content, so the
     // authority-link floor applies to every article (audit F6: 62/97
@@ -559,7 +559,7 @@ export async function GET(request: NextRequest) {
     // mirror of the 171 daily-quota guard): an AR article whose BODY
     // still carries bare Latin tokens after the P4 repair did not pass
     // fails HONESTLY here — the row is marked failed with the token
-    // list and the 23:40 dispatch backstop tops the day's slot up. EN
+    // list and the 00:20 dispatch backstop (M2-1) tops the day's slot up. EN
     // articles skip (Latin is their prose).
     if (lang === "ar") {
       const bodyLatin = scanLatinContamination(gateMd);

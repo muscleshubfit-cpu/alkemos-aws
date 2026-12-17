@@ -4,9 +4,19 @@
 #
 #   sudo install -m 0644 deploy/crontab-alkemos /etc/cron.d/alkemos
 #
-# Schedules are VERBATIM the vercel.json cron expressions (UTC):
-#   progress-reminder   Sun 07:00 UTC   (was "0 7 * * 0")
-#   dispatch-pipelines  daily 23:40 UTC (was "40 23 * * *")
+# Schedules (UTC):
+#   progress-reminder   Sun 07:00 UTC   (was "0 7 * * 0" — verbatim the
+#                                      vercel.json cron expression)
+#   dispatch-pipelines  daily 00:20 UTC (M2-1 / E-05, 2026-12-17: moved
+#                                      from the verbatim "40 23 * * *"
+#                                      to the fresh Groq TPD window right
+#                                      after the 00:00 UTC daily-quota
+#                                      reset — the measured evening defect
+#                                      had the top-up dispatches firing at
+#                                      ~199,958/200,000 TPD burned; see
+#                                      docs/archive/SITE-REVIEW-
+#                                      IMPLEMENTATION-PLAN-2026-12-15.md
+#                                      M2-1 + E-05 in the review report)
 # 0104 LOCAL-PAYMENT-EGP (owner order 2026-11-05): the daily USD→EGP
 # exchange-rate job — 06:47 UTC daily, deliberately off-the-hour and clear
 # of the existing grid (03:47/05:30/05:45/06:00/06:10/06:30). ExchangeRate
@@ -33,5 +43,9 @@
 # shell-safe (letters/digits/typical token punctuation) because of the
 # double-quoted header interpolation below.
 0 7 * * 0 deploy sh -c 'curl -fsS -m 150 -H "Authorization: Bearer $(grep -m1 "^CRON_SECRET=" /srv/alkemos/shared/.env | cut -d= -f2-)" http://127.0.0.1:3000/api/cron/progress-reminder' >> /var/log/alkemos/cron.log 2>&1
-40 23 * * * deploy sh -c 'curl -fsS -m 90 -H "Authorization: Bearer $(grep -m1 "^CRON_SECRET=" /srv/alkemos/shared/.env | cut -d= -f2-)" http://127.0.0.1:3000/api/cron/dispatch-pipelines' >> /var/log/alkemos/cron.log 2>&1
+# M2-1 (2026-12-17): 00:20 UTC — off the documented grid, after every
+# slot's 90-min grace (the latest is EN Fri 23:30 UTC), and inside the
+# fresh Groq TPD window (the daily quota resets at 00:00 UTC; the blog
+# slot fires are 05:00/22:00 UTC and stay on their own schedules).
+20 0 * * * deploy sh -c 'curl -fsS -m 90 -H "Authorization: Bearer $(grep -m1 "^CRON_SECRET=" /srv/alkemos/shared/.env | cut -d= -f2-)" http://127.0.0.1:3000/api/cron/dispatch-pipelines' >> /var/log/alkemos/cron.log 2>&1
 47 6 * * * deploy sh -c 'curl -fsS -m 90 -H "Authorization: Bearer $(grep -m1 "^CRON_SECRET=" /srv/alkemos/shared/.env | cut -d= -f2-)" http://127.0.0.1:3000/api/cron/exchange-rate' >> /var/log/alkemos/cron.log 2>&1

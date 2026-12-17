@@ -37,7 +37,9 @@ name: Auto-publish EN article (pipeline v3 — language-split)
 #   Friday's run does the same for Thursday's pair 2. The p5-publish
 #   weekly guard (skipped_weekly_quota) enforces the 2/language/week
 #   cap against retries, manual re-runs and backstop dispatches alike,
-#   and the 23:40 UTC dispatch-pipelines backstop is week-aware (it
+#   and the 00:20 UTC dispatch-pipelines backstop (M2-1, 2026-12-17:
+#   moved from 23:40 UTC to the fresh Groq TPD window — E-05) is
+#   week-aware (it
 #   only tops up a genuinely missed slot, within the week's cap).
 #
 # ENGLISH WEEKLY SLOTS (DST-audited 2026-11-13 review — the UTC slot is

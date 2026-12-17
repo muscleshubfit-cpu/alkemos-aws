@@ -26,7 +26,7 @@
  *   G6  quoted search phrases in prose (the §C4 keyword-stuffing pattern)
  *
  * Any violation → the P5 route throws → markQueueItemFailed with the
- * diagnostic → the 23:40 UTC dispatch backstop tops the day's slot up
+ * diagnostic → the 00:20 UTC dispatch backstop (M2-1) tops the day's slot up
  * with a fresh run (the audit's «أي فشل → إعادة توليد… البنية موجودة:
  * markFailed + backstop» — the exact mechanism the Phase-176 Latin gate
  * and the Phase-0 length gate already ride).

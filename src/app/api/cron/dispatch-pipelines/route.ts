@@ -3,6 +3,7 @@ import { verifyCronAuth } from "@/lib/cron-auth";
 import {
   computeTopUp,
   computeWeeklyTopUp,
+  recipesJudgingDay,
   AR_WEEKLY_SLOTS,
   EN_WEEKLY_SLOTS,
   type WeeklySlot,
@@ -25,7 +26,7 @@ export const maxDuration = 60;
  *   the blog language pipelines run TWO slots per language per WEEK on
  *   four distinct days (AR Mon+Thu 05:00 UTC · EN Tue+Fri 22:00 UTC —
  *   Phase-119 geography-anchored times untouched). The backstop keeps
- *   firing daily at 23:40 UTC but now judges each language over the ISO
+ *   firing daily but now judges each language over the ISO
  *   WEEK (Monday 00:00 UTC): a slot is expected only on its scheduled
  *   weekday after the 90-minute grace, coverage = max(non-failed runs
  *   this week, posts published this week), and at most ONE top-up per
@@ -36,23 +37,35 @@ export const maxDuration = 60;
  *   week, and the week's total can never exceed its two scheduled
  *   slots per language (the p5-publish weekly guard enforces the hard
  *   cap against every path — retries, manual runs and backstops).
- *   The daily fire time (23:40 UTC, the server-side /etc/cron.d/alkemos
- *   on the AWS Lightsail origin — the SOLE fire channel since the
- *   2026-10-10 cutover; the Vercel crons were retired EMPTY at cutover
- *   and the project measured definitions:[] on 2026-11-08, see
- *   docs/VERCEL-LEFTOVERS-AUDIT-2026-11-08.md) is UNTOUCHED — the
+ *   The daily fire time (00:20 UTC since 2026-12-17 — M2-1/E-05: moved
+ *   from 23:40 UTC to the fresh Groq TPD window right after the 00:00
+ *   UTC daily-quota reset, because the measured evening defect had the
+ *   top-up dispatches firing at ~199,958/200,000 TPD burned and
+ *   degrading to free openrouter models; the server-side
+ *   /etc/cron.d/alkemos on the AWS Lightsail origin remains the SOLE
+ *   fire channel since the 2026-10-10 cutover; the Vercel crons were
+ *   retired EMPTY at cutover and the project measured definitions:[]
+ *   on 2026-11-08, see docs/VERCEL-LEFTOVERS-AUDIT-2026-11-08.md) — the
  *   weekly logic lives here, so the fire channel follows it
  *   automatically.
  *
- *   The 23:40 fire is after BOTH slot hours' grace windows (AR 05:00+90
- *   = 06:30 · EN 22:00+90 = 23:30 UTC), so a merely-late scheduled run
- *   is never mistaken for a missed one (the 09-04/09-05 double-publish
- *   race law, Phase 171, preserved verbatim).
+ *   The 00:20 fire is after EVERY slot's grace window (the latest is
+ *   EN Fri 22:00+90 = 23:30 UTC; the fire lands 50 minutes later in
+ *   the same ISO week), so a merely-late scheduled run is never
+ *   mistaken for a missed one (the 09-04/09-05 double-publish race
+ *   law, Phase 171, preserved verbatim) — and a top-up dispatch fires
+ *   in the fresh Groq TPD window with the full daily quota (E-05
+ *   closed for the backstop-dispatched runs).
  *
  *   HEALTHY-RECIPES-PLATFORM (2026-11-10): the recipes pair keeps its
  *   own DAILY backstop law (one pair per day; coverage = max(non-failed
  *   runs today, published pairs today)) — recipes are NOT part of the
- *   weekly blog cadence change.
+ *   weekly blog cadence change. M2-1 (2026-12-17): at the 00:20 fire
+ *   today's 06:30 slot has not arrived yet, so the recipes block judges
+ *   the MOST RECENT day whose slot grace has fully elapsed via
+ *   recipesJudgingDay() — at 00:20 that is yesterday (evaluated at its
+ *   23:59, its full counting window); a fire at/after 07:30 UTC judges
+ *   today exactly as before (manual same-day fires keep their rescue).
  *
  * It also rescues the every-10-minutes ai-jobs worker when its last run is
  * stale (>15 min) — meaningful when an external cron calls this endpoint
@@ -140,12 +153,9 @@ async function runsSinceFor(
   return counted.length;
 }
 
-/** The UTC day start of `utcNow` (the recipes daily scope). */
-function utcDayStart(utcNow: Date): Date {
-  return new Date(
-    Date.UTC(utcNow.getUTCFullYear(), utcNow.getUTCMonth(), utcNow.getUTCDate()),
-  );
-}
+/** The UTC day start of `utcNow` — REMOVED 2026-12-17 (M2-1): the
+ *  recipes block now derives its judged-day bounds from the pure
+ *  recipesJudgingDay() in blog-pipeline-dispatch.ts (single source). */
 
 async function lastRunAt(token: string, workflow: string): Promise<Date | null> {
   const res = await fetch(
@@ -196,29 +206,31 @@ async function postsSinceFor(
 }
 
 /**
- * HEALTHY-RECIPES-PLATFORM (2026-11-10): pairs PUBLISHED today (UTC) —
- * the recipes daily-quota law's source of truth (the postsSinceFor
- * precedent; read-only SELECT, null on DB trouble — never throws).
+ * HEALTHY-RECIPES-PLATFORM (2026-11-10; M2-1 windowed 2026-12-17): pairs
+ * PUBLISHED inside [dayStart, windowEnd) UTC — the recipes
+ * daily-quota law's source of truth (the postsSinceFor precedent;
+ * read-only SELECT, null on DB trouble — never throws). The window
+ * comes from recipesJudgingDay(): the judged day's own bounds, so a
+ * yesterday-judging 00:20 fire never counts today's early rescue pair
+ * as covering yesterday.
  */
-async function pairsTodayFor(utcNow: Date): Promise<number | null> {
+async function pairsInWindowFor(dayStart: Date, windowEnd: Date): Promise<number | null> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
   try {
-    const dayStart = new Date(
-      Date.UTC(utcNow.getUTCFullYear(), utcNow.getUTCMonth(), utcNow.getUTCDate()),
-    ).toISOString();
     const { count, error } = await supabaseAdmin
       .from("recipes")
       .select("id", { count: "exact", head: true })
       .eq("status", "published")
-      .gte("published_at", dayStart);
+      .gte("published_at", dayStart.toISOString())
+      .lt("published_at", windowEnd.toISOString());
     if (error) {
-      console.warn(`[dispatch-pipelines] pairsToday degraded: ${error.message}`);
+      console.warn(`[dispatch-pipelines] pairsInWindow degraded: ${error.message}`);
       return null;
     }
     return count ?? 0;
   } catch (e) {
     console.warn(
-      `[dispatch-pipelines] pairsToday degraded: ${e instanceof Error ? e.message : e}`,
+      `[dispatch-pipelines] pairsInWindow degraded: ${e instanceof Error ? e.message : e}`,
     );
     return null;
   }
@@ -315,19 +327,23 @@ export async function GET(request: NextRequest) {
   // recipes are a separate content type, untouched by the weekly blog
   // cadence change. Coverage counts PAIRS (language-agnostic by design
   // — one atomic publish serves both languages).
+  // M2-1 (2026-12-17, E-05): the fire at 00:20 UTC is BEFORE today's
+  // 06:30 slot, so the judged day is the most recent day whose slot
+  // grace fully elapsed — recipesJudgingDay(). A fire at/after 07:30
+  // UTC judges TODAY exactly as before (manual same-day fires keep
+  // their rescue). PHASE 171: grace-aware expectation + coverage =
+  // max(runs, posts). A post that landed by ANY path covers the slot
+  // even if no run was counted.
   try {
-    const runsToday = await runsSinceFor(token, RECIPES_WORKFLOW, utcDayStart(utcNow), utcNow);
-    const postsToday = await pairsTodayFor(utcNow);
-    // PHASE 171: grace-aware expectation + coverage = max(runs, posts).
-    // A slot is "expected" only 90 min after its hour (GitHub's
-    // documented scheduler delay); a post that landed by ANY path
-    // covers the slot even if no run was counted.
+    const judged = recipesJudgingDay(utcNow);
+    const runsJudgedDay = await runsSinceFor(token, RECIPES_WORKFLOW, judged.dayStart, judged.windowEnd);
+    const postsJudgedDay = await pairsInWindowFor(judged.dayStart, judged.windowEnd);
     const decision = computeTopUp({
       slots: [6],
-      utcHour: utcNow.getUTCHours(),
-      utcMinute: utcNow.getUTCMinutes(),
-      runsToday,
-      postsToday,
+      utcHour: judged.utcHour,
+      utcMinute: judged.utcMinute,
+      runsToday: runsJudgedDay,
+      postsToday: postsJudgedDay,
     });
     let dispatched = 0;
     for (let i = 0; i < decision.missing; i++) {
@@ -337,12 +353,16 @@ export async function GET(request: NextRequest) {
     results.push({
       workflow: RECIPES_WORKFLOW,
       scope: "utc-day",
-      runsToday,
-      postsToday,
+      runsToday: runsJudgedDay,
+      postsToday: postsJudgedDay,
       expectedThroughNow: decision.expected,
       dispatched,
       status: dispatched > 0 ? "dispatched" : "up-to-date",
-      detail: decision.postsCountUnknown ? "posts count unavailable — runs-only decision" : undefined,
+      detail:
+        (decision.postsCountUnknown ? "posts count unavailable — runs-only decision" : undefined) ??
+        (judged.isPreviousDay
+          ? `judging previous UTC day ${judged.dayStart.toISOString().slice(0, 10)} (fire before today's slot grace)`
+          : undefined),
     });
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e);

@@ -225,7 +225,8 @@ export type WeeklyTopUpDecision = TopUpDecision & {
  * refuse a same-day second publish anyway, so a second simultaneous
  * dispatch would only burn a full generation run to end
  * skipped_daily_quota. A still-missing slot is served by the next
- * daily 23:40 UTC fire.
+ * daily 00:20 UTC fire (the M2-1 quota window — see recipesJudgingDay
+ * below).
  */
 export function computeWeeklyTopUp(opts: {
   slots: readonly WeeklySlot[];
@@ -312,4 +313,72 @@ export async function dispatchBlogPipeline(opts: {
     );
     return false;
   }
+}
+
+/**
+ * M2-1 (SITE-REVIEW 2026-12-17 — E-05, the Groq quota window): the
+ * dispatch-pipelines backstop fire moved from 23:40 UTC to 00:20 UTC —
+ * the fresh Groq TPD window right after the 00:00 UTC daily-quota
+ * reset. The measured defect (review E-05, 2026-12-14 23:49Z): the
+ * evening top-up dispatches fired at ~199,958/200,000 TPD burned, so
+ * the generation chain degraded to free openrouter models (the E-02
+ * failure driver) instead of failing honestly. Moving the FIRE keeps
+ * the channel (the server-side /etc/cron.d/alkemos — the sole fire
+ * channel, the 2026-08-27 scheduler-independence law) and only changes
+ * WHEN it runs.
+ *
+ * The recipes backstop keeps its own coverage truth through the move:
+ * at 00:20 UTC TODAY's 06:30 slot has not even arrived yet, so the
+ * fire judges the MOST RECENT day whose slot grace has fully elapsed —
+ * at 00:20 that is YESTERDAY, evaluated at its 23:59 (the whole day
+ * elapsed). Fired at/after today's grace end (07:30 UTC) it judges
+ * TODAY exactly as before — manual fires keep their same-day rescue.
+ * The judged day's counting window is [dayStart, windowEnd):
+ * yesterday's rescue dispatch publishes its pair in TODAY's
+ * published_at day, so tomorrow's fire sees it covering today — the
+ * recipes_one_per_day_uidx structural guard stays the backstop of
+ * record either way. Pure: injected clock, unit-testable.
+ */
+export type RecipesJudgingDay = {
+  /** The judged UTC day's 00:00 boundary. */
+  dayStart: Date;
+  /** Runs/posts counting window END (exclusive): the judged day's end
+   *  when judging a previous day, or `now` when judging today. */
+  windowEnd: Date;
+  /** The clock the pure slot expectation reads — a judged previous day
+   *  is evaluated at 23:59 (fully elapsed), never at the raw fire time
+   *  (00:20 would read "before today's slot" and expect nothing). */
+  utcHour: number;
+  utcMinute: number;
+  /** True when the judged day is a PREVIOUS UTC day. */
+  isPreviousDay: boolean;
+};
+
+export function recipesJudgingDay(
+  now: Date,
+  slotHour: number = 6,
+  graceMinutes: number = SLOT_GRACE_MINUTES,
+): RecipesJudgingDay {
+  const nowMin = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const graceEndMin = slotHour * 60 + graceMinutes;
+  const todayStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  if (nowMin >= graceEndMin) {
+    return {
+      dayStart: todayStart,
+      windowEnd: now,
+      utcHour: now.getUTCHours(),
+      utcMinute: now.getUTCMinutes(),
+      isPreviousDay: false,
+    };
+  }
+  const dayStart = new Date(todayStart.getTime() - 86_400_000);
+  return {
+    dayStart,
+    windowEnd: new Date(dayStart.getTime() + 86_400_000),
+    utcHour: 23,
+    utcMinute: 59,
+    isPreviousDay: true,
+  };
 }

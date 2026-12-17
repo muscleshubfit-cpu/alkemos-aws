@@ -33,8 +33,13 @@ describe("expectedSlotsThrough — 90-minute grace law", () => {
     expect(expectedSlotsThrough([22], 23, 31)).toBe(1); // one minute past
   });
 
-  it("the 23:40 Vercel cron sees the EN slot as expected (grace fully elapsed)", () => {
+  it("a call after 23:30 sees the EN slot as expected (grace fully elapsed)", () => {
+    // The old 23:40 fire time (now history — M2-1 moved the fire to
+    // 00:20 UTC) and any later call both see the slot; the current
+    // fire judges the previous day at its 23:59 via recipesJudgingDay
+    // — pinned in blog-weekly-cadence.test.ts.
     expect(expectedSlotsThrough([22], 23, 40)).toBe(1);
+    expect(expectedSlotsThrough([22], 23, 59)).toBe(1);
   });
 
   it("the OLD 23:00 cron time would NOT have seen it — the exact 09-05 race", () => {
@@ -62,6 +67,9 @@ describe("computeTopUp — coverage = max(runs, posts)", () => {
   it("THE 09-05 RACE: late-but-in-flight scheduled run (1 run, 0 posts) covers the slot", () => {
     // 23:40, one non-failed run created today (the delayed scheduled run
     // finally started 23:10): no top-up dispatch → no second article.
+    // (23:40 was the fire time at Phase 171; M2-1 moved the fire to
+    // 00:20 UTC — the race law itself is unchanged and re-pinned at the
+    // new time in blog-weekly-cadence.test.ts.)
     const d = computeTopUp({ slots: [22], utcHour: 23, utcMinute: 40, runsToday: 1, postsToday: 0 });
     expect(d.missing).toBe(0);
     expect(d.covered).toBe(1);

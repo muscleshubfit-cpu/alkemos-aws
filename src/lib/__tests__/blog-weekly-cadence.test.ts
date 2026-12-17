@@ -13,8 +13,9 @@
  *      computeWeeklyTopUp: a slot is expected only on its scheduled
  *      weekday after the 90-minute grace; coverage = max(runs, posts)
  *      over the ISO week; at most ONE top-up per language per fire;
- *      a healthy week dispatches nothing on ANY day (the daily 23:40
- *      backstop fire can never resurrect daily publishing).
+ *      a healthy week dispatches nothing on ANY day (the daily 00:20
+ *      backstop fire — M2-1, 2026-12-17: the Groq TPD quota window —
+ *      can never resurrect daily publishing).
  *   3. PAIR COMPLETION — the normal handoff (AR creates Mon 05:00 →
  *      EN adopts Tue 22:00, 41h) and the WORST-CASE recovery wait
  *      (twin created Thu 05:00 → next EN slot Tue 22:00, 137h) both
@@ -46,6 +47,8 @@ import {
   EN_WEEKLY_SLOTS,
   expectedWeeklySlotsThrough,
   computeWeeklyTopUp,
+  computeTopUp,
+  recipesJudgingDay,
   SLOT_GRACE_MINUTES,
 } from "@/lib/blog-pipeline-dispatch";
 import {
@@ -221,27 +224,31 @@ describe("WEEKLY CADENCE — expectedWeeklySlotsThrough (grace law, week-scoped)
     expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-10T12:00:00Z"))).toBe(0);
   });
 
-  it("the 23:40 UTC backstop fire sees both same-day slots as expected (grace fully elapsed)", () => {
-    // Monday 23:40 — AR slot (05:00+90min) elapsed.
-    expect(expectedWeeklySlotsThrough(AR_WEEKLY_SLOTS, at("2026-11-09T23:40:00Z"))).toBe(1);
-    // Tuesday 23:40 — EN slot (22:00+90min = 23:30) elapsed by 10 min.
-    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-10T23:40:00Z"))).toBe(1);
+  it("the 00:20 UTC backstop fire (M2-1 quota window) sees every elapsed slot as expected", () => {
+    // Tuesday 00:20 — the Monday AR slot (05:00+90min) elapsed long ago.
+    expect(expectedWeeklySlotsThrough(AR_WEEKLY_SLOTS, at("2026-11-10T00:20:00Z"))).toBe(1);
+    // Wednesday 00:20 — the Tuesday EN slot (22:00+90min = 23:30) elapsed
+    // 50 minutes before the fire: a merely-late run is never misjudged.
+    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-11T00:20:00Z"))).toBe(1);
   });
 
   it("the OLD 23:00 backstop fire would NOT see the EN 22:00 slot — the 09-05 race law preserved", () => {
     expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-10T23:00:00Z"))).toBe(0);
   });
 
-  it("Friday night: both EN slots and both AR slots expected through now", () => {
-    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-13T23:40:00Z"))).toBe(2);
-    expect(expectedWeeklySlotsThrough(AR_WEEKLY_SLOTS, at("2026-11-13T23:40:00Z"))).toBe(2);
+  it("Saturday 00:20 (the first fire after Friday's EN slot): both EN slots and both AR slots expected", () => {
+    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-14T00:20:00Z"))).toBe(2);
+    expect(expectedWeeklySlotsThrough(AR_WEEKLY_SLOTS, at("2026-11-14T00:20:00Z"))).toBe(2);
   });
 
-  it("WEEK BOUNDARY: Sunday night still counts this week's slots; Monday 00:00 resets to zero", () => {
-    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-15T23:40:00Z"))).toBe(2);
-    // Monday 00:00 — the new ISO week begins: nothing expected yet.
-    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-16T00:00:00Z"))).toBe(0);
-    expect(expectedWeeklySlotsThrough(AR_WEEKLY_SLOTS, at("2026-11-16T00:00:00Z"))).toBe(0);
+  it("WEEK BOUNDARY: Sunday 00:20 still counts this week's slots; Monday's fire resets to zero", () => {
+    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-15T00:20:00Z"))).toBe(2);
+    // Monday 00:20 — the new ISO week began at 00:00: the fire is inside
+    // the fresh TPD window but NO slot is expected yet (the earliest,
+    // Monday AR 05:00, enters expectation only at 06:30) — a quota-window
+    // fire can never manufacture an extra article.
+    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-16T00:20:00Z"))).toBe(0);
+    expect(expectedWeeklySlotsThrough(AR_WEEKLY_SLOTS, at("2026-11-16T00:20:00Z"))).toBe(0);
   });
 
   it("grace is injectable (pure — deterministic without fake timers)", () => {
@@ -256,28 +263,28 @@ describe("WEEKLY CADENCE — expectedWeeklySlotsThrough (grace law, week-scoped)
 
 describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => {
   it("A HEALTHY WEEK dispatches NOTHING on any day — daily publishing cannot resurrect", () => {
-    // Monday 23:40 after a successful Monday AR run.
+    // Tuesday 00:20 after a successful Monday AR run.
     const mon = computeWeeklyTopUp({
       slots: AR_WEEKLY_SLOTS,
-      now: at("2026-11-09T23:40:00Z"),
+      now: at("2026-11-10T00:20:00Z"),
       runsThisWeek: 1,
       postsThisWeek: 1,
     });
     expect(mon.missing).toBe(0);
     expect(mon.topUpNow).toBe(0);
-    // Wednesday 23:40 — both Mon(AR)+Tue(EN) served, nothing missing.
+    // Thursday 00:20 — both Mon(AR)+Tue(EN) served, nothing missing.
     const wed = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-11T23:40:00Z"),
+      now: at("2026-11-12T00:20:00Z"),
       runsThisWeek: 1,
       postsThisWeek: 1,
     });
     expect(wed.expected).toBe(1);
     expect(wed.topUpNow).toBe(0);
-    // Sunday 23:40 — the whole week served (2 runs / 2 posts per lang).
+    // Sunday 00:20 — the whole week served (2 runs / 2 posts per lang).
     const sun = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-15T23:40:00Z"),
+      now: at("2026-11-15T00:20:00Z"),
       runsThisWeek: 2,
       postsThisWeek: 2,
     });
@@ -286,11 +293,12 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   });
 
   it("A GENUINELY MISSED SLOT is topped up — same day first (the Phase-171 rescue)", () => {
-    // Tuesday 23:40: the 22:00 EN scheduled run failed outright
-    // (0 non-failed runs, 0 posts) → ONE dispatch, grace respected.
+    // Wednesday 00:20: the Tuesday 22:00 EN scheduled run failed
+    // outright (0 non-failed runs, 0 posts) → ONE dispatch — the first
+    // fire after the grace, inside the fresh Groq TPD window (M2-1).
     const d = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-10T23:40:00Z"),
+      now: at("2026-11-11T00:20:00Z"),
       runsThisWeek: 0,
       postsThisWeek: 0,
     });
@@ -302,8 +310,8 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   it("A LATE-BUT-IN-FLIGHT run covers its slot (the 09-05 race law, week-scoped)", () => {
     const d = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-10T23:40:00Z"),
-      runsThisWeek: 1, // the delayed scheduled run started 23:10
+      now: at("2026-11-11T00:20:00Z"),
+      runsThisWeek: 1, // the delayed scheduled run started Tue 23:10
       postsThisWeek: 0,
     });
     expect(d.missing).toBe(0);
@@ -313,7 +321,7 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   it("A post that landed by ANY path covers the slot even with zero counted runs", () => {
     const d = computeWeeklyTopUp({
       slots: AR_WEEKLY_SLOTS,
-      now: at("2026-11-09T23:40:00Z"),
+      now: at("2026-11-10T00:20:00Z"),
       runsThisWeek: 0,
       postsThisWeek: 1,
     });
@@ -321,10 +329,10 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   });
 
   it("RECOVERY ON A LATER DAY: a slot missed Tuesday can be topped up Wednesday", () => {
-    // Wednesday 23:40 — Tuesday's EN slot still uncovered.
+    // Thursday 00:20 — Tuesday's EN slot still uncovered.
     const d = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-11T23:40:00Z"),
+      now: at("2026-11-12T00:20:00Z"),
       runsThisWeek: 0,
       postsThisWeek: 0,
     });
@@ -333,12 +341,12 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   });
 
   it("AT MOST ONE TOP-UP PER FIRE — two missed slots are served by successive daily fires", () => {
-    // Sunday 23:40 with BOTH EN slots missed: missing=2 but topUpNow=1
+    // Sunday 00:20 with BOTH EN slots missed: missing=2 but topUpNow=1
     // (the 1-automated-article/day/lang publish guard would refuse a
     // same-day second publish anyway — no wasted generation runs).
     const d = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-15T23:40:00Z"),
+      now: at("2026-11-15T00:20:00Z"),
       runsThisWeek: 0,
       postsThisWeek: 0,
     });
@@ -363,7 +371,7 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   it("MANUAL/COACH EXTRAS (posts > expected) never trigger a top-up", () => {
     const d = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-13T23:40:00Z"),
+      now: at("2026-11-14T00:20:00Z"),
       runsThisWeek: 3, // scheduled + 2 manual re-runs
       postsThisWeek: 3,
     });
@@ -374,7 +382,7 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   it("posts count unavailable → falls back to run counting (pre-171 behavior)", () => {
     const d = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-10T23:40:00Z"),
+      now: at("2026-11-11T00:20:00Z"),
       runsThisWeek: 1,
       postsThisWeek: null,
     });
@@ -382,7 +390,7 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
     expect(d.missing).toBe(0);
     const d2 = computeWeeklyTopUp({
       slots: EN_WEEKLY_SLOTS,
-      now: at("2026-11-10T23:40:00Z"),
+      now: at("2026-11-11T00:20:00Z"),
       runsThisWeek: 0,
       postsThisWeek: null,
     });
@@ -392,7 +400,7 @@ describe("WEEKLY CADENCE — computeWeeklyTopUp (the backstop decision)", () => 
   it("missing is never negative and grace constant stays 90 (documented GitHub delay)", () => {
     const d = computeWeeklyTopUp({
       slots: [],
-      now: at("2026-11-15T23:40:00Z"),
+      now: at("2026-11-15T00:20:00Z"),
       runsThisWeek: 0,
       postsThisWeek: 0,
     });
@@ -450,7 +458,7 @@ describe("WEEKLY CADENCE — pair completion across the four-day rhythm", () => 
   it("THE COMPOUND-FAILURE SELECTION (review §5): with BOTH twins waiting, Tuesday consumes the OLDER (137h) and Friday still finds the newer (113h) — both pairs complete", async () => {
     // The window test above (line 335) proves only that a 137h twin is
     // ELIGIBLE. This test pins the SELECTION through the real lookup:
-    // after Friday's slot + every weekend 23:40 top-up fail, Monday's
+    // after Friday's slot + every weekend 00:20 top-up fail, Monday's
     // AR run creates a FRESH twin — so Tuesday's EN slot finds TWO
     // researched twins. Newest-first adoption (the review §5 defect)
     // would eat the fresh one and starve the older past 144h (209h by
@@ -541,5 +549,85 @@ describe("WEEKLY CADENCE — the hard cap and its ISO-week attribution", () => {
     expect(isoWeekStartUTC(new Date("2026-11-15T23:59:59Z")).getTime()).toBe(
       MONDAY.getTime(),
     );
+  });
+});
+
+describe("M2-1 — the Groq quota-window fire (E-05: 23:40 → 00:20 UTC)", () => {
+  /**
+   * SITE-REVIEW M2-1 (2026-12-17 — E-05): the evening backstop-dispatched
+   * generation runs fired at ~199,958/200,000 Groq TPD burned and degraded
+   * to free openrouter models. The fix moves the FIRE to 00:20 UTC — the
+   * fresh Groq TPD window right after the 00:00 UTC daily-quota reset —
+   * keeping the server-side /etc/cron.d/alkemos as the sole fire channel.
+   */
+  it("the server crontab fires dispatch-pipelines at 00:20 UTC (the quota window)", () => {
+    const raw = readFileSync(
+      path.resolve(__dirname, "../../../deploy/crontab-alkemos"),
+      "utf-8",
+    );
+    // The dispatch-pipelines cron line — minute 20, hour 0, daily.
+    const line = raw
+      .split("\n")
+      .find((l) => l.includes("/api/cron/dispatch-pipelines"));
+    expect(line, "deploy/crontab-alkemos dispatch-pipelines line").toBeDefined();
+    expect(line!.trimStart().startsWith("20 0 * * *")).toBe(true);
+    // And the retired 23:40 slot is gone.
+    expect(raw).not.toMatch(/^40 23 \* \* \*/m);
+  });
+
+  it("recipesJudgingDay: the 00:20 fire judges YESTERDAY (today's 06:30 slot has not arrived)", () => {
+    const j = recipesJudgingDay(at("2026-12-18T00:20:00Z"));
+    expect(j.isPreviousDay).toBe(true);
+    expect(j.dayStart.toISOString()).toBe("2026-12-17T00:00:00.000Z");
+    expect(j.windowEnd.toISOString()).toBe("2026-12-18T00:00:00.000Z");
+    // The judged clock reads the fully-elapsed day, never the raw fire
+    // time (00:20 would read "before today's slot" and expect nothing).
+    expect(j.utcHour).toBe(23);
+    expect(j.utcMinute).toBe(59);
+  });
+
+  it("recipesJudgingDay: a fire before 07:30 UTC still judges yesterday; from 07:30 it judges today", () => {
+    // 06:10 — today's slot hour (06:00) passed but its 90-min grace
+    // (until 07:30) has not: a merely-late scheduled run is never
+    // misjudged, so the judged day is still yesterday.
+    const early = recipesJudgingDay(at("2026-12-18T06:10:00Z"));
+    expect(early.isPreviousDay).toBe(true);
+    // 07:30 — today's grace is fully elapsed: judge TODAY (the manual
+    // same-day rescue path is preserved).
+    const late = recipesJudgingDay(at("2026-12-18T07:30:00Z"));
+    expect(late.isPreviousDay).toBe(false);
+    expect(late.dayStart.toISOString()).toBe("2026-12-18T00:00:00.000Z");
+    expect(late.windowEnd.getTime()).toBe(at("2026-12-18T07:30:00Z").getTime());
+  });
+
+  it("the judged-day decision still rescues a missed recipes pair — and the raw fire clock never would", () => {
+    // Yesterday's pair missed (0 runs, 0 posts) → the judged decision
+    // dispatches exactly one top-up.
+    const missed = computeTopUp({ slots: [6], utcHour: 23, utcMinute: 59, runsToday: 0, postsToday: 0 });
+    expect(missed.expected).toBe(1);
+    expect(missed.missing).toBe(1);
+    // Yesterday's pair landed (1 post by ANY path) → covered, no top-up.
+    const covered = computeTopUp({ slots: [6], utcHour: 23, utcMinute: 59, runsToday: 0, postsToday: 1 });
+    expect(covered.missing).toBe(0);
+    // NEGATIVE — without the judging-day indirection the RAW 00:20 fire
+    // clock would expect NOTHING (today's slot not yet due) and the
+    // recipes backstop would be dead code: the exact regression the
+    // recipesJudgingDay law exists to prevent.
+    const rawFireClock = computeTopUp({ slots: [6], utcHour: 0, utcMinute: 20, runsToday: 0, postsToday: 0 });
+    expect(rawFireClock.expected).toBe(0);
+  });
+
+  it("the 00:20 fire never manufactures blog articles: Monday 00:20 expects ZERO slots in both languages", () => {
+    // The fire is quota-window-only on a fresh ISO week — the earliest
+    // slot (Monday AR 05:00) enters expectation only at 06:30.
+    expect(expectedWeeklySlotsThrough(AR_WEEKLY_SLOTS, at("2026-11-16T00:20:00Z"))).toBe(0);
+    expect(expectedWeeklySlotsThrough(EN_WEEKLY_SLOTS, at("2026-11-16T00:20:00Z"))).toBe(0);
+    const d = computeWeeklyTopUp({
+      slots: EN_WEEKLY_SLOTS,
+      now: at("2026-11-16T00:20:00Z"),
+      runsThisWeek: 0,
+      postsThisWeek: 0,
+    });
+    expect(d.topUpNow).toBe(0);
   });
 });

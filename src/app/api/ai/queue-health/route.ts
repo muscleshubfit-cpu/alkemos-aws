@@ -234,7 +234,7 @@ export async function GET(request: NextRequest) {
   // directive; the marker survives the repair chain, so a PUBLISHED
   // row that carries it = a row the R1 loop actually saved in-run
   // (repair-first won), while a FAILED row carrying it = the repair
-  // budget was exhausted and the 23:40 backstop regenerated the day
+  // budget was exhausted and the 00:20 backstop (M2-1) regenerated the day
   // (regenerate path). 14-day window = the audit's measurement
   // window. A NEUTRAL counter, not an alarm (like `pairing` above):
   // it reports the ratio, the issues array stays for real problems.
