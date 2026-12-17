@@ -43,6 +43,17 @@ import { spawnSync } from "node:child_process";
  *   S13 automation       — a GOV-CLOSURE bot commit atop the verified
  *      exemption           task head reads CLEAN — no self-perpetuating
  *                          sync factory onto the bot's own commits
+ *   S14 stale verdict    — a «stale» conclusion on the head batch is
+ *                          a FAILURE that blocks closure (GATE-
+ *                          CLASSIFICATION law: never a silent green)
+ *   S15 unknown verdict  — any conclusion outside success/skipped/
+ *                          neutral is a FAILURE that blocks closure
+ *   S16 missing verdict  — a completed run with NO conclusion is
+ *                          unadjudicated evidence — FAILURE, closure
+ *                          blocked (incomplete data never closes)
+ *   S17 entry-stale      — an entry whose own push batch was stale
+ *                          stays pending honestly + loud exit, without
+ *                          jamming the other closures or STATE
  *
  * These pins verify the ACTUAL engine behavior (spawned selftest), not
  * script-text presence — plus the workflow contract pins below.
@@ -58,7 +69,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(existsSync(resolve(process.cwd(), WORKFLOW_PATH))).toBe(true);
   });
 
-  it("spawns the full regression battery — all 13 scenarios PASS", () => {
+  it("spawns the full regression battery — all 17 scenarios PASS", () => {
     const res = spawnSync("python3", [SCRIPT_PATH, "--selftest"], {
       cwd: process.cwd(),
       encoding: "utf8",
@@ -68,7 +79,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("ALL SCENARIOS PASS");
     // every scenario reports PASS — no silent skips
     const passes = res.stdout.match(/\[PASS\]/g) ?? [];
-    expect(passes.length).toBe(13);
+    expect(passes.length).toBe(17);
     // the exact regression classes the owner ordered covered — failure
     // paths included, not just the success case
     expect(res.stdout).toContain("S2 push-failure");
@@ -81,6 +92,13 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("S11 BLOCKED-RED");
     expect(res.stdout).toContain("S12 self-exclusion");
     expect(res.stdout).toContain("S13 automation exemption");
+    // the GATE-CLASSIFICATION law (owner order 2026-12-17): stale /
+    // unknown / missing-verdict conclusions are failures that BLOCK
+    // closure — never a silent green
+    expect(res.stdout).toContain("S14 stale verdict");
+    expect(res.stdout).toContain("S15 unknown conclusion");
+    expect(res.stdout).toContain("S16 missing verdict");
+    expect(res.stdout).toContain("S17 entry-stale");
   });
 
   it("workflow contract: triggers push(main)+schedule+dispatch, waits for gates", () => {
@@ -94,6 +112,24 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(wf).toContain("--wait-minutes 40");
     // full history checkout — Task-ID → commit mapping greps git log
     expect(wf).toContain("fetch-depth: 0");
+  });
+
+  it("engine gate acceptance is an EXPLICIT allowlist — stale/unknown/missing verdict never green", () => {
+    const py = read(SCRIPT_PATH);
+    // acceptance is restricted to success/skipped/neutral ONLY
+    expect(py).toContain(
+      'OK_CONCLUSIONS = {"success", "skipped", "neutral"}',
+    );
+    // stale is an explicit RED conclusion now (a superseded-reference
+    // verdict is terminal untrustworthy evidence)
+    expect(py).toMatch(/RED_CONCLUSIONS[\s\S]*?"stale"/);
+    // the allowlist is ENFORCED in the classifier — green requires
+    // EVERY conclusion to be allowlisted (the fall-through that read
+    // stale/unknown as green is gone)
+    expect(py).toContain("not in OK_CONCLUSIONS");
+    // a verdict-less completed run is unadjudicated evidence = red
+    expect(py).toContain("IN_FLIGHT_STATUSES");
+    expect(py).toMatch(/NO-VERDICT/);
   });
 
   it("workflow pushes ONLY with the workflow GITHUB_TOKEN (no PAT secrets) — the zero-CI-cost closure", () => {

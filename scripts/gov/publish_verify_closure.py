@@ -26,6 +26,13 @@ THE MECHANISM (deterministic, order-safe — AGENTS §12.2/§12.5.1/§3.6-1b):
        success/skipped/neutral via the GitHub API. Any red run → closure
        ABORTS (exit 3), files untouched, the workflow run fails red — an
        immediate Owner surface (§3.7). Never starts new work on top.
+       GATE-CLASSIFICATION law (owner order 2026-12-17): acceptance is
+       an EXPLICIT allowlist — success · skipped · neutral ONLY. A
+       «stale» verdict, any UNKNOWN conclusion, and a completed run
+       with NO verdict are all FAILURES that block closure (the
+       pre-fix fall-through classified them green — the exact flaw
+       this fix closes); only genuinely in-flight runs stay
+       retry-pending (they block closure too).
     3. DEPLOY evidence — for a deployed head (a build-and-deploy run
        exists): production /api/build-info commitShort MUST equal the
        head SHA (retried while deploys settle). For a docs-only head
@@ -91,11 +98,18 @@ for _i, _a in enumerate(sys.argv):
 BUILD_INFO_URL = os.environ.get("GOV_BUILD_INFO_URL",
                                  "https://alkemos.com/api/build-info")
 
-OK_CONCLUSIONS = {"success", "skipped", "neutral"}
+OK_CONCLUSIONS = {"success", "skipped", "neutral"}  # the ONLY verdicts
+# that may EVER close a task — the GATE-CLASSIFICATION allowlist (owner
+# order 2026-12-17). Defined since 2026-12-17 but never used by the
+# classifier until this fix — the exact «silent green» root cause.
 RED_CONCLUSIONS = {"failure", "timed_out", "startup_failure",
-                   "action_required"}
+                   "action_required", "stale"}  # stale = a superseded-
+# reference verdict — terminal, untrustworthy, never a retried green
 CANCELED = "cancelled"  # a concurrency-killed run — superseded evidence,
 # not a failure (quality-gate cancel-in-progress on rapid pushes)
+IN_FLIGHT_STATUSES = {"queued", "in_progress", "requested", "waiting",
+                      "pending"}  # verdict-less + genuinely still
+# running → retry-pending (the wait-window law, scenario S5)
 
 EXIT_OK, EXIT_PENDING, EXIT_FAILED, EXIT_ENV = 0, 2, 3, 4
 
@@ -345,8 +359,17 @@ def is_ancestor(sha: str, head: str, repo: Path | None = None) -> bool:
 
 
 def classify_runs(states: list[tuple[str, str, str]]) -> str:
-    """'green' (all concluded ok) / 'pending' (some running) /
-    'cancelled' (superseded evidence) / 'red' (hard failure)."""
+    """'green' (EVERY conclusion explicitly allowlisted) / 'pending'
+    (some genuinely still running) / 'cancelled' (superseded evidence)
+    / 'red' (hard failure).
+
+    GATE-CLASSIFICATION law (owner order 2026-12-17): acceptance is an
+    EXPLICIT ALLOWLIST — success · skipped · neutral ONLY. «stale» and
+    any UNKNOWN conclusion, and a completed run with NO verdict are
+    FAILURES that block closure (never a silent green — the pre-fix
+    fall-through closed tasks on exactly those verdicts). A verdict-less
+    run with an unknown/missing status is unadjudicated data = red;
+    only genuinely in-flight statuses stay retry-pending."""
     if not states:
         return "pending"  # zero runs = not yet registered (head) / never a
         # push head (middle-commit entries) — the superseded path decides
@@ -357,9 +380,16 @@ def classify_runs(states: list[tuple[str, str, str]]) -> str:
         if (c or "").lower() == CANCELED:
             return "cancelled"
     for _name, st, c in states:
-        if not c and st not in ("completed",):
-            return "pending"
-    return "green"
+        if not c:  # no verdict at all
+            if (st or "").lower() in IN_FLIGHT_STATUSES:
+                return "pending"  # still running — retried, never closes
+            return "red"  # completed (or unknown status) with NO verdict —
+            # unadjudicated evidence: a failure that blocks closure
+    for _name, _st, c in states:
+        if (c or "").lower() not in OK_CONCLUSIONS:
+            return "red"  # an unknown/undecided verdict — not acceptable
+    return "green"  # every conclusion is success/skipped/neutral — the
+    # ONLY path that may ever close a task
 
 
 def has_deploy_run(states: list[tuple[str, str, str]]) -> bool:
@@ -398,14 +428,24 @@ def parse_state_verified(state_text: str) -> tuple[int, str] | None:
 
 
 def build_state_line(head: str, when: str, deployed: bool,
-                     chain: list[str]) -> str:
+                     chain: list[str],
+                     bot_commits_atop: bool = False) -> str:
+    """The recorded value is the last TASK commit (strip_bot_commits
+    peels GOV-CLOSURE closure commits) — so the label names a TASK
+    commit, never «رأس main»: the raw main head may legitimately sit
+    higher with the bot's own closure commits atop it (the task-commit
+    vs raw-main-head distinction, owner order 2026-12-17 — the old
+    «رأس main» label was the STATE.md inconsistency)."""
     ev = ("كل بواباته خضراء بالـAPI + build-info الإنتاجي = "
           f"{head} مطابق" if deployed else
           "بواباته التوثيقية خضراء بالـAPI (دفعة توثيقية — لا نشر "
           "مطلوب بقانون Phase-290)")
-    return (f"> **آخر كوميت متحقق منه:** {head} (رأس main — {ev} — "
-            f"تحقق آلي CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ {when} "
-            f"(§3.6-1b/§12.5.1 · M4-3) — سابقًا: "
+    atop = (" — رأس main الأعلى يحمل فوقه كوميتات إغلاق GOV-CLOSURE "
+            "(إعفاء الأتمتة §3.6-1b)" if bot_commits_atop else "")
+    return (f"> **آخر كوميت متحقق منه:** {head} (آخر كوميت مهمة متحقق "
+            f"على main{atop} — {ev} — تحقق آلي CLOSE-ON-GREEN "
+            f"بGOV-CLOSURE-BOT بتاريخ {when} (§3.6-1b/§12.5.1 · M4-3) "
+            f"— سابقًا: "
             + " · ".join(chain) + ")")
 
 
@@ -455,11 +495,14 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
                           f"({head_class})",
                 "changes": False}
     if head_class == "red":
-        reds = [f"{n}:{c}" for n, s, c in states
-                if (c or "").lower() in RED_CONCLUSIONS]
+        reds = [f"{n}:{c}" if c else f"{n}:NO-VERDICT({s or '?'})"
+                for n, s, c in states
+                if (c or "").lower() not in OK_CONCLUSIONS
+                and (c or "").lower() != CANCELED]
         return {"exit": EXIT_FAILED,
-                "reason": "RED gate on origin/main HEAD — Owner surface "
-                          "(§3.7); no closure, STATE untouched",
+                "reason": "RED/UNACCEPTABLE gate on origin/main HEAD "
+                          "(failure/stale/unknown/no-verdict) — Owner "
+                          "surface (§3.7); no closure, STATE untouched",
                 "red": reds, "changes": False}
 
     # ---- deploy evidence
@@ -520,8 +563,9 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
             # intermediate task commit may never close, yet the other
             # truthful closures and the STATE advance are still valid).
             report.append(f"BLOCKED-RED {e['task_id']} ({short(sha)}) — own "
-                          "push batch had a RED gate — stays pending-push "
-                          "honestly; Owner surface (§3.7)")
+                          "push batch had a RED/unacceptable gate "
+                          "(failure/stale/unknown/no-verdict) — stays "
+                          "pending-push honestly; Owner surface (§3.7)")
             continue
         superseded = eclass in ("pending", "cancelled") or not estates
         closes.append({
@@ -543,7 +587,8 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
             chain = [old_short] + chain[:11]  # keep the line bounded
             state_line = {"idx": idx, "old": old_short,
                           "text": build_state_line(short(verified), when,
-                                                   deployed, chain)}
+                                                   deployed, chain,
+                                                   head != verified)}
     return {"exit": EXIT_FAILED if any("BLOCKED-RED" in r for r in report)
             else EXIT_OK,
             "head": verified, "closes": closes,
@@ -1111,6 +1156,131 @@ def selftest() -> int:
         cases.append(("S13 automation exemption: a bot commit atop the "
                       "verified task head reads CLEAN — no self-perpetuating "
                       "sync factory", EXIT_OK, plan2))
+
+        # ---- S14 stale verdict (GATE-CLASSIFICATION, owner order
+        #      2026-12-17): a «stale» conclusion on the head's own push
+        #      batch is UNACCEPTABLE evidence — a hard failure that
+        #      blocks closure. The pre-fix fall-through classified a
+        #      stale-only batch GREEN and closed on it; it must not.
+        b = root / "s14"
+        repo, info = _mk_repo(b, [{"msg": "Task ID: STALEHEAD-2026-01-01\n\nw",
+                                   "file": "sh.md"}])
+        head = info["head"]
+        _seed(repo, ["STALEHEAD-2026-01-01"], "aaa0000", pendings=[0])
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {head[:8]: [
+                {"name": "quality", "status": "completed",
+                 "conclusion": "success", "started_at": head_ct,
+                 "event": "push"},
+                {"name": "guard-stale-refs", "status": "completed",
+                 "conclusion": "stale", "started_at": head_ct,
+                 "event": "push"}]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan
+        assert "guard-stale-refs:stale" in plan["red"], plan["red"]
+        assert "no closure" in plan["reason"] and not plan["changes"], plan
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE in wl  # stale evidence never closes
+        st = (repo / "STATE.md").read_text()
+        assert "aaa0000" in st  # STATE untouched
+        cases.append(("S14 stale verdict: a stale conclusion on the head "
+                      "batch is a FAILURE that blocks closure (never a "
+                      "silent green)", EXIT_FAILED, plan))
+
+        # ---- S15 unknown conclusion: any verdict outside the explicit
+        #      allowlist (success/skipped/neutral) is a failure that
+        #      blocks closure — an unrecognized conclusion value can
+        #      never read as green.
+        b = root / "s15"
+        repo, info = _mk_repo(b, [{"msg": "Task ID: UNK-2026-01-01\n\nw",
+                                   "file": "u.md"}])
+        head = info["head"]
+        _seed(repo, ["UNK-2026-01-01"], "aaa0000", pendings=[0])
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {head[:8]: [
+                {"name": "quality", "status": "completed",
+                 "conclusion": "success", "started_at": head_ct,
+                 "event": "push"},
+                {"name": "future-gate", "status": "completed",
+                 "conclusion": "weird-new-verdict", "started_at": head_ct,
+                 "event": "push"}]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan
+        assert "future-gate:weird-new-verdict" in plan["red"], plan["red"]
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE in wl  # unknown verdict never closes
+        cases.append(("S15 unknown conclusion: any conclusion outside "
+                      "success/skipped/neutral is a FAILURE that blocks "
+                      "closure", EXIT_FAILED, plan))
+
+        # ---- S16 missing verdict (the edge-case order): a run whose
+        #      status says completed but whose conclusion is ABSENT is
+        #      unadjudicated evidence — a failure that blocks closure,
+        #      never a green (the pre-fix fall-through read exactly this
+        #      shape as green). Incomplete data must never close a task.
+        b = root / "s16"
+        repo, info = _mk_repo(b, [{"msg": "Task ID: MUTE-2026-01-01\n\nw",
+                                   "file": "m.md"}])
+        head = info["head"]
+        _seed(repo, ["MUTE-2026-01-01"], "aaa0000", pendings=[0])
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {head[:8]: [
+                {"name": "quality", "status": "completed",
+                 "conclusion": "success", "started_at": head_ct,
+                 "event": "push"},
+                {"name": "mute-gate", "status": "completed",
+                 "conclusion": "", "started_at": head_ct,
+                 "event": "push"}]},
+                  {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan
+        assert "mute-gate:NO-VERDICT(completed)" in plan["red"], plan["red"]
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE in wl  # a missing verdict never closes
+        cases.append(("S16 missing verdict: a completed run with NO "
+                      "conclusion is unadjudicated evidence — FAILURE, "
+                      "closure blocked (never green)", EXIT_FAILED, plan))
+
+        # ---- S17 entry-level stale (the entry mirror of S11): an entry
+        #      whose OWN push batch was stale stays pending honestly
+        #      (BLOCKED-RED class) — WITHOUT jamming the other truthful
+        #      closures or the STATE advance.
+        b = root / "s17"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: STALE-E-2026-01-01\n\nw", "file": "se.md"},
+            {"msg": "Task ID: GOOD17-2026-01-02\n\nw", "file": "g7.md"}])
+        old, head = info["shas"][0], info["head"]
+        _seed(repo, ["STALE-E-2026-01-01", "GOOD17-2026-01-02"], old[:7],
+              pendings=[0, 1])
+        old_ct = commit_time(old, repo)
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {
+            old[:8]: [{"name": "quality", "status": "completed",
+                       "conclusion": "stale", "started_at": old_ct,
+                       "event": "push"}],  # its own batch was stale
+            head[:8]: [{"name": "quality", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"},
+                       {"name": "build-and-deploy", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"}]},
+            {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan  # Owner surface — red run
+        closed_ids = {c["task_id"] for c in plan["closes"]}
+        assert closed_ids == {"GOOD17-2026-01-02"}, plan["closes"]
+        assert any("BLOCKED-RED STALE-E" in r for r in plan["report"]), \
+            plan["report"]
+        assert plan["state_line"], plan  # STATE still advances
+        apply(repo, plan)
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE in wl  # the stale-batch entry stays pending
+        cases.append(("S17 entry-stale: an entry whose own push batch was "
+                      "stale stays pending honestly + loud exit, WITHOUT "
+                      "jamming the other closures or the STATE advance",
+                      EXIT_FAILED, plan))
 
         ok = True
         print("=" * 68)

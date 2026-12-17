@@ -35,10 +35,14 @@ name: Publish-verify closure (GOV-CLOSURE bot)
 # documented automation exemption (M4-3).
 #
 # FAILURE PATHS are LOUD by design (red run = the §3.7 Owner
-# surface; files are never touched on red): a red gate, a red
-# in-batch gate on a pending entry, a build-info mismatch/rollback,
-# or unconcluded evidence within the wait window all fail this run;
-# the 3-hourly schedule retries evidence-pending closures.
+# surface; files are never touched on red): a red gate, a
+# stale/unknown/missing-verdict check-run (GATE-CLASSIFICATION law
+# 2026-12-17: acceptance is an EXPLICIT allowlist — success/skipped/
+# neutral ONLY; stale and any unknown or undecided verdict is a
+# failure that blocks closure), a red in-batch gate on a pending
+# entry, a build-info mismatch/rollback, or unconcluded evidence
+# within the wait window all fail this run; the 3-hourly schedule
+# retries evidence-pending closures.
 # ============================================================
 
 on:
