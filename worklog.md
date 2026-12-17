@@ -16,7 +16,7 @@ Work Log:
 Stage Summary:
 - الحصيلة: لا يُغلق أي مدخل إلا على بوابة تحمل حكمًا مسمّى مقبولًا — الأدلة غير المحسومة (stale/غير معروفة/بلا حكم) أحمر صاخب يمنع الإغلاق، والسجل يميز كوميت المهمة المتحقق عن رأس main الخام.
 - التحقق بعد الدفع (VERIFY-PUBLISHED §12.2): بوابات هذا الكوميت بالـAPI + build-info الإنتاجي + تشغيلة إغلاق الروبوت الفعلية — أدلتها بالتقرير الكتابي بالمحادثة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 07555fd على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 07555fd مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-18 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: GOV-PUBLISH-CLOSURE-AUTOMATION-2026-12-17
 Agent: Main (Z User)
