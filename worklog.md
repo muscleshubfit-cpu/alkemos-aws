@@ -40,7 +40,7 @@ Work Log:
 Stage Summary:
 - الحصيلة: زوج /workout-planner EN+AR يملك الآن ميتا كاملة صحيحة (canonical ذاتي · عنوان فريد · og:url ذاتي) بعد أن ورث هوية الرئيسية وشُن في sitemap-commercial بزوج hreflang — والتدقيق الشامل أثبت أن لا مشكلة ميتا أخرى بالموقع كله (2,217 محليًا + 120 عينة إنتاج).
 - التحقق بعد النشر (VERIFY-PUBLISHED): بوابات الدفعة بالـAPI + build-info + قياس الصفحتين على الإنتاج — يُنفذ بعد الدفع بذات الجلسة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة c7f2664 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: SITE-REVIEW-M2-1-2026-12-17
@@ -63,7 +63,7 @@ Stage Summary:
 - معيار التحقق (سجل تشغيل بعد النقل: صفر 429 Groq بخطوة pick-topic/content أو 429 معلن مُدار) **معلق PENDING (§12.2) بصدق**: يتطلب خطوة مالك واحدة موثقة (تثبيت سطر الكرون الجديد على الخادم — دقيقة واحدة) ثم أول إطلاق 00:20 UTC يُقاس — لا يُدّعى إغلاق E-05 قبل القياس.
 - خطوة المالك (دقيقة واحدة): على الخادم (SSH Lightsail): sudo install -m 0644 deploy/crontab-alkemos /etc/cron.d/alkemos (من دليل الإصدار الحالي) ثم تحقق: grep dispatch /etc/cron.d/alkemos → يظهر «20 0 * * *» — التراجع: استرجاع السطر القديم «40 23 * * *».
 - البند التالي بالتسلسل عند أمر المالك: M2-2 (علاج فشل FAQ العددي).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 697b0d9 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 
 ---
@@ -83,7 +83,7 @@ Work Log:
 Stage Summary:
 - الحصيلة: تواريخ سجل الإثراء لا تُقبل الآن إلا إذا وُجدت في تقويم حقيقي (شكل + إمكان) — التواريخ المستحيلة تقويميًا تُرفض باختبارات سلبية صريحة والمراسي نفسها محكومة بنفس الحقيقة — نطاق M1-5 لم يُعَد تنفيذه من البداية (التحصين السابق كما هو) ولم يُفتح M2-1 بعد.
 - البند التالي بالتسلسل بأمر المالك نفسه: M2-1 (نافذة حصة Groq — أول بند بالمرحلة 2) — يُنفّذ بنفس الجلسة بعد هذا الفريم.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة f6805b1 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SITE-REVIEW-M1-5-HARDENING-2026-12-17
 Agent: Main (Z User)
@@ -101,7 +101,7 @@ Work Log:
 Stage Summary:
 - الحصيلة: «تحديث عدد العناصر دون تحديث تاريخ الدفعة» صار يُفشل الاختبارات بنيويًا (ربط بالعدد الحي المقيس من البيانات نفسها) مع خط دفاع ثانٍ بدبوس سجل الحقيقة الحالية — الاختبارات السلبية المطلوبة تثبت فشل الحالة المقررة تحديدًا — نطاق M1-5 لم يُعَد تنفيذه من البداية ولم يُفتح M2-1 ولم يُمس قرار D-2.
 - البند التالي بالتسلسل عند أمر المالك: M2-1 (نافذة حصة Groq — أول بند بالمرحلة 2).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة cf6ded8 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SITE-REVIEW-M1-5-2026-12-16
 Agent: Main (Z User)
@@ -120,7 +120,7 @@ Work Log:
 Stage Summary:
 - الحصيلة: E-12 مغلق بجذره — مراسي الأبناء الثابتين صادقة الآن (2026-12-10 للعائلات الثلاث المقيسة) وتتحرك آليًا مع الإثراء القادم بحكم البنية (سجل الإثراء يركب بياناته وكاناريه يفرضه) — المرحلة 1 من الخطة مكتملة بأكملها (M1-1..M1-5).
 - البند التالي بالتسلسل عند أمر المالك: M2-1 (نافذة حصة Groq — أول بند بالمرحلة 2).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 6ef39f9 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SITE-REVIEW-M0-2-D2-DECISION-2026-12-16
 Agent: Main (Z User)
@@ -134,7 +134,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: M0-2 أُغلقت بأمر مالك مكتوب يسمّي الخيار (معيار التحقق مستوفى) — D-2 موثق بكل الأسطح القائمة والبند التالي بالتسلسل M1-5 لم يعد معلقًا (القرار لا يعارضه: الإبقاء على الـ156 كما هي) — بقية أفعال المالك (M0-1 A1 · M0-3 سحب التوكن · M0-5 قمع GA4) كما هي.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة cc10a42 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: VERCEL-CHECK-SUITE-PROBE-2026-12-16
 Agent: Main (Z User)
@@ -155,7 +155,7 @@ Stage Summary:
 - المنفَّذ: صفر إزالة قابلة للتنفيذ بالقنوات المتاحة (إدارة GitHub Apps مقتصرة على واجهة الويب/JWT التطبيق؛ وقناة Vercel قراءة-فقط) — لم يُسجل أي نجاح غير منفّذ (قانون الأمر الحاكم).
 - خطوة المالك الموثقة (دقيقتان — بلا مساس بأصول التراجع/AWS/Cloudflare/فحوص Actions): GitHub → Settings → Applications → Installed GitHub Apps → Vercel ▸ Configure → إزالة alkemos-aws من Repository access (أو البديل من جانب Vercel: المشروع → Settings → Git → Disconnect) — تتوقف الsuites اليتيمة من أول دفعة تالية.
 - أصول التراجع P2-أ كلها لم تُمس · VERCEL_TOKEN باقٍ (مستهلكه الوحيد سير معطل).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 8439c6a على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SITE-REVIEW-M1-4-CLOSURE-RECON-2026-12-16
 Agent: Main (Z User)
@@ -171,7 +171,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: VERIFY-PUBLISHED لكوميت M1-4 fbe8d3d4 أُتم بالكامل بالأدلة الثلاثة (بوابات + build-info + المعيار الحي على الإنتاج بالحالات الأربع) — worklog وSTATE صارا مطابقين للأدلة الحقيقية — E-07 مغلق بالقياس الإنتاجي.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 5c51660 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SITE-REVIEW-M1-4-2026-12-16
 Agent: Main (Z User)
@@ -209,7 +209,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: السبب الجذري محدد بأربعة عوامل (فجوة ترتيب الإغلاق + غياب خانة تسجيل نتائج التحقق بعد إصلاح SHA + بوابات اتساق بلا بوابات صدق + تواريخ «عند الشك») وأُصلح بستة تعديلات بAGENTS.md تجعل اكتمال أي مهمة مشروطًا بملاحظة أدلة الكوميت المنشور فعلًا وتفرض مصالحة المعلق بفتح كل جلسة — مع إتمام تحقق كوميت M1-3 المعلق عمليًا بالقياس (كل الأدلة خضراء).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة e1e97ba على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SITE-REVIEW-M1-3-2026-12-15
 Agent: Main (Z User)
