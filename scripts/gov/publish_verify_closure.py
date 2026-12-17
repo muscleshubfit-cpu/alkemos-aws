@@ -570,16 +570,40 @@ def push_closure_commit(repo: Path, plan: dict) -> int:
            "automation exemption): every check-run for the head green "
            "(+ build-info match). GOV-CLOSURE-BOT commits carry no worklog "
            "entry by law and trigger no workflows (GITHUB_TOKEN push).")
+    # CI runners carry NO git identity (the live 50144640419 lesson: the
+    # commit silently failed, the no-op push read 0, the run went green
+    # with nothing landed) — configure the §10 identity EXPLICITLY.
+    git("config", "user.name", "GOV-Closure Bot", repo=repo)
+    git("config", "user.email", "muscleshubfit@gmail.com", repo=repo)
     for _ in range(2):
-        if git("status", "--porcelain", repo=repo).stdout.strip():
-            git("add", "worklog.md", "STATE.md", repo=repo)
-            git("commit", "-m", msg,
+        staged = git("status", "--porcelain", repo=repo).stdout.strip()
+        if not staged:
+            die(EXIT_ENV, "GOV-CLOSURE: the planned closure edits are "
+                          "MISSING from the worktree — nothing to commit; "
+                          "aborting loudly instead of reporting a vacuous "
+                          "success (the 50144640419 class).")
+        git("add", "worklog.md", "STATE.md",
+            "archive/WORKLOG_ARCHIVE.md", repo=repo)
+        c = git("commit", "-m", msg,
                 "--author=GOV-Closure Bot <muscleshubfit@gmail.com>",
                 repo=repo)
+        if c.returncode != 0:
+            die(EXIT_ENV, f"GOV-CLOSURE: closure commit FAILED "
+                          f"(rc={c.returncode}): {c.stderr.strip()[:200]}")
         p = git("push", "origin", "HEAD:main", repo=repo)
         if p.returncode == 0:
-            print(p.stdout.strip() or "pushed")
-            return 0
+            git("fetch", "origin", repo=repo)
+            remote = git("rev-parse", "origin/main", repo=repo
+                         ).stdout.strip()
+            local = git("rev-parse", "HEAD", repo=repo).stdout.strip()
+            if remote == local:
+                print(f"GOV-CLOSURE: closure commit {short(local)} landed "
+                      f"on origin/main ({n} entries closed).")
+                return 0
+            die(EXIT_ENV, "GOV-CLOSURE: push returned 0 but origin/main "
+                          "does not carry the closure commit — vacuous "
+                          "success; aborting loudly (the 50144640419 "
+                          "class).")
         print(p.stderr.strip())
         git("fetch", "origin", repo=repo)
         if git("rebase", "origin/main", repo=repo).returncode != 0:
