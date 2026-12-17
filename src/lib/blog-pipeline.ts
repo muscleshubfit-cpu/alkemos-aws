@@ -618,7 +618,7 @@ REQUIREMENTS:
 1. Length: 1500-2500 words TOTAL (do NOT stop before 1500; do NOT pad past usefulness).
 2. Use "## " for each H2 exactly as outlined (keep the wording), short paragraphs (2-4 sentences), bullet lists where useful.
 3. Weave keywords + LSI terms NATURALLY (never at the cost of readability).
-4. Where a researched question fits the article's intent, answer it inside the relevant section:
+4. Where a researched question fits the article's intent, answer it inside the relevant section (this list feeds the BODY sections — never copy it into the FAQ section as-is: the FAQ questions are REWRITTEN on THIS article's own topic per the FAQ SECTION law above):
 ${faqBlock}
 5. Evidence-aligned practical advice. Cite evidence ONLY as markdown links to the authority domains listed in the FACT GUARD law above (each link directly supporting its sentence — certain-to-exist pages); when no certain link fits, use generic evidence phrasing. Do NOT invent paper names, authors, URLs, or statistics.
 6. No title repetition at the top — start directly with the ANSWER-FIRST introduction paragraph.
@@ -1029,6 +1029,13 @@ export async function reviewAndEnhance(
 // PHASE 173 (current law): NO closing CTA in the article — the site
 // renders its membership card after the article; the article ends with
 // its content. History: archive/PROMPT-LAW-HISTORY.md.
+//
+// SITE-REVIEW M2-2 (owner order 2026-12-18, defect E-02's dominant
+// class): instruction 6 below now carries the REWRITE-ON-TOPIC mandate
+// as an explicit GENERATION instruction («أعد كتابة أسئلة FAQ
+// الأربعة–السبعة على موضوع المقال نفسه») — the same guidance that
+// previously existed only as a post-hoc repairDiagnostics note (B1/RC3).
+// The deterministic filter (filterFaqsByRelevance) is UNCHANGED.
   const prompt = `You are a senior editor doing FINAL QUALITY REVIEW of a fitness blog article.
 ${LANG_RULE[lang]}
 
@@ -1050,7 +1057,7 @@ DO ALL OF THE FOLLOWING:
 3. Keyword coverage: verify every main keyword & LSI term appears naturally at least once; add a sentence ONLY where missing, and never at the cost of natural language (fix any sentence that reads as keyword stuffing).
 4. FACT GUARD (health claims): remove or soften any specific statistic, study, paper, author, or clinical claim that cannot be verified — unverifiable precise numbers attached to evidence claims go; keep generic phrasing like "research suggests" or a direct link to an authority domain from the list in instruction 9. Timing, dosage, and outcome claims (supplements, nutrition, training, recovery, weight loss, muscle gain) must read as commonly recommended, context-dependent ranges — never absolute rules. NEVER fabricate new citations; an authority link you ADD must be a page you are certain exists.
 5. E-E-A-T GUARD: delete any fabricated client story, testimonial, personal experience, coaching case, credential, or claimed experiment. Keep expert reasoning and the practical coaching perspective. Do not insert the coach's name into the body.
-6. FAQ SECTION: keep the "## " FAQ section — ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} questions serving THIS article's search intent; DELETE any off-topic or generic question the article doesn't need; answers stay plain text (no links inside FAQ answers).
+6. FAQ SECTION: keep the "## " FAQ section — ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} questions serving THIS article's search intent; REWRITE any generic or loosely-worded question to sit on THIS article's own topic — each question must clearly name the article's topic and share at least 2 meaningful words with the article's title/focus keyword (at publish, a question that doesn't is dropped by the deterministic relevance filter and the count then fails the ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} gate); DELETE any off-topic or generic question the article doesn't need; answers stay plain text (no links inside FAQ answers).
 7. Add EXACTLY 2-4 internal links using [anchor](${blogPrefix}/slug) format on fitting anchor text from the list above (only real slugs — copy the prefix exactly as shown). ${EDITORIAL_ANCHOR_GRAMMAR_LAW}
 8. FREE-TOOL LINKS (owner directive 2026-09-01): wherever the text naturally mentions calories, macros/protein targets, body fat, BMI, water intake, or meal plans, link that phrase to the matching FREE tool in [anchor](url) format — ONLY these URLs, max 3 total, each used at most once${lang === "ar" ? " — USE THE /ar/ MIRRORS EXACTLY AS LISTED (Arabic readers must land on Arabic-rendering URLs; the EN paths are wrong for this article)" : ""}:
 ${lang === "ar"

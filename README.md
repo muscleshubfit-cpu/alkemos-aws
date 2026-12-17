@@ -1248,7 +1248,14 @@ images → review → publish — as scheduled GitHub Actions workflows, one Eng
 and one Arabic article per day. The pipeline carries editorial gates: Arabic
 Modern-Standard purity, image-safety rules, FAQ single-display, and topic
 selection deduplicated against the search-intent map (`src/lib/intent-map.ts`)
-so articles never compete with canonical pages. When a deterministic publish
+so articles never compete with canonical pages. The generation prompts
+carry an explicit FAQ rewrite-on-topic law (SITE-REVIEW M2-2, defect
+E-02: models used to copy the generic researched questions into the FAQ
+section, the publish-time relevance filter dropped them, and the count
+fell below the 4-7 gate) — every generated/reviewed FAQ question must be
+rewritten about the article's own topic so it survives the deterministic
+relevance filter; the filter and the count gate themselves are unchanged.
+When a deterministic publish
 gate rejects a draft, the runner repairs it inside the same run (≤ 2 repair
 cycles with machine-readable `rerunTarget` routing) before falling back to
 the honest mark-failed + next-day backstop — no gate is ever weakened. The

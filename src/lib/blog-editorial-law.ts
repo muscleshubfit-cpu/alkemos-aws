@@ -91,10 +91,25 @@ export const EDITORIAL_DEPTH_OVER_LENGTH: Record<EditorialLang, string> = {
 // FAQ CONTRACT — the article-specific FAQ section law (P2's markdown
 // section format; P4's review of it; the count/intent core also binds
 // the fallback generator's JSON faq field).
+//
+// SITE-REVIEW M2-2 (owner order 2026-12-18 «نفّذ البند التالي غير
+// المنفّذ», defect E-02's DOMINANT failure class): the contract now
+// carries the REWRITE-ON-TOPIC generation instruction up front —
+// «أعد كتابة أسئلة FAQ الأربعة–السبعة على موضوع المقال نفسه». The
+// measured root cause (review 2026-12-15, 32/40 failed rows): models
+// copied the niche-generic researched questions into the FAQ section;
+// P5's deterministic filterFaqsByRelevance (≥2 shared meaningful words
+// with title+focus keyword — UNCHANGED by M2-2, kept exactly as is per
+// the plan) dropped them at publish, the count fell under 4, and G3
+// killed the whole generated chain at its most expensive point. The
+// same guidance existed ONLY as a post-hoc repairDiagnostics note
+// (B1/RC3); it is now an explicit GENERATION law in P2 (this block,
+// composed byte-exact) and P4 (instruction 6) — generation aligns with
+// the filter instead of discovering it at publish.
 // ─────────────────────────────────────────────────────────────────
 export const EDITORIAL_FAQ_CONTRACT: Record<EditorialLang, string> = {
-  en: `FAQ SECTION (mandatory, at the END of the article): 4-7 questions serving THIS article's actual search intent — questions a real searcher of THIS topic would ask, not generic fitness questions. Do NOT pad with side questions the article doesn't need. EXACT format: the heading "## Frequently Asked Questions", then for each question one line "**The question?**" followed by a plain-text answer paragraph (no links, no tables inside answers).`,
-  ar: `قسم الأسئلة الشائعة (إلزامي في نهاية المقال): ٤-٧ أسئلة تخدم نية البحث الفعلية لهذا المقال تحديدًا — أسئلة يسألها باحث حقيقي عن هذا الموضوع، لا أسئلة عامة عن اللياقة. ممنوع إضافة أسئلة جانبية عن مواضيع لا يحتاجها المقال. الصيغة الحرفية: عنوان القسم «## الأسئلة الشائعة» ثم لكل سؤال سطر «**السؤال؟»» يليه فقرة الإجابة (إجابة نصية مباشرة بلا روابط وبلا جداول).`,
+  en: `FAQ SECTION (mandatory, at the END of the article): 4-7 questions serving THIS article's actual search intent — questions a real searcher of THIS topic would ask, not generic fitness questions. REWRITE each question to be about THIS article's own topic: phrase it around the article's title subject so the question itself clearly names the topic — at publish, any question that does not share at least 2 meaningful words with the article's title/focus keyword is dropped by the deterministic relevance filter, and the section then falls below the 4-7 count and the article is rejected. Never copy the researched questions list into the FAQ section verbatim — rewrite the ones you keep so they sit on THIS article's topic. Do NOT pad with side questions the article doesn't need. EXACT format: the heading "## Frequently Asked Questions", then for each question one line "**The question?**" followed by a plain-text answer paragraph (no links, no tables inside answers).`,
+  ar: `قسم الأسئلة الشائعة (إلزامي في نهاية المقال): ٤-٧ أسئلة تخدم نية البحث الفعلية لهذا المقال تحديدًا — أسئلة يسألها باحث حقيقي عن هذا الموضوع، لا أسئلة عامة عن اللياقة. أعد كتابة كل سؤال ليكون عن موضوع هذا المقال نفسه: صُغه حول موضوع العنوان بحيث يذكر السؤالُ نفسُه موضوع المقال بوضوح — فعند النشر يُسقط الفحص الحتمي للملاءمة أي سؤال لا يشترك بكلمتين ذواتَي معنى على الأقل مع عنوان المقال/كلمته المفتاحية، فيهبط عدد الأسئلة دون نطاق ٤-٧ ويُرفض المقال. ممنوع نسخ قائمة الأسئلة البحثية داخل قسم الأسئلة الشائعة كما هي — أعد كتابة ما تبقيه ليكون عن موضوع هذا المقال تحديدًا. ممنوع إضافة أسئلة جانبية عن مواضيع لا يحتاجها المقال. الصيغة الحرفية: عنوان القسم «## الأسئلة الشائعة» ثم لكل سؤال سطر «**السؤال؟»» يليه فقرة الإجابة (إجابة نصية مباشرة بلا روابط وبلا جداول).`,
 };
 
 /** The numeric FAQ count law (owner range, shared by the P5 publish
