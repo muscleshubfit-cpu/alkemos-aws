@@ -5,7 +5,7 @@ import {
   getFoodEnrichment,
   type FoodEnrichment,
 } from "@/lib/foods-enrichment";
-import { SITEMAP_LASTMOD } from "@/lib/sitemap-lastmod";
+import { SITEMAP_LASTMOD, ENRICHMENT_SHIPPED, ENRICHMENT_BATCHES, enrichmentLedgerViolation } from "@/lib/sitemap-lastmod";
 
 /**
  * P1-1 canaries (SEO-ADSENSE-RECOVERY-PLAN-2026-10-31, owner execution
@@ -24,8 +24,9 @@ import { SITEMAP_LASTMOD } from "@/lib/sitemap-lastmod";
  *     نصي واحد» — plan law);
  *   - Arabic purity (prohibition 176 spirit): zero Latin letters in
  *     the Arabic layer (digits and Arabic punctuation are fine);
- *   - the family lastmod anchor was bumped to the ship date
- *     (truthful-recency protocol in sitemap-lastmod.ts).
+ *   - the family lastmod anchor derives from the enrichment ledger,
+ *     and the ledger is BOUND to this batch data (the M1-5 law in
+ *     sitemap-lastmod.ts — the binding test below).
  */
 
 const words = (s: string) =>
@@ -161,16 +162,28 @@ describe("foods-enrichment batches 1-4 (P1-1 canaries)", () => {
     }
   });
 
-  it("foods family lastmod anchor derives from the enrichment ledger (M1-5)", () => {
-    // M1-5 (2026-12-16, SITE-REVIEW): the anchor DERIVES as
-    // latest(BASE, ENRICHMENT_SHIPPED) in sitemap-lastmod.ts — enrichment
-    // ledger 2026-11-04 (P1-1 batch 4 final), base 2026-12-10
-    // (FOODS-UNIFY-INPLACE-ADD: the in-place add reached the 156 curated
-    // detail pages across both mirrors). A future enrichment batch MUST
-    // raise ENRICHMENT_SHIPPED.foods to its ship date in the SAME frame —
-    // the count pin above (78) fails until the ledger moves with the
-    // data, and the anchor then derives forward automatically.
+  it("the ledger is bound to this batch data — the count cannot move without the batch date (M1-5)", () => {
+    // M1-5 data-side law (2026-12-16; hardened 2026-12-17 — owner order
+    // «أصلح فقط الخلل المتبقي في تنفيذ M1-5»): the enrichment ledger in
+    // sitemap-lastmod.ts records each batch as ONE atomic
+    // {shipped, entries} record, and THIS binding — measured against
+    // the LIVE data (enrichedSlugs.length, read from the data module
+    // itself, never a test-local constant) — is what enforces it. A
+    // frame that adds or removes entries without appending the
+    // batch's dated record fails here (E-12's root: data moved,
+    // anchor/ledger forgotten). The M1-5 canary
+    // (sitemap-family-lastmod.test.ts) pins the ledger records as
+    // CURRENT TRUTH and proves the failure modes NEGATIVELY.
+    expect(
+      enrichmentLedgerViolation("foods", ENRICHMENT_BATCHES.foods, enrichedSlugs.length),
+    ).toBeNull();
+    // Current truth: batch 1 (20 @ 2026-11-01) + batches 2-4 (net 58 @
+    // 2026-11-04 — 60 shipped, 2 removed by the 2026-11-12 pork/alcohol
+    // deletion) = 78 live; the ledger date derives from the LAST
+    // batch (2026-11-04); the anchor derives latest(base 2026-12-10,
+    // 2026-11-04) = 2026-12-10 and can never fall behind the ledger.
+    expect(ENRICHMENT_SHIPPED.foods).toBe("2026-11-04");
     expect(SITEMAP_LASTMOD.foods).toBe("2026-12-10");
-    expect(SITEMAP_LASTMOD.foods >= "2026-11-04").toBe(true);
+    expect(SITEMAP_LASTMOD.foods >= ENRICHMENT_SHIPPED.foods).toBe(true);
   });
 });

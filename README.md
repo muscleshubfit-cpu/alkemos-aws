@@ -1266,9 +1266,14 @@ JSON-LD structured data across the site (`src/lib/seo.ts`), dynamic XML
 sitemaps (pages, blog, foods, exercises, collections, comparisons) with
 truthful `lastmod` anchors — the static families' anchors DERIVE as
 `latest(base-date, enrichment-ship-date)` in `src/lib/sitemap-lastmod.ts`
-(the E-12 mechanism, SITE-REVIEW M1-5): an enrichment frame rides its ship
-date with its data (the enrichment canaries pin the pair), so the anchors
-can never silently fall behind the families' real changes — a `robots.txt`
+(the E-12 mechanism, SITE-REVIEW M1-5; hardened 2026-12-17): the enrichment
+ledger records each batch as ONE atomic `{shipped, entries}` record, is
+BOUND to the live enrichment data (`enrichmentLedgerViolation` — the
+enrichment canaries measure the live entry count from the data modules
+themselves), and the anchor input derives from the LAST batch's date — so
+an item-count change cannot keep the test suite green without its dated
+batch record, and the anchors can never silently fall behind the
+families' real changes — a `robots.txt`
 that welcomes AI crawlers,
 `llms.txt` + `llms-full.txt` for generative engines, bilingual RSS feeds,
 IndexNow + Bing submission, and dedicated Open Graph cards per surface

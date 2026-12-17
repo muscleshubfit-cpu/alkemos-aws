@@ -5,12 +5,18 @@ import {
   SITEMAP_LASTMOD,
   FAMILY_BASE,
   ENRICHMENT_SHIPPED,
+  ENRICHMENT_BATCHES,
+  enrichmentLedgerViolation,
   familyLastmod,
   type SitemapFamily,
 } from "@/lib/sitemap-lastmod";
+import { FOODS_ENRICHMENT } from "@/lib/foods-enrichment";
+import { EXERCISES_ENRICHMENT } from "@/lib/exercises-enrichment";
 
 /**
- * SITE-REVIEW M1-5 canary (2026-12-16) — truthful static-family anchors.
+ * SITE-REVIEW M1-5 canary (2026-12-16; hardened 2026-12-17 — owner order
+ * «أصلح فقط الخلل المتبقي في تنفيذ M1-5») — truthful static-family
+ * anchors.
  *
  * The defect being pinned (review E-12, measured 2026-12-15): the static
  * children's anchors rotted behind the families' real changes —
@@ -24,12 +30,13 @@ import {
  * src/lib/sitemap-lastmod.ts): anchor = latest(BASE, ENRICHMENT_SHIPPED).
  *   1. DERIVATION — a family with an enrichment ledger derives as
  *      latest(base, ledger); a family without one is exactly its base.
- *      There is no third source the anchor can silently drift into.
+ *      ENRICHMENT_SHIPPED itself DERIVES from the LAST batch record in
+ *      ENRICHMENT_BATCHES (the enrichment ledger) — there is no third
+ *      source the anchor can silently drift into.
  *   2. THE E-12 REGRESSION GUARD — no anchor is ever BEHIND its family's
  *      enrichment ship date: enrichment data cannot land without its
- *      ledger date (the entry-count pins in the enrichment canaries fail
- *      first), and even a stale ledger can never pull the anchor below
- *      the enrichment date.
+ *      dated batch record (the binding below), and even a stale ledger
+ *      can never pull the anchor below the enrichment date.
  *   3. TRUTHFUL VALUES — every anchor is a valid W3C day and
  *      familyLastmod() serializes it at exact day precision.
  *   4. CURRENT TRUTH PIN — the three M1-5 families carry the verified
@@ -40,12 +47,32 @@ import {
  *      sitemap-lastmod.ts).
  *   5. WIRING — the index route and every static child route read the
  *      SAME central familyLastmod() (the index can never drift from the
- *      children).
+ *      children), and the enrichment canaries bind their family's
+ *      ledger to the LIVE data count.
+ *   6. THE DATA BINDING (the 2026-12-17 hardening): each enrichment
+ *      batch is ONE atomic {shipped, entries} record in the ledger —
+ *      the batch's date rides WITH its data. The ledger is bound to the
+ *      live enrichment data (enrichmentLedgerViolation, called with the
+ *      count measured from the data module itself), the records are
+ *      pinned as CURRENT TRUTH, and the NEGATIVE tests below prove the
+ *      owner's exact case FAILS: «تحديث عدد العناصر دون تحديث تاريخ
+ *      الدفعة» cannot keep the suite green — the only green path for
+ *      new entries is appending a new DATED batch record.
  */
 
 const W3C_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const FAMILIES = Object.keys(FAMILY_BASE) as SitemapFamily[];
+
+const LEDGER_FAMILIES = Object.keys(ENRICHMENT_BATCHES) as Array<
+  keyof typeof ENRICHMENT_BATCHES
+>;
+
+/** The LIVE enrichment entry counts, measured from the data modules. */
+const LIVE_LEDGER_COUNT: Record<keyof typeof ENRICHMENT_BATCHES, number> = {
+  foods: Object.keys(FOODS_ENRICHMENT).length,
+  exercises: Object.keys(EXERCISES_ENRICHMENT).length,
+};
 
 const STATIC_CHILDREN: Array<{ route: string; family: SitemapFamily }> = [
   { route: "src/app/sitemap-pages.xml/route.ts", family: "pages" },
@@ -63,7 +90,13 @@ function latest(...dates: string[]): string {
 describe("M1-5 — derived per-family anchors (latest(BASE, ENRICHMENT_SHIPPED))", () => {
   it("every family's anchor derives exactly from the central ledgers", () => {
     for (const family of FAMILIES) {
-      const ledger = (ENRICHMENT_SHIPPED as Record<string, string | undefined>)[family];
+      const batches = (
+        ENRICHMENT_BATCHES as Record<
+          string,
+          readonly { shipped: string; entries: number }[] | undefined
+        >
+      )[family];
+      const ledger = batches ? batches[batches.length - 1].shipped : undefined;
       const expected = ledger ? latest(FAMILY_BASE[family], ledger) : FAMILY_BASE[family];
       expect(SITEMAP_LASTMOD[family], family).toBe(expected);
     }
@@ -111,6 +144,134 @@ describe("M1-5 — derived per-family anchors (latest(BASE, ENRICHMENT_SHIPPED))
   });
 });
 
+describe("M1-5 — the enrichment ledger is bound to its data (the 2026-12-17 hardening)", () => {
+  it("both families' ledgers account for EXACTLY their live enrichment data", () => {
+    // THE GREEN BINDING: the ledger records must sum to the LIVE entry
+    // count measured from the data modules themselves (never a
+    // test-local constant). This is the assertion a data-side change
+    // without its dated batch record fails.
+    for (const family of LEDGER_FAMILIES) {
+      expect(
+        enrichmentLedgerViolation(family, ENRICHMENT_BATCHES[family], LIVE_LEDGER_COUNT[family]),
+        family,
+      ).toBeNull();
+    }
+  });
+
+  it("the ledger records are pinned as CURRENT TRUTH — the (entry-count, ledger-date) pair is ONE unit", () => {
+    // foods: batch 1 (20 @ 2026-11-01) + batches 2-4 (net 58 @ 2026-11-04
+    // — 60 shipped, 2 removed by the 2026-11-12 pork/alcohol deletion).
+    expect(ENRICHMENT_BATCHES.foods).toEqual([
+      { shipped: "2026-11-01", entries: 20 },
+      { shipped: "2026-11-04", entries: 58 },
+    ]);
+    // exercises: P1-2 top-50 (50 @ 2026-11-04) + tail batch 1 (20) +
+    // tail batch 2 (10), both 2026-11-06.
+    expect(ENRICHMENT_BATCHES.exercises).toEqual([
+      { shipped: "2026-11-04", entries: 50 },
+      { shipped: "2026-11-06", entries: 20 },
+      { shipped: "2026-11-06", entries: 10 },
+    ]);
+    // A future batch updates BOTH records' pins CONSCIOUSLY: a count
+    // change cannot pass through this pin without the record — date
+    // included — being touched.
+  });
+
+  it("ENRICHMENT_SHIPPED derives from the LAST batch — the anchor input rides the ledger", () => {
+    for (const family of LEDGER_FAMILIES) {
+      const batches = ENRICHMENT_BATCHES[family];
+      expect(
+        ENRICHMENT_SHIPPED[family],
+        family,
+      ).toBe(batches[batches.length - 1].shipped);
+    }
+  });
+
+  it("NEGATIVE — an item-count update without its dated batch record FAILS (the owner's exact case)", () => {
+    // The scenario the hardening exists for: a frame ships enrichment
+    // data (the live count moves) and forgets the ledger — the batch
+    // records, dates included, stay untouched. The binding MUST report
+    // the mismatch, i.e. the suite goes RED until a dated batch record
+    // ships with the data («لا يمكن تحديث عدد العناصر دون تحديث تاريخ
+    // الدفعة مع بقاء الاختبارات ناجحة»).
+    for (const family of LEDGER_FAMILIES) {
+      const violation = enrichmentLedgerViolation(
+        family,
+        ENRICHMENT_BATCHES[family],
+        LIVE_LEDGER_COUNT[family] + 1,
+      );
+      expect(violation, family).not.toBeNull();
+      expect(violation, family).toMatch(/out of sync with its data/);
+    }
+    // A realistic new batch (foods 78 → 100) against the untouched
+    // ledger: the mismatch is reported with both counts named.
+    const stale = enrichmentLedgerViolation("foods", ENRICHMENT_BATCHES.foods, 100);
+    expect(stale).toMatch(
+      /account for 78 entries but the live enrichment data carries 100/,
+    );
+  });
+
+  it("NEGATIVE — a count-only ledger edit (date kept) trips the CURRENT-TRUTH pin", () => {
+    // The sneakier shape: the new entries were folded into an existing
+    // batch's record while KEEPING its old date. The sum can be made to
+    // match (so the binding above would pass) — but the pinned records
+    // no longer equal the ledger, so the pin test above goes RED: the
+    // only green path for new entries is a NEW dated batch record.
+    const last = ENRICHMENT_BATCHES.foods[ENRICHMENT_BATCHES.foods.length - 1];
+    const tampered = [
+      ...ENRICHMENT_BATCHES.foods.slice(0, -1),
+      { shipped: last.shipped, entries: last.entries + 22 },
+    ];
+    const tamperedLive = tampered.reduce((n, b) => n + b.entries, 0);
+    expect(tamperedLive).toBe(100);
+    // The binding alone would let the sum-matched tampering through…
+    expect(enrichmentLedgerViolation("foods", tampered, tamperedLive)).toBeNull();
+    // …but the pinned records reject the tampered ledger — the pin test
+    // above (toEqual) fails on it.
+    expect(tampered).not.toEqual(ENRICHMENT_BATCHES.foods);
+  });
+
+  it("NEGATIVE — ledger integrity: malformed records are rejected", () => {
+    // A date regressing behind an earlier batch (records are ship-ordered).
+    expect(
+      enrichmentLedgerViolation("foods", [
+        { shipped: "2026-11-04", entries: 50 },
+        { shipped: "2026-11-01", entries: 28 },
+      ], 78),
+    ).toMatch(/regresses behind the previous batch/);
+    // A non-W3C date.
+    expect(
+      enrichmentLedgerViolation("foods", [
+        { shipped: "2026-11-04", entries: 78 },
+        { shipped: "2026/11/05", entries: 1 },
+      ], 79),
+    ).toMatch(/not a W3C day-precision date/);
+    // A non-positive entry count.
+    expect(
+      enrichmentLedgerViolation("foods", [{ shipped: "2026-11-04", entries: 0 }], 0),
+    ).toMatch(/must be a positive integer/);
+    // A family with live data but no batch records at all.
+    expect(enrichmentLedgerViolation("foods", [], 78)).toMatch(/no batch records/);
+  });
+
+  it("the only green path for new entries is a new DATED batch record — the anchor derives forward with it", () => {
+    // A hypothetical future batch (22 new foods @ 2027-01-05): with its
+    // dated record appended, the ledger is bound again and the anchor
+    // input moves WITH the data — the derivation is exactly what
+    // ENRICHMENT_SHIPPED does at runtime (see the derivation test above).
+    const future = [
+      ...ENRICHMENT_BATCHES.foods,
+      { shipped: "2027-01-05", entries: 22 },
+    ];
+    expect(
+      enrichmentLedgerViolation("foods", future, LIVE_LEDGER_COUNT.foods + 22),
+    ).toBeNull();
+    const futureLedgerDate = future[future.length - 1].shipped;
+    expect(futureLedgerDate).toBe("2027-01-05");
+    expect(latest(FAMILY_BASE.foods, futureLedgerDate)).toBe("2027-01-05");
+  });
+});
+
 describe("M1-5 — index/children wiring (no drift)", () => {
   const read = (p: string) =>
     readFileSync(resolve(process.cwd(), p), "utf-8");
@@ -133,12 +294,18 @@ describe("M1-5 — index/children wiring (no drift)", () => {
     }
   });
 
-  it("the enrichment canaries keep pinning entry counts (the ledger's enforcement pair)", () => {
-    // The mechanism's data-side enforcement: a batch that adds entries
-    // fails the count pins until its ledger date ships in the same frame.
+  it("the enrichment canaries carry the ledger binding against their live data", () => {
+    // The data-side enforcement (2026-12-17 hardening): each family's
+    // canary binds the ledger to the LIVE count measured from its own
+    // data module — a data change without its dated batch record fails
+    // THERE first, at the family that changed.
     const foods = read("src/lib/__tests__/foods-enrichment.test.ts");
     const exercises = read("src/lib/__tests__/exercises-enrichment.test.ts");
-    expect(foods).toMatch(/enrichedSlugs\.length\)\.toBe\(78\)/);
-    expect(exercises).toMatch(/enrichedSlugs\.length\)\.toBe\(EXPECTED_COVERED\)/);
+    expect(foods).toMatch(
+      /enrichmentLedgerViolation\(\s*"foods",\s*ENRICHMENT_BATCHES\.foods,\s*enrichedSlugs\.length/,
+    );
+    expect(exercises).toMatch(
+      /enrichmentLedgerViolation\(\s*"exercises",\s*ENRICHMENT_BATCHES\.exercises,\s*enrichedSlugs\.length/,
+    );
   });
 });

@@ -15,14 +15,20 @@
  *   - FAMILY_BASE — the family's last material NON-enrichment served-HTML
  *     change. The UPDATE PROTOCOL (below) still governs it: the frame that
  *     ships such a change bumps the base in the SAME commit.
- *   - ENRICHMENT_SHIPPED — the family's enrichment ledger: the ship date of
- *     the last real enrichment batch. A frame that adds enrichment data
- *     entries MUST raise its family's ledger date to the batch ship date in
- *     the SAME commit — the enrichment canaries pin the (entry-count,
- *     ledger-date) pair, so the count pin fails until the date moves, and
- *     the anchor then derives forward AUTOMATICALLY. The E-12 class —
- *     family enriched, anchor forgotten — is structurally closed, and a
- *     stale ledger can never drag the anchor below the enrichment date.
+ *   - ENRICHMENT_SHIPPED — the family's enrichment ledger (the batch
+ *     log, ENRICHMENT_BATCHES below): each enrichment batch is ONE
+ *     atomic {shipped, entries} record — the batch's ship date rides
+ *     WITH its data count. The ledger is BOUND to the live enrichment
+ *     data by enrichmentLedgerViolation() (the enrichment canaries
+ *     call it with the live entry count measured from the data module
+ *     itself): a frame that adds or removes enrichment entries
+ *     without shipping the batch's dated record fails the binding —
+ *     the item count cannot move without the batch date moving with
+ *     it. The anchor input (ENRICHMENT_SHIPPED) DERIVES from the LAST
+ *     batch's shipped date, so the anchor moves with the ledger
+ *     automatically. The E-12 class — family enriched, anchor
+ *     forgotten — is structurally closed, and a stale ledger can
+ *     never drag the anchor below the enrichment date.
  *
  * The value must stay truthful either way: it is the date the family's
  * pages last materially changed (content, schema, or visible structure —
@@ -72,26 +78,126 @@ const FAMILY_BASE = {
 } as const;
 
 /**
- * ENRICHMENT_SHIPPED — the enrichment ledger (the M1-5 mechanism's
- * data-side half). Raise a family's entry to the new batch's ship date in
- * the SAME commit that ships enrichment data — the enrichment canaries
- * (foods-enrichment.test.ts / exercises-enrichment.test.ts) pin the
- * (entry-count, ledger-date) pair, so a batch cannot land without its
- * date, and the derived anchor moves with it automatically.
- *
- *   foods 2026-11-04 — P1-1 batch 4 (FINAL, SEO-ADSENSE-RECOVERY-PLAN ·
- *     owner order 2026-11-01): the unique editorial layer (intro + usage
- *     context + FAQ) covers ALL curated foods across both language
- *     mirrors — batches 1 (20, 2026-11-01) and 2-4 (60, 2026-11-04).
- *   exercises 2026-11-06 — tail batch 2 (batches 15-16, owner order
- *     «حسّن صفحات التمارين الموجودة بالفعل»): ten more classic thin pages
- *     enriched same-day; the P1-2 top-50 scope completed 2026-11-04 —
- *     honest same-ship date, anchor unchanged that day.
+ * The enrichment-ledger families (the static families that carry
+ * enrichment batches — commercial/collections/comparisons have none).
  */
-const ENRICHMENT_SHIPPED = {
-  foods: "2026-11-04",
-  exercises: "2026-11-06",
-} as const;
+type EnrichmentLedgerFamily = "foods" | "exercises";
+
+/**
+ * ONE enrichment batch — its ship date and its data bound atomically
+ * (the record the E-12 law pins; never one without the other).
+ */
+export interface EnrichmentBatch {
+  /** W3C day the batch shipped (Africa/Cairo — AGENTS §3.9). */
+  shipped: string;
+  /** Live-data entries this batch accounts for (a positive integer). */
+  entries: number;
+}
+
+/**
+ * ENRICHMENT_BATCHES — the enrichment ledger (the M1-5 mechanism's
+ * data-side half; hardened 2026-12-17 — owner order «أصلح فقط الخلل
+ * المتبقي في تنفيذ M1-5»: the date is bound to the data BY STRUCTURE,
+ * not by a convention comment). Each enrichment batch is ONE atomic
+ * {shipped, entries} record.
+ *
+ * THE BINDING LAW: a frame that ships enrichment data (adds or removes
+ * entries) appends the batch's record here in the SAME frame with the
+ * batch's real ship date. The enrichment canaries
+ * (foods-enrichment.test.ts / exercises-enrichment.test.ts) call
+ * enrichmentLedgerViolation(family, ENRICHMENT_BATCHES[family], <live
+ * entry count measured from the data module itself>) — so an
+ * item-count change whose dated record did not ship fails the suite.
+ * The M1-5 canary (sitemap-family-lastmod.test.ts) additionally pins
+ * the ledger records as CURRENT TRUTH (any record edit — including a
+ * count-only edit that keeps the old date — trips the pin) and proves
+ * the failure modes NEGATIVELY: the only green path for new entries
+ * is appending a new dated batch record. Records are ship-ordered
+ * (dates non-decreasing); a same-day batch appends its own record.
+ *
+ *   foods — P1-1 (SEO-ADSENSE-RECOVERY-PLAN-2026-10-31 · owner orders
+ *     2026-11-01/04): batch 1 shipped 20 on 2026-11-01; batches 2-4
+ *     (final) shipped 60 on 2026-11-04 — net 58 in today's data after
+ *     the 2026-11-12 pork/alcohol deletion removed 2 entries
+ *     (pork-tenderloin + bacon — the deletion is not an enrichment
+ *     batch and carries no record of its own; entries account for
+ *     TODAY's live data). Total live: 78.
+ *   exercises — P1-2 batches 1-10 (top-50) shipped 2026-11-04;
+ *     SEO-GROWTH tail batch 1 (batches 11-14: core + chest tails,
+ *     owner order 2026-11-06 «استكمل تنفيذ خطة استعادة النمو…»)
+ *     shipped 20; tail batch 2 (batches 15-16) shipped 10 more the
+ *     same day — honest same-ship dates. Total live: 80.
+ */
+const ENRICHMENT_BATCHES = {
+  foods: [
+    { shipped: "2026-11-01", entries: 20 },
+    { shipped: "2026-11-04", entries: 58 },
+  ],
+  exercises: [
+    { shipped: "2026-11-04", entries: 50 },
+    { shipped: "2026-11-06", entries: 20 },
+    { shipped: "2026-11-06", entries: 10 },
+  ],
+} as const satisfies Record<EnrichmentLedgerFamily, readonly EnrichmentBatch[]>;
+
+/**
+ * ENRICHMENT_SHIPPED — DERIVED, never hand-maintained (hardened
+ * 2026-12-17): the anchor input is the LAST batch's ship date, so it
+ * rides the ledger and can no longer be forgotten while the data
+ * moves. Hand-editing this map is impossible by construction — edit
+ * the batch log above instead.
+ */
+const ENRICHMENT_SHIPPED: Record<EnrichmentLedgerFamily, string> = {
+  foods: ENRICHMENT_BATCHES.foods[ENRICHMENT_BATCHES.foods.length - 1]
+    .shipped,
+  exercises:
+    ENRICHMENT_BATCHES.exercises[ENRICHMENT_BATCHES.exercises.length - 1]
+      .shipped,
+};
+
+/**
+ * The ledger law as a pure check — exported for the enrichment
+ * canaries (the green binding against each family's LIVE data) and
+ * for the M1-5 canary's NEGATIVE tests (which prove the failure
+ * modes). Returns null when the ledger is bound to its data;
+ * otherwise a message naming the flaw.
+ *
+ * Checks: non-empty · W3C day-precision dates · positive integer
+ * entries · ship-ordered (non-decreasing) dates · the batch records
+ * account for EXACTLY the live enrichment entry count — the binding
+ * that makes «تحديث عدد العناصر دون تحديث تاريخ الدفعة» fail the
+ * suite (a count change cannot land green without its dated record).
+ */
+export function enrichmentLedgerViolation(
+  family: string,
+  batches: readonly EnrichmentBatch[],
+  liveEntries: number,
+): string | null {
+  const W3C_DAY = /^\d{4}-\d{2}-\d{2}$/;
+  if (batches.length === 0) {
+    return `${family} enrichment ledger: no batch records — a family with live enrichment data must carry its batches' dated records`;
+  }
+  let recorded = 0;
+  let prev = "";
+  for (let i = 0; i < batches.length; i++) {
+    const batch = batches[i];
+    if (!W3C_DAY.test(batch.shipped)) {
+      return `${family} enrichment ledger batch #${i + 1}: shipped "${batch.shipped}" is not a W3C day-precision date`;
+    }
+    if (!Number.isInteger(batch.entries) || batch.entries < 1) {
+      return `${family} enrichment ledger batch #${i + 1}: entries ${batch.entries} must be a positive integer`;
+    }
+    if (prev !== "" && batch.shipped < prev) {
+      return `${family} enrichment ledger batch #${i + 1}: shipped ${batch.shipped} regresses behind the previous batch (${prev}) — records are ship-ordered`;
+    }
+    prev = batch.shipped;
+    recorded += batch.entries;
+  }
+  if (recorded !== liveEntries) {
+    return `${family} enrichment ledger is out of sync with its data: the batch records account for ${recorded} entries but the live enrichment data carries ${liveEntries} — ship the batch's date WITH its data (append its {shipped, entries} record in the SAME frame; the E-12 law, sitemap-lastmod.ts)`;
+  }
+  return null;
+}
 
 export type SitemapFamily = keyof typeof FAMILY_BASE;
 
@@ -113,8 +219,9 @@ export const SITEMAP_LASTMOD: Record<SitemapFamily, string> = {
   exercises: latest(FAMILY_BASE.exercises, ENRICHMENT_SHIPPED.exercises),
 };
 
-/** Exposed for the M1-5 canary (derivation + never-behind guarantees). */
-export { FAMILY_BASE, ENRICHMENT_SHIPPED };
+/** Exposed for the M1-5 canary (derivation + binding + never-behind
+ * guarantees; ENRICHMENT_SHIPPED is derived — see above). */
+export { FAMILY_BASE, ENRICHMENT_SHIPPED, ENRICHMENT_BATCHES };
 
 /** W3C day-precision Date for a family's lastmod (sitemap-xml contract). */
 export function familyLastmod(family: SitemapFamily): Date {
