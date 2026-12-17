@@ -54,6 +54,12 @@ import { spawnSync } from "node:child_process";
  *   S17 entry-stale      — an entry whose own push batch was stale
  *                          stays pending honestly + loud exit, without
  *                          jamming the other closures or STATE
+ *   S18 Cairo winter      — 2026-12-17T21:45:57Z = Cairo 23:45:57
+ *                          (+02:00) → stamp date 2026-12-17, never
+ *                          2026-12-18 (the 5e9bac5b incident class)
+ *   S19 Cairo summer      — DST +03:00: 2026-07-15T21:45:57Z =
+ *                          Cairo 2026-07-16 00:45:57 — the real-zone
+ *                          winter/summer pair with S18
  *
  * These pins verify the ACTUAL engine behavior (spawned selftest), not
  * script-text presence — plus the workflow contract pins below.
@@ -69,7 +75,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(existsSync(resolve(process.cwd(), WORKFLOW_PATH))).toBe(true);
   });
 
-  it("spawns the full regression battery — all 17 scenarios PASS", () => {
+  it("spawns the full regression battery — all 19 scenarios PASS", () => {
     const res = spawnSync("python3", [SCRIPT_PATH, "--selftest"], {
       cwd: process.cwd(),
       encoding: "utf8",
@@ -79,7 +85,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("ALL SCENARIOS PASS");
     // every scenario reports PASS — no silent skips
     const passes = res.stdout.match(/\[PASS\]/g) ?? [];
-    expect(passes.length).toBe(17);
+    expect(passes.length).toBe(19);
     // the exact regression classes the owner ordered covered — failure
     // paths included, not just the success case
     expect(res.stdout).toContain("S2 push-failure");
@@ -99,6 +105,24 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("S15 unknown conclusion");
     expect(res.stdout).toContain("S16 missing verdict");
     expect(res.stdout).toContain("S17 entry-stale");
+    // the Cairo-time law (§3.9 — owner order 2026-12-18): the closure
+    // stamps ride the REAL Africa/Cairo zone — winter AND summer
+    expect(res.stdout).toContain("S18 Cairo winter timing");
+    expect(res.stdout).toContain("S19 Cairo summer timing");
+  });
+
+  it("engine stamps closure dates with the REAL Africa/Cairo zone (§3.9) — never a fixed offset", () => {
+    const py = read(SCRIPT_PATH);
+    // the real IANA zone, not a constant offset: Egypt is +02:00 in
+    // winter and +03:00 under summer DST — the pre-fix constant
+    // +03:00 stamped the 2026-12-17T21:45:57Z closure run «2026-12-18»,
+    // one full day ahead of the true Cairo date 2026-12-17 (the
+    // 5e9bac5b incident, corrected in worklog/STATE same-phase)
+    expect(py).toContain('CAIRO_TZ = ZoneInfo("Africa/Cairo")');
+    // the buggy constant-offset conversion is gone from the engine
+    expect(py).not.toContain("timezone(timedelta(hours=3))");
+    // the injectable-instant API the winter/summer probes ride
+    expect(py).toContain("def cairo_date(");
   });
 
   it("workflow contract: triggers push(main)+schedule+dispatch, waits for gates", () => {

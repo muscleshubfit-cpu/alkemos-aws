@@ -53,6 +53,14 @@ THE MECHANISM (deterministic, order-safe — AGENTS §12.2/§12.5.1/§3.6-1b):
        the documented automation exemption (M4-3 wording) — no worklog
        entry of its own, GIT-IDENTITY law email kept.
 
+Cairo-time law (§3.9 — bot compliance fix 2026-12-18, owner order):
+every date stamp the bot writes is computed with the REAL
+Africa/Cairo zone (zoneinfo — winter +02:00 · summer +03:00 under
+Egypt's DST rule), never a fixed offset; the pre-fix constant +03:00
+stamped the 2026-12-17T21:45:57Z closure run «2026-12-18» — one full
+day ahead of the true Cairo date 2026-12-17 (commit 5e9bac5b, the
+live incident; regression S18/S19 pin both seasons).
+
 Exit codes: 0 = closed or already-clean · 2 = evidence PENDING (gates not
 concluded / build-info settling) · 3 = verification FAILED (red gate,
 build-info drift/rollback) — files untouched in 2 and 3 · 4 = environment
@@ -82,6 +90,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 REPO = Path(os.environ.get("REPO_ROOT") or Path.cwd())
 
@@ -113,6 +122,13 @@ IN_FLIGHT_STATUSES = {"queued", "in_progress", "requested", "waiting",
 
 EXIT_OK, EXIT_PENDING, EXIT_FAILED, EXIT_ENV = 0, 2, 3, 4
 
+CAIRO_TZ = ZoneInfo("Africa/Cairo")  # §3.9 — the REAL IANA zone: Egypt
+# is +02:00 in winter and +03:00 in the summer DST window (since
+# 2023). A FIXED +03:00 offset stamped the 2026-12-17T21:45:57Z
+# closure run «2026-12-18» while true Cairo was 23:45:57 on
+# 2026-12-17 — one day ahead (commit 5e9bac5b, the live incident
+# the zone conversion closes; pinned by selftest S18/S19).
+
 
 # ----------------------------------------------------------------- git/help
 def git(*args: str, repo: Path | None = None) -> subprocess.CompletedProcess:
@@ -130,10 +146,26 @@ def short(sha: str | None) -> str:
     return (sha or "")[:7]
 
 
+def cairo_date(at_utc: datetime | None = None) -> str:
+    """Cairo date (YYYY-MM-DD) for a UTC instant — the §3.9 law core.
+
+    Converts with the REAL Africa/Cairo zone, never a fixed offset:
+    Egypt is +02:00 in winter and +03:00 under summer DST, so a
+    constant +03:00 mis-stamps every winter hour by one — and rolls
+    the DATE a full day ahead for any instant in the 21:00Z–22:00Z
+    winter window (the 5e9bac5b incident). Accepts an explicit UTC
+    instant (the selftest's fixed winter/summer probes); naive input
+    is read as UTC.
+    """
+    at = datetime.now(timezone.utc) if at_utc is None else at_utc
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=timezone.utc)
+    return at.astimezone(CAIRO_TZ).strftime("%Y-%m-%d")
+
+
 def cairo_now() -> str:
     """Cairo date for the closure stamps (AGENTS §3.9 — Africa/Cairo)."""
-    return datetime.now(timezone.utc).astimezone(
-        timezone(timedelta(hours=3))).strftime("%Y-%m-%d")
+    return cairo_date()
 
 
 # ------------------------------------------------------------ evidence I/O
@@ -1281,6 +1313,38 @@ def selftest() -> int:
                       "stale stays pending honestly + loud exit, WITHOUT "
                       "jamming the other closures or the STATE advance",
                       EXIT_FAILED, plan))
+
+        # ---- S18 Cairo WINTER timing (§3.9 — the 5e9bac5b incident
+        #      class, owner order 2026-12-18): Egypt is +02:00 in winter;
+        #      the pre-fix FIXED +03:00 offset read the live closure run
+        #      of 2026-12-17T21:45:57Z as 2026-12-18 00:45 — one full DAY
+        #      ahead of the true Cairo date (23:45:57 on 2026-12-17),
+        #      and that wrong day was stamped into worklog.md + STATE.md.
+        #      The zone-aware conversion must read 2026-12-17.
+        inc_w = datetime(2026, 12, 17, 21, 45, 57, tzinfo=timezone.utc)
+        assert cairo_date(inc_w) == "2026-12-17", cairo_date(inc_w)
+        off_w = inc_w.astimezone(CAIRO_TZ).utcoffset()
+        assert off_w == timedelta(hours=2), off_w  # winter = +02:00
+        cases.append(("S18 Cairo winter timing: 2026-12-17T21:45:57Z = "
+                      "Cairo 23:45:57 (+02:00) → stamp date 2026-12-17, "
+                      "never 2026-12-18 (the 5e9bac5b incident class)",
+                      EXIT_OK, {"exit": EXIT_OK}))
+
+        # ---- S19 Cairo SUMMER timing (§3.9 — the DST half of the pair):
+        #      under Egypt's summer DST rule the zone is +03:00, so the
+        #      SAME 21:45:57Z instant crosses Cairo midnight one hour
+        #      EARLIER: 2026-07-15T21:45:57Z = 2026-07-16 00:45:57. The
+        #      stamp must read the true summer date 2026-07-16 with
+        #      offset +03:00 — proving the conversion rides the REAL
+        #      zone rule (winter/summer pair with S18), not a constant.
+        inc_s = datetime(2026, 7, 15, 21, 45, 57, tzinfo=timezone.utc)
+        assert cairo_date(inc_s) == "2026-07-16", cairo_date(inc_s)
+        off_s = inc_s.astimezone(CAIRO_TZ).utcoffset()
+        assert off_s == timedelta(hours=3), off_s  # summer DST = +03:00
+        cases.append(("S19 Cairo summer timing: DST +03:00 — "
+                      "2026-07-15T21:45:57Z = Cairo 2026-07-16 00:45:57 "
+                      "(the real-zone winter/summer pair with S18)",
+                      EXIT_OK, {"exit": EXIT_OK}))
 
         ok = True
         print("=" * 68)
