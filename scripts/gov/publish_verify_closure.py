@@ -667,7 +667,9 @@ def main() -> int:
         die(plan["exit"], f"GOV-CLOSURE: {plan['reason']}")
     if not plan["changes"] and not blocked:
         print("GOV-CLOSURE: clean — every pending entry already closed and "
-              f"STATE already at the verified head {short(head)}.")
+              f"STATE already at the verified task head {short(verified)} "
+              f"(raw origin/main head {short(head)} — the automation-"
+              "exemption bot commits riding atop it are self-evidenced).")
         return EXIT_OK
     if DRY_RUN:
         print("GOV-CLOSURE (validate): drift detected — would close "
