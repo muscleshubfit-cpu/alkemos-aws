@@ -159,6 +159,12 @@ def api_get(path: str) -> dict:
     return {}
 
 
+SELF_RUN_NAME = "close-on-green"  # THIS bot's own job name — never a
+# publish gate. Measured live (run 50138819662, 2026-12-17): the engine
+# polled the head's check-runs INCLUDING its own in_progress run and
+# self-waited the whole window — the bot must exclude itself.
+
+
 def get_check_runs(sha: str, fixtures: Path | None = None) -> list[dict]:
     """Check-runs for a commit. Fixture mode reads <dir>/check-runs/<sha8>.json."""
     fixtures = fixtures if fixtures is not None else FIXTURES
@@ -166,10 +172,12 @@ def get_check_runs(sha: str, fixtures: Path | None = None) -> list[dict]:
         f = fixtures / "check-runs" / f"{sha[:8]}.json"
         if not f.exists():
             return []
-        return json.loads(f.read_text())
-    data = api_get(f"/repos/{repo_slug()}/commits/{sha}"
-                   f"/check-runs?per_page=100")
-    return data.get("check_runs", [])
+        runs = json.loads(f.read_text())
+    else:
+        data = api_get(f"/repos/{repo_slug()}/commits/{sha}"
+                       f"/check-runs?per_page=100")
+        runs = data.get("check_runs", [])
+    return [r for r in runs if r.get("name") != SELF_RUN_NAME]
 
 
 def get_build_info(fixtures: Path | None = None) -> dict | None:
@@ -977,6 +985,36 @@ def selftest() -> int:
                       "honestly + loud exit, WITHOUT jamming the other "
                       "closures or the STATE advance (the c4f4b0db class)",
                       EXIT_FAILED, plan))
+
+        # ---- S12 self-exclusion (the live-measured self-wait class,
+        #      run 50138819662): the bot's OWN in_progress check-run rides
+        #      the head — polling it as a gate means waiting on itself
+        #      forever; it must be excluded from the gates evidence.
+        b = root / "s12"
+        repo, info = _mk_repo(b, [{"msg": "Task ID: SELF-2026-01-01\n\nw",
+                                   "file": "sf.md"}])
+        head = info["head"]
+        _seed(repo, ["SELF-2026-01-01"], "aaa0000", pendings=[0])
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {
+            head[:8]: [
+                {"name": "close-on-green", "status": "in_progress",
+                 "conclusion": "", "started_at": head_ct,
+                 "event": "push"},  # THE BOT ITSELF, mid-flight
+                {"name": "quality", "status": "completed",
+                 "conclusion": "success", "started_at": head_ct,
+                 "event": "push"},
+                {"name": "build-and-deploy", "status": "completed",
+                 "conclusion": "success", "started_at": head_ct,
+                 "event": "push"}]},
+            {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_OK, plan  # without the exclusion this
+        # would be EXIT_PENDING (self-wait) — the live-measured bug
+        assert {c["task_id"] for c in plan["closes"]} == {"SELF-2026-01-01"}
+        cases.append(("S12 self-exclusion: the bot never waits on its own "
+                      "in-flight check-run (the run-50138819662 class)",
+                      EXIT_OK, plan))
 
         ok = True
         print("=" * 68)
