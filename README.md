@@ -1330,7 +1330,12 @@ fix); the 4-week criterion (≥80%
 publish success + 4 articles/week across 2026-12-18 → 2027-01-15) is
 judged only when its window closes, never claimed early, and never renders
 PASS without at least one complete week judged inside the window (zero
-judged weeks ⇒ FAIL — the same review's vacuous-truth guard).
+judged weeks ⇒ FAIL — the same review's vacuous-truth guard), and every
+complete ISO week inside the window appears in the evaluation even with
+ZERO publications — a publication-less week is materialized at 0/0 and
+judged failed, never vanished (the same review's third gap, closed
+2026-12-18: a week that published nothing is a failed week, not an
+absent week).
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its

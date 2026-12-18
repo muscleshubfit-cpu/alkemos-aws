@@ -28,7 +28,10 @@ import { resolve } from "node:path";
  *      window renders 0/—, not success; and at window close a PASS
  *      additionally requires ≥1 complete week judged inside the window
  *      (zero judged weeks ⇒ FAIL, never PASS — the M2-5-REVIEW gap 2
- *      vacuous-truth guard).
+ *      vacuous-truth guard) — and EVERY complete ISO week inside the
+ *      window appears in the evaluation even with ZERO publications
+ *      (materialized 0/0, judged failed — the M2-5-REVIEW2 gap 3: a
+ *      publication-less week is a failed week, never an absent week).
  *   4. FAILURE TAXONOMY — the classify rules pin the EXACT live
  *      error_message shapes measured read-only 2026-12-18 (FAQ count ·
  *      p5 prose-words short · p2 empty/short · review JSON · review
@@ -38,10 +41,13 @@ import { resolve } from "node:path";
  *   5. ISO-WEEK CALENDAR — cadence buckets are calendar-verified at the
  *      2026 53-week boundary (2026-12-28 → 2026-W53, 2027-01-04 →
  *      2027-W01), a week is JUDGED only when COMPLETE inside the
- *      window (partials reported, never graded), and a judged week is
+ *      window (partials reported, never graded), a judged week is
  *      MET only when EACH language reaches its 2 — the 4 total alone
  *      never satisfies the cadence law (the M2-5-REVIEW gap 1 fix:
- *      2 Arabic AND 2 English per complete week, not any 4).
+ *      2 Arabic AND 2 English per complete week, not any 4) — and a
+ *      complete week with ZERO publications is materialized into the
+ *      evaluation (0/0, judged failed — never vanished: the
+ *      M2-5-REVIEW2 gap 3 fix).
  *   6. WORKFLOW CONTRACT — Saturday 07:10 UTC (after the Friday EN 22:00
  *      slot, before Monday AR 05:00, off the daily grid and off the
  *      existing Saturday 03:17/03:30 slots), dispatch, GITHUB_TOKEN stays
@@ -485,12 +491,15 @@ describe("M2-5-REVIEW regression — the two independent-review gaps (owner orde
   // GAP 2 — «منع إصدار PASS إذا لم توجد أسابيع مكتملة خضعت للتقييم»:
   // [].every(...) is vacuously true; the OLD code let a window close with
   // ZERO judged complete weeks + ≥80% success render PASS. It must not.
-  it("GAP 2 REJECTED: window closed, 100% success, ZERO complete weeks judged → NEVER PASS (verdict FAIL, cadence NO-COMPLETE-WEEKS)", () => {
+  it("GAP 2 REJECTED (superseded by gap 3 — strengthened): window closed, 100% success, ZERO publications inside complete weeks → the vanished weeks now materialize as 0/0 judged failures → NOT-MET, FAIL (never PASS)", () => {
     const rows = [
       // All published rows land in PARTIAL weeks only: W51 (its Monday
       // precedes the fixes wall) and 2027-W02 (its Sunday exceeds the
       // 2027-01-15 window end). Every row is post-fix (≥ the wall), so the
-      // success rate is real — but no complete week was ever judged.
+      // success rate is real — but no complete week ever saw a row.
+      // The OLD code let those complete weeks VANISH (judgedWeeks=0, the
+      // vacuous-truth escape); gap 3 materializes each of them as a
+      // 0/0 judged FAILURE, so the escape is structurally impossible.
       mk("2026-12-18T22:10:00Z", "en"), // W51 partial (post-wall Friday slot)
       mk("2027-01-11T22:10:00Z", "en"), // W02 partial
       mk("2027-01-12T22:10:00Z", "ar"),
@@ -500,9 +509,21 @@ describe("M2-5-REVIEW regression — the two independent-review gaps (owner orde
     const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z" });
     expect(r.weeksElapsed).toBe(4); // the window HAS closed
     expect(r.postFix.successPct).toBe(100); // the success axis alone looks perfect
-    expect(r.judgedWeeks).toBe(0); // and yet NOTHING was ever judged
-    expect(r.cadenceVerdict).toBe("NO-COMPLETE-WEEKS");
-    expect(r.verdict).toBe("FAIL"); // THE GAP-2 REGRESSION PIN
+    // THE GAP-3 STRENGTHENING: the three complete weeks inside the window
+    // (2026-W52 · 2026-W53 · 2027-W01 — the 2026 53-week boundary) are ALL
+    // present at 0/0, judged FAILED — none vanished, none was skipped.
+    expect(r.judgedWeeks).toBe(3);
+    for (const wk of ["2026-W52", "2026-W53", "2027-W01"]) {
+      const w = r.cadence.find((x) => x.week === wk);
+      expect(w).toBeDefined();
+      expect(w?.complete).toBe(true);
+      expect(w?.en).toBe(0);
+      expect(w?.ar).toBe(0);
+      expect(w?.total).toBe(0);
+      expect(w?.met).toBe(false); // zero publications = a FAILED week
+    }
+    expect(r.cadenceVerdict).toBe("NOT-MET"); // never NO-COMPLETE-WEEKS again — the weeks cannot vanish
+    expect(r.verdict).toBe("FAIL"); // THE GAP-2/GAP-3 REGRESSION PIN — still NEVER PASS
     expect(r.verdict).not.toBe("PASS");
   });
 
@@ -532,6 +553,115 @@ describe("M2-5-REVIEW regression — the two independent-review gaps (owner orde
   });
 });
 
+describe("M2-5-REVIEW2 regression — the third independent-review gap (owner order 2026-12-18 «استكمل إصلاح مراجعة M2-5»)", () => {
+  // GAP 3 — «اجعل جميع أسابيع ISO الكاملة الواقعة داخل نافذة القياس تظهر
+  // في التقييم، حتى لو كان عدد منشوراتها صفرًا، ويُحكم عليها بالفشل»:
+  // computeReading built its weeks from PUBLISHED rows ONLY, so a whole
+  // publication-less complete week could VANISH from the evaluation while
+  // other weeks met the law — and the criterion rendered a wrong PASS at
+  // close. Every complete ISO week inside the window must appear, even at
+  // zero publications, judged FAILED.
+  const mk = (day: string, lang: string) => row({ created: day, status: "published", lang });
+
+  it("GAP 3 REJECTED: a complete week with ZERO publications blocks PASS even when every other complete week meets 2+2 — the dead week appears at 0/0 and is judged FAILED", () => {
+    // W52 (Dec 21-27): ZERO rows of any kind — a dead publication-less
+    // week. W53 and 2027-W01: healthy 2 AR + 2 EN each. 100% success.
+    const rows = [
+      // W53 (Dec 28-Jan 3) complete: 2+2 published.
+      mk("2026-12-28T05:00:00Z", "ar"), mk("2026-12-29T22:00:00Z", "en"),
+      mk("2026-12-31T05:00:00Z", "ar"), mk("2027-01-01T22:00:00Z", "en"),
+      // 2027-W01 (Jan 4-10) complete: 2+2 published.
+      mk("2027-01-04T05:00:00Z", "ar"), mk("2027-01-06T22:00:00Z", "en"),
+      mk("2027-01-07T05:00:00Z", "ar"), mk("2027-01-09T22:00:00Z", "en"),
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z" });
+    expect(r.postFix.successPct).toBe(100); // the success axis is perfect
+    expect(r.verdict).not.toBe("PASS"); // yet the criterion must NOT pass
+    // THE GAP-3 REGRESSION PIN: the dead week is PRESENT and judged FAILED —
+    // it no longer vanishes from the evaluation.
+    const w52 = r.cadence.find((w) => w.week === "2026-W52");
+    expect(w52).toBeDefined();
+    expect(w52?.complete).toBe(true);
+    expect(w52?.en).toBe(0);
+    expect(w52?.ar).toBe(0);
+    expect(w52?.total).toBe(0);
+    expect(w52?.met).toBe(false); // zero publications = a FAILED week
+    expect(r.judgedWeeks).toBe(3); // W52 judged alongside the healthy weeks
+    expect(r.cadenceVerdict).toBe("NOT-MET");
+    expect(r.verdict).toBe("FAIL");
+  });
+
+  it("GAP 3 REJECTED (partials never materialized): even at close, only COMPLETE weeks are materialized — the partial head (W51) and tail (2027-W02) stay reported-only context", () => {
+    // Rows only in partial weeks + zero rows in every complete week.
+    const rows = [
+      mk("2026-12-18T22:10:00Z", "en"), // W51 partial (post-wall Friday slot)
+      mk("2027-01-11T22:10:00Z", "en"), mk("2027-01-13T22:10:00Z", "ar"), // 2027-W02 partial
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z" });
+    // The two partial weeks appear ONLY because they carry rows.
+    expect(r.cadence.find((w) => w.week === "2026-W51")?.complete).toBe(false);
+    expect(r.cadence.find((w) => w.week === "2027-W02")?.complete).toBe(false);
+    expect(r.cadence.find((w) => w.week === "2026-W51")?.met).toBeNull();
+    expect(r.cadence.find((w) => w.week === "2027-W02")?.met).toBeNull();
+    // Exactly the three complete weeks are judged (never the partials).
+    expect(r.judgedWeeks).toBe(3);
+    expect(r.cadence.length).toBe(5); // 3 materialized complete + 2 partial-with-rows
+    expect(r.verdict).toBe("FAIL");
+  });
+
+  it("GAP 3 mid-window: the Saturday reading grades the publication-less week — materialized 0/0 judged ✗ — while the criterion verdict stays honestly PENDING (§12.2)", () => {
+    // now = the FIRST scheduled Saturday reading 2026-12-26T07:10Z: W52's
+    // four slots have all fired (the last is EN Fri 22:00Z) and it has
+    // ZERO published rows. The reading must judge it, not lose it.
+    const rows = [mk("2026-12-18T22:10:00Z", "en")]; // W51 partial context only
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-26T07:10:00Z" });
+    const w52 = r.cadence.find((w) => w.week === "2026-W52");
+    expect(w52).toBeDefined(); // present at the reading that grades it
+    expect(w52?.complete).toBe(true);
+    expect(w52?.total).toBe(0);
+    expect(w52?.met).toBe(false);
+    expect(r.judgedWeeks).toBe(1);
+    expect(r.cadenceVerdict).toBe("PENDING"); // mid-window: never a cadence claim at close semantics
+    expect(r.verdict).toBe("PENDING"); // §12.2 — never claimed early
+  });
+
+  it("GAP 3 boundary honesty: a week that has not BEGUN is never pre-judged — absent before its Monday, materialized from its Monday", () => {
+    // Before the first in-window Monday (2026-12-21): nothing materialized.
+    const before = computeReading({ rows: [], baselineRows: [], aiJobs: [], nowIso: "2026-12-20T12:00:00Z" });
+    expect(before.cadence.length).toBe(0);
+    expect(before.judgedWeeks).toBe(0);
+    expect(before.verdict).toBe("PENDING");
+    // From its Monday 00:00Z the week exists (0/0, judged) even with zero rows.
+    const begun = computeReading({ rows: [], baselineRows: [], aiJobs: [], nowIso: "2026-12-21T12:00:00Z" });
+    const w52 = begun.cadence.find((w) => w.week === "2026-W52");
+    expect(w52).toBeDefined();
+    expect(w52?.complete).toBe(true);
+    expect(w52?.total).toBe(0);
+    expect(w52?.met).toBe(false);
+    expect(begun.judgedWeeks).toBe(1);
+    // W53/W01 (not yet begun) are NOT pre-judged.
+    expect(begun.cadence.find((w) => w.week === "2026-W53")).toBeUndefined();
+    expect(begun.cadence.find((w) => w.week === "2027-W01")).toBeUndefined();
+  });
+
+  it("GAP 3 VALID: the legitimate PASS path is untouched — with every complete week met 2+2 the materialization adds nothing (no phantom 0/0) and the criterion PASSes", () => {
+    const rows = [
+      mk("2026-12-21T05:00:00Z", "ar"), mk("2026-12-22T22:00:00Z", "en"),
+      mk("2026-12-24T05:00:00Z", "ar"), mk("2026-12-26T22:00:00Z", "en"),
+      mk("2026-12-28T05:00:00Z", "ar"), mk("2026-12-29T22:00:00Z", "en"),
+      mk("2026-12-31T05:00:00Z", "ar"), mk("2027-01-01T22:00:00Z", "en"),
+      mk("2027-01-04T05:00:00Z", "ar"), mk("2027-01-06T22:00:00Z", "en"),
+      mk("2027-01-07T05:00:00Z", "ar"), mk("2027-01-09T22:00:00Z", "en"),
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z" });
+    // Every complete week carries its own rows — materialization was a no-op.
+    expect(r.cadence.filter((w) => w.complete).every((w) => w.total > 0)).toBe(true);
+    expect(r.judgedWeeks).toBe(3);
+    expect(r.cadenceVerdict).toBe("MET");
+    expect(r.verdict).toBe("PASS");
+  });
+});
+
 describe("M2-5 render + retention contract", () => {
   it("renders the honest first-reading shape (baseline 20%, zero rows, PENDING)", () => {
     const r = computeReading({
@@ -549,7 +679,7 @@ describe("M2-5 render + retention contract", () => {
     expect(md).toContain("done 1 · failed 1");
   });
 
-  it("renders the hardened cadence law verbatim (M2-5-REVIEW): 2 Arabic + 2 English per complete week, never the total alone, and never PASS without complete weeks judged", () => {
+  it("renders the hardened cadence law verbatim (M2-5-REVIEW + M2-5-REVIEW2): 2+2 per language per complete week, never the total alone · never PASS without judged weeks · every complete week appears even at zero publications", () => {
     // A reading WITH cadence rows (the hardened cadence verdict line renders).
     const rows = [
       row({ created: "2026-12-22T22:00:00Z", status: "published", lang: "en" }),
@@ -563,6 +693,8 @@ describe("M2-5 render + retention contract", () => {
     expect(md).toContain("الأسبوع موفى فقط إذا بلغت كل لغة 2 عربية + 2 إنجليزية (لا الإجمالي وحده)");
     // The no-PASS-without-judged-weeks law (M2-5-REVIEW gap 2) — pinned verbatim.
     expect(md).toContain("ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة");
+    // The zero-publication-week law (M2-5-REVIEW2 gap 3) — pinned verbatim.
+    expect(md).toContain("وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات (أسبوع بلا منشورات أسبوع فاشل — لا يختفي من التقييم)");
   });
 
   it("retention caps at 8 sections — the 9th oldest is dropped", () => {

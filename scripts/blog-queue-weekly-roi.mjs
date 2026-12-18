@@ -53,6 +53,14 @@
  *     close the criterion verdict is NEVER PASS when ZERO complete weeks
  *     were judged — a cadence that was never measured cannot be claimed
  *     met (the vacuous-truth guard — SITE-REVIEW-M2-5-REVIEW gap 2).
+ *   EVERY complete ISO week inside the window APPEARS in the evaluation,
+ *     even with ZERO published articles — the week is materialized from its
+ *     Monday (once it has begun) with 0 EN + 0 AR and judged FAILED. Weeks
+ *     were previously created from published rows ONLY, so a whole
+ *     publication-less week could VANISH from the evaluation while other
+ *     weeks met the law and the criterion rendered a wrong PASS at close
+ *     (SITE-REVIEW-M2-5-REVIEW2 gap 3: a week that published nothing is a
+ *     failed week, never an absent week — لا يختفي أسبوع من التقييم).
  *   Failure categories classify the failed rows' error_message — the
  *     exact live taxonomy measured 2026-12-18 (see classifyFailureCategory).
  *
@@ -216,6 +224,23 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
     slot[lang] += 1;
     cadenceMap.set(wk, slot);
   }
+  // ── Zero-publication-week materialization (M2-5-REVIEW2 gap 3): weeks
+  //    built from published rows ONLY let a whole publication-less week
+  //    VANISH from the evaluation — other weeks met the law and the
+  //    criterion rendered a wrong PASS at close. Every COMPLETE ISO week
+  //    inside the window now appears in the evaluation even with ZERO
+  //    publications — materialized from its Monday (once begun: monday ≤
+  //    now, the same honesty calendar the with-rows weeks already follow)
+  //    with 0 EN + 0 AR, judged FAILED (0 < the 2+2 law). A week that
+  //    published nothing is a failed week, never an absent week. ──
+  const wallDow = new Date(wallMs).getUTCDay() || 7; // 1..7 = Mon..Sun
+  const firstWindowMondayMs = wallMs + ((8 - wallDow) % 7) * 86400000;
+  for (let m = firstWindowMondayMs; m + 7 * 86400000 <= windowEndMs; m += 7 * 86400000) {
+    if (m <= nowMs) {
+      const wk = isoWeekKey(new Date(m).toISOString());
+      if (!cadenceMap.has(wk)) cadenceMap.set(wk, { en: 0, ar: 0 });
+    }
+  }
   const cadence = [...cadenceMap.entries()]
     .map(([week, slot]) => {
       const mondayMs = isoWeekMondayMs(week);
@@ -243,7 +268,9 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
   //    PASS additionally requires ≥1 complete week judged inside the
   //    window: zero judged weeks means the cadence was never measured,
   //    and an unmeasured cadence can NEVER be claimed met — the vacuous
-  //    truth of [].every(...) is a bug, not a pass (M2-5-REVIEW gap 2). ──
+  //    truth of [].every(...) is a bug, not a pass (M2-5-REVIEW gap 2;
+  //    with gap 3 the materialization makes a judged-weeks-empty close
+  //    structurally impossible, the guard stays as defense in depth). ──
   const judgedWeeks = cadence.filter((w) => w.complete);
   const cadenceMet = judgedWeeks.length > 0 && judgedWeeks.every((w) => w.met);
   const successPct = pct(published.length, terminal);
@@ -371,7 +398,7 @@ export function renderReadingSection(r) {
       );
     }
     lines.push("");
-    lines.push(`حكم الوتيرة: **${r.cadenceVerdict}** (${r.judgedWeeks} أسبوع كامل داخل النافذة حُكم عليها) — أسبوع واحد = فتحات AR الاثنين+الخميس وEN الثلاثاء+الجمعة (قانون الوتيرة 2026-11-13)، والأسبوع موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (لا الإجمالي وحده)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة.`);
+    lines.push(`حكم الوتيرة: **${r.cadenceVerdict}** (${r.judgedWeeks} أسبوع كامل داخل النافذة حُكم عليها) — أسبوع واحد = فتحات AR الاثنين+الخميس وEN الثلاثاء+الجمعة (قانون الوتيرة 2026-11-13)، والأسبوع موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (لا الإجمالي وحده)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات (أسبوع بلا منشورات أسبوع فاشل — لا يختفي من التقييم).`);
   }
   lines.push("");
   lines.push(
@@ -409,7 +436,7 @@ const REPORT_HEADER = `# قراءة عائد طابور المدونة الأس�
 
 > **المنشأ:** أمر المالك 2026-12-18 «نفّذ البند التالي غير المنفّذ» — بند M2-5 من خطة \`docs/archive/SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15.md\`: «قياس العائد بعد الإصلاحات: قراءة \`/api/ai/queue-health\` أسبوعيًا».
 > **القناة:** سير عمل \`blog-queue-weekly-roi.yml\` (كل سبت 07:10 UTC بعد فتحة EN الجمعة 22:00Z وقبل AR الاثنين 05:00Z + \`workflow_dispatch\`) يشغّل \`scripts/blog-queue-weekly-roi.mjs\` — قراءة-فقط عبر PostgREST من \`blog_generation_queue\` و\`ai_jobs\` (نفس قناة \`db-blog-state-inspect\` ونفس بيانات لوحة \`/api/ai/queue-health\` — صفر أفعال كتابة).
-> **المعيار الأسمى (M2-5):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) + ${TARGET_ARTICLES_PER_WEEK} مقالات/أسبوع فعلًا — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. الأسبوع الكامل موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (الإجمالي وحده لا يكفي — إصلاح مراجعة M2-5)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة. **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
+> **المعيار الأسمى (M2-5):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) + ${TARGET_ARTICLES_PER_WEEK} مقالات/أسبوع فعلًا — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. الأسبوع الكامل موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (الإجمالي وحده لا يكفي — إصلاح مراجعة M2-5)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات — أسبوع بلا منشورات أسبوع فاشل لا يختفي من التقييم (إصلاح مراجعة M2-5 — الثغرة الثالثة). **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
 > **جدار الإصلاحات:** ${FIXES_WALL_ISO} — إصلاحات M2-2/M2-3/M2-4 (+مراجعتها) نُشرت كلها على الإنتاج 2026-12-18 وآخر صف قبلها 2026-12-17T23:47:10Z، وأول فتحة بعدها EN الجمعة 22:00Z.
 > **خط الأساس المرجعي:** آخر 40 صفًا قبل الجدار = 32 فاشلًا / 8 منشورة = 20% (مراجعة E-02، أعيد قياسها حيًّا بالقراءة الأولى 2026-12-18) — يُعاد احتسابه من نفس التجمع المجمد كل أسبوع.
 > **الاحتفاظ:** أحدث قراءة أولًا، 8 أقراء (القراءات الأقدم بتاريخ git).
