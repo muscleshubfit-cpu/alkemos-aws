@@ -11267,3 +11267,26 @@ Stage Summary:
 - Push status: pushed — كوميت المهمة 697b0d9 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 
+
+<!-- rotated 2026-12-18 by scripts/worklog_rotate.py (Phase 288, ARCH-REMEDIATION): 1 entries moved verbatim from worklog.md -->
+---
+Task ID: SEO-META-WORKOUT-PLANNER-2026-12-17
+Agent: Main (Z User)
+Task: أمر المالك بالمحادثة 2026-12-17: حسم تعارض مشكلات SEO Meta لـ/workout-planner مع خطة التحسين SITE-REVIEW ثم تدقيق ميتا شامل بالغتين وإصلاح الثابت منها واختبار ونشر وتحقق من HTML المنشور وتقرير نهائي بالمحادثة.
+
+Work Log:
+- (المصالحة أولًا §3.6-1b) STATE كان آخر متحقق cf6ded8 مقابل رأس main 697b0d91: بوابات دفعته الخمس خضراء بالـAPI (quality id 50085867234 · parity 50085867323 · guard/stale-refs 50085867601 · migration-audit 50085867519 · deploy 50085867838 بمكوناته وstate probes وSupabase Preview) وbuild-info الإنتاج=697b0d91 مطابق — معيار M2-1 الحي (سجل تشغيل بعد نقل الكرون) يبقى PENDING على فعل المالك الموثق (تثبيت سطر الكرون) — الرأس ليس مكسورًا فجاز بدء المهمة.
+- (حسم التعارض) البحث في خطة SITE-REVIEW كل بنودها (M0→M4) وخطة SEO-GEO وسجل تنفيذها وتقرير المراجعة المستقلة وتحقيق الانهيار: لا بند يغطي ميتا الصفحات — المراجعة المستقلة قاست «صفحات العينة» فقط (بتقريرها: ترويسات SEO لصفحات العينة) وأغفلت زوج workout-planner المشحون بتوسعة RESOURCES-UNIFY-INPLACE-USE 2026-12-11 بلا layout ميتا: لا تعارض ولا تكرار ولا تداخل.
+- (التحقق الأولي من المشكلات الثلاث) HTML المنشور بلا كاش: /workout-planner بلا canonical والعنوان مطابق حرفيًا لعنوان الرئيسية وog:url=https://alkemos.com — و/ar/workout-planner كذلك (عنوان موروث + بلا canonical + بلا og:url أصلًا) — مشكلة رابعة من نفس العائلة غير مبلغ بها.
+- (التدقيق الشامل — بناء إنتاج محلي next build/next start) 2,217 صفحة عامة (كل خرائط الموقع 2,215 + شجرة المسارات الثابتة EN/AR): الزوج المصاب فقط ولا شيء غيره (canonical ذاتي · og:url ذاتي · og:locale صحيح · hreflang متبادل · بلا تكرار وسوم · عناوين فريدة) — سكربت التدقيق محلي غير محفوظ بالمستودع (local-only, not preserved).
+- (عينة إنتاج قانونية §10: ≤30/نوع بلا cache-busting وتيرة ≤1.1ث) blog 30/160 · recipes 30/54 · affiliate-store 30/170 + 30 صفحة ثابتة تمثيلية EN/AR = 120 صفحة كلها سليمة (إجمالي طلبات الإنتاج بالجلسة ~127 من سقف 5K).
+- (الإصلاح) layout.tsx جديدان للزوج بنمط توأم meal-planner (سابقة FULL-SITE AUDIT FIX 2026-08-30): عنوان فريد (59 حرفًا EN ≤60 · 43 AR) + وصف ≤160 (140/139) + canonical مطلق ذاتي (ORGANIC-GROWTH-P1-F) + زوج hreflang en/ar/x-default متبادل + og:url/og:locale/og:image/twitter بالنمط — بلا أي مساس بأي صفحة أخرى أو وظيفة.
+- (الكناري) تثبيت الزوج في og-image-coverage (WIRED_SURFACES +2) وseo-meta-description-length (+2 صف) وtracker-titles-canonical-p1f (جرد IN_SCOPE 48→50 والعدّادات 24→25/25).
+- (الفحوص) tsc صفر · eslint صفر (التحذيران المسبقان نفساهما) · البطارية الكاملة 349 ملفًا/8,530 اختبارًا كلها خضراء (+2) · npx next build ناجح · إعادة التدقيق المحلي الشامل بعد الإصلاح: الزوج يحمل الميتا الصحيحة وصفر انحراف بالبقية.
+- (البوابات بعد التحديث التوثيقي) docs_parity ✓ · docs_audit ✓ · stale-refs ✓ · migration-audit صفر انحراف جديد.
+
+Stage Summary:
+- الحصيلة: زوج /workout-planner EN+AR يملك الآن ميتا كاملة صحيحة (canonical ذاتي · عنوان فريد · og:url ذاتي) بعد أن ورث هوية الرئيسية وشُن في sitemap-commercial بزوج hreflang — والتدقيق الشامل أثبت أن لا مشكلة ميتا أخرى بالموقع كله (2,217 محليًا + 120 عينة إنتاج).
+- التحقق بعد النشر (VERIFY-PUBLISHED): بوابات الدفعة بالـAPI + build-info + قياس الصفحتين على الإنتاج — يُنفذ بعد الدفع بذات الجلسة.
+- Push status: pushed — كوميت المهمة c7f2664 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
+
