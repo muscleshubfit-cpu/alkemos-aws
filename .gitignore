@@ -237,6 +237,8 @@ scripts/ai-providers/__pycache__/
 !/scripts/gsc-ar-weekly-report.py
 #   scripts/db-blog-state-inspect.mjs → READ-ONLY blog_posts state prober over raw PostgREST: target slugs in any language/publish state + published slug+language duplicate census + review_status census + 5 most-recently-updated rows (db-blog-state-inspect.yml, BLOG-CACHE-REFRESH 2026-10-21 — the row-level evidence channel for the owner's manual-edits/review staleness incident; hit the same /scripts/* blanket trap as the family — exception added in the same frame)
 !/scripts/db-blog-state-inspect.mjs
+#   scripts/blog-queue-weekly-roi.mjs → the SITE-REVIEW M2-5 weekly blog-queue ROI reading (owner order 2026-12-18 «نفّذ البند التالي غير المنفّذ»): read-only PostgREST census over blog_generation_queue + ai_jobs computing the post-fix publish-success rate vs the frozen 20% baseline, the live failure-category census (incl. the fixed M2-2/M2-3/M2-4 classes over their 14-day windows), and the 2-per-language weekly cadence — archived at docs/ai/blog-queue-weekly-roi.md; fired by blog-queue-weekly-roi.yml (Saturdays 07:10 UTC + dispatch). Hit the same /scripts/* blanket trap as the family (the d1ecef63 lesson: the canary imports the script by path, so the first push failed CI red with TS2307 while the script existed only on disk — exception added in the same M2-5 fixup frame)
+!/scripts/blog-queue-weekly-roi.mjs
 /skills/
 /tests/
 /examples/
