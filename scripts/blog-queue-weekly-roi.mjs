@@ -28,9 +28,11 @@
  *   - Honest red: exits 1 when the secrets are missing or a read fails;
  *     writes NO partial report on failure.
  *   - Verdict honesty (§12.2): the M2-5 criterion is PENDING until its
- *     4-week window closes — this script NEVER renders PASS early, and it
+ *     4-week window closes — this script NEVER renders PASS early, it
  *     never claims an unmeasured result (a zero-row window is reported
- *     as zero, not as success).
+ *     as zero, not as success), and at window close a PASS additionally
+ *     requires ≥1 complete week judged inside the window (zero judged
+ *     weeks ⇒ no cadence proof ⇒ FAIL, never PASS).
  *
  * Reading semantics (the pinned laws — exported for the canary):
  *   FIXES_WALL_ISO    = 2026-12-18T00:00:00Z. The M2-2/3/4 fixes all went
@@ -42,10 +44,15 @@
  *   TARGET_SUCCESS_PCT = 80 (≥80%, versus the measured 20% baseline).
  *   TARGET_ARTICLES_PER_WEEK = 4 total = 2 per language per week (the
  *     WEEKLY CADENCE law 2026-11-13: TWO slots per language per week,
- *     AR Mon+Thu · EN Tue+Fri).
+ *     AR Mon+Thu · EN Tue+Fri). A complete week is MET only when EACH
+ *     language reaches its 2 — the 4 total alone NEVER satisfies the law
+ *     (a 4-EN+0-AR week is a broken week — SITE-REVIEW-M2-5-REVIEW gap 1).
  *   Cadence is judged ONLY on complete ISO weeks that fall ENTIRELY inside
  *     the window; partial weeks are reported but never judged (an honest
- *     instrument never grades a week that has not finished).
+ *     instrument never grades a week that has not finished). And at window
+ *     close the criterion verdict is NEVER PASS when ZERO complete weeks
+ *     were judged — a cadence that was never measured cannot be claimed
+ *     met (the vacuous-truth guard — SITE-REVIEW-M2-5-REVIEW gap 2).
  *   Failure categories classify the failed rows' error_message — the
  *     exact live taxonomy measured 2026-12-18 (see classifyFailureCategory).
  *
@@ -197,7 +204,9 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
   // ── Weekly cadence: published rows per ISO week per language, over the
   //    weeks present in the fetched window (pre-fix weeks included as
   //    context). A week is JUDGED only when it is COMPLETE inside the
-  //    criterion window. ──
+  //    criterion window. A judged week is MET only when EACH language
+  //    reaches its per-language target (2 AR AND 2 EN — the 4 total
+  //    alone never satisfies the cadence law: M2-5-REVIEW gap 1). ──
   const cadenceMap = new Map(); // weekKey → {en, ar}
   for (const r of rows) {
     if (r.status !== "published") continue;
@@ -220,15 +229,23 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
         ...slot,
         total,
         complete,
-        met: complete ? total >= TARGET_ARTICLES_PER_WEEK : null,
+        // MET = both languages reach their 2 — never the 4 total alone
+        // (M2-5-REVIEW gap 1: the per-language weekly cadence law).
+        met: complete
+          ? slot.en >= TARGET_PER_LANG_PER_WEEK && slot.ar >= TARGET_PER_LANG_PER_WEEK
+          : null,
       };
     })
     .sort((a, b) => (a.week < b.week ? -1 : 1));
 
   // ── Criterion verdict — NEVER claimed early (§12.2): the verdict is
-  //    PENDING until the window closes, even at 100% success. ──
+  //    PENDING until the window closes, even at 100% success. At close,
+  //    PASS additionally requires ≥1 complete week judged inside the
+  //    window: zero judged weeks means the cadence was never measured,
+  //    and an unmeasured cadence can NEVER be claimed met — the vacuous
+  //    truth of [].every(...) is a bug, not a pass (M2-5-REVIEW gap 2). ──
   const judgedWeeks = cadence.filter((w) => w.complete);
-  const cadenceMet = judgedWeeks.every((w) => w.met);
+  const cadenceMet = judgedWeeks.length > 0 && judgedWeeks.every((w) => w.met);
   const successPct = pct(published.length, terminal);
   const windowClosed = nowMs >= windowEndMs;
   let verdict = "PENDING";
@@ -354,7 +371,7 @@ export function renderReadingSection(r) {
       );
     }
     lines.push("");
-    lines.push(`حكم الوتيرة: **${r.cadenceVerdict}** (${r.judgedWeeks} أسبوع كامل داخل النافذة حُكم عليها) — أسبوع واحد = فتحات AR الاثنين+الخميس وEN الثلاثاء+الجمعة (قانون الوتيرة 2026-11-13).`);
+    lines.push(`حكم الوتيرة: **${r.cadenceVerdict}** (${r.judgedWeeks} أسبوع كامل داخل النافذة حُكم عليها) — أسبوع واحد = فتحات AR الاثنين+الخميس وEN الثلاثاء+الجمعة (قانون الوتيرة 2026-11-13)، والأسبوع موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (لا الإجمالي وحده)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة.`);
   }
   lines.push("");
   lines.push(
@@ -392,7 +409,7 @@ const REPORT_HEADER = `# قراءة عائد طابور المدونة الأس�
 
 > **المنشأ:** أمر المالك 2026-12-18 «نفّذ البند التالي غير المنفّذ» — بند M2-5 من خطة \`docs/archive/SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15.md\`: «قياس العائد بعد الإصلاحات: قراءة \`/api/ai/queue-health\` أسبوعيًا».
 > **القناة:** سير عمل \`blog-queue-weekly-roi.yml\` (كل سبت 07:10 UTC بعد فتحة EN الجمعة 22:00Z وقبل AR الاثنين 05:00Z + \`workflow_dispatch\`) يشغّل \`scripts/blog-queue-weekly-roi.mjs\` — قراءة-فقط عبر PostgREST من \`blog_generation_queue\` و\`ai_jobs\` (نفس قناة \`db-blog-state-inspect\` ونفس بيانات لوحة \`/api/ai/queue-health\` — صفر أفعال كتابة).
-> **المعيار الأسمى (M2-5):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) + ${TARGET_ARTICLES_PER_WEEK} مقالات/أسبوع فعلًا — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
+> **المعيار الأسمى (M2-5):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) + ${TARGET_ARTICLES_PER_WEEK} مقالات/أسبوع فعلًا — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. الأسبوع الكامل موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (الإجمالي وحده لا يكفي — إصلاح مراجعة M2-5)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة. **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
 > **جدار الإصلاحات:** ${FIXES_WALL_ISO} — إصلاحات M2-2/M2-3/M2-4 (+مراجعتها) نُشرت كلها على الإنتاج 2026-12-18 وآخر صف قبلها 2026-12-17T23:47:10Z، وأول فتحة بعدها EN الجمعة 22:00Z.
 > **خط الأساس المرجعي:** آخر 40 صفًا قبل الجدار = 32 فاشلًا / 8 منشورة = 20% (مراجعة E-02، أعيد قياسها حيًّا بالقراءة الأولى 2026-12-18) — يُعاد احتسابه من نفس التجمع المجمد كل أسبوع.
 > **الاحتفاظ:** أحدث قراءة أولًا، 8 أقراء (القراءات الأقدم بتاريخ git).

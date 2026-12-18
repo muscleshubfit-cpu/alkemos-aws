@@ -25,7 +25,10 @@ import { resolve } from "node:path";
  *      db-blog-state-inspect secrets (zero new secrets).
  *   3. HONEST VERDICT (§12.2) — the criterion NEVER renders PASS before
  *      the window closes, even at 100% measured success; a zero-row
- *      window renders 0/—, not success.
+ *      window renders 0/—, not success; and at window close a PASS
+ *      additionally requires ≥1 complete week judged inside the window
+ *      (zero judged weeks ⇒ FAIL, never PASS — the M2-5-REVIEW gap 2
+ *      vacuous-truth guard).
  *   4. FAILURE TAXONOMY — the classify rules pin the EXACT live
  *      error_message shapes measured read-only 2026-12-18 (FAQ count ·
  *      p5 prose-words short · p2 empty/short · review JSON · review
@@ -34,8 +37,11 @@ import { resolve } from "node:path";
  *      (M2-3 owns BOTH short classes).
  *   5. ISO-WEEK CALENDAR — cadence buckets are calendar-verified at the
  *      2026 53-week boundary (2026-12-28 → 2026-W53, 2027-01-04 →
- *      2027-W01), and a week is JUDGED only when COMPLETE inside the
- *      window (partials reported, never graded).
+ *      2027-W01), a week is JUDGED only when COMPLETE inside the
+ *      window (partials reported, never graded), and a judged week is
+ *      MET only when EACH language reaches its 2 — the 4 total alone
+ *      never satisfies the cadence law (the M2-5-REVIEW gap 1 fix:
+ *      2 Arabic AND 2 English per complete week, not any 4).
  *   6. WORKFLOW CONTRACT — Saturday 07:10 UTC (after the Friday EN 22:00
  *      slot, before Monday AR 05:00, off the daily grid and off the
  *      existing Saturday 03:17/03:30 slots), dispatch, GITHUB_TOKEN stays
@@ -294,9 +300,9 @@ describe("M2-5 computeReading — the honest instrument (pure, real law)", () =>
     expect(w51?.met).toBeNull();
   });
 
-  it("PASS at window close: ≥80% success AND every complete week ≥4 articles", () => {
+  it("PASS at window close: ≥80% success AND every complete week 2 Arabic + 2 English (the per-language cadence law)", () => {
     // Three complete judged weeks (W52, W01, W02), 12 published / 0 failed
-    // = 100% ≥ 80 and every judged week at exactly 4 articles.
+    // = 100% ≥ 80 and every judged week reaches 2 AR + 2 EN (its 4).
     const mk = (day: string, lang: string) =>
       row({ created: day, status: "published", lang });
     const rows = [
@@ -320,6 +326,8 @@ describe("M2-5 computeReading — the honest instrument (pure, real law)", () =>
     expect(r.weeksElapsed).toBe(4);
     expect(r.judgedWeeks).toBe(3); // W52, W01, W02 — the partials never judged
     expect(r.cadenceVerdict).toBe("MET");
+    // The PASS path is per-language: every judged week is exactly 2 AR + 2 EN.
+    expect(r.cadence.filter((w) => w.complete).every((w) => w.en === 2 && w.ar === 2)).toBe(true);
   });
 
   it("FAIL paths: success <80% OR any complete week <4 articles", () => {
@@ -398,6 +406,132 @@ describe("M2-5 computeReading — the honest instrument (pure, real law)", () =>
   });
 });
 
+describe("M2-5-REVIEW regression — the two independent-review gaps (owner order 2026-12-18)", () => {
+  // GAP 1 — «فرض 2 عربية + 2 إنجليزية أسبوعيًا، وليس الاكتفاء بإجمالي 4»:
+  // a complete week whose 4 articles are all ONE language (or 3+1) is a
+  // broken week under the 2026-11-13 cadence law, and it must NEVER pass.
+  const mk = (day: string, lang: string) => row({ created: day, status: "published", lang });
+
+  it("GAP 1 REJECTED: a complete week of 4 EN + 0 AR is NOT met — the 4 total alone never satisfies the cadence law", () => {
+    const rows = [
+      // W52 (Dec 21-27): four published — ALL English, zero Arabic.
+      mk("2026-12-22T22:00:00Z", "en"), mk("2026-12-23T22:00:00Z", "en"),
+      mk("2026-12-25T22:00:00Z", "en"), mk("2026-12-26T22:00:00Z", "en"),
+      // W53 + W01: healthy 2/2 weeks.
+      mk("2026-12-28T05:00:00Z", "ar"), mk("2026-12-29T22:00:00Z", "en"),
+      mk("2026-12-31T05:00:00Z", "ar"), mk("2027-01-01T22:00:00Z", "en"),
+      mk("2027-01-04T05:00:00Z", "ar"), mk("2027-01-06T22:00:00Z", "en"),
+      mk("2027-01-07T05:00:00Z", "ar"), mk("2027-01-08T22:00:00Z", "en"),
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z" });
+    const w52 = r.cadence.find((w) => w.week === "2026-W52");
+    expect(w52?.complete).toBe(true);
+    expect(w52?.total).toBe(4); // total alone would have satisfied the OLD law
+    expect(w52?.en).toBe(4);
+    expect(w52?.ar).toBe(0);
+    expect(w52?.met).toBe(false); // THE GAP-1 REGRESSION PIN
+    // 100% publish success still FAILS the criterion: cadence NOT-MET.
+    expect(r.postFix.successPct).toBe(100);
+    expect(r.cadenceVerdict).toBe("NOT-MET");
+    expect(r.verdict).toBe("FAIL");
+    expect(r.verdict).not.toBe("PASS");
+  });
+
+  it("GAP 1 REJECTED (symmetric + partial skew): 4 AR + 0 EN not met; 3 EN + 1 AR not met (total 4 is not the law)", () => {
+    const weekOf = (days: Array<[number, string]>) =>
+      days.map(([d, lang]) => mk(`2026-12-2${d}T12:00:00Z`, lang)); // W52 = Dec 21-27
+    // 4 AR + 0 EN: the mirror of the EN-only broken week.
+    const rAr = computeReading({
+      rows: weekOf([[1, "ar"], [2, "ar"], [3, "ar"], [4, "ar"]]),
+      baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z",
+    });
+    const wAr = rAr.cadence.find((w) => w.week === "2026-W52");
+    expect(wAr?.total).toBe(4);
+    expect(wAr?.met).toBe(false);
+    expect(rAr.cadenceVerdict).toBe("NOT-MET");
+    expect(rAr.verdict).toBe("FAIL");
+    // 3 EN + 1 AR: still a broken week — the AR side reached only 1.
+    const rMix = computeReading({
+      rows: weekOf([[1, "en"], [2, "en"], [3, "ar"], [4, "en"]]),
+      baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z",
+    });
+    const wMix = rMix.cadence.find((w) => w.week === "2026-W52");
+    expect(wMix?.total).toBe(4);
+    expect(wMix?.en).toBe(3);
+    expect(wMix?.ar).toBe(1);
+    expect(wMix?.met).toBe(false);
+    expect(rMix.verdict).toBe("FAIL");
+  });
+
+  it("GAP 1 VALID weeks: exactly 2+2 met; 3+2 met; 1+3 NOT met — the per-language boundary itself", () => {
+    const weekOf = (days: Array<[number, string]>) =>
+      days.map(([d, lang]) => mk(`2026-12-2${d}T12:00:00Z`, lang)); // W52 = Dec 21-27
+    const t = (days: Array<[number, string]>) =>
+      computeReading({
+        rows: weekOf(days),
+        baselineRows: [], aiJobs: [],
+        nowIso: "2027-01-16T00:00:00Z",
+      }).cadence.find((w) => w.week === "2026-W52");
+    // Exactly the law: 2 Arabic + 2 English.
+    expect(t([[1, "ar"], [2, "en"], [3, "ar"], [4, "en"]])?.met).toBe(true);
+    // Above the law on both sides: 3 AR + 2 EN.
+    expect(t([[1, "ar"], [2, "en"], [3, "ar"], [4, "ar"], [5, "en"]])?.met).toBe(true);
+    // 2 AR + 3 EN — the EN side over-delivers, both sides ≥ 2.
+    expect(t([[1, "ar"], [2, "en"], [3, "ar"], [4, "en"], [5, "en"]])?.met).toBe(true);
+    // 1 AR + 3 EN: the AR side is short → broken week.
+    expect(t([[1, "ar"], [2, "en"], [3, "en"], [4, "en"]])?.met).toBe(false);
+  });
+
+  // GAP 2 — «منع إصدار PASS إذا لم توجد أسابيع مكتملة خضعت للتقييم»:
+  // [].every(...) is vacuously true; the OLD code let a window close with
+  // ZERO judged complete weeks + ≥80% success render PASS. It must not.
+  it("GAP 2 REJECTED: window closed, 100% success, ZERO complete weeks judged → NEVER PASS (verdict FAIL, cadence NO-COMPLETE-WEEKS)", () => {
+    const rows = [
+      // All published rows land in PARTIAL weeks only: W51 (its Monday
+      // precedes the fixes wall) and 2027-W02 (its Sunday exceeds the
+      // 2027-01-15 window end). Every row is post-fix (≥ the wall), so the
+      // success rate is real — but no complete week was ever judged.
+      mk("2026-12-18T22:10:00Z", "en"), // W51 partial (post-wall Friday slot)
+      mk("2027-01-11T22:10:00Z", "en"), // W02 partial
+      mk("2027-01-12T22:10:00Z", "ar"),
+      mk("2027-01-13T22:10:00Z", "en"),
+      mk("2027-01-14T22:10:00Z", "ar"),
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z" });
+    expect(r.weeksElapsed).toBe(4); // the window HAS closed
+    expect(r.postFix.successPct).toBe(100); // the success axis alone looks perfect
+    expect(r.judgedWeeks).toBe(0); // and yet NOTHING was ever judged
+    expect(r.cadenceVerdict).toBe("NO-COMPLETE-WEEKS");
+    expect(r.verdict).toBe("FAIL"); // THE GAP-2 REGRESSION PIN
+    expect(r.verdict).not.toBe("PASS");
+  });
+
+  it("GAP 2 guard is live even at 100%: the vacuous-truth [].every(...) path can never produce PASS — checked at every in-window poll too", () => {
+    // Mid-window (week 1): zero judged weeks so far stays PENDING (never
+    // PASS — §12.2 — and never a cadence claim).
+    const rows = [mk("2026-12-18T22:10:00Z", "en")];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-20T12:00:00Z" });
+    expect(r.judgedWeeks).toBe(0);
+    expect(r.verdict).toBe("PENDING");
+    expect(r.cadenceVerdict).toBe("PENDING");
+  });
+
+  it("GAP 2 VALID: with judged complete weeks all 2/2, window close still PASSes — the guard blocks ONLY the zero-judged path", () => {
+    const rows = [
+      mk("2026-12-21T05:00:00Z", "ar"), mk("2026-12-22T22:00:00Z", "en"),
+      mk("2026-12-24T05:00:00Z", "ar"), mk("2026-12-26T22:00:00Z", "en"),
+      mk("2026-12-28T05:00:00Z", "ar"), mk("2026-12-29T22:00:00Z", "en"),
+      mk("2026-12-31T05:00:00Z", "ar"), mk("2027-01-01T22:00:00Z", "en"),
+      mk("2027-01-04T05:00:00Z", "ar"), mk("2027-01-06T22:00:00Z", "en"),
+      mk("2027-01-07T05:00:00Z", "ar"), mk("2027-01-08T22:00:00Z", "en"),
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2027-01-16T00:00:00Z" });
+    expect(r.judgedWeeks).toBe(3);
+    expect(r.cadenceVerdict).toBe("MET");
+    expect(r.verdict).toBe("PASS");
+  });
+});
+
 describe("M2-5 render + retention contract", () => {
   it("renders the honest first-reading shape (baseline 20%, zero rows, PENDING)", () => {
     const r = computeReading({
@@ -413,6 +547,22 @@ describe("M2-5 render + retention contract", () => {
     expect(md).toContain("— (لا صفوف نهائية بعد)");
     expect(md).toContain("ai_jobs");
     expect(md).toContain("done 1 · failed 1");
+  });
+
+  it("renders the hardened cadence law verbatim (M2-5-REVIEW): 2 Arabic + 2 English per complete week, never the total alone, and never PASS without complete weeks judged", () => {
+    // A reading WITH cadence rows (the hardened cadence verdict line renders).
+    const rows = [
+      row({ created: "2026-12-22T22:00:00Z", status: "published", lang: "en" }),
+      row({ created: "2026-12-26T22:00:00Z", status: "published", lang: "en" }),
+      row({ created: "2026-12-24T05:00:00Z", status: "published", lang: "ar" }),
+      row({ created: "2026-12-21T05:00:00Z", status: "published", lang: "ar" }),
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-28T12:00:00Z" });
+    const md = renderReadingSection(r);
+    // The per-language law sentence (M2-5-REVIEW gap 1) — pinned verbatim.
+    expect(md).toContain("الأسبوع موفى فقط إذا بلغت كل لغة 2 عربية + 2 إنجليزية (لا الإجمالي وحده)");
+    // The no-PASS-without-judged-weeks law (M2-5-REVIEW gap 2) — pinned verbatim.
+    expect(md).toContain("ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة");
   });
 
   it("retention caps at 8 sections — the 9th oldest is dropped", () => {
