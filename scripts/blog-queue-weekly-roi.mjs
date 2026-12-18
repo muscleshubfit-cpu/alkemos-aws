@@ -61,6 +61,18 @@
  *     weeks met the law and the criterion rendered a wrong PASS at close
  *     (SITE-REVIEW-M2-5-REVIEW2 gap 3: a week that published nothing is a
  *     failed week, never an absent week — لا يختفي أسبوع من التقييم).
+ *   A week is JUDGED only at/after its FOUR publication slots have all
+ *     completed by reading time (M2-5-REVIEW3 2026-12-18 — the leftover
+ *     note on the 42e0efb1 independent review): the week's last fire is
+ *     EN Friday 22:00 UTC and a slot's article is expected ≤90 min after
+ *     its hour (the SCHEDULE HEALTH / Phase-171 grace), so the week's slot
+ *     cycle closes Friday 23:30 UTC. A MANUAL mid-week workflow_dispatch
+ *     therefore REPORTS the running week (counts as read, in-progress
+ *     context) but NEVER grades it — an incomplete reading must never
+ *     render an early failure verdict for a week whose Thursday/Friday
+ *     slots have not fired yet. The scheduled Saturday 07:10 UTC reading
+ *     sits past the cycle close by design, so it still grades (closes) the
+ *     week — the weekly closure semantics are untouched.
  *   Failure categories classify the failed rows' error_message — the
  *     exact live taxonomy measured 2026-12-18 (see classifyFailureCategory).
  *
@@ -90,6 +102,21 @@ export const RETENTION_SECTIONS = 8;
 export const REPORT_PATH = "docs/ai/blog-queue-weekly-roi.md";
 export const MARKER_START = "<!-- AUTO-WEEKLY-START -->";
 export const MARKER_END = "<!-- AUTO-WEEKLY-END -->";
+
+// ── The judgment-timing laws (M2-5-REVIEW3 2026-12-18 — the manual
+//    mid-week dispatch guard). The slot calendar is the pinned weekly
+//    cadence law 2026-11-13 (blog-post-ar.yml `0 5 * * 1,4` ·
+//    blog-post-en.yml `0 22 * * 2,5`), and the 90-min grace is the
+//    SCHEDULE HEALTH law's own slot expectation (Phase-171: "the latest
+//    is EN Fri 23:30 UTC"). ──
+/** The ISO week's LAST publication slot: EN Friday 22:00 UTC — this many
+ * ms after the week's Monday 00:00Z (AR Mon+Thu 05:00Z · EN Tue+Fri
+ * 22:00Z — the Friday EN slot is the week's last fire). */
+export const WEEK_LAST_SLOT_OFFSET_MS = 4 * 86400000 + 22 * 3600000;
+/** A slot's article is expected ≤90 min after its hour (the SCHEDULE
+ * HEALTH law) — a week's four-slot cycle counts as CLOSED only past this
+ * grace (the last close: EN Friday 22:00Z + 90 min = Friday 23:30 UTC). */
+export const SLOT_COMPLETION_GRACE_MS = 90 * 60 * 1000;
 
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -248,15 +275,32 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
         mondayMs !== null &&
         mondayMs >= wallMs &&
         mondayMs + 7 * 86400000 <= windowEndMs;
+      // ── The judgment-timing gate (M2-5-REVIEW3): a week is graded only
+      //    once its four publication slots have ALL completed by reading
+      //    time — the last fire is EN Friday 22:00Z + the 90-min slot
+      //    grace, so the cycle closes Friday 23:30Z. A manual mid-week
+      //    dispatch reads the running week mid-cycle: it is REPORTED
+      //    (counts as read, in-progress context) but NEVER graded — an
+      //    incomplete reading never renders an early failure verdict for
+      //    a week whose Thursday/Friday slots have not fired. The
+      //    scheduled Saturday 07:10Z reading sits past the cycle close by
+      //    design and still grades the week it closes. ──
+      const slotsClosed =
+        mondayMs !== null &&
+        mondayMs + WEEK_LAST_SLOT_OFFSET_MS + SLOT_COMPLETION_GRACE_MS <= nowMs;
+      const judged = complete && slotsClosed;
       const total = slot.en + slot.ar;
       return {
         week,
         ...slot,
         total,
         complete,
+        slotsClosed,
+        judged,
         // MET = both languages reach their 2 — never the 4 total alone
-        // (M2-5-REVIEW gap 1: the per-language weekly cadence law).
-        met: complete
+        // (M2-5-REVIEW gap 1) — and ONLY a judged week is ever graded
+        // (the M2-5-REVIEW3 judgment-timing gate).
+        met: judged
           ? slot.en >= TARGET_PER_LANG_PER_WEEK && slot.ar >= TARGET_PER_LANG_PER_WEEK
           : null,
       };
@@ -270,8 +314,10 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
   //    and an unmeasured cadence can NEVER be claimed met — the vacuous
   //    truth of [].every(...) is a bug, not a pass (M2-5-REVIEW gap 2;
   //    with gap 3 the materialization makes a judged-weeks-empty close
-  //    structurally impossible, the guard stays as defense in depth). ──
-  const judgedWeeks = cadence.filter((w) => w.complete);
+  //    structurally impossible, the guard stays as defense in depth —
+  //    and with M2-5-REVIEW3 a mid-week manual reading judges zero
+  //    weeks but never issues an early verdict: PENDING, honestly). ──
+  const judgedWeeks = cadence.filter((w) => w.judged);
   const cadenceMet = judgedWeeks.length > 0 && judgedWeeks.every((w) => w.met);
   const successPct = pct(published.length, terminal);
   const windowClosed = nowMs >= windowEndMs;
@@ -393,12 +439,23 @@ export function renderReadingSection(r) {
     lines.push(`| أسبوع ISO | EN | AR | إجمالي | داخل النافذة | حكم |`);
     lines.push(`|---|---|---|---|---|---|`);
     for (const w of r.cadence) {
+      // M2-5-REVIEW3: an unjudged complete-in-window week is mid-cycle —
+      // the deferred judgment is named, never a silent ✗ from an
+      // incomplete reading.
+      const verdictCell =
+        w.met === null
+          ? w.complete
+            ? "— (فتحات الأسبوع جارية)"
+            : "—"
+          : w.met
+            ? "✓"
+            : "✗";
       lines.push(
-        `| ${w.week} | ${w.en} | ${w.ar} | ${w.total} | ${w.complete ? "كامل" : "جزئي/سياق"} | ${w.met === null ? "—" : w.met ? "✓" : "✗"} |`,
+        `| ${w.week} | ${w.en} | ${w.ar} | ${w.total} | ${w.complete ? "كامل" : "جزئي/سياق"} | ${verdictCell} |`,
       );
     }
     lines.push("");
-    lines.push(`حكم الوتيرة: **${r.cadenceVerdict}** (${r.judgedWeeks} أسبوع كامل داخل النافذة حُكم عليها) — أسبوع واحد = فتحات AR الاثنين+الخميس وEN الثلاثاء+الجمعة (قانون الوتيرة 2026-11-13)، والأسبوع موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (لا الإجمالي وحده)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات (أسبوع بلا منشورات أسبوع فاشل — لا يختفي من التقييم).`);
+    lines.push(`حكم الوتيرة: **${r.cadenceVerdict}** (${r.judgedWeeks} أسبوع كامل داخل النافذة حُكم عليها) — أسبوع واحد = فتحات AR الاثنين+الخميس وEN الثلاثاء+الجمعة (قانون الوتيرة 2026-11-13)، والأسبوع موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (لا الإجمالي وحده)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات (أسبوع بلا منشورات أسبوع فاشل — لا يختفي من التقييم)، ولا يُحكم على أسبوع قبل اكتمال فتحات نشره الأربع (آخرها EN الجمعة 22:00Z + مهلة 90 دقيقة) — فالتشغيل اليدوي workflow_dispatch وسط الأسبوع يعرض الأسبوع الجاري بفتحاته الجارية بلا أي حكم، ولا يصدر حكم فشل مبكرًا عن قراءة غير مكتملة، والقراءة السبتية 07:10Z تغلق الأسبوع بتصميمها (إصلاح مراجعة M2-5 الرابعة).`);
   }
   lines.push("");
   lines.push(
@@ -436,7 +493,7 @@ const REPORT_HEADER = `# قراءة عائد طابور المدونة الأس�
 
 > **المنشأ:** أمر المالك 2026-12-18 «نفّذ البند التالي غير المنفّذ» — بند M2-5 من خطة \`docs/archive/SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15.md\`: «قياس العائد بعد الإصلاحات: قراءة \`/api/ai/queue-health\` أسبوعيًا».
 > **القناة:** سير عمل \`blog-queue-weekly-roi.yml\` (كل سبت 07:10 UTC بعد فتحة EN الجمعة 22:00Z وقبل AR الاثنين 05:00Z + \`workflow_dispatch\`) يشغّل \`scripts/blog-queue-weekly-roi.mjs\` — قراءة-فقط عبر PostgREST من \`blog_generation_queue\` و\`ai_jobs\` (نفس قناة \`db-blog-state-inspect\` ونفس بيانات لوحة \`/api/ai/queue-health\` — صفر أفعال كتابة).
-> **المعيار الأسمى (M2-5):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) + ${TARGET_ARTICLES_PER_WEEK} مقالات/أسبوع فعلًا — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. الأسبوع الكامل موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (الإجمالي وحده لا يكفي — إصلاح مراجعة M2-5)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات — أسبوع بلا منشورات أسبوع فاشل لا يختفي من التقييم (إصلاح مراجعة M2-5 — الثغرة الثالثة). **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
+> **المعيار الأسمى (M2-5):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) + ${TARGET_ARTICLES_PER_WEEK} مقالات/أسبوع فعلًا — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. الأسبوع الكامل موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (الإجمالي وحده لا يكفي — إصلاح مراجعة M2-5)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات — أسبوع بلا منشورات أسبوع فاشل لا يختفي من التقييم (إصلاح مراجعة M2-5 — الثغرة الثالثة)، ولا يُحكم على أسبوع قبل اكتمال فتحات نشره الأربع (آخرها EN الجمعة 22:00Z + مهلة 90 دقيقة — إصلاح مراجعة M2-5 الرابعة: التشغيل اليدوي وسط الأسبوع لا يصدر حكم فشل مبكرًا عن قراءة غير مكتملة). **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
 > **جدار الإصلاحات:** ${FIXES_WALL_ISO} — إصلاحات M2-2/M2-3/M2-4 (+مراجعتها) نُشرت كلها على الإنتاج 2026-12-18 وآخر صف قبلها 2026-12-17T23:47:10Z، وأول فتحة بعدها EN الجمعة 22:00Z.
 > **خط الأساس المرجعي:** آخر 40 صفًا قبل الجدار = 32 فاشلًا / 8 منشورة = 20% (مراجعة E-02، أعيد قياسها حيًّا بالقراءة الأولى 2026-12-18) — يُعاد احتسابه من نفس التجمع المجمد كل أسبوع.
 > **الاحتفاظ:** أحدث قراءة أولًا، 8 أقراء (القراءات الأقدم بتاريخ git).

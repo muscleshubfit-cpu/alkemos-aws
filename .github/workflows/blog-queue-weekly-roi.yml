@@ -32,8 +32,14 @@
 #     first slot of the next week (AR Mon 05:00 UTC), off the daily grid
 #     (03:47/05:30/05:45/06:00/06:10/06:30/06:47) and off the existing
 #     Saturday slots (03:17/03:30) — so every reading covers exactly the
-#     week's completed slots. The 4-week criterion verdict is computed by
-#     the script and stays PENDING until the window closes (§12.2).
+#     week's completed slots. A manual workflow_dispatch fired MID-WEEK
+#     reads the running week as in-progress context only ("فتحات جارية"):
+#     the script never grades a week before its four slots have completed
+#     (last fire EN Fri 22:00 UTC + the 90-min slot grace = cycle close
+#     Fri 23:30 UTC — the M2-5-REVIEW3 2026-12-18 guard), so no early
+#     failure verdict is ever rendered from an incomplete reading. The
+#     4-week criterion verdict is computed by the script and stays
+#     PENDING until the window closes (§12.2).
 #
 # FAILURE POSTURE: honest red. A failed Supabase read fails the run with
 # the PostgREST message and writes NO partial report. Docs-only pushes

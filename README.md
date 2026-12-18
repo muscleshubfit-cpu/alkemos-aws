@@ -1335,7 +1335,14 @@ complete ISO week inside the window appears in the evaluation even with
 ZERO publications — a publication-less week is materialized at 0/0 and
 judged failed, never vanished (the same review's third gap, closed
 2026-12-18: a week that published nothing is a failed week, not an
-absent week).
+absent week), and a week is never graded before its four publication
+slots have completed by reading time — the last fire is EN Friday 22:00
+UTC plus the 90-minute slot grace (cycle close Friday 23:30 UTC), so a
+manual mid-week workflow_dispatch reports the running week as
+in-progress context ("slots running") and never renders an early
+failure verdict from an incomplete reading, while the Saturday 07:10 UTC
+reading still grades (closes) its week by design (the same review's
+fourth note, closed 2026-12-18).
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its

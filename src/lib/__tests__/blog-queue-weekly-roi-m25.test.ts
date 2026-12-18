@@ -56,6 +56,17 @@ import { resolve } from "node:path";
  *      GIT-IDENTITY law email on the automated weekly push.
  *   7. LOG CONTRACT — markers, retention cap, and the registry rows that
  *      keep the docs gates green (CI_GATES workflow table + docs/README).
+ *   8. JUDGMENT TIMING (M2-5-REVIEW3 2026-12-18 — the leftover note on
+ *      the 42e0efb1 independent review) — a week is graded ONLY at/after
+ *      its four publication slots have all completed by reading time: the
+ *      week's last fire is EN Friday 22:00 UTC (WEEK_LAST_SLOT_OFFSET_MS)
+ *      plus the 90-minute slot grace (SLOT_COMPLETION_GRACE_MS — the
+ *      Phase-171 law: the latest grace end is EN Fri 23:30 UTC), so a
+ *      MANUAL mid-week workflow_dispatch reports the running week as
+ *      in-progress context (فتحات جارية) and never renders an early
+ *      failure verdict from an incomplete reading — while the scheduled
+ *      Saturday 07:10 UTC reading still grades (closes) its week by
+ *      design, and every previous REVIEW/REVIEW2 guard stays intact.
  *
  * The behavioral pins IMPORT THE ACTUAL SHIPPED LAW from the .mjs (the
  * pure exported functions — entry-guarded, so importing them triggers no
@@ -87,6 +98,8 @@ import {
   RETENTION_SECTIONS,
   MARKER_START,
   MARKER_END,
+  WEEK_LAST_SLOT_OFFSET_MS,
+  SLOT_COMPLETION_GRACE_MS,
   classifyFailureCategory,
   M2_CLASS_TO_CATEGORIES,
   isoWeekKey,
@@ -625,20 +638,25 @@ describe("M2-5-REVIEW2 regression — the third independent-review gap (owner or
     expect(r.verdict).toBe("PENDING"); // §12.2 — never claimed early
   });
 
-  it("GAP 3 boundary honesty: a week that has not BEGUN is never pre-judged — absent before its Monday, materialized from its Monday", () => {
+  it("GAP 3 boundary honesty (strengthened by gap 4): a week that has not BEGUN is never pre-judged — absent before its Monday, materialized from its Monday, and its judgment itself waits for the slot cycle", () => {
     // Before the first in-window Monday (2026-12-21): nothing materialized.
     const before = computeReading({ rows: [], baselineRows: [], aiJobs: [], nowIso: "2026-12-20T12:00:00Z" });
     expect(before.cadence.length).toBe(0);
     expect(before.judgedWeeks).toBe(0);
     expect(before.verdict).toBe("PENDING");
-    // From its Monday 00:00Z the week exists (0/0, judged) even with zero rows.
+    // From its Monday 00:00Z the week EXISTS (0/0, present) even with zero
+    // rows — but (the M2-5-REVIEW3 strengthening of this pin) it is NOT
+    // graded yet: its Thursday/Friday slots have not fired, so met stays
+    // null and the judgment waits for the cycle close (pinned in the
+    // REVIEW3 block below — the same supersede precedent gap 3 itself
+    // applied to the old gap-2 pin).
     const begun = computeReading({ rows: [], baselineRows: [], aiJobs: [], nowIso: "2026-12-21T12:00:00Z" });
     const w52 = begun.cadence.find((w) => w.week === "2026-W52");
     expect(w52).toBeDefined();
     expect(w52?.complete).toBe(true);
     expect(w52?.total).toBe(0);
-    expect(w52?.met).toBe(false);
-    expect(begun.judgedWeeks).toBe(1);
+    expect(w52?.met).toBeNull(); // judged:false mid-cycle — never a false early ✗
+    expect(begun.judgedWeeks).toBe(0);
     // W53/W01 (not yet begun) are NOT pre-judged.
     expect(begun.cadence.find((w) => w.week === "2026-W53")).toBeUndefined();
     expect(begun.cadence.find((w) => w.week === "2027-W01")).toBeUndefined();
@@ -659,6 +677,111 @@ describe("M2-5-REVIEW2 regression — the third independent-review gap (owner or
     expect(r.judgedWeeks).toBe(3);
     expect(r.cadenceVerdict).toBe("MET");
     expect(r.verdict).toBe("PASS");
+  });
+});
+
+describe("M2-5-REVIEW3 regression — the mid-week manual dispatch never grades the running week (owner order 2026-12-18: the leftover note on the 42e0efb1 independent review)", () => {
+  // GAP 4 — «عالج مشكلة التشغيل اليدوي لـ workflow_dispatch أثناء الأسبوع
+  // قبل اكتمال فتحات النشر الأربع، بحيث لا يصدر حكم فشل مبكر بسبب
+  // قراءات غير مكتملة»: the 42e0efb1 law judged a complete-in-window week
+  // from window inclusion ALONE, so a Wednesday dispatch (2 of 4 slots
+  // landed) graded the running week ✗ on its incomplete counts. A week is
+  // now graded only at/after its four-slot cycle closes: the last fire is
+  // EN Friday 22:00Z + the 90-min slot grace = Friday 23:30Z (the
+  // Phase-171 grace) — the scheduled Saturday 07:10Z reading sits past
+  // that close by design, so the weekly closure is untouched.
+  const mk = (day: string, lang: string) => row({ created: day, status: "published", lang });
+
+  it("the pinned judgment-timing laws: the week's last slot is EN Friday 22:00 UTC + the 90-min grace — the cycle closes Friday 23:30 UTC (calendar-verified on W52)", () => {
+    expect(WEEK_LAST_SLOT_OFFSET_MS).toBe(4 * 86400000 + 22 * 3600000); // Monday → Friday 22:00Z
+    expect(SLOT_COMPLETION_GRACE_MS).toBe(90 * 60 * 1000);
+    const monday = Date.parse("2026-12-21T00:00:00Z"); // W52's Monday
+    const lastSlot = new Date(monday + WEEK_LAST_SLOT_OFFSET_MS);
+    expect(lastSlot.getUTCDay()).toBe(5); // Friday
+    expect(lastSlot.toISOString()).toBe("2026-12-25T22:00:00.000Z");
+    // Phase-171's own latest grace end: EN Fri 23:30 UTC.
+    const cycleClose = new Date(monday + WEEK_LAST_SLOT_OFFSET_MS + SLOT_COMPLETION_GRACE_MS);
+    expect(cycleClose.toISOString()).toBe("2026-12-25T23:30:00.000Z");
+  });
+
+  it("GAP 4 REJECTED: a Wednesday manual dispatch (2 of 4 slots landed) never grades the running week — no early failure verdict from an incomplete reading", () => {
+    const rows = [
+      mk("2026-12-21T05:10:00Z", "ar"), // AR Monday slot landed
+      mk("2026-12-22T23:10:00Z", "en"), // EN Tuesday slot landed
+      // The Thursday AR + Friday EN slots have NOT fired yet.
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-23T12:00:00Z" });
+    const w52 = r.cadence.find((w) => w.week === "2026-W52");
+    expect(w52).toBeDefined(); // the running week is REPORTED
+    expect(w52?.complete).toBe(true); // window inclusion unchanged
+    expect(w52?.slotsClosed).toBe(false);
+    expect(w52?.judged).toBe(false);
+    expect(w52?.en).toBe(1);
+    expect(w52?.ar).toBe(1);
+    expect(w52?.met).toBeNull(); // THE GAP-4 PIN: never graded mid-cycle
+    expect(r.judgedWeeks).toBe(0); // never counted among the judged weeks
+    expect(r.cadenceVerdict).toBe("PENDING");
+    expect(r.verdict).toBe("PENDING"); // the criterion stays PENDING (§12.2)
+    // The rendered row names the deferred judgment — never a silent ✗.
+    const md = renderReadingSection(r);
+    const line = md.split("\n").find((l) => l.startsWith("| 2026-W52"));
+    expect(line).toContain("— (فتحات الأسبوع جارية)");
+    expect(line).not.toContain("✗");
+  });
+
+  it("the boundary is the cycle close itself: Friday 23:29:59Z is not graded; at/after Friday 23:30:00Z the week IS graded", () => {
+    const rows = [mk("2026-12-21T05:10:00Z", "ar"), mk("2026-12-22T23:10:00Z", "en")];
+    const before = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-25T23:29:59Z" });
+    expect(before.cadence.find((w) => w.week === "2026-W52")?.met).toBeNull();
+    expect(before.judgedWeeks).toBe(0);
+    const after = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-25T23:30:00Z" });
+    const wAfter = after.cadence.find((w) => w.week === "2026-W52");
+    expect(wAfter?.slotsClosed).toBe(true);
+    expect(wAfter?.judged).toBe(true);
+    expect(wAfter?.met).toBe(false); // 1+1 < 2+2 — graded NOW that the cycle closed
+    expect(after.judgedWeeks).toBe(1);
+  });
+
+  it("the weekly closure is PRESERVED: the scheduled Saturday 07:10 UTC reading still grades the week it closes (healthy 2+2 met; the dead 0/0 week still judged failed — REVIEW2 intact)", () => {
+    const healthy = [
+      mk("2026-12-21T05:00:00Z", "ar"), mk("2026-12-22T22:00:00Z", "en"),
+      mk("2026-12-24T05:00:00Z", "ar"), mk("2026-12-25T22:00:00Z", "en"),
+    ];
+    const r = computeReading({ rows: healthy, baselineRows: [], aiJobs: [], nowIso: "2026-12-26T07:10:00Z" });
+    const w52 = r.cadence.find((w) => w.week === "2026-W52");
+    expect(w52?.slotsClosed).toBe(true);
+    expect(w52?.judged).toBe(true);
+    expect(w52?.met).toBe(true);
+    expect(r.judgedWeeks).toBe(1);
+    // The publication-less week is STILL judged failed at the Saturday close.
+    const rDead = computeReading({ rows: [], baselineRows: [], aiJobs: [], nowIso: "2026-12-26T07:10:00Z" });
+    const wDead = rDead.cadence.find((w) => w.week === "2026-W52");
+    expect(wDead?.judged).toBe(true);
+    expect(wDead?.met).toBe(false);
+    expect(rDead.judgedWeeks).toBe(1);
+  });
+
+  it("judgment is cycle-based, not Saturday-only: a Monday 04:00Z manual run (before the new week's first slot) grades the closed week — and never the just-begun week", () => {
+    const rows = [
+      mk("2026-12-21T05:00:00Z", "ar"), mk("2026-12-22T22:00:00Z", "en"),
+      mk("2026-12-24T05:00:00Z", "ar"), mk("2026-12-25T22:00:00Z", "en"),
+    ];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-28T04:00:00Z" });
+    expect(r.cadence.find((w) => w.week === "2026-W52")?.met).toBe(true); // the closed week is graded
+    const w53 = r.cadence.find((w) => w.week === "2026-W53");
+    expect(w53).toBeDefined(); // the new week is materialized (begun)…
+    expect(w53?.judged).toBe(false); // …but NEVER graded — its cycle just opened
+    expect(w53?.met).toBeNull();
+    expect(r.judgedWeeks).toBe(1);
+  });
+
+  it("the rendered judgment-timing law is pinned verbatim (M2-5-REVIEW3)", () => {
+    const rows = [mk("2026-12-21T05:10:00Z", "ar"), mk("2026-12-22T23:10:00Z", "en")];
+    const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-23T12:00:00Z" });
+    const md = renderReadingSection(r);
+    expect(md).toContain("ولا يُحكم على أسبوع قبل اكتمال فتحات نشره الأربع (آخرها EN الجمعة 22:00Z + مهلة 90 دقيقة)");
+    expect(md).toContain("ولا يصدر حكم فشل مبكرًا عن قراءة غير مكتملة");
+    expect(md).toContain("والقراءة السبتية 07:10Z تغلق الأسبوع بتصميمها");
   });
 });
 
