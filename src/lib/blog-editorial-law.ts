@@ -88,6 +88,33 @@ export const EDITORIAL_DEPTH_OVER_LENGTH: Record<EditorialLang, string> = {
 };
 
 // ─────────────────────────────────────────────────────────────────
+// WORD TARGET — the generation-length law (P2's requirement 1 + P4's
+// TARGET LENGTH line).
+//
+// SITE-REVIEW M2-3 (owner order 2026-12-18 «نفّذ البند التالي غير
+// المنفّذ», defect E-02's «article too short» class): the P2 length
+// instruction used to be the BARE BAND «1500-2500 words TOTAL» — but
+// the publish floor (P5, kept at 1000 by the plan's law) measures BODY
+// PROSE with the FAQ section EXCLUDED (the ART-4 split), and models
+// systematically undershoot their length instruction (live-measured
+// 736-939-word bodies vs the band, review 2026-12-15) — so a draft
+// carrying a 150-300-word FAQ inside could clear P2's FAQ-inclusive
+// floor and still die at P5's body-only floor at the most expensive
+// point. The law now states the MEASURED SURFACE (body prose, FAQ
+// excluded), the UNCHANGED hard floor (1000), and the GENERATION
+// TARGET — 1200+ body-prose words: floor + 200, the SAME safety margin
+// the P4 length-repair re-call already targets
+// (Math.max(BLOG_EXECUTION_WORD_FLOOR + 200, draftWords)). The band
+// stays the writing ask; the target is the writer's minimum deliverable
+// — the plan's law: «إصلاح المولّد لا إضعاف البوابة» (both floors and
+// every gate are untouched; the fix is generator-side only).
+// ─────────────────────────────────────────────────────────────────
+export const EDITORIAL_WORD_TARGET: Record<EditorialLang, string> = {
+  en: `The publish floor is 1000 words of BODY PROSE — prose words of the body, the FAQ section EXCLUDED — and the article is REJECTED below it. Write 1500-2500 words TOTAL (do NOT stop before 1500; do NOT pad past usefulness), and treat 1200+ body-prose words (FAQ excluded) as your MINIMUM deliverable: length is checked on the body the reader actually gets, models routinely deliver less than asked, and the review pass may trim — the 200-word margin above the floor is what keeps the article publishable.`,
+  ar: `أرضية النشر ١٠٠٠ كلمة من نثر متن المقال — كلمات نثر المتن، مع استثناء قسم الأسئلة الشائعة — وأي مقال دونها يُرفض. اكتب ١٥٠٠-٢٥٠٠ كلمة إجمالًا (لا تتوقف قبل ١٥٠٠؛ ولا تحشو فوق الجدوى)، واعتبر ١٢٠٠+ كلمة نثر للمتن (باستثناء قسم الأسئلة الشائعة) حدك الأدنى المسلَّم: فالطول يُقاس على المتن الذي يحصل عليه القارئ فعلًا، والنماذج تسلّم عادة أقل مما يُطلب منها، ومرحلة المراجعة قد تقتطع — هامش الـ٢٠٠ كلمة فوق الأرضية هو ما يُبقي المقال قابلًا للنشر.`,
+};
+
+// ─────────────────────────────────────────────────────────────────
 // FAQ CONTRACT — the article-specific FAQ section law (P2's markdown
 // section format; P4's review of it; the count/intent core also binds
 // the fallback generator's JSON faq field).

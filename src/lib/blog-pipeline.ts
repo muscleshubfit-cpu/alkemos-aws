@@ -57,6 +57,7 @@ import {
   EDITORIAL_EEAT,
   EDITORIAL_FACT_GUARD,
   EDITORIAL_DEPTH_OVER_LENGTH,
+  EDITORIAL_WORD_TARGET,
   EDITORIAL_FAQ_CONTRACT,
   EDITORIAL_FAQ_COUNT_RANGE,
   EDITORIAL_AUTHORITY_DOMAINS,
@@ -527,6 +528,13 @@ const FAQ_SECTION_HEADING: Record<"en" | "ar", string> = {
 // BOTH floors to 1000 — the ask (1500-2500), every other gate, and the
 // R1 repair loop mechanics are unchanged; the former 1200-1300 band is
 // gone (any draft ≥1000 now clears P2/P4/P5 alike).
+// SITE-REVIEW M2-3 (2026-12-18, E-02 «too short» class): the FLOORS are
+// untouched — what changed is the GENERATION TARGET above them: P2's
+// requirement 1 and P4's TARGET LENGTH line now compose
+// EDITORIAL_WORD_TARGET (1200+ body-prose words, FAQ excluded — floor
+// + 200, the P4 length-repair margin) so generation aims above the
+// floor instead of discovering it at P5 (fix the generator, not the
+// gate — the plan's law).
 export const BLOG_EXECUTION_WORD_FLOOR = 1000;
 
 export async function generateFullArticle(
@@ -579,6 +587,9 @@ export async function generateFullArticle(
   // (blog-editorial-law.ts) — byte-exact (asserted at extraction),
   // canary-pinned, and composed identically by the fallback generator
   // in ai-job-processors.ts (one law, every surface — no fork).
+  // SITE-REVIEW M2-3 (2026-12-18): requirement 1's length line below
+  // is the sixth composed law — EDITORIAL_WORD_TARGET (the raised
+  // generation target; see the law block for the measured defect).
   const answerFirstLine = EDITORIAL_ANSWER_FIRST[lang];
   const eeatLine = EDITORIAL_EEAT[lang];
   const factLine = EDITORIAL_FACT_GUARD[lang];
@@ -615,7 +626,7 @@ ${outline.sections.map((s) => `- H2: ${s}`).join("\n")}
 - ${FAQ_SECTION_HEADING[lang]} (the article-specific FAQ section described above)
 
 REQUIREMENTS:
-1. Length: 1500-2500 words TOTAL (do NOT stop before 1500; do NOT pad past usefulness).
+1. Length: ${EDITORIAL_WORD_TARGET[lang]}
 2. Use "## " for each H2 exactly as outlined (keep the wording), short paragraphs (2-4 sentences), bullet lists where useful.
 3. Weave keywords + LSI terms NATURALLY (never at the cost of readability).
 4. Where a researched question fits the article's intent, answer it inside the relevant section (this list feeds the BODY sections — never copy it into the FAQ section as-is: the FAQ questions are REWRITTEN on THIS article's own topic per the FAQ SECTION law above):
@@ -1036,11 +1047,17 @@ export async function reviewAndEnhance(
 // الأربعة–السبعة على موضوع المقال نفسه») — the same guidance that
 // previously existed only as a post-hoc repairDiagnostics note (B1/RC3).
 // The deterministic filter (filterFaqsByRelevance) is UNCHANGED.
+//
+// SITE-REVIEW M2-3 (same owner order, the «too short» class): the
+// TARGET LENGTH line below now composes EDITORIAL_WORD_TARGET (the
+// shared raised-target law — 1200+ body-prose words, FAQ excluded) so
+// the review's re-emission aims at the same measured surface P5 gates;
+// the LENGTH CONTRACT (never shorter than the draft) is UNCHANGED.
   const prompt = `You are a senior editor doing FINAL QUALITY REVIEW of a fitness blog article.
 ${LANG_RULE[lang]}
 
 ARTICLE TITLE: ${outline.title}
-TARGET LENGTH: 1500-2500 words (expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).
+TARGET LENGTH: ${EDITORIAL_WORD_TARGET[lang]} (expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).
 LENGTH CONTRACT: the draft below is ~${draftWords} words. Your final article MUST be AT LEAST ~${draftWords} words — NEVER shorter than the draft. When proofreading removes repetition, filler, or unverifiable claims, OFFSET every deletion by deepening what remains: concrete mechanisms, practical step-by-step guidance, real training/nutrition examples, or common mistakes and how to avoid them — knowledge a qualified coach would state, with NO invented statistics, studies, or citations. NEVER manufacture length with filler, repeated advice, motivational padding, or off-topic sections: if you cannot honestly deepen a point, keep it as-is rather than pad it.
 ${directive ? repairDirectiveBlock(directive) : ""}
 DRAFT (markdown):

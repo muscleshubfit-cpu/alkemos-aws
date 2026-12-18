@@ -11124,3 +11124,21 @@ Stage Summary:
 - Push status: pushed — كوميت المهمة fbe8d3d4 على main وVERIFY-PUBLISHED أُتم كاملًا بمصالحة 2026-12-16 (جلسة SITE-REVIEW-M1-4-CLOSURE-RECON بعد انتهاء جلسة التنفيذ عقب الدفع مباشرة: بوابات الكوميت خضراء بالـAPI + build-info الإنتاجي مطابق + المعيار الحي قيس على الإنتاج بالحالات الأربع) — صُحّح هذا السطر بأمر المالك من قيمة لحظة الكوميت «pending-push» إلى الحالة المثبتة بالأدلة.
 - Commit SHA (post-push): fbe8d3d4
 
+
+<!-- rotated 2026-12-18 by scripts/worklog_rotate.py (Phase 288, ARCH-REMEDIATION): 1 entries moved verbatim from worklog.md -->
+---
+Task ID: SITE-REVIEW-M1-4-CLOSURE-RECON-2026-12-16
+Agent: Main (Z User)
+Task: «نفّذ تسوية إغلاق M1-4 في المستودع وفق قواعد AGENTS.md» بأمر المالك 2026-12-16 وقيوده: راجع أدلة VERIFY-PUBLISHED الفعلية للكوميت fbe8d3d4 وصحّح worklog.md وSTATE.md بحيث تتطابق حالة الدفع وآخر كوميت تم التحقق منه مع الأدلة الحقيقية — إذا تعذر إثبات أي جزء من النشر أو الاختبار الحي نفّذه أولًا ولا تسجل نجاحًا غير مثبت — أكمل التحقق والالتزام والدفع، وتقرير كتابي موجز بالمحادثة دون ملف تقرير.
+
+Work Log:
+- (مصالحة أولى — §3.6-1b) STATE قال «آخر كوميت متحقق منه: e1e97ba9» والرأس fbe8d3d4 (كوميت M1-4 نفسه — دُفع ثم انتهت جلسة التنفيذ قبل إتمام VERIFY-PUBLISHED): الكوميت معلق التحقق بعد النشر فأُتم هنا كأول عمل بالجلسة قبل أي شغل جديد.
+- (بوابات الكوميت بالـAPI — الطقم الكامل لأن الكوميت يمس src/) 11 تشيك-ران لـfbe8d3d4: عشرة success وrollback-drill skipped بتصميمه (سابقة M1-3) — تشغيلات الدفع الخمس كلها success: Quality 49808937291 · Parity 49808937362 · Guard 49808937411 · Migration audit 49808937250 · Deploy 49808937253 (وبواباتها الداخلية build-and-deploy/db-migrate/verify-battery/Supabase Preview/state probes خضراء كلها).
+- (build-info) GET alkemos.com/api/build-info → commitShort=fbe8d3d مطابق للكوميت المدفوع.
+- (المعيار الحي على الإنتاج — أُنفذ هنا لأن جلسة التنفيذ لم تقسه؛ متصفح فعلي 390×844 بUA آيفون وموافقة باردة) EN/AR × login/signup الحالات الأربع: barH=142px وbodyPad=--mhe-cookie-bar-h=142px بالأربع · عند أقصى تمرير صفر عناصر تفاعلية داخل منطقة البانر (702..844) وصفر مغطاة (hit-test كله SELF) · النقرات الفعلية (عصا قياس المراجعة نفسها — دليلها الأصلي نقرة مرفوضة بالبانر) كلها تصل وجهاتها: «Sign up»→‹/auth?mode=signup› «Create your account» · «Log in»→‹/auth?mode=login› «Welcome back» · «إنشاء حساب»→«أنشئ حسابك» · «تسجيل الدخول»→«مرحبًا بعودتك» · «Forgot password?»/«نسيت كلمة المرور؟»→شاشة الاستعادة (#forgot-email) · أزرار الإرسال فارغة→تحقق النموذج (email :invalid) (قياسات الجلسة — local-only, not preserved؛ نتائجها موثقة هنا وبSTATE وسطرَي الخطة والتقرير).
+- (التصحيح بأمر المالك) مدخل M1-4: سطر Push status صُحح إلى الحالة المثبتة بالأدلة (مدفوع + متحقق) وأُلحق SHA الكوميت (خيار ما بعد الدفع بالقالب) · STATE: «آخر كوميت متحقق منه» → fbe8d3d4 بالأدلة ومدخل QA لM1-4 حُدّث بنتيجة القياس الإنتاجي بدل «قياس الإنتاج بعد النشر» + رأس آخر تحديث + مدخل QA للتسوية · سطر M1-4 بالخطة وحالة E-07 بتقرير المراجعة قيسا على الإنتاج بقياس مؤجل موثق (نمط M1-3/GOV).
+- (الفحوص — إطار توثيقي بحت §3.5 scope-matched) docs_parity ✓ · docs_audit ✓ · migration-audit صفر انجراف جديد · stale-refs ✓ — لا tsc/eslint/build (صفر src/) · worklog أُدير بأداة المشروع (تدوير 13>12).
+
+Stage Summary:
+- الحصيلة: VERIFY-PUBLISHED لكوميت M1-4 fbe8d3d4 أُتم بالكامل بالأدلة الثلاثة (بوابات + build-info + المعيار الحي على الإنتاج بالحالات الأربع) — worklog وSTATE صارا مطابقين للأدلة الحقيقية — E-07 مغلق بالقياس الإنتاجي.
+- Push status: pushed — كوميت المهمة 5c51660 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-17 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)

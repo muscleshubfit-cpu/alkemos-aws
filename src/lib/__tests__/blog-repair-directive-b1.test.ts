@@ -57,6 +57,7 @@ vi.mock("@/lib/ai-provider", () => {
 });
 
 import { reviewAndEnhance, countWords, type OutlinePlan } from "@/lib/blog-pipeline";
+import { EDITORIAL_WORD_TARGET } from "@/lib/blog-editorial-law";
 import * as aiProvider from "@/lib/ai-provider";
 
 const state = (aiProvider as unknown as { __state: { articleMd: string } }).__state;
@@ -123,12 +124,16 @@ describe("B1 · P4 length-preservation contract (always-on prompt clause)", () =
     expect(prompts[0]).toContain("LENGTH CONTRACT: the draft below is ~1217 words.");
   });
 
-  it("the legacy TARGET LENGTH line survives untouched beside the new contract", async () => {
+  it("the TARGET LENGTH guidance line survives beside the new contract (SITE-REVIEW M2-3: it composes the shared word-target law)", async () => {
     state.articleMd = filler(1300);
     await reviewAndEnhance("en", filler(1217), OUTLINE, []);
-    expect(prompts[0]).toContain(
-      "TARGET LENGTH: 1500-2500 words (expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).",
-    );
+    // M2-3 (2026-12-18): the line's BARE-BAND form («TARGET LENGTH:
+    // 1500-2500 words») was replaced by the shared EDITORIAL_WORD_TARGET
+    // law (raised generation target: 1200+ body-prose words, FAQ
+    // excluded; the 1000 floors unchanged). The B1 intent — a
+    // target-length guidance line beside the never-shorter contract —
+    // is preserved and strengthened.
+    expect(prompts[0]).toContain(`TARGET LENGTH: ${EDITORIAL_WORD_TARGET.en} (expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).`);
   });
 });
 

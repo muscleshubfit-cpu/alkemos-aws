@@ -1255,6 +1255,16 @@ section, the publish-time relevance filter dropped them, and the count
 fell below the 4-7 gate) — every generated/reviewed FAQ question must be
 rewritten about the article's own topic so it survives the deterministic
 relevance filter; the filter and the count gate themselves are unchanged.
+The generation length instruction carries an explicit word-target law
+(SITE-REVIEW M2-3, defect E-02's "too short" class: drafts measured
+736-939 prose words against the 1000 publish floor): the single-source
+`EDITORIAL_WORD_TARGET` block (composed by P2 and P4) names the surface
+the publish gate actually measures — body prose with the FAQ section
+excluded — states the unchanged 1000-word floor, and sets the
+generation target at 1200+ body-prose words (floor + 200, the same
+safety margin the P4 length-repair re-call targets) so generation aims
+above the floor instead of discovering it at publish; both floors and
+the publish gate are unchanged.
 When a deterministic publish
 gate rejects a draft, the runner repairs it inside the same run (≤ 2 repair
 cycles with machine-readable `rerunTarget` routing) before falling back to
