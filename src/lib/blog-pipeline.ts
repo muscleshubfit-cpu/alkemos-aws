@@ -33,6 +33,7 @@ import {
   FAQ_HEADING_RE,
   scanArabicDialect,
   scanLatinContamination,
+  needsMsaRepair,
   validateMsaConversion,
   validateDialectRepair,
   countArabicWords,
@@ -63,6 +64,13 @@ import {
   EDITORIAL_AUTHORITY_DOMAINS,
   EDITORIAL_ANCHOR_GRAMMAR_LAW,
 } from "./blog-editorial-law";
+// SITE-REVIEW M2-4-REVIEW (the M2-4 technical-review feedback, owner
+// order 2026-12-18): the raw-markdown wrap's EDITORIAL PROOF reuses the
+// P5 battery's own gate functions — ONE law, no fork, no new threshold
+// (the wrap now proves what the P5 battery measures instead of relying
+// on P5 to catch it after the images/P5 cost is burned). blog-quality-
+// gates is a pure leaf (no import of blog-pipeline) — no cycle.
+import { runP5QualityGates } from "./blog-quality-gates";
 // PHASE 171 (blog-audit proposal ب): every model-JSON parse in P1/P2/P4
 // now uses the 161.5-hardened parseJSON from ai-provider (fence-strip +
 // truncation repair + control-char escaping) — the legacy weak
@@ -1035,6 +1043,27 @@ Fixing a violation means correcting its cause — e.g. FAQ count: add a genuinel
 // metadata only. The RETRY half lives at the parse site below: ONE
 // JSON-contract re-call (the BLOG-RECOVERY-3 one-shot length-repair
 // precedent) riding the SAME prompt with REVIEW_JSON_REPAIR_DIRECTIVE.
+//
+// SITE-REVIEW M2-4-REVIEW (owner order 2026-12-18 «معالجة الملاحظات
+// التقنية المتبقية من مراجعة M2-4»): the wrap's remaining technical
+// review gap — a raw-markdown draw was accepted on SHAPE alone (≥2
+// headings + the floor), which PROVES nothing about the editorial
+// review requirements being executed: a 1000-word 2-heading blob with
+// no FAQ section, zero authority links, or FAQ words padding the body
+// floor was silently accepted as a "completed review" and only died
+// later at P5 with the images + P5 + repair cost already burned. The
+// wrap now requires the EDITORIAL PROOF: the markdown, on its own, must
+// pass every DETERMINISTICALLY-verifiable requirement the P5 battery
+// measures (ART-4 prose floor on the FAQ-stripped body · G2 H2≥5 · G3
+// relevance-filtered FAQ 4-7 · G4 authority≥1 · G5 anchor grammar · G6
+// no quoted search phrases · ART-15 outline commitment · AR Latin +
+// dialect gates) — measured with the SAME gate functions P5 runs
+// (runP5QualityGates + the shared filters), zero new thresholds, zero
+// AI. A wrap that fails the proof is refused and falls to the ONE
+// directed re-call, whose directive now NAMES the measured violations
+// (the repairDirectiveBlock precedent). P5 itself is untouched and
+// still runs byte-identically afterwards — the proof is a STRICTLY
+// TIGHTER wrap, never a loosened gate.
 // ─────────────────────────────────────────────────────────────────
 
 /** The P4 review contract's JSON shape (the parse site's working type). */
@@ -1045,6 +1074,26 @@ export type ReviewPayload = {
   factCheckNotes?: string;
   internalLinks?: unknown[];
   externalLinks?: unknown[];
+  /** M2-4-REVIEW: set ONLY by the guarded raw-markdown wrap — the
+   * honest provenance marker that this payload carries the model's own
+   * article verbatim with NO review metadata (no changesSummary /
+   * factCheckNotes / coverage attestation), accepted because the
+   * deterministic editorial proof passed. Absent on every JSON-parsed
+   * payload. */
+  recoveredVia?: "raw-markdown-wrap";
+};
+
+/** The editorial context every review-contract parse site MUST hand
+ * the recovery ladder (M2-4-REVIEW: a REQUIRED parameter — a future
+ * call site cannot wrap without proof by construction). Built by
+ * reviewAndEnhance from the run's own outline + focus keyword. */
+export type ReviewEditorialContext = {
+  lang: "en" | "ar";
+  /** P5's EXACT FAQ relevance hint — `${outline.title} ${focus_keyword}`
+   * (p5-publish line-for-line parity, pinned by canary). */
+  relevanceHint: string;
+  /** ART-15: the outline's promised H2 headings. */
+  outlineHeadings: string[];
 };
 
 /** The ONE-SHOT JSON-contract repair directive (the BLOG-RECOVERY-3
@@ -1101,17 +1150,121 @@ function stripWholeTextFence(text: string): string {
   return m ? m[1] : text;
 }
 
+/** The pass-3 STRUCTURAL shape guards (no editorial proof): the text,
+ * fence-stripped, looks like a complete raw article (≥2 "## " section
+ * headings, ≥ the shared execution floor over the whole text, no
+ * "articleMd" key anywhere, no balanced object that parses as real
+ * JSON — anything resembling an attempted JSON response is NOT a raw
+ * draw). Shared by the wrap decision inside recoverReviewPayload AND
+ * the re-call's directive composer below (one law, no fork). */
+export function isRawArticleDraw(text: string, floorWords: number): boolean {
+  if (!text) return false;
+  const mdText = stripWholeTextFence(text).trim();
+  const headings = (mdText.match(/^##\s+\S/gm) || []).length;
+  const objects = balancedTopLevelObjects(text);
+  const anyRealJsonObject = objects.some((o) => {
+    try {
+      const v: unknown = JSON.parse(o);
+      return typeof v === "object" && v !== null && !Array.isArray(v);
+    } catch {
+      return false;
+    }
+  });
+  return (
+    !/"articleMd"\s*:/.test(text) &&
+    !anyRealJsonObject &&
+    headings >= 2 &&
+    countWords(mdText) >= floorWords
+  );
+}
+
+/**
+ * M2-4-REVIEW — the deterministic EDITORIAL PROOF for the raw-markdown
+ * wrap. Pure: reuses the SAME gate functions the P5 publish battery
+ * runs (runP5QualityGates for G2-G6 + ART-15, splitFaqSection for the
+ * ART-4 FAQ lift, filterFaqsByRelevance + the AR FAQ Latin gate for the
+ * G3 surface, scanLatinContamination/needsMsaRepair for the AR publish
+ * gates) — ZERO new thresholds, ZERO AI, ZERO invention. Returns the
+ * violation list (empty = the markdown, on its own, demonstrably
+ * satisfies every deterministically-verifiable editorial requirement;
+ * non-empty = the wrap must be refused). Surfaces that stay P5's own
+ * (unprovable without I/O at the P4 parse site, unchanged there): live
+ * HEAD link verification and the DB legal-titles whitelist — the proof
+ * measures with the empty whitelist (P5's own documented DB-hiccup
+ * degradation surface, strictly conservative for the proof).
+ */
+export function rawMarkdownEditorialViolations(args: {
+  lang: "en" | "ar";
+  md: string;
+  relevanceHint: string;
+  outlineHeadings: string[];
+}): string[] {
+  const { lang, md } = args;
+  if (!md) return ["empty markdown"];
+  const violations: string[] = [];
+  // ART-4 surface: the FAQ section is SPLIT OUT and the floor measures
+  // BODY PROSE — exactly what p5-publish measures (FAQ words can no
+  // longer pad a thin body past the wrap).
+  const { body, faqs } = splitFaqSection(lang, md);
+  const prose = countProseWords(body);
+  if (prose < BLOG_EXECUTION_WORD_FLOOR) {
+    violations.push(
+      `body prose ${prose} words (FAQ excluded) under the ${BLOG_EXECUTION_WORD_FLOOR}-word floor`,
+    );
+  }
+  // G3 surface: the P5 FAQ lift laws — relevance filter + the AR Latin
+  // drop — decide the count P5 will actually gate.
+  let finalFaqs = filterFaqsByRelevance(faqs, args.relevanceHint);
+  if (lang === "ar" && finalFaqs.length > 0) {
+    finalFaqs = finalFaqs.filter(
+      (f) =>
+        scanLatinContamination(f.question).count === 0 &&
+        scanLatinContamination(f.answer).count === 0,
+    );
+  }
+  // G2-G6 + ART-15, measured by P5's own battery function on the
+  // FAQ-stripped body (the same surface the publish gates measure).
+  violations.push(
+    ...runP5QualityGates({
+      lang,
+      bodyMd: body,
+      faqCount: finalFaqs.length,
+      legalTitles: [],
+      outlineHeadings: args.outlineHeadings,
+    }),
+  );
+  // AR publish-layer laws (§176 Latin + the AI-QUALITY-REPAIR-LOOP
+  // dialect backstop) — the same gates p5-publish throws on.
+  if (lang === "ar") {
+    const bodyLatin = scanLatinContamination(body);
+    if (bodyLatin.count > 0) {
+      violations.push(
+        `latin contamination in body (${bodyLatin.count} tokens: ${bodyLatin.tokens.slice(0, 5).join(", ")})`,
+      );
+    }
+    if (needsMsaRepair(body)) {
+      violations.push("dialect contamination in body (MSA gate)");
+    }
+  }
+  return violations;
+}
+
 /**
  * M2-4 — the deterministic review-JSON recovery ladder. Pure: no AI,
  * no I/O, no invented content. Returns the payload when the response
  * can be normalized into the contract, null when it honestly cannot
  * (the caller's legacy error class then fires after its ONE re-call).
- * `floorWords` is the shared execution floor — the wrap's ONLY gate,
- * reusing the existing floor (no new threshold; the phase law).
+ * `floorWords` is the shared execution floor — the wrap's structural
+ * gate, reusing the existing floor (no new threshold; the phase law).
+ * `editorial` (M2-4-REVIEW, REQUIRED) carries the run's editorial
+ * context; the raw-markdown wrap additionally requires the
+ * deterministic EDITORIAL PROOF (rawMarkdownEditorialViolations — see
+ * above) before it may accept a draw that carries NO review metadata.
  */
 export function recoverReviewPayload(
   text: string,
   floorWords: number,
+  editorial: ReviewEditorialContext,
 ): ReviewPayload | null {
   if (!text) return null;
 
@@ -1131,29 +1284,26 @@ export function recoverReviewPayload(
     }
   }
 
-  // Pass 3 — the guarded raw-markdown wrap. The guards are
-  // deliberately conservative: anything that looks like an attempted
-  // JSON response (the contract key, or any balanced object that
-  // parses as a real JSON object) falls through to the re-call
-  // instead of being wrapped; a true raw-article draw has ≥2 "## "
-  // section headings and clears the shared execution floor.
-  const mdText = stripWholeTextFence(text).trim();
-  const headings = (mdText.match(/^##\s+\S/gm) || []).length;
-  const anyRealJsonObject = objects.some((o) => {
-    try {
-      const v: unknown = JSON.parse(o);
-      return typeof v === "object" && v !== null && !Array.isArray(v);
-    } catch {
-      return false;
+  // Pass 3 — the guarded raw-markdown wrap, now with the EDITORIAL
+  // PROOF (M2-4-REVIEW). The structural guards (isRawArticleDraw) stay
+  // exactly as shipped: anything that looks like an attempted JSON
+  // response falls through to the re-call instead of being wrapped.
+  // A raw draw that passes the shape guards must THEN prove — on its
+  // own markdown — every deterministically-verifiable editorial
+  // requirement the P5 battery measures; a failing proof refuses the
+  // wrap (falls to the directed re-call) instead of accepting an
+  // unproven "review" and burning the images + P5 cost on it.
+  if (isRawArticleDraw(text, floorWords)) {
+    const mdText = stripWholeTextFence(text).trim();
+    const violations = rawMarkdownEditorialViolations({
+      lang: editorial.lang,
+      md: mdText,
+      relevanceHint: editorial.relevanceHint,
+      outlineHeadings: editorial.outlineHeadings,
+    });
+    if (violations.length === 0) {
+      return { articleMd: mdText, recoveredVia: "raw-markdown-wrap" };
     }
-  });
-  if (
-    !/"articleMd"\s*:/.test(text) &&
-    !anyRealJsonObject &&
-    headings >= 2 &&
-    countWords(mdText) >= floorWords
-  ) {
-    return { articleMd: mdText };
   }
   return null;
 }
@@ -1164,6 +1314,13 @@ export async function reviewAndEnhance(
   outline: OutlinePlan,
   internalCandidates: InternalLinkCandidate[],
   repairDiagnostics?: string,
+  /** M2-4-REVIEW: the queue row's focus keyword — passed by the P4
+   * route so the editorial proof's FAQ relevance hint is built EXACTLY
+   * like p5-publish's (`${outline.title} ${focus_keyword}`) — the wrap
+   * proves the same surface the publish gate measures. Optional only
+   * for the pre-existing test callers; the production route always
+   * passes it. */
+  focusKeyword?: string,
 ): Promise<{
   markdown: string;
   report: ReviewReport;
@@ -1171,6 +1328,14 @@ export async function reviewAndEnhance(
   externalLinks: { url: string; anchorText: string }[];
   source: string;
 }> {
+  // M2-4-REVIEW: the editorial context every review-contract parse
+  // site hands the recovery ladder — the raw-markdown wrap's proof
+  // measures the SAME hint + outline commitment the P5 battery uses.
+  const editorial: ReviewEditorialContext = {
+    lang,
+    relevanceHint: `${outline.title} ${focusKeyword ?? ""}`,
+    outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
+  };
   // PHASE 157 ROOT FIX (the 85-dead-links root cause): the internal-link
   // candidates were ALWAYS rendered with a fixed /blog/ prefix — even for
   // AR runs — so the review model planted EN-prefixed links inside AR
@@ -1281,7 +1446,9 @@ Return STRICT JSON only:
   // SITE-REVIEW M2-4: the parse site rides the deterministic recovery
   // ladder (tolerant parse → balanced-object scan → guarded raw-markdown
   // wrap) BEFORE any retry or throw — see recoverReviewPayload above.
-  let parsed = recoverReviewPayload(text, BLOG_EXECUTION_WORD_FLOOR);
+  // M2-4-REVIEW: the wrap inside the ladder now requires the editorial
+  // proof (the run's own outline + focus keyword as P5 measures them).
+  let parsed = recoverReviewPayload(text, BLOG_EXECUTION_WORD_FLOOR, editorial);
   let md = (parsed?.articleMd || "").trim();
   // R4: parse failure keeps the legacy message; a PARSED review that lands
   // under the execution floor is a DISTINCT class — the review shrank the
@@ -1326,13 +1493,36 @@ Return STRICT JSON only:
     // masks the root class — the legacy error below always names the
     // ORIGINAL draw. The ×3 step-level retry above this function keeps
     // its own budget untouched.
+    //
+    // M2-4-REVIEW: when the refused draw was STRUCTURALLY a raw article
+    // (the wrap's shape guards passed) but the editorial PROOF failed,
+    // the re-call directive NAMES the measured violations (the
+    // repairDirectiveBlock precedent — fix causes, never filler) so the
+    // directed second draw repairs the article itself, not just its
+    // JSON wrapper. Prose-junk / attempted-JSON draws keep the plain
+    // directive (nothing editorial to name).
+    let repairDirective = REVIEW_JSON_REPAIR_DIRECTIVE;
+    if (isRawArticleDraw(text, BLOG_EXECUTION_WORD_FLOOR)) {
+      const proofViolations = rawMarkdownEditorialViolations({
+        lang,
+        md: stripWholeTextFence(text).trim(),
+        relevanceHint: editorial.relevanceHint,
+        outlineHeadings: editorial.outlineHeadings,
+      });
+      if (proofViolations.length > 0) {
+        repairDirective += `\n\nEDITORIAL PROOF FAILED — your previous raw-markdown response was measured against the deterministic editorial battery and FAILED for: ${proofViolations.join(" | ")}. Fix every one of these violations at its actual cause in the article you re-emit — same anti-filler law as everywhere above: honest depth, never padding.`;
+        console.warn(
+          `[blog-pipeline] P4 ${lang} raw-markdown draw refused the editorial proof (${proofViolations.length} violation(s): ${proofViolations[0]}${proofViolations.length > 1 ? " …" : ""}) — the re-call directive names them`,
+        );
+      }
+    }
     let retryParsed: ReviewPayload | null = null;
     let retryMd = "";
     let retryModel = "";
     let retryProvider = "";
     try {
-      const retry = await reviewChainCall(REVIEW_JSON_REPAIR_DIRECTIVE);
-      retryParsed = recoverReviewPayload(retry.text, BLOG_EXECUTION_WORD_FLOOR);
+      const retry = await reviewChainCall(repairDirective);
+      retryParsed = recoverReviewPayload(retry.text, BLOG_EXECUTION_WORD_FLOOR, editorial);
       retryMd = (retryParsed?.articleMd || "").trim();
       retryModel = retry.model;
       retryProvider = retry.provider;
@@ -1374,7 +1564,7 @@ Return STRICT JSON only:
     // review-contract parse site — a JSON-invalid length-repair answer
     // is salvaged by the same normalize instead of dying as a
     // mislabeled "0 words" short class).
-    const parsed2 = recoverReviewPayload(second.text, BLOG_EXECUTION_WORD_FLOOR);
+    const parsed2 = recoverReviewPayload(second.text, BLOG_EXECUTION_WORD_FLOOR, editorial);
     const md2 = (parsed2?.articleMd || "").trim();
     const w2 = countWords(md2);
     if (parsed2 && w2 >= BLOG_EXECUTION_WORD_FLOOR) {
@@ -1395,6 +1585,17 @@ Return STRICT JSON only:
   const coverage = ["good", "partial", "poor"].includes(parsed?.keywordCoverage ?? "")
     ? (parsed.keywordCoverage as ReviewReport["keywordCoverage"])
     : "partial";
+
+  // M2-4-REVIEW: honest provenance for the wrap path — a raw-markdown
+  // draw was accepted because it PASSED the deterministic editorial
+  // proof, carrying no model review metadata (the report below stays
+  // the honest empty/partial defaults). Logged loudly so the queue
+  // digest can observe the recovery class operating under the proof.
+  if (parsed?.recoveredVia === "raw-markdown-wrap") {
+    console.warn(
+      `[blog-pipeline] P4 ${lang} raw-markdown draw ACCEPTED after the deterministic editorial proof (${provider}:${model}) — no review metadata, gates measured from the markdown itself`,
+    );
+  }
 
   console.log(`[blog-pipeline] P4 ${lang} done (${provider}:${model})`);
   return {

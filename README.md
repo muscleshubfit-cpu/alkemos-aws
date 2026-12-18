@@ -1282,6 +1282,24 @@ fresh chain walk skips the degraded provider. No gate is weakened: the
 recovered article rides the same P4 word floor and the same P5 battery
 (measured from the markdown itself), and the honest legacy error stays
 byte-identical naming the original draw when everything fails.
+(SITE-REVIEW M2-4-REVIEW, the M2-4 technical-review feedback: the
+raw-markdown wrap additionally requires the deterministic EDITORIAL
+PROOF — a raw article is accepted only when it demonstrates, on its
+own and with the P5 battery's own gate functions, every
+deterministically-verifiable editorial requirement: body prose ≥1000
+words with the FAQ section split out, ≥5 H2 sections, 4-7
+relevance-filtered FAQ questions (the hint built exactly like
+p5-publish's, from the outline title + the row's focus keyword), ≥1
+authority link, grammatical anchors, no quoted search phrases, the
+outline's headings present, and for Arabic no Latin or dialect
+contamination. An unproven draw is refused and falls to the one
+directed re-call, whose directive names the measured violations; no
+gate, floor, or threshold is touched anywhere, and the P5 publish
+battery itself runs byte-identically afterwards. Proven by the
+blog-review-editorial-proof-m24r canary, plus the real-engine
+provider-switch proofs in blog-review-provider-switch-m24r: the
+degraded provider gets exactly one network call, is quality-cooled,
+and the re-call is served by the next healthy provider.)
 When a deterministic publish
 gate rejects a draft, the runner repairs it inside the same run (≤ 2 repair
 cycles with machine-readable `rerunTarget` routing) before falling back to

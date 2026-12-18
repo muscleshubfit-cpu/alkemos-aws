@@ -134,7 +134,19 @@ export async function GET(request: NextRequest) {
       .filter((p) => p.slug)
       .map((p) => ({ slug: p.slug, title: p.title }));
 
-    const r = await reviewAndEnhance(lang, draft, outline, candidates, repairDiagnostics);
+    // M2-4-REVIEW (the M2-4 technical-review feedback): the row's focus
+    // keyword rides the call so the raw-markdown wrap's editorial proof
+    // builds the FAQ relevance hint EXACTLY like p5-publish does
+    // (`${outline.title} ${qi.focus_keyword}`) — the wrap proves the same
+    // surface the publish gate measures.
+    const r = await reviewAndEnhance(
+      lang,
+      draft,
+      outline,
+      candidates,
+      repairDiagnostics,
+      qi.focus_keyword,
+    );
 
     // Deterministic safety net: article-specific FAQ section guaranteed.
     // PHASE 172 (owner order — FAQ filler fix): relevance-filtered against
