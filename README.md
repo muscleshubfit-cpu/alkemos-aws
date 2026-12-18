@@ -1265,6 +1265,23 @@ generation target at 1200+ body-prose words (floor + 200, the same
 safety margin the P4 length-repair re-call targets) so generation aims
 above the floor instead of discovering it at publish; both floors and
 the publish gate are unchanged.
+The P4 review step carries a deterministic invalid-JSON recovery path
+(SITE-REVIEW M2-4, defect E-02's "invalid review JSON" class: a
+provider answering HTTP 200 with a payload the tolerant parser cannot
+turn into the review contract killed the whole attempt at the first
+draw): `recoverReviewPayload` in `src/lib/blog-pipeline.ts` first
+re-parses every top-level balanced `{…}` object in the response
+(last-first, so a prose preamble or trailing note with a stray brace
+cannot shadow a complete payload), then wraps a raw-markdown response
+(the "ignored the JSON-only instruction" draw) verbatim — guarded
+(≥2 `##` section headings, ≥ the shared 1000-word floor, no attempted
+JSON shape anywhere); if normalization still fails, exactly ONE
+JSON-contract re-call rides the same prompt with a stern
+`REVIEW_JSON_REPAIR_DIRECTIVE` after the quality-cooldown mark, so the
+fresh chain walk skips the degraded provider. No gate is weakened: the
+recovered article rides the same P4 word floor and the same P5 battery
+(measured from the markdown itself), and the honest legacy error stays
+byte-identical naming the original draw when everything fails.
 When a deterministic publish
 gate rejects a draft, the runner repairs it inside the same run (≤ 2 repair
 cycles with machine-readable `rerunTarget` routing) before falling back to

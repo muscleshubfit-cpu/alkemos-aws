@@ -999,6 +999,165 @@ Fixing a violation means correcting its cause — e.g. FAQ count: add a genuinel
 `;
 }
 
+// ─────────────────────────────────────────────────────────────────
+// SITE-REVIEW M2-4 (owner order 2026-12-18 «نفّذ البند التالي غير
+// المنفّذ» — defect E-02's «invalid review JSON from gemini:…» class):
+// the DETERMINISTIC review-JSON recovery path. A provider that ANSWERS
+// (HTTP 200, non-empty) with a payload the tolerant parser cannot turn
+// into the review contract used to kill the whole P4 attempt at the
+// FIRST draw — burning the full generation cost (P0→P3 + the review
+// itself) on rows whose response was one prose preamble, one stray
+// brace, or one missing JSON wrapper away from a complete reviewed
+// article (live-measured in the review window: «invalid review JSON
+// from gemini:gemini-3.5-flash» among the dominant failure texts of
+// the 32/40 failed queue rows). The recovery is DETERMINISTIC (pure
+// text surgery — zero AI, zero invention) and runs in three passes
+// BEFORE any retry or honest throw:
+//   1. the shared tolerant parseJSON (fences · embedded JSON ·
+//      control-char escaping · truncation repair · trailing commas),
+//      unchanged;
+//   2. every top-level balanced {…} object in the response, LAST
+//      first — a prose/CoT preamble or trailing note carrying a stray
+//      brace must no longer shadow a complete parseable payload;
+//   3. the RAW-MARKDOWN wrap: a response that IS the reviewed article
+//      without any JSON wrapper (the classic «ignored the JSON-only
+//      instruction» draw) is wrapped into the contract verbatim —
+//      guarded deterministically (≥2 "## " section headings, ≥ the
+//      shared execution floor in words, no "articleMd" key anywhere,
+//      and no balanced object that parses as real JSON: anything that
+//      looks like an attempted JSON response falls through to the
+//      re-call instead of being wrapped).
+// The wrap invents NOTHING (the article is the model's own output,
+// byte-verbatim) and weakens NO gate: the wrapped markdown rides the
+// SAME P4 word floor and the SAME P5 battery every JSON-delivered
+// article rides — the publish gates measure links/FAQ/MSA/headings
+// from the markdown itself, and the parsed link arrays are report
+// metadata only. The RETRY half lives at the parse site below: ONE
+// JSON-contract re-call (the BLOG-RECOVERY-3 one-shot length-repair
+// precedent) riding the SAME prompt with REVIEW_JSON_REPAIR_DIRECTIVE.
+// ─────────────────────────────────────────────────────────────────
+
+/** The P4 review contract's JSON shape (the parse site's working type). */
+export type ReviewPayload = {
+  articleMd?: string;
+  keywordCoverage?: string;
+  changesSummary?: unknown[];
+  factCheckNotes?: string;
+  internalLinks?: unknown[];
+  externalLinks?: unknown[];
+};
+
+/** The ONE-SHOT JSON-contract repair directive (the BLOG-RECOVERY-3
+ * length-repair precedent, applied to the parse class): re-emits the
+ * reviewed article as ONE valid JSON object. Prepended to the SAME
+ * prompt by reviewAndEnhance when the first draw — post-normalize —
+ * still fails the contract. */
+export const REVIEW_JSON_REPAIR_DIRECTIVE = `JSON CONTRACT REPAIR — MANDATORY: your previous response could NOT be parsed as the required JSON object, and it will be REJECTED. Re-emit the COMPLETE reviewed article now as ONE valid JSON object with EXACTLY this shape: {"articleMd": "<the full final article markdown>", "changesSummary": ["short change notes"], "keywordCoverage": "good|partial|poor", "factCheckNotes": "what was removed/softened and why", "internalLinks": [{"slug":"used-slug","anchorText":"anchor"}], "externalLinks": [{"url":"https://...","anchorText":"anchor"}]}. Output NOTHING except that JSON object — no prose before or after it, no markdown code fences, no commentary. The entire article is ONE JSON string value: every line break inside it must be written as the two characters \\n, and every double quote inside it as \\". The article content itself must still follow every instruction above.`;
+
+/** String-aware scan for every TOP-LEVEL balanced {…} slice in a text
+ * (M2-4 pass 2's candidate generator — best-effort by design: a string
+ * with unescaped quotes can desync the tracker, in which case the
+ * candidate list simply misses and the honest path continues). */
+function balancedTopLevelObjects(s: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = -1;
+  let inString = false;
+  let escape = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (escape) {
+      escape = false;
+      continue;
+    }
+    if (ch === "\\") {
+      escape = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === "{") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === "}" && depth > 0) {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        out.push(s.slice(start, i + 1));
+        start = -1;
+      }
+    }
+  }
+  return out;
+}
+
+/** Strip a fence that wraps the WHOLE text (```json / ```markdown). */
+function stripWholeTextFence(text: string): string {
+  const m = text
+    .trim()
+    .match(/^```(?:json|markdown|md)?\s*([\s\S]*?)\s*```$/);
+  return m ? m[1] : text;
+}
+
+/**
+ * M2-4 — the deterministic review-JSON recovery ladder. Pure: no AI,
+ * no I/O, no invented content. Returns the payload when the response
+ * can be normalized into the contract, null when it honestly cannot
+ * (the caller's legacy error class then fires after its ONE re-call).
+ * `floorWords` is the shared execution floor — the wrap's ONLY gate,
+ * reusing the existing floor (no new threshold; the phase law).
+ */
+export function recoverReviewPayload(
+  text: string,
+  floorWords: number,
+): ReviewPayload | null {
+  if (!text) return null;
+
+  // Pass 1 — the shared tolerant parser, unchanged (fences, embedded
+  // JSON, control-char escaping, truncation repair, trailing commas).
+  const direct = parseJSON<ReviewPayload>(text);
+  if (direct && typeof direct.articleMd === "string" && direct.articleMd.trim()) {
+    return direct;
+  }
+
+  // Pass 2 — every top-level balanced object, LAST first.
+  const objects = balancedTopLevelObjects(text);
+  for (let i = objects.length - 1; i >= 0; i--) {
+    const p = parseJSON<ReviewPayload>(objects[i]);
+    if (p && typeof p.articleMd === "string" && p.articleMd.trim()) {
+      return p;
+    }
+  }
+
+  // Pass 3 — the guarded raw-markdown wrap. The guards are
+  // deliberately conservative: anything that looks like an attempted
+  // JSON response (the contract key, or any balanced object that
+  // parses as a real JSON object) falls through to the re-call
+  // instead of being wrapped; a true raw-article draw has ≥2 "## "
+  // section headings and clears the shared execution floor.
+  const mdText = stripWholeTextFence(text).trim();
+  const headings = (mdText.match(/^##\s+\S/gm) || []).length;
+  const anyRealJsonObject = objects.some((o) => {
+    try {
+      const v: unknown = JSON.parse(o);
+      return typeof v === "object" && v !== null && !Array.isArray(v);
+    } catch {
+      return false;
+    }
+  });
+  if (
+    !/"articleMd"\s*:/.test(text) &&
+    !anyRealJsonObject &&
+    headings >= 2 &&
+    countWords(mdText) >= floorWords
+  ) {
+    return { articleMd: mdText };
+  }
+  return null;
+}
+
 export async function reviewAndEnhance(
   lang: "en" | "ar",
   draftMd: string,
@@ -1119,14 +1278,10 @@ Return STRICT JSON only:
     dispatchAI(`blog:review-${lang}`, extraDirective ? `${extraDirective}\n\n${prompt}` : prompt);
 
   let { text, model, provider } = await reviewChainCall("");
-  let parsed = parseJSON<{
-    articleMd?: string;
-    keywordCoverage?: string;
-    changesSummary?: unknown[];
-    factCheckNotes?: string;
-    internalLinks?: unknown[];
-    externalLinks?: unknown[];
-  }>(text);
+  // SITE-REVIEW M2-4: the parse site rides the deterministic recovery
+  // ladder (tolerant parse → balanced-object scan → guarded raw-markdown
+  // wrap) BEFORE any retry or throw — see recoverReviewPayload above.
+  let parsed = recoverReviewPayload(text, BLOG_EXECUTION_WORD_FLOOR);
   let md = (parsed?.articleMd || "").trim();
   // R4: parse failure keeps the legacy message; a PARSED review that lands
   // under the execution floor is a DISTINCT class — the review shrank the
@@ -1158,7 +1313,51 @@ Return STRICT JSON only:
       `chain:${provider}`,
       `quality: unparseable review JSON from ${provider}/${model} (P4 review contract)`,
     );
-    throw new Error(`P4 ${lang}: invalid review JSON from ${provider}:${model}`);
+    // SITE-REVIEW M2-4 (the «retry» half of the deterministic path): ONE
+    // JSON-contract re-call on the SAME prompt (the BLOG-RECOVERY-3
+    // one-shot length-repair precedent) — bounded to exactly ONE, no loop.
+    // The cooldown mark above makes the fresh chain walk SKIP the degraded
+    // provider (AI_PROVIDER_COOLDOWN_MS is set in the blog workflows), so
+    // the re-call draws a DIFFERENT healthy entry instead of re-drawing
+    // the same junk; with the registry off the re-call still gives the
+    // same provider a directed second draw. A second contract-violating
+    // draw marks ITS provider too (the honest quality class); an infra
+    // failure of the re-call itself (all providers exhausted …) never
+    // masks the root class — the legacy error below always names the
+    // ORIGINAL draw. The ×3 step-level retry above this function keeps
+    // its own budget untouched.
+    let retryParsed: ReviewPayload | null = null;
+    let retryMd = "";
+    let retryModel = "";
+    let retryProvider = "";
+    try {
+      const retry = await reviewChainCall(REVIEW_JSON_REPAIR_DIRECTIVE);
+      retryParsed = recoverReviewPayload(retry.text, BLOG_EXECUTION_WORD_FLOOR);
+      retryMd = (retryParsed?.articleMd || "").trim();
+      retryModel = retry.model;
+      retryProvider = retry.provider;
+      if (!retryParsed || !retryMd) {
+        markCooldown(
+          `chain:${retryProvider}`,
+          `quality: unparseable review JSON from ${retryProvider}/${retryModel} (P4 review contract)`,
+        );
+      }
+    } catch (e) {
+      console.warn(
+        `[blog-pipeline] P4 ${lang} JSON-contract re-call failed (${e instanceof Error ? e.message : String(e)}) — the honest first-draw error stands`,
+      );
+    }
+    if (retryParsed && retryMd && retryProvider) {
+      parsed = retryParsed;
+      md = retryMd;
+      model = retryModel;
+      provider = retryProvider;
+      console.warn(
+        `[blog-pipeline] P4 ${lang} JSON-contract re-call succeeded (${provider}:${model})`,
+      );
+    } else {
+      throw new Error(`P4 ${lang}: invalid review JSON from ${provider}:${model}`);
+    }
   }
   let reviewWords = countWords(md);
   if (reviewWords < BLOG_EXECUTION_WORD_FLOOR) {
@@ -1170,14 +1369,12 @@ Return STRICT JSON only:
     const second = await reviewChainCall(
       `LENGTH REPAIR — MANDATORY: your previous review output was ${reviewWords} words, ${BLOG_EXECUTION_WORD_FLOOR - reviewWords} words UNDER the ${BLOG_EXECUTION_WORD_FLOOR}-word floor, and it will be REJECTED. Re-emit the COMPLETE reviewed article at ${target}+ words. You ALREADY did the editorial work — do NOT re-analyze, just re-emit your reviewed article in FULL without truncation or compression: every section, every paragraph, nothing summarized away. The floor is a hard publish gate.`,
     );
-    const parsed2 = parseJSON<{
-      articleMd?: string;
-      keywordCoverage?: string;
-      changesSummary?: unknown[];
-      factCheckNotes?: string;
-      internalLinks?: unknown[];
-      externalLinks?: unknown[];
-    }>(second.text);
+    // SITE-REVIEW M2-4: the length-repair re-call's OWN draw rides the
+    // same deterministic recovery ladder (one recovery law at every
+    // review-contract parse site — a JSON-invalid length-repair answer
+    // is salvaged by the same normalize instead of dying as a
+    // mislabeled "0 words" short class).
+    const parsed2 = recoverReviewPayload(second.text, BLOG_EXECUTION_WORD_FLOOR);
     const md2 = (parsed2?.articleMd || "").trim();
     const w2 = countWords(md2);
     if (parsed2 && w2 >= BLOG_EXECUTION_WORD_FLOOR) {
