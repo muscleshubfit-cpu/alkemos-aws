@@ -83,7 +83,7 @@
 | `docs/seo-growth-audit-2026-11-05/` | تدقيق النمو (المحاور 01-07 + سجل التنفيذ 08 المضغوط) | CLOSED (تصحيح الاتجاه ساري) |
 | `docs/healthy-recipes-platform/` | منصة الوصفات: التدقيق + الخطة (منفذة P1→P9 — مضغوطتان) | EXECUTED |
 | `docs/ai-operational-tests-2026-11-16/` | سجل فجوات التجارب التشغيلية (gap-register حي؛ مخرجات t0-t5 بتاريخ git) | CLOSED (T5 جزئي موثق) |
-| `docs/ai/` | تقرير استهلاك Gemini الأسبوعي (تلقائي) | LIVE |
+| `docs/ai/` | التقارير التلقائية: استهلاك Gemini الأسبوعي + قراءة عائد طابور المدونة الأسبوعية (`docs/ai/blog-queue-weekly-roi.md` — SITE-REVIEW M2-5) | LIVE |
 | `docs/investor/` | المرجع التقني للمستثمرين (مرحلة لاحقة) | FUTURE |
 | `docs/research/` | مراجع بحثية | LIVE (مرجع) |
 | `docs/archive/` | **الأرشيف التاريخي** — كل تقرير آمن منفذ/مغلق + سجل تنفيذ SEO-GEO — الفهرس: `docs/archive/README.md` | ARCHIVE |

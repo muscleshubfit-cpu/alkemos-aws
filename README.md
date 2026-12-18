@@ -1311,6 +1311,21 @@ the fresh Groq daily-token window right after the 00:00 UTC quota reset
 ~199,958/200,000 tokens burned and degraded the chain to free openrouter
 models), while the recipes pair keeps its daily rescue through the same
 fire (it judges the most recent slot day whose grace has elapsed).
+The pipeline's publish-success recovery is measured weekly (SITE-REVIEW
+M2-5, the E-02 follow-up): a read-only Saturday 07:10 UTC workflow
+(`blog-queue-weekly-roi.yml` + `scripts/blog-queue-weekly-roi.mjs` —
+after the week's last slot EN Fri 22:00 UTC, before the next AR Mon
+05:00 UTC) pulls the queue rows straight from the production database
+(the same PostgREST read channel as the admin queue-health panel, zero
+write verbs) and archives every reading in
+`docs/ai/blog-queue-weekly-roi.md` (newest first, 8-reading retention).
+Each reading measures the post-fix publish-success rate against the
+frozen 20% baseline (the review's last 40 pre-fix rows: 32 failed / 8
+published), the live failure-category census — including the three fixed
+M2-2/M2-3/M2-4 classes over their 14-day windows — and the
+2-per-language weekly cadence compliance; the 4-week criterion (≥80%
+publish success + 4 articles/week across 2026-12-18 → 2027-01-15) is
+judged only when its window closes, never claimed early.
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its

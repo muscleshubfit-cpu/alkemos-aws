@@ -1,0 +1,129 @@
+# Blog queue weekly ROI reading (SITE-REVIEW M2-5)
+#
+# WHY (owner order 2026-12-18 «نفّذ البند التالي غير المنفّذ» from
+# docs/archive/SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15.md): the plan's
+# M2-5 row — «قياس العائد بعد الإصلاحات: قراءة /api/ai/queue-health
+# أسبوعيًا (المقيس بعد M1-1 يصبح موثوقًا) مع الالتزام بقانون الوتيرة
+# الأسبوعية (4 مقالات)» — with the criterion «خلال 4 أسابيع: ≥80% نجاح
+# نشر للصفوف الجديدة (عكس الـ20% المقيس) والتزام 4 مقالات/أسبوع فعلًا».
+# The M2-2/M2-3/M2-4 fixes went live on production 2026-12-18; this
+# workflow is the weekly measuring instrument that turns the pending
+# 14-day sub-criteria and the 4-week M2-5 criterion into auditable
+# readings archived in the repo itself.
+#
+# PATTERN (the repo's established scheduled-workflow shape):
+#   - schedule + workflow_dispatch, tight concurrency group, honest exit
+#     (fail fast when the secrets are missing — the gemini-weekly and
+#     gsc-ar-weekly precedents).
+#   - scripts/blog-queue-weekly-roi.mjs is READ-ONLY BY CONSTRUCTION:
+#     plain PostgREST GETs on blog_generation_queue + ai_jobs (the same
+#     rows /api/ai/queue-health surfaces in the admin panel — the E-02
+#     baseline was measured the same read-only way) with ZERO write verbs
+#     and zero installs (Node 22, built-in fetch — discipline A-12).
+#   - the gemini-weekly-usage-report commit discipline: GIT-IDENTITY law
+#     email, REPO_ACCESS_TOKEN (owner PAT = ruleset bypass actor) rides
+#     the push, the checkout extraheader is dropped first (343-FIXUP-3),
+#     and landing on main is VERIFIED via ls-remote. When
+#     REPO_ACCESS_TOKEN is missing/unauthorized the run stays GREEN but
+#     clearly reports that the reading needs a manual land — the reading
+#     body is ALWAYS in $GITHUB_STEP_SUMMARY.
+#   - the cron slot "10 7 * * 6" (Saturdays 07:10 UTC) sits AFTER the
+#     last blog slot of the ISO week (EN Fri 22:00 UTC) and BEFORE the
+#     first slot of the next week (AR Mon 05:00 UTC), off the daily grid
+#     (03:47/05:30/05:45/06:00/06:10/06:30/06:47) and off the existing
+#     Saturday slots (03:17/03:30) — so every reading covers exactly the
+#     week's completed slots. The 4-week criterion verdict is computed by
+#     the script and stays PENDING until the window closes (§12.2).
+#
+# FAILURE POSTURE: honest red. A failed Supabase read fails the run with
+# the PostgREST message and writes NO partial report. Docs-only pushes
+# skip the deploy pipeline via paths-ignore (quality-gate Phase 290
+# scoping law) — production is untouched by design.
+#
+# GITHUB-SCHEDULER CAVEATS (documented, not hidden): fires can run a few
+# minutes late (harmless — the reading is a census, not a race) and
+# schedules auto-disable after 60 days of repo inactivity (not
+# applicable — active repo).
+
+name: Blog queue weekly ROI reading (M2-5)
+
+on:
+  schedule:
+    - cron: "10 7 * * 6" # Saturdays 07:10 UTC — after the Friday EN 22:00 UTC slot, before Monday AR 05:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: blog-queue-weekly-roi
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reading:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit (pre-enable hardening)
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 — pinned 2026-10-10 audit (pre-enable hardening)
+        with:
+          node-version: 22
+
+      - name: Preflight (fail fast naming missing secrets)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          missing=0
+          for v in NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
+            if [ -z "${!v}" ]; then echo "❌ Missing secret: $v"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Run the weekly ROI reading (read-only queue census)
+        timeout-minutes: 3 # honest red beats a silent hang (the gemini 343-FIXUP-2 lesson)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/blog-queue-weekly-roi.mjs
+
+      - name: Publish reading to run summary (always)
+        if: always()
+        run: |
+          if [ -f docs/ai/blog-queue-weekly-roi.md ]; then
+            cat docs/ai/blog-queue-weekly-roi.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit updated reading (owner identity — GIT-IDENTITY law)
+        id: commit
+        continue-on-error: true
+        env:
+          REPO_ACCESS_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$REPO_ACCESS_TOKEN" ]; then
+            echo "⚠️ REPO_ACCESS_TOKEN missing — the reading lives in this run's summary only; land it manually."
+            exit 1
+          fi
+          git config user.name "alkemos-queue-roi"
+          git config user.email "muscleshubfit@gmail.com"
+          if git diff --quiet docs/ai/blog-queue-weekly-roi.md; then
+            echo "No reading changes this week (a census-identical re-read) — nothing to commit."
+            exit 0
+          fi
+          git add docs/ai/blog-queue-weekly-roi.md
+          git commit -m "docs(blog-queue-roi): weekly reading $(date -u +%F) (SITE-REVIEW M2-5 monitoring — worklog SITE-REVIEW-M2-5-2026-12-18)" --quiet
+          # 343-FIXUP-3: actions/checkout persists the default GITHUB_TOKEN as an
+          # http extraheader which HIJACKS the URL-embedded PAT. Drop it so
+          # REPO_ACCESS_TOKEN (owner PAT = ruleset bypass actor) actually rides the push.
+          git config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
+          git push "https://muscleshubfit-cpu:${REPO_ACCESS_TOKEN}@github.com/muscleshubfit-cpu/alkemos-aws.git" HEAD:main 2>&1 | sed -E 's#(muscleshubfit-cpu|x-access-token):[^@]*@#\1:***@#g'
+          if git ls-remote "https://muscleshubfit-cpu:${REPO_ACCESS_TOKEN}@github.com/muscleshubfit-cpu/alkemos-aws.git" refs/heads/main 2>/dev/null | grep -q "$(git rev-parse HEAD)"; then
+            echo "pushed=1" >> "$GITHUB_OUTPUT"
+            echo "✅ Weekly reading landed on main as $(git rev-parse --short HEAD)."
+          else
+            echo "❌ Reading commit did NOT land on main — check REPO_ACCESS_TOKEN scopes/ruleset bypass."
+            exit 1
+          fi
