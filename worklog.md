@@ -15,7 +15,7 @@ Work Log:
 Stage Summary:
 - الحصيلة: مجلد بيانات PostgreSQL العرضي `:memory:/` (1003 ملفات · 29MB) خارج شجرة Git من الآن فصاعدًا — متتبَّع صفر مقيسًا + قاعدة تجاهل مثبتة + الملفات المحلية سليمة على القرص + التاريخ لم يُمس.
 - التحقق بعد الدفع (VERIFY-PUBLISHED §12.2): بوابات هذا الكوميت بالـAPI (دفعة غير توثيقية: quality-gate الكامل + docs-parity + guard-stale-refs + migration-state-audit + deploy) + build-info الإنتاجي = SHA الكوميت — أدلتها بالتقرير الكتابي بالمحادثة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 45d564a على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 45d564a مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-19 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SITE-REVIEW-M2-5-REPORT-MARKER-2026-12-19
 Agent: Main (Z User)
