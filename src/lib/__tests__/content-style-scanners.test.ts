@@ -7,11 +7,14 @@ import {
   scanDramaticFragment,
   scanAiTellWords,
   scanApprovedFamilies,
+  scanOperationalFamilies,
+  scanOperationalContentStyle,
   scanContentStyle,
   measureArticleStructure,
   measureOutputIntegrity,
   APPROVED_STYLE_FAMILIES,
   EXCLUDED_STYLE_FAMILIES,
+  OPERATIONAL_SILENT_SUBDETECTORS,
   SENT_LONG_WORDS,
   type StyleFamilyId,
 } from "../content-style-scanners";
@@ -138,6 +141,90 @@ describe("P1 corpus — approved families (plan §13.10.3, embedded verbatim)", 
     expect(APPROVED_STYLE_FAMILIES.every((f) => f.p1PrecisionPct === 100)).toBe(true);
     // every family documents its accuracy boundary
     expect(APPROVED_STYLE_FAMILIES.every((f) => f.boundary.length > 20)).toBe(true);
+  });
+});
+
+// ── A2. operational surface (owner order 2026-12-20, integration task:
+// «meaningful» excluded from actual operation; evidence preserved) ────────
+
+describe("operational surface — «meaningful» silent in actual operation", () => {
+  const meaningfulTps = P1_APPROVED_CORPUS.filter(
+    (c) =>
+      c.verdict === "tp" &&
+      c.family === "ai-tell-words" &&
+      /meaningful/.test(c.text),
+  );
+  const quietlyTps = P1_APPROVED_CORPUS.filter(
+    (c) =>
+      c.verdict === "tp" &&
+      c.family === "ai-tell-words" &&
+      /quietly/.test(c.text),
+  );
+
+  it("pins OPERATIONAL_SILENT_SUBDETECTORS to exactly the vague-quantitative «meaningful»", () => {
+    expect(OPERATIONAL_SILENT_SUBDETECTORS).toEqual(["meaningful-quantitative"]);
+  });
+
+  it("preserves the historical evidence: the D-1 surface still fires the 2 «meaningful» true positives", () => {
+    expect(meaningfulTps.length).toBe(2);
+    for (const c of meaningfulTps) {
+      expect(
+        scanAiTellWords(c.text).length,
+        `evidence surface must keep firing: ${c.text}`,
+      ).toBeGreaterThan(0);
+      expect(
+        scanContentStyle(c.text, "en").familyCounts["ai-tell-words"],
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("excludes «meaningful» from actual operation (zero ai-tell findings on the same quotes)", () => {
+    for (const c of meaningfulTps) {
+      const report = scanOperationalContentStyle(c.text, "en");
+      expect(
+        report.familyCounts["ai-tell-words"],
+        `operational surface must stay silent on: ${c.text}`,
+      ).toBe(0);
+      expect(scanOperationalFamilies(c.text, "en")).toEqual(
+        report.findings,
+      );
+    }
+  });
+
+  it("keeps «quietly» operational (fires through the operational surface)", () => {
+    expect(quietlyTps.length).toBe(2);
+    for (const c of quietlyTps) {
+      expect(
+        scanOperationalContentStyle(c.text, "en").familyCounts["ai-tell-words"],
+        `quietly must stay operational: ${c.text}`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps doc-narration + dramatic-fragment fully operational in both languages", () => {
+    for (const c of P1_APPROVED_CORPUS.filter(
+      (c) => c.verdict === "tp" && c.family !== "ai-tell-words",
+    )) {
+      const fired = scanOperationalFamilies(c.text, c.language);
+      expect(
+        fired.filter((f) => f.family === c.family).length,
+        `${c.family} must stay operational on: ${c.text}`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("carries the same read-only contract as the evidence surface (no verdict, no mutation)", () => {
+    const hostile =
+      "In this guide you will learn كيف تختار **bold [[unclosed(https://x.y \n TODO placeholder";
+    const snapshot = hostile;
+    const report = scanOperationalContentStyle(hostile, "en");
+    expect(JSON.stringify(report)).not.toMatch(/"(pass|fail|verdict|gate)"\s*:/i);
+    expect(hostile).toBe(snapshot); // input never mutated
+    expect(report.structure.words).toBeGreaterThan(0);
+    expect(report.integrity.placeholders.total).toBeGreaterThan(0);
+    // same report shape as the evidence surface
+    const evidence = scanContentStyle(hostile, "en");
+    expect(Object.keys(evidence).sort()).toEqual(Object.keys(report).sort());
   });
 });
 

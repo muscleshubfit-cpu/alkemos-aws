@@ -49,6 +49,18 @@
  * المثبتة») are pinned in EXCLUDED_STYLE_FAMILIES below with their P1
  * precision, so tests and future readers can see the boundary in code.
  *
+ * OPERATIONAL SURFACE (owner order 2026-12-20, integration task —
+ * «استبعاد كاشف "meaningful" من التشغيل الفعلي، مع الاحتفاظ بالأدلة
+ * التاريخية في التوثيق»): the vague-quantitative «meaningful»
+ * sub-detector is SILENT in actual operation — scanOperationalFamilies /
+ * scanOperationalContentStyle never fire it (pinned in
+ * OPERATIONAL_SILENT_SUBDETECTORS). The D-1 evidence surface
+ * (scanAiTellWords / scanApprovedFamilies / scanContentStyle) keeps it
+ * UNCHANGED so the embedded P1 ledger (its 2/2 corrected-sample true
+ * positives, plan §13.10.3-ب) stays re-runnable as historical evidence
+ * (its per-family precision flips with the sample — 0% then 100% — the
+ * documented reason the owner excluded it from actual operation).
+ *
  * ACCURACY BOUNDARIES (documented honesty — plan §13.10.3)
  *   * These are Precision numbers (share of fired alerts judged true on
  *     the P1 corpus), NOT Accuracy and NOT Recall: no independent
@@ -326,6 +338,56 @@ export function scanApprovedFamilies(
     return [...scanDocNarration(text, "ar"), ...scanDramaticFragment(text)];
   }
   return [...scanDocNarration(text, "en"), ...scanAiTellWords(text)];
+}
+
+// ---------------------------------------------------------------------------
+// Operational surface (owner order 2026-12-20 — the integration task:
+// «استبعاد كاشف "meaningful" من التشغيل الفعلي، مع الاحتفاظ بالأدلة
+// التاريخية في التوثيق عند الحاجة. لا توسّع نطاق الكاشفات أو تعاود بناء
+// الوحدة»). Additive only: the D-1 evidence surface above is untouched.
+// ---------------------------------------------------------------------------
+
+/** The two members of the ai-tell-words family (sub-detectors). */
+export type AiTellSubDetectorId = "quietly" | "meaningful-quantitative";
+
+/**
+ * Sub-detectors that are SILENT in actual operation (owner order
+ * 2026-12-20, integration task). WHY: the plan measured the
+ * «meaningful» family's precision flipping with the sample (0% on the
+ * round-1 corpus — §13.4 — then 100% on the corrected sample — §13.9.4;
+ * both judged verdicts are embedded verbatim in the unit tests as the
+ * PRESERVED HISTORICAL EVIDENCE, re-run by `scanAiTellWords` tests).
+ * An unstable-per-sample detector must not participate in real runs.
+ * «quietly» (2/2 in both P1 rounds) stays operational.
+ */
+export const OPERATIONAL_SILENT_SUBDETECTORS: readonly AiTellSubDetectorId[] = [
+  "meaningful-quantitative",
+];
+
+/** The operational ai-tell-words surface: «quietly» only — the
+ * vague-quantitative «meaningful» member is excluded from actual
+ * operation per the owner order (see OPERATIONAL_SILENT_SUBDETECTORS). */
+function scanOperationalAiTellWords(text: string): StyleFinding[] {
+  if (!text) return [];
+  return findWith(text, "ai-tell-words", "en", [AI_TELL_QUIETLY_RE]);
+}
+
+/**
+ * The OPERATIONAL detector surface — the approved families minus the
+ * operationally silent sub-detectors. This is what content-workflow
+ * measurement (the skills-usage protocol, the offline audit script
+ * scripts/blog-runner/style-audit.mts, agent content tasks) runs; the
+ * D-1 evidence entry points above stay unchanged for the embedded
+ * P1 ledger.
+ */
+export function scanOperationalFamilies(
+  text: string,
+  lang: ContentLanguage,
+): StyleFinding[] {
+  if (lang === "ar") {
+    return [...scanDocNarration(text, "ar"), ...scanDramaticFragment(text)];
+  }
+  return [...scanDocNarration(text, "en"), ...scanOperationalAiTellWords(text)];
 }
 
 // ---------------------------------------------------------------------------
@@ -773,7 +835,33 @@ export function scanContentStyle(
   text: string,
   lang: ContentLanguage,
 ): ContentStyleScanReport {
-  const findings = scanApprovedFamilies(text ?? "", lang);
+  return buildReport(scanApprovedFamilies(text ?? "", lang), text ?? "", lang);
+}
+
+/**
+ * The OPERATIONAL full report — same shape and the same read-only contract,
+ * but the detector families come from scanOperationalFamilies (the
+ * vague-quantitative «meaningful» sub-detector is silent — owner order
+ * 2026-12-20). This is the entry point for actual content-workflow runs:
+ * the skills-usage protocol (`.agents/README.md`) and the offline audit
+ * script `scripts/blog-runner/style-audit.mts`.
+ */
+export function scanOperationalContentStyle(
+  text: string,
+  lang: ContentLanguage,
+): ContentStyleScanReport {
+  return buildReport(
+    scanOperationalFamilies(text ?? "", lang),
+    text ?? "",
+    lang,
+  );
+}
+
+function buildReport(
+  findings: readonly StyleFinding[],
+  text: string,
+  lang: ContentLanguage,
+): ContentStyleScanReport {
   const familyCounts: Record<StyleFamilyId, number> = {
     "doc-narration": 0,
     "dramatic-fragment": 0,
@@ -782,7 +870,7 @@ export function scanContentStyle(
   for (const f of findings) familyCounts[f.family] += 1;
   return {
     language: lang,
-    findings,
+    findings: [...findings],
     familyCounts,
     structure: measureArticleStructure(text, lang),
     integrity: measureOutputIntegrity(text),

@@ -1350,13 +1350,24 @@ counters) lives in `src/lib/content-style-scanners.ts`: a standalone
 leaf module with zero imports — no DB, no network, no Supabase, zero
 tokens — that reports findings and counts and NEVER a pass/fail
 verdict. It is not wired to the generation pipeline, not a publish gate,
-and it cannot modify articles; only its unit tests import it, and the
-tests re-measure the P1 judged corpus (embedded verbatim) on every run.
-The unproven stylistic detectors P1 rejected (hedges, transitions,
-canned closings, "not X but Y") are pinned as excluded in the module
-itself. Full evidence and accuracy boundaries: the plan document
-(`docs/CONTENT-QUALITY-SKILLS-INTEGRATION-PLAN-2026-12-19.md`, §13 and
-§15).
+and it cannot modify articles. Its only importers outside its own unit
+tests: the OFFLINE audit script `scripts/blog-runner/style-audit.mts`
+(file input only — no network, no DB; scan mode + before/after compare
+mode with the content-constant guards). Actual operation runs the
+OPERATIONAL surface (`scanOperationalContentStyle`): the
+vague-quantitative «meaningful» sub-detector is excluded from real runs
+(owner order 2026-12-20, integration task) while the D-1 evidence entry
+points keep it for the embedded P1 ledger. The unproven stylistic
+detectors P1 rejected (hedges, transitions, canned closings, "not X but
+Y") are pinned as excluded in the module itself.
+The four MIT content skills under `.agents/skills/` (copywriting ·
+copy-editing · humanizer · humanizer-ar-msa) are wired into the agent
+content workflow through the BINDING skills-usage protocol in
+`.agents/README.md` (read the skill live → measure before → point-edit
+per the skill under FACT GUARD → measure after and compare); the
+measured proof and accuracy boundaries live in the plan document
+(`docs/CONTENT-QUALITY-SKILLS-INTEGRATION-PLAN-2026-12-19.md`,
+§13–§16).
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its
