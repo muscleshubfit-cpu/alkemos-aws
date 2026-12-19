@@ -308,3 +308,13 @@ scripts/db/__pycache__/
 #   scripts/food-catalog/.gitignore keeps out/ .cache/ node_modules/ ignored.
 !/scripts/food-catalog/
 !/scripts/food-catalog/**
+
+#   :memory:/ — accidental local PostgreSQL 16 cluster data dir (29MB ·
+#   1003 files, auth=trust; finding E-09 of the SITE-REVIEW independent
+#   review docs/archive/SITE-REVIEW-INDEPENDENT-2026-12-15.md §68),
+#   committed wholesale by c8b46132 (2026-11-26 — the migration-0118
+#   local-stack fix). Untracked forward-only by SITE-REVIEW-M4-2 (owner
+#   order 2026-12-19, option 1: untrack in future commits + ignore — NO
+#   history rewrite, NO force-push; the ~29MB clone slimming via history
+#   rewrite stays a separate owner decision per the plan row).
+/:memory:/
