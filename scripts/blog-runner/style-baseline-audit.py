@@ -25,6 +25,63 @@ SAMPLING (deterministic and reproducible)
   publication timeline instead of clustering on the newest posts.
   Recipes: sitemap-recipes.xml, same even-spacing rule -> 10 AR + 10 EN.
 
+CORRECTIONS
+  P1-R1 (owner review note 1, 2026-12-20, plus two defects the round's
+  re-verification proved): the original P1 run had three instrument defects.
+  (1) SAMPLE ORDER -- cmd_fetch passed the sitemap DOCUMENT order straight
+  into even_sample() with no lastmod sort, so the plan §13.1 claim ("lastmod
+  descending, then every floor(n/10) positions") did not match the code.
+  Fixed: explicit stable sort by <lastmod> descending per language before
+  even_sample(). Articles AR/EN re-sampled and re-measured; the recipes
+  sample was already in descending document order and stayed identical.
+  (2) ARABIC SUBSTRING MATCHES -- plain-string lexicon entries (transitions,
+  hedges, canned openers/closers) matched without word boundaries, so 'لذا'
+  counted inside 'الذاكرة/الذاتي/الذائبة/اللذان/بالذات' (every one of the
+  original 7 «لذا» flagged cases was such a substring). Fixed: bounded()
+  wraps each plain entry with \\b..\\b; the dramatic-fragment regex got the
+  same guard. EN families were already \\b-anchored.
+  (3) FAQ LEAK -- style counters, sentence metrics and cross-repetition ran
+  over body+FAQ although §13.1 promises FAQ is measured separately. Fixed:
+  they now run on body_text (body only, headings excluded); the "words"
+  row stays body+FAQ as documented in §13.2; bold spans are counted in the
+  body region only (raw whole-article count kept as bold_spans_raw).
+  (4) EN DATE-LINE LEAK -- the pages render "Published <Month> <D>, <Year> •
+  Last reviewed/Updated ..." but the exclusion prefix was "Published on",
+  which never matched, so the date line leaked into all 10 EN bodies and its
+  8-grams appeared as cross-article "repetition". Fixed: prefix "Published ".
+
+  P1-R1 continuation (owner review notes 2-6, same correction round):
+  (5) UNIFIED SENTENCE RULE -- AR split on [.؟!…] with a 35-word long
+  threshold, EN on [.!?] with 28 words, so the plan carried three mutually
+  inconsistent long-sentence claims (§13.2 "30": 7.5/10.4 · §13.3 35/28:
+  5.4/16.0 · §13.9.3 35/28: 5.0/17.6). Fixed: ONE rule for both languages --
+  SENT_SPLIT ends a sentence at [. ! ؟ ? …] + whitespace or a newline,
+  SENT_LONG_WORDS = 30, SENT_MIN_WORDS = 3 (word = the same AR_WORD/EN_WORD
+  token the whole instrument counts). Both samples were re-measured from the
+  saved raw HTML with zero new requests; the historical tables are annotated,
+  the corrected numbers live in plan §13.10.
+  (6) STOPWORD HYGIENE -- the AR stop list carried a corrupted token
+  "يتم应当" (a stray paste glued Chinese glyphs onto "يتم"), so "يتم" was
+  never actually filtered from content words. Fixed: clean "يتم". Measured
+  impact on every reported number: zero ("يتم/تم" appears once in the whole
+  sample corpus, in a FAQ answer that content_words never sees).
+  Cairo-time note (owner review note 5): the P1 run and this correction
+  round both EXECUTED on 2026-12-19 evening Africa/Cairo (commit 42092b2
+  stamp 2026-12-19T19:29:34Z = 21:29:34+02:00). Docs written with
+  2026-12-20 came from the session device clock (UTC+8) and are corrected
+  per docs/CAIRO-TIME-LAW-2026-12-07.md; task-ID strings are identifiers
+  and are left unchanged (they are referenced by commit messages).
+
+TOOL CONTRACT (owner review note 3 -- made explicit)
+  This instrument READS the live production pages of alkemos.com over
+  plain HTTP GET (2 sitemaps + the sampled article/recipe pages -- the only
+  production surface it ever touches, read-only) and SAVES its results to a
+  LOCAL analysis directory given by --out (manifest + raw HTML + baseline).
+  It never writes ANYTHING anywhere else: no database access, no Supabase,
+  no site write, no admin API, no deploy trigger, nothing in src/ imports
+  or executes it. It is a developer measurement instrument under
+  scripts/blog-runner/ -- measurement only, never a gate.
+
 REQUEST BUDGET (AGENTS §10 audit-request budget law)
   2 sitemaps + 20 article pages + 20 recipe pages = 42 GET requests,
   1 request/second, zero cache-busting parameters, zero writes.
@@ -92,7 +149,9 @@ def parse_sitemap(xml: str) -> list[dict]:
 
 
 def even_sample(items: list[dict], n: int) -> list[dict]:
-    """Deterministic spread: newest-first list, one every len/n positions."""
+    """Deterministic spread over an ALREADY-ORDERED list (newest-first), one
+    every len/n positions. Callers must sort by <lastmod> descending first
+    (see CORRECTIONS: P1-R1 -- the original P1 run omitted that sort)."""
     if len(items) <= n:
         return list(items)
     step = len(items) / n
@@ -137,11 +196,12 @@ def html_to_blocks(fragment: str) -> list[dict]:
             line = line.replace("\x00L\x00", "").strip()
         if not line:
             continue
-        has_bold = "\x00B\x00" in line
+        bold_count = line.count("\x00B\x00")
+        has_bold = bold_count > 0
         line = line.replace("\x00B\x00", " ").strip()
         if has_bold and kind == "p":
             kind = "b"
-        blocks.append({"kind": kind, "text": line})
+        blocks.append({"kind": kind, "text": line, "bold": bold_count})
     return blocks
 
 
@@ -163,14 +223,25 @@ def jsonld_blocks(page: str) -> list[dict]:
 
 AR_WORD = re.compile(r"[\u0621-\u064A\u0660-\u0669]+")
 EN_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’\-]*")
-AR_SENT_SPLIT = re.compile(r"(?<=[.؟!…])\s+|\n+")
-EN_SENT_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
+
+# P1-R1 continuation (owner review notes 2-6): ONE unified sentence rule for
+# BOTH languages. Previously AR split on [.؟!…] with a 35-word long-sentence
+# threshold and EN on [.!?] with 28 words -- three mutually inconsistent
+# claims across plan §13.2/§13.3/§13.9.3. The unified rule: a sentence ends
+# at a sentence-final punctuation mark (. ! ؟ ? …) followed by whitespace, or
+# at a newline; bullet/list markers are stripped from the start; fragments
+# with < SENT_MIN_WORDS words are not counted as sentences; a sentence is
+# "long" when it exceeds SENT_LONG_WORDS words (word = the same AR_WORD /
+# EN_WORD token the rest of the instrument counts).
+SENT_SPLIT = re.compile(r"(?<=[.!؟?…])\s+|\n+")
+SENT_MIN_WORDS = 3
+SENT_LONG_WORDS = 30
 
 AR_STOP = set(
     """في من الى إلى على عن مع هذا هذه ذلك تلك هو هي هم هن أنّ أن الذي التي الذين اللاتي اللواتي
     كان كانت يكون تكون كانت لا لم لن ما هل بل لكن أو ثم أو كما بين ضمن خلال بعد قبل عند حتى إذا
     إذ كان قد ليس ليس هناك هنا حيثما ماذا كيف لماذا متى كم أشياء شيء بعض كل أي اى او ثم بل بله
-    هو هي نحن أنا أنت أنتم أنتن كنت كانوا يكونوا ستكون سيكون تم يتم يتم应当""".split()
+    هو هي نحن أنا أنت أنتم أنتن كنت كانوا يكونوا ستكون سيكون تم يتم""".split()
 )
 EN_STOP = set(
     """the a an and or but if then than that this these those of to in on at for with from by as is are was
@@ -186,11 +257,10 @@ def words(text: str, lang: str) -> list[str]:
 
 
 def sentences(text: str, lang: str) -> list[str]:
-    rx = AR_SENT_SPLIT if lang == "ar" else EN_SENT_SPLIT
     out = []
-    for part in rx.split(text):
+    for part in SENT_SPLIT.split(text):
         p = part.strip(" \t-—–•·")
-        if len(words(p, lang)) >= 3:
+        if len(words(p, lang)) >= SENT_MIN_WORDS:
             out.append(p)
     return out
 
@@ -374,6 +444,16 @@ def pattern_context(text: str, patterns: list[str], width: int = 90) -> list[dic
     return out
 
 
+def bounded(lexicon: list[str]) -> list[str]:
+    """P1-R1 fix: plain-string lexicon entries must match as WHOLE WORDS.
+    Unbounded matching made the transition entry 'لذا' hit inside
+    'الذاكرة' (memory), 'الذاتي' (self), 'الذائبة' (soluble), 'اللذان'
+    (those who), 'بالذات' (especially) -- all proven in the original P1
+    run -- inflating the Arabic transition counter and polluting the
+    flagged-case list with matches that are not connectors at all."""
+    return [r"\b" + re.escape(p) + r"\b" for p in lexicon]
+
+
 # --------------------------------------------------------------------------
 # Article extraction
 # --------------------------------------------------------------------------
@@ -391,7 +471,11 @@ EXCLUDE_LINE_PREFIXES_EN = (
     "This article is also available",
     "Share:",
     "Have you tried our free tools",
-    "Published on",
+    # P1-R1 fix: the real pages render "Published November 2, 2026 • Last
+    # reviewed/Updated ..." -- the old "Published on" prefix never matched,
+    # so the date line leaked into all 10 EN bodies (and its 8-grams showed up
+    # as cross-article "repetition"). Match the line as the page prints it.
+    "Published ",
     "Ahmed Zake",
     "Last reviewed",
 )
@@ -437,23 +521,32 @@ def article_metrics(doc: dict, lang: str) -> dict:
     body_blocks = [b["text"] for b in blocks[:faq_start] if b["kind"] != "h"]
     faq_blocks = [b["text"] for b in blocks[faq_start:] if b["kind"] != "h"]
     prose = [b["text"] for b in blocks if b["kind"] != "h"]
-    bold_blocks = [b for b in blocks if b["kind"] == "b"]
+    # P1-R1 fix: style counters, sentence/paragraph metrics, densities and
+    # cross-repetition run on BODY ONLY (plan §13.1 promises FAQ is "measured
+    # separately from the body"); the original P1 run joined ALL prose
+    # (body + FAQ) for these, so FAQ sentences/dashes/patterns leaked into the
+    # body style numbers. `body` below stays body+FAQ ONLY for the documented
+    # "words = body + FAQ" row of the §13.2 table.
+    body_text = "\n".join(body_blocks)
+    bold_blocks = [b for b in blocks[:faq_start] if b["kind"] == "b"]
+    body_bold_spans = sum(b.get("bold", 0) for b in blocks[:faq_start])
     headings = [b["text"] for b in blocks[:faq_start] if b["kind"] == "h" and b["text"] != doc["title"]]
     list_items = [b["text"] for b in blocks if b["kind"] == "li"]
     body = "\n".join(prose)
     words_all = words(body, lang)
     n = len(words_all)
-    sents = sentences(body, lang)
+    n_body = len(words(body_text, lang))
+    sents = sentences(body_text, lang)
     sent_lens = [len(words(s, lang)) for s in sents]
-    paras = [p for p in prose if len(words(p, lang)) >= 8]
+    paras = [p for p in body_blocks if len(words(p, lang)) >= 8]
     para_lens = [len(words(p, lang)) for p in paras]
 
-    cw = content_words(body, lang)
+    cw = content_words(body_text, lang)
     freq = Counter(cw)
     top10_share = sum(c for _, c in freq.most_common(10)) / max(1, len(cw))
 
     # repeated 5-grams inside the document (self-repetition)
-    toks = [w.lower() for w in words_all]
+    toks = [w.lower() for w in words(body_text, lang)]
     grams = Counter(tuple(toks[i : i + 5]) for i in range(max(0, len(toks) - 4)))
     repeated_gram_share = sum(c for g, c in grams.items() if c > 1) / max(1, sum(grams.values()))
 
@@ -466,14 +559,15 @@ def article_metrics(doc: dict, lang: str) -> dict:
     open_counts = Counter(opens)
     top_open_share = open_counts.most_common(1)[0][1] / max(1, len(opens))
 
-    per1k = lambda c: round(1000 * c / max(1, n), 2)
+    per1k = lambda c: round(1000 * c / max(1, n_body), 2)
 
     m = {
         "lang": lang,
         "title": doc["title"],
         "body_words": len(words("\n".join(body_blocks), lang)),
-        "em_dashes": body.count("—") + body.count("–"),
-        "bold_spans": doc.get("bold_spans", 0),
+        "em_dashes": body_text.count("—") + body_text.count("–"),
+        "bold_spans": body_bold_spans,
+        "bold_spans_raw": doc.get("bold_spans", 0),
         "links": doc.get("links", 0),
         "faq_words": len(words("\n".join(faq_blocks), lang)),
         "body_headings": len(headings),
@@ -486,7 +580,7 @@ def article_metrics(doc: dict, lang: str) -> dict:
         "avg_sentence_words": round(statistics.mean(sent_lens), 1) if sent_lens else 0,
         "stdev_sentence_words": round(statistics.pstdev(sent_lens), 1) if sent_lens else 0,
         "long_sentence_share": round(
-            100 * sum(1 for x in sent_lens if x > (35 if lang == "ar" else 28)) / max(1, len(sent_lens)), 1
+            100 * sum(1 for x in sent_lens if x > SENT_LONG_WORDS) / max(1, len(sent_lens)), 1
         ),
         "avg_paragraph_words": round(statistics.mean(para_lens), 1) if para_lens else 0,
         "paragraph_cv": round(statistics.pstdev(para_lens) / statistics.mean(para_lens), 2)
@@ -501,59 +595,60 @@ def article_metrics(doc: dict, lang: str) -> dict:
     if lang == "ar":
         m.update(
             {
-                "canned_open_per1k": per1k(len(count_patterns(body, AR_CANNED_OPEN))),
-                "canned_close_per1k": per1k(len(count_patterns(body, AR_CANNED_CLOSE))),
-                "hedge_per1k": per1k(len(count_patterns(body, AR_HEDGE))),
-                "transition_per1k": per1k(len(count_patterns(body, AR_TRANSITION))),
-                "passive_per1k": per1k(len(re.findall(r"\b(?:تم|يتم|تمت|تتم)\b", body))),
-                "passive_tokens": len(re.findall(r"\b(?:تم|يتم|تمت|تتم)\b", body)),
-                "not_x_but_y_per1k": per1k(len(count_patterns(body, AR_NOT_X_BUT_Y))),
-                "dramatic_fragment_per1k": per1k(len(re.findall(r"(?:الحقيقة|السؤال الحقيقي|المفارقة|النتيجة|الخلاصة)\s*[؟?]", body))),
-                "doc_narration_per1k": per1k(len(count_patterns(body, AR_DOC_NARRATION))),
+                "canned_open_per1k": per1k(len(count_patterns(body_text, bounded(AR_CANNED_OPEN)))),
+                "canned_close_per1k": per1k(len(count_patterns(body_text, bounded(AR_CANNED_CLOSE)))),
+                "hedge_per1k": per1k(len(count_patterns(body_text, bounded(AR_HEDGE)))),
+                "transition_per1k": per1k(len(count_patterns(body_text, bounded(AR_TRANSITION)))),
+                "passive_per1k": per1k(len(re.findall(r"\b(?:تم|يتم|تمت|تتم)\b", body_text))),
+                "passive_tokens": len(re.findall(r"\b(?:تم|يتم|تمت|تتم)\b", body_text)),
+                "not_x_but_y_per1k": per1k(len(count_patterns(body_text, AR_NOT_X_BUT_Y))),
+                "dramatic_fragment_per1k": per1k(len(re.findall(r"\b(?:الحقيقة|السؤال الحقيقي|المفارقة|النتيجة|الخلاصة)\s*[؟?]", body_text))),
+                "doc_narration_per1k": per1k(len(count_patterns(body_text, AR_DOC_NARRATION))),
                 "conclusion_heading": sum(1 for h in headings if h.strip() in AR_CONCLUSION_HEADING),
-                "em_dash_per1k": per1k(body.count("—") + body.count("–")),
+                "em_dash_per1k": per1k(body_text.count("—") + body_text.count("–")),
                 "bold_per1k": per1k(len(bold_blocks)),
-                "bold_spans": doc.get("bold_spans", 0),
+                "bold_spans": body_bold_spans,
             }
         )
-        m["flagged"] = pattern_context(body, AR_CANNED_OPEN) + pattern_context(body, AR_CANNED_CLOSE)
-        m["flagged"] += pattern_context(body, AR_HEDGE)
-        m["flagged"] += pattern_context(body, AR_TRANSITION)
-        m["flagged"] += pattern_context(body, AR_NOT_X_BUT_Y)
-        m["flagged"] += pattern_context(body, AR_DRAMATIC)
-        m["flagged"] += pattern_context(body, AR_DOC_NARRATION)
+        m["flagged"] = pattern_context(body_text, bounded(AR_CANNED_OPEN)) + pattern_context(body_text, bounded(AR_CANNED_CLOSE))
+        m["flagged"] += pattern_context(body_text, bounded(AR_HEDGE))
+        m["flagged"] += pattern_context(body_text, bounded(AR_TRANSITION))
+        m["flagged"] += pattern_context(body_text, AR_NOT_X_BUT_Y)
+        m["flagged"] += pattern_context(body_text, [r"\b(?:الحقيقة|السؤال الحقيقي|المفارقة|النتيجة|الخلاصة)\s*[؟?]"])
+        m["flagged"] += pattern_context(body_text, AR_DOC_NARRATION)
     else:
         m.update(
             {
-                "not_x_but_y_per1k": per1k(len(count_patterns(body, EN_NOT_X_BUT_Y, re.I))),
-                "canned_close_per1k": per1k(len(count_patterns(body, EN_CANNED_CLOSE, re.I))),
-                "saying_per1k": per1k(len(count_patterns(body, EN_SAYING, re.I))),
-                "staged_per1k": per1k(len(count_patterns(body, EN_STAGED, re.I))),
-                "argue_no_one_per1k": per1k(len(count_patterns(body, EN_ARGUE_NO_ONE, re.I))),
-                "stacked_qual_per1k": per1k(len(count_patterns(body, EN_STACKED_QUAL, re.I))),
-                "ai_words_per1k": per1k(len(count_patterns(body, [r"\b" + re.escape(w) + r"\b" for w in EN_AI_WORDS], re.I))),
-                "chat_residue_per1k": per1k(len(count_patterns(body, EN_CHAT_RESIDUE, re.I))),
-                "passive_per1k": per1k(len(count_patterns(body, EN_PASSIVE, re.I))),
-                "not_x_but_y_wide_per1k": per1k(len(count_patterns(body, EN_NOT_X_BUT_Y_WIDE, re.I))),
-                "doc_narration_per1k": per1k(len(count_patterns(body, EN_DOC_NARRATION, re.I))),
-                "em_dash_per1k": per1k(body.count("—") + body.count("–")),
-                "em_dashes": body.count("—") + body.count("–"),
+                "not_x_but_y_per1k": per1k(len(count_patterns(body_text, EN_NOT_X_BUT_Y, re.I))),
+                "canned_close_per1k": per1k(len(count_patterns(body_text, EN_CANNED_CLOSE, re.I))),
+                "saying_per1k": per1k(len(count_patterns(body_text, EN_SAYING, re.I))),
+                "staged_per1k": per1k(len(count_patterns(body_text, EN_STAGED, re.I))),
+                "argue_no_one_per1k": per1k(len(count_patterns(body_text, EN_ARGUE_NO_ONE, re.I))),
+                "stacked_qual_per1k": per1k(len(count_patterns(body_text, EN_STACKED_QUAL, re.I))),
+                "ai_words_per1k": per1k(len(count_patterns(body_text, [r"\b" + re.escape(w) + r"\b" for w in EN_AI_WORDS], re.I))),
+                "chat_residue_per1k": per1k(len(count_patterns(body_text, EN_CHAT_RESIDUE, re.I))),
+                "passive_per1k": per1k(len(count_patterns(body_text, EN_PASSIVE, re.I))),
+                "not_x_but_y_wide_per1k": per1k(len(count_patterns(body_text, EN_NOT_X_BUT_Y_WIDE, re.I))),
+                "doc_narration_per1k": per1k(len(count_patterns(body_text, EN_DOC_NARRATION, re.I))),
+                "em_dash_per1k": per1k(body_text.count("—") + body_text.count("–")),
+                "em_dashes": body_text.count("—") + body_text.count("–"),
                 "bold_per1k": per1k(len(bold_blocks)),
-                "bold_spans": doc.get("bold_spans", 0),
+                "bold_spans": body_bold_spans,
                 "links": doc.get("links", 0),
-                "em_dashes": body.count("—") + body.count("–"),
             }
         )
-        m["flagged"] = pattern_context(body, EN_NOT_X_BUT_Y)
-        m["flagged"] += pattern_context(body, EN_CANNED_CLOSE)
-        m["flagged"] += pattern_context(body, EN_SAYING)
-        m["flagged"] += pattern_context(body, EN_STAGED)
-        m["flagged"] += pattern_context(body, EN_ARGUE_NO_ONE)
-        m["flagged"] += pattern_context(body, EN_STACKED_QUAL)
-        m["flagged"] += pattern_context(body, [r"\b" + re.escape(w) + r"\b" for w in EN_AI_WORDS])
-        m["flagged"] += pattern_context(body, EN_CHAT_RESIDUE)
-        m["flagged"] += pattern_context(body, EN_NOT_X_BUT_Y_WIDE)
-        m["flagged"] += pattern_context(body, EN_DOC_NARRATION)
+        m["flagged"] = pattern_context(body_text, EN_NOT_X_BUT_Y)
+        m["flagged"] += pattern_context(body_text, EN_CANNED_CLOSE)
+        m["flagged"] += pattern_context(body_text, EN_SAYING)
+        m["flagged"] += pattern_context(body_text, EN_STAGED)
+        m["flagged"] += pattern_context(body_text, EN_ARGUE_NO_ONE)
+        m["flagged"] += pattern_context(body_text, EN_STACKED_QUAL)
+        m["flagged"] += pattern_context(body_text, [r"\b" + re.escape(w) + r"\b" for w in EN_AI_WORDS])
+        m["flagged"] += pattern_context(body_text, EN_CHAT_RESIDUE)
+        m["flagged"] += pattern_context(body_text, EN_NOT_X_BUT_Y_WIDE)
+        m["flagged"] += pattern_context(body_text, EN_DOC_NARRATION)
+    # P1-R1: expose the body-only text for cross-article repetition + review.
+    m["body_text"] = body_text
     return m
 
 
@@ -732,11 +827,18 @@ def cmd_fetch(outdir: str) -> None:
     sample = {"ar": [], "en": []}
     for lang in ("ar", "en"):
         rows = [r for r in blog if r["lang"] == lang]
+        # P1-R1: the documented rule orders by <lastmod> DESCENDING before the
+        # equal-spacing pick. The original P1 run skipped this sort (it fed the
+        # sitemap document order straight into even_sample), so the sample
+        # documented in plan §13.1 was not the sample the code produced.
+        rows = sorted(rows, key=lambda r: r["lastmod"], reverse=True)
         sample[lang] = even_sample(rows, 10)
         time.sleep(1.1)
     rsample = {"ar": [], "en": []}
     for lang in ("ar", "en"):
         rows = [r for r in rec if r["lang"] == lang]
+        # P1-R1: same explicit ordering as articles (see note above).
+        rows = sorted(rows, key=lambda r: r["lastmod"], reverse=True)
         rsample[lang] = even_sample(rows, 10)
         time.sleep(1.1)
     manifest = {"articles": sample, "recipes": rsample, "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -775,11 +877,14 @@ def cmd_analyze(outdir: str) -> None:
             doc = extract_article(page, lang)
             doc["url"] = row["url"]
             doc["lastmod"] = row["lastmod"]
-            doc["body"] = "\n".join(b["text"] for b in doc["blocks"])
             m = article_metrics(doc, lang)
             m["url"] = row["url"]
             m["lastmod"] = row["lastmod"]
-            m["body"] = doc["body"]
+            # P1-R1: body = BODY ONLY (no FAQ, no headings) -- exactly what
+            # the style counters measured; cross_article_repetition and the
+            # manual flagged-case review must see that text, not body+FAQ.
+            m["body"] = m.pop("body_text")
+            doc["body"] = m["body"]
             m["first_prose"] = next((b["text"] for b in doc["blocks"] if b["kind"] != "h"), "")
             result["articles"].append(m)
             docs.append(doc)
