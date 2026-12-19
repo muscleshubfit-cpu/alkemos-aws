@@ -57,6 +57,7 @@
 | `docs/GSC-RE-AUDIT-2026-11-12.md` | إعادة تدقيق GSC الإلزامية + نافذة فتح التنفيذ (من 2026-11-30 بأمر) | LIVE (نافذة) |
 | `docs/LOCAL-PAYMENT-EGP-PRICES-2026-11-05.md` | أسعار القناتين اليدويتين EGP + سعر الصرف (مصدر حقيقة مع الكود) | LIVE (سياسة) |
 | `docs/DUAL-CURRENCY-DISPLAY-2026-11-13.md` | قانون العرض الثنائي العملة (مصدر حقيقة مع الكود) | LIVE (سياسة) |
+| `docs/CONTENT-QUALITY-SKILLS-INTEGRATION-PLAN-2026-12-19.md` | خطة دمج مهارات الكتابة/التحرير مفتوحة المصدر: المهارات المختارة وتراخيصها · خريطة منظومة التوليد الفعلية · المشكلات والفرص · مقارنة خيارات الدمج بالتوكنز والكلفة · التصميم المقترح · مراحل P0→P5 · اختبارات AR/EN قبل/بعد · القرارات D-1..D-3 (بانتظار مالك) | LIVE (خطة — بانتظار قرار المالك) |
 | `docs/FULL-STACK-AUDIT-AND-REMEDIATION-PLAN-2026-10-02.md` | خطة معالجة الفحص الشامل (W2→W3 متبقية بأوامر مالك) | LIVE (تنفيذ جارٍ) |
 | `docs/BACKUP-STRATEGY-2026-10-03.md` | استراتيجية النسخ الموحدة | LIVE (تشغيلية) |
 | `docs/SUPABASE-FULL-RECOVERY-RUNBOOK.md` | دليل استعادة فقدان Supabase الكامل | LIVE (تشغيلية) |
@@ -92,6 +93,7 @@
 
 | File | Role | Status |
 |---|---|---|
+| `.agents/README.md` | فهرس مهارات الكتابة/التحرير المرجعية (`.agents/skills/`: copywriting · copy-editing · humanizer · humanizer-ar-msa — كلها MIT مع PROVENANCE) — مرجع قرائي للوكلاء، لا يعتمد عليه البناء ولا مسارات التوليد | LIVE (مرجع) |
 | `src/docs/DESIGN_SYSTEM.md` | Pointer إلى DESIGN.md (توحيد المصدر الواحد Ph 292) | LIVE (pointer-only) |
 | `src/styles/design-tokens.ts` | سجل التوكنات المطبوع — بلا مستوردين (Ph 292) | LIVE (pointer-only) |
 
