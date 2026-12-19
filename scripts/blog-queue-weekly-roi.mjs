@@ -471,7 +471,14 @@ export function renderReadingSection(r) {
  * first sections, retention-capped. PURE (the canary pins retention). */
 export function buildReportFile({ headerMarkdown, sections }) {
   const kept = sections.slice(0, RETENTION_SECTIONS);
-  return `${headerMarkdown}\n${MARKER_START}\n${kept.join("\n")}${MARKER_END}\n`;
+  // SITE-REVIEW-M2-5-REPORT-MARKER-2026-12-19 (the 765f49d review note):
+  // the END marker is emitted on its OWN line — the body's trailing-newline
+  // state is normalized first (a fresh renderReadingSection ends "---\n",
+  // while a section re-parsed by insertReadingIntoReport ends "---" because
+  // the re-parse strips the inner trailing newlines), so a repeated update
+  // can never glue MARKER_END onto the "---" rule.
+  const body = kept.join("\n").replace(/\n+$/, "");
+  return `${headerMarkdown}\n${MARKER_START}\n${body}\n${MARKER_END}\n`;
 }
 
 /** Insert this week's reading into an existing report file body (keeping

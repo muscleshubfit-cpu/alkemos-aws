@@ -67,6 +67,16 @@ import { resolve } from "node:path";
  *      failure verdict from an incomplete reading — while the scheduled
  *      Saturday 07:10 UTC reading still grades (closes) its week by
  *      design, and every previous REVIEW/REVIEW2 guard stays intact.
+ *   9. FILE ASSEMBLY (M2-5-REPORT-MARKER 2026-12-19 — the technical note
+ *      on the 765f49d independent review) — the AUTO-WEEKLY-END marker
+ *      ALWAYS sits alone on its own line, never glued onto the "---"
+ *      horizontal rule: buildReportFile normalizes the body's trailing
+ *      newlines before emitting "\n" + MARKER_END, so creation and every
+ *      repeated update (insertReadingIntoReport re-parses and strips the
+ *      inner trailing newlines, then rebuilds) produce the same clean
+ *      layout — markers exactly once each, no reading lost or duplicated,
+ *      and the re-assemble-from-parsed-sections cycle is a byte-identical
+ *      fixpoint (the 765f49d observed defect: "---<!-- AUTO-WEEKLY-END -->").
  *
  * The behavioral pins IMPORT THE ACTUAL SHIPPED LAW from the .mjs (the
  * pure exported functions — entry-guarded, so importing them triggers no
@@ -847,6 +857,104 @@ describe("M2-5 render + retention contract", () => {
     expect(idxOld).toBeGreaterThan(idxNew); // newest first
     // The provenance header survives the insertion.
     expect(updated).toContain("# header");
+  });
+});
+
+describe("M2-5-REPORT-MARKER regression — the 765f49d review note (owner order 2026-12-19): the AUTO-WEEKLY-END marker never sticks to the horizontal rule", () => {
+  /** A real rendered section from the shipped law (computeReading →
+   * renderReadingSection — never a hand-written string). */
+  const sectionAt = (nowIso: string) => {
+    const r = computeReading({
+      rows: [],
+      baselineRows: Array.from({ length: 40 }, (_, i) =>
+        row({ created: "2026-12-01T00:00:00Z", status: i < 32 ? "failed" : "published" }),
+      ),
+      aiJobs: [{ status: "done" }],
+      nowIso,
+    });
+    return renderReadingSection(r);
+  };
+  const HEADER = "# header\n";
+  const occurrences = (s: string, needle: string) => s.split(needle).length - 1;
+
+  it("CREATION: the first reading builds a report whose END marker sits alone on its own line — markers exactly once each, file ends MARKER_END + newline", () => {
+    const file = buildReportFile({ headerMarkdown: HEADER, sections: [sectionAt("2026-12-18T14:44:06.659Z")] });
+    expect(occurrences(file, MARKER_START)).toBe(1);
+    expect(occurrences(file, MARKER_END)).toBe(1);
+    // The marker owns its line — never glued to the "---" rule above it.
+    expect(file).toContain("---\n" + MARKER_END + "\n");
+    expect(file).not.toContain("---" + MARKER_END);
+    expect(file.endsWith(MARKER_END + "\n")).toBe(true);
+  });
+
+  it("REJECTED (the observed 765f49d defect): the exact production update path — creation then the second weekly reading through insertReadingIntoReport — never re-emits the END marker stuck to the hr", () => {
+    // Exactly the two archived generations: the 2026-12-18 first reading,
+    // then the 2026-12-19 second weekly reading (the path that produced 765f49d).
+    const created = buildReportFile({ headerMarkdown: HEADER, sections: [sectionAt("2026-12-18T14:44:06.659Z")] });
+    const updated = insertReadingIntoReport({
+      existingFileContent: created,
+      headerMarkdown: HEADER,
+      section: sectionAt("2026-12-19T13:12:27.662Z"),
+    });
+    expect(updated).not.toContain("---" + MARKER_END); // the glued defect
+    expect(updated).toContain("---\n" + MARKER_END + "\n");
+    expect(occurrences(updated, MARKER_START)).toBe(1);
+    expect(occurrences(updated, MARKER_END)).toBe(1);
+    // Formatting between the two sections stays the blank-line layout.
+    expect(updated).toContain("---\n\n### القراءة — 2026-12-18T14:44:06.659Z");
+  });
+
+  it("REPEATED UPDATES: three weekly rounds through the real insert path — no marker duplication, no reading lost or duplicated, newest first, layout intact after EVERY round", () => {
+    let file = ""; // main()'s no-file catch path for the first round
+    const stamps = ["2026-12-19T07:10:00.000Z", "2026-12-26T07:10:00.000Z", "2027-01-02T07:10:00.000Z"];
+    for (const [round, stamp] of stamps.entries()) {
+      file = insertReadingIntoReport({
+        existingFileContent: file,
+        headerMarkdown: HEADER,
+        section: sectionAt(stamp),
+      });
+      // Markers never duplicated by repeated updates.
+      expect(occurrences(file, MARKER_START)).toBe(1);
+      expect(occurrences(file, MARKER_END)).toBe(1);
+      // The END marker owns its line after every single round.
+      expect(file).not.toContain("---" + MARKER_END);
+      expect(file).toContain("---\n" + MARKER_END + "\n");
+      // Readings archived exactly once each — none lost, none duplicated.
+      expect(occurrences(file, "### القراءة —")).toBe(round + 1);
+      // Sections keep the hr + blank-line separation (formatting intact).
+      if (round > 0) {
+        expect(file).toMatch(/---\n\n### القراءة —/);
+      }
+    }
+    // Newest first, older readings preserved.
+    const idx = stamps.map((s) => file.indexOf(s));
+    expect(idx.every((i) => i > -1)).toBe(true);
+    expect(idx[0]).toBeGreaterThan(idx[1]);
+    expect(idx[1]).toBeGreaterThan(idx[2]);
+  });
+
+  it("IDEMPOTENT ASSEMBLY: re-building from the file's own parsed sections is byte-identical — the update path is a stable fixpoint (no formatting drift between weeks)", () => {
+    const created = buildReportFile({ headerMarkdown: HEADER, sections: [sectionAt("2026-12-18T14:44:06.659Z")] });
+    const once = insertReadingIntoReport({
+      existingFileContent: created,
+      headerMarkdown: HEADER,
+      section: sectionAt("2026-12-19T13:12:27.662Z"),
+    });
+    // Re-parse the inner sections exactly the way the script does, then rebuild.
+    const inner = once.slice(once.indexOf(MARKER_START) + MARKER_START.length, once.indexOf(MARKER_END));
+    const sections = inner
+      .replace(/^\n+/, "")
+      .replace(/\n+$/, "")
+      .split(/\n(?=### القراءة —)/)
+      .filter((s) => s.trim());
+    const rebuilt = buildReportFile({ headerMarkdown: HEADER, sections });
+    expect(rebuilt).toBe(once);
+  });
+
+  it("the LIVE archived report: its END marker sits alone on its own line — the committed artifact itself is clean (the 765f49d glue healed)", () => {
+    expect(report).not.toContain("---" + MARKER_END); // the exact glued defect
+    expect(report).toContain("---\n" + MARKER_END + "\n");
+    expect(report.endsWith(MARKER_END + "\n")).toBe(true);
   });
 });
 
