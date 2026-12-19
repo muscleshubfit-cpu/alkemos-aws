@@ -1343,6 +1343,20 @@ in-progress context ("slots running") and never renders an early
 failure verdict from an incomplete reading, while the Saturday 07:10 UTC
 reading still grades (closes) its week by design (the same review's
 fourth note, closed 2026-12-18).
+A read-only content-style measurement layer
+(CONTENT-QUALITY-SKILLS D-1, owner order 2026-12-20 — the P1-measured
+high-precision detector families + structural counters + output-integrity
+counters) lives in `src/lib/content-style-scanners.ts`: a standalone
+leaf module with zero imports — no DB, no network, no Supabase, zero
+tokens — that reports findings and counts and NEVER a pass/fail
+verdict. It is not wired to the generation pipeline, not a publish gate,
+and it cannot modify articles; only its unit tests import it, and the
+tests re-measure the P1 judged corpus (embedded verbatim) on every run.
+The unproven stylistic detectors P1 rejected (hedges, transitions,
+canned closings, "not X but Y") are pinned as excluded in the module
+itself. Full evidence and accuracy boundaries: the plan document
+(`docs/CONTENT-QUALITY-SKILLS-INTEGRATION-PLAN-2026-12-19.md`, §13 and
+§15).
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its
