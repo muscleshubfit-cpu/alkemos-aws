@@ -380,10 +380,13 @@ describe("Phase 172 prompt contracts (source guards)", () => {
   });
 
   it("P4 keeps the answer-first check, E-E-A-T guard and extended source whitelist", () => {
-    expect(pipelineSrc).toContain("ANSWER-FIRST CHECK (mandatory)");
-    expect(pipelineSrc).toContain("E-E-A-T GUARD");
+    // AI-PROVIDERS-REPAIR-R2 (2026-12-21): the P4 prompt lives in the
+    // shared contract builder — the pins follow the text there.
+    const contractSrc = readFileSync(join(libDir, "blog-p4-review-contract.ts"), "utf-8");
+    expect(contractSrc).toContain("ANSWER-FIRST CHECK (mandatory)");
+    expect(contractSrc).toContain("E-E-A-T GUARD");
     // the whitelist is composed from the shared law constant (audit §9-1.2)
-    expect(pipelineSrc).toContain("EDITORIAL_AUTHORITY_DOMAINS.join(\", \")");
+    expect(contractSrc).toContain("EDITORIAL_AUTHORITY_DOMAINS.join(\", \")");
     expect(lawSrc).toContain("pubmed.ncbi.nlm.nih.gov");
     expect(lawSrc).toContain("ods.od.nih.gov");
     expect(lawSrc).toContain("acsm.org");

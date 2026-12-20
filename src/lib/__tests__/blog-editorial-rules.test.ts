@@ -87,7 +87,10 @@ describe("Phase 173 — duplicate closing text CTA removal", () => {
   });
 
   it("the P4 review prompt now explicitly BANS a closing marketing outro (cards render after the article)", () => {
-    expect(pipelineSrc).toContain(
+    // AI-PROVIDERS-REPAIR-R2 (2026-12-21): the P4 prompt lives in the
+    // shared contract builder — the pin follows the text there.
+    const contractSrc = read(join(libDir, "blog-p4-review-contract.ts"));
+    expect(contractSrc).toContain(
       "Do NOT append any closing call-to-action, marketing outro, or \"join Alkemos\" pitch paragraph",
     );
   });

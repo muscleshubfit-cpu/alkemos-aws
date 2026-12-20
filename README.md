@@ -1113,14 +1113,24 @@ model:
   specific agile roles (bilingual blog pairing, Arabic latin-token
   conversion) under a central neuron meter with a kill switch. No provider
   holds a forced priority — every arm fails over honestly. **Measured
-  re-ranking (AI-PROVIDERS-REPAIR 2026-12-20):** every chain entry is
-  re-validated by a LIVE per-task battery (`ai-model-battery.yml` — JSON,
-  Arabic MSA, P2-class long output, P4-class heavy review against the real
-  free-tier credentials); a model is adopted only on measured pass, a
-  dead/slow id is excluded with its evidence, a jsonMode call never counts
-  a broken-JSON answer as success (chain-level gate), each entry's token
-  limits are honored BEFORE the send (measured catalog clamp), and a Groq
-  per-model quota 429 cools only that model — never its healthy siblings.
+  re-ranking (AI-PROVIDERS-REPAIR 2026-12-20 · R2 2026-12-21):** every
+  chain entry is re-validated by a LIVE per-task battery
+  (`ai-model-battery.yml` — JSON, Arabic MSA, P2-class long output, and a
+  P4-class review that IS the production call: the shared contract
+  builder's real prompt at the real 6400-token output window and real
+  10.4-11.1k-est request size, self-checked by the harness) against the
+  real free-tier credentials; a model is adopted only on a measured pass
+  of the class it will serve (heavy-chain entries need a measured
+  heavy-class pass — the light-class passers ride the fast chain's light
+  tail instead), candidates are discovered from the live catalogs under
+  bounded filters (never tested just because they are listed), a jsonMode
+  call never counts a broken-JSON answer as success (chain-level gate),
+  each entry's token limits are honored BEFORE the send (measured catalog
+  clamp), a Groq per-model quota 429 cools only that model — never its
+  healthy siblings — and the P4 review ladder documents only the entries
+  the engine's Groq TPM guard can actually serve for that payload size
+  (the guard is arithmetic, not a guess — and it is never raised without
+  a measured proof of load tolerance).
 - **Grounded-search arms** — blog research rides a language-split ladder of
   real search APIs: English leads with Exa semantic search, Arabic leads with
   Tavily, with Groq `browser_search` and a dormant Gemini grounding arm as

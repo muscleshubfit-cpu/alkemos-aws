@@ -189,23 +189,21 @@ const ROTATED_LEADS: AILadderEntry[] = [
   // nemotron-3.5 thinking models burned even T1's small budget). The
   // engine's LEAD_SEQ keeps nvidia configured — a healthy future NIM
   // model re-enters by battery evidence, never by name (161.2 law).
-  {
-    provider: "openrouter",
-    model: "nvidia/nemotron-3.5-super-vl:free",
-    role: "lead-rotated",
-    evidence: {
-      source:
-        "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): T1 1.75s + T2 14.2s pass (clean MSA); OR free-tier 50-req/day-per-key cap 429s heavy calls honestly (measured T3) — the dual-key pool + failover carry the load",
-      status: "measured",
-    },
-  },
+  //
+  // AI-PROVIDERS-REPAIR-R2 (owner order 2026-12-21, independent-review
+  // gap 2): the OpenRouter lead is REMOVED — nvidia/nemotron-3.5-super-
+  // vl:free carries NO heavy-class evidence (T3 429'd the free tier's
+  // 50-req/day cap; T4 never ran) and must not lead the STRONGEST
+  // (heavy) chain. It rides the FAST chain's last tail instead (its
+  // measured T1+T2 light-class passes) — the separate light path. It
+  // re-enters a heavy ladder ONLY on a measured T3+T4 battery pass.
   {
     provider: "groq",
     model: "openai/gpt-oss-120b",
     role: "lead-rotated",
     evidence: {
       source:
-        "AI-PROVIDERS-REPAIR battery rounds 1+3: ALL FOUR task classes pass (T1 374ms · T2 1.5s · T3 P2 3.6s/1005w · T4 P4 3.6s/6-6 headings) — consistent with PHASE-177's 85.3% live survival",
+        "AI-PROVIDERS-REPAIR battery rounds 1+3: ALL FOUR task classes pass (T1 374ms · T2 1.5s · T3 P2 3.6s/1005w · T4 P4 3.6s/6-6 headings) — consistent with PHASE-177's 85.3% live survival. R2 note (2026-12-21): the T4 pass predates the production-shaped T4 (battery now measures the real ~10.4-11.1k-est review payload — re-verify on the next run); groq stays excluded from P4 itself by the engine's R3 TPM guard regardless",
       status: "measured",
     },
   },
@@ -215,7 +213,7 @@ const ROTATED_LEADS: AILadderEntry[] = [
     role: "lead-rotated",
     evidence: {
       source:
-        "AI-PROVIDERS-REPAIR battery round 3: all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — the measured lite family replaces the 429-ing/hanging flash families",
+        "AI-PROVIDERS-REPAIR battery round 3: all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — the measured lite family replaces the 429-ing/hanging flash families. R2 note (2026-12-21): the T4 pass predates the production-shaped T4 — re-verify on the next battery run",
       status: "measured",
     },
   },
@@ -270,6 +268,23 @@ const FAST_CHAIN_LADDER: AILadderEntry[] = [
   // 2026-10-21 (run 39632881785); this ladder must stay byte-identical to
   // the engine chain (the T3 canary pins the parity).
   GEMINI_TAIL,
+  // AI-PROVIDERS-REPAIR-R2 (owner order 2026-12-21, independent-review
+  // gap 2): the OpenRouter super-vl LAST tail — the separate LIGHT path
+  // its measured T1 (1.75s) + T2 (clean MSA) passes earn. Heavy-class
+  // evidence is absent (T3 429'd the free-tier daily cap; T4 untested)
+  // — it holds NO strongest-chain slot and never leads here (slow for a
+  // speed chain by measurement); it is the chain's only independent-
+  // provider last resort behind the gemini tail.
+  {
+    provider: "openrouter",
+    model: "nvidia/nemotron-3.5-super-vl:free",
+    role: "tail",
+    evidence: {
+      source:
+        "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): T1 1.75s pass + T2 14.2s clean-MSA pass at light budgets — the light-class measurements; T3 quota (50-req/day free cap) → excluded from every heavy ladder; re-enters heavy only on a measured T3+T4 pass",
+      status: "measured",
+    },
+  },
 ];
 
 /** The CF first-wave agile role lead (Phase 5-C) — measured JSON role. */
@@ -906,16 +921,61 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     family: "blog",
     langTemplate: { style: "suffix", variants: ["ar", "en"] },
     role: { json: false, streaming: false, language: "both", payloadClass: "heavy" },
-    ladder: [...ROTATED_LEADS, GEMINI_TAIL],
+    // AI-PROVIDERS-REPAIR-R2 (owner order 2026-12-21, independent-review
+    // gap 3 «أصلح التناقض بين ترتيب blog:review وحارس Groq القديم. لا
+    // تسجل Groq بديلًا لـP4 طالما أن الحارس يستبعده»): this ladder is
+    // now EXPLICIT and guard-consistent — it lists ONLY the entries the
+    // engine's walk can actually serve for a P4-shaped payload. The
+    // shared ROTATED_LEADS spread is deliberately NOT used here because
+    // it documents groq entries that the engine's R3 TPM guard DROPS
+    // for this call (see policy note below) — a ladder that lists
+    // unservable providers is a contradiction, not documentation.
+    ladder: [
+      {
+        provider: "gemini",
+        model: "gemini-flash-lite-latest",
+        role: "fixed-lead",
+        evidence: {
+          source:
+            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass — T4 4.3s/6-6 headings under the OLD (too-small) T4 shape. R2 (2026-12-21): the battery's T4 now measures the REAL production review payload (~10.4-11.1k est, strict-JSON articleMd, length contract) — this lead must RE-VERIFY on that shape before any P4 success claim; the strongest chain's only groq tail entries are guard-excluded for this call",
+          status: "measured",
+        },
+      },
+      {
+        provider: "gemini",
+        model: "gemini-3.1-flash-lite",
+        role: "tail",
+        evidence: {
+          source:
+          "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — the fastest gemini measured; own free-tier bucket (a 503/429 on the lead falls through here). Same R2 note: re-verify on the production-shaped T4",
+          status: "measured",
+        },
+      },
+    ],
     policy: {
       temperature: 0.4,
       maxTokens: 6400,
       jsonMode: false,
-      // Review embeds the FULL draft (~10.4–11.1k est) → groq excluded BY
-      // DESIGN (R3 audit reservation: clamp falls below the 3800 floor) —
-      // openrouter/nvidia only for this call. BLOG-PROVIDER-FAILOVER
-      // 2026-10-16: 110s→150s + budget 480s→600s (run 38851515578 — every
-      // non-gemini entry aborted at 110s on the ~11.8k-token payload).
+      // GUARD-CONSISTENT LADDER (R2, gap 3): groq is EXCLUDED for this
+      // call BY DESIGN and BY ARITHMETIC — the R3 Groq TPM guard computes
+      // est = prompt/4 + maxTokens + 800 ≈ 10.4–11.1k for the production
+      // review payload, over the 7.2k request window; the clamp floor
+      // (3800 output tokens) is not met, so every groq entry is dropped
+      // before the network call (a P4 request CANNOT fit Groq's free-tier
+      // 8k TPM window without cutting the article below the length
+      // contract — the guard is not raised without a measured proof of
+      // load tolerance, owner law 2026-12-21). OpenRouter/NVIDIA carry no
+      // P4 entry today either (measured: OR :free heavy calls 429 the
+      // 50/day cap or fail T2; every NIM model is over the timeout
+      // budgets) — so the measured P4 set is gemini-only UNTIL a future
+      // battery T4 pass (production shape) re-admits an INDEPENDENT
+      // provider (OpenRouter re-entry = the battery's expanded live
+      // catalog discovery; 161.2 live-call law). An independent-provider
+      // P4 failover is therefore PENDING that evidence — documented
+      // honestly here, never claimed.
+      // BLOG-PROVIDER-FAILOVER 2026-10-16: 110s→150s + budget 480s→600s
+      // (run 38851515578 — every non-gemini entry aborted at 110s on the
+      // ~11.8k-token payload).
       timeoutMs: 150_000,
       maxModels: 4,
       budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",
@@ -925,9 +985,10 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     entry: { surface: "gha-workflow", trigger: "pipeline P4 review/enhance (+ repair directives)" },
     knobs: ["AI_CHAIN_TOTAL_BUDGET_MS", "GROQ_MAX_TOKENS_CLAMP"],
     doc: {
-      since: "PHASE 177 (4 models) · 2026-10-16 (150s/600s)",
-      rationale: "P4 review — full-draft payload, deep walk 4, real CoT window.",
-      evidence: "blog-pipeline.ts:1010 option block (audit §3-ب row 6)",
+      since: "PHASE 177 (4 models) · 2026-10-16 (150s/600s) · AI-PROVIDERS-REPAIR-R2 2026-12-21 (guard-consistent explicit ladder)",
+      rationale:
+        "P4 review — full-draft payload, deep walk 4, real CoT window. The ladder lists ONLY guard-eligible entries (gemini lite ×2): groq is dropped by the R3 TPM guard at this payload size (est 10.4-11.1k > 7.2k window; clamp below the 3800 floor), openrouter/nvidia carry no measured P4-capable entry — an independent-provider P4 fallback is pending the next battery's production-shaped T4 evidence (never claimed before measured).",
+      evidence: "blog-pipeline.ts:1010 option block (audit §3-ب row 6) · blog-p4-review-contract.ts (the shared prompt the battery now measures) · battery run #50650563761 (T4 under the old shape — re-verify)",
     },
   },
 

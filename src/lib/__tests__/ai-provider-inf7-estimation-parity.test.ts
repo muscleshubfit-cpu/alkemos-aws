@@ -50,6 +50,7 @@ const ENV_KEYS = [
   "OPENROUTER_API_KEY",
   "GROQ_API_KEY",
   "NVIDIA_API_KEY",
+  "GEMINI_API_KEY",
   "GROQ_MAX_TOKENS_CLAMP",
   "AI_METER",
   "UPSTASH_REDIS_REST_URL",
@@ -70,7 +71,7 @@ function cleanEnv() {
  */
 function stubFetch(
   captured: CapturedRequest[],
-  winner: "groq" | "openrouter",
+  winner: "groq" | "openrouter" | "gemini",
   usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number },
 ) {
   const fake = vi.fn(async (url: string, init?: RequestInit) => {
@@ -78,11 +79,27 @@ function stubFetch(
       url,
       body: JSON.parse(String(init?.body)) as Record<string, unknown>,
     });
+    const u = String(url);
     const isWinner =
       winner === "groq"
-        ? String(url).includes("api.groq.com")
-        : String(url).includes("openrouter.ai");
+        ? u.includes("api.groq.com")
+        : winner === "gemini"
+          ? u.includes("generativelanguage.googleapis.com")
+          : u.includes("openrouter.ai");
     if (isWinner) {
+      if (winner === "gemini") {
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [
+              { finishReason: "STOP", content: { parts: [{ text: "INF7-CANARY-CONTENT" }] } },
+            ],
+            ...(usage
+              ? { usageMetadata: { promptTokenCount: usage.prompt_tokens, candidatesTokenCount: usage.completion_tokens, totalTokenCount: usage.total_tokens } }
+              : {}),
+          }),
+        } as unknown as Response;
+      }
       return {
         ok: true,
         json: async () => ({
@@ -102,6 +119,9 @@ function stubFetch(
 
 function groqRequests(captured: CapturedRequest[]) {
   return captured.filter((r) => r.url.includes("api.groq.com"));
+}
+function geminiRequests(captured: CapturedRequest[]) {
+  return captured.filter((r) => r.url.includes("generativelanguage.googleapis.com"));
 }
 function openrouterRequests(captured: CapturedRequest[]) {
   return captured.filter((r) => r.url.includes("openrouter.ai"));
@@ -125,6 +145,9 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
     process.env.OPENROUTER_API_KEY = "sk-or-key1";
     process.env.GROQ_API_KEY = "gsk_test_key";
     process.env.NVIDIA_API_KEY = "nvapi-test_key";
+    // R2 (2026-12-21): the review-class walk (groq guard-dropped, no OR
+    // chain entry) is served by the measured gemini tail.
+    process.env.GEMINI_API_KEY = "gem_inf7_canary";
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -240,7 +263,10 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
 
   it("MIRROR PARITY (review-class, est 11810): BOTH surfaces drop groq for the same inputs — zero groq wire calls, zero groq entries", async () => {
     const captured: CapturedRequest[] = [];
-    stubFetch(captured, "openrouter");
+    // R2 (2026-12-21): the heavy chain holds no openrouter entry — the
+    // review-class payload is served by the measured gemini set once the
+    // guard drops groq.
+    stubFetch(captured, "gemini");
 
     // Live class of run 43875066747 (blog:review-ar): 18440 chars → 4610
     // est tokens; est = 4610 + 6400 + 800 = 11810 > 7200, window
@@ -251,7 +277,7 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
       maxTokens: 6400,
       maxModels: 3,
     });
-    expect(res.provider).toBe("openrouter");
+    expect(res.provider).toBe("gemini");
 
     // ENGINE side: groq is never called.
     expect(groqRequests(captured).length).toBe(0);
@@ -273,7 +299,7 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
 
   it("AI-PROVIDERS-REPAIR: the INF-7-GAP default-mismatch atom is CLOSED — omitted maxTokens: the guard budgets 2048 AND the wire now asks 2048 (estimation parity)", async () => {
     const captured: CapturedRequest[] = [];
-    stubFetch(captured, "openrouter");
+    stubFetch(captured, "gemini"); // R2: the heavy chain's measured tail
 
     // 17600 chars → 4400 est tokens; NO maxTokens passed:
     // guard est = 4400 + 2048 + 800 = 7248 > 7200 (window 2000 < 3800 → skip)
@@ -285,7 +311,7 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
       tag: "inf7:default",
       maxModels: 3,
     });
-    expect(res.provider).toBe("openrouter");
+    expect(res.provider).toBe("gemini");
 
     const lines = logSpy.mock.calls.map((c) => String(c[0]));
     expect(
@@ -293,15 +319,17 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
         l.includes("payload ~7248t exceeds Groq 8k TPM window → openrouter/nvidia-only for this call"),
       ),
     ).toBe(true);
-    // The wire request carries the CONVERTER's default (4096) — not the
-    // guard's budgeted 2048.
-    const or = openrouterRequests(captured);
-    expect(or.length).toBeGreaterThanOrEqual(1);
     // AI-PROVIDERS-REPAIR (2026-12-20): the registered INF-7-GAP is now
     // CLOSED at the engine level — the model-limits clamp aligns the WIRE
     // with the guard's budget (the wire no longer silently doubles it to
     // callAI's 4096 default; the guard and the request now AGREE).
-    for (const r of or) expect(r.body.max_tokens).toBe(2048);
+    // R2 (2026-12-21): the winning entry is the gemini tail (no OR chain
+    // entry) — the native wire nests maxOutputTokens in generationConfig.
+    const gem = geminiRequests(captured);
+    expect(gem.length).toBeGreaterThanOrEqual(1);
+    for (const r of gem) {
+      expect((r.body.generationConfig as Record<string, unknown>).maxOutputTokens).toBe(2048);
+    }
 
     // The router mirror budgets the same 2048 default for the same call
     // (maxTokens omitted) — the mirror agrees with the engine's guard.

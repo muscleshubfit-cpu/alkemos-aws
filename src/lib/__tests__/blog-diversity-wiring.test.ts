@@ -24,9 +24,13 @@ describe("P4 review prompt ↔ P5 G4 gate alignment (batch 2026-11-13 finding)",
     // said "at most 2" (an upper bound — zero satisfies it) while the
     // FACT GUARD scared the model off unverified URLs. The standing
     // prompt must REQUIRE the link and name stable verified pages.
-    expect(pipeline).toContain("AT LEAST ONE and at most 2 external links");
-    expect(pipeline).toContain("stable VERIFIED pages");
-    expect(pipeline).toContain("who.int/news-room/fact-sheets/detail/healthy-diet");
+    // AI-PROVIDERS-REPAIR-R2 (2026-12-21): the P4 prompt moved VERBATIM
+    // into the shared contract builder (blog-p4-review-contract.ts) —
+    // the pins follow the text to its single source.
+    const contract = src("src/lib/blog-p4-review-contract.ts");
+    expect(contract).toContain("AT LEAST ONE and at most 2 external links");
+    expect(contract).toContain("stable VERIFIED pages");
+    expect(contract).toContain("who.int/news-room/fact-sheets/detail/healthy-diet");
   });
 });
 

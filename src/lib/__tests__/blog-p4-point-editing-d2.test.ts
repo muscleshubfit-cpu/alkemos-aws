@@ -264,16 +264,31 @@ describe("D-2 — P4 composes the block; nobody else does (P4-only reach)", () =
     expect(joined).not.toContain(EDITORIAL_POINT_EDITING.ar);
   });
 
-  it("source pins: only blog-pipeline composes the block; recipes/P5/gates never see it", () => {
-    // the composed interpolation is the ONLY occurrence pattern in the
-    // pipeline (a literal restatement — a fork — fails this)
-    expect(pipelineSrc).toContain("${EDITORIAL_POINT_EDITING[lang]}");
-    expect(occurrences(pipelineSrc, "${EDITORIAL_POINT_EDITING[lang]}")).toBe(1);
+  it("source pins: only the shared P4 contract builder composes the block; recipes/P5/gates never see it", () => {
+    // AI-PROVIDERS-REPAIR-R2 (2026-12-21): the P4 prompt (including the
+    // D-2 interpolation) moved VERBATIM from blog-pipeline's inline
+    // template into the SHARED contract builder — the pipeline now
+    // delegates (one law, no fork) so the live battery measures the
+    // same surface. The no-fork proof follows the move: the composed
+    // interpolation exists exactly ONCE in the builder, the pipeline
+    // carries the delegation exactly ONCE, and the byte-for-byte
+    // canaries above still pin the composed prompt against the
+    // pre-D-2 fixtures.
+    const contractSrc = readSrc("blog-p4-review-contract.ts");
+    expect(contractSrc).toContain("${EDITORIAL_POINT_EDITING[lang]}");
+    expect(occurrences(contractSrc, "${EDITORIAL_POINT_EDITING[lang]}")).toBe(1);
+    expect(pipelineSrc).toContain("buildP4ReviewPrompt({");
+    expect(pipelineSrc).not.toContain("${EDITORIAL_POINT_EDITING[lang]}");
+    expect(pipelineSrc).not.toContain("FINAL QUALITY REVIEW");
     // the other generation surfaces never import/reference the block
     expect(processorsSrc).not.toContain("EDITORIAL_POINT_EDITING");
     expect(recipesSrc).not.toContain("EDITORIAL_POINT_EDITING");
     expect(gatesSrc).not.toContain("EDITORIAL_POINT_EDITING");
     expect(p5Src).not.toContain("EDITORIAL_POINT_EDITING");
+    // and the builder itself never leaks into the other surfaces
+    expect(processorsSrc).not.toContain("blog-p4-review-contract");
+    expect(recipesSrc).not.toContain("blog-p4-review-contract");
+    expect(gatesSrc).not.toContain("blog-p4-review-contract");
     // the law block lives ONCE
     expect(readSrc("blog-editorial-law.ts")).toContain("export const EDITORIAL_POINT_EDITING");
   });

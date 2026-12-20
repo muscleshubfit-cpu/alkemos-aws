@@ -445,10 +445,20 @@ describe("M2-4 · source pins (no fork · ONE re-call · gates untouched)", () =
     expect(read("src/app/api/cron/blog/p5-publish/route.ts")).toContain("const P5_WORD_FLOOR = 1000");
   });
 
-  it("THE LADDER IS UNTOUCHED (the role-replacement alternative was NOT taken): blog:review keeps its policy and its rotated-leads + gemini-tail ladder", () => {
+  it("THE LADDER IS GUARD-CONSISTENT (AI-PROVIDERS-REPAIR-R2 2026-12-21): blog:review keeps its policy and lists ONLY the entries the engine can actually serve for a P4 payload — no groq entry while the R3 TPM guard excludes it", () => {
     const REG = read("src/lib/ai-registry.ts");
     const block = REG.slice(REG.indexOf('"blog:review"'), REG.indexOf('"blog:latin-tokens-ar"'));
-    expect(block).toContain("ladder: [...ROTATED_LEADS, GEMINI_TAIL]");
+    // R2 (gap 3): the explicit guard-consistent ladder replaced the
+    // shared [...ROTATED_LEADS, GEMINI_TAIL] spread — the spread
+    // documented groq entries the engine DROPS for this payload (a
+    // contradiction, not documentation). The policy values are
+    // untouched.
+    expect(block).toContain('model: "gemini-flash-lite-latest"');
+    expect(block).toContain('model: "gemini-3.1-flash-lite"');
+    expect(block).not.toContain("provider: \"groq\"");
+    // the shared spread is not USED by the ladder (the comment block
+    // above it explains why — the pin targets the array, not the prose).
+    expect(block).not.toContain("ladder: [...ROTATED_LEADS");
     expect(block).toContain("maxModels: 4");
     expect(block).toContain("timeoutMs: 150_000");
     expect(block).toContain("temperature: 0.4");

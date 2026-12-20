@@ -129,7 +129,7 @@ const CF_JSON_OK = {
 /* ══════════════════════════ A. STRUCTURE ══════════════════════════ */
 
 describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () => {
-  it("AI-PROVIDERS-REPAIR (2026-12-20, battery run #50650563761): the measured tails are qwen3.8-27b + BOTH gemini lite families; the measured strong head is the OR lead + the gpt-oss anchor", () => {
+  it("AI-PROVIDERS-REPAIR-R2 (2026-12-21, gap 2): the measured tails are qwen3.8-27b + BOTH gemini lite families; the measured strong head is the gpt-oss anchor ALONE (the OR super-vl lead is out of the heavy chain — T3 quota, T4 untested)", () => {
     const tails = INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.tier === "tail");
     expect(tails.map((e) => `${e.provider}/${e.model}`)).toEqual([
       "groq/qwen/qwen3.8-27b",
@@ -139,17 +139,17 @@ describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () =
     // the strong head: untagged = the engine's "strong" default
     const heads = INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.tier !== "tail");
     expect(heads.map((e) => `${e.provider}/${e.model}`)).toEqual([
-      "openrouter/nvidia/nemotron-3.5-super-vl:free",
       "groq/openai/gpt-oss-120b",
     ]);
     for (const h of heads) expect(h.tier).toBeUndefined();
   });
 
-  it("AI-PROVIDERS-REPAIR (2026-12-20): fast chain tails are qwen3.8-27b (the measured small-model slot) + the gemini-3.1-lite last resort; both gpt-oss LPU heads are not", () => {
+  it("AI-PROVIDERS-REPAIR-R2 (2026-12-21): fast chain tails are qwen3.8-27b + gemini-3.1-lite + the OR super-vl LIGHT-path last tail (its T1+T2 passes earn the separate light path; heavy-class evidence absent)", () => {
     const tails = INTERLEAVED_FAST_CHAIN.filter((e) => e.tier === "tail");
     expect(tails.map((e) => `${e.provider}/${e.model}`)).toEqual([
       "groq/qwen/qwen3.8-27b",
       "gemini/gemini-3.1-flash-lite",
+      "openrouter/nvidia/nemotron-3.5-super-vl:free",
     ]);
     expect(INTERLEAVED_FAST_CHAIN[0]).toEqual({ provider: "groq", model: "openai/gpt-oss-20b" });
     expect(INTERLEAVED_FAST_CHAIN[1]).toEqual({ provider: "groq", model: "openai/gpt-oss-120b" });
@@ -186,7 +186,7 @@ describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () =
     }
   });
 
-  it("resolveEffectiveChain carries the tiers through the walk prep (rotation moves heads, the tail stays tagged)", () => {
+  it("resolveEffectiveChain carries the tiers through the walk prep (R2: the groq anchor leads — no OR entry in the heavy chain; the tails stay tagged)", () => {
     const out = resolveEffectiveChain("plan:nutrition", {
       configuredProviders: ["openrouter", "groq", "nvidia", "gemini"],
       callSeq: 1,
@@ -197,14 +197,16 @@ describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () =
       cfNeuronBarrierTripped: false,
       groqClampEnabled: true,
     });
-    expect(out.entries[0]).toEqual({ provider: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free" });
+    // callSeq 1 → lead=openrouter, but the heavy chain has NO openrouter
+    // entry (R2 gap 2) → the walk starts at the groq anchor (which rides
+    // the R3 clamp at this maxTokens: window = 7200−500−800 = 5900).
+    expect(out.entries[0]).toMatchObject({ provider: "groq", model: "openai/gpt-oss-120b" });
     const qwen = out.entries.find((e) => e.model === "qwen/qwen3.8-27b");
     const gem = out.entries.find((e) => e.provider === "gemini");
     expect(qwen?.tier).toBe("tail");
     expect(gem?.tier).toBe("tail");
     // heads stay untagged through the mirror too
     expect(out.entries[0].tier).toBeUndefined();
-    expect(out.entries.find((e) => e.model === "openai/gpt-oss-120b")?.tier).toBeUndefined();
   });
 });
 

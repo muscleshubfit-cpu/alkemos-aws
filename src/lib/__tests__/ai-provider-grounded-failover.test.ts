@@ -342,7 +342,10 @@ const CHAIN_RESEARCH_JSON = {
 type FetchLog = { url: string; auth?: string; body?: Record<string, unknown> };
 
 type RouteResult = { ok: boolean; status: number; payload: unknown };
-type Route = (url: string, auth: string) => RouteResult;
+// R2 (2026-12-21): the route also sees the parsed REQUEST BODY — a groq
+// SEARCH arm call carries the browser_search tool while the ordinary
+// chain SYNTHESIS does not; some canaries route on exactly that.
+type Route = (url: string, auth: string, body?: Record<string, unknown>) => RouteResult;
 
 /** Route by URL + auth headers; records every call (url, auth, body). */
 function stubRoutingFetch(log: FetchLog[], route: Route) {
@@ -353,8 +356,9 @@ function stubRoutingFetch(log: FetchLog[], route: Route) {
       headers.get("x-api-key") ||
       headers.get("authorization") ||
       "";
-    log.push({ url, auth, body: JSON.parse(String(init?.body)) as Record<string, unknown> });
-    const r = route(String(url), auth);
+    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    log.push({ url, auth, body });
+    const r = route(String(url), auth, body);
     return {
       ok: r.ok,
       status: r.status,
@@ -723,7 +727,7 @@ describe("cross-provider walk — tavily quota drain moves to groq browser_searc
 
   it("tavily healthy → the FIRST arm answers and groq/gemini are never called (search + chain synthesis)", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (tavilyUrl(url)) return { ok: true, status: 200, payload: TAVILY_SEARCH_OK };
@@ -733,18 +737,22 @@ describe("cross-provider walk — tavily quota drain moves to groq browser_searc
     const out = await callGroundedSearch("research", { tag: "blog:research", searchQuery: SEARCH_QUERY });
 
     expect(out.provider).toBe("tavily");
-    expect(out.model).toBe("nvidia/nemotron-3.5-super-vl:free"); // the synthesis model
+    expect(out.model).toBe("openai/gpt-oss-120b"); // the synthesis model (R2: the measured anchor — the chain holds no OR entry)
     expect(out.text).toContain("How much protein do you really need per day");
     expect(out.grounding.searchQueries).toEqual([SEARCH_QUERY]);
     expect(out.grounding.sources.map((s) => s.url)).toEqual([
       "https://www.nasm.org/protein-intake",
       "https://pubmed.ncbi.nlm.nih.gov/22150333",
     ]);
-    // ONE tavily search + ONE synthesis chain call — groq/gemini/nvidia never called.
+    // ONE tavily search + ONE synthesis chain call. R2 (2026-12-21): the
+    // synthesis rides the measured groq ANCHOR (the strongest chain holds
+    // no openrouter entry) — so groq IS called, but ONLY as the synthesis
+    // (no browser_search tool); the gemini/nvidia arms are never called.
     expect(log).toHaveLength(2);
     expect(tavilyUrl(log[0].url)).toBe(true);
-    expect(orUrl(log[1].url)).toBe(true);
-    expect(log.some((c) => groqUrl(c.url) || geminiKeyOk(c.url) || nvidiaUrl(c.url))).toBe(false);
+    expect(groqUrl(log[1].url)).toBe(true);
+    expect(Array.isArray(log[1].body?.tools)).toBe(false); // synthesis, not a search arm
+    expect(log.some((c) => geminiKeyOk(c.url) || nvidiaUrl(c.url))).toBe(false);
   });
 
   it("ops knobs swap the arm models without a deploy (GROQ_GROUNDED_MODEL / OPENROUTER_GROUNDED_MODEL — direct arm calls)", async () => {
@@ -775,7 +783,7 @@ describe("cross-provider walk — tavily quota drain moves to groq browser_searc
 describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", () => {
   it("the search body: the caller's searchQuery, basic depth (1 credit), raw content on, NO include_domains by default", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (tavilyUrl(url)) return { ok: true, status: 200, payload: TAVILY_SEARCH_OK };
@@ -800,7 +808,7 @@ describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", 
 
   it("the synthesis prompt CONTAINS the real search URLs + snippets (grounding proof — never model memory alone)", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (tavilyUrl(url)) return { ok: true, status: 200, payload: TAVILY_SEARCH_OK };
@@ -814,7 +822,7 @@ describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", 
     });
 
     const synth = log[1];
-    expect(synth.body?.model).toBe("nvidia/nemotron-3.5-super-vl:free");
+    expect(synth.body?.model).toBe("openai/gpt-oss-120b");
     const messages = JSON.stringify(synth.body?.messages);
     // BOTH live URLs ride the synthesis prompt (the evidence base):
     expect(messages).toContain("https://www.nasm.org/protein-intake");
@@ -886,7 +894,6 @@ describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", 
 
   it("search OK but the synthesis chain all-fails → the arm fails honestly → the walk falls to groq browser_search (a REAL search call, not plain generation)", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     const log: FetchLog[] = [];
     const fake = vi.fn(async (url: string, init?: RequestInit) => {
@@ -935,7 +942,7 @@ describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", 
 
   it("TAVILY_INCLUDE_DOMAINS restricts the search (the Phase-3 measured authority filter) and TAVILY_SEARCH_DEPTH=advanced switches depth", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     process.env.TAVILY_INCLUDE_DOMAINS = "who.int, mayoclinic.org";
     process.env.TAVILY_SEARCH_DEPTH = "advanced";
     const log: FetchLog[] = [];
@@ -951,7 +958,7 @@ describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", 
 
   it("no searchQuery option → the prompt's first 400 chars become the query (the documented fallback, Tavily's cap)", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (tavilyUrl(url)) return { ok: true, status: 200, payload: TAVILY_SEARCH_OK };
@@ -972,7 +979,7 @@ describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", 
 describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + chain synthesis)", () => {
   it("the search body: the caller's searchQuery, numResults 10, type auto (the Phase-3 measured shape), x-api-key auth, NO includeDomains by default", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url) && url.includes("/search")) return { ok: true, status: 200, payload: EXA_SEARCH_OK };
@@ -995,7 +1002,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
 
   it("the /contents deepening call: ids = top-3 result URLs, text.maxCharacters = 5000 (the Phase-3 WINNING shape)", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url) && url.includes("/search")) return { ok: true, status: 200, payload: EXA_SEARCH_OK };
@@ -1024,7 +1031,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
 
   it("the synthesis prompt CONTAINS the real search URLs + snippets + the EXTRACTED FULL TEXT (grounding proof — never model memory alone)", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url) && url.includes("/search")) return { ok: true, status: 200, payload: EXA_SEARCH_OK };
@@ -1037,7 +1044,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
       systemPrompt: "You are a strict JSON API endpoint.",
     });
 
-    const synth = log.find((c) => orUrl(c.url));
+    const synth = log.find((c) => groqUrl(c.url) && !Array.isArray(c.body?.tools)); // R2: the synthesis rides groq (no OR chain entry)
     expect(synth).toBeDefined();
     const messages = JSON.stringify(synth?.body?.messages);
     // BOTH live URLs ride the synthesis prompt (the evidence base):
@@ -1059,7 +1066,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
   it("200 with ZERO usable result URLs → the live-evidence gate fails honestly (law 344) → the EN walk falls to tavily", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url)) return { ok: true, status: 200, payload: { results: [{ title: "no url here" }] } };
@@ -1081,7 +1088,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
     process.env.EXA_API_KEY = "exa-test-key";
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url)) return { ok: false, status: 429, payload: EXA_CREDITS_429 };
@@ -1104,7 +1111,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
 
   it("no EXA_API_KEY → honest configuration error; the EN walk degrades to tavily exactly as before the arm existed", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (tavilyUrl(url)) return { ok: true, status: 200, payload: TAVILY_SEARCH_OK };
@@ -1120,13 +1127,15 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
   it("AR walk: tavily first, and the Exa arm receives the ENGLISH-EQUIVALENT query (§6-أ «Exa بالاستعلام الإنجليزي المكافئ»)", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.GROQ_API_KEY = "gsk-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the exa-arm SYNTHESIS rides the groq anchor (no OR chain entry)
     const AR_QUERY = "الأسئلة الأكثر بحثًا الآن في التغذية الرياضية";
     const log: FetchLog[] = [];
-    stubRoutingFetch(log, (url) => {
+    stubRoutingFetch(log, (url, auth, body) => {
       if (tavilyUrl(url)) return { ok: false, status: 429, payload: TAVILY_CREDITS_429 };
-      if (groqUrl(url)) return { ok: false, status: 429, payload: GROQ_TPD_429 };
+      // groq: ONLY the browser_search ARM is TPD-drained; the R2
+      // synthesis (no tools in the body) rides the same provider healthy.
+      if (groqUrl(url) && Array.isArray((body as { tools?: unknown })?.tools))
+        return { ok: false, status: 429, payload: GROQ_TPD_429 };
       if (exaUrl(url) && url.includes("/search")) return { ok: true, status: 200, payload: EXA_SEARCH_OK };
       if (exaUrl(url) && url.includes("/contents")) return { ok: true, status: 200, payload: EXA_CONTENTS_OK };
       return { ok: true, status: 200, payload: CHAIN_RESEARCH_JSON };
@@ -1146,13 +1155,13 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
     expect(exaSearch.query).toBe(SEARCH_QUERY);
     // the Arabic brief still rides the synthesis prompt (the language of
     // the ANSWER stays Arabic — only the search is English):
-    const synth = log.find((c) => orUrl(c.url));
+    const synth = log.find((c) => groqUrl(c.url) && !Array.isArray(c.body?.tools)); // R2: groq synthesis
     expect(JSON.stringify(synth?.body?.messages)).toContain("the Arabic research brief");
   });
 
   it("exa healthy → the EN FIRST arm answers and tavily/groq/gemini are never called (search + contents + chain synthesis)", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url) && url.includes("/search")) return { ok: true, status: 200, payload: EXA_SEARCH_OK };
@@ -1163,7 +1172,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
     const out = await callGroundedSearch("research", { lang: "en", searchQuery: SEARCH_QUERY });
 
     expect(out.provider).toBe("exa");
-    expect(out.model).toBe("nvidia/nemotron-3.5-super-vl:free"); // the synthesis model
+    expect(out.model).toBe("openai/gpt-oss-120b"); // the synthesis model (R2: the measured anchor — the chain holds no OR entry)
     expect(out.text).toContain("How much protein do you really need per day");
     expect(out.grounding.searchQueries).toEqual([SEARCH_QUERY]);
     expect(out.grounding.sources.map((s) => s.url)).toEqual([
@@ -1171,15 +1180,17 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
       "https://pubmed.ncbi.nlm.nih.gov/22150333",
     ]);
     // ONE exa search + ONE exa /contents + ONE synthesis chain call —
-    // tavily/groq/gemini never called.
+    // tavily/gemini never called; groq is called ONLY as the R2 synthesis
+    // anchor (no OR chain entry) — never as a search arm.
     expect(log).toHaveLength(3);
-    expect(log.some((c) => tavilyUrl(c.url) || groqUrl(c.url) || geminiKeyOk(c.url))).toBe(false);
+    expect(log.some((c) => tavilyUrl(c.url) || geminiKeyOk(c.url))).toBe(false);
+    expect(log.filter((c) => groqUrl(c.url)).every((c) => !Array.isArray(c.body?.tools))).toBe(true);
   });
 
   it("/contents fails → the Tavily Extract ALTERNATIVE fires (§6-أ) and the deepening still lands (researchDepth stays full-text)", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url) && url.includes("/search")) return { ok: true, status: 200, payload: EXA_SEARCH_OK };
@@ -1209,7 +1220,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
 
   it("BOTH extractors fail (no tavily key) → a snippets-only bundle stamped researchDepth:'snippets' — the article is NOT failed (§6-أ soft law)", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (exaUrl(url) && url.includes("/search")) return { ok: true, status: 200, payload: EXA_SEARCH_OK };
@@ -1229,7 +1240,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
 
   it("ops knobs swap arm behavior without a deploy (EXA_NUM_RESULTS / EXA_INCLUDE_DOMAINS / EXA_CONTENTS_MAX_CHARS)", async () => {
     process.env.EXA_API_KEY = "exa-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     process.env.EXA_NUM_RESULTS = "5";
     process.env.EXA_INCLUDE_DOMAINS = "nih.gov, who.int";
     process.env.EXA_CONTENTS_MAX_CHARS = "1200";
@@ -1258,7 +1269,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
 describe("PHASE 5-B — the Tavily arm stamps researchDepth from raw_content (zero extra calls)", () => {
   it("raw_content pages become fullText + the 'full-text' stamp — the search + synthesis call count is UNCHANGED (2)", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (tavilyUrl(url)) return { ok: true, status: 200, payload: TAVILY_SEARCH_OK };
@@ -1278,7 +1289,7 @@ describe("PHASE 5-B — the Tavily arm stamps researchDepth from raw_content (ze
 
   it("no raw_content anywhere → the honest 'snippets' stamp and NO fullText field (legacy byte-identical shape)", async () => {
     process.env.TAVILY_API_KEY = "tvly-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
+    process.env.GROQ_API_KEY = "gsk-test-key"; // R2: the synthesis rides the measured groq anchor (no OR chain entry)
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (tavilyUrl(url)) {
@@ -1513,7 +1524,6 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
   it("gemini+openrouter cooled → groq leads and answers (no fetch to the cooled providers)", async () => {
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
     process.env.GEMINI_API_KEY = "AIza-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     process.env.NVIDIA_API_KEY = "nvapi-test-key";
     // pre-mark two providers drained (exactly what a real 429 does)
@@ -1542,7 +1552,6 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
   it("openrouter+groq cooled → the measured GEMINI lite tail receives the call (the deepest healthy slot, reachable in-budget — AI-PROVIDERS-REPAIR 2026-12-20: no NIM model completes within production budgets, so the deepest chain slot IS the gemini tail)", async () => {
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
     process.env.GEMINI_API_KEY = "AIza-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     process.env.NVIDIA_API_KEY = "nvapi-test-key";
     const { markCooldown } = await import("@/lib/ai-provider-cooldown");
@@ -1571,48 +1580,58 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
   });
 
   it("a live 429 DURING the chain marks the provider — the next call skips it", async () => {
+    // R2 (2026-12-21): reworked to the measured chain (no OR entry — the
+    // groq anchor leads every strongest call; gemini is the tail). The
+    // law is unchanged: a live 429 during the chain marks the provider,
+    // and the NEXT call skips it — the independent tail takes the slot.
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
     process.env.GEMINI_API_KEY = "AIza-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     const log: FetchLog[] = [];
-    let orStatus = 200;
+    let groqStatus = 200;
     stubRoutingFetch(log, (url) => {
-      if (geminiKeyOk(url)) return { ok: false, status: 429, payload: QUOTA_429 };
-      if (orUrl(url)) {
-        return orStatus === 200
+      if (groqUrl(url)) {
+        return groqStatus === 200
           ? { ok: true, status: 200, payload: CHAIN_PONG }
-          : { ok: false, status: orStatus, payload: QUOTA_429 };
+          : { ok: false, status: groqStatus, payload: QUOTA_429 };
       }
+      if (geminiKeyOk(url)) return { ok: true, status: 200, payload: GEMINI_CHAIN_PONG };
       return { ok: true, status: 200, payload: CHAIN_PONG };
     });
 
-    // call 1 (rotation pinned by beforeEach: openrouter leads): gemini is
-    // the TAIL now — openrouter answers, gemini never called.
+    // call 1: groq answers (the anchor leads), gemini never called.
     const out1 = await callFreeAIFallbackChain("Reply PONG", {
       tag: "test:chain", maxTokens: 10, timeoutMs: 5_000, maxModels: 3,
     });
-    expect(out1.provider).toBe("openrouter");
+    expect(out1.provider).toBe("groq");
     const call1 = log.length;
     expect(log.slice(0, call1).some((c) => geminiKeyOk(c.url))).toBe(false);
 
-    // call 2 (rotation re-pinned: openrouter leads again): openrouter now
-    // 429s too → marked; groq answers. gemini stays the untouched tail.
-    __resetChainRotationForTests();
-    orStatus = 429;
+    // call 2: groq now 429s (account-dry quota class → provider-scope
+    // mark) → the walk fails over to the INDEPENDENT gemini tail, which
+    // answers; groq made exactly one honest 429 attempt.
+    groqStatus = 429;
     const out2 = await callFreeAIFallbackChain("Reply PONG", {
       tag: "test:chain", maxTokens: 10, timeoutMs: 5_000, maxModels: 3,
     });
-    expect(out2.provider).toBe("groq");
+    expect(out2.provider).toBe("gemini");
     const call2 = log.slice(call1);
-    expect(call2.some((c) => geminiKeyOk(c.url))).toBe(false);
-    expect(call2.some((c) => orUrl(c.url))).toBe(true);
-    expect(call2.some((c) => groqUrl(c.url))).toBe(true);
+    expect(call2.some((c) => geminiKeyOk(c.url))).toBe(true);
+    expect(call2.filter((c) => groqUrl(c.url))).toHaveLength(1); // the honest 429, then skipped
+
+    // call 3: groq is provider-scope cooled → ZERO groq calls; gemini
+    // serves directly (the mark freed the attempt budget).
+    const out3 = await callFreeAIFallbackChain("Reply PONG", {
+      tag: "test:chain", maxTokens: 10, timeoutMs: 5_000, maxModels: 3,
+    });
+    expect(out3.provider).toBe("gemini");
+    const call3 = log.slice(call1 + call2.length);
+    expect(call3.some((c) => groqUrl(c.url))).toBe(false);
+    expect(call3.some((c) => geminiKeyOk(c.url))).toBe(true);
   });
 
   it("P2-3 (Phase 5-F): a Groq PER-MINUTE 429 during the chain NEVER marks the provider — the next call still reaches groq (the search path's patient class, unified)", async () => {
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
-    process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     process.env.GEMINI_API_KEY = "AIza-test-key";
     const log: FetchLog[] = [];
@@ -1668,7 +1687,6 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
   it("all four providers cooled → zero network calls, honest aggregate lists the cooldowns", async () => {
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
     process.env.GEMINI_API_KEY = "AIza-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     process.env.NVIDIA_API_KEY = "nvapi-test-key";
     const { markCooldown } = await import("@/lib/ai-provider-cooldown");
@@ -1691,7 +1709,6 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
 
   it("PHASE 5-A — the 3-way lead rotation runs on every strongest-chain call (gemini-first cancelled: the gemini key NEVER pins the lead)", async () => {
     process.env.GEMINI_API_KEY = "AIza-test-key";
-    process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     process.env.NVIDIA_API_KEY = "nvapi-test-key";
     const log: FetchLog[] = [];

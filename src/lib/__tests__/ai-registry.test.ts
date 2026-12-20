@@ -302,9 +302,10 @@ describe("ت3 — specialization canaries (structural laws)", () => {
     expect(a.entries[0]).toEqual({ provider: "groq", model: "openai/gpt-oss-20b" });
   });
 
-  it("AI-PROVIDERS-REPAIR (2026-12-20): the rotation cycle openrouter → groq → nvidia survives the measured NIM exclusion — the nvidia lead is an honest no-op (NO chain entry carries it today), so the walk keeps its measured order", () => {
+  it("AI-PROVIDERS-REPAIR-R2 (2026-12-21): the rotation cycle openrouter → groq → nvidia survives BOTH measured exclusions — the openrouter AND nvidia leads are honest no-ops (NO chain entry carries either today: OR carries no measured T3+T4 pass, NIM is over every timeout), so every call leads with the groq anchor in its measured order", () => {
     const seq1 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 1 }));
-    expect(seq1.entries[0].provider).toBe("openrouter");
+    expect(seq1.entries[0].provider).toBe("groq");
+    expect(seq1.entries[0].model).toBe("openai/gpt-oss-120b");
     const seq2 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 2 }));
     expect(seq2.entries[0].provider).toBe("groq");
     expect(seq2.entries[0].model).toBe("openai/gpt-oss-120b");
@@ -313,10 +314,10 @@ describe("ت3 — specialization canaries (structural laws)", () => {
     // budgets, battery runs #50646035681→#50650563761); the natural
     // measured order stands.
     const seq3 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 3 }));
-    expect(seq3.entries[0].provider).toBe("openrouter");
+    expect(seq3.entries[0].provider).toBe("groq");
     expect(seq3.entries.some((e) => e.provider === "nvidia")).toBe(false);
     const seq4 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 4 }));
-    expect(seq4.entries[0].provider).toBe("openrouter"); // cycle repeats
+    expect(seq4.entries[0].provider).toBe("groq"); // cycle repeats, same measured order
   });
 
   it("R3 payload law mirrors the engine: review (~11k est) drops groq; content (~9.2k est) clamps it", () => {
@@ -347,13 +348,15 @@ describe("ت3 — specialization canaries (structural laws)", () => {
   });
 
   it("the budget clamp: maxModels × effTimeout ≤ AI_CHAIN_TOTAL_BUDGET_MS", () => {
-    // GHA native budget 480s, plan:nutrition (5 × 70s intent) → eff = min(70s, 96s) = 70s
+    // GHA native budget 480s, plan:nutrition (5 × 70s intent, 4 eligible
+    // entries after the R2 heavy-chain correction) → maxModels clamps to
+    // the chain length (4) → eff = min(70s, 480s/4=120s) = 70s
     const gha = resolveEffectiveChain("plan:nutrition", baseCtx({ chainTotalBudgetMs: 480_000 }));
-    expect(gha.maxModels).toBe(5);
+    expect(gha.maxModels).toBe(4);
     expect(gha.effTimeoutMs).toBe(70_000);
-    // Vercel 52s budget → eff = min(70s, 52s/5=10.4s) = 10_400
+    // Vercel 52s budget → eff = min(70s, 52s/4=13s) = 13_000
     const vercel = resolveEffectiveChain("plan:nutrition", baseCtx({ chainTotalBudgetMs: 52_000 }));
-    expect(vercel.effTimeoutMs).toBe(10_400);
+    expect(vercel.effTimeoutMs).toBe(13_000);
     expect(vercel.maxModels * vercel.effTimeoutMs).toBeLessThanOrEqual(52_000);
   });
 
@@ -371,11 +374,16 @@ describe("ت3 — specialization canaries (structural laws)", () => {
   it("rotated leads + gemini tail: the declared strongest ladder mirrors the engine's head structure", () => {
     for (const [id, spec] of Object.entries(AI_FUNCTION_REGISTRY)) {
       if (spec.policy.chain === "fast" || spec.policy.chain === "vision") continue;
+      // AI-PROVIDERS-REPAIR-R2 (2026-12-21, gap 3): blog:review carries its
+      // own EXPLICIT guard-consistent ladder (the engine's R3 TPM guard
+      // drops groq for that payload — the shared spread would document
+      // unservable providers); it gets its own assertions below.
+      if (id.startsWith("blog:review")) continue;
       const leadProviders = spec.ladder.filter((e) => e.role === "lead-rotated").map((e) => e.provider);
       expect(
         new Set(leadProviders),
         `${id} rotated-lead candidates`,
-      ).toEqual(new Set(["openrouter", "groq", "gemini"]));
+      ).toEqual(new Set(["groq", "gemini"]));
       const tails = spec.ladder.filter((e) => e.role === "tail");
       expect(tails.map((t) => t.provider)).toEqual(["gemini"]);
       // the engine's real head for each lead candidate matches a declared model
@@ -386,6 +394,21 @@ describe("ت3 — specialization canaries (structural laws)", () => {
           `${id} declared ${entry.provider}/${entry.model} exists in the engine chain`,
         ).toContain(`${entry.provider}/${entry.model}`);
       }
+    }
+    // the guard-consistent blog:review ladder: ONLY guard-eligible entries
+    // (gemini ×2 — groq is dropped by the R3 TPM guard at this payload
+    // size, openrouter/nvidia carry no measured P4 entry), every entry
+    // exists in the engine chain, and NO groq entry is documented for P4
+    // while the guard excludes it (the R2 gap-3 contradiction fix).
+    const review = AI_FUNCTION_REGISTRY["blog:review"];
+    expect(review.ladder.map((e) => `${e.provider}/${e.model}`)).toEqual([
+      "gemini/gemini-flash-lite-latest",
+      "gemini/gemini-3.1-flash-lite",
+    ]);
+    expect(review.ladder.some((e) => e.provider === "groq")).toBe(false);
+    const engineModels = INTERLEAVED_STRONGEST_CHAIN.map((e) => `${e.provider}/${e.model}`);
+    for (const entry of review.ladder) {
+      expect(engineModels).toContain(`${entry.provider}/${entry.model}`);
     }
   });
 
@@ -408,7 +431,10 @@ describe("ت3 — specialization canaries (structural laws)", () => {
   it("the CF neuron barrier skips the role honestly (the role falls to the chain)", () => {
     const tripped = resolveEffectiveChain("blog:pairing", baseCtx({ cfNeuronBarrierTripped: true }));
     expect(tripped.entries.every((e) => e.provider !== "cloudflare")).toBe(true);
-    expect(tripped.entries[0].provider).toBe("openrouter"); // ordinary chain leads
+    // R2 (2026-12-21): the ordinary chain leads with the groq anchor (no
+    // openrouter entry in the heavy chain — measured exclusion).
+    expect(tripped.entries[0].provider).toBe("groq");
+    expect(tripped.entries[0].model).toBe("openai/gpt-oss-120b");
   });
 });
 

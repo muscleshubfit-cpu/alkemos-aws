@@ -60,10 +60,6 @@ import {
   EDITORIAL_DEPTH_OVER_LENGTH,
   EDITORIAL_WORD_TARGET,
   EDITORIAL_FAQ_CONTRACT,
-  EDITORIAL_FAQ_COUNT_RANGE,
-  EDITORIAL_POINT_EDITING,
-  EDITORIAL_AUTHORITY_DOMAINS,
-  EDITORIAL_ANCHOR_GRAMMAR_LAW,
 } from "./blog-editorial-law";
 // SITE-REVIEW M2-4-REVIEW (the M2-4 technical-review feedback, owner
 // order 2026-12-18): the raw-markdown wrap's EDITORIAL PROOF reuses the
@@ -72,6 +68,10 @@ import {
 // on P5 to catch it after the images/P5 cost is burned). blog-quality-
 // gates is a pure leaf (no import of blog-pipeline) — no cycle.
 import { runP5QualityGates } from "./blog-quality-gates";
+// AI-PROVIDERS-REPAIR-R2 (owner order 2026-12-21): the P4 review prompt
+// + the live-battery T4 harness live in ONE shared contract module — the
+// pipeline composes, the battery measures the SAME surface (gap 1 fix).
+import { buildP4ReviewPrompt, countWords as p4CountWords } from "./blog-p4-review-contract";
 // PHASE 171 (blog-audit proposal ب): every model-JSON parse in P1/P2/P4
 // now uses the 161.5-hardened parseJSON from ai-provider (fence-strip +
 // truncation repair + control-char escaping) — the legacy weak
@@ -671,7 +671,7 @@ Return STRICT JSON only:
 }
 
 export function countWords(md: string): number {
-  return md.split(/\s+/).filter(Boolean).length;
+  return p4CountWords(md);
 }
 
 // ART-4: the prose counter (markdown symbols stripped) — one definition
@@ -998,15 +998,9 @@ function sanitizeRepairDirective(raw: string | undefined): string | null {
  * (live evidence: runs 78/81/82 — FAQ count 3 and the same Arabic
  * anchors failed three byte-identical retries). The directive is a
  * one-shot REPAIR note, NOT a permanent editorial layer (no-law-
- * stacking commitment, audit §11.2): it names the violations and
- * mandates fixing their CAUSE, with the quality-first guardrails the
- * owner pinned (no filler, no padding, no invented claims). */
-function repairDirectiveBlock(directive: string): string {
-  return `REPAIR RETRY — the previous version of this article was REJECTED by the publish quality gates for EXACTLY these violations (fix every one at its actual cause this time; all the standing instructions below still apply in full):
-${directive}
-Fixing a violation means correcting its cause — e.g. FAQ count: add a genuinely on-topic question this article already answers; ungrammatical anchor: rewrite the anchor as a natural grammatical phrase; missing authority link: add a real one you are certain exists; Latin tokens: replace them with their Arabic equivalents. NEVER mask a violation with filler, repetition, padding, or invented facts — an honest, deep article that fails a gate is preferred to a hollow one that games it.
-`;
-}
+ * stacking commitment, audit §11.2). The preface template itself moved
+ * VERBATIM to the shared P4 contract builder (blog-p4-review-
+ * contract.ts repairDirectiveBlock) — one law, no fork. */
 
 // ─────────────────────────────────────────────────────────────────
 // SITE-REVIEW M2-4 (owner order 2026-12-18 «نفّذ البند التالي غير
@@ -1337,106 +1331,39 @@ export async function reviewAndEnhance(
     relevanceHint: `${outline.title} ${focusKeyword ?? ""}`,
     outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
   };
-  // PHASE 157 ROOT FIX (the 85-dead-links root cause): the internal-link
-  // candidates were ALWAYS rendered with a fixed /blog/ prefix — even for
-  // AR runs — so the review model planted EN-prefixed links inside AR
-  // articles (85 live 404s across 24 posts; Phase 156 sanitizes at render
-  // time, this kills the problem AT THE SOURCE). The prefix is now the
-  // run language's real blog mount: EN → /blog/ · AR → /ar/blog/.
-  const blogPrefix = lang === "ar" ? "/ar/blog" : "/blog";
-  const candidates =
-    internalCandidates.length > 0
-      ? internalCandidates.slice(0, 15).map((c) => `- ${blogPrefix}/${c.slug} → ${c.title}`).join("\n")
-      : "(no previous posts yet)";
-
-  // LENGTH-PRESERVATION CONTRACT (owner order 2026-10-01 — the live P4
-  // failure class: runs 75-82 killed complete drafts because the review
-  // pass SHRANK them below the execution floor; live-measured shrinkage
-  // 1217→671/1113/1133 words). The contract states the draft's measured
-  // word count and makes "never shorter than the draft" an explicit
-  // prompt-level obligation, with the owner's QUALITY-FIRST guardrail:
-  // deletions are offset by DEPTH (mechanisms, steps, examples, pitfalls)
-  // — never by filler, repetition, or unverifiable additions. This is
-  // prompt guidance only: every code gate/floor stays byte-identical.
-  const draftWords = countWords(draftMd);
+  // AI-PROVIDERS-REPAIR-R2 (owner order 2026-12-21 — independent-review
+  // gap 1): the review prompt is composed by the SHARED P4 contract
+  // builder (src/lib/blog-p4-review-contract.ts) — byte-identical to
+  // the inline template it replaces (the D-2 canary
+  // blog-p4-point-editing-d2.test.ts pins the composed prompt
+  // byte-for-byte) — so the LIVE model battery (scripts/ai-providers/
+  // model-battery.mts T4) measures the EXACT production review surface
+  // instead of a miniature lookalike: the real editorial instructions,
+  // the real draft size (the ~10.4-11.1k est window with 6400
+  // max_tokens + 800 reserve), and the real strict-JSON
+  // {articleMd,…} contract.
+  //
+  // The historical prompt laws moved VERBATIM into the builder (its
+  // comments carry them): PHASE 157 ROOT FIX (the /blog/ vs /ar/blog/
+  // link prefix + the 15-candidate slice) · LENGTH-PRESERVATION
+  // CONTRACT (owner order 2026-10-01) · PHASE 173 no-closing-CTA ·
+  // SITE-REVIEW M2-2 (E-02 FAQ rewrite-on-topic) · M2-3 (TARGET
+  // LENGTH composes EDITORIAL_WORD_TARGET) · CONTENT-QUALITY-SKILLS D-2
+  // (EDITORIAL_POINT_EDITING between instructions 1 and 2 — P4-only,
+  // canary-pinned).
   // B1: sanitized one-shot repair directive (null on every normal run).
   const directive = sanitizeRepairDirective(repairDiagnostics);
-
-// PHASE 173 (current law): NO closing CTA in the article — the site
-// renders its membership card after the article; the article ends with
-// its content. History: archive/PROMPT-LAW-HISTORY.md.
-//
-// SITE-REVIEW M2-2 (owner order 2026-12-18, defect E-02's dominant
-// class): instruction 6 below now carries the REWRITE-ON-TOPIC mandate
-// as an explicit GENERATION instruction («أعد كتابة أسئلة FAQ
-// الأربعة–السبعة على موضوع المقال نفسه») — the same guidance that
-// previously existed only as a post-hoc repairDiagnostics note (B1/RC3).
-// The deterministic filter (filterFaqsByRelevance) is UNCHANGED.
-//
-// SITE-REVIEW M2-3 (same owner order, the «too short» class): the
-// TARGET LENGTH line below now composes EDITORIAL_WORD_TARGET (the
-// shared raised-target law — 1200+ body-prose words, FAQ excluded) so
-// the review's re-emission aims at the same measured surface P5 gates;
-// the LENGTH CONTRACT (never shorter than the draft) is UNCHANGED.
-//
-// CONTENT-QUALITY-SKILLS D-2 (owner order 2026-12-20 «نفّذ القرار D-2 …
-// إلى تعليمات مرحلة مراجعة المقالات P4 (reviewAndEnhance) فقط»): the
-// POINT-EDITING block below composes EDITORIAL_POINT_EDITING between
-// instruction 1 and instruction 2 — the ONLY change to this prompt
-// (the D-2 canary blog-p4-point-editing-d2.test.ts proves the rest of
-// the prompt byte-identical to the pre-D-2 fixtures, and that the
-// block reaches P4 ONLY — never P1/P2, the coach-path fallback, or
-// the recipes pipeline; no new model call, no phase, no gate).
-  const prompt = `You are a senior editor doing FINAL QUALITY REVIEW of a fitness blog article.
-${LANG_RULE[lang]}
-
-ARTICLE TITLE: ${outline.title}
-TARGET LENGTH: ${EDITORIAL_WORD_TARGET[lang]} (expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).
-LENGTH CONTRACT: the draft below is ~${draftWords} words. Your final article MUST be AT LEAST ~${draftWords} words — NEVER shorter than the draft. When proofreading removes repetition, filler, or unverifiable claims, OFFSET every deletion by deepening what remains: concrete mechanisms, practical step-by-step guidance, real training/nutrition examples, or common mistakes and how to avoid them — knowledge a qualified coach would state, with NO invented statistics, studies, or citations. NEVER manufacture length with filler, repeated advice, motivational padding, or off-topic sections: if you cannot honestly deepen a point, keep it as-is rather than pad it.
-${directive ? repairDirectiveBlock(directive) : ""}
-DRAFT (markdown):
-"""
-${draftMd}
-"""
-
-EXISTING SITE POSTS you may internally link to (slug → title):
-${candidates}
-
-DO ALL OF THE FOLLOWING:
-1. Proofread: fix grammar/spelling, improve flow, remove repetition (merge advice that appears in more than one section into its single best home; delete generic motivational filler; if a point is simple, keep it simple).
-${EDITORIAL_POINT_EDITING[lang]}
-2. ANSWER-FIRST CHECK (mandatory): if the opening 1-2 paragraphs do not DIRECTLY answer the title's core question, rewrite them so they do — specific, quotable, 2-4 sentences, no scene-setting warm-up, no restating the title.
-3. Keyword coverage: verify every main keyword & LSI term appears naturally at least once; add a sentence ONLY where missing, and never at the cost of natural language (fix any sentence that reads as keyword stuffing).
-4. FACT GUARD (health claims): remove or soften any specific statistic, study, paper, author, or clinical claim that cannot be verified — unverifiable precise numbers attached to evidence claims go; keep generic phrasing like "research suggests" or a direct link to an authority domain from the list in instruction 9. Timing, dosage, and outcome claims (supplements, nutrition, training, recovery, weight loss, muscle gain) must read as commonly recommended, context-dependent ranges — never absolute rules. NEVER fabricate new citations; an authority link you ADD must be a page you are certain exists.
-5. E-E-A-T GUARD: delete any fabricated client story, testimonial, personal experience, coaching case, credential, or claimed experiment. Keep expert reasoning and the practical coaching perspective. Do not insert the coach's name into the body.
-6. FAQ SECTION: keep the "## " FAQ section — ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} questions serving THIS article's search intent; REWRITE any generic or loosely-worded question to sit on THIS article's own topic — each question must clearly name the article's topic and share at least 2 meaningful words with the article's title/focus keyword (at publish, a question that doesn't is dropped by the deterministic relevance filter and the count then fails the ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} gate); DELETE any off-topic or generic question the article doesn't need; answers stay plain text (no links inside FAQ answers).
-7. Add EXACTLY 2-4 internal links using [anchor](${blogPrefix}/slug) format on fitting anchor text from the list above (only real slugs — copy the prefix exactly as shown). ${EDITORIAL_ANCHOR_GRAMMAR_LAW}
-8. FREE-TOOL LINKS (owner directive 2026-09-01): wherever the text naturally mentions calories, macros/protein targets, body fat, BMI, water intake, or meal plans, link that phrase to the matching FREE tool in [anchor](url) format — ONLY these URLs, max 3 total, each used at most once${lang === "ar" ? " — USE THE /ar/ MIRRORS EXACTLY AS LISTED (Arabic readers must land on Arabic-rendering URLs; the EN paths are wrong for this article)" : ""}:
-${lang === "ar"
-  ? `   - السعرات → [anchor](/ar/tools/calorie-calculator)
-   - الماكروز/البروتين → [anchor](/ar/tools/macro-calculator)
-   - نسبة الدهون → [anchor](/ar/tools/body-fat-calculator)
-   - BMI → [anchor](/ar/tools/bmi-calculator)
-   - الماء/الترطيب → [anchor](/ar/tools/water-tracker)
-   - خطة الوجبات → [anchor](/ar/meal-planner)`
-  : `   - calories → [anchor](/tools/calorie-calculator)
-   - macros/protein needs → [anchor](/tools/macro-calculator)
-   - body fat → [anchor](/tools/body-fat-calculator)
-   - BMI → [anchor](/tools/bmi-calculator)
-   - water intake/hydration → [anchor](/tools/water-tracker)
-   - meal plan/meal prep → [anchor](/meal-planner)`}
-9. EXTERNAL AUTHORITY LINKS (YMYL E-E-A-T floor — REQUIRED; the publish gate REJECTS an article with zero of them): include AT LEAST ONE and at most 2 external links, ONLY to well-known authoritative domains (${EDITORIAL_AUTHORITY_DOMAINS.join(", ")}) in [anchor](https://...) format — each link must directly support the sentence it is attached to; do NOT add links for linking's sake. When not certain a URL exists, use one of these stable VERIFIED pages: https://www.who.int/news-room/fact-sheets/detail/healthy-diet · https://www.who.int/news-room/fact-sheets/detail/physical-activity · https://www.ncbi.nlm.nih.gov/books/NBK537084/
-10. Keep all "## " section structure (including the FAQ section); output the COMPLETE final article. Do NOT append any closing call-to-action, marketing outro, or "join Alkemos" pitch paragraph — the website already renders its CTA cards after the article; the article itself must end with its content (the conclusion/summary).
-
-Return STRICT JSON only:
-{
-  "articleMd": "full final article markdown",
-  "changesSummary": ["short change notes"],
-  "keywordCoverage": "good|partial|poor",
-  "factCheckNotes": "what was removed/softened and why",
-  "internalLinks": [{"slug":"used-slug","anchorText":"anchor"}],
-  "externalLinks": [{"url":"https://...","anchorText":"anchor"}]
-}`;
+  const prompt = buildP4ReviewPrompt({
+    lang,
+    draftMd,
+    title: outline.title,
+    sections: Array.isArray(outline.sections) ? outline.sections : [],
+    internalCandidates,
+    directive,
+  });
+  // The draft's measured word count (the builder states it in the LENGTH
+  // CONTRACT; the repair path below targets it in its error messages).
+  const draftWords = countWords(draftMd);
 
   // BLOG-RECOVERY-3 (2026-10-21, live runs 39580182779 + 39619137420):
   // the chain STOPS at the FIRST non-empty answer — a compressed review

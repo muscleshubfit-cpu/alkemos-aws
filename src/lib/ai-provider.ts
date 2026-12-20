@@ -3553,11 +3553,19 @@ export const INTERLEAVED_STRONGEST_CHAIN: AIChainEntry[] = [
   // measured lite families. groq gpt-oss-20b (T3 fail: 760 words,
   // finish=stop) leaves the HEAVY chain (it keeps the fast chain — T1/T2
   // measured).
-  { provider: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free" },
-  // ^ rotated lead #1 — T1 1.75s + T2 14.2s pass (clean MSA, 87 words);
-  // the OpenRouter free tier's 50-req/day-per-key cap 429s heavy calls
-  // («free-models-per-day», measured on T3) → the walk fails over
-  // honestly; the dual-key pool doubles the light-task budget.
+  // AI-PROVIDERS-REPAIR-R2 (owner order 2026-12-21, independent-review
+  // gap 2 «أخرج nvidia/nemotron-3.5-super-vl:free من السلسلة الثقيلة؛ لم
+  // يجتز T3 ولم يُختبر في T4»): the OpenRouter super-vl lead is REMOVED
+  // from the strongest chain — its measured battery state is T1+T2 pass
+  // ONLY (T3 answered the free tier's 50-req/day cap 429, T4 was never
+  // reached), so it carries NO heavy-class evidence and must not lead a
+  // heavy chain. It rides the FAST chain's LAST tail instead (the light
+  // path — its T1/T2 passes ARE the light-class measurements) as the
+  // independent-provider last resort. It re-enters the strongest chain
+  // ONLY on a measured T3+T4 battery pass (the 161.2 live-call law).
+  // The OR free-tier daily cap also burns heavy calls honestly on the
+  // fast path (a 429 fails over to the gemini tail) — the dual-key pool
+  // carries the light-task budget.
   { provider: "groq", model: "openai/gpt-oss-120b" },
   // ^ the measured anchor — every task class passes, fastest latencies
   // of the full-pass set; per-model TPD 429s cool ONLY this model (the
@@ -3644,6 +3652,21 @@ export const INTERLEAVED_FAST_CHAIN: AIChainEntry[] = [
   // 3.5-flash 429'd its 20/day quota and hung 22-45s in the same battery).
   // INF-4 tail entry (last-resort lottery — same class as the strong chain's).
   { provider: "gemini", model: "gemini-3.1-flash-lite", tier: "tail" },
+  // AI-PROVIDERS-REPAIR-R2 (owner order 2026-12-21, independent-review
+  // gap 2 — «يمكن الاحتفاظ به في مسار خفيف مستقل إذا ثبتت ملاءمته
+  // لذلك»): nvidia/nemotron-3.5-super-vl:free rides the FAST chain's
+  // absolute LAST tail — the separate LIGHT path its measurements earn
+  // (battery round 3: T1 1.75s pass + T2 14.2s clean-MSA pass at light
+  // budgets; heavy-class evidence ABSENT — T3 429'd the free-tier daily
+  // cap, T4 untested — so it is excluded from the strongest/heavy chain
+  // entirely). Value here: the chain's ONLY OpenRouter entry — an
+  // independent-provider last resort behind the groq trio and the gemini
+  // lite tail (the OR free tier's 50 req/day per key + the dual-key pool
+  // carry light asks easily). Slow for a speed chain by measurement
+  // (1.75s T1) — hence LAST, never a lead. Keyless → skipped without
+  // budget; a 429 fails over honestly to nothing (it IS the last
+  // entry). Re-ranking only by a future battery's measured evidence.
+  { provider: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free", tier: "tail" },
 ];
 
 /* ─────────────────────────────────────────────────────────────────────────

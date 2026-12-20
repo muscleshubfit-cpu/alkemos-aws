@@ -258,12 +258,19 @@ describe("M2-3 — the floors and gates are UNTOUCHED (the plan's law)", () => {
     expect(BLOG_EXECUTION_WORD_FLOOR + 200).toBe(1200);
   });
 
-  it("the law block lives ONCE — blog-pipeline composes it, never re-states it inline", () => {
-    // the composed interpolation must be the ONLY occurrence pattern in
-    // the pipeline: a literal restatement of the law text (a fork)
-    // would show up as the raw sentence without the template braces.
-    expect(pipelineSrc).toContain("${EDITORIAL_WORD_TARGET[lang]}");
-    expect(pipelineSrc.match(/\$\{EDITORIAL_WORD_TARGET\[lang\]\}/g)).toHaveLength(2);
+  it("the law block lives ONCE per surface — composed from the shared constant, never re-stated inline", () => {
+    // the composed interpolation must be the ONLY occurrence pattern:
+    // a literal restatement of the law text (a fork) would show up as
+    // the raw sentence without the template braces.
+    // AI-PROVIDERS-REPAIR-R2 (2026-12-21): the P4 review prompt moved
+    // VERBATIM into the shared contract builder — P2 keeps its own
+    // composition in the pipeline; the law text itself lives ONCE in
+    // blog-editorial-law.ts.
+    const contractSrc = readFileSync(join(libDir, "blog-p4-review-contract.ts"), "utf-8");
+    expect(pipelineSrc).toContain("${EDITORIAL_WORD_TARGET[lang]}"); // P2's composition
+    expect(pipelineSrc.match(/\$\{EDITORIAL_WORD_TARGET\[lang\]\}/g)).toHaveLength(1);
+    expect(contractSrc).toContain("${EDITORIAL_WORD_TARGET[lang]}"); // P4's composition
+    expect(contractSrc.match(/\$\{EDITORIAL_WORD_TARGET\[lang\]\}/g)).toHaveLength(1);
     expect(lawSrc).toContain("export const EDITORIAL_WORD_TARGET");
   });
 });

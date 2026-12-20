@@ -21,10 +21,27 @@
  *   D. T3 P2-class long output — realistic content-generation load
  *      (~3.5k-token prompt, 6400 max_tokens): completion verdict
  *      (finish_reason=stop + ≥900 words), latency, tokens.
- *   E. T4 P4-class heavy review — production-shaped review payload
- *      (~6k-token draft + editorial instructions, 6400 max_tokens,
- *      length-preservation contract): completed output, structure
- *      preserved (headings), latency. Only for models that passed T3.
+ *   E. T4 P4-class heavy review — THE PRODUCTION CALL ITSELF (R2, gap-1
+ *      fix 2026-12-21): the REAL review prompt composed by the SAME
+ *      shared builder production uses (src/lib/blog-p4-review-
+ *      contract.ts — buildP4ReviewPrompt + buildP4BatteryDraft), at the
+ *      REAL output window (6400 max_tokens) and the REAL request size
+ *      (est ≈ 10.4-11.1k tokens: prompt/4 + 6400 + 800 — the registry
+ *      blog:review measurement; the harness SELF-CHECKS the window).
+ *      Pass = completed review (finish=stop + strict-JSON {articleMd,…}
+ *      parse) AND content/structure preservation (length contract, H2
+ *      sequence, FAQ 4-7) — a model is NEVER a measured P4 candidate
+ *      before it passes THIS shape (owner law 2026-12-21: «لا تعلن نجاح
+ *      P4 قبل إثباته بحمولة إنتاجية مماثلة»). Only for T3 survivors.
+ *
+ * CANDIDATE DISCOVERY (R2, gap-4 fix — live catalogs, bounded): the
+ *   candidate set is picked FROM THE LIVE CATALOG, never from a static
+ *   list — but a model is NEVER tested just because it is listed.
+ *   Practical bounds (deterministic, documented at the pickers):
+ *   MEASURED-DEAD ids stay out (hard 400/404/410 + quality-fail — the
+ *   161.2 evidence ledger); TRANSIENT classes (quota/429/timeout) get
+ *   ONE re-probe per run; NEW ids must pass class filters (instruct
+ *   families, context ≥ 32k on OpenRouter) and per-provider caps.
  *
  * HONESTY LAWS (aws-ai-test / cf-role-probe precedent):
  *   - Prints provider/model names, statuses, latencies, token counts and
@@ -45,6 +62,20 @@
  */
 
 /* ── tiny helpers ──────────────────────────────────────────────────── */
+
+/* ── imports: the PRODUCTION P4 contract (R2 gap-1 fix — one law, no
+ * fork: the battery measures the exact surface blog-pipeline sends) ── */
+import {
+  buildP4ReviewPrompt,
+  buildP4BatteryDraft,
+  P4_BATTERY_DRAFT_CANDIDATES,
+  P4_BATTERY_DRAFT_SECTIONS,
+  P4_BATTERY_DRAFT_TITLE,
+  P4_BATTERY_SHAPE,
+  p4BatteryShapeOk,
+  p4ChainEstimateTokens,
+  evaluateP4ReviewBatteryOutput,
+} from "../../src/lib/blog-p4-review-contract";
 
 const OUT_PATH = process.env.MODEL_BATTERY_OUT || "model-battery-results.json";
 
@@ -94,9 +125,14 @@ type ProbeResult = {
     latencyMs?: number;
     finishReason?: string | null;
     wordsOut?: number;
+    draftWords?: number;
     headingsKept?: number;
     headingsTotal?: number;
+    faqQuestions?: number | null;
+    externalLinks?: number | null;
+    estTokens?: number;
     completionTokens?: number | null;
+    failReasons?: string[];
     error?: string;
   };
 };
@@ -325,6 +361,7 @@ async function callGemini(
   userText: string,
   maxTokens: number,
   timeoutMs: number,
+  temperature = 0.5,
 ): Promise<CallOutcome> {
   const t0 = Date.now();
   const controller = new AbortController();
@@ -336,9 +373,11 @@ async function callGemini(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
+          // Production mirror: an empty system string sends NO
+          // systemInstruction (the chain's single-user-message shape).
+          ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
           contents: [{ role: "user", parts: [{ text: userText }] }],
-          generationConfig: { maxOutputTokens: maxTokens, temperature: 0.5 },
+          generationConfig: { maxOutputTokens: maxTokens, temperature },
         }),
         signal: controller.signal,
       },
@@ -558,66 +597,65 @@ async function testT3(provider: string, model: string, call: (maxTokens: number)
   };
 }
 
-/* T4 — P4-class heavy review (production-shaped): full draft + editorial
- * instructions + length-preservation contract; the model must return the
- * COMPLETE enhanced article. */
-function buildT4Draft(): string {
-  const section = (h: string, n: number) =>
-    `## ${h}\n${Array.from({ length: n }, (_, i) => `Sentence ${i + 1} about ${h.toLowerCase()}: training volume, progressive overload and recovery principles applied consistently produce measurable adaptations over weeks of structured work.`).join(" ")}`;
-  return [
-    "# Cardio for Fat Loss: The Complete Guide",
-    section("Why Cardio Burns Fat", 6),
-    section("Zone 2 vs HIIT", 6),
-    section("How Much Cardio Per Week", 6),
-    section("Cardio and Muscle Preservation", 6),
-    section("Sample Weekly Cardio Plan", 6),
-    section("Common Cardio Mistakes", 6),
-    "## FAQ",
-    "Q1: How soon will I see fat loss? Answer: consistent weekly deficit shows results in 3-4 weeks.",
-    "Q2: Is fasted cardio better? Answer: total daily energy balance dominates timing.",
-    "Q3: Does cardio kill gains? Answer: excessive volumes can; 150 moderate minutes do not.",
-    "Q4: Best cardio for beginners? Answer: brisk walking and cycling at conversational pace.",
-  ].join("\n\n");
+/* T4 — P4-class heavy review = THE PRODUCTION CALL (R2, gap-1 fix
+ * 2026-12-21): the REAL review prompt via the SHARED production builder
+ * (src/lib/blog-p4-review-contract.ts), the REAL draft fixture
+ * (production P2 shape: ~1.1k words, H2 sections, FAQ, links, numbers),
+ * the REAL output window (6400 max_tokens) and the REAL request size —
+ * the harness SELF-CHECKS the est window (10.4-11.1k tokens) so the
+ * tested surface can never silently drift from what production sends.
+ * Pass = completed review (finish=stop + strict-JSON {articleMd}) AND
+ * content/structure preservation (length contract ≥ draft words, H2
+ * sequence, FAQ 4-7) — evaluated by the shared evaluator, no local
+ * re-implementation (one law, no fork). */
+const T4_DRAFT = buildP4BatteryDraft();
+const T4_PROMPT = buildP4ReviewPrompt({
+  lang: "en",
+  draftMd: T4_DRAFT,
+  title: P4_BATTERY_DRAFT_TITLE,
+  sections: [...P4_BATTERY_DRAFT_SECTIONS],
+  internalCandidates: [...P4_BATTERY_DRAFT_CANDIDATES],
+  focusKeyword: "how much creatine per day",
+});
+// The harness self-check: this T4 payload IS the production shape
+// (est = prompt/4 + 6400 + 800 ∈ [10.4k, 11.1k]) — a drift fails the
+// run BEFORE any model is credited a P4 verdict on a wrong surface.
+const T4_EST_TOKENS = p4ChainEstimateTokens(T4_PROMPT.length, P4_BATTERY_SHAPE.maxTokens);
+if (!p4BatteryShapeOk(T4_PROMPT)) {
+  console.error(
+    `[T4 harness] FATAL SHAPE DRIFT: the production-shaped payload est = ${T4_EST_TOKENS}t is OUTSIDE the measured blog:review window [${P4_BATTERY_SHAPE.estMinTokens}, ${P4_BATTERY_SHAPE.estMaxTokens}] — fix the fixture before measuring any model`,
+  );
+  process.exit(1);
 }
-
-const T4_HEADINGS = [
-  "Why Cardio Burns Fat",
-  "Zone 2 vs HIIT",
-  "How Much Cardio Per Week",
-  "Cardio and Muscle Preservation",
-  "Sample Weekly Cardio Plan",
-  "Common Cardio Mistakes",
-];
 
 async function testT4(provider: string, model: string, call: (maxTokens: number) => Promise<CallOutcome>): Promise<void> {
   const r = ensure(provider, model);
-  const out = await call(6400);
+  const out = await call(P4_BATTERY_SHAPE.maxTokens);
   if (!out.ok) {
     r.t4_p4 = {
       verdict: verdictFromError(out.error || "fail"),
       http: out.http,
       latencyMs: out.latencyMs,
+      estTokens: T4_EST_TOKENS,
       error: out.error,
     };
     return;
   }
-  const words = wordCount(out.text || "");
-  const kept = T4_HEADINGS.filter((h) => (out.text || "").includes(h)).length;
-  // The P4 contract: complete enhanced article (finish=stop, structure
-  // preserved, at least ~80% of draft length preserved — the B1
-  // length-preservation law's battery shape).
-  const finishOk = (out.finishReason || "").toLowerCase() === "stop";
-  const verdict: TestVerdict =
-    finishOk && kept === T4_HEADINGS.length && words >= 700 ? "pass" : "fail";
+  const ev = evaluateP4ReviewBatteryOutput(out.text || "", out.finishReason, T4_DRAFT);
   r.t4_p4 = {
-    verdict,
+    verdict: ev.verdict,
     http: 200,
     latencyMs: out.latencyMs,
     finishReason: out.finishReason,
-    wordsOut: words,
-    headingsKept: kept,
-    headingsTotal: T4_HEADINGS.length,
+    wordsOut: ev.articleWords ?? undefined,
+    draftWords: ev.draftWords,
+    headingsKept: ev.headingsKept,
+    headingsTotal: ev.headingsTotal,
+    faqQuestions: ev.faqQuestions,
+    externalLinks: ev.externalLinks,
+    estTokens: T4_EST_TOKENS,
     completionTokens: out.completionTokens,
+    failReasons: ev.failReasons,
   };
 }
 
@@ -663,31 +701,80 @@ for (const m of gemCat) {
   ensure("gemini", m.id).catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
 }
 
-/* Candidate sets — current chain entries (verify alive/dead with
- * evidence) + the live-catalog picks (measured-today choices). */
+/* Candidate sets — R2 (gap-4 fix, owner order 2026-12-21 «وسّع اكتشاف
+ * المرشحين بحيث يستفيد من النماذج الجديدة الظاهرة في الكتالوجات
+ * الحية، بدل الاقتصار على القوائم الثابتة … ضع حدودًا عملية
+ * للاختبار، ولا تختبر نموذجًا لمجرد ظهوره في الكتالوج»).
+ *
+ * THE LAW: candidates are picked FROM THE LIVE CATALOG, never from a
+ * static list — but every pick must EARN its slot:
+ *   1. MEASURED-DEAD stays out (the 161.2 evidence ledger below — hard
+ *      400/404/410 + quality-fail verdicts; re-entry only by a battery
+ *      pass, never by catalog presence).
+ *   2. TRANSIENT classes (quota/429/timeout) get ONE re-probe per run
+ *      (their daily windows reset; the re-probe set is small on
+ *      purpose — free-tier request budgets are finite).
+ *   3. NEW catalog ids must pass the class filters (instruct families,
+ *      context ≥ 32k on OpenRouter — a P4-shaped call needs the room)
+ *      and are CAPPED per provider so the run stays bounded.
+ *   4. CHAIN ENTRIES are always re-verified (verify-alive law — the
+ *      measured ladder is re-proven every run, not assumed). */
 
-// OpenRouter: round 3 — the measured promising set (round-1/2: the 550B
-// ultra :free twin is DEAD on OpenRouter (400) and stays excluded; the
-// third-party ids that 429'd/quota'd are excluded; keep the ids that
-// passed T1 and re-measure T2 at the realistic budget).
-// Round 3 — measured round-2 state: reasoning models burned the 700-token
-// T2 budget on thinking (finish=length, mixed-language reasoning text) —
-// T2 now runs at the production-realistic 1200-token budget AND twice for
-// the Groq trio (stability is a ranking axis, not a footnote).
-const OR_CANDIDATES = [
-  "z-ai/glm-5.3:free",
-  "nvidia/nemotron-3.5-super-vl:free",
-  "recursive/flint-v1.1:free",
-  "openrouter/free",
+// OpenRouter — the 161.2 evidence ledger (measured 2026-12-20, runs
+// #50646035681→#50650563761 + the 2026-11-13/10-21 production classes):
+const OR_MEASURED_DEAD = [
+  "nvidia/nemotron-3-ultra-550b-a55b:free", // 400 «Provider returned error» live, every round + 2026-12-19→20 production failures (both catalogs still list it)
+  "nvidia/nemotron-3-super-120b-a12b:free", // 404 «Not found for account» ×2 (2026-10-21, run 39632881785 — INF-5)
+  "google/gemma-4-31b-it:free", // 1/263 live (0.4%) — PHASE-177 dead pool
+  "google/gemma-4-26b-a4b-it:free", // 0/146 live (0.0%) — same pool
+  "nvidia/nemotron-3.5-lightning:free", // 400 «DEGRADED function cannot be invoked» (PHASE-177)
+  "z-ai/glm-5.3:free", // T1 pass but T2 QUALITY-FAIL (round 3: broken Arabic) — a measured verdict, not a transient one
 ];
+// OpenRouter — the transient re-probe set (one fresh chance per run):
+const OR_REPROBE = [
+  "nvidia/nemotron-3.5-super-vl:free", // T1+T2 pass; T3 quota (the 50-req/day free cap) — its HEAVY class is unmeasured; the re-probe earns it a measured verdict (and P4 re-entry) on a fresh window
+  "recursive/flint-v1.1:free", // T1 pass, T2 quota (round 3)
+  "openrouter/free", // T1 quota (round 3) — the shared auto-router
+];
+const OR_NEW_CAP = 5; // new :free ids per run (the free tier bills ~50 req/day per key)
+const OR_INSTRUCT_RE =
+  /llama|qwen|deepseek|glm|kimi|moonshot|mistral|mixtral|nemotron|gemma|phi|granite|olmo|falcon|command|yi\b|gpt|grok|openai/i;
+const OR_EXCLUDE_RE =
+  /embed|rerank|guard|whisper|tts|speech|audio|image|vid|flux|dall|imagen|sora|stable|diffus|sdxl|clip|caption|ocr|translate|molmo|janus/i;
+
+function pickOpenRouterCandidates(): string[] {
+  const newIds = orFree
+    .filter((m) => !OR_MEASURED_DEAD.includes(m.id) && !OR_REPROBE.includes(m.id))
+    .filter((m) => OR_INSTRUCT_RE.test(m.id) && !OR_EXCLUDE_RE.test(m.id))
+    // a P4-shaped call (est ~10.4-11.1k) needs real context room:
+    .filter((m) => (m.context ?? 0) >= 32_000)
+    // deterministic preference: the known-good instruct families first
+    // (battery-proven classes: qwen/glm/gpt-oss/nemotron), then context
+    // descending — a big-context unknown beats a small-context unknown.
+    .sort((a, b) => {
+      const fam = (id: string) => (/(qwen|glm|gpt|oss|nemotron|deepseek|kimi)/i.test(id) ? 0 : 1);
+      const byFam = fam(a.id) - fam(b.id);
+      return byFam !== 0 ? byFam : (b.context ?? 0) - (a.context ?? 0);
+    })
+    .slice(0, OR_NEW_CAP)
+    .map((m) => m.id);
+  const merged = [...OR_REPROBE, ...newIds];
+  const out = [...new Set(merged)].slice(0, OR_REPROBE.length + OR_NEW_CAP);
+  console.log(
+    `[discover] openrouter: catalog ${orFree.length} :free ids → re-probe ${OR_REPROBE.length} + new ${newIds.length} (filters: instruct-class, ctx≥32k, dead-ledger) = ${out.length} candidates`,
+  );
+  return out;
+}
+const OR_CANDIDATES = pickOpenRouterCandidates();
 
 // Groq: the live catalog holds exactly THREE instruct-class text models
 // (round-1 measured) — all three are current chain ids; the catalog
-// shrank (llama-3.3-70b etc. are gone).
+// shrank (llama-3.3-70b etc. are gone). The picker stays dynamic so a
+// NEW Groq instruct model is discovered the day it appears.
 const GROQ_PREFERRED = [
-  "openai/gpt-oss-120b", // round-1: passed T1+T2+T3+T4 — the anchor
-  "openai/gpt-oss-20b", // round-1 T2 empty — re-measure with the reasoning fallback
-  "qwen/qwen3.8-27b", // round-1: T1+T2+T3 pass, T4 quota
+  "openai/gpt-oss-120b", // rounds 1+3: T1+T2+T3+T4 pass — the anchor (chain entry, verify-alive)
+  "openai/gpt-oss-20b", // fast-chain lead (chain entry, verify-alive)
+  "qwen/qwen3.8-27b", // rounds 1+3: all measured classes pass (chain entry, verify-alive)
 ];
 function pickGroqCandidates(): string[] {
   const instruct = groqCat
@@ -701,29 +788,58 @@ function pickGroqCandidates(): string[] {
   return [...new Set(merged)].slice(0, 9);
 }
 
-// NVIDIA NIM: round-2 survivors — the four big third-party models
-// (kimi/glm-5.3-flash/minimax/bolt) timed out at 90s twice (rounds 1+2):
-// honestly unavailable on this key, EXCLUDED. Round 3 keeps the measured
-// answering set.
-const NV_CANDIDATES = [
-  "nvidia/nemotron-3.5-super-vl-120b-a12b",
-  "nvidia/nemotron-3.5-lightning-30b-a3b",
-  "qwen/qwen4-35b-a3b",
-];
+// NVIDIA NIM — the measured ledger (rounds 1-3): these ids carry MEASURED
+// verdicts and stay out until the catalog changes or a future owner run
+// re-probes deliberately (a re-probe costs 45-90s×4 calls on this key):
+const NV_MEASURED_OUT: Record<string, string> = {
+  "nvidia/nemotron-3.5-lightning-30b-a3b": "burned even T1's 400t budget on reasoning ×2 (finish=length)",
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": "T2 fail (round 3 — broken Arabic output)",
+  "qwen/qwen4-35b-a3b": "all-4 pass BUT 76s/225s/125s — over every production timeout (P1 110s · P2/P4 150s)",
+  // the four big third-party models (kimi/glm-5.3-flash/minimax/bolt):
+  // 90s timeouts in rounds 1+2 — honestly unavailable on this key.
+};
+const NV_NEW_CAP = 4;
+function pickNvidiaCandidates(): string[] {
+  const ids = nvCat
+    .map((m) => m.id)
+    .filter((id) => !NV_MEASURED_OUT[id])
+    .filter((id) => /qwen|nemotron|llama|mistral|deepseek|kimi|glm|gemma|phi/i.test(id))
+    .filter((id) => !/embed|rerank|guard|sdxl|stable|flux|clip|ocr|caption|neva|palme|deplot|nv-embed/i.test(id));
+  const out = [...new Set(ids)].slice(0, NV_NEW_CAP);
+  console.log(
+    `[discover] nvidia: catalog ${nvCat.length} ids → measured-out ${Object.keys(NV_MEASURED_OUT).length} · class-filtered ${ids.length} → ${out.length} candidates`,
+  );
+  return out;
+}
+const NV_CANDIDATES = pickNvidiaCandidates();
 
-// Gemini: rounds 1+2 measured — the lite family answers CLEAN Arabic
-// (ar=1.0, finish=STOP; round-2 verdicts were wrongly failed on the
-// letter case, now fixed). Round 3 re-measures the lite + flash families
-// with the corrected gate.
+// Gemini — the chain lite trio is re-verified every run (verify-alive),
+// the degraded flash families get bounded re-probes, and NEW flash/lite
+// ids join with a cap. A model is never tested just for being listed.
+const GEMINI_CHAIN = [
+  "gemini-flash-lite-latest", // strongest-chain tail (verify-alive)
+  "gemini-3.1-flash-lite", // strongest/fast-chain tail (verify-alive)
+  "gemini-3.5-flash-lite", // vision-chain tail (verify-alive)
+];
+const GEMINI_REPROBE = [
+  "gemini-3.5-flash", // T2 429 daily-quota (round 3) — transient class
+  "gemini-flash-latest", // T1 45s timeout (round 3) — transient class
+];
+const GEMINI_NEW_CAP = 3;
 function pickGeminiCandidates(): string[] {
-  return [
-    "gemini-flash-lite-latest",
-    "gemini-3.1-flash-lite",
-    "gemini-3.5-flash-lite",
-    "gemini-flash-latest",
-    "gemini-3.5-flash",
-    "gemini-3.8-flash",
-  ];
+  const listed = new Set(gemCat.map((m) => m.id));
+  const isNew = (id: string) => !GEMINI_CHAIN.includes(id) && !GEMINI_REPROBE.includes(id);
+  const newIds = gemCat
+    .map((m) => m.id)
+    .filter((id) => isNew(id) && /flash/.test(id) && !/thinking|image|preview|exp|-8b$|aqa|learnlm|robotics|computer-use|live/i.test(id))
+    .slice(0, GEMINI_NEW_CAP);
+  const out = [...new Set([...GEMINI_CHAIN, ...GEMINI_REPROBE, ...newIds])]
+    .filter((id) => listed.has(id) || GEMINI_CHAIN.includes(id))
+    .slice(0, GEMINI_CHAIN.length + GEMINI_REPROBE.length + GEMINI_NEW_CAP);
+  console.log(
+    `[discover] gemini: catalog ${gemCat.length} models → chain ${GEMINI_CHAIN.length} + re-probe ${GEMINI_REPROBE.length} + new ${out.length - GEMINI_CHAIN.length - GEMINI_REPROBE.length} = ${out.length} candidates`,
+  );
+  return out;
 }
 
 /* A generic per-provider candidate runner: T1 + T2 for every candidate
@@ -732,7 +848,15 @@ function pickGeminiCandidates(): string[] {
 async function runProvider(
   provider: string,
   candidates: string[],
-  invoke: (model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number) => Promise<CallOutcome>,
+  invoke: (
+    model: string,
+    system: string,
+    user: string,
+    maxTokens: number,
+    jsonMode: boolean,
+    timeoutMs: number,
+    temperature?: number,
+  ) => Promise<CallOutcome>,
 ): Promise<void> {
   console.log(`\n=== [B] ${provider}: T1+T2 × ${candidates.length} candidates ===`);
   // Round 2: NIM big models measured 45s cold in round 1 — a longer
@@ -752,12 +876,13 @@ async function runProvider(
       user: string,
       maxTokens: number,
       jsonMode: boolean,
+      temperature?: number,
     ): Promise<CallOutcome> => {
-      let out = await invoke(model, system, user, maxTokens, jsonMode, t1t2TimeoutMs);
+      let out = await invoke(model, system, user, maxTokens, jsonMode, t1t2TimeoutMs, temperature);
       const transient = !out.ok && (out.error?.includes("timeout") || /\b(5\d\d)\b/.test(out.error || "") || (out.http ?? 0) >= 500);
       if (transient) {
         await sleep(2_000);
-        const retry = await invoke(model, system, user, maxTokens, jsonMode, t1t2TimeoutMs);
+        const retry = await invoke(model, system, user, maxTokens, jsonMode, t1t2TimeoutMs, temperature);
         if (retry.ok) return retry;
         out = retry;
       }
@@ -790,18 +915,21 @@ async function runProvider(
   }
 }
 
-function orInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number) {
+function orInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number, temperature = 0.5) {
+  // Production mirror: an empty system string sends NO system message —
+  // the chain dispatch rides one user message (the P4 review prompt
+  // carries its own role line).
+  const messages = system
+    ? [{ role: "system", content: system }, { role: "user", content: user }]
+    : [{ role: "user", content: user }];
   return callOpenAICompatible(
     "openrouter",
     OR_BASE,
     orKey,
     model,
     {
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.5,
+      messages,
+      temperature,
       max_tokens: maxTokens,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     },
@@ -809,37 +937,37 @@ function orInvoke(model: string, system: string, user: string, maxTokens: number
   );
 }
 
-function groqInvoke(model: string, system: string, user: string, maxTokens: number, _jsonMode: boolean, timeoutMs: number) {
+function groqInvoke(model: string, system: string, user: string, maxTokens: number, _jsonMode: boolean, timeoutMs: number, temperature = 0.5) {
   // Groq: json_object is server-validated (the Phase-177 400 law) — prompt-only.
+  const messages = system
+    ? [{ role: "system", content: system }, { role: "user", content: user }]
+    : [{ role: "user", content: user }];
   return callOpenAICompatible(
     "groq",
     GROQ_BASE,
     groqKey,
     model,
     {
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.5,
+      messages,
+      temperature,
       max_tokens: maxTokens,
     },
     timeoutMs,
   );
 }
 
-function nvInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number) {
+function nvInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number, temperature = 0.5) {
+  const messages = system
+    ? [{ role: "system", content: system }, { role: "user", content: user }]
+    : [{ role: "user", content: user }];
   return callOpenAICompatible(
     "nvidia",
     NV_BASE,
     nvidiaKey,
     model,
     {
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.5,
+      messages,
+      temperature,
       max_tokens: maxTokens,
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     },
@@ -847,8 +975,8 @@ function nvInvoke(model: string, system: string, user: string, maxTokens: number
   );
 }
 
-function geminiInvoke(model: string, system: string, user: string, maxTokens: number, _jsonMode: boolean, timeoutMs: number) {
-  return callGemini(geminiKey, model, system, user, maxTokens, timeoutMs);
+function geminiInvoke(model: string, system: string, user: string, maxTokens: number, _jsonMode: boolean, timeoutMs: number, temperature = 0.5) {
+  return callGemini(geminiKey, model, system, user, maxTokens, timeoutMs, temperature);
 }
 
 if (orKey) await runProvider("openrouter", OR_CANDIDATES, orInvoke);
@@ -875,7 +1003,8 @@ for (const r of t3Shortlist) {
   const invoke =
     r.provider === "openrouter" ? orInvoke : r.provider === "groq" ? groqInvoke : r.provider === "nvidia" ? nvInvoke : geminiInvoke;
   await testT3(r.provider, r.model, (maxTokens) =>
-    invoke(r.model, "You are a senior fitness editor for Alkemos.", t3Prompt, maxTokens, false, 240_000),
+    // Production mirror: blog:content rides temperature 0.7 (registry).
+    invoke(r.model, "You are a senior fitness editor for Alkemos.", t3Prompt, maxTokens, false, 240_000, 0.7),
   );
   const t3 = r.t3_p2;
   console.log(
@@ -884,32 +1013,28 @@ for (const r of t3Shortlist) {
   await sleep(600);
 }
 
-/* Phase D — T4 P4-class shortlist (passed T3). */
-console.log("\n=== [D] T4 P4-class heavy review shortlist ===");
+/* Phase D — T4 P4-class shortlist (passed T3) — the PRODUCTION call. */
+console.log("\n=== [D] T4 P4-class heavy review shortlist (production shape) ===");
+console.log(
+  `payload: shared production builder · draft ${T4_PROMPT.length > 0 ? "~" + (T4_DRAFT.split(/\s+/).length - 1) + "w" : "?"} · max_tokens ${P4_BATTERY_SHAPE.maxTokens} · est ${T4_EST_TOKENS}t (window ${P4_BATTERY_SHAPE.estMinTokens}-${P4_BATTERY_SHAPE.estMaxTokens})`,
+);
 const t4Shortlist = results.filter((r) => r.t3_p2?.verdict === "pass").slice(0, 6);
 console.log(`shortlist (${t4Shortlist.length}): ${t4Shortlist.map((r) => r.provider + "/" + r.model).join(", ")}`);
-
-const t4Draft = buildT4Draft();
-const t4Prompt = `You are the P4 review editor of Alkemos. Enhance the COMPLETE article draft below.
-
-CONTRACT:
-1. Return the FULL enhanced article as markdown — every original H2 heading must be preserved word-for-word.
-2. LENGTH-PRESERVATION: final length must be at least the draft length; deepen analysis, never cut.
-3. Fix weak phrasing, remove filler, keep all facts, numbers and the FAQ structure (4 questions).
-4. No new sections, no document-narration, output ONLY the article markdown.
-
-DRAFT:
-${t4Draft}`;
 
 for (const r of t4Shortlist) {
   const invoke =
     r.provider === "openrouter" ? orInvoke : r.provider === "groq" ? groqInvoke : r.provider === "nvidia" ? nvInvoke : geminiInvoke;
+  // The system prompt mirrors production: the P4 dispatch rides the
+  // chain with NO extra system layer (the review prompt carries its own
+  // role line) — an empty system keeps provider-native defaults.
   await testT4(r.provider, r.model, (maxTokens) =>
-    invoke(r.model, "You are the P4 review editor of Alkemos.", t4Prompt, maxTokens, false, 300_000),
+    // Production mirror: blog:review rides temperature 0.4 (registry),
+    // no system layer (the review prompt carries its own role line).
+    invoke(r.model, "", T4_PROMPT, maxTokens, false, 300_000, 0.4),
   );
   const t4 = r.t4_p4;
   console.log(
-    `  T4 ${r.provider}/${r.model}: ${t4?.verdict} lat=${t4?.latencyMs ?? "-"}ms finish=${t4?.finishReason ?? "-"} words=${t4?.wordsOut ?? "-"} headings=${t4?.headingsKept}/${t4?.headingsTotal}${t4?.error ? " err=" + clip(t4.error, 90) : ""}`,
+    `  T4 ${r.provider}/${r.model}: ${t4?.verdict} lat=${t4?.latencyMs ?? "-"}ms finish=${t4?.finishReason ?? "-"} words=${t4?.wordsOut ?? "-"}/${t4?.draftWords ?? "-"} headings=${t4?.headingsKept}/${t4?.headingsTotal} faq=${t4?.faqQuestions ?? "-"}${t4?.failReasons?.length ? " fails=" + clip(t4.failReasons.join(" ; "), 120) : ""}${t4?.error ? " err=" + clip(t4.error, 90) : ""}`,
   );
   await sleep(600);
 }
@@ -935,6 +1060,7 @@ for (const r of results) {
   const notes: string[] = [];
   if (r.t1_json?.error) notes.push(clip(r.t1_json.error, 60));
   if (r.t3_p2?.error) notes.push(clip(r.t3_p2.error, 60));
+  if (r.t4_p4?.failReasons?.length) notes.push(clip(r.t4_p4.failReasons.join(" ; "), 80));
   summary.push(
     `| ${id} | ${r.catalog.listed ? `ctx ${r.catalog.context ?? "?"}` : "NOT LISTED"} | ${r.t1_json?.verdict ?? "-"} | ${r.t2_arabic?.verdict ?? "-"} | ${r.t3_p2?.verdict ?? "-"} | ${r.t4_p4?.verdict ?? "-"} | ${notes.join(" · ") || "-"} |`,
   );
