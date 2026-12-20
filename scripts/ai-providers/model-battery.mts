@@ -431,7 +431,8 @@ async function testT1(provider: string, model: string, call: () => Promise<CallO
   const parsed = tryParseJsonLoose(out.text || "");
   const obj = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
   const sumOk = obj ? Number(obj.sum) === 391 : false;
-  const verdict: TestVerdict = obj && sumOk && out.finishReason === "stop" ? "pass" : "fail";
+  const finishOk = (out.finishReason || "").toLowerCase() === "stop";
+  const verdict: TestVerdict = obj && sumOk && finishOk ? "pass" : "fail";
   r.t1_json = {
     verdict,
     http: 200,
@@ -472,9 +473,13 @@ async function testT2(provider: string, model: string, call: () => Promise<CallO
   const a = analyzeArabic(out.text || "");
   // Honest-completion mirror (the 443 law): empty content + finish=length
   // burned the budget on reasoning — a fail, never a pass. A completed
-  // answer needs finish=stop with real words.
+  // answer needs finish=stop with real words. ROUND 3: finishReason is
+  // compared CASE-INSENSITIVELY (Gemini natively answers "STOP"/"MAX_TOKENS"
+  // — the round-2 verdicts wrongly failed clean Gemini answers on the
+  // letter case alone).
+  const finishOk = (out.finishReason || "").toLowerCase() === "stop";
   const verdict: TestVerdict =
-    a.words >= 50 && a.arabicRatio >= 0.85 && a.latinTokens <= 2 && out.finishReason === "stop"
+    a.words >= 50 && a.arabicRatio >= 0.85 && a.latinTokens <= 2 && finishOk
       ? "pass"
       : "fail";
   r.t2_arabic = {
@@ -541,8 +546,8 @@ async function testT3(provider: string, model: string, call: (maxTokens: number)
   const words = wordCount(out.text || "");
   // P2 execution floor is 1000 words at the step; completion requires
   // finish_reason=stop (a length-burn is a truncated draft, not success).
-  const verdict: TestVerdict =
-    out.finishReason === "stop" && words >= 900 ? "pass" : "fail";
+  const finishOk = (out.finishReason || "").toLowerCase() === "stop";
+  const verdict: TestVerdict = finishOk && words >= 900 ? "pass" : "fail";
   r.t3_p2 = {
     verdict,
     http: 200,
@@ -601,8 +606,9 @@ async function testT4(provider: string, model: string, call: (maxTokens: number)
   // The P4 contract: complete enhanced article (finish=stop, structure
   // preserved, at least ~80% of draft length preserved — the B1
   // length-preservation law's battery shape).
+  const finishOk = (out.finishReason || "").toLowerCase() === "stop";
   const verdict: TestVerdict =
-    out.finishReason === "stop" && kept === T4_HEADINGS.length && words >= 700 ? "pass" : "fail";
+    finishOk && kept === T4_HEADINGS.length && words >= 700 ? "pass" : "fail";
   r.t4_p4 = {
     verdict,
     http: 200,
@@ -660,20 +666,17 @@ for (const m of gemCat) {
 /* Candidate sets — current chain entries (verify alive/dead with
  * evidence) + the live-catalog picks (measured-today choices). */
 
-// OpenRouter: current head (suspected dead 2026-12-20) + strongest live
-// :free ids from today's catalog. ~z-ai/glm-latest:free and
-// google/lyria-* (audio, not text) classes are excluded by purpose.
-// Round 2 — updated with the ROUND-1 live measurements: the 550B ultra
-// twins are confirmed dead (both 400 in <260ms); gpt-oss-120b passed all
-// four tests; the OR reasoning-capable ids failed T2 in round 1 ONLY
-// because the harness lacked the reasoning-channel fallback (now added).
+// OpenRouter: round 3 — the measured promising set (round-1/2: the 550B
+// ultra :free twin is DEAD on OpenRouter (400) and stays excluded; the
+// third-party ids that 429'd/quota'd are excluded; keep the ids that
+// passed T1 and re-measure T2 at the realistic budget).
+// Round 3 — measured round-2 state: reasoning models burned the 700-token
+// T2 budget on thinking (finish=length, mixed-language reasoning text) —
+// T2 now runs at the production-realistic 1200-token budget AND twice for
+// the Groq trio (stability is a ranking axis, not a footnote).
 const OR_CANDIDATES = [
-  "nvidia/nemotron-3-ultra-550b-a55b:free", // current head — dead-proof (round-1 evidence)
   "z-ai/glm-5.3:free",
-  "~z-ai/glm-latest:free",
-  "prime-intellect/intellect-4:free",
   "nvidia/nemotron-3.5-super-vl:free",
-  "nvidia/nemotron-3.5-lightning:free",
   "recursive/flint-v1.1:free",
   "openrouter/free",
 ];
@@ -698,27 +701,29 @@ function pickGroqCandidates(): string[] {
   return [...new Set(merged)].slice(0, 9);
 }
 
-// NVIDIA NIM: current ids + round-2 retries of the round-1 timeouts
-// (kimi/glm-5.3-flash/minimax/bolt timed out at 45s — one honest retry
-// each with a longer window before declaring them unavailable).
+// NVIDIA NIM: round-2 survivors — the four big third-party models
+// (kimi/glm-5.3-flash/minimax/bolt) timed out at 90s twice (rounds 1+2):
+// honestly unavailable on this key, EXCLUDED. Round 3 keeps the measured
+// answering set.
 const NV_CANDIDATES = [
-  "nvidia/nemotron-3-ultra-550b-a55b", // current — dead-proof (round-1 evidence)
-  "nvidia/nemotron-3.5-lightning-30b-a3b", // current fast tail
   "nvidia/nemotron-3.5-super-vl-120b-a12b",
-  "z-ai/glm-5.3-flash",
-  "moonshotai/kimi-k3.1-pro",
+  "nvidia/nemotron-3.5-lightning-30b-a3b",
   "qwen/qwen4-35b-a3b",
-  "nvidia/nemotron-3.5-bolt-e4b",
-  "minimaxai/minimax-m3.1-flash",
 ];
 
-// Gemini: round-1 measured 45s hangs on flash-latest/3.5-flash, a 503
-// on 3.8-flash, quota on pro, and lite models ANSWERING WELL (ar=1.0).
-// Round 2 widens the live-family candidates and retries the hangs.
+// Gemini: rounds 1+2 measured — the lite family answers CLEAN Arabic
+// (ar=1.0, finish=STOP; round-2 verdicts were wrongly failed on the
+// letter case, now fixed). Round 3 re-measures the lite + flash families
+// with the corrected gate.
 function pickGeminiCandidates(): string[] {
-  const round1 = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
-  const extra = ["gemini-3.6-flash", "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemma-4-31b-it"];
-  return [...new Set([...round1, ...extra])].slice(0, 9);
+  return [
+    "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-latest",
+    "gemini-3.5-flash",
+    "gemini-3.8-flash",
+  ];
 }
 
 /* A generic per-provider candidate runner: T1 + T2 for every candidate
@@ -765,12 +770,22 @@ async function runProvider(
     );
     if (t1 && (t1.verdict === "quota" || t1.verdict === "error")) continue; // quota-limited/unavailable model: no more calls
     await testT2(provider, model, () =>
-      invokeRetry("You are a professional Arabic fitness writer.", T2_PROMPT, 700, false),
+      invokeRetry("You are a professional Arabic fitness writer.", T2_PROMPT, 1200, false),
     );
     const t2 = r.t2_arabic;
     console.log(
       `  T2 ${model}: ${t2?.verdict} lat=${t2?.latencyMs ?? "-"}ms finish=${t2?.finishReason ?? "-"} words=${t2?.words ?? "-"} ar=${t2?.arabicRatio ?? "-"} latin=${t2?.latinTokens ?? "-"}${t2?.error ? " err=" + clip(t2.error, 90) : ""}`,
     );
+    // STABILITY PROBE (round 3): the Groq trio runs T2 a SECOND time —
+    // an intermittent reasoning-burn (gpt-oss round-1 pass vs round-2
+    // burn) is a ranking axis the single-shot verdict would hide.
+    if (provider === "groq" && t2) {
+      await sleep(800);
+      await testT2(provider, model, () =>
+        invokeRetry("You are a professional Arabic fitness writer.", T2_PROMPT, 1200, false),
+      );
+      console.log(`  T2b ${model}: ${r.t2_arabic?.verdict} finish=${r.t2_arabic?.finishReason ?? "-"} words=${r.t2_arabic?.words ?? "-"}`);
+    }
     await sleep(600); // be gentle with free TPM windows
   }
 }
