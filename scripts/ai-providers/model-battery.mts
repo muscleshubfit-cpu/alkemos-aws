@@ -73,6 +73,7 @@ type ProbeResult = {
     verdict: TestVerdict;
     http?: number;
     latencyMs?: number;
+    finishReason?: string | null;
     words?: number;
     arabicRatio?: number;
     latinTokens?: number;
@@ -268,16 +269,40 @@ async function callOpenAICompatible(
       };
     }
     const data = (await res.json()) as {
-      choices?: Array<{ finish_reason?: string | null; message?: { content?: string | null } }>;
+      choices?: Array<{
+        finish_reason?: string | null;
+        message?: {
+          content?: string | null;
+          reasoning?: string | null;
+          reasoning_details?: Array<{ text?: unknown } | null> | null;
+        };
+      }>;
       usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
     };
     const choice = data.choices?.[0];
+    // ROUND 2: mirror the production callAI content resolution — prefer
+    // `content`, fall back to `reasoning_details`/`reasoning` for reasoning
+    // models (gpt-oss etc.) that hide output there. Round 1 measured these
+    // models as "empty" while production would have served the reasoning
+    // channel — a harness gap, not a model verdict.
+    let text: string = choice?.message?.content ?? "";
+    if (!text || text.trim().length === 0) {
+      if (Array.isArray(choice?.message?.reasoning_details)) {
+        text = (choice.message.reasoning_details || [])
+          .map((r) => (typeof r?.text === "string" ? r.text : ""))
+          .filter(Boolean)
+          .join("\n");
+      }
+    }
+    if ((!text || text.trim().length === 0) && typeof choice?.message?.reasoning === "string") {
+      text = choice.message.reasoning;
+    }
     return {
       ok: true,
       http: 200,
       latencyMs: Date.now() - t0,
       finishReason: choice?.finish_reason ?? null,
-      text: choice?.message?.content ?? "",
+      text,
       promptTokens: data.usage?.prompt_tokens ?? null,
       completionTokens: data.usage?.completion_tokens ?? null,
     };
@@ -445,6 +470,9 @@ async function testT2(provider: string, model: string, call: () => Promise<CallO
     return;
   }
   const a = analyzeArabic(out.text || "");
+  // Honest-completion mirror (the 443 law): empty content + finish=length
+  // burned the budget on reasoning — a fail, never a pass. A completed
+  // answer needs finish=stop with real words.
   const verdict: TestVerdict =
     a.words >= 50 && a.arabicRatio >= 0.85 && a.latinTokens <= 2 && out.finishReason === "stop"
       ? "pass"
@@ -453,6 +481,7 @@ async function testT2(provider: string, model: string, call: () => Promise<CallO
     verdict,
     http: 200,
     latencyMs: out.latencyMs,
+    finishReason: out.finishReason,
     words: a.words,
     arabicRatio: Math.round(a.arabicRatio * 1000) / 1000,
     latinTokens: a.latinTokens,
@@ -634,22 +663,28 @@ for (const m of gemCat) {
 // OpenRouter: current head (suspected dead 2026-12-20) + strongest live
 // :free ids from today's catalog. ~z-ai/glm-latest:free and
 // google/lyria-* (audio, not text) classes are excluded by purpose.
+// Round 2 — updated with the ROUND-1 live measurements: the 550B ultra
+// twins are confirmed dead (both 400 in <260ms); gpt-oss-120b passed all
+// four tests; the OR reasoning-capable ids failed T2 in round 1 ONLY
+// because the harness lacked the reasoning-channel fallback (now added).
 const OR_CANDIDATES = [
-  "nvidia/nemotron-3-ultra-550b-a55b:free", // current strongest head — verify
+  "nvidia/nemotron-3-ultra-550b-a55b:free", // current head — dead-proof (round-1 evidence)
   "z-ai/glm-5.3:free",
   "~z-ai/glm-latest:free",
   "prime-intellect/intellect-4:free",
-  "nvidia/nemotron-3.5-lightning:free",
   "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3.5-lightning:free",
   "recursive/flint-v1.1:free",
   "openrouter/free",
 ];
 
-// Groq: current chain ids + today's catalog instruct-class picks.
+// Groq: the live catalog holds exactly THREE instruct-class text models
+// (round-1 measured) — all three are current chain ids; the catalog
+// shrank (llama-3.3-70b etc. are gone).
 const GROQ_PREFERRED = [
-  "openai/gpt-oss-120b", // current — verify + TPD state
-  "openai/gpt-oss-20b", // current
-  "qwen/qwen3.8-27b", // current tail — verify still listed
+  "openai/gpt-oss-120b", // round-1: passed T1+T2+T3+T4 — the anchor
+  "openai/gpt-oss-20b", // round-1 T2 empty — re-measure with the reasoning fallback
+  "qwen/qwen3.8-27b", // round-1: T1+T2+T3 pass, T4 quota
 ];
 function pickGroqCandidates(): string[] {
   const instruct = groqCat
@@ -663,9 +698,11 @@ function pickGroqCandidates(): string[] {
   return [...new Set(merged)].slice(0, 9);
 }
 
-// NVIDIA NIM: current ids (dead + fast) + today's strongest generation ids.
+// NVIDIA NIM: current ids + round-2 retries of the round-1 timeouts
+// (kimi/glm-5.3-flash/minimax/bolt timed out at 45s — one honest retry
+// each with a longer window before declaring them unavailable).
 const NV_CANDIDATES = [
-  "nvidia/nemotron-3-ultra-550b-a55b", // current — verify dead
+  "nvidia/nemotron-3-ultra-550b-a55b", // current — dead-proof (round-1 evidence)
   "nvidia/nemotron-3.5-lightning-30b-a3b", // current fast tail
   "nvidia/nemotron-3.5-super-vl-120b-a12b",
   "z-ai/glm-5.3-flash",
@@ -675,22 +712,17 @@ const NV_CANDIDATES = [
   "minimaxai/minimax-m3.1-flash",
 ];
 
-// Gemini: current default + today's flash/pro families from ListModels.
+// Gemini: round-1 measured 45s hangs on flash-latest/3.5-flash, a 503
+// on 3.8-flash, quota on pro, and lite models ANSWERING WELL (ar=1.0).
+// Round 2 widens the live-family candidates and retries the hangs.
 function pickGeminiCandidates(): string[] {
-  const current = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
-  const liveFlash = gemCat
-    .map((m) => m.id)
-    .filter((id) => /flash|pro/i.test(id))
-    .filter((id) => !/thinking|tts|image|audio|native|live/i.test(id))
-    .filter((id) => !/exp|preview/i.test(id))
-    .slice(0, 6);
-  return [...new Set([...current, ...liveFlash])].slice(0, 7);
+  const round1 = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
+  const extra = ["gemini-3.6-flash", "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemma-4-31b-it"];
+  return [...new Set([...round1, ...extra])].slice(0, 9);
 }
 
 /* A generic per-provider candidate runner: T1 + T2 for every candidate
  * (sequential per provider — quota-friendly), shortlists for T3, then T4. */
-
-type Cand = { provider: string; model: string };
 
 async function runProvider(
   provider: string,
@@ -698,26 +730,46 @@ async function runProvider(
   invoke: (model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number) => Promise<CallOutcome>,
 ): Promise<void> {
   console.log(`\n=== [B] ${provider}: T1+T2 × ${candidates.length} candidates ===`);
+  // Round 2: NIM big models measured 45s cold in round 1 — a longer
+  // honest window before declaring unavailability (the timeout class is
+  // otherwise a harness verdict, not a model verdict).
+  const t1t2TimeoutMs = provider === "nvidia" ? 90_000 : 45_000;
   for (const model of candidates) {
     const r = ensure(provider, model);
     const listed = r.catalog.listed;
     if (!listed) {
       console.log(`  ${model}: NOT LISTED in today's catalog → recorded, still live-probing (catalog may lag)`);
     }
-    await testT1(provider, model, () =>
-      invoke(model, T1_SYSTEM, T1_PROMPT, 400, provider !== "groq", 45_000),
-    );
+    // One honest retry on a TRANSIENT outcome (timeout/5xx) — never on
+    // quota/4xx (those are provider truths, not harness noise).
+    const invokeRetry = async (
+      system: string,
+      user: string,
+      maxTokens: number,
+      jsonMode: boolean,
+    ): Promise<CallOutcome> => {
+      let out = await invoke(model, system, user, maxTokens, jsonMode, t1t2TimeoutMs);
+      const transient = !out.ok && (out.error?.includes("timeout") || /\b(5\d\d)\b/.test(out.error || "") || (out.http ?? 0) >= 500);
+      if (transient) {
+        await sleep(2_000);
+        const retry = await invoke(model, system, user, maxTokens, jsonMode, t1t2TimeoutMs);
+        if (retry.ok) return retry;
+        out = retry;
+      }
+      return out;
+    };
+    await testT1(provider, model, () => invokeRetry(T1_SYSTEM, T1_PROMPT, 400, provider !== "groq"));
     const t1 = r.t1_json;
     console.log(
       `  T1 ${model}: ${t1?.verdict} http=${t1?.http ?? "-"} lat=${t1?.latencyMs ?? "-"}ms finish=${t1?.finishReason ?? "-"} json=${t1?.jsonParsed ? "ok" : "BAD"} sum=${t1?.sumCorrect ? "ok" : "BAD"}${t1?.error ? " err=" + clip(t1.error, 90) : ""}`,
     );
-    if (t1 && (t1.verdict === "quota" || t1.verdict === "error")) continue; // quota-limited model: no more calls
+    if (t1 && (t1.verdict === "quota" || t1.verdict === "error")) continue; // quota-limited/unavailable model: no more calls
     await testT2(provider, model, () =>
-      invoke(model, "You are a professional Arabic fitness writer.", T2_PROMPT, 700, false, 45_000),
+      invokeRetry("You are a professional Arabic fitness writer.", T2_PROMPT, 700, false),
     );
     const t2 = r.t2_arabic;
     console.log(
-      `  T2 ${model}: ${t2?.verdict} lat=${t2?.latencyMs ?? "-"}ms words=${t2?.words ?? "-"} ar=${t2?.arabicRatio ?? "-"} latin=${t2?.latinTokens ?? "-"}${t2?.error ? " err=" + clip(t2.error, 90) : ""}`,
+      `  T2 ${model}: ${t2?.verdict} lat=${t2?.latencyMs ?? "-"}ms finish=${t2?.finishReason ?? "-"} words=${t2?.words ?? "-"} ar=${t2?.arabicRatio ?? "-"} latin=${t2?.latinTokens ?? "-"}${t2?.error ? " err=" + clip(t2.error, 90) : ""}`,
     );
     await sleep(600); // be gentle with free TPM windows
   }
