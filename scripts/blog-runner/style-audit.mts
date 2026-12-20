@@ -283,4 +283,8 @@ function main(): number {
   return 0;
 }
 
-process.exit(main());
+// Honest exits (the check-ui-wiring runner law): a tripped guard exits
+// NON-ZERO (1), a clean run exits 0 — never a silent success.
+const code = main();
+if (code !== 0) process.exit(1);
+process.exit(0);
