@@ -153,11 +153,14 @@ describe("F2-ج — the vision transport (provider layer)", () => {
     // 404 [deprecated free-tier 2026-07-17] and openrouter :free 404 — the
     // INF-5 dead-id purge precedent with live evidence).
     expect(INTERLEAVED_VISION_CHAIN.every((e) => e.provider === "gemini")).toBe(true);
-    expect(INTERLEAVED_VISION_CHAIN[0].model).toBe("gemini-3.5-flash");
+    // AI-PROVIDERS-REPAIR (2026-12-20, battery run #50650563761): the
+    // vision ladder is re-ranked by measurement — the lite families swept
+    // all four tests while the flash leads hung/429'd.
+    expect(INTERLEAVED_VISION_CHAIN[0].model).toBe("gemini-flash-lite-latest");
     // the cross-family tail (each family bills its own demand bucket).
     expect(INTERLEAVED_VISION_CHAIN.map((e) => e.model)).toEqual([
-      "gemini-3.5-flash",
-      "gemini-3.8-flash",
+      "gemini-flash-lite-latest",
+      "gemini-3.1-flash-lite",
       "gemini-3.5-flash-lite",
     ]);
     // NO text-only provider and NO dead vision id ever rides the ladder.

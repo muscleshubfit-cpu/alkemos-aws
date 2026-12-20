@@ -179,12 +179,23 @@ export interface AIFunctionSpec {
  * INTERLEAVED_STRONGEST_CHAIN (never copied here — anti-drift law). */
 
 const ROTATED_LEADS: AILadderEntry[] = [
+  // AI-PROVIDERS-REPAIR (2026-12-20, owner order — live battery, 3 rounds,
+  // GHA runs #50646035681 → #50650563761 via scripts/ai-providers/
+  // model-battery.mts): the rotation candidates are re-measured. The OLD
+  // 550B ultra twin pair is DEAD on both providers (HTTP 400 live, every
+  // round — the catalogs still list them). NVIDIA carries NO lead today:
+  // no NIM model completed within production budgets (qwen4-35b-a3b
+  // passed all four tests at 76s/225s/125s — over every timeout; the
+  // nemotron-3.5 thinking models burned even T1's small budget). The
+  // engine's LEAD_SEQ keeps nvidia configured — a healthy future NIM
+  // model re-enters by battery evidence, never by name (161.2 law).
   {
     provider: "openrouter",
-    model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    model: "nvidia/nemotron-3.5-super-vl:free",
     role: "lead-rotated",
     evidence: {
-      source: "PHASE-177 14-day live audit (470 GHA runs): 48.1% per-attempt success",
+      source:
+        "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): T1 1.75s + T2 14.2s pass (clean MSA); OR free-tier 50-req/day-per-key cap 429s heavy calls honestly (measured T3) — the dual-key pool + failover carry the load",
       status: "measured",
     },
   },
@@ -193,16 +204,18 @@ const ROTATED_LEADS: AILadderEntry[] = [
     model: "openai/gpt-oss-120b",
     role: "lead-rotated",
     evidence: {
-      source: "PHASE-177: 85.3% live survival — the platform's best",
+      source:
+        "AI-PROVIDERS-REPAIR battery rounds 1+3: ALL FOUR task classes pass (T1 374ms · T2 1.5s · T3 P2 3.6s/1005w · T4 P4 3.6s/6-6 headings) — consistent with PHASE-177's 85.3% live survival",
       status: "measured",
     },
   },
   {
-    provider: "nvidia",
-    model: "nvidia/nemotron-3-ultra-550b-a55b",
+    provider: "gemini",
+    model: "gemini-flash-lite-latest",
     role: "lead-rotated",
     evidence: {
-      source: "NIM live-verified (run 34350583104); 69.8% live window survival",
+      source:
+        "AI-PROVIDERS-REPAIR battery round 3: all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — the measured lite family replaces the 429-ing/hanging flash families",
       status: "measured",
     },
   },
@@ -210,11 +223,11 @@ const ROTATED_LEADS: AILadderEntry[] = [
 
 const GEMINI_TAIL: AILadderEntry = {
   provider: "gemini",
-  model: "gemini-3.5-flash",
+  model: "gemini-3.1-flash-lite",
   role: "tail",
   evidence: {
     source:
-      "gemini-weekly-usage-report.md week 2026-10-18→24: 66/271 = 24.4% (worst of four — availability position, NOT quality)",
+      "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass, T1 381ms — the fastest gemini measured; own free-tier bucket (the 2026-10-18→24 24.4%-availability gemini-3.5-flash is retired from the tails after its 20/day quota + 22-45s hangs measured in the same battery)",
     status: "measured",
   },
 };
@@ -228,7 +241,8 @@ const FAST_CHAIN_LADDER: AILadderEntry[] = [
     model: "openai/gpt-oss-20b",
     role: "fixed-lead",
     evidence: {
-      source: "OWNER DIRECTIVE #1 speed law: smallest verified id, <1s TTFT, 82.6% live",
+      source:
+        "OWNER DIRECTIVE #1 speed law + AI-PROVIDERS-REPAIR battery round 3: T1 439ms + T2 1.2s pass (reasoning-channel mirror) — the speed lead holds",
       status: "measured",
     },
   },
@@ -236,15 +250,17 @@ const FAST_CHAIN_LADDER: AILadderEntry[] = [
     provider: "groq",
     model: "openai/gpt-oss-120b",
     evidence: {
-      source: "PHASE-177: quality slot on Groq LPU, TTFT ~1-2s, 85.3% live",
+      source:
+        "PHASE-177 quality slot + AI-PROVIDERS-REPAIR battery rounds 1+3: all-four pass, fastest latencies of the full-pass set",
       status: "measured",
     },
   },
   {
-    provider: "nvidia",
-    model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+    provider: "groq",
+    model: "qwen/qwen3.8-27b",
     evidence: {
-      source: "NIM fast slot (3B active) — 33.3% live; Groq-quota relief valve",
+      source:
+        "AI-PROVIDERS-REPAIR battery round 3: T1 94-383ms + T2 clean MSA pass + stable across draws — REPLACES nvidia/lightning-30b-a3b (measured burning even T1's 400t budget on reasoning twice, finish=length)",
       status: "measured",
     },
   },
@@ -507,23 +523,32 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     // owner-ordered exception to the cancelled gemini-first law — gemini
     // is the ONLY free vision transport left (cost study §6 + live run).
     ladder: [
+      // AI-PROVIDERS-REPAIR (2026-12-20, battery round 3 — run #50650563761):
+      // the vision ladder is re-ranked by MEASUREMENT — the old
+      // gemini-3.5-flash lead measured 22s T1 + a daily-quota 429 on T2,
+      // and gemini-3.8-flash hung 45s on T2, while the LITE families
+      // swept all four battery tests. Vision capability is unchanged (the
+      // lite families accept inline images); each family still bills its
+      // OWN free-tier bucket (a 503/429 on one falls through to the next
+      // — the F2-ج family precedent). The ladder stays byte-equal to
+      // the engine's INTERLEAVED_VISION_CHAIN (the canary pins it).
       {
         provider: "gemini",
-        model: "gemini-3.5-flash",
+        model: "gemini-flash-lite-latest",
         role: "fixed-lead",
         evidence: {
           source:
-            "MEAL-SCAN-COST-STUDY-F2C §6 (owner-adopted) + the F2-ج live frame 2026-11-29T17:48Z: the ONLY free vision transport left — groq scout 404 (deprecated free-tier 2026-07-17, console.groq.com/docs/deprecations) · openrouter :free 404 (unavailable for free); 503 demand spikes on 3.5-flash are transient (measured) and the family tail catches them",
+            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — still the ONLY free vision transport (groq scout 404 · openrouter :free 404, the F2-ج live frame)",
           status: "measured",
         },
       },
       {
         provider: "gemini",
-        model: "gemini-3.8-flash",
+        model: "gemini-3.1-flash-lite",
         evidence: {
           source:
-            "F2-ج live frame 2026-11-29: the cross-family gemini tail (GEMINI_GROUNDED_MODELS precedent — each family bills its own quota/demand bucket, a 503 on one falls through to the next)",
-          status: "wave-2-pending",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — own free-tier bucket (GEMINI_GROUNDED_MODELS precedent: a 503 on one family falls through to the next)",
+          status: "measured",
         },
       },
       {
@@ -532,8 +557,8 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         role: "tail",
         evidence: {
           source:
-            "F2-ج live frame 2026-11-29: the lite-family last resort (the study §4 free-model list; separate demand bucket from the flash families)",
-          status: "wave-2-pending",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass (3.3s/3.3s/7.5s/5.0s) — the third lite-family last resort",
+          status: "measured",
         },
       },
     ],
@@ -594,23 +619,32 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     // — the canary pins the byte equality; the 2026-11-29 live-measured
     // purge applies to the vision transport, not to one role).
     ladder: [
+      // AI-PROVIDERS-REPAIR (2026-12-20, battery round 3 — run #50650563761):
+      // the vision ladder is re-ranked by MEASUREMENT — the old
+      // gemini-3.5-flash lead measured 22s T1 + a daily-quota 429 on T2,
+      // and gemini-3.8-flash hung 45s on T2, while the LITE families
+      // swept all four battery tests. Vision capability is unchanged (the
+      // lite families accept inline images); each family still bills its
+      // OWN free-tier bucket (a 503/429 on one falls through to the next
+      // — the F2-ج family precedent). The ladder stays byte-equal to
+      // the engine's INTERLEAVED_VISION_CHAIN (the canary pins it).
       {
         provider: "gemini",
-        model: "gemini-3.5-flash",
+        model: "gemini-flash-lite-latest",
         role: "fixed-lead",
         evidence: {
           source:
-            "MEAL-SCAN-COST-STUDY-F2C §6 (owner-adopted) + the F2-ج live frame 2026-11-29T17:48Z: the ONLY free vision transport left — groq scout 404 (deprecated free-tier 2026-07-17, console.groq.com/docs/deprecations) · openrouter :free 404 (unavailable for free); 503 demand spikes on 3.5-flash are transient (measured) and the family tail catches them",
+            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — still the ONLY free vision transport (groq scout 404 · openrouter :free 404, the F2-ج live frame)",
           status: "measured",
         },
       },
       {
         provider: "gemini",
-        model: "gemini-3.8-flash",
+        model: "gemini-3.1-flash-lite",
         evidence: {
           source:
-            "F2-ج live frame 2026-11-29: the cross-family gemini tail (GEMINI_GROUNDED_MODELS precedent — each family bills its own quota/demand bucket, a 503 on one falls through to the next)",
-          status: "wave-2-pending",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — own free-tier bucket (GEMINI_GROUNDED_MODELS precedent: a 503 on one family falls through to the next)",
+          status: "measured",
         },
       },
       {
@@ -619,8 +653,8 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         role: "tail",
         evidence: {
           source:
-            "F2-ج live frame 2026-11-29: the lite-family last resort (the study §4 free-model list; separate demand bucket from the flash families)",
-          status: "wave-2-pending",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass (3.3s/3.3s/7.5s/5.0s) — the third lite-family last resort",
+          status: "measured",
         },
       },
     ],

@@ -138,8 +138,8 @@ describe("Phase 161 — NVIDIA NIM provider contract", () => {
   });
 
   describe("chain integrity (strongest + fast)", () => {
-    it("NVIDIA is present in the fast chain (speed tier)", () => {
-      expect(INTERLEAVED_FAST_CHAIN.some((e) => e.provider === "nvidia")).toBe(true);
+    it("AI-PROVIDERS-REPAIR (2026-12-20): NVIDIA is honestly ABSENT from the fast chain — no NIM model completed within production budgets in the live battery (runs #50646035681→#50650563761); re-entry requires measured evidence (161.2 law)", () => {
+      expect(INTERLEAVED_FAST_CHAIN.some((e) => e.provider === "nvidia")).toBe(false);
     });
 
     it("every chain entry names a registered provider and a non-empty model", () => {
@@ -239,19 +239,20 @@ describe("Phase 177 — dead-model purge (14-day live audit, owner order «ال�
       }
     });
 
-    it("GEMINI-FIRST CANCELLED (Phase 5-A, owner order 2026-10-31 «إلغاء قانون Gemini-First نهائيًا، بما يشمل السلاسل الثقيلة») — gemini is the TAIL of the strongest chain; the pre-343 head is restored", () => {
+    it("GEMINI-FIRST CANCELLED (Phase 5-A) + AI-PROVIDERS-REPAIR (2026-12-20, battery run #50650563761) — gemini rides the measured LITE tails; the rotated head is the measured live set", () => {
       expect(INTERLEAVED_STRONGEST_CHAIN[0].provider).toBe("openrouter");
-      expect(INTERLEAVED_STRONGEST_CHAIN[0].model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free");
+      expect(INTERLEAVED_STRONGEST_CHAIN[0].model).toBe("nvidia/nemotron-3.5-super-vl:free");
       const last = INTERLEAVED_STRONGEST_CHAIN[INTERLEAVED_STRONGEST_CHAIN.length - 1];
       expect(last.provider).toBe("gemini");
-      expect(last.model).toBe("gemini-3.5-flash");
-      // ZERO forced priority anywhere: gemini appears exactly once, last.
-      expect(INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.provider === "gemini")).toHaveLength(1);
+      expect(last.model).toBe("gemini-3.1-flash-lite");
+      // ZERO forced priority anywhere: gemini only rides the TAILS (the
+      // measured lite families — exactly two, both last).
+      expect(INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.provider === "gemini")).toHaveLength(2);
     });
 
-    it("strongest-first law intact at the head — openrouter ultra-550b is slot 1 (the pre-343 order)", () => {
+    it("strongest-first law intact at the head — the AI-PROVIDERS-REPAIR (2026-12-20) measured openrouter lead is slot 1 (the 550B ultra twins are DEAD: 400 live on both providers)", () => {
       expect(INTERLEAVED_STRONGEST_CHAIN[0].provider).toBe("openrouter");
-      expect(INTERLEAVED_STRONGEST_CHAIN[0].model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free");
+      expect(INTERLEAVED_STRONGEST_CHAIN[0].model).toBe("nvidia/nemotron-3.5-super-vl:free");
     });
 
     it("best live performer sits in slot 2 (groq/gpt-oss-120b, 85.3%)", () => {
@@ -259,12 +260,12 @@ describe("Phase 177 — dead-model purge (14-day live audit, owner order «ال�
       expect(INTERLEAVED_STRONGEST_CHAIN[1].model).toBe("openai/gpt-oss-120b");
     });
 
-    it("all four providers are represented (interleave + rotation inputs)", () => {
+    it("the AI-PROVIDERS-REPAIR (2026-12-20) measured provider set — three providers represented (NVIDIA honestly EXCLUDED: no NIM model completed within production budgets, battery runs #50646035681→#50650563761; it re-enters by measured evidence, 161.2 law)", () => {
       const providers = new Set(INTERLEAVED_STRONGEST_CHAIN.map((e) => e.provider));
       expect(providers.has("gemini")).toBe(true);
       expect(providers.has("openrouter")).toBe(true);
       expect(providers.has("groq")).toBe(true);
-      expect(providers.has("nvidia")).toBe(true);
+      expect(providers.has("nvidia")).toBe(false);
     });
 
     it("no duplicate (provider, model) pairs", () => {
@@ -287,22 +288,23 @@ describe("Phase 177 — dead-model purge (14-day live audit, owner order «ال�
       }
     });
 
-    it("gpt-oss-120b outranks lightning-30b-a3b (85.3% vs 33.3% live)", () => {
+    it("AI-PROVIDERS-REPAIR (2026-12-20): gpt-oss-120b outranks qwen3.8-27b, and the measured-dead nvidia/lightning-30b-a3b is GONE (it burned even T1's 400t budget on reasoning twice — battery runs #50646035681/#50650563761)", () => {
       const idx120 = INTERLEAVED_FAST_CHAIN.findIndex((e) => e.model === "openai/gpt-oss-120b");
-      const idxLightning = INTERLEAVED_FAST_CHAIN.findIndex(
-        (e) => e.model === "nvidia/nemotron-3.5-lightning-30b-a3b",
-      );
+      const idxQwen = INTERLEAVED_FAST_CHAIN.findIndex((e) => e.model === "qwen/qwen3.8-27b");
       expect(idx120).toBeGreaterThan(-1);
-      expect(idxLightning).toBeGreaterThan(-1);
-      expect(idx120).toBeLessThan(idxLightning);
+      expect(idxQwen).toBeGreaterThan(-1);
+      expect(idx120).toBeLessThan(idxQwen);
+      expect(
+        INTERLEAVED_FAST_CHAIN.some((e) => e.model === "nvidia/nemotron-3.5-lightning-30b-a3b"),
+      ).toBe(false);
     });
 
-    it("GEMINI-FIRST CANCELLED (Phase 5-A) — gemini is the TAIL of the fast chain (EVO); the speed law head is restored", () => {
+    it("GEMINI-FIRST CANCELLED (Phase 5-A) — gemini is the TAIL of the fast chain (EVO); AI-PROVIDERS-REPAIR (2026-12-20) upgrades the tail to the measured gemini-3.1-flash-lite (3.5-flash 429'd its 20/day quota and hung 22-45s in the same battery)", () => {
       expect(INTERLEAVED_FAST_CHAIN[0].provider).toBe("groq");
       expect(INTERLEAVED_FAST_CHAIN[0].model).toBe("openai/gpt-oss-20b");
       const last = INTERLEAVED_FAST_CHAIN[INTERLEAVED_FAST_CHAIN.length - 1];
       expect(last.provider).toBe("gemini");
-      expect(last.model).toBe("gemini-3.5-flash");
+      expect(last.model).toBe("gemini-3.1-flash-lite");
       expect(INTERLEAVED_FAST_CHAIN.filter((e) => e.provider === "gemini")).toHaveLength(1);
     });
 

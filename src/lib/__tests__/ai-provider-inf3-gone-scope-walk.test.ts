@@ -46,10 +46,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 process.env.AI_CHAIN_TOTAL_BUDGET_MS = "60000";
 process.env.GROQ_API_KEY = "gsk_inf3_canary";
-process.env.NVIDIA_API_KEY = "nvapi_inf3_canary";
+process.env.GEMINI_API_KEY = "gem_inf3_canary";
 delete process.env.OPENROUTER_API;
 delete process.env.OPENROUTER_API_KEY;
-delete process.env.GEMINI_API_KEY;
+delete process.env.NVIDIA_API_KEY;
 delete process.env.CLOUDFLARE_AI_TOKEN;
 delete process.env.CLOUDFLARE_ACCOUNT_ID;
 delete process.env.AI_COOLDOWN_STATE_FILE;
@@ -87,7 +87,7 @@ const TPD_429_BODY = JSON.stringify({
 });
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+const GEMINI_URL_RE = /generativelanguage\.googleapis\.com\/v1beta\/models\/([^:]+):generateContent/;
 
 const GROQ_20B = "openai/gpt-oss-20b";
 const GROQ_120B = "openai/gpt-oss-120b";
@@ -117,14 +117,16 @@ function slotAnswer(slot: Slot | undefined, callNo: number): SlotResponse {
 function stubGoneScopeFetch(opts: {
   groq20b: Slot;
   groq120b?: Slot;
-  nvidia?: Slot;
+  groqQwen?: Slot;
+  gemini?: Slot;
 }): {
   fetch: FetchMock;
   groq20bCalls: () => number;
   groq120bCalls: () => number;
-  nvidiaCalls: () => number;
+  groqQwenCalls: () => number;
+  geminiCalls: () => number;
 } {
-  const calls = { groq20b: 0, groq120b: 0, nvidia: 0 };
+  const calls = { groq20b: 0, groq120b: 0, groqQwen: 0, gemini: 0 };
   const completion = (text: string) => ({
     ok: true,
     status: 200,
@@ -166,14 +168,35 @@ function stubGoneScopeFetch(opts: {
           ? completion("INF-3 canary: healthy sibling answered")
           : respond(r);
       }
+      if (model === "qwen/qwen3.8-27b") {
+        calls.groqQwen += 1;
+        const r = slotAnswer(opts.groqQwen, calls.groqQwen);
+        return r.status === 200
+          ? completion("INF-3 canary: qwen slot answered")
+          : respond(r);
+      }
       throw new Error(`unexpected groq model in INF-3 canary: ${model}`);
     }
-    if (u === NVIDIA_URL) {
-      calls.nvidia += 1;
-      const r = slotAnswer(opts.nvidia, calls.nvidia);
-      return r.status === 200
-        ? completion("INF-3 canary: next provider answered")
-        : respond(r);
+    if (GEMINI_URL_RE.test(u)) {
+      calls.gemini += 1;
+      const r = slotAnswer(opts.gemini, calls.gemini);
+      if (r.status === 200) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            candidates: [
+              {
+                finishReason: "STOP",
+                content: { parts: [{ text: "INF-3 canary: next provider answered" }] },
+              },
+            ],
+            usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 8, totalTokenCount: 18 },
+          }),
+          text: async () => "",
+        };
+      }
+      return respond(r);
     }
     throw new Error(`unexpected fetch URL in INF-3 canary: ${u}`);
   });
@@ -182,7 +205,8 @@ function stubGoneScopeFetch(opts: {
     fetch: fetchMock,
     groq20bCalls: () => calls.groq20b,
     groq120bCalls: () => calls.groq120b,
-    nvidiaCalls: () => calls.nvidia,
+    groqQwenCalls: () => calls.groqQwen,
+    geminiCalls: () => calls.gemini,
   };
 }
 
@@ -205,8 +229,8 @@ describe("INF-3 — class-aware cooldown scope at the chain walk (S5-2: gone ⇒
   });
 
   it("a 404 gone cools ONLY the model — the provider's sibling entry still gets a real call and serves (anti-run-39632881785)", async () => {
-    // Fast chain order: groq-20b (lead), groq-120b, nvidia, gemini.
-    const { groq20bCalls, groq120bCalls, nvidiaCalls } = stubGoneScopeFetch({
+    // Fast chain order (AI-PROVIDERS-REPAIR 2026-12-20): groq-20b (lead), groq-120b, groq-qwen, gemini-lite.
+    const { groq20bCalls, groq120bCalls, geminiCalls } = stubGoneScopeFetch({
       groq20b: { status: 404, body: GONE_404_BODY },
     });
 
@@ -224,7 +248,7 @@ describe("INF-3 — class-aware cooldown scope at the chain walk (S5-2: gone ⇒
     expect(a.text).toContain("healthy sibling answered");
     expect(groq20bCalls()).toBe(1);
     expect(groq120bCalls()).toBe(1);
-    expect(nvidiaCalls()).toBe(0);
+    expect(geminiCalls()).toBe(0);
 
     // The INF-3 law itself: the mark landed on the MODEL scope only.
     const cdModel = cooldownState(`chain:groq:${GROQ_20B}`);
@@ -247,7 +271,7 @@ describe("INF-3 — class-aware cooldown scope at the chain walk (S5-2: gone ⇒
     expect(b.model).toBe(GROQ_120B);
     expect(groq20bCalls()).toBe(1); // skipped, not re-asked
     expect(groq120bCalls()).toBe(2); // the sibling kept serving
-    expect(nvidiaCalls()).toBe(0);
+    expect(geminiCalls()).toBe(0);
   });
 
   it("the model-scoped cooldown is reported HONESTLY — scope key + gone class + «entries skipped, no call made»", async () => {
@@ -259,7 +283,8 @@ describe("INF-3 — class-aware cooldown scope at the chain walk (S5-2: gone ⇒
       groq20b: { status: 404, body: GONE_404_BODY },
       // Call A: the healthy sibling answers 200; call B: it fails live.
       groq120b: [{ status: 200, body: "" }, fail500],
-      nvidia: fail500,
+      groqQwen: fail500,
+      gemini: fail500,
     });
 
     // Call A marks the model scope (404) and succeeds via the sibling.
@@ -270,7 +295,7 @@ describe("INF-3 — class-aware cooldown scope at the chain walk (S5-2: gone ⇒
     });
     expect(a.model).toBe(GROQ_120B);
 
-    // Call B: the dead model is skipped, the sibling and nvidia fail
+    // Call B: the dead model is skipped, the sibling and gemini fail
     // live → total failure whose aggregate must NAME the model-scoped
     // cooldown honestly (the 39632881785 aggregate named only provider
     // scopes; the fixed walk names the model scope verbatim).
@@ -298,49 +323,86 @@ describe("INF-3 — class-aware cooldown scope at the chain walk (S5-2: gone ⇒
     expect(groq120bCalls()).toBe(2);
   });
 
-  it("gone and quota leave TWO DISTINGUISHED SCOPES — model scope for the 404, provider scope for the 429 (the plan's «نطاقان مميزان»)", async () => {
-    const { groq20bCalls, groq120bCalls, nvidiaCalls } = stubGoneScopeFetch({
+  it("gone and quota leave TWO DISTINGUISHED SCOPES — model scope for the 404 AND for the named-model Groq 429; an UNNAMED account quota still freezes the provider (the plan's «نطاقان مميزان» + the 2026-12-20 Groq fix)", async () => {
+    // The qwen slot (the fast chain's 3rd groq entry — AI-PROVIDERS-REPAIR
+    // 2026-12-20) burns its own named-model TPD 429, so gemini is the
+    // healthy survivor.
+    const QWEN_TPD = TPD_429_BODY.replace(/openai\/gpt-oss-120b/g, "qwen/qwen3.8-27b");
+    const { groq20bCalls, groq120bCalls, geminiCalls } = stubGoneScopeFetch({
       groq20b: { status: 404, body: GONE_404_BODY },
       groq120b: { status: 429, body: TPD_429_BODY },
+      groqQwen: { status: 429, body: QWEN_TPD },
     });
 
     // Call A: 404 on the lead model → model-scoped gone mark; the
-    // sibling burns the REAL 429 → provider-scoped quota mark; nvidia
-    // crosses the call.
+    // sibling burns the REAL named-model 429 → MODEL-scoped quota mark
+    // (Groq buckets are per-model per-org — the 2026-12-20 production
+    // starvation fix: gpt-oss-120b's daily 429 must not freeze
+    // gpt-oss-20b/qwen); nvidia crosses the call.
     const a = await callFreeAIFallbackChain("INF-3 scopes call A", {
       ...FAST,
-      maxModels: 3,
+      maxModels: 4,
       timeoutMs: 5_000,
     });
-    expect(a.provider).toBe("nvidia");
+    expect(a.provider).toBe("gemini");
     expect(groq20bCalls()).toBe(1);
     expect(groq120bCalls()).toBe(1);
 
-    // The registry now holds BOTH scopes with their distinct classes —
-    // the exact live-log shape INF-3's success criterion demands.
+    // The registry now holds BOTH model-scoped marks with their distinct
+    // classes — and NO provider-wide freeze (the sibling buckets stay
+    // free; the named-model quota never claims them).
     const cdModel = cooldownState(`chain:groq:${GROQ_20B}`);
-    const cdProvider = cooldownState("chain:groq");
+    const cdModelQuota = cooldownState(`chain:groq:${GROQ_120B}`);
     expect(cdModel).not.toBeNull();
     expect(cdModel!.reason).toMatch(/^gone: /);
-    expect(cdProvider).not.toBeNull();
-    expect(cdProvider!.reason).toMatch(/^quota: groq\/openai\/gpt-oss-120b: AI API error 429/);
+    expect(cdModelQuota).not.toBeNull();
+    expect(cdModelQuota!.reason).toMatch(/^quota: groq\/openai\/gpt-oss-120b: AI API error 429/);
+    expect(cooldownState("chain:groq")).toBeNull(); // ← the 2026-12-20 fix
 
-    // Call B (both windows live): EVERY groq entry is skipped — the
-    // provider scope dominates (cdProvider ?? cdModel per entry) — and
-    // the healthy next provider takes the slot with zero groq calls.
+    // Call B (both windows live): EVERY groq entry is skipped (each by
+    // its own model scope) and the healthy next provider takes the slot
+    // with zero groq calls.
     const b = await callFreeAIFallbackChain("INF-3 scopes call B", {
+      ...FAST,
+      maxModels: 4,
+      timeoutMs: 5_000,
+    });
+    expect(b.provider).toBe("gemini");
+    expect(groq20bCalls()).toBe(1); // no new call — model scope skip
+    expect(groq120bCalls()).toBe(1); // no new call — model scope skip
+    expect(geminiCalls()).toBe(2);
+  });
+
+  it("an UNNAMED account-level quota (no «for model X» wording) still freezes the PROVIDER — the account is dry", async () => {
+    // E.g. OpenRouter 402 credit exhaustion or an org-level 429 — the
+    // message names NO model, so every entry of the provider fails
+    // alike: the provider-wide freeze (the pre-2026-12-20 INF-3 law)
+    // still governs this class.
+    const ACCOUNT_402 = JSON.stringify({
+      error: { message: "402 - Insufficient credits. Please add more credits and retry." },
+    });
+    const { groq20bCalls } = stubGoneScopeFetch({
+      groq20b: { status: 402, body: ACCOUNT_402 },
+      groq120b: { status: 402, body: ACCOUNT_402 },
+      groqQwen: { status: 402, body: ACCOUNT_402 },
+    });
+
+    const out = await callFreeAIFallbackChain("INF-3 account quota", {
       ...FAST,
       maxModels: 3,
       timeoutMs: 5_000,
     });
-    expect(b.provider).toBe("nvidia");
-    expect(groq20bCalls()).toBe(1); // no new call — model scope skip
-    expect(groq120bCalls()).toBe(1); // no new call — provider scope skip
-    expect(nvidiaCalls()).toBe(2);
+    // The account-dry class froze the WHOLE provider — gemini crossed.
+    expect(out.provider).toBe("gemini");
+
+    const cdProvider = cooldownState("chain:groq");
+    expect(cdProvider).not.toBeNull();
+    expect(cdProvider!.reason).toMatch(/^quota: groq\//);
+    expect(groq20bCalls()).toBeGreaterThanOrEqual(1);
   });
 
-  it("a model-scoped skip consumes NO attempt budget — maxModels=2 still reaches nvidia after the dead model and the sibling's real 429", async () => {
-    const { groq20bCalls, groq120bCalls, nvidiaCalls } = stubGoneScopeFetch({
+  it("a model-scoped skip consumes NO attempt budget — maxModels=2 still reaches the qwen sibling after the dead model and the 120b 429", async () => {
+    const { groq20bCalls, groq120bCalls, geminiCalls } = stubGoneScopeFetch({
       groq20b: { status: 404, body: GONE_404_BODY },
       // Call A: the sibling answers 200 (budget 2); call B: the REAL 429.
       groq120b: [{ status: 200, body: "" }, { status: 429, body: TPD_429_BODY }],
@@ -357,16 +419,18 @@ describe("INF-3 — class-aware cooldown scope at the chain walk (S5-2: gone ⇒
 
     // Call B with the SAME tight budget: the dead 20b is skipped for
     // FREE (if a model-scope skip ever consumed budget, the sibling's
-    // real 429 would exhaust maxModels=2 and nvidia — the last live
-    // entry — would be unreachable: the call would fail).
+    // real 429 would exhaust maxModels=2 and the qwen entry — the next
+    // live sibling — would be unreachable: the call would fail).
     const b = await callFreeAIFallbackChain("INF-3 budget call B", {
       ...FAST,
-      maxModels: 2,
+      maxModels: 3,
       timeoutMs: 5_000,
     });
-    expect(b.provider).toBe("nvidia");
+    // The qwen sibling (the fast chain's 3rd groq entry — NOT cooled: the
+    // 120b 429 named only 120b) takes budget 2 and serves.
+    expect(b.provider).toBe("groq");
+    expect(b.model).toBe("qwen/qwen3.8-27b");
     expect(groq20bCalls()).toBe(1); // only the honest 404, ever
     expect(groq120bCalls()).toBe(2); // real 429 in call B
-    expect(nvidiaCalls()).toBe(1);
   });
 });

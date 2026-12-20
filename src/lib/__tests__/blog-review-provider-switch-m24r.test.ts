@@ -19,7 +19,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
  *      (openrouter) → reviewAndEnhance's normalize fails → the REAL
  *      P4-QUALITY-COOLDOWN mark lands on chain:openrouter → the ONE
  *      re-call's FRESH walk skips openrouter with ZERO network calls
- *      and is served by the NEXT healthy provider (nvidia) with the
+ *      and is served by the NEXT healthy provider (the measured
+ *      gemini lite tail — AI-PROVIDERS-REPAIR 2026-12-20: no NIM model
+ *      completes within production budgets, so the strongest chain's
+ *      post-groq slot IS the gemini tail) with the
  *      REVIEW_JSON_REPAIR_DIRECTIVE prepended.
  *   2. COOLDOWN: the quality-class mark (not just the INF-1 quota
  *      class) drives the engine's skip — provider scope frozen for
@@ -28,19 +31,20 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
  *      exactly ONE re-call, and the honest legacy error names the
  *      ORIGINAL draw (the R4 class-separation law, engine-level).
  *
- * ENV DANCE (INF-1 precedent): openrouter + nvidia keys ONLY (groq
+ * ENV DANCE (INF-1 precedent): openrouter + gemini keys ONLY (groq
  * keyless → skipped without budget; the blog:review spec excludes
- * groq for review payloads BY DESIGN anyway), cooldown registry
+ * groq for review payloads BY DESIGN anyway; nvidia carries NO chain
+ * entry — the 2026-12-20 measured exclusion), cooldown registry
  * OPT-IN via AI_PROVIDER_COOLDOWN_MS=1800000 (the blog workflows'
  * value), chain budget 60s, and the state file deleted per test.
  */
 
 process.env.AI_CHAIN_TOTAL_BUDGET_MS = "60000";
 process.env.OPENROUTER_API = "sk-or-m24r-canary";
-process.env.NVIDIA_API_KEY = "nvapi-m24r-canary";
+process.env.GEMINI_API_KEY = "gem-m24r-canary";
 delete process.env.OPENROUTER_API_KEY;
 delete process.env.GROQ_API_KEY;
-delete process.env.GEMINI_API_KEY;
+delete process.env.NVIDIA_API_KEY;
 delete process.env.CLOUDFLARE_AI_TOKEN;
 delete process.env.CLOUDFLARE_ACCOUNT_ID;
 delete process.env.AI_COOLDOWN_STATE_FILE;
@@ -60,7 +64,7 @@ const { readFileSync } = await import("node:fs");
 const { join } = await import("node:path");
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+const GEMINI_URL_RE = /generativelanguage\.googleapis\.com\/v1beta\/models\/([^:]+):generateContent/;
 
 /** A markdown-free filler of EXACTLY n words. */
 const filler = (n: number) => Array.from({ length: n }, (_, i) => `t${i}`).join(" ");
@@ -86,9 +90,11 @@ const reviewJson = (articleMd: string) =>
 type FetchMock = ReturnType<typeof vi.fn>;
 
 /** URL-dispatching fetch stub (INF-1 pattern): openrouter answers
- * `orBody` for non-repair prompts, nvidia answers `nvBody`; prompts
- * carrying the JSON CONTRACT REPAIR directive get the *Repair bodies.
- * Per-URL call counters are readable via the returned getters. */
+ * `orBody` for non-repair prompts, the gemini tail answers `nvBody`
+ * (AI-PROVIDERS-REPAIR 2026-12-20: the strongest chain's post-groq
+ * healthy slot); prompts carrying the JSON CONTRACT REPAIR directive
+ * get the *Repair bodies. Per-URL call counters are readable via the
+ * returned getters. */
 function stubEngineFetch(opts: {
   orBody: string;
   nvBody: string;
@@ -106,7 +112,7 @@ function stubEngineFetch(opts: {
     const isRepair = prompt.includes("JSON CONTRACT REPAIR");
     const text = (base: string, repair: string | undefined) =>
       isRepair && repair !== undefined ? repair : base;
-    const answer = (content: string) => ({
+    const orAnswer = (content: string) => ({
       ok: true,
       status: 200,
       json: async () => ({
@@ -115,13 +121,24 @@ function stubEngineFetch(opts: {
       }),
       text: async () => "",
     });
+    const gemAnswer = (content: string) => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [
+          { finishReason: "STOP", content: { parts: [{ text: content }] } },
+        ],
+        usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 8, totalTokenCount: 18 },
+      }),
+      text: async () => "",
+    });
     if (u === OPENROUTER_URL) {
       calls.or += 1;
-      return answer(text(opts.orBody, opts.orRepairBody));
+      return orAnswer(text(opts.orBody, opts.orRepairBody));
     }
-    if (u === NVIDIA_URL) {
+    if (GEMINI_URL_RE.test(u)) {
       calls.nv += 1;
-      return answer(text(opts.nvBody, opts.nvRepairBody));
+      return gemAnswer(text(opts.nvBody, opts.nvRepairBody));
     }
     throw new Error(`unexpected fetch URL in M2-4-REVIEW engine canary: ${u}`);
   });
@@ -171,7 +188,7 @@ describe("M2-4-REVIEW · the real engine — actual switching, cooldown, ONE ret
     const out = await reviewAndEnhance("en", filler(1201), OUTLINE, []);
 
     // the re-call was served by the OTHER provider — actual switch.
-    expect(out.source.startsWith("nvidia:")).toBe(true);
+    expect(out.source.startsWith("gemini:")).toBe(true);
     expect(out.markdown).toContain("## Section One");
     // THE switching proof: the degraded provider was asked exactly
     // ONCE (the original draw) and never again — the fresh walk
@@ -204,13 +221,13 @@ describe("M2-4-REVIEW · the real engine — actual switching, cooldown, ONE ret
     expect(nvCalls()).toBe(1);
     // both violating providers carry their own honest quality mark.
     expect(cooldownState("chain:openrouter")?.reason).toMatch(/^quality: unparseable review JSON from openrouter\//);
-    expect(cooldownState("chain:nvidia")?.reason).toMatch(/^quality: unparseable review JSON from nvidia\//);
+    expect(cooldownState("chain:gemini")?.reason).toMatch(/^quality: unparseable review JSON from gemini\//);
   });
 
   it("ENGINE-LEVEL SKIP: the quality-class cooldown (not just the INF-1 quota class) freezes the provider scope — a direct strongest-chain call never touches the cooled provider", async () => {
     markCooldown(
       "chain:openrouter",
-      "quality: unparseable review JSON from openrouter/nvidia/nemotron-3-ultra-550b-a55b:free (P4 review contract)",
+      "quality: unparseable review JSON from openrouter/nvidia/nemotron-3.5-super-vl:free (P4 review contract)",
     );
     const { orCalls, nvCalls } = stubEngineFetch({
       orBody: "should never be requested",
@@ -222,7 +239,7 @@ describe("M2-4-REVIEW · the real engine — actual switching, cooldown, ONE ret
       maxModels: 4,
       timeoutMs: 5_000,
     });
-    expect(r.provider).toBe("nvidia");
+    expect(r.provider).toBe("gemini");
     expect(orCalls()).toBe(0); // the cooled provider: ZERO network calls
     expect(nvCalls()).toBe(1); // the next healthy provider took the slot
   });

@@ -98,31 +98,17 @@ describe("Phase 344 — the grounded call lives in the native adapter (no consum
   });
 });
 
-describe("Phase 344/5-A — default gemini model 3.5-flash + the CANCELLED gemini-first law", () => {
-  it("the registry default is 3.5-flash and no 3.8-flash default/lead remains in the live code", () => {
+describe("Phase 344/5-A + AI-PROVIDERS-REPAIR — default gemini model + the CANCELLED gemini-first law", () => {
+  it("AI-PROVIDERS-REPAIR (2026-12-20, battery run #50650563761): the measured LITE families ride the chain tails — the unstable flash ids (3.5-flash daily-quota 429 + 22-45s hangs; 3.8-flash 45s hang) carry NO chain entry", () => {
     expect(providerSrc).toContain('defaultModel: "gemini-3.5-flash"');
     expect(providerSrc).not.toContain('defaultModel: "gemini-3.8-flash"');
-    expect(providerSrc).not.toContain('"gemini-3.8-flash" leads');
-    // F2-ج (live frame 2026-11-29): the ONLY sanctioned 3.8-flash use is
-    // the VISION chain's cross-family tail (the GEMINI_GROUNDED_MODELS
-    // precedent — a 503 demand spike on 3.5-flash falls through to the
-    // next family's own bucket). Never a default, never a lead — pinned
-    // by count: exactly ONE occurrence, inside INTERLEAVED_VISION_CHAIN.
-    const visionTailUses = providerSrc.match(/model: "gemini-3\.8-flash"/g) ?? [];
-    expect(visionTailUses.length).toBe(1);
-  });
-
-  it("GEMINI-FIRST CANCELLED (Phase 5-A, owner order 2026-10-31 «إلغاء قانون Gemini-First نهائيًا») — both chain gemini entries ride the TAIL, none leads", () => {
-    // Both chain gemini entries (strongest + fast) are 3.5-flash — the
-    // behavioral chain-lead pins live in ai-provider.test.ts ([0] and
-    // [last]). INF-4 / P2-2 (audit AI-GENERATION-PIPELINES 2026-11-15):
-    // both gemini entries now carry tier:"tail" (the observable quality
-    // tag — pinned structurally in ai-p2-2-quality-tier.test.ts).
-    const switched = providerSrc.match(
-      /\{ provider: "gemini", model: "gemini-3\.5-flash", tier: "tail" \}/g,
-    );
-    expect(switched?.length).toBe(2);
-    expect(providerSrc).not.toContain('{ provider: "gemini", model: "gemini-3.8-flash" }');
+    // The tails are the measured lite families (structural pins live in
+    // ai-provider.test.ts + ai-p2-2-quality-tier.test.ts); the old
+    // flash-tail entries are GONE from the chain code entirely.
+    expect(providerSrc).not.toContain('{ provider: "gemini", model: "gemini-3.5-flash", tier: "tail" }');
+    expect(providerSrc).not.toContain('model: "gemini-3.8-flash",');
+    expect(providerSrc).toContain('model: "gemini-flash-lite-latest", tier: "tail"');
+    expect(providerSrc).toContain('model: "gemini-3.1-flash-lite", tier: "tail"');
     // the CANCELLED law's enforcement text is gone from the live code:
     expect(providerSrc).not.toContain("gemini-first (owner 2026-10-06)");
     expect(providerSrc).not.toContain("rotation suspended");

@@ -114,7 +114,11 @@ const CF_JSON_OK = {
 };
 
 const CHAIN_PONG = {
-  choices: [{ message: { content: "PONG-from-groq" } }],
+  // AI-PROVIDERS-REPAIR (2026-12-20): the chain-level JSON-contract gate
+  // requires jsonMode walks to answer parseable JSON — the canary body now
+  // carries the JSON shape production would return (the "PONG-from-groq"
+  // marker still rides the raw text for the text assertions).
+  choices: [{ message: { content: '{"reply":"PONG-from-groq"}' } }],
 };
 
 const QUOTA_429 = {
@@ -328,7 +332,7 @@ describe("Phase 5-C — the CF role entry inside callFreeAIFallbackChain", () =>
     process.env.GROQ_API_KEY = "gsk-test-key";
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
-      if (cfUrl(url)) return { ok: true, status: 200, payload: CF_OK, headers: { "cf-ai-neurons": "12" } };
+      if (cfUrl(url)) return { ok: true, status: 200, payload: CF_JSON_OK, headers: { "cf-ai-neurons": "12" } };
       return { ok: true, status: 200, payload: CHAIN_PONG };
     });
 

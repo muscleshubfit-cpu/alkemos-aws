@@ -1112,7 +1112,15 @@ model:
   spreads load across providers on every call; Cloudflare Workers AI serves
   specific agile roles (bilingual blog pairing, Arabic latin-token
   conversion) under a central neuron meter with a kill switch. No provider
-  holds a forced priority — every arm fails over honestly.
+  holds a forced priority — every arm fails over honestly. **Measured
+  re-ranking (AI-PROVIDERS-REPAIR 2026-12-20):** every chain entry is
+  re-validated by a LIVE per-task battery (`ai-model-battery.yml` — JSON,
+  Arabic MSA, P2-class long output, P4-class heavy review against the real
+  free-tier credentials); a model is adopted only on measured pass, a
+  dead/slow id is excluded with its evidence, a jsonMode call never counts
+  a broken-JSON answer as success (chain-level gate), each entry's token
+  limits are honored BEFORE the send (measured catalog clamp), and a Groq
+  per-model quota 429 cools only that model — never its healthy siblings.
 - **Grounded-search arms** — blog research rides a language-split ladder of
   real search APIs: English leads with Exa semantic search, Arabic leads with
   Tavily, with Groq `browser_search` and a dormant Gemini grounding arm as

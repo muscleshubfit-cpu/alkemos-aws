@@ -302,14 +302,19 @@ describe("ت3 — specialization canaries (structural laws)", () => {
     expect(a.entries[0]).toEqual({ provider: "groq", model: "openai/gpt-oss-20b" });
   });
 
-  it("strongest chain rotates 3-way on every call (openrouter → groq → nvidia)", () => {
+  it("AI-PROVIDERS-REPAIR (2026-12-20): the rotation cycle openrouter → groq → nvidia survives the measured NIM exclusion — the nvidia lead is an honest no-op (NO chain entry carries it today), so the walk keeps its measured order", () => {
     const seq1 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 1 }));
     expect(seq1.entries[0].provider).toBe("openrouter");
     const seq2 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 2 }));
     expect(seq2.entries[0].provider).toBe("groq");
     expect(seq2.entries[0].model).toBe("openai/gpt-oss-120b");
+    // call 3 (the nvidia lead): NO entry carries nvidia — the honest
+    // measured exclusion (no NIM model completes within production
+    // budgets, battery runs #50646035681→#50650563761); the natural
+    // measured order stands.
     const seq3 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 3 }));
-    expect(seq3.entries[0].provider).toBe("nvidia");
+    expect(seq3.entries[0].provider).toBe("openrouter");
+    expect(seq3.entries.some((e) => e.provider === "nvidia")).toBe(false);
     const seq4 = resolveEffectiveChain("plan:nutrition", baseCtx({ callSeq: 4 }));
     expect(seq4.entries[0].provider).toBe("openrouter"); // cycle repeats
   });
@@ -370,7 +375,7 @@ describe("ت3 — specialization canaries (structural laws)", () => {
       expect(
         new Set(leadProviders),
         `${id} rotated-lead candidates`,
-      ).toEqual(new Set(["openrouter", "groq", "nvidia"]));
+      ).toEqual(new Set(["openrouter", "groq", "gemini"]));
       const tails = spec.ladder.filter((e) => e.role === "tail");
       expect(tails.map((t) => t.provider)).toEqual(["gemini"]);
       // the engine's real head for each lead candidate matches a declared model
@@ -397,7 +402,7 @@ describe("ت3 — specialization canaries (structural laws)", () => {
     process.env.GEMINI_MODEL = "gemini-2.5-flash";
     const out = resolveEffectiveChain("plan:nutrition", baseCtx({ geminiModelOverride: "gemini-2.5-flash" }));
     const gemini = out.entries.filter((e) => e.provider === "gemini");
-    expect(gemini.map((g) => g.model)).toEqual(["gemini-2.5-flash"]);
+    expect(gemini.map((g) => g.model)).toEqual(["gemini-2.5-flash", "gemini-2.5-flash"]);
   });
 
   it("the CF neuron barrier skips the role honestly (the role falls to the chain)", () => {

@@ -111,6 +111,9 @@ function stubFetch(route: (url: string) => Route) {
 }
 
 const GROQ_PONG = { choices: [{ message: { content: "PONG-from-groq" } }] };
+// AI-PROVIDERS-REPAIR (2026-12-20): jsonMode walks answer the JSON shape
+// production returns — the chain-level JSON-contract gate rejects prose.
+const GROQ_PONG_JSON = { choices: [{ message: { content: '{"reply":"PONG-from-groq"}' } }] };
 const GROQ_500 = { error: { message: "upstream exploded (scripted)" } };
 const GEMINI_PONG = {
   candidates: [{ content: { parts: [{ text: "PONG-from-gemini" }] } }],
@@ -126,28 +129,27 @@ const CF_JSON_OK = {
 /* ══════════════════════════ A. STRUCTURE ══════════════════════════ */
 
 describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () => {
-  it("strongest chain: EXACTLY the audit-named tail is tier \"tail\" (qwen-3.8-27b + gemini-3.5-flash); the four measured strong entries ride untagged", () => {
+  it("AI-PROVIDERS-REPAIR (2026-12-20, battery run #50650563761): the measured tails are qwen3.8-27b + BOTH gemini lite families; the measured strong head is the OR lead + the gpt-oss anchor", () => {
     const tails = INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.tier === "tail");
     expect(tails.map((e) => `${e.provider}/${e.model}`)).toEqual([
       "groq/qwen/qwen3.8-27b",
-      "gemini/gemini-3.5-flash",
+      "gemini/gemini-flash-lite-latest",
+      "gemini/gemini-3.1-flash-lite",
     ]);
     // the strong head: untagged = the engine's "strong" default
     const heads = INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.tier !== "tail");
     expect(heads.map((e) => `${e.provider}/${e.model}`)).toEqual([
-      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "openrouter/nvidia/nemotron-3.5-super-vl:free",
       "groq/openai/gpt-oss-120b",
-      "groq/openai/gpt-oss-20b",
-      "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
     ]);
     for (const h of heads) expect(h.tier).toBeUndefined();
   });
 
-  it("fast chain: the 3B-active lightning + the gemini last resort are \"tail\"; both gpt-oss LPU heads are not", () => {
+  it("AI-PROVIDERS-REPAIR (2026-12-20): fast chain tails are qwen3.8-27b (the measured small-model slot) + the gemini-3.1-lite last resort; both gpt-oss LPU heads are not", () => {
     const tails = INTERLEAVED_FAST_CHAIN.filter((e) => e.tier === "tail");
     expect(tails.map((e) => `${e.provider}/${e.model}`)).toEqual([
-      "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
-      "gemini/gemini-3.5-flash",
+      "groq/qwen/qwen3.8-27b",
+      "gemini/gemini-3.1-flash-lite",
     ]);
     expect(INTERLEAVED_FAST_CHAIN[0]).toEqual({ provider: "groq", model: "openai/gpt-oss-20b" });
     expect(INTERLEAVED_FAST_CHAIN[1]).toEqual({ provider: "groq", model: "openai/gpt-oss-120b" });
@@ -195,7 +197,7 @@ describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () =
       cfNeuronBarrierTripped: false,
       groqClampEnabled: true,
     });
-    expect(out.entries[0]).toEqual({ provider: "openrouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free" });
+    expect(out.entries[0]).toEqual({ provider: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free" });
     const qwen = out.entries.find((e) => e.model === "qwen/qwen3.8-27b");
     const gem = out.entries.find((e) => e.provider === "gemini");
     expect(qwen?.tier).toBe("tail");
@@ -233,10 +235,10 @@ describe("INF-4 / P2-2 — B. the chain result carries qualityTier", () => {
     stubFetch((url) => {
       if (url.includes("api.groq.com")) {
         groqCalls++;
-        // gpt-oss-120b (entry 2) and gpt-oss-20b (entry 3) fail transiently
-        // (500 = no cooldown mark — the walk keeps going); qwen-3.8-27b
-        // (the tagged tail) answers.
-        if (groqCalls <= 2) return { ok: false, status: 500, payload: GROQ_500 };
+        // gpt-oss-120b (the groq head — AI-PROVIDERS-REPAIR slot 2) fails
+        // transiently (500 = no cooldown mark — the walk keeps going),
+        // then the qwen small-model slot (the tagged tail) answers.
+        if (groqCalls <= 1) return { ok: false, status: 500, payload: GROQ_500 };
         return { ok: true, status: 200, payload: GROQ_PONG };
       }
       return { ok: false, status: 500, payload: GROQ_500 };
@@ -257,7 +259,7 @@ describe("INF-4 / P2-2 — B. the chain result carries qualityTier", () => {
     });
     const out = await callFreeAIFallbackChain("ping", { tag: "test:chain", maxModels: 2 });
     expect(out.provider).toBe("gemini");
-    expect(out.model).toBe("gemini-3.5-flash");
+    expect(out.model).toBe("gemini-flash-lite-latest");
     expect(out.qualityTier).toBe("tail");
   });
 
@@ -284,8 +286,8 @@ describe("INF-4 / P2-2 — B. the chain result carries qualityTier", () => {
       return {
         ok: true,
         status: 200,
-        json: async () => GROQ_PONG,
-        text: async () => JSON.stringify(GROQ_PONG),
+        json: async () => GROQ_PONG_JSON,
+        text: async () => JSON.stringify(GROQ_PONG_JSON),
         headers: new Headers(),
       } as unknown as Response;
     });

@@ -79,6 +79,11 @@ export type AIProvider = "openrouter" | "groq" | "nvidia" | "gemini" | "cloudfla
 // owns ALL execution (the walk, cooldowns, retries, fallback); this import
 // is data, never routing logic.
 import { AI_FUNCTION_REGISTRY } from "./ai-registry";
+// AI-PROVIDERS-REPAIR (2026-12-20): the chain-level JSON-contract gate
+// reuses the platform's ONE tolerant LLM-JSON parser (the 161.5-hardened
+// parseJSON — fenced/prose/truncation-tolerant) so a jsonMode call never
+// counts a broken-JSON response as a chain success.
+import { parseJSON } from "./parse-json";
 import { trackGeminiUsage } from "./ai-usage-gemini";
 import {
   cfNeuronBarrierTripped,
@@ -3389,6 +3394,66 @@ const GROQ_TPM_WINDOW = 7_200; // conservative request ceiling under Groq's 8k T
 const GROQ_TPM_RESERVE = 800; // safety reserve — unchanged from the original guard formula
 const GROQ_CLAMP_FLOOR = 3_800; // min output room a clamped groq entry must keep, else it is dropped
 
+/* ── CHAIN MODEL CAPABILITY LIMITS (AI-PROVIDERS-REPAIR 2026-12-20,
+ * owner order «تُراعى حدود التوكنز الفعلية قبل إرسال الطلب») ──────────────
+ *
+ * Static MEASURED limits for every model that rides the global chains —
+ * read from the providers' LIVE catalogs on 2026-12-20 (battery run
+ * #50646035681, scripts/ai-providers/model-battery.mts): the catalogs
+ * publish context_length / max_completion_tokens and the engine now
+ * honors them BEFORE the network call instead of discovering a 400/413
+ * per attempt. Entries whose prompt+output estimate exceeds the model's
+ * context are DROPPED honestly for the call; a caller maxTokens above
+ * the model's output ceiling is CLAMPED to the ceiling. The Groq R3 TPM
+ * clamp stays a SEPARATE mechanism (request-size vs free-tier per-minute
+ * window) and composes with this one.
+ *
+ * Re-audit law (161.2): the table carries only chain entries; when the
+ * chain changes, re-measure the battery and update this table in the
+ * SAME commit. */
+export type AIModelLimits = { context: number; maxOutput: number };
+
+export const CHAIN_MODEL_LIMITS: Record<string, AIModelLimits> = {
+  // Groq live catalog 2026-12-20 (three instruct-class models remain):
+  "openai/gpt-oss-120b": { context: 131_072, maxOutput: 65_536 },
+  "openai/gpt-oss-20b": { context: 131_072, maxOutput: 65_536 },
+  "qwen/qwen3.8-27b": { context: 131_072, maxOutput: 16_384 },
+  // NVIDIA NIM live catalog 2026-12-20:
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": { context: 1_000_000, maxOutput: 65_536 },
+  "nvidia/nemotron-3.5-lightning-30b-a3b": { context: 1_000_000, maxOutput: 65_536 },
+  "qwen/qwen4-35b-a3b": { context: 1_000_000, maxOutput: 65_536 },
+  // OpenRouter :free twins live catalog 2026-12-20 (context 1M class):
+  "z-ai/glm-5.3:free": { context: 1_048_576, maxOutput: 65_536 },
+  "nvidia/nemotron-3.5-super-vl:free": { context: 1_000_000, maxOutput: 65_536 },
+  // Gemini native ListModels 2026-12-20 (the lite families — the measured
+  // stable survivors of the battery):
+  "gemini-flash-latest": { context: 1_048_576, maxOutput: 65_536 },
+  "gemini-flash-lite-latest": { context: 1_048_576, maxOutput: 65_536 },
+  "gemini-3.1-flash-lite": { context: 1_048_576, maxOutput: 65_536 },
+  "gemini-3.5-flash": { context: 1_048_576, maxOutput: 65_536 },
+  "gemini-3.5-flash-lite": { context: 1_048_576, maxOutput: 65_536 },
+  "gemini-3.8-flash": { context: 1_048_576, maxOutput: 65_536 },
+};
+
+/** Limits lookup for a chain entry (provider-agnostic by model id). */
+export function chainModelLimits(provider: AIProvider, model: string): AIModelLimits | null {
+  if (provider === "cloudflare") return null; // CF role models carry their own contract
+  return CHAIN_MODEL_LIMITS[model] ?? null;
+}
+
+/** Clamp + drop decision for one entry against the caller's estimate.
+ *  Returns the clamped maxTokens, or null when the entry must be DROPPED
+ *  for this call (prompt alone already exceeds the model's context). */
+export function clampEntryToModelLimits(
+  limits: AIModelLimits,
+  promptTokens: number,
+  callerMaxTokens: number,
+): number | null {
+  if (promptTokens + 512 >= limits.context) return null; // no output room at all
+  const byContext = Math.min(callerMaxTokens, limits.context - promptTokens - 512);
+  return Math.max(256, Math.min(callerMaxTokens, limits.maxOutput, byContext));
+}
+
 /**
  * Interleaved strongest-free-models chain.
  *
@@ -3459,24 +3524,54 @@ export const INTERLEAVED_STRONGEST_CHAIN: AIChainEntry[] = [
   // entry is skipped without consuming attempt budget (unchanged).
   // GEMINI_MODEL still overrides at runtime; the 344 model switch
   // (3.8-flash → 3.5-flash, measured 503-overload evidence) stays.
-  { provider: "openrouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free" },
+  // AI-PROVIDERS-REPAIR (2026-12-20, owner order «اكتشاف النماذج المتاحة
+  // حاليًا … واختبر المرشحين فعليًا»): the WHOLE head is rebuilt from the
+  // LIVE model battery (3 rounds, GHA runs #50646035681 → #50650563761 —
+  // scripts/ai-providers/model-battery.mts; per-task T1 JSON / T2 Arabic /
+  // T3 P2-class / T4 P4-class against the REAL credentials). The measured
+  // state that forced the rebuild: BOTH 550B nemotron twins (the old #1
+  // and #4) answer HTTP 400 «Function id … not found / Provider returned
+  // error» live (measured in every round AND in the 2026-12-19→20
+  // production failures) while BOTH catalogs still list them — the 161.2
+  // live-call law applied to the whole head.
+  //
+  // The measured survivors (T1+T2+T3+T4 all-pass, production-shaped
+  // payloads): groq gpt-oss-120b (374ms/1.5s/3.6s/3.6s — the anchor,
+  // consistent with Phase-177's 85.3%) · groq qwen3.8-27b
+  // (383ms/0.7s/4.3s/3.6s) · gemini-flash-lite-latest
+  // (2.4s/4.4s/7.3s/4.3s) · gemini-3.1-flash-lite (381ms/1.4s/6.3s/8.4s)
+  // · gemini-3.5-flash-lite (3.3s/3.3s/7.5s/5.0s).
+  //
+  // Honest exclusions (measured, 2026-12-20): nvidia/qwen4-35b-a3b
+  // passed all four BUT at 76s/225s/125s latencies — over every
+  // production timeout (P1 110s · P2/P4 150s): NO NIM model completes
+  // within production budgets today (lightning-30b-a3b burned even T1's
+  // 400t budget on reasoning twice; super-vl-120b-a12b burned T2) — the
+  // 3-way lead rotation keeps NVIDIA configured (a healthy future NIM
+  // model re-enters by battery evidence) but no entry carries it.
+  // gemini-3.5-flash (429 daily-quota / 22-45s hangs) is replaced by the
+  // measured lite families. groq gpt-oss-20b (T3 fail: 760 words,
+  // finish=stop) leaves the HEAVY chain (it keeps the fast chain — T1/T2
+  // measured).
+  { provider: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free" },
+  // ^ rotated lead #1 — T1 1.75s + T2 14.2s pass (clean MSA, 87 words);
+  // the OpenRouter free tier's 50-req/day-per-key cap 429s heavy calls
+  // («free-models-per-day», measured on T3) → the walk fails over
+  // honestly; the dual-key pool doubles the light-task budget.
   { provider: "groq", model: "openai/gpt-oss-120b" },
-  // BLOG-RECOVERY-3 round-3 (2026-10-21, live run 39632881785): BOTH
-  // nvidia/nemotron-3-super-120b-a12b entries REMOVED — the id answered
-  // 404 «Function …: Not found for account» on NVIDIA NIM directly AND
-  // through the OpenRouter :free twin in the same window (measured twice
-  // in-run, 16:28 + 16:32 UTC), and the 404's gone-class cooldown froze
-  // BOTH providers for 30 minutes — killing the two remaining P4 attempts
-  // outright. The 161.2 live-call law cut both ways before (safeguard-20b
-  // measured IN then OUT): this id stays out until a live probe measures
-  // it answering again.
-  { provider: "groq", model: "openai/gpt-oss-20b" },
-  { provider: "nvidia", model: "nvidia/nemotron-3-ultra-550b-a55b" },
-  // INF-4 tail entry #1 (27B — small-model degradation slot).
+  // ^ the measured anchor — every task class passes, fastest latencies
+  // of the full-pass set; per-model TPD 429s cool ONLY this model (the
+  // 2026-12-20 scope fix — the sibling buckets stay live).
+  // INF-4 tail entry #1 (27B — small-model degradation slot; measured
+  // all-4 pass — availability proven, the quality tier stays a judgment).
   { provider: "groq", model: "qwen/qwen3.8-27b", tier: "tail" },
-  // The gemini tail (post-5-A position — see the law note above).
-  // INF-4 tail entry #2 (24.4% weekly availability — last-resort lottery).
-  { provider: "gemini", model: "gemini-3.5-flash", tier: "tail" },
+  // The gemini tails — the measured lite families (each bills its OWN
+  // free-tier bucket; 20 req/day per model on flash — a 503/429 on one
+  // falls through to the next). INF-4 tail entry #2.
+  { provider: "gemini", model: "gemini-flash-lite-latest", tier: "tail" },
+  // INF-4 tail entry #3 — the cross-family last resort (T1 381ms — the
+  // fastest gemini measured today).
+  { provider: "gemini", model: "gemini-3.1-flash-lite", tier: "tail" },
 ];
 
 /** Alternating-lead rotation counter (see callFreeAIFallbackChain below). */
@@ -3518,12 +3613,24 @@ export const INTERLEAVED_FAST_CHAIN: AIChainEntry[] = [
   // law intact — gpt-oss-20b leads) and gemini rides as the ordinary TAIL
   // entry (last-resort; the fast chain never rotates BY DESIGN). With no
   // GEMINI_API_KEY the entry is skipped without consuming attempt budget.
-  // PHASE 344's model choice (3.5-flash) and the GEMINI_MODEL knob stay.
-  { provider: "groq", model: "openai/gpt-oss-20b" }, // smallest — usually <1s TTFT (82.6% live)
+  // GEMINI_MODEL still overrides at runtime.
+  //
+  // AI-PROVIDERS-REPAIR (2026-12-20, live battery round 3 — GHA run
+  // #50650563761): the OLD nvidia/lightning-30b-a3b tail burned even
+  // T1's 400-token budget on reasoning TWICE (finish=length, rounds 1+3)
+  // — a thinking model that cannot fit a chat answer in a small window;
+  // it is REPLACED by groq/qwen3.8-27b (measured T1 94-383ms + clean
+  // MSA T2 pass + stable across draws — the honest small-model slot).
+  // The gemini tail is upgraded to gemini-3.1-flash-lite: measured T1
+  // 381ms (the fastest gemini today) with a CLEAN four-test sweep — the
+  // old gemini-3.5-flash tail 429'd its 20/day quota and hung 22-45s in
+  // the same battery.
+  { provider: "groq", model: "openai/gpt-oss-20b" }, // smallest — usually <1s TTFT (T1 439ms/T2 1.2s measured)
   { provider: "groq", model: "openai/gpt-oss-120b" }, // quality slot, still LPU-fast (85.3% live)
-  // INF-4 tail entry (3B active params — the small-model degradation slot
-  // of the speed ladder; fine for chat, thin for structured depth).
-  { provider: "nvidia", model: "nvidia/nemotron-3.5-lightning-30b-a3b", tier: "tail" }, // NIM fast (3B active — 33.3% live)
+  // INF-4 tail entry (27B — the small-model degradation slot of the
+  // speed ladder; measured T1 94ms + stable clean MSA; per-model TPD
+  // bucket, so it relieves a gpt-oss TPD burn honestly).
+  { provider: "groq", model: "qwen/qwen3.8-27b", tier: "tail" },
   // INF-5 (audit AI-GENERATION-PIPELINES 2026-11-15, P0-5): the OpenRouter
   // `nvidia/nemotron-3-super-120b-a12b:free` tail entry is PURGED — the id
   // answered 404 «Not found for account» measured twice 2026-10-21 (16:28 +
@@ -3531,9 +3638,12 @@ export const INTERLEAVED_FAST_CHAIN: AIChainEntry[] = [
   // strongest chain at BLOG-RECOVERY-3 round-3). A dead slot here burned a
   // timeout on every fast-chain walk before the gemini tail. The id stays
   // out until a live probe measures it answering again (the 161.2 law).
-  // The gemini tail (post-5-A position — SSE streaming-capable last resort).
+  // The gemini tail (post-5-A position — SSE streaming-capable last resort;
+  // AI-PROVIDERS-REPAIR 2026-12-20: gemini-3.1-flash-lite replaces
+  // gemini-3.5-flash — measured all-four-test pass with T1 381ms, while
+  // 3.5-flash 429'd its 20/day quota and hung 22-45s in the same battery).
   // INF-4 tail entry (last-resort lottery — same class as the strong chain's).
-  { provider: "gemini", model: "gemini-3.5-flash", tier: "tail" },
+  { provider: "gemini", model: "gemini-3.1-flash-lite", tier: "tail" },
 ];
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -3565,14 +3675,23 @@ export const INTERLEAVED_FAST_CHAIN: AIChainEntry[] = [
  * registry spec (ai-registry.ts diary:meal-scan) with its evidence.
  * ───────────────────────────────────────────────────────────────────────── */
 export const INTERLEAVED_VISION_CHAIN: AIChainEntry[] = [
+  // AI-PROVIDERS-REPAIR (2026-12-20, live battery round 3 — GHA run
+  // #50650563761): the vision ladder is re-ranked by MEASUREMENT — the
+  // old gemini-3.5-flash lead measured 22s T1 + daily-quota 429 on T2
+  // and gemini-3.8-flash hung 45s on T2, while the LITE families swept
+  // all four tests (flash-lite-latest 2.4s/4.4s/7.3s/4.3s · 3.1-lite
+  // 381ms/1.4s/6.3s/8.4s · 3.5-lite 3.3s/3.3s/7.5s/5.0s). Vision
+  // capability is unchanged (the lite families accept inline images);
+  // each family still bills its OWN free-tier bucket (a 503/429 on one
+  // falls through to the next — the F2-ج family precedent).
   {
     provider: "gemini",
-    model: "gemini-3.5-flash",
+    model: "gemini-flash-lite-latest",
     tier: "strong",
   },
   {
     provider: "gemini",
-    model: "gemini-3.8-flash",
+    model: "gemini-3.1-flash-lite",
     tier: "strong",
   },
   {
@@ -3842,6 +3961,33 @@ export async function callFreeAIFallbackChain(
     }
 
     const baseUrl = AI_PROVIDERS[provider].baseUrl;
+    // AI-PROVIDERS-REPAIR (2026-12-20) — MODEL CAPABILITY LIMITS BEFORE THE
+    // SEND (owner order «تُراعى حدود التوكنز الفعلية قبل إرسال الطلب»):
+    // clamp the entry's output room to the model's measured catalog
+    // ceiling, and DROP the entry honestly when the prompt alone leaves no
+    // output room in the model's context window — a 400/413 "context length
+    // exceeded" discovered per attempt burns budget, keys and time.
+    const limits = chainModelLimits(provider, model);
+    let entryCallerMaxTokens: number | undefined = callOptions.maxTokens;
+    if (limits) {
+      const clamped = clampEntryToModelLimits(
+        limits,
+        promptTokens,
+        entryCallerMaxTokens ?? DEFAULT_CHAIN_MODELS * 1024,
+      );
+      if (clamped === null) {
+        errors.push(
+          `${provider}/${model}: prompt ~${promptTokens}t leaves no output room in its ${limits.context}t context (measured catalog limit) — entry dropped, no call made`,
+        );
+        console.log(
+          `${LP} ${provider}/${model} dropped by model-limits: prompt ~${promptTokens}t vs context ${limits.context}t`,
+        );
+        continue;
+      }
+      if (entryCallerMaxTokens === undefined || clamped < entryCallerMaxTokens) {
+        entryCallerMaxTokens = clamped;
+      }
+    }
     // DUAL-KEY POOL rotation: round-robin across every configured OpenRouter
     // account so the ~50/day free ceiling is shared instead of burned on one.
     let candidateKeys: string[] = [];
@@ -3865,11 +4011,20 @@ export async function callFreeAIFallbackChain(
     }
     attempted++;
 
-    // R3 per-entry options: a clamped groq entry sends its OWN max_tokens;
-    // all other entries send exactly the caller's options (unchanged).
+    // R3 per-entry options + AI-PROVIDERS-REPAIR model-limits clamp: the
+    // EFFECTIVE max_tokens for this entry = min(caller, groq R3 window
+    // clamp, measured model output ceiling); all other options byte-
+    // identical to the caller's.
+    const effectiveEntryMaxTokens = (() => {
+      const candidates: number[] = [];
+      if (entryCallerMaxTokens !== undefined) candidates.push(entryCallerMaxTokens);
+      if (entryMaxTokens !== undefined) candidates.push(entryMaxTokens);
+      return candidates.length ? Math.min(...candidates) : undefined;
+    })();
     const attemptOptions =
-      entryMaxTokens !== undefined && entryMaxTokens !== callOptions.maxTokens
-        ? { ...callOptions, maxTokens: entryMaxTokens }
+      effectiveEntryMaxTokens !== undefined &&
+      effectiveEntryMaxTokens !== callOptions.maxTokens
+        ? { ...callOptions, maxTokens: effectiveEntryMaxTokens }
         : callOptions;
 
     // Inner key-fallback loop ONLY triggers on auth/quota-style errors —
@@ -3946,6 +4101,25 @@ export async function callFreeAIFallbackChain(
                 },
               );
           if (text && text.trim().length > 0) {
+            // AI-PROVIDERS-REPAIR (2026-12-20) — JSON-CONTRACT GATE (owner
+            // order «لا تُعتبر استجابة ناقصة أو JSON تالف نجاحًا»): on a
+            // jsonMode call the winning text must parse as JSON via the
+            // platform's ONE tolerant parser (the 161.5 parseJSON — fenced /
+            // prose / truncation-repair tolerant, so a fenced-but-valid body
+            // never fails here). A broken body is an HONEST FAILURE: the
+            // throw below lands in the catch → metered "fail" → the walk
+            // fails over to the next entry — never a chain "success" the
+            // caller's own parser would reject (the 2026-12-16 P4
+            // «invalid review JSON» class died exactly here: a dead-weight
+            // model answered, the chain returned, the step failed).
+            if (callOptions.jsonMode) {
+              const parsed = parseJSON(text);
+              if (parsed === null || typeof parsed !== "object") {
+                throw new Error(
+                  `${provider}/${model}: jsonMode contract violated — response is not parseable JSON (chain-level gate, failing over)`,
+                );
+              }
+            }
             // INF-4: the observable quality tier of the WINNING entry rides
             // the result (untagged entries — the measured CF agile-role
             // leads — default "strong"). The log line carries it too so the
@@ -4005,11 +4179,24 @@ export async function callFreeAIFallbackChain(
             provider === "groq" && groq429PerMinuteClass(msg);
           const cls = perMinuteGroq429 ? null : classifyForCooldown(msg);
           if (cls) {
-            // INF-3: quota/auth class → PROVIDER scope (the account is
-            // dry, every entry of the provider will fail alike); gone
-            // class → MODEL scope (the provider's other models are
-            // healthy and keep serving).
-            const scope = cls === "gone" ? `chain:${provider}:${model}` : `chain:${provider}`;
+            // INF-3 scope law + AI-PROVIDERS-REPAIR (2026-12-20): quota/auth
+            // class → PROVIDER scope (the account is dry, every entry of the
+            // provider fails alike) EXCEPT a Groq 429 that names ONE model
+            // («Rate limit reached for model `X` in organization …») —
+            // Groq's TPM/TPD buckets are PER MODEL per org (live evidence
+            // 2026-12-20: gpt-oss-120b's daily 429 froze gpt-oss-20b and
+            // qwen3.8-27b needlessly for 30 minutes while both carried
+            // their own healthy buckets); the named-model class freezes
+            // ONLY that model. Gone class → MODEL scope (unchanged — the
+            // provider's other models stay healthy).
+            const modelScopedQuota =
+              provider === "groq" &&
+              cls === "quota" &&
+              /for model [`''][^`'" ]+[`'']/i.test(msg);
+            const scope =
+              cls === "gone" || modelScopedQuota
+                ? `chain:${provider}:${model}`
+                : `chain:${provider}`;
             markCooldown(scope, `${cls}: ${provider}/${model}: ${msg.slice(0, 120)}`);
           }
           if (attemptStreamed) {

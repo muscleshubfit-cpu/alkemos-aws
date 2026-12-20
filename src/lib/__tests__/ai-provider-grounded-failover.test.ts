@@ -314,6 +314,16 @@ const GROQ_BROWSER_OK_XGROQ = {
   },
 };
 
+// AI-PROVIDERS-REPAIR (2026-12-20): the gemini tail answers the NATIVE
+// generativelanguage shape (the deepest strongest-chain slot is now the
+// measured lite family).
+const GEMINI_CHAIN_PONG = {
+  candidates: [
+    { finishReason: "STOP", content: { parts: [{ text: "PONG-from-gemini-tail" }] } },
+  ],
+  usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 6, totalTokenCount: 16 },
+};
+
 const CHAIN_PONG = { choices: [{ message: { content: "PONG" } }] };
 
 /** A synthesis-chain answer shaped like the P0 research JSON (what the
@@ -723,7 +733,7 @@ describe("cross-provider walk — tavily quota drain moves to groq browser_searc
     const out = await callGroundedSearch("research", { tag: "blog:research", searchQuery: SEARCH_QUERY });
 
     expect(out.provider).toBe("tavily");
-    expect(out.model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free"); // the synthesis model
+    expect(out.model).toBe("nvidia/nemotron-3.5-super-vl:free"); // the synthesis model
     expect(out.text).toContain("How much protein do you really need per day");
     expect(out.grounding.searchQueries).toEqual([SEARCH_QUERY]);
     expect(out.grounding.sources.map((s) => s.url)).toEqual([
@@ -804,7 +814,7 @@ describe("PHASE 5-A — the Tavily search arm (REAL search + chain synthesis)", 
     });
 
     const synth = log[1];
-    expect(synth.body?.model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free");
+    expect(synth.body?.model).toBe("nvidia/nemotron-3.5-super-vl:free");
     const messages = JSON.stringify(synth.body?.messages);
     // BOTH live URLs ride the synthesis prompt (the evidence base):
     expect(messages).toContain("https://www.nasm.org/protein-intake");
@@ -1153,7 +1163,7 @@ describe("PHASE 5-B — the Exa search arm (REAL search + optional deepening + c
     const out = await callGroundedSearch("research", { lang: "en", searchQuery: SEARCH_QUERY });
 
     expect(out.provider).toBe("exa");
-    expect(out.model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free"); // the synthesis model
+    expect(out.model).toBe("nvidia/nemotron-3.5-super-vl:free"); // the synthesis model
     expect(out.text).toContain("How much protein do you really need per day");
     expect(out.grounding.searchQueries).toEqual([SEARCH_QUERY]);
     expect(out.grounding.sources.map((s) => s.url)).toEqual([
@@ -1529,19 +1539,22 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
     expect(log.some((c) => geminiKeyOk(c.url) || orUrl(c.url))).toBe(false);
   });
 
-  it("gemini+openrouter+groq cooled → NVIDIA receives the call (4th provider reachable in-budget)", async () => {
+  it("openrouter+groq cooled → the measured GEMINI lite tail receives the call (the deepest healthy slot, reachable in-budget — AI-PROVIDERS-REPAIR 2026-12-20: no NIM model completes within production budgets, so the deepest chain slot IS the gemini tail)", async () => {
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
     process.env.GEMINI_API_KEY = "AIza-test-key";
     process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
     process.env.NVIDIA_API_KEY = "nvapi-test-key";
     const { markCooldown } = await import("@/lib/ai-provider-cooldown");
-    markCooldown("chain:gemini", "quota: 429");
     markCooldown("chain:openrouter", "quota: 402");
     markCooldown("chain:groq", "quota: 429");
 
     const log: FetchLog[] = [];
-    stubRoutingFetch(log, () => ({ ok: true, status: 200, payload: CHAIN_PONG }));
+    stubRoutingFetch(log, (url) =>
+      geminiKeyOk(url)
+        ? { ok: true, status: 200, payload: GEMINI_CHAIN_PONG }
+        : { ok: true, status: 200, payload: CHAIN_PONG },
+    );
 
     const out = await callFreeAIFallbackChain("Reply PONG", {
       tag: "test:chain",
@@ -1550,13 +1563,11 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
       maxModels: 3,
     });
 
-    expect(out.provider).toBe("nvidia");
-    // BLOG-RECOVERY-3 round-3: nemotron-3-super-120b-a12b was REMOVED from
-    // the chain (404 «Function not found» on NIM + its OR twin, measured
-    // twice live 2026-10-21) — the 4th-provider proof now rides nvidia-ultra.
-    expect(out.model).toBe("nvidia/nemotron-3-ultra-550b-a55b");
+    expect(out.provider).toBe("gemini");
+    expect(out.model).toBe("gemini-flash-lite-latest");
+    // the cooled providers made ZERO calls — every skip was free budget.
     expect(log).toHaveLength(1);
-    expect(nvidiaUrl(log[0].url)).toBe(true);
+    expect(geminiKeyOk(log[0].url)).toBe(true);
   });
 
   it("a live 429 DURING the chain marks the provider — the next call skips it", async () => {
@@ -1603,7 +1614,7 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
     process.env.AI_PROVIDER_COOLDOWN_MS = "600000";
     process.env.OPENROUTER_API = "sk-or-test-key";
     process.env.GROQ_API_KEY = "gsk-test-key";
-    process.env.NVIDIA_API_KEY = "nvapi-test-key";
+    process.env.GEMINI_API_KEY = "AIza-test-key";
     const log: FetchLog[] = [];
     let groqStatus = 200;
     stubRoutingFetch(log, (url) => {
@@ -1624,19 +1635,20 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
               },
             };
       }
+      if (geminiKeyOk(url)) return { ok: true, status: 200, payload: GEMINI_CHAIN_PONG };
       return { ok: true, status: 200, payload: CHAIN_PONG };
     });
 
     // call 1: openrouter pre-cooled so GROQ leads; every groq entry answers
     // the PER-MINUTE 429 — the class must NOT cool groq, and the walk falls
-    // to NVIDIA which answers within the same budget.
+    // to the measured gemini lite tail which answers within the same budget.
     const { markCooldown } = await import("@/lib/ai-provider-cooldown");
     markCooldown("chain:openrouter", "quota: 429");
     groqStatus = 429;
     const out1 = await callFreeAIFallbackChain("Reply PONG", {
       tag: "test:chain", maxTokens: 10, timeoutMs: 5_000, maxModels: 3,
     });
-    expect(out1.provider).toBe("nvidia");
+    expect(out1.provider).toBe("gemini");
     const used1 = log.length;
     expect(log.slice(0, used1).some((c) => groqUrl(c.url))).toBe(true); // groq WAS tried (not skipped)
 

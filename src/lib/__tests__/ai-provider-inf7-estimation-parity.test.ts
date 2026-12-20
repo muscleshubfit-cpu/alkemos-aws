@@ -271,7 +271,7 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
     expect(plan.entries.filter((e) => e.provider === "groq").length).toBe(0);
   });
 
-  it("THE AUDIT'S DEFAULT-MISMATCH ATOM (registered gap INF-7-GAP): omitted maxTokens → the guard budgets 2048 (payload ~7248t) while the wire asks 4096", async () => {
+  it("AI-PROVIDERS-REPAIR: the INF-7-GAP default-mismatch atom is CLOSED — omitted maxTokens: the guard budgets 2048 AND the wire now asks 2048 (estimation parity)", async () => {
     const captured: CapturedRequest[] = [];
     stubFetch(captured, "openrouter");
 
@@ -297,7 +297,11 @@ describe("INF-7/INF-19 — S5-1 estimation ↔ real-usage pairing canaries", () 
     // guard's budgeted 2048.
     const or = openrouterRequests(captured);
     expect(or.length).toBeGreaterThanOrEqual(1);
-    for (const r of or) expect(r.body.max_tokens).toBe(4096);
+    // AI-PROVIDERS-REPAIR (2026-12-20): the registered INF-7-GAP is now
+    // CLOSED at the engine level — the model-limits clamp aligns the WIRE
+    // with the guard's budget (the wire no longer silently doubles it to
+    // callAI's 4096 default; the guard and the request now AGREE).
+    for (const r of or) expect(r.body.max_tokens).toBe(2048);
 
     // The router mirror budgets the same 2048 default for the same call
     // (maxTokens omitted) — the mirror agrees with the engine's guard.

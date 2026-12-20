@@ -206,6 +206,27 @@ const NVIDIA_OK = {
   choices: [{ finish_reason: "stop", message: { content: "PONG-FROM-NVIDIA" } }],
 };
 
+// AI-PROVIDERS-REPAIR (2026-12-20): the plan:nutrition probe walk is a
+// jsonMode dispatch — the chain-level JSON-contract gate requires the
+// answering body to be parseable JSON (the production contract), so the
+// NVIDIA responder carries the JSON shape for THAT walk.
+const NVIDIA_OK_JSON = {
+  choices: [{ finish_reason: "stop", message: { content: '{"reply":"PONG-FROM-NVIDIA"}' } }],
+};
+
+// AI-PROVIDERS-REPAIR (2026-12-20): the gemini tail answers the NATIVE
+// generativelanguage shape (the healthy strongest-chain survivor — no NIM
+// model completes within production budgets today).
+const GEMINI_LITE_JSON = {
+  candidates: [
+    {
+      finishReason: "STOP",
+      content: { parts: [{ text: '{"reply":"PONG-FROM-GEMINI"}' }] },
+    },
+  ],
+  usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 6, totalTokenCount: 16 },
+};
+
 type FetchLog = { url: string };
 type RouteResult = { ok: boolean; status: number; payload: unknown };
 type Route = (url: string) => RouteResult;
@@ -486,14 +507,16 @@ describe("frame 443 — honest-completion law (reasoning truncated before any an
     expect(out).toBe('{"meals":[{"name":"eggs"');
   });
 
-  it("THE PROBE WALK, REPRODUCED: groq gpt-oss truncates its CoT under the R3 clamp → the chain now FAILS OVER and NVIDIA answers — the mislabeled 'succeeded' CoT can never starve the ladder again", async () => {
+  it("AI-PROVIDERS-REPAIR (2026-12-20): THE PROBE WALK, REPRODUCED — groq gpt-oss truncates its CoT under the R3 clamp → the chain FAILS OVER and the measured GEMINI lite tail answers — the mislabeled 'succeeded' CoT can never starve the ladder again", async () => {
     process.env.GROQ_API_KEY = "gsk-test-key";
-    process.env.NVIDIA_API_KEY = "nvapi-test-key";
+    process.env.GEMINI_API_KEY = "gem-test-key";
     const log: FetchLog[] = [];
     stubRoutingFetch(log, (url) => {
       if (groqUrl(url)) return { ok: true, status: 200, payload: GROQ_REASONING_TRUNCATED };
-      if (nvidiaUrl(url)) return { ok: true, status: 200, payload: NVIDIA_OK };
-      return { ok: true, status: 200, payload: NVIDIA_OK };
+      if (String(url).includes("generativelanguage.googleapis.com")) {
+        return { ok: true, status: 200, payload: GEMINI_LITE_JSON };
+      }
+      return { ok: true, status: 200, payload: GEMINI_LITE_JSON };
     });
 
     // the plan:nutrition dispatch — tag/policy from the registry, the exact
@@ -501,10 +524,10 @@ describe("frame 443 — honest-completion law (reasoning truncated before any an
     // skipped without consuming attempt budget → groq leads the walk).
     const out = await dispatchAI("plan:nutrition", "generate a keto plan at 1800 kcal");
 
-    expect(out.provider).toBe("nvidia"); // the walk REACHED nvidia — pre-fix it died at groq's mislabeled success
-    expect(out.text).toBe("PONG-FROM-NVIDIA");
+    expect(out.provider).toBe("gemini"); // the walk REACHED the gemini tail — pre-fix it died at groq's mislabeled success
+    expect(out.text).toBe('{"reply":"PONG-FROM-GEMINI"}'); // the jsonMode walk answers the JSON contract
     expect(groqUrl(log[0].url)).toBe(true); // groq was tried first…
-    expect(log.some((c) => nvidiaUrl(c.url))).toBe(true); // …and nvidia answered after it
+    expect(log.some((c) => String(c.url).includes("generativelanguage.googleapis.com"))).toBe(true); // …and gemini answered after it
   });
 
   it("STREAM TWIN: reasoning-only deltas ending with finish_reason=length → honest failure (the user never sees raw CoT)", async () => {
