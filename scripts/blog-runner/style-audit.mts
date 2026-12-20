@@ -10,27 +10,45 @@
  * sub-detector is excluded from actual operation per the same owner order)
  * over LOCAL text/markdown files.
  *
+ * R2 FIX ROUND (owner order 2026-12-20 — «جولة الإكمال والتصحيح النهائي»):
+ * the compare-mode guards moved to the shared leaf module
+ * `src/lib/style-audit-guards.ts` and were strengthened there:
+ *   * heading guard compares the ordered (level, text) heading SEQUENCE —
+ *     text changes, level changes and reordering now trip it (the old
+ *     per-level COUNTS check alone let renamed/reordered headings pass);
+ *   * a Markdown/HTML INTEGRITY-DEGRADATION guard was added: worsening any
+ *     output-integrity counter (unbalanced bold/code, HTML tag imbalance,
+ *     unclosed link syntax, empty headings, template placeholders) is a
+ *     violation — fixing pre-existing defects is allowed (improvement is
+ *     never a violation);
+ *   * the link and number multiset guards are KEPT with unchanged semantics;
+ *   * ANY actual guard violation now makes the process exit NON-ZERO.
+ *     Deliberate negative tests (unit + CLI end-to-end) prove each guard
+ *     catches its violating change: src/lib/__tests__/style-audit-guards.test.ts
+ *
  * WHAT IT IS
  *   * Offline: file input only — no network, no DB, no Supabase, no env
  *     vars, zero tokens. It never reads or writes production; test copies
  *     live outside the repo tree by discipline.
  *   * Deterministic: pure functions from src/lib/content-style-scanners.ts
- *     (single source — no fork; the module stays a leaf inside src/).
+ *     and src/lib/style-audit-guards.ts (single source — no fork; both stay
+ *     leaf modules inside src/).
  *   * The P1 production measurement instrument stays as-is
  *     (scripts/blog-runner/style-baseline-audit.py — §13 evidence base).
  *
- * WHAT IT REPORTS (measurements — the module itself never judges):
+ * WHAT IT REPORTS (measurements — the modules themselves never judge)
  *   scan mode   — per file: operational family findings (count + density
  *                per 1000 words + the matched surface form), structural
  *                counters, output-integrity counters.
  *   compare mode — before/after deltas of the same measurements PLUS the
  *                content-constant guards the plan's success criteria
  *                demand (§9.2/§9.3): markdown-link multiset, numeric-token
- *                multiset, heading counts, word delta. The guards print
- *                measured `identical` booleans and the process exits
- *                non-zero when a guard trips — this is a TEST harness
- *                assertion (plan §9), NOT a publish gate: nothing here
- *     is wired to any publish path.
+ *                multiset, heading (level, text, order) sequence, output-
+ *                integrity no-degradation, word delta. The guards print
+ *                measured `identical`/`degraded` booleans and the process
+ *                exits NON-ZERO when ANY guard trips — this is a TEST
+ *                harness assertion (plan §9), NOT a publish gate: nothing
+ *                here is wired to any publish path.
  *
  * Usage (bun or tsx):
  *   bun scripts/blog-runner/style-audit.mts --lang ar --file a.md [--file b.md]
@@ -44,6 +62,10 @@ import {
   type ContentLanguage,
   type ContentStyleScanReport,
 } from "../../src/lib/content-style-scanners";
+import {
+  evaluateContentGuards,
+  type ContentGuardViolation,
+} from "../../src/lib/style-audit-guards";
 
 // ── CLI ────────────────────────────────────────────────────────────────────
 
@@ -80,49 +102,6 @@ function parseLang(v: string | undefined): ContentLanguage {
   throw new Error(`--lang must be ar|en (got ${v})`);
 }
 
-// ── content-constant guards (plan §9.2 — measurements for the test harness) ─
-
-const MD_LINK_RE = /\]\(([^)]+)\)/g;
-const BARE_URL_RE = /https?:\/\/[^\s)\]]+/g;
-/** Western + Arabic-Indic digits with common intra-number separators. */
-const NUMBER_RE = /[0-9٠-٩]+(?:[.,:/][0-9٠-٩]+)*/g;
-
-function multiset(items: readonly string[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const it of items) out[it] = (out[it] ?? 0) + 1;
-  return out;
-}
-
-function multisetsEqual(a: Record<string, number>, b: Record<string, number>): boolean {
-  const ka = Object.keys(a).sort();
-  const kb = Object.keys(b).sort();
-  if (ka.length !== kb.length) return false;
-  return ka.every((k) => a[k] === b[k]);
-}
-
-function linkMultiset(text: string): Record<string, number> {
-  const links: string[] = [];
-  for (const m of text.matchAll(MD_LINK_RE)) links.push(m[1]);
-  for (const m of text.matchAll(BARE_URL_RE)) links.push(m[0]);
-  return multiset(links);
-}
-
-function numberMultiset(text: string): Record<string, number> {
-  return multiset(text.match(NUMBER_RE) ?? []);
-}
-
-function headingCounts(text: string): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const line of text.split(/\r?\n/)) {
-    const m = /^(\s{0,3}#{1,6})\s/.exec(line);
-    if (m) {
-      const level = `h${m[1].trim().length}`;
-      out[level] = (out[level] ?? 0) + 1;
-    }
-  }
-  return out;
-}
-
 // ── report shapes ──────────────────────────────────────────────────────────
 
 interface ScanFileReport {
@@ -140,9 +119,10 @@ interface ScanFileReport {
   integrity: { totalIssueCount: number; unbalancedBold: boolean; unbalancedHtmlTagTotal: number; unclosedLinkSyntax: number; emptyHeadings: number; placeholdersTotal: number };
 }
 
-function scanFile(path: string, lang: ContentLanguage): ScanFileReport {
-  const text = readFileSync(path, "utf-8");
-  const report = scanOperationalContentStyle(text, lang);
+function scanText(
+  path: string,
+  report: ContentStyleScanReport,
+): ScanFileReport {
   const words = report.structure.words || 1;
   const familyDensityPer1000: Record<string, number> = {};
   for (const [family, count] of Object.entries(report.familyCounts)) {
@@ -174,12 +154,27 @@ function round3(n: number): number {
   return Math.round(n * 1000) / 1000;
 }
 
+function scanFile(path: string, lang: ContentLanguage): ScanFileReport {
+  const text = readFileSync(path, "utf-8");
+  return scanText(path, scanOperationalContentStyle(text, lang));
+}
+
 interface GuardReport {
   measured: "guards";
   note: string;
   linkMultisetIdentical: boolean;
   numberMultisetIdentical: boolean;
-  headingsIdentical: boolean;
+  /** R2: ordered (level, text) heading-sequence identity — not counts only. */
+  headingSequenceIdentical: boolean;
+  /** The old per-level counts check, reported for transparency only. */
+  headingCountsIdentical: boolean;
+  headingsCountBefore: number;
+  headingsCountAfter: number;
+  headingFirstDiff: string | null;
+  /** R2: true when any output-integrity counter got WORSE after editing. */
+  integrityDegraded: boolean;
+  integrityDegradedFields: string[];
+  violations: ContentGuardViolation[];
   totalFindingsBefore: number;
   totalFindingsAfter: number;
   findingDelta: number;
@@ -205,20 +200,19 @@ function compareFiles(
 ): CompareReport {
   const beforeText = readFileSync(beforePath, "utf-8");
   const afterText = readFileSync(afterPath, "utf-8");
-  const before = scanFile(beforePath, lang);
-  const after = scanFile(afterPath, lang);
+  const beforeScan = scanOperationalContentStyle(beforeText, lang);
+  const afterScan = scanOperationalContentStyle(afterText, lang);
+  const before = scanText(beforePath, beforeScan);
+  const after = scanText(afterPath, afterScan);
 
-  const linksIdentical = multisetsEqual(
-    linkMultiset(beforeText),
-    linkMultiset(afterText),
+  // Single source: the guards live in src/lib/style-audit-guards.ts and are
+  // unit-tested there (deliberate negative tests per guard — R2).
+  const result = evaluateContentGuards(
+    beforeText,
+    afterText,
+    beforeScan.integrity,
+    afterScan.integrity,
   );
-  const numbersIdentical = multisetsEqual(
-    numberMultiset(beforeText),
-    numberMultiset(afterText),
-  );
-  const headingsIdentical =
-    JSON.stringify(headingCounts(beforeText)) ===
-    JSON.stringify(headingCounts(afterText));
 
   const totalBefore = Object.values(before.familyCounts).reduce((a, b) => a + b, 0);
   const totalAfter = Object.values(after.familyCounts).reduce((a, b) => a + b, 0);
@@ -227,6 +221,7 @@ function compareFiles(
       ? round3(((after.structure.words - before.structure.words) * 100) / before.structure.words)
       : 0;
 
+  const g = result.measurements;
   return {
     mode: "compare",
     language: lang,
@@ -234,10 +229,17 @@ function compareFiles(
     after,
     guards: {
       measured: "guards",
-      note: "plan §9.2/§9.3 content-constant guards — a TEST harness assertion, never a publish gate",
-      linkMultisetIdentical: linksIdentical,
-      numberMultisetIdentical: numbersIdentical,
-      headingsIdentical,
+      note: "plan §9.2/§9.3 content-constant guards (links · numbers · heading level/text/order sequence · no integrity degradation) — a TEST harness assertion, never a publish gate",
+      linkMultisetIdentical: g.linkMultisetIdentical,
+      numberMultisetIdentical: g.numberMultisetIdentical,
+      headingSequenceIdentical: g.headingSequenceIdentical,
+      headingCountsIdentical: g.headingCountsIdentical,
+      headingsCountBefore: g.headingsCountBefore,
+      headingsCountAfter: g.headingsCountAfter,
+      headingFirstDiff: g.headingFirstDiff,
+      integrityDegraded: g.integrityDegraded,
+      integrityDegradedFields: g.integrityDegradedFields,
+      violations: result.violations,
       totalFindingsBefore: totalBefore,
       totalFindingsAfter: totalAfter,
       findingDelta: totalAfter - totalBefore,
@@ -263,12 +265,14 @@ function main(): number {
         `words ${g.wordCountBefore}→${g.wordCountAfter} (${g.wordDeltaPct}%) ` +
         `links=${g.linkMultisetIdentical ? "identical" : "CHANGED"} ` +
         `numbers=${g.numberMultisetIdentical ? "identical" : "CHANGED"} ` +
-        `headings=${g.headingsIdentical ? "identical" : "CHANGED"} ` +
-        `integrity ${g.integrityIssuesBefore}→${g.integrityIssuesAfter}\n`,
+        `headings(seq)=${g.headingSequenceIdentical ? "identical" : `CHANGED${g.headingFirstDiff ? ` (${g.headingFirstDiff})` : ""}`} ` +
+        `integrity ${g.integrityIssuesBefore}→${g.integrityIssuesAfter}${g.integrityDegraded ? " DEGRADED" : ""}\n`,
     );
-    return g.linkMultisetIdentical && g.numberMultisetIdentical && g.headingsIdentical
-      ? 0
-      : 1;
+    // Honest exits (the check-ui-wiring runner law): ANY actual guard
+    // violation exits NON-ZERO (1) — link, number, heading-sequence
+    // (level/text/order), or integrity degradation. A clean run exits 0 —
+    // never a silent success, never a silent failure.
+    return g.violations.length === 0 ? 0 : 1;
   }
   const reports = args.files.map((f) => scanFile(f, args.lang));
   process.stdout.write(`${JSON.stringify({ mode: "scan", reports }, null, 2)}\n`);
@@ -283,8 +287,6 @@ function main(): number {
   return 0;
 }
 
-// Honest exits (the check-ui-wiring runner law): a tripped guard exits
-// NON-ZERO (1), a clean run exits 0 — never a silent success.
 const code = main();
 if (code !== 0) process.exit(1);
 process.exit(0);

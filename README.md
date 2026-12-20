@@ -1353,7 +1353,15 @@ verdict. It is not wired to the generation pipeline, not a publish gate,
 and it cannot modify articles. Its only importers outside its own unit
 tests: the OFFLINE audit script `scripts/blog-runner/style-audit.mts`
 (file input only — no network, no DB; scan mode + before/after compare
-mode with the content-constant guards). Actual operation runs the
+mode with the content-constant guards from `src/lib/style-audit-guards.ts`
+— R2 hardening, owner order 2026-12-20: link multiset · number multiset ·
+heading level/text/ORDER sequence (renamed/reordered headings no longer
+pass on identical counts) · Markdown/HTML output-integrity no-degradation
+(introducing unbalanced bold/code, tag imbalance, unclosed link syntax,
+empty headings or placeholders trips it; fixing a pre-existing defect is
+allowed) — ANY actual guard violation exits non-zero, and each guard is
+proven by deliberate negative tests in
+`src/lib/__tests__/style-audit-guards.test.ts`). Actual operation runs the
 OPERATIONAL surface (`scanOperationalContentStyle`): the
 vague-quantitative «meaningful» sub-detector is excluded from real runs
 (owner order 2026-12-20, integration task) while the D-1 evidence entry
@@ -1367,7 +1375,9 @@ content workflow through the BINDING skills-usage protocol in
 per the skill under FACT GUARD → measure after and compare); the
 measured proof and accuracy boundaries live in the plan document
 (`docs/CONTENT-QUALITY-SKILLS-INTEGRATION-PLAN-2026-12-19.md`,
-§13–§16).
+§13–§17 — §17 is the R2 final hardening round: strengthened guards,
+deliberate negative tests, and a freshly measured practical round on 10
+real published articles, read-only).
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its
