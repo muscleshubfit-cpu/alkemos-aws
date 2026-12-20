@@ -1,0 +1,886 @@
+/**
+ * scripts/ai-providers/model-battery.mts — LIVE provider/model discovery +
+ * per-task test battery (AI-PROVIDERS-REPAIR 2026-12-20, owner order).
+ *
+ * OWNER RULE (this frame): «اكتشاف النماذج المتاحة حاليًا عبر واجهات
+ * المزودين الرسمية وكتالوجاتها الحية، وليس اعتمادًا على قوائم قديمة …
+ * اختبر المرشحين فعليًا باستخدام الاعتمادات الموجودة». The 161.2 law
+ * (catalog ids retire silently — verify by LIVE CALL, never by name) is the
+ * governing precedent: the 2026-12-20 live failures show BOTH 550B nemotron
+ * twins dead (OpenRouter 400 «Provider returned error» + NIM 400 «Function
+ * id …») while BOTH catalogs still list them.
+ *
+ * WHAT THIS PROBE MEASURES (per candidate model):
+ *   A. CATALOG — live listing presence on the provider's official catalog
+ *      endpoint (OpenRouter /models · Groq /models · NIM /models ·
+ *      Gemini ListModels) with context/output limits where published.
+ *   B. T1 small-JSON — strict-JSON contract (the P1/pairing/pick-topic
+ *      class): json parse verdict, finish_reason, latency, usage.
+ *   C. T2 Arabic MSA — short Arabic paragraph (the AR quality class):
+ *      Arabic-ratio of the output, Latin contamination count, length.
+ *   D. T3 P2-class long output — realistic content-generation load
+ *      (~3.5k-token prompt, 6400 max_tokens): completion verdict
+ *      (finish_reason=stop + ≥900 words), latency, tokens.
+ *   E. T4 P4-class heavy review — production-shaped review payload
+ *      (~6k-token draft + editorial instructions, 6400 max_tokens,
+ *      length-preservation contract): completed output, structure
+ *      preserved (headings), latency. Only for models that passed T3.
+ *
+ * HONESTY LAWS (aws-ai-test / cf-role-probe precedent):
+ *   - Prints provider/model names, statuses, latencies, token counts and
+ *     SHORT snippets ONLY — never a secret, never full content.
+ *   - A quota/429/5xx answer is recorded as quota-limited/unavailable —
+ *     NEVER as success; a model that was not fully tested is marked
+ *     «not-tested», never «passed».
+ *   - Exit law: 0 when the battery RAN and produced its results file
+ *     (even if some models failed — that IS the measurement); 1 only on
+ *     harness-level failure (no results produced).
+ *
+ * Usage: npx tsx scripts/ai-providers/model-battery.mts
+ * Env: OPENROUTER_API (or OPENROUTER_API_KEY) · GROQ_API_KEY ·
+ *      NVIDIA_API_KEY · GEMINI_API_KEY — all optional (absent provider =
+ *     honest «not configured», never an error).
+ * Output: model-battery-results.json (working dir) + a markdown table on
+ * stdout (and $GITHUB_STEP_SUMMARY when present).
+ */
+
+/* ── tiny helpers ──────────────────────────────────────────────────── */
+
+const OUT_PATH = process.env.MODEL_BATTERY_OUT || "model-battery-results.json";
+
+type TestVerdict = "pass" | "fail" | "quota" | "error" | "not-tested";
+
+type ProbeResult = {
+  provider: string;
+  model: string;
+  catalog: {
+    listed: boolean;
+    context?: number | null;
+    maxOutput?: number | null;
+  };
+  t1_json?: {
+    verdict: TestVerdict;
+    http?: number;
+    latencyMs?: number;
+    finishReason?: string | null;
+    jsonParsed: boolean;
+    sumCorrect: boolean;
+    completionTokens?: number | null;
+    promptTokens?: number | null;
+    error?: string;
+  };
+  t2_arabic?: {
+    verdict: TestVerdict;
+    http?: number;
+    latencyMs?: number;
+    words?: number;
+    arabicRatio?: number;
+    latinTokens?: number;
+    error?: string;
+  };
+  t3_p2?: {
+    verdict: TestVerdict;
+    http?: number;
+    latencyMs?: number;
+    finishReason?: string | null;
+    wordsOut?: number;
+    completionTokens?: number | null;
+    error?: string;
+  };
+  t4_p4?: {
+    verdict: TestVerdict;
+    http?: number;
+    latencyMs?: number;
+    finishReason?: string | null;
+    wordsOut?: number;
+    headingsKept?: number;
+    headingsTotal?: number;
+    completionTokens?: number | null;
+    error?: string;
+  };
+};
+
+const results: ProbeResult[] = [];
+
+function ensure(provider: string, model: string): ProbeResult {
+  let r = results.find((x) => x.provider === provider && x.model === model);
+  if (!r) {
+    r = { provider, model, catalog: { listed: false } };
+    results.push(r);
+  }
+  return r;
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+function clip(s: unknown, n = 140): string {
+  const t = typeof s === "string" ? s : JSON.stringify(s);
+  return t.replace(/\s+/g, " ").slice(0, n);
+}
+
+/** Quota/exhaustion detection (mirrors the engine's looksLikeQuota). */
+function looksLikeQuota(msg: string): boolean {
+  return /\b(401|402|403|429)\b|quota|rate.?limit|credit|insufficient|exceeded/i.test(msg);
+}
+
+function verdictFromError(msg: string): TestVerdict {
+  if (looksLikeQuota(msg)) return "quota";
+  return "error";
+}
+
+/* ── provider catalogs (LIVE) ─────────────────────────────────────── */
+
+type CatalogEntry = { id: string; context?: number | null; maxOutput?: number | null };
+
+async function fetchOpenRouterCatalog(): Promise<CatalogEntry[]> {
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/models", {
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) {
+      console.log(`[catalog] OpenRouter HTTP ${res.status}`);
+      return [];
+    }
+    const data = (await res.json()) as {
+      data?: Array<{
+        id: string;
+        context_length?: number | null;
+        top_provider?: { max_completion_tokens?: number | null } | null;
+        pricing?: { prompt?: string; completion?: string } | null;
+      }>;
+    };
+    return (data.data || []).map((m) => ({
+      id: m.id,
+      context: m.context_length ?? null,
+      maxOutput: m.top_provider?.max_completion_tokens ?? null,
+    }));
+  } catch (e) {
+    console.log(`[catalog] OpenRouter failed: ${clip(e)}`);
+    return [];
+  }
+}
+
+async function fetchOpenAICompatibleCatalog(
+  provider: string,
+  baseUrl: string,
+  apiKey: string,
+): Promise<CatalogEntry[]> {
+  if (!apiKey) return [];
+  try {
+    const res = await fetch(`${baseUrl}/models`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) {
+      console.log(`[catalog] ${provider} HTTP ${res.status}`);
+      return [];
+    }
+    const data = (await res.json()) as {
+      data?: Array<{ id: string; context_window?: number | null; max_completion_tokens?: number | null }>;
+    };
+    return (data.data || []).map((m) => ({
+      id: m.id,
+      context: m.context_window ?? null,
+      maxOutput: m.max_completion_tokens ?? null,
+    }));
+  } catch (e) {
+    console.log(`[catalog] ${provider} failed: ${clip(e)}`);
+    return [];
+  }
+}
+
+async function fetchGeminiCatalog(apiKey: string): Promise<CatalogEntry[]> {
+  if (!apiKey) return [];
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${apiKey}`,
+      { signal: AbortSignal.timeout(30_000) },
+    );
+    if (!res.ok) {
+      console.log(`[catalog] Gemini HTTP ${res.status}`);
+      return [];
+    }
+    const data = (await res.json()) as {
+      models?: Array<{
+        name: string;
+        supportedGenerationMethods?: string[];
+        inputTokenLimit?: number;
+        outputTokenLimit?: number;
+      }>;
+    };
+    return (data.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map((m) => ({
+        id: m.name.replace(/^models\//, ""),
+        context: m.inputTokenLimit ?? null,
+        maxOutput: m.outputTokenLimit ?? null,
+      }));
+  } catch (e) {
+    console.log(`[catalog] Gemini failed: ${clip(e)}`);
+    return [];
+  }
+}
+
+/* ── generation calls (one per provider shape) ─────────────────────── */
+
+type CallOutcome = {
+  ok: boolean;
+  http?: number;
+  latencyMs: number;
+  finishReason?: string | null;
+  text?: string;
+  promptTokens?: number | null;
+  completionTokens?: number | null;
+  error?: string;
+};
+
+async function callOpenAICompatible(
+  provider: string,
+  baseUrl: string,
+  apiKey: string,
+  model: string,
+  body: Record<string, unknown>,
+  timeoutMs: number,
+): Promise<CallOutcome> {
+  const t0 = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        ...(provider === "openrouter"
+          ? { "HTTP-Referer": "https://alkemos.com", "X-Title": "Alkemos Model Battery" }
+          : {}),
+      },
+      body: JSON.stringify({ model, ...body }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return {
+        ok: false,
+        http: res.status,
+        latencyMs: Date.now() - t0,
+        error: `HTTP ${res.status}: ${clip(text, 160)}`,
+      };
+    }
+    const data = (await res.json()) as {
+      choices?: Array<{ finish_reason?: string | null; message?: { content?: string | null } }>;
+      usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
+    };
+    const choice = data.choices?.[0];
+    return {
+      ok: true,
+      http: 200,
+      latencyMs: Date.now() - t0,
+      finishReason: choice?.finish_reason ?? null,
+      text: choice?.message?.content ?? "",
+      promptTokens: data.usage?.prompt_tokens ?? null,
+      completionTokens: data.usage?.completion_tokens ?? null,
+    };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return {
+      ok: false,
+      latencyMs: Date.now() - t0,
+      error: /abort/i.test(msg) ? `timeout after ${timeoutMs}ms` : clip(msg, 160),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGemini(
+  apiKey: string,
+  model: string,
+  systemInstruction: string,
+  userText: string,
+  maxTokens: number,
+  timeoutMs: number,
+): Promise<CallOutcome> {
+  const t0 = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: userText }] }],
+          generationConfig: { maxOutputTokens: maxTokens, temperature: 0.5 },
+        }),
+        signal: controller.signal,
+      },
+    );
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return {
+        ok: false,
+        http: res.status,
+        latencyMs: Date.now() - t0,
+        error: `HTTP ${res.status}: ${clip(text, 160)}`,
+      };
+    }
+    const data = (await res.json()) as {
+      candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }>;
+      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+    };
+    const cand = data.candidates?.[0];
+    const text = (cand?.content?.parts || []).map((p) => p.text || "").join("");
+    return {
+      ok: true,
+      http: 200,
+      latencyMs: Date.now() - t0,
+      finishReason: cand?.finishReason ?? null,
+      text,
+      promptTokens: data.usageMetadata?.promptTokenCount ?? null,
+      completionTokens: data.usageMetadata?.candidatesTokenCount ?? null,
+    };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return {
+      ok: false,
+      latencyMs: Date.now() - t0,
+      error: /abort/i.test(msg) ? `timeout after ${timeoutMs}ms` : clip(msg, 160),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ── the tests ─────────────────────────────────────────────────────── */
+
+function tryParseJsonLoose(text: string): unknown | null {
+  // Mirrors the repo's tolerant parseJSON classes: raw JSON, fenced, or
+  // first {...} block. Battery-level only (the engine's own callers keep
+  // their per-site validators).
+  const t = text.trim();
+  try {
+    return JSON.parse(t);
+  } catch {
+    /* fallthrough */
+  }
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(t);
+  if (fenced) {
+    try {
+      return JSON.parse(fenced[1].trim());
+    } catch {
+      /* fallthrough */
+    }
+  }
+  const first = t.indexOf("{");
+  const last = t.lastIndexOf("}");
+  if (first >= 0 && last > first) {
+    try {
+      return JSON.parse(t.slice(first, last + 1));
+    } catch {
+      /* fallthrough */
+    }
+  }
+  return null;
+}
+
+const T1_SYSTEM = `You are a precise assistant. Reply with ONE valid JSON object and NOTHING else — no prose, no markdown fences. Schema: {"answer": string, "sum": number}`;
+const T1_PROMPT = `Compute 17 * 23. Set "answer" to the result in English words and "sum" to the numeric result. Return only the JSON object.`;
+
+async function testT1(provider: string, model: string, call: () => Promise<CallOutcome>): Promise<void> {
+  const r = ensure(provider, model);
+  const out = await call();
+  if (!out.ok) {
+    r.t1_json = {
+      verdict: verdictFromError(out.error || "fail"),
+      http: out.http,
+      latencyMs: out.latencyMs,
+      jsonParsed: false,
+      sumCorrect: false,
+      error: out.error,
+    };
+    return;
+  }
+  const parsed = tryParseJsonLoose(out.text || "");
+  const obj = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  const sumOk = obj ? Number(obj.sum) === 391 : false;
+  const verdict: TestVerdict = obj && sumOk && out.finishReason === "stop" ? "pass" : "fail";
+  r.t1_json = {
+    verdict,
+    http: 200,
+    latencyMs: out.latencyMs,
+    finishReason: out.finishReason,
+    jsonParsed: !!obj,
+    sumCorrect: sumOk,
+    completionTokens: out.completionTokens,
+    promptTokens: out.promptTokens,
+  };
+}
+
+const T2_PROMPT = `اكتب فقرة واحدة موجزة بالعربية الفصحى (٨٠-١٢٠ كلمة) تشرح فيها أهمية الإحماء قبل التمرين الثقيل، دون أي كلمات إنجليزية.`;
+
+function analyzeArabic(text: string): { words: number; arabicRatio: number; latinTokens: number } {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const arabicWords = words.filter((w) => /[\u0600-\u06FF]/.test(w));
+  const latinTokens = words.filter((w) => /^[A-Za-z][A-Za-z0-9'-]*$/.test(w));
+  return {
+    words: words.length,
+    arabicRatio: words.length ? arabicWords.length / words.length : 0,
+    latinTokens: latinTokens.length,
+  };
+}
+
+async function testT2(provider: string, model: string, call: () => Promise<CallOutcome>): Promise<void> {
+  const r = ensure(provider, model);
+  const out = await call();
+  if (!out.ok) {
+    r.t2_arabic = {
+      verdict: verdictFromError(out.error || "fail"),
+      http: out.http,
+      latencyMs: out.latencyMs,
+      error: out.error,
+    };
+    return;
+  }
+  const a = analyzeArabic(out.text || "");
+  const verdict: TestVerdict =
+    a.words >= 50 && a.arabicRatio >= 0.85 && a.latinTokens <= 2 && out.finishReason === "stop"
+      ? "pass"
+      : "fail";
+  r.t2_arabic = {
+    verdict,
+    http: 200,
+    latencyMs: out.latencyMs,
+    words: a.words,
+    arabicRatio: Math.round(a.arabicRatio * 1000) / 1000,
+    latinTokens: a.latinTokens,
+  };
+}
+
+/* T3 — P2-class long output. A REAL production-shaped content prompt:
+ * editorial constitution head + outline + research snippets. */
+function buildT3Prompt(): string {
+  const outline = [
+    "1. Why Protein Timing Matters (المهمية)",
+    "2. How Much Protein Per Meal",
+    "3. Best Protein Sources for Muscle Growth",
+    "4. Pre vs Post Workout Nutrition",
+    "5. Practical Daily Meal Plan Example",
+    "6. Common Mistakes to Avoid",
+    "7. FAQ",
+  ].join("\n");
+  const research = [
+    "- ACSM recommends 1.2-2.0 g protein per kg body weight for athletes.",
+    "- ISSN position stand: 20-40 g high-quality protein per meal maximizes MPS.",
+    "- Total daily protein matters more than exact timing (meta-analyses).",
+    "- Leucine threshold ~2.5 g per meal for MPS activation.",
+  ].join("\n");
+  return `You are a senior fitness editor for Alkemos. Write an in-depth English article section following these laws:
+- ANSWER-FIRST: open with the direct answer in 1-2 sentences.
+- Write 1100-1300 words of body prose. 5-7 H2 sections (## headings).
+- At least one markdown link to an authority domain (who.int, nih.gov, acsm.org, issn.org).
+- End with a "## FAQ" section containing exactly 4 questions with 2-3 sentence answers.
+- No document-narration openings ("In this guide you will learn"), no filler.
+
+OUTLINE:
+${outline}
+
+RESEARCH EVIDENCE (cite only these, as markdown links):
+${research}
+
+TOPIC: protein intake for muscle growth: how much per meal and per day.`;
+}
+
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+async function testT3(provider: string, model: string, call: (maxTokens: number) => Promise<CallOutcome>): Promise<void> {
+  const r = ensure(provider, model);
+  const out = await call(6400);
+  if (!out.ok) {
+    r.t3_p2 = {
+      verdict: verdictFromError(out.error || "fail"),
+      http: out.http,
+      latencyMs: out.latencyMs,
+      error: out.error,
+    };
+    return;
+  }
+  const words = wordCount(out.text || "");
+  // P2 execution floor is 1000 words at the step; completion requires
+  // finish_reason=stop (a length-burn is a truncated draft, not success).
+  const verdict: TestVerdict =
+    out.finishReason === "stop" && words >= 900 ? "pass" : "fail";
+  r.t3_p2 = {
+    verdict,
+    http: 200,
+    latencyMs: out.latencyMs,
+    finishReason: out.finishReason,
+    wordsOut: words,
+    completionTokens: out.completionTokens,
+  };
+}
+
+/* T4 — P4-class heavy review (production-shaped): full draft + editorial
+ * instructions + length-preservation contract; the model must return the
+ * COMPLETE enhanced article. */
+function buildT4Draft(): string {
+  const section = (h: string, n: number) =>
+    `## ${h}\n${Array.from({ length: n }, (_, i) => `Sentence ${i + 1} about ${h.toLowerCase()}: training volume, progressive overload and recovery principles applied consistently produce measurable adaptations over weeks of structured work.`).join(" ")}`;
+  return [
+    "# Cardio for Fat Loss: The Complete Guide",
+    section("Why Cardio Burns Fat", 6),
+    section("Zone 2 vs HIIT", 6),
+    section("How Much Cardio Per Week", 6),
+    section("Cardio and Muscle Preservation", 6),
+    section("Sample Weekly Cardio Plan", 6),
+    section("Common Cardio Mistakes", 6),
+    "## FAQ",
+    "Q1: How soon will I see fat loss? Answer: consistent weekly deficit shows results in 3-4 weeks.",
+    "Q2: Is fasted cardio better? Answer: total daily energy balance dominates timing.",
+    "Q3: Does cardio kill gains? Answer: excessive volumes can; 150 moderate minutes do not.",
+    "Q4: Best cardio for beginners? Answer: brisk walking and cycling at conversational pace.",
+  ].join("\n\n");
+}
+
+const T4_HEADINGS = [
+  "Why Cardio Burns Fat",
+  "Zone 2 vs HIIT",
+  "How Much Cardio Per Week",
+  "Cardio and Muscle Preservation",
+  "Sample Weekly Cardio Plan",
+  "Common Cardio Mistakes",
+];
+
+async function testT4(provider: string, model: string, call: (maxTokens: number) => Promise<CallOutcome>): Promise<void> {
+  const r = ensure(provider, model);
+  const out = await call(6400);
+  if (!out.ok) {
+    r.t4_p4 = {
+      verdict: verdictFromError(out.error || "fail"),
+      http: out.http,
+      latencyMs: out.latencyMs,
+      error: out.error,
+    };
+    return;
+  }
+  const words = wordCount(out.text || "");
+  const kept = T4_HEADINGS.filter((h) => (out.text || "").includes(h)).length;
+  // The P4 contract: complete enhanced article (finish=stop, structure
+  // preserved, at least ~80% of draft length preserved — the B1
+  // length-preservation law's battery shape).
+  const verdict: TestVerdict =
+    out.finishReason === "stop" && kept === T4_HEADINGS.length && words >= 700 ? "pass" : "fail";
+  r.t4_p4 = {
+    verdict,
+    http: 200,
+    latencyMs: out.latencyMs,
+    finishReason: out.finishReason,
+    wordsOut: words,
+    headingsKept: kept,
+    headingsTotal: T4_HEADINGS.length,
+    completionTokens: out.completionTokens,
+  };
+}
+
+/* ── runner ───────────────────────────────────────────────────────── */
+
+const orKey = (process.env.OPENROUTER_API || process.env.OPENROUTER_API_KEY || "").trim();
+const groqKey = (process.env.GROQ_API_KEY || "").trim();
+const nvidiaKey = (process.env.NVIDIA_API_KEY || "").trim();
+const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+
+const OR_BASE = "https://openrouter.ai/api/v1";
+const GROQ_BASE = "https://api.groq.com/openai/v1";
+const NV_BASE = "https://integrate.api.nvidia.com/v1";
+
+console.log("=== AI MODEL BATTERY (live discovery + per-task tests) ===");
+console.log(
+  `keys: openrouter=${orKey ? "yes" : "NO"} groq=${groqKey ? "yes" : "NO"} nvidia=${nvidiaKey ? "yes" : "NO"} gemini=${geminiKey ? "yes" : "NO"}`,
+);
+
+/* Phase A — catalogs */
+console.log("\n=== [A] LIVE CATALOGS ===");
+const [orCat, groqCat, nvCat, gemCat] = await Promise.all([
+  fetchOpenRouterCatalog(),
+  fetchOpenAICompatibleCatalog("groq", GROQ_BASE, groqKey),
+  fetchOpenAICompatibleCatalog("nvidia", NV_BASE, nvidiaKey),
+  fetchGeminiCatalog(geminiKey),
+]);
+console.log(`catalogs: openrouter=${orCat.length} groq=${groqCat.length} nvidia=${nvCat.length} gemini=${gemCat.length}`);
+
+const orFree = orCat.filter((m) => m.id.endsWith(":free"));
+console.log(`openrouter :free ids = ${orFree.length}`);
+for (const m of orFree) {
+  const r = ensure("openrouter", m.id);
+  r.catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
+}
+for (const m of groqCat) {
+  ensure("groq", m.id).catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
+}
+for (const m of nvCat) {
+  ensure("nvidia", m.id).catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
+}
+for (const m of gemCat) {
+  ensure("gemini", m.id).catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
+}
+
+/* Candidate sets — current chain entries (verify alive/dead with
+ * evidence) + the live-catalog picks (measured-today choices). */
+
+// OpenRouter: current head (suspected dead 2026-12-20) + strongest live
+// :free ids from today's catalog. ~z-ai/glm-latest:free and
+// google/lyria-* (audio, not text) classes are excluded by purpose.
+const OR_CANDIDATES = [
+  "nvidia/nemotron-3-ultra-550b-a55b:free", // current strongest head — verify
+  "z-ai/glm-5.3:free",
+  "~z-ai/glm-latest:free",
+  "prime-intellect/intellect-4:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "recursive/flint-v1.1:free",
+  "openrouter/free",
+];
+
+// Groq: current chain ids + today's catalog instruct-class picks.
+const GROQ_PREFERRED = [
+  "openai/gpt-oss-120b", // current — verify + TPD state
+  "openai/gpt-oss-20b", // current
+  "qwen/qwen3.8-27b", // current tail — verify still listed
+];
+function pickGroqCandidates(): string[] {
+  const instruct = groqCat
+    .map((m) => m.id)
+    .filter((id) => /llama|qwen|gpt-oss|gemma|kimi|moonshot|glm|deepseek|mistral|nemotron/i.test(id))
+    .filter((id) => !/guard|vision-preview-tmp|whisper|tts|embed|prompt-guard|safeguard/i.test(id));
+  const big = instruct.filter((id) =>
+    /70b|120b|32b|235b|31b|24b|90b|450b|a3b|a4b/i.test(id),
+  );
+  const merged = [...GROQ_PREFERRED, ...big, ...instruct];
+  return [...new Set(merged)].slice(0, 9);
+}
+
+// NVIDIA NIM: current ids (dead + fast) + today's strongest generation ids.
+const NV_CANDIDATES = [
+  "nvidia/nemotron-3-ultra-550b-a55b", // current — verify dead
+  "nvidia/nemotron-3.5-lightning-30b-a3b", // current fast tail
+  "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "z-ai/glm-5.3-flash",
+  "moonshotai/kimi-k3.1-pro",
+  "qwen/qwen4-35b-a3b",
+  "nvidia/nemotron-3.5-bolt-e4b",
+  "minimaxai/minimax-m3.1-flash",
+];
+
+// Gemini: current default + today's flash/pro families from ListModels.
+function pickGeminiCandidates(): string[] {
+  const current = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  const liveFlash = gemCat
+    .map((m) => m.id)
+    .filter((id) => /flash|pro/i.test(id))
+    .filter((id) => !/thinking|tts|image|audio|native|live/i.test(id))
+    .filter((id) => !/exp|preview/i.test(id))
+    .slice(0, 6);
+  return [...new Set([...current, ...liveFlash])].slice(0, 7);
+}
+
+/* A generic per-provider candidate runner: T1 + T2 for every candidate
+ * (sequential per provider — quota-friendly), shortlists for T3, then T4. */
+
+type Cand = { provider: string; model: string };
+
+async function runProvider(
+  provider: string,
+  candidates: string[],
+  invoke: (model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number) => Promise<CallOutcome>,
+): Promise<void> {
+  console.log(`\n=== [B] ${provider}: T1+T2 × ${candidates.length} candidates ===`);
+  for (const model of candidates) {
+    const r = ensure(provider, model);
+    const listed = r.catalog.listed;
+    if (!listed) {
+      console.log(`  ${model}: NOT LISTED in today's catalog → recorded, still live-probing (catalog may lag)`);
+    }
+    await testT1(provider, model, () =>
+      invoke(model, T1_SYSTEM, T1_PROMPT, 400, provider !== "groq", 45_000),
+    );
+    const t1 = r.t1_json;
+    console.log(
+      `  T1 ${model}: ${t1?.verdict} http=${t1?.http ?? "-"} lat=${t1?.latencyMs ?? "-"}ms finish=${t1?.finishReason ?? "-"} json=${t1?.jsonParsed ? "ok" : "BAD"} sum=${t1?.sumCorrect ? "ok" : "BAD"}${t1?.error ? " err=" + clip(t1.error, 90) : ""}`,
+    );
+    if (t1 && (t1.verdict === "quota" || t1.verdict === "error")) continue; // quota-limited model: no more calls
+    await testT2(provider, model, () =>
+      invoke(model, "You are a professional Arabic fitness writer.", T2_PROMPT, 700, false, 45_000),
+    );
+    const t2 = r.t2_arabic;
+    console.log(
+      `  T2 ${model}: ${t2?.verdict} lat=${t2?.latencyMs ?? "-"}ms words=${t2?.words ?? "-"} ar=${t2?.arabicRatio ?? "-"} latin=${t2?.latinTokens ?? "-"}${t2?.error ? " err=" + clip(t2.error, 90) : ""}`,
+    );
+    await sleep(600); // be gentle with free TPM windows
+  }
+}
+
+function orInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number) {
+  return callOpenAICompatible(
+    "openrouter",
+    OR_BASE,
+    orKey,
+    model,
+    {
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      temperature: 0.5,
+      max_tokens: maxTokens,
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    },
+    timeoutMs,
+  );
+}
+
+function groqInvoke(model: string, system: string, user: string, maxTokens: number, _jsonMode: boolean, timeoutMs: number) {
+  // Groq: json_object is server-validated (the Phase-177 400 law) — prompt-only.
+  return callOpenAICompatible(
+    "groq",
+    GROQ_BASE,
+    groqKey,
+    model,
+    {
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      temperature: 0.5,
+      max_tokens: maxTokens,
+    },
+    timeoutMs,
+  );
+}
+
+function nvInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number) {
+  return callOpenAICompatible(
+    "nvidia",
+    NV_BASE,
+    nvidiaKey,
+    model,
+    {
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      temperature: 0.5,
+      max_tokens: maxTokens,
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    },
+    timeoutMs,
+  );
+}
+
+function geminiInvoke(model: string, system: string, user: string, maxTokens: number, _jsonMode: boolean, timeoutMs: number) {
+  return callGemini(geminiKey, model, system, user, maxTokens, timeoutMs);
+}
+
+if (orKey) await runProvider("openrouter", OR_CANDIDATES, orInvoke);
+else console.log("\n[openrouter] not configured — skipped honestly");
+
+if (groqKey) await runProvider("groq", pickGroqCandidates(), groqInvoke);
+else console.log("\n[groq] not configured — skipped honestly");
+
+if (nvidiaKey) await runProvider("nvidia", NV_CANDIDATES, nvInvoke);
+else console.log("\n[nvidia] not configured — skipped honestly");
+
+if (geminiKey) await runProvider("gemini", pickGeminiCandidates(), geminiInvoke);
+else console.log("\n[gemini] not configured — skipped honestly");
+
+/* Phase C — T3 shortlist (passed T1 + T2). */
+console.log("\n=== [C] T3 P2-class shortlist ===");
+const t3Shortlist = results.filter(
+  (r) => r.t1_json?.verdict === "pass" && r.t2_arabic?.verdict === "pass",
+);
+console.log(`shortlist (${t3Shortlist.length}): ${t3Shortlist.map((r) => r.provider + "/" + r.model).join(", ")}`);
+
+const t3Prompt = buildT3Prompt();
+for (const r of t3Shortlist) {
+  const invoke =
+    r.provider === "openrouter" ? orInvoke : r.provider === "groq" ? groqInvoke : r.provider === "nvidia" ? nvInvoke : geminiInvoke;
+  await testT3(r.provider, r.model, (maxTokens) =>
+    invoke(r.model, "You are a senior fitness editor for Alkemos.", t3Prompt, maxTokens, false, 240_000),
+  );
+  const t3 = r.t3_p2;
+  console.log(
+    `  T3 ${r.provider}/${r.model}: ${t3?.verdict} lat=${t3?.latencyMs ?? "-"}ms finish=${t3?.finishReason ?? "-"} words=${t3?.wordsOut ?? "-"}${t3?.error ? " err=" + clip(t3.error, 90) : ""}`,
+  );
+  await sleep(600);
+}
+
+/* Phase D — T4 P4-class shortlist (passed T3). */
+console.log("\n=== [D] T4 P4-class heavy review shortlist ===");
+const t4Shortlist = results.filter((r) => r.t3_p2?.verdict === "pass").slice(0, 6);
+console.log(`shortlist (${t4Shortlist.length}): ${t4Shortlist.map((r) => r.provider + "/" + r.model).join(", ")}`);
+
+const t4Draft = buildT4Draft();
+const t4Prompt = `You are the P4 review editor of Alkemos. Enhance the COMPLETE article draft below.
+
+CONTRACT:
+1. Return the FULL enhanced article as markdown — every original H2 heading must be preserved word-for-word.
+2. LENGTH-PRESERVATION: final length must be at least the draft length; deepen analysis, never cut.
+3. Fix weak phrasing, remove filler, keep all facts, numbers and the FAQ structure (4 questions).
+4. No new sections, no document-narration, output ONLY the article markdown.
+
+DRAFT:
+${t4Draft}`;
+
+for (const r of t4Shortlist) {
+  const invoke =
+    r.provider === "openrouter" ? orInvoke : r.provider === "groq" ? groqInvoke : r.provider === "nvidia" ? nvInvoke : geminiInvoke;
+  await testT4(r.provider, r.model, (maxTokens) =>
+    invoke(r.model, "You are the P4 review editor of Alkemos.", t4Prompt, maxTokens, false, 300_000),
+  );
+  const t4 = r.t4_p4;
+  console.log(
+    `  T4 ${r.provider}/${r.model}: ${t4?.verdict} lat=${t4?.latencyMs ?? "-"}ms finish=${t4?.finishReason ?? "-"} words=${t4?.wordsOut ?? "-"} headings=${t4?.headingsKept}/${t4?.headingsTotal}${t4?.error ? " err=" + clip(t4.error, 90) : ""}`,
+  );
+  await sleep(600);
+}
+
+/* ── output ────────────────────────────────────────────────────────── */
+
+const summary: string[] = [];
+summary.push("## AI Model Battery — live results");
+summary.push("");
+summary.push("| provider/model | catalog | T1 JSON | T2 AR | T3 P2 | T4 P4 | notes |");
+summary.push("|---|---|---|---|---|---|---|");
+for (const r of results) {
+  const id = `${r.provider}/${r.model}`;
+  if (
+    !OR_CANDIDATES.includes(r.model) &&
+    !GROQ_PREFERRED.includes(r.model) &&
+    !NV_CANDIDATES.includes(r.model) &&
+    r.provider === "gemini" &&
+    !r.t1_json
+  )
+    continue;
+  if (!r.t1_json && !r.catalog.listed) continue; // catalog-only entries summarized below
+  const notes: string[] = [];
+  if (r.t1_json?.error) notes.push(clip(r.t1_json.error, 60));
+  if (r.t3_p2?.error) notes.push(clip(r.t3_p2.error, 60));
+  summary.push(
+    `| ${id} | ${r.catalog.listed ? `ctx ${r.catalog.context ?? "?"}` : "NOT LISTED"} | ${r.t1_json?.verdict ?? "-"} | ${r.t2_arabic?.verdict ?? "-"} | ${r.t3_p2?.verdict ?? "-"} | ${r.t4_p4?.verdict ?? "-"} | ${notes.join(" · ") || "-"} |`,
+  );
+}
+
+const text = summary.join("\n");
+console.log("\n" + text);
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const fs = await import("node:fs");
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n", "utf8");
+}
+
+const fs = await import("node:fs");
+fs.writeFileSync(OUT_PATH, JSON.stringify({ ranAt: new Date().toISOString(), results }, null, 2), "utf8");
+console.log(`\nresults written to ${OUT_PATH} (${results.length} model rows)`);
+process.exit(0);

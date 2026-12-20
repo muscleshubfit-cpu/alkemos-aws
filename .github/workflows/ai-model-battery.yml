@@ -1,0 +1,67 @@
+# ai-model-battery.yml — LIVE provider/model discovery + per-task test
+# battery (AI-PROVIDERS-REPAIR 2026-12-20, owner order).
+#
+# WHAT: runs scripts/ai-providers/model-battery.mts with the EXISTING repo
+# secrets (OpenRouter + Groq + NVIDIA NIM + Gemini) — live catalog
+# discovery (never stale lists) followed by REAL generation tests per
+# candidate: T1 small-JSON · T2 Arabic MSA · T3 P2-class long output ·
+# T4 P4-class heavy review (production-shaped payloads, real 6400-token
+# output windows). The output table + JSON artifact are the MEASURED
+# evidence base for the chain/registry re-ranking — no model is adopted
+# on catalog presence alone (the 161.2 live-call law).
+#
+# DISCIPLINE (aws-ai-test / cf-role-probe / plan-ai-probe precedent):
+# REAL calls, EXISTING free-tier secrets, NO code changes, NO deploy, NO
+# production settings. Prints provider/model names, statuses, latencies,
+# token counts, verdicts ONLY — never a secret value, never full content.
+# Dispatch-only, never scheduled.
+name: ai-model-battery
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-model-battery
+  cancel-in-progress: false
+
+jobs:
+  battery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MODEL_BATTERY_OUT: model-battery-results.json
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 — pinned 2026-10-10 audit
+        with:
+          node-version: 22
+
+      - name: Report configured providers (names only)
+        run: |
+          echo "=== Preflight [ai-model-battery]: provider keys present? ==="
+          for v in OPENROUTER_API GROQ_API_KEY NVIDIA_API_KEY GEMINI_API_KEY; do
+            if [ -n "${!v}" ]; then echo "✓ $v present"; else echo "– $v ABSENT (that provider is skipped honestly)"; fi
+          done
+
+      - name: Run the live model battery
+        run: |
+          npx --yes tsx@4 scripts/ai-providers/model-battery.mts
+
+      - name: Upload results artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 — pinned 2026-10-10 audit
+        with:
+          name: model-battery-results
+          path: model-battery-results.json
+          retention-days: 30
