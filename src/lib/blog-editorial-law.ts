@@ -145,6 +145,49 @@ export const EDITORIAL_FAQ_CONTRACT: Record<EditorialLang, string> = {
 export const EDITORIAL_FAQ_COUNT_RANGE = { min: 4, max: 7 } as const;
 
 // ─────────────────────────────────────────────────────────────────
+// POINT-EDITING — the D-2 summarized editing block (CONTENT-QUALITY-
+// SKILLS decision D-2, owner order 2026-12-20 «نفّذ القرار D-2 …
+// إلى تعليمات مرحلة مراجعة المقالات P4 فقط»).
+//
+// WHAT THIS IS: the high-value editing rules distilled from the four
+// live skills (.agents/skills/ — humanizer §12, humanizer-ar-msa
+// pattern 2, copy-editing's AI-tells table, copywriting's point-edit
+// mode), scoped to EXACTLY the three P1/P2-measured high-precision
+// operational families (plan §13/§15/§18: doc-narration AR/EN ·
+// dramatic fragment AR · AI tell-word «quietly» EN) plus the boiler-
+// plate-opening/filler class the skills rank highest — nothing else.
+// Each language block carries ONLY its measured families (the EN
+// «quietly» rule never rides the AR block; the AR families never ride
+// the EN block — plan §5.6: rules per language, never translated).
+//
+// WHERE IT COMPOSES: P4 reviewAndEnhance ONLY (blog-pipeline.ts) —
+// never P1/P2, never the coach-path fallback generator, never the
+// recipes pipeline (the D-2 order's hard boundary; the canary
+// blog-p4-point-editing-d2.test.ts proves reach + byte-exactness).
+//
+// BUDGET: ~250-400 tokens per language on the repo's tokens_est
+// basis (chars/4 — the ai-usage-meter fallback), pinned by test; NO
+// new model call, NO new phase, NO other prompt grows.
+//
+// NOT A GATE: this is advisory editing craft inside the one P4 call
+// the pipeline already makes — the style detectors stay read-only
+// measurement (AGENTS §8 law) and no publish gate reads this block.
+// ─────────────────────────────────────────────────────────────────
+export const EDITORIAL_POINT_EDITING: Record<EditorialLang, string> = {
+  en: `POINT-EDITING PASS (advisory editing craft — surgical POINT EDITS only; never rewrite a sound sentence for taste; what breaks no rule below stays untouched):
+- Document-narration openings: an opening that announces the document ("In this guide you'll learn…", "This guide covers…", "This article explains…") is replaced by the substance itself — the direct promise, result, or first real claim — keeping every promised item's meaning (a "you will learn" map becomes working content, not an announcement).
+- Self-answered rhetorical questions: delete the question ("The truth?", "The result?") and keep its answer.
+- AI tell-word "quietly": delete it where it is an empty intensifier ("quietly sabotages" → "sabotages"); keep it only when it literally means without noise.
+- Boilerplate openings and filler: delete hedges or throat-clearing that could introduce any article unchanged ("In today's fast-paced world…"); every deletion keeps the sentence's full meaning.
+PROTECTED — never change: facts, numbers, doses, calories, percentages, dates, links, direct quotes, exercise instructions (sets/reps/rest), the writer's voice, and the exact Markdown/HTML structure (headings, tables, lists, links). Never add information, sources, or citations that are not already in the draft. These rules are editing guidance inside this review — NOT a rejection gate: fix the sentence at its cause; never pad, never invent.`,
+  ar: `جولة التحرير النقطي (إرشاد تحريري — تعديلات موضعية جراحية فقط؛ لا تُعاد كتابة جملة سليمة لمجرد الأسلوب؛ وما لا يخالف قاعدة أدناه يبقى كما هو):
+- افتتاحية إعلان المستند: الافتتاحية التي تعلن عن الوثيقة («في هذا الدليل ستتعلم…»، «هذا الدليل يغطي/يشرح…») تُستبدل بجوهر المضمون — الوعد أو النتيجة أو أول معلومة حقيقية — مع حفظ معنى كل بند موعود (خريطة «ما ستتعلمه» تصبح محتوى عاملًا لا إعلانًا).
+- السؤال البلاغي المسؤول ذاتيًا: يُحذف السؤال («الحقيقة؟»، «النتيجة؟») ويبقى جوابه.
+- الافتتاحيات الجاهزة والحشو: تُحذف عبارات التمهيد التي تصلح مقدمًا لأي مقال دون تغيير («في ظل التطورات…») وما لا يضيف معنى؛ كل حذف يحفظ معنى الجملة كاملًا.
+- المحميّ الذي لا يتغير أبدًا: الحقائق والأرقام والجرعات والسعرات والنسب والتواريخ والروابط والاقتباسات الحرفية وتعليمات التمارين (المجموعات/التكرارات/فترات الراحة) وصوت الكاتب وبنية Markdown/HTML كما هي بالضبط (العناوين والجداول والقوائم). لا تُضاف معلومات أو مصادر أو استشهادات غير موجودة في المسودة. هذه القواعد إرشاد تحريري داخل هذه المراجعة وليست بوابة رفض: عالج الجملة عند سببها، بلا حشو وبلا اختلاق.`,
+};
+
+// ─────────────────────────────────────────────────────────────────
 // LINKING — external authority whitelist (P4 instruction 9 + the P5
 // authority-link gate) and the anchor grammar law (P4 instruction 7 +
 // the P5 anchor gate). Audit F6/F7: 62/97 articles carried ZERO

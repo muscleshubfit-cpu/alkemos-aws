@@ -1378,6 +1378,24 @@ measured proof and accuracy boundaries live in the plan document
 §13–§17 — §17 is the R2 final hardening round: strengthened guards,
 deliberate negative tests, and a freshly measured practical round on 10
 real published articles, read-only).
+Decision D-2 (owner order 2026-12-20, plan §19) adds the summarized
+POINT-EDITING block — `EDITORIAL_POINT_EDITING` (EN/AR, 353/260 tokens
+on the chars/4 basis) in `src/lib/blog-editorial-law.ts` — composed as
+a single line between instructions 1 and 2 of the P4 review prompt in
+`blog-pipeline.ts` ONLY: it tells the review model to surgically remove
+document-narration openings, self-answered rhetorical questions, the
+EN AI tell-word "quietly" (as an empty intensifier), and boilerplate
+filler — while facts, numbers, doses, calories, percentages, dates,
+links, quotes, exercise instructions, the writer's voice, and the exact
+Markdown/HTML structure stay untouched and nothing is ever added. It is
+advisory editing craft, NOT a gate (no style detector is wired into any
+generation or publish path), it adds no model call and no phase, and it
+never reaches P2, the manual coach path, the recipes, or P5. The D-2
+canary (`src/lib/__tests__/blog-p4-point-editing-d2.test.ts` + the
+pre-change fixtures `fixtures/p4-review-prompt-pre-d2.{en,ar}.txt`)
+proves byte-for-byte that the rest of the P4 prompt is unchanged, that
+the block reaches P4 only, and that the block's model edits pass the
+four content-constant guards.
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its

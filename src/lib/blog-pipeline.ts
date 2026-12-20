@@ -61,6 +61,7 @@ import {
   EDITORIAL_WORD_TARGET,
   EDITORIAL_FAQ_CONTRACT,
   EDITORIAL_FAQ_COUNT_RANGE,
+  EDITORIAL_POINT_EDITING,
   EDITORIAL_AUTHORITY_DOMAINS,
   EDITORIAL_ANCHOR_GRAMMAR_LAW,
 } from "./blog-editorial-law";
@@ -1377,6 +1378,15 @@ export async function reviewAndEnhance(
 // shared raised-target law — 1200+ body-prose words, FAQ excluded) so
 // the review's re-emission aims at the same measured surface P5 gates;
 // the LENGTH CONTRACT (never shorter than the draft) is UNCHANGED.
+//
+// CONTENT-QUALITY-SKILLS D-2 (owner order 2026-12-20 «نفّذ القرار D-2 …
+// إلى تعليمات مرحلة مراجعة المقالات P4 (reviewAndEnhance) فقط»): the
+// POINT-EDITING block below composes EDITORIAL_POINT_EDITING between
+// instruction 1 and instruction 2 — the ONLY change to this prompt
+// (the D-2 canary blog-p4-point-editing-d2.test.ts proves the rest of
+// the prompt byte-identical to the pre-D-2 fixtures, and that the
+// block reaches P4 ONLY — never P1/P2, the coach-path fallback, or
+// the recipes pipeline; no new model call, no phase, no gate).
   const prompt = `You are a senior editor doing FINAL QUALITY REVIEW of a fitness blog article.
 ${LANG_RULE[lang]}
 
@@ -1394,6 +1404,7 @@ ${candidates}
 
 DO ALL OF THE FOLLOWING:
 1. Proofread: fix grammar/spelling, improve flow, remove repetition (merge advice that appears in more than one section into its single best home; delete generic motivational filler; if a point is simple, keep it simple).
+${EDITORIAL_POINT_EDITING[lang]}
 2. ANSWER-FIRST CHECK (mandatory): if the opening 1-2 paragraphs do not DIRECTLY answer the title's core question, rewrite them so they do — specific, quotable, 2-4 sentences, no scene-setting warm-up, no restating the title.
 3. Keyword coverage: verify every main keyword & LSI term appears naturally at least once; add a sentence ONLY where missing, and never at the cost of natural language (fix any sentence that reads as keyword stuffing).
 4. FACT GUARD (health claims): remove or soften any specific statistic, study, paper, author, or clinical claim that cannot be verified — unverifiable precise numbers attached to evidence claims go; keep generic phrasing like "research suggests" or a direct link to an authority domain from the list in instruction 9. Timing, dosage, and outcome claims (supplements, nutrition, training, recovery, weight loss, muscle gain) must read as commonly recommended, context-dependent ranges — never absolute rules. NEVER fabricate new citations; an authority link you ADD must be a page you are certain exists.
