@@ -1130,7 +1130,14 @@ model:
   healthy siblings — and the P4 review ladder documents only the entries
   the engine's Groq TPM guard can actually serve for that payload size
   (the guard is arithmetic, not a guess — and it is never raised without
-  a measured proof of load tolerance).
+  a measured proof of load tolerance). The R2 3-round production-shaped
+  re-run (2026-12-20, runs #50677343288/#50677356668/#50679589098)
+  re-ranked the measured set: gemini-3.1-flash-lite is the only 3/3
+  production-shape P4 survivor (the blog:review fixed-lead and the
+  strongest chain's first gemini tail), flash-lite-latest follows at
+  1/3, and groq's anchor leads the P2-class heavy writing call on its
+  T1+T2+T3 pass (its production-shaped T4 is a measured 0/3
+  deterministic shrink — no P4 capability is claimed for groq).
 - **Grounded-search arms** — blog research rides a language-split ladder of
   real search APIs: English leads with Exa semantic search, Arabic leads with
   Tavily, with Groq `browser_search` and a dormant Gemini grounding arm as

@@ -133,8 +133,8 @@ describe("INF-4 / P2-2 — A. chain tier structure (the audit-named tail)", () =
     const tails = INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.tier === "tail");
     expect(tails.map((e) => `${e.provider}/${e.model}`)).toEqual([
       "groq/qwen/qwen3.8-27b",
-      "gemini/gemini-flash-lite-latest",
       "gemini/gemini-3.1-flash-lite",
+      "gemini/gemini-flash-lite-latest",
     ]);
     // the strong head: untagged = the engine's "strong" default
     const heads = INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.tier !== "tail");
@@ -261,7 +261,7 @@ describe("INF-4 / P2-2 — B. the chain result carries qualityTier", () => {
     });
     const out = await callFreeAIFallbackChain("ping", { tag: "test:chain", maxModels: 2 });
     expect(out.provider).toBe("gemini");
-    expect(out.model).toBe("gemini-flash-lite-latest");
+    expect(out.model).toBe("gemini-3.1-flash-lite");
     expect(out.qualityTier).toBe("tail");
   });
 

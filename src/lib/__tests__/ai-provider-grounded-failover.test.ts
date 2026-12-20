@@ -1573,7 +1573,7 @@ describe("chain failover — provider cooldown frees attempt budget (callFreeAIF
     });
 
     expect(out.provider).toBe("gemini");
-    expect(out.model).toBe("gemini-flash-lite-latest");
+    expect(out.model).toBe("gemini-3.1-flash-lite"); // first gemini tail since the R2 battery re-ranking (3/3 production-shape T4)
     // the cooled providers made ZERO calls — every skip was free budget.
     expect(log).toHaveLength(1);
     expect(geminiKeyOk(log[0].url)).toBe(true);

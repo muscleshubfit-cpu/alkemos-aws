@@ -3535,12 +3535,30 @@ export const INTERLEAVED_STRONGEST_CHAIN: AIChainEntry[] = [
   // production failures) while BOTH catalogs still list them — the 161.2
   // live-call law applied to the whole head.
   //
-  // The measured survivors (T1+T2+T3+T4 all-pass, production-shaped
-  // payloads): groq gpt-oss-120b (374ms/1.5s/3.6s/3.6s — the anchor,
-  // consistent with Phase-177's 85.3%) · groq qwen3.8-27b
-  // (383ms/0.7s/4.3s/3.6s) · gemini-flash-lite-latest
-  // (2.4s/4.4s/7.3s/4.3s) · gemini-3.1-flash-lite (381ms/1.4s/6.3s/8.4s)
-  // · gemini-3.5-flash-lite (3.3s/3.3s/7.5s/5.0s).
+  // AI-PROVIDERS-REPAIR-R2 3-round battery re-run (2026-12-20, runs
+  // #50677343288/#50677356668/#50679589098 — the FIRST run of the
+  // production-shaped T4): every survivor re-measured on the REAL P4
+  // review payload (1111-word draft, est 11,080, 6400 output window).
+  //
+  // groq/gpt-oss-120b — T1 447ms · T2 1.7s · T3 P2-class 4.6s/1571w all
+  // PASS (the anchor claim: the P2-class heavy writing call); the
+  // production-shaped T4 FAILED 3/3 DETERMINISTICALLY (1088/1088/940
+  // words < the 1111-word draft — a systematic shrink — plus H2 loss
+  // 6/7, 5/7, 6/7). The pre-R2 "T4 3.6s pass" was an artifact of the
+  // retired 700-word miniature (gap 1) and is RETIRED with it — NO P4
+  // capability is claimed for groq (the R3 TPM guard drops every groq
+  // entry from a P4-shaped walk by arithmetic regardless).
+  // groq/qwen3.8-27b — T1+T2+T3 pass measured; T4 quota-blocked in the
+  // re-run (429 on both attempts, 86ms/194ms — quota is NEVER success):
+  // the T3-pass tail seat stands, heavy-class T4 evidence unmeasured.
+  // gemini/gemini-3.1-flash-lite — THE production-shape survivor: T4
+  // 3/3 PASS (6.7s/6.4s/5.6s — the ONLY model with a consistently
+  // completed review that preserves length + H2 sequence + FAQ).
+  // gemini/gemini-flash-lite-latest — T4 1/3 (R1 pass 5.1s · R2
+  // unparseable review JSON · R3 length shrink 1076 < 1111).
+  // gemini/gemini-3.5-flash-lite — T4 1/3 (two length shrinks 1091/
+  // 1032 < 1111): stays off the heavy chain (kept for the vision
+  // ladder, whose payload class it still measures).
   //
   // Honest exclusions (measured, 2026-12-20): nvidia/qwen4-35b-a3b
   // passed all four BUT at 76s/225s/125s latencies — over every
@@ -3567,19 +3585,27 @@ export const INTERLEAVED_STRONGEST_CHAIN: AIChainEntry[] = [
   // fast path (a 429 fails over to the gemini tail) — the dual-key pool
   // carries the light-task budget.
   { provider: "groq", model: "openai/gpt-oss-120b" },
-  // ^ the measured anchor — every task class passes, fastest latencies
-  // of the full-pass set; per-model TPD 429s cool ONLY this model (the
-  // 2026-12-20 scope fix — the sibling buckets stay live).
+  // ^ the measured T1+T2+T3 anchor (P2-class heavy writing — the
+  // production-shaped T4 is a measured 3/3 FAIL for it, see above);
+  // per-model TPD 429s cool ONLY this model (the 2026-12-20 scope fix —
+  // the sibling buckets stay live).
   // INF-4 tail entry #1 (27B — small-model degradation slot; measured
-  // all-4 pass — availability proven, the quality tier stays a judgment).
+  // T1+T2+T3 pass; T4 quota-blocked this window — availability proven,
+  // the quality tier stays a judgment).
   { provider: "groq", model: "qwen/qwen3.8-27b", tier: "tail" },
-  // The gemini tails — the measured lite families (each bills its OWN
-  // free-tier bucket; 20 req/day per model on flash — a 503/429 on one
-  // falls through to the next). INF-4 tail entry #2.
-  { provider: "gemini", model: "gemini-flash-lite-latest", tier: "tail" },
-  // INF-4 tail entry #3 — the cross-family last resort (T1 381ms — the
-  // fastest gemini measured today).
+  // The gemini tails — the measured lite families, RE-RANKED by the
+  // 3-round production-shaped T4 (each bills its OWN free-tier bucket;
+  // a 503/429 on one falls through to the next). INF-4 tail entry #2 —
+  // THE 3/3 production-shape survivor (the only consistent completed
+  // review): rides FIRST among the gemini tails, ahead of its sibling
+  // that answered 1/3 — the measured re-ranking law applied inside the
+  // same provider (161.2, no catalog presence or historical latency
+  // outranks a battery verdict).
   { provider: "gemini", model: "gemini-3.1-flash-lite", tier: "tail" },
+  // INF-4 tail entry #3 — the cross-family last resort (T4 1/3 on the
+  // production shape: R1 pass, R2 unparseable JSON, R3 length shrink —
+  // demoted below its 3/3 sibling by the same measured law).
+  { provider: "gemini", model: "gemini-flash-lite-latest", tier: "tail" },
 ];
 
 /** Alternating-lead rotation counter (see callFreeAIFallbackChain below). */

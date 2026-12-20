@@ -402,8 +402,8 @@ describe("ت3 — specialization canaries (structural laws)", () => {
     // while the guard excludes it (the R2 gap-3 contradiction fix).
     const review = AI_FUNCTION_REGISTRY["blog:review"];
     expect(review.ladder.map((e) => `${e.provider}/${e.model}`)).toEqual([
-      "gemini/gemini-flash-lite-latest",
       "gemini/gemini-3.1-flash-lite",
+      "gemini/gemini-flash-lite-latest",
     ]);
     expect(review.ladder.some((e) => e.provider === "groq")).toBe(false);
     const engineModels = INTERLEAVED_STRONGEST_CHAIN.map((e) => `${e.provider}/${e.model}`);

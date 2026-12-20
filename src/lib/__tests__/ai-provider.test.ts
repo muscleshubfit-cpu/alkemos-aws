@@ -239,7 +239,7 @@ describe("Phase 177 — dead-model purge (14-day live audit, owner order «ال�
       }
     });
 
-    it("GEMINI-FIRST CANCELLED (Phase 5-A) + AI-PROVIDERS-REPAIR-R2 (2026-12-21) — gemini rides the measured LITE tails; the heavy head is the measured all-pass set (groq anchor first)", () => {
+    it("GEMINI-FIRST CANCELLED (Phase 5-A) + AI-PROVIDERS-REPAIR-R2 (2026-12-21) — gemini rides the measured LITE tails (3.1-lite FIRST: the 3/3 production-shape T4 survivor); the heavy head is the measured T1-T3 set (groq anchor first)", () => {
       // R2 (gap 2): the OpenRouter super-vl lead is GONE from the heavy
       // chain — its measured state is T1+T2 pass ONLY (T3 429'd the
       // free-tier daily cap, T4 untested): no heavy-class evidence, no
@@ -248,7 +248,7 @@ describe("Phase 177 — dead-model purge (14-day live audit, owner order «ال�
       expect(INTERLEAVED_STRONGEST_CHAIN[0].model).toBe("openai/gpt-oss-120b");
       const last = INTERLEAVED_STRONGEST_CHAIN[INTERLEAVED_STRONGEST_CHAIN.length - 1];
       expect(last.provider).toBe("gemini");
-      expect(last.model).toBe("gemini-3.1-flash-lite");
+      expect(last.model).toBe("gemini-flash-lite-latest");
       // ZERO forced priority anywhere: gemini only rides the TAILS (the
       // measured lite families — exactly two, both last).
       expect(INTERLEAVED_STRONGEST_CHAIN.filter((e) => e.provider === "gemini")).toHaveLength(2);
@@ -257,14 +257,14 @@ describe("Phase 177 — dead-model purge (14-day live audit, owner order «ال�
       expect(INTERLEAVED_STRONGEST_CHAIN.some((e) => e.provider === "openrouter")).toBe(false);
     });
 
-    it("AI-PROVIDERS-REPAIR-R2 (2026-12-21, gap 2): nvidia/nemotron-3.5-super-vl:free is NOT in the heavy chain — it failed T3 (quota) and was never tested in T4; the measured gpt-oss anchor (85.3% live, all-four battery pass) leads", () => {
+    it("AI-PROVIDERS-REPAIR-R2 (2026-12-21, gap 2): nvidia/nemotron-3.5-super-vl:free is NOT in the heavy chain — it failed T3 (quota) and was never tested in T4; the measured gpt-oss anchor (85.3% live, T1+T2+T3 battery pass) leads", () => {
       expect(
         INTERLEAVED_STRONGEST_CHAIN.some((e) => e.model === "nvidia/nemotron-3.5-super-vl:free"),
       ).toBe(false);
       expect(INTERLEAVED_STRONGEST_CHAIN[0].model).toBe("openai/gpt-oss-120b");
     });
 
-    it("best live performer sits in slot 2 (groq/qwen3.8-27b tail — measured all-pass)", () => {
+    it("best live performer sits in slot 2 (groq/qwen3.8-27b tail — measured T1+T2+T3 pass)", () => {
       expect(INTERLEAVED_STRONGEST_CHAIN[1].provider).toBe("groq");
       expect(INTERLEAVED_STRONGEST_CHAIN[1].model).toBe("qwen/qwen3.8-27b");
     });

@@ -161,7 +161,7 @@ describe("AI-PROVIDERS-REPAIR-R2 — P4 guard + independent-provider transition"
     // DIFFERENT provider than every attempted entry, and both groq
     // models were really attempted first (the honest failures).
     expect(out.provider).toBe("gemini");
-    expect(out.model).toBe("gemini-flash-lite-latest");
+    expect(out.model).toBe("gemini-3.1-flash-lite"); // the 3/3 production-shape T4 survivor — first gemini tail since the R2 battery re-ranking
     expect(groqCalls()).toBe(2); // both groq entries honestly attempted
     expect(geminiCalls()).toBe(1); // the independent provider answered
   });
@@ -187,13 +187,13 @@ describe("AI-PROVIDERS-REPAIR-R2 — P4 guard + independent-provider transition"
     expect(geminiCalls()).toBeGreaterThanOrEqual(1);
   });
 
-  it("CHAIN-CONTENT PIN: the measured heavy chain holds no openrouter entry and the guard constants stayed law (the R2 state the canaries above walk)", async () => {
+  it("CHAIN-CONTENT PIN: the measured heavy chain holds no openrouter entry and the guard constants stayed law (the R2 battery re-ranked gemini tails — 3.1-lite 3/3 ahead of flash-lite-latest 1/3)", async () => {
     const { INTERLEAVED_STRONGEST_CHAIN } = await import("@/lib/ai-provider");
     expect(INTERLEAVED_STRONGEST_CHAIN.map((e) => `${e.provider}/${e.model}`)).toEqual([
       "groq/openai/gpt-oss-120b",
       "groq/qwen/qwen3.8-27b",
-      "gemini/gemini-flash-lite-latest",
       "gemini/gemini-3.1-flash-lite",
+      "gemini/gemini-flash-lite-latest",
     ]);
   });
 });

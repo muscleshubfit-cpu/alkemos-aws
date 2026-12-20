@@ -203,7 +203,7 @@ const ROTATED_LEADS: AILadderEntry[] = [
     role: "lead-rotated",
     evidence: {
       source:
-        "AI-PROVIDERS-REPAIR battery rounds 1+3: ALL FOUR task classes pass (T1 374ms · T2 1.5s · T3 P2 3.6s/1005w · T4 P4 3.6s/6-6 headings) — consistent with PHASE-177's 85.3% live survival. R2 note (2026-12-21): the T4 pass predates the production-shaped T4 (battery now measures the real ~10.4-11.1k-est review payload — re-verify on the next run); groq stays excluded from P4 itself by the engine's R3 TPM guard regardless",
+        "AI-PROVIDERS-REPAIR battery rounds 1+3: T1 374ms · T2 1.5s · T3 P2 3.6s/1005w pass — consistent with PHASE-177's 85.3% live survival. R2 re-run (2026-12-20, runs #50677343288/#50677356668/#50679589098 — production-shaped T4): T1+T2+T3 pass again (447ms/1.7s/4.6s/1571w) but T4 FAILED 3/3 deterministically (1088/1088/940 words < the 1111-word draft + H2 loss 6/7·5/7·6/7) — the old mini-shape T4 pass is RETIRED (gap 1); the anchor claim is the P2-class heavy writing call only, and groq stays excluded from P4 by the engine's R3 TPM guard regardless",
       status: "measured",
     },
   },
@@ -213,7 +213,7 @@ const ROTATED_LEADS: AILadderEntry[] = [
     role: "lead-rotated",
     evidence: {
       source:
-        "AI-PROVIDERS-REPAIR battery round 3: all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — the measured lite family replaces the 429-ing/hanging flash families. R2 note (2026-12-21): the T4 pass predates the production-shaped T4 — re-verify on the next battery run",
+        "AI-PROVIDERS-REPAIR battery round 3: T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w pass under the old (too-small) T4 shape. R2 re-run (production-shaped T4, 3 rounds): T1+T2+T3 pass but T4 1/3 (R1 pass 5.1s · R2 unparseable review JSON · R3 length shrink 1076 < 1111) — DEMOTED below gemini-3.1-flash-lite (3/3) in the strongest chain's gemini tails by the measured re-ranking law",
       status: "measured",
     },
   },
@@ -225,7 +225,7 @@ const GEMINI_TAIL: AILadderEntry = {
   role: "tail",
   evidence: {
     source:
-      "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass, T1 381ms — the fastest gemini measured; own free-tier bucket (the 2026-10-18→24 24.4%-availability gemini-3.5-flash is retired from the tails after its 20/day quota + 22-45s hangs measured in the same battery)",
+      "AI-PROVIDERS-REPAIR battery round 3: all-four pass under the old shape, T1 381ms — the fastest gemini measured; own free-tier bucket. R2 re-run (production-shaped T4, 3 rounds #50677343288/#50677356668/#50679589098): T4 3/3 PASS (6.7s/6.4s/5.6s) — THE only consistent production-shape survivor (completed review + length + H2 sequence + FAQ on every draw); PROMOTED to the first gemini tail and the blog:review fixed-lead by the measured re-ranking law",
     status: "measured",
   },
 };
@@ -249,7 +249,7 @@ const FAST_CHAIN_LADDER: AILadderEntry[] = [
     model: "openai/gpt-oss-120b",
     evidence: {
       source:
-        "PHASE-177 quality slot + AI-PROVIDERS-REPAIR battery rounds 1+3: all-four pass, fastest latencies of the full-pass set",
+        "PHASE-177 quality slot + AI-PROVIDERS-REPAIR battery rounds 1+3: T1+T2+T3 pass with the fastest latencies (the FAST chain is the light path — T4-class heavy evidence is not its riding requirement)",
       status: "measured",
     },
   },
@@ -553,7 +553,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         role: "fixed-lead",
         evidence: {
           source:
-            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — still the ONLY free vision transport (groq scout 404 · openrouter :free 404, the F2-ج live frame)",
+            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6 under the OLD too-small T4 shape; the R2 production-shaped T4 re-run measured it 1/3 — a TEXT-class verdict that does not touch its vision evidence) — still the ONLY free vision transport (groq scout 404 · openrouter :free 404, the F2-ج live frame)",
           status: "measured",
         },
       },
@@ -562,7 +562,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         model: "gemini-3.1-flash-lite",
         evidence: {
           source:
-            "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — own free-tier bucket (GEMINI_GROUNDED_MODELS precedent: a 503 on one family falls through to the next)",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — own free-tier bucket (GEMINI_GROUNDED_MODELS precedent: a 503 on one family falls through to the next). R2 re-run: the production-shaped T4 survivor 3/3 — the strongest TEXT verdict of the vision families",
           status: "measured",
         },
       },
@@ -572,7 +572,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         role: "tail",
         evidence: {
           source:
-            "AI-PROVIDERS-REPAIR battery round 3: all-four pass (3.3s/3.3s/7.5s/5.0s) — the third lite-family last resort",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass (3.3s/3.3s/7.5s/5.0s under the old T4 shape; the R2 production-shaped re-run measured it 1/3 — a TEXT-class verdict) — the third lite-family last resort",
           status: "measured",
         },
       },
@@ -649,7 +649,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         role: "fixed-lead",
         evidence: {
           source:
-            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6) — still the ONLY free vision transport (groq scout 404 · openrouter :free 404, the F2-ج live frame)",
+            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass (T1 2.4s · T2 4.4s ar=1.0 · T3 7.3s/1444w · T4 4.3s/6-6 under the OLD too-small T4 shape; the R2 production-shaped T4 re-run measured it 1/3 — a TEXT-class verdict that does not touch its vision evidence) — still the ONLY free vision transport (groq scout 404 · openrouter :free 404, the F2-ج live frame)",
           status: "measured",
         },
       },
@@ -658,7 +658,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         model: "gemini-3.1-flash-lite",
         evidence: {
           source:
-            "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — own free-tier bucket (GEMINI_GROUNDED_MODELS precedent: a 503 on one family falls through to the next)",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — own free-tier bucket (GEMINI_GROUNDED_MODELS precedent: a 503 on one family falls through to the next). R2 re-run: the production-shaped T4 survivor 3/3 — the strongest TEXT verdict of the vision families",
           status: "measured",
         },
       },
@@ -668,7 +668,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
         role: "tail",
         evidence: {
           source:
-            "AI-PROVIDERS-REPAIR battery round 3: all-four pass (3.3s/3.3s/7.5s/5.0s) — the third lite-family last resort",
+            "AI-PROVIDERS-REPAIR battery round 3: all-four pass (3.3s/3.3s/7.5s/5.0s under the old T4 shape; the R2 production-shaped re-run measured it 1/3 — a TEXT-class verdict) — the third lite-family last resort",
           status: "measured",
         },
       },
@@ -933,21 +933,21 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     ladder: [
       {
         provider: "gemini",
-        model: "gemini-flash-lite-latest",
+        model: "gemini-3.1-flash-lite",
         role: "fixed-lead",
         evidence: {
           source:
-            "AI-PROVIDERS-REPAIR battery round 3 (run #50650563761): all-four pass — T4 4.3s/6-6 headings under the OLD (too-small) T4 shape. R2 (2026-12-21): the battery's T4 now measures the REAL production review payload (~10.4-11.1k est, strict-JSON articleMd, length contract) — this lead must RE-VERIFY on that shape before any P4 success claim; the strongest chain's only groq tail entries are guard-excluded for this call",
+            "AI-PROVIDERS-REPAIR-R2 3-round production-shaped battery re-run (runs #50677343288/#50677356668/#50679589098): T4 3/3 PASS (6.7s/6.4s/5.6s — the ONLY model with a consistently completed review that preserves the length contract, the H2 sequence and the FAQ on EVERY draw) — PROMOTED to the fixed-lead by the measured re-ranking law (its sibling flash-lite-latest answered 1/3); own free-tier bucket (a 503/429 here falls through to the tail)",
           status: "measured",
         },
       },
       {
         provider: "gemini",
-        model: "gemini-3.1-flash-lite",
+        model: "gemini-flash-lite-latest",
         role: "tail",
         evidence: {
           source:
-          "AI-PROVIDERS-REPAIR battery round 3: all-four pass, T1 381ms — the fastest gemini measured; own free-tier bucket (a 503/429 on the lead falls through here). Same R2 note: re-verify on the production-shaped T4",
+          "AI-PROVIDERS-REPAIR-R2 3-round production-shaped battery re-run: T4 1/3 (R1 pass 5.1s · R2 unparseable review JSON · R3 length shrink 1076 < 1111) — DEMOTED from the fixed-lead to the tail by the measured re-ranking law; own free-tier bucket independent of the lead's",
           status: "measured",
         },
       },
@@ -976,6 +976,14 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       // BLOG-PROVIDER-FAILOVER 2026-10-16: 110s→150s + budget 480s→600s
       // (run 38851515578 — every non-gemini entry aborted at 110s on the
       // ~11.8k-token payload).
+      // R2 BATTERY OUTCOME (3 rounds, production shape — runs
+      // #50677343288/#50677356668/#50679589098): NO independent provider
+      // passed the production-shaped T4 (groq gpt-oss-120b 0/3
+      // deterministic shrink · gpt-oss-20b 2/3 with a structure fail ·
+      // qwen3.8-27b quota-blocked · every OR :free re-probe 429 · every
+      // NIM model over budget) — the measured P4 set stays gemini-only
+      // and the independent-provider P4 failover stays PENDING that
+      // future evidence (never claimed before measured).
       timeoutMs: 150_000,
       maxModels: 4,
       budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",
@@ -985,10 +993,10 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     entry: { surface: "gha-workflow", trigger: "pipeline P4 review/enhance (+ repair directives)" },
     knobs: ["AI_CHAIN_TOTAL_BUDGET_MS", "GROQ_MAX_TOKENS_CLAMP"],
     doc: {
-      since: "PHASE 177 (4 models) · 2026-10-16 (150s/600s) · AI-PROVIDERS-REPAIR-R2 2026-12-21 (guard-consistent explicit ladder)",
+      since: "PHASE 177 (4 models) · 2026-10-16 (150s/600s) · AI-PROVIDERS-REPAIR-R2 2026-12-21 (guard-consistent explicit ladder; 3-round production-shaped battery re-ranked the lead to gemini-3.1-flash-lite 3/3)",
       rationale:
         "P4 review — full-draft payload, deep walk 4, real CoT window. The ladder lists ONLY guard-eligible entries (gemini lite ×2): groq is dropped by the R3 TPM guard at this payload size (est 10.4-11.1k > 7.2k window; clamp below the 3800 floor), openrouter/nvidia carry no measured P4-capable entry — an independent-provider P4 fallback is pending the next battery's production-shaped T4 evidence (never claimed before measured).",
-      evidence: "blog-pipeline.ts:1010 option block (audit §3-ب row 6) · blog-p4-review-contract.ts (the shared prompt the battery now measures) · battery run #50650563761 (T4 under the old shape — re-verify)",
+      evidence: "blog-pipeline.ts:1010 option block (audit §3-ب row 6) · blog-p4-review-contract.ts (the shared prompt the battery measures) · battery runs #50677343288/#50677356668/#50679589098 (production-shaped T4, 3 rounds: 3.1-lite 3/3 · flash-lite-latest 1/3)",
     },
   },
 
