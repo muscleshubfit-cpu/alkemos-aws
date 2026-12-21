@@ -36,12 +36,16 @@ jobs:
             APP_PID=$(pm2 pid alkemos 2>/dev/null | tail -1)
             echo "pm2 alkemos pid: $APP_PID"
             if [ -n "$APP_PID" ] && [ "$APP_PID" != "0" ]; then
-              RUN_KEYS=$(tr '\0' '\n' < /proc/$APP_PID/environ 2>/dev/null | cut -d= -f1 | grep -E '^(GEMINI_API_KEY|GEMINI_MODEL|OPENROUTER_API|OPENROUTER_API_KEY|GROQ_API_KEY|NVIDIA_API_KEY|BREVO_API_KEY|SUPABASE_SERVICE_ROLE_KEY)$' | paste -sd, -)
+              RUN_KEYS=$(tr '\0' '\n' < /proc/$APP_PID/environ 2>/dev/null | cut -d= -f1 | grep -E '^(GEMINI_API_KEY|GEMINI_MODEL|OPENROUTER_API|OPENROUTER_API_KEY|GROQ_API_KEY|GROQ_API_KEY_2|GROQ_API_KEY_3|NVIDIA_API_KEY|BREVO_API_KEY|SUPABASE_SERVICE_ROLE_KEY)$' | paste -sd, -)
               echo "running-process AI env keys: $RUN_KEYS"
               case "$RUN_KEYS" in
                 *GEMINI_API_KEY*|*OPENROUTER_API*|*GROQ_API_KEY*|*NVIDIA_API_KEY*) ok "running process holds AI provider keys" ;;
                 *) bad "running process has NO AI provider keys" ;;
               esac
+              # GROQ DUAL-KEY POOL (2026-12-21): report which groq pool slots
+              # the running process holds (names only — the engine rotates
+              # across GROQ_API_KEY/_2/_3 per its pool law).
+              echo "groq pool slots in the running process: $(echo "$RUN_KEYS" | tr ',' '\n' | grep -E '^GROQ_API_KEY' | paste -sd, -)"
             else
               bad "pm2 app alkemos not running"
             fi

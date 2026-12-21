@@ -143,6 +143,8 @@ jobs:
       OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+      GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
 
       # ── EXA SEARCH ARM (PHASE 5-B, owner order 2026-10-31 «دمج وتفعيل

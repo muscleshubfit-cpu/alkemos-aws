@@ -1,0 +1,134 @@
+# ops-ai-keys-audit.yml — AI provider SECRETS audit (fingerprints + free
+# validity probes + the Groq dual-key engine live test).
+#
+# GROQ DUAL-KEY POOL (owner order 2026-12-21 — «أضف دعمًا لمفتاحي Groq مع
+# الاحتفاظ بالمفتاحين منفصلين… لا تعرض قيم المفاتيح في السجلات أو
+# التقارير»): the audited answer to "WHICH key sits in which secret slot,
+# are both valid, and can the app actually USE both". Layer discipline
+# (the audit's five-layer status law):
+#   • FINGERPRINTS: length + sha256-16 prefix per slot — a one-way digest,
+#     NEVER the value (comparable against a locally-computed digest of a
+#     known key to identify which key a slot holds).
+#   • VALIDITY: free zero-credit endpoints only — Groq GET /models,
+#     OpenRouter GET /auth/key, NVIDIA GET /models, Gemini GET /models,
+#     Mistral GET /models, Cloudflare GET /ai/models. Tavily/Exa have no
+#     free check endpoint (both search-credit meters) — fingerprint layer
+#     only, their live measurements live in the phase-3 battery records.
+#   • ENGINE TEST (dispatch input): scripts/ai-providers/groq-dual-key-
+#     verify.mts — real tiny calls through the app's OWN engine per key +
+#     the poisoned-primary failover walk (GROQ_DUAL battery precedent).
+#
+# SAFETY LAWS (aws-ai-test / model-battery precedent):
+#   - workflow_dispatch ONLY from main + push on the tooling branch
+#     (ai/groq-dual-keys) for the pre-merge first read — never scheduled.
+#   - REAL calls, EXISTING free-tier secrets, NO code changes, NO deploy.
+#   - Never a secret VALUE in any log line (fingerprints + masked names
+#     only); never full content (≤60 chars of a tiny reply).
+name: ops-ai-keys-audit
+on:
+  workflow_dispatch:
+    inputs:
+      engine_test:
+        description: "Also run the Groq dual-key engine live test (groq-dual-key-verify.mts)"
+        type: boolean
+        default: true
+  push:
+    branches: [ai/groq-dual-keys]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-ai-keys-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: fingerprints + free validity probes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+      GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+      OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+      EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+    steps:
+      - name: Layer 1 — key fingerprints (length + sha256 prefix, values never printed)
+        run: |
+          set -u
+          echo "== slots: NOT_SET or len + sha256-16 =="
+          for name in GROQ_API_KEY GROQ_API_KEY_2 GROQ_API_KEY_3 OPENROUTER_API OPENROUTER_API_KEY NVIDIA_API_KEY GEMINI_API_KEY MISTRAL_API_KEY CLOUDFLARE_AI_TOKEN TAVILY_API_KEY EXA_API_KEY; do
+            v="${!name}"
+            if [ -z "$v" ]; then echo "$name: NOT_SET"; else echo "$name: len=${#v} sha256:$(printf %s "$v" | sha256sum | cut -c1-16)"; fi
+          done
+
+      - name: Layer 2 — free validity probes (zero credit)
+        run: |
+          set -u
+          echo "== Groq slots: GET /openai/v1/models (free) =="
+          for name in GROQ_API_KEY GROQ_API_KEY_2 GROQ_API_KEY_3; do
+            v="${!name}"; [ -z "$v" ] && continue
+            code=$(curl -s -o /tmp/groq_models.json -w '%{http_code}' -H "Authorization: Bearer $v" https://api.groq.com/openai/v1/models)
+            count=$(jq -r '.data | length' /tmp/groq_models.json 2>/dev/null || echo 0)
+            echo "$name: HTTP $code · models=$count"
+          done
+          echo "== OpenRouter slots: GET /api/v1/auth/key (free — label + tier + usage only) =="
+          for name in OPENROUTER_API OPENROUTER_API_KEY; do
+            v="${!name}"; [ -z "$v" ] && continue
+            code=$(curl -s -o /tmp/or_key.json -w '%{http_code}' -H "Authorization: Bearer $v" https://openrouter.ai/api/v1/auth/key)
+            if [ "$code" = "200" ]; then
+              echo "$name: HTTP $code · label=$(jq -r '.data.label' /tmp/or_key.json) · usage=$(jq -c '.data.usage' /tmp/or_key.json) · limit=$(jq -c '.data.limit' /tmp/or_key.json 2>/dev/null || echo null)"
+            else
+              echo "$name: HTTP $code (invalid/blocked)"
+            fi
+          done
+          echo "== NVIDIA: GET /v1/models (free) =="
+          if [ -n "$NVIDIA_API_KEY" ]; then
+            code=$(curl -s -o /tmp/nv_models.json -w '%{http_code}' -H "Authorization: Bearer $NVIDIA_API_KEY" https://integrate.api.nvidia.com/v1/models)
+            echo "NVIDIA_API_KEY: HTTP $code · models=$(jq -r '.data | length' /tmp/nv_models.json 2>/dev/null || echo 0)"
+          fi
+          echo "== Gemini: GET /v1beta/models (free) =="
+          if [ -n "$GEMINI_API_KEY" ]; then
+            code=$(curl -s -o /tmp/gem_models.json -w '%{http_code}' "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=$GEMINI_API_KEY")
+            echo "GEMINI_API_KEY: HTTP $code · first=$(jq -r '.models[0].name' /tmp/gem_models.json 2>/dev/null || echo n/a)"
+          fi
+          echo "== Mistral: GET /v1/models (free) =="
+          if [ -n "$MISTRAL_API_KEY" ]; then
+            code=$(curl -s -o /tmp/ms_models.json -w '%{http_code}' -H "Authorization: Bearer $MISTRAL_API_KEY" https://api.mistral.ai/v1/models)
+            echo "MISTRAL_API_KEY: HTTP $code · models=$(jq -r '.data | length' /tmp/ms_models.json 2>/dev/null || echo 0)"
+          fi
+          echo "== Cloudflare Workers AI: GET /accounts/{id}/ai/models (free) =="
+          if [ -n "$CLOUDFLARE_AI_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            code=$(curl -s -o /tmp/cf_models.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_AI_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/models?per_page=1")
+            echo "CLOUDFLARE_AI_TOKEN: HTTP $code · total_models=$(jq -r '.result_info.total_count' /tmp/cf_models.json 2>/dev/null || echo n/a)"
+          fi
+          echo "== Tavily / Exa: no free check endpoint exists (search-credit meters) — fingerprint layer only =="
+
+  groq-engine-test:
+    name: groq dual-key engine live test
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.engine_test != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+      GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 — pinned 2026-10-10 audit
+        with:
+          node-version: 22
+
+      - name: Run groq-dual-key-verify (real engine calls, free tier only)
+        run: |
+          npx --yes tsx@4 scripts/ai-providers/groq-dual-key-verify.mts

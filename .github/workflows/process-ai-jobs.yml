@@ -94,6 +94,8 @@ jobs:
       OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+      GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
       # THIRD PROVIDER (2026-09-09 owner addition): NVIDIA NIM joins the
       # fallback-chain key bundle (integrate.api.nvidia.com, nvapi- keys).
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}

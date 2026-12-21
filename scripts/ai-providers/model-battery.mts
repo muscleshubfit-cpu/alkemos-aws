@@ -54,9 +54,11 @@
  *     harness-level failure (no results produced).
  *
  * Usage: npx tsx scripts/ai-providers/model-battery.mts
- * Env: OPENROUTER_API (or OPENROUTER_API_KEY) · GROQ_API_KEY ·
- *      NVIDIA_API_KEY · GEMINI_API_KEY — all optional (absent provider =
- *     honest «not configured», never an error).
+ * Env: OPENROUTER_API (or OPENROUTER_API_KEY) · GROQ_API_KEY
+ *      (+ optional pool slots GROQ_API_KEY_2/_3 — the battery measures the
+ *      primary; Groq quota buckets are per-ORG×model so a same-org sibling
+ *      measures identically) · NVIDIA_API_KEY · GEMINI_API_KEY — all
+ *      optional (absent provider = honest «not configured», never an error).
  *      COMPLETE-EXAM extension (AI-PROVIDERS-COMPLETE-EXAM 2026-12-21,
  *      owner order «استكمل الفحص الشامل لجميع مزودي ونماذج الذكاء
  *      الاصطناعي الموجودة بالفعل في المشروع … وليس فقط النماذج الموجودة

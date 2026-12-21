@@ -146,10 +146,15 @@ in the data-only registry `src/lib/ai-registry.ts` (dispatched via
 `src/lib/ai-router.ts`).
 
 - Stored as server-side env vars only: `OPENROUTER_API` (alias
-  `OPENROUTER_API_KEY` accepted), `GROQ_API_KEY`, `NVIDIA_API_KEY`,
-  `GEMINI_API_KEY` (single optional tail key — a second Gemini key is
-  retired permanently; no code path reads one), `TAVILY_API_KEY`,
-  `EXA_API_KEY`, `CLOUDFLARE_AI_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`.
+  `OPENROUTER_API_KEY` accepted), `GROQ_API_KEY` (primary slot) plus
+  optional pool slots `GROQ_API_KEY_2`/`GROQ_API_KEY_3` (owner order
+  2026-12-21 — the chain rotates round-robin across every configured
+  Groq key and switches account mid-walk on auth/quota failures; an
+  auth-class failure cools only the offending key, never the sibling),
+  `NVIDIA_API_KEY`, `GEMINI_API_KEY` (single optional tail key — a second
+  Gemini key is retired permanently; no code path reads one),
+  `TAVILY_API_KEY`, `EXA_API_KEY`, `CLOUDFLARE_AI_TOKEN` +
+  `CLOUDFLARE_ACCOUNT_ID`.
 - **Gemini** rides a native adapter inside `src/lib/ai-provider.ts`
   (`x-goog-api-key` header; the Gemini SDK stays banned). A gemini
   entry is a TAIL slot of both chains (skipped keyless without

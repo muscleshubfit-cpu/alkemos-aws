@@ -204,7 +204,37 @@ export function getOpenRouterKeys(): string[] {
 }
 
 export function getGroqKey(): string {
-  return process.env.GROQ_API_KEY || "";
+  return getGroqKeys()[0] ?? "";
+}
+
+/**
+ * GROQ DUAL-KEY POOL (owner order 2026-12-21 — «أضف دعمًا لمفتاحي Groq مع
+ * الاحتفاظ بالمفتاحين منفصلين»): the owner supplied a SECOND Groq API key
+ * alongside the long-lived primary. GROQ_API_KEY = key #1 (primary, the
+ * pre-existing production secret — never rewritten by this change),
+ * GROQ_API_KEY_2 = key #2, GROQ_API_KEY_3 = optional third slot (unused
+ * today, supported so a future key never needs an engine change).
+ *
+ * The chain walk rides the SAME dual-key pool law as OpenRouter's
+ * (getOpenRouterKeys, 2026-08-27): round-robin distribution across calls
+ * (the free-tier TPM/TPD windows are shared instead of burned on one key),
+ * and an in-walk account switch on auth/quota-class failures. An AUTH-class
+ * failure (401/403/invalid key) names ONE key, not the account family —
+ * with >1 key configured it cools only the offending key (the
+ * `chain:groq:key#N` scope), never the sibling. Groq quota buckets are
+ * per-ORG×model, so 429/402 keeps the pre-existing provider/model scope
+ * law unchanged (a sibling key from the SAME org shares the bucket — the
+ * pool adds resilience and switching, it cannot out-run an org-wide
+ * ceiling; two keys from two SEPARATE orgs do stack).
+ */
+export function getGroqKeys(): string[] {
+  const raw = [
+    process.env.GROQ_API_KEY,
+    process.env.GROQ_API_KEY_2,
+    process.env.GROQ_API_KEY_3,
+  ];
+  const keys = raw.filter((k): k is string => typeof k === "string" && k.trim().length > 0);
+  return [...new Set(keys)];
 }
 
 /**
@@ -2420,6 +2450,14 @@ function groq429PerMinuteClass(text: string): boolean {
   );
 }
 
+/** GROQ DUAL-KEY POOL (2026-12-21): AUTH-class failures that name ONE KEY
+ *  (not the org family) — an invalid/revoked key answers 401/403 while its
+ *  sibling stays healthy. Consulted by the chain walk's cooldown scoping:
+ *  with >1 Groq key the mark lands on chain:groq:key#N instead of the whole
+ *  provider. Never matched against quota 429 wording (org-wide truth). */
+const GROQ_AUTH_KEY_CLASS_RE =
+  /\b(401|403)\b|invalid[ _-]?api[ _-]?key|unauthorized|forbidden|revoked|suspended/i;
+
 const sleep = (ms: number): Promise<void> =>
   new Promise((res) => setTimeout(res, ms));
 
@@ -3612,6 +3650,9 @@ export const INTERLEAVED_STRONGEST_CHAIN: AIChainEntry[] = [
 let chainCallSeq = 0;
 /** Round-robin cursor across configured OpenRouter accounts (dual-key pool). */
 let orKeyCursor = 0;
+/** Round-robin cursor across configured Groq keys (dual-key pool —
+ *  the orKeyCursor precedent, GROQ-DUAL-KEY-POOL 2026-12-21). */
+let groqKeyCursor = 0;
 
 /** TEST-ONLY seam (the ai-provider-cooldown `__resetCooldownForTests`
  *  precedent, added PHASE 5-A): resets the 3-way lead-rotation counter so
@@ -3622,6 +3663,7 @@ let orKeyCursor = 0;
 export function __resetChainRotationForTests(): void {
   chainCallSeq = 0;
   orKeyCursor = 0;
+  groqKeyCursor = 0;
 }
 
 /**
@@ -3762,7 +3804,10 @@ export async function callFreeAIFallbackChain(
     "[ai-fallback-chain]" + (options.tag ? ` [${options.tag}]` : "");
 
   const openrouterKeys = getOpenRouterKeys();
-  const groqKey = getGroqKey();
+  // GROQ DUAL-KEY POOL (2026-12-21): the walk rotates across every
+  // configured Groq key (the orKeys precedent); groqKeys.length replaces
+  // the old single-key presence check everywhere below.
+  const groqKeys = getGroqKeys();
   const nvidiaKey = getNvidiaKey();
   const geminiKey = getGeminiKey();
   const cfToken = getCloudflareAiToken();
@@ -3771,7 +3816,7 @@ export async function callFreeAIFallbackChain(
 
   if (
     openrouterKeys.length === 0 &&
-    !groqKey &&
+    groqKeys.length === 0 &&
     !nvidiaKey &&
     !geminiKey &&
     !cfConfigured
@@ -3864,7 +3909,7 @@ export async function callFreeAIFallbackChain(
       leadProvider === "openrouter"
         ? openrouterKeys.length > 0
         : leadProvider === "groq"
-          ? !!groqKey && !skipGroq
+          ? groqKeys.length > 0 && !skipGroq
           : !!nvidiaKey;
     if (leadConfigured && leadProvider !== "openrouter") {
       const firstIdx = activeChain0.findIndex((e) => e.provider === leadProvider);
@@ -3877,7 +3922,7 @@ export async function callFreeAIFallbackChain(
       }
     }
     console.log(
-      `${LP} lead=${leadConfigured ? leadProvider : "openrouter(fallback)"} (call #${chainCallSeq}, orKeys=${openrouterKeys.length})`,
+      `${LP} lead=${leadConfigured ? leadProvider : "openrouter(fallback)"} (call #${chainCallSeq}, orKeys=${openrouterKeys.length}, groqKeys=${groqKeys.length})`,
     );
     if (skipGroq) activeChain0 = activeChain0.filter((e) => e.provider !== "groq");
     // R3: surviving groq entries carry their own clamped max_tokens; every
@@ -4039,12 +4084,34 @@ export async function callFreeAIFallbackChain(
     }
     // DUAL-KEY POOL rotation: round-robin across every configured OpenRouter
     // account so the ~50/day free ceiling is shared instead of burned on one.
+    // GROQ DUAL-KEY POOL (2026-12-21): the same rotation law for Groq —
+    // round-robin across the configured keys, and keys under a KEY-scoped
+    // auth cooldown (chain:groq:key#N — a dead/revoked key, never the
+    // sibling) are filtered out before the walk burns attempts on them.
     let candidateKeys: string[] = [];
     if (provider === "openrouter" && openrouterKeys.length > 0) {
       const first = openrouterKeys[orKeyCursor++ % openrouterKeys.length];
       candidateKeys = [first, ...openrouterKeys.filter((k) => k !== first)];
-    } else if (provider === "groq" && groqKey) {
-      candidateKeys = [groqKey];
+    } else if (provider === "groq" && groqKeys.length > 0) {
+      const first = groqKeys[groqKeyCursor++ % groqKeys.length];
+      const rotated = [first, ...groqKeys.filter((k) => k !== first)];
+      const cooledOut = rotated.filter(
+        (k) => cooldownState(`chain:groq:key#${groqKeys.indexOf(k) + 1}`),
+      );
+      if (cooledOut.length > 0) {
+        console.warn(
+          `${LP} groq key#${cooledOut.map((k) => groqKeys.indexOf(k) + 1).join(",#")} in auth-cooldown → skipped for ${model}`,
+        );
+      }
+      candidateKeys = rotated.filter(
+        (k) => !cooldownState(`chain:groq:key#${groqKeys.indexOf(k) + 1}`),
+      );
+      if (candidateKeys.length === 0) {
+        errors.push(
+          `groq/${model}: every configured key is in auth-cooldown — entry skipped, no call made`,
+        );
+        continue;
+      }
     } else if (provider === "nvidia" && nvidiaKey) {
       candidateKeys = [nvidiaKey];
     } else if (provider === "gemini" && geminiKey) {
@@ -4081,7 +4148,10 @@ export async function callFreeAIFallbackChain(
     // EMPTY-RESPONSE RETRY (2026-08-27): OpenRouter's free pool frequently
     // swallows a request and returns 200-with-empty-content; an immediate
     // identical retry very often succeeds. Retry each entry ONCE on empty.
-    for (const apiKey of candidateKeys) {
+    // GROQ DUAL-KEY POOL (2026-12-21): groq rides the SAME indexed loop —
+    // keyIdx feeds the key-scoped auth cooldown mark below.
+    for (let keyIdx = 0; keyIdx < candidateKeys.length; keyIdx++) {
+      const apiKey = candidateKeys[keyIdx];
       for (let attemptNo = 0; attemptNo < 2; attemptNo++) {
         // INF-2: the unified deadline — checked before EVERY attempt
         // (model walk, key switch, empty-retry). A breach stops the whole
@@ -4242,10 +4312,23 @@ export async function callFreeAIFallbackChain(
               provider === "groq" &&
               cls === "quota" &&
               /for model [`''][^`'" ]+[`'']/i.test(msg);
+            // GROQ DUAL-KEY POOL (2026-12-21): an AUTH-class failure (401/
+            // 403/invalid api key) names ONE KEY, not the account family —
+            // with >1 Groq key configured the mark is KEY-scoped
+            // (chain:groq:key#N, the candidateKeys filter consults it) so
+            // a dead/revoked key never freezes its healthy sibling. Quota
+            // 429/402 stays org-scoped as before (Groq buckets are per
+            // ORG×model — a same-org sibling shares them).
+            const groqKeyScopedAuth =
+              provider === "groq" &&
+              groqKeys.length > 1 &&
+              GROQ_AUTH_KEY_CLASS_RE.test(msg);
             const scope =
-              cls === "gone" || modelScopedQuota
-                ? `chain:${provider}:${model}`
-                : `chain:${provider}`;
+              groqKeyScopedAuth
+                ? `chain:groq:key#${groqKeys.indexOf(apiKey) + 1}`
+                : cls === "gone" || modelScopedQuota
+                  ? `chain:${provider}:${model}`
+                  : `chain:${provider}`;
             markCooldown(scope, `${cls}: ${provider}/${model}: ${msg.slice(0, 120)}`);
           }
           if (attemptStreamed) {
@@ -4266,12 +4349,13 @@ export async function callFreeAIFallbackChain(
         }
         break;
       }
-      // Only a quota/auth problem on OpenRouter justifies switching ACCOUNT;
-      // everything else falls through to the next model in the chain.
+      // Only a quota/auth problem on OpenRouter or Groq justifies switching
+      // ACCOUNT (the dual-key pools); everything else falls through to the
+      // next model in the chain.
       const lastErr = errors[errors.length - 1] || "";
-      if (!looksLikeQuota(lastErr) || provider !== "openrouter") break;
+      if (!looksLikeQuota(lastErr) || (provider !== "openrouter" && provider !== "groq")) break;
       if (!candidateKeys.some((k) => k !== apiKey)) break;
-      console.log(`${LP} quota/auth error → switching OpenRouter account for ${model}`);
+      console.log(`${LP} quota/auth error → switching ${provider === "groq" ? "Groq" : "OpenRouter"} key/account for ${model}`);
     }
   }
 
@@ -4281,7 +4365,7 @@ export async function callFreeAIFallbackChain(
     `[ai-fallback-chain] All AI providers failed.` +
       (options.tag ? ` (system: ${options.tag})\n` : "\n") +
       `OpenRouter keys configured: ${openrouterKeys.length}.\n` +
-      `Groq key: ${groqKey ? "present" : "MISSING"}.\n` +
+      `Groq keys configured: ${groqKeys.length}.\n` +
       `NVIDIA key: ${nvidiaKey ? "present" : "MISSING"}.\n` +
       `Gemini key: ${geminiKey ? "present" : "MISSING"}.\n` +
       `Cloudflare config: ${cfConfigured ? "present (token+account)" : "MISSING"}.\n` +

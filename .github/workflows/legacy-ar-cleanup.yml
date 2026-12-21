@@ -64,6 +64,8 @@ jobs:
       OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+      GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       # FULL-ARTICLE CONVERSION BUDGET (the blog-post workflows' own law:
       # default 52s budget is the Vercel serverless cap — a ~1000-word

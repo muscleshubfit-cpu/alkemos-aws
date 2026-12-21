@@ -347,6 +347,13 @@ jobs:
           R_GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           R_OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
           R_GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # GROQ DUAL-KEY POOL (owner order 2026-12-21): the second/third
+          # Groq key slots ride the SAME staging path — absent secrets
+          # stage nothing (the env-sync `stage` helper skips empties), so
+          # the pool stays live-ready for whenever a valid second key is
+          # stored, with no code change ever needed.
+          R_GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          R_GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
           R_NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           R_BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           R_EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
@@ -390,6 +397,8 @@ jobs:
           stage GEMINI_MODEL                   "$R_GEMINI_MODEL"
           stage OPENROUTER_API                 "$R_OPENROUTER_API"
           stage GROQ_API_KEY                   "$R_GROQ_API_KEY"
+          stage GROQ_API_KEY_2                 "$R_GROQ_API_KEY_2"
+          stage GROQ_API_KEY_3                 "$R_GROQ_API_KEY_3"
           stage NVIDIA_API_KEY                 "$R_NVIDIA_API_KEY"
           stage BREVO_API_KEY                  "$R_BREVO_API_KEY"
           stage EMAIL_FROM                     "$R_EMAIL_FROM"

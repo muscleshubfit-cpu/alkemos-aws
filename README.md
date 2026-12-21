@@ -1112,7 +1112,17 @@ model:
   spreads load across providers on every call; Cloudflare Workers AI serves
   specific agile roles (bilingual blog pairing, Arabic latin-token
   conversion) under a central neuron meter with a kill switch. No provider
-  holds a forced priority — every arm fails over honestly. **Measured
+  holds a forced priority — every arm fails over honestly. **Groq dual-key
+  pool (owner order 2026-12-21):** `GROQ_API_KEY` is the primary slot and
+  `GROQ_API_KEY_2`/`GROQ_API_KEY_3` optional pool slots — the chain
+  rotates round-robin across every configured key and switches account
+  mid-walk on an auth/quota-class failure; an auth-class (401/403) failure
+  cools ONLY the offending key (`chain:groq:key#N`) so a dead key never
+  evicts its healthy sibling, and the secrets audit workflow
+  (`ops-ai-keys-audit.yml` — fingerprints + free zero-credit validity
+  probes + the live dual-key engine test `groq-dual-key-verify.mts`)
+  answers "which key sits in which slot, and can the app actually use it"
+  without ever printing a value. **Measured
   re-ranking (AI-PROVIDERS-REPAIR 2026-12-20 · R2 2026-12-21):** every
   chain entry is re-validated by a LIVE per-task battery
   (`ai-model-battery.yml` — JSON, Arabic MSA, P2-class long output, and a
