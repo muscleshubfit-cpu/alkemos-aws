@@ -10,7 +10,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: فحص بيئة الخادم صار صالحًا بنيويًا (ارتداد الملف بدل القراءة المحظورة) — فشل 402 للخطط باقٍ كقرار منتج معروض، لا كخطأ تكامل.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 145da7d على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 145da7d مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-21 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: GROQ-KEY-QUARANTINE-VERIFY-2026-12-21
