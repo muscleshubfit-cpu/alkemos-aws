@@ -87,7 +87,7 @@ async function tinyCompletion(
     body: JSON.stringify({
       model,
       messages: [{ role: "user", content: "Reply with exactly: OK" }],
-      max_tokens: 16,
+      max_tokens: 128,
       temperature: 0,
     }),
   });
@@ -167,7 +167,7 @@ async function main(): Promise<number> {
     try {
       const out = await callAI(
         "Reply with exactly: OK",
-        { maxTokens: 16, temperature: 0, tag: "groq-dual-key-verify" },
+        { maxTokens: 512, temperature: 0, tag: "groq-dual-key-verify" },
         { provider: "groq", apiKey: slotValue(report.slot as (typeof SLOT_NAMES)[number]), model: verifyModel },
       );
       report.engineCall = {
@@ -199,11 +199,15 @@ async function main(): Promise<number> {
   }
   let failover: Record<string, unknown> | null = null;
   if (realSecondSlot) {
+    // Capture the sibling VALUE before poisoning the primary — the slot
+    // may BE the primary (single-live-key case), so reading it after the
+    // poison would poison both slots (the round-1 bug, fixed here).
+    const siblingValue = slotValue(realSecondSlot.slot as (typeof SLOT_NAMES)[number]);
     const savedPrimary = process.env.GROQ_API_KEY;
     const savedSecondary = process.env.GROQ_API_KEY_2;
     const savedThird = process.env.GROQ_API_KEY_3;
     process.env.GROQ_API_KEY = POISON_KEY;
-    process.env.GROQ_API_KEY_2 = slotValue(realSecondSlot.slot as (typeof SLOT_NAMES)[number]);
+    process.env.GROQ_API_KEY_2 = siblingValue;
     process.env.GROQ_API_KEY_3 = "";
     process.env.AI_PROVIDER_COOLDOWN_MS = "1800000";
     __resetChainRotationForTests();
