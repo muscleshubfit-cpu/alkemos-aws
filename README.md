@@ -1137,7 +1137,25 @@ model:
   strongest chain's first gemini tail), flash-lite-latest follows at
   1/3, and groq's anchor leads the P2-class heavy writing call on its
   T1+T2+T3 pass (its production-shaped T4 is a measured 0/3
-  deterministic shrink — no P4 capability is claimed for groq).
+  deterministic shrink — no P4 capability is claimed for groq). The
+  complete exam (2026-12-21, 3 rounds) then swept EVERY project-defined
+  provider on the same production-shaped T4 — the two Cloudflare agile
+  role models (measured for the first time at this payload class), the
+  Mistral phase-3 reference key, the OpenRouter :free re-probe set and
+  the NVIDIA NIM catalog candidates — and NO independent provider
+  passed: CF llama-3.3-70b completes the heavy payload (finish=stop ×3
+  in 22-26s, ~445 neurons/call under a measured spend guard) but breaks
+  the strict-JSON contract deterministically (raw unescaped newlines
+  inside the JSON string), llama-4-scout runs over every production
+  budget, Mistral is account-blocked (HTTP 402 — a subscription wall,
+  never a model verdict), and no OpenRouter/NIM candidate even reaches
+  the long-output test — so the independent P4 failover stays honestly
+  PENDING, now proven by a live failover probe (the gemini lead poisoned
+  through the engine's own GEMINI_MODEL knob: the walk drops groq by TPM
+  arithmetic, the openrouter lead no-ops, both gemini tails 404 — an
+  honest no-answer). The search arms (Tavily/Exa) are re-verified live
+  and healthy (8/8 each, quotas in good standing) — they are
+  search/extraction only and never ride generation roles.
 - **Grounded-search arms** — blog research rides a language-split ladder of
   real search APIs: English leads with Exa semantic search, Arabic leads with
   Tavily, with Groq `browser_search` and a dormant Gemini grounding arm as

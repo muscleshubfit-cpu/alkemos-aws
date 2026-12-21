@@ -824,7 +824,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     doc: {
       since: "Phase 5-C (CF role) · 5-E (resume pairing + 3→4)",
       rationale: "AR↔EN topic pairing choice — a MEASURED CF agile role (strict JSON, 400 tokens) with the ordinary chain as fallback.",
-      evidence: "blog-pairing.ts:301 option block + cf-role-probe GREEN ×2 (41145616267, 41145984029)",
+      evidence: "blog-pairing.ts:301 option block + cf-role-probe GREEN ×2 (41145616267, 41145984029) + COMPLETE-EXAM 2026-12-21 (runs #50796929163/#50802005645/#50805374891): the CF 70b role lead measured T1+T2+T3 pass 3/3 on the live battery (~445 neurons/call at the T4 shape, 882ms T1 — its T4-class strict-JSON failure is a HEAVY-class fact, irrelevant to this light role)",
     },
   },
 
@@ -973,6 +973,26 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       // catalog discovery; 161.2 live-call law). An independent-provider
       // P4 failover is therefore PENDING that evidence — documented
       // honestly here, never claimed.
+      // AI-PROVIDERS-COMPLETE-EXAM 2026-12-21 (3 rounds, runs
+      // #50796929163/#50802005645/#50805374891 + the live failover probe
+      // in #50805374891): the comprehensive sweep of EVERY project-defined
+      // provider re-measured the independent set on the production-shaped
+      // T4 and NONE passed — CF llama-3.3-70b T4 0/3 (deterministic
+      // strict-JSON break: raw unescaped newlines inside the JSON string
+      // — the ONLY independent model that completes the heavy payload at
+      // all: finish=stop ×3 at 22-26s, ~445 neurons/call; a CF-side JSON
+      // fix makes it the leading independent re-entry candidate) · CF
+      // llama-4-scout over budget (T2 timeout ×2, T3 timeout — its role
+      // cap is 30s) · Mistral blocked at the ACCOUNT level (HTTP 402
+      // «You need a subscription» ×3 — never a model verdict) · groq
+      // gpt-oss-120b 0/3 again (4-6/7 H2s + FAQ loss) · gpt-oss-20b 1/2 ·
+      // qwen3.8-27b 0/1 measured (1109<1111 shrink) + 2× the request-too-
+      // large 429 TPM wall · no OR :free / NIM model reaches T3. The LIVE
+      // failover probe (gemini lead poisoned via the engine's own
+      // GEMINI_MODEL knob) measured the pending state directly: the walk
+      // drops groq by the TPM arithmetic → openrouter lead no-ops → both
+      // poisoned gemini tails 404 → honest NO ANSWER — the independent
+      // P4 failover remains PENDING exactly as documented.
       // BLOG-PROVIDER-FAILOVER 2026-10-16: 110s→150s + budget 480s→600s
       // (run 38851515578 — every non-gemini entry aborted at 110s on the
       // ~11.8k-token payload).
@@ -996,7 +1016,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       since: "PHASE 177 (4 models) · 2026-10-16 (150s/600s) · AI-PROVIDERS-REPAIR-R2 2026-12-21 (guard-consistent explicit ladder; 3-round production-shaped battery re-ranked the lead to gemini-3.1-flash-lite 3/3)",
       rationale:
         "P4 review — full-draft payload, deep walk 4, real CoT window. The ladder lists ONLY guard-eligible entries (gemini lite ×2): groq is dropped by the R3 TPM guard at this payload size (est 10.4-11.1k > 7.2k window; clamp below the 3800 floor), openrouter/nvidia carry no measured P4-capable entry — an independent-provider P4 fallback is pending the next battery's production-shaped T4 evidence (never claimed before measured).",
-      evidence: "blog-pipeline.ts:1010 option block (audit §3-ب row 6) · blog-p4-review-contract.ts (the shared prompt the battery measures) · battery runs #50677343288/#50677356668/#50679589098 (production-shaped T4, 3 rounds: 3.1-lite 3/3 · flash-lite-latest 1/3)",
+      evidence: "blog-pipeline.ts:1010 option block (audit §3-ب row 6) · blog-p4-review-contract.ts (the shared prompt the battery measures) · battery runs #50677343288/#50677356668/#50679589098 (production-shaped T4, 3 rounds: 3.1-lite 3/3 · flash-lite-latest 1/3) · COMPLETE-EXAM 2026-12-21 runs #50796929163/#50802005645/#50805374891 (the every-provider sweep: 3.1-lite 1 pass + 1 structure-fail + 1 transient — still the best measured P4 set, no independent pass)",
     },
   },
 
@@ -1020,7 +1040,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     doc: {
       since: "R2 Execution-Path Audit §9-4 · CF role Phase 5-C",
       rationale: "Token-only {token→arabic} JSON (est <1k tokens ⇒ groq-eligible); a MEASURED CF scout agile role leads.",
-      evidence: "blog-pipeline.ts:1364 option block + probe Jaccard 1.0",
+      evidence: "blog-pipeline.ts:1364 option block + probe Jaccard 1.0 + COMPLETE-EXAM 2026-12-21: the scout role lead measured T1 pass 3/3 (9.7s) and T2 pass 1/3 with 2 timeouts at the 45s window — the latin-token role payload is sub-second-class light (the timeouts are a HEAVY-class fact, irrelevant to this role), and its 131k context carries the T4 shape comfortably",
     },
   },
 
