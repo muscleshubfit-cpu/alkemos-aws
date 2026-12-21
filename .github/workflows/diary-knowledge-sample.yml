@@ -48,5 +48,10 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
           GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+          # GROQ key quarantine (owner order 2026-12-22): slot #2 holds the
+          # proven-invalid key (401, runner-measured 2026-12-21) — excluded
+          # from every rotation; the secret stays parked until the owner
+          # decides its fate. Remove with the secret's replacement.
+          GROQ_DISABLED_KEY_SLOTS: "2"
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: npx --no-install tsx scripts/nutrition/diary-knowledge-sample.mts

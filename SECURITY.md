@@ -102,7 +102,11 @@ Any of the following:
   `GEMINI_GROUNDED_ENABLED=0` (removes the dormant Gemini search arm)
   · `CF_ARM_ENABLED=0` (Cloudflare role kill switch) ·
   `GROUNDED_ARM_ORDER` (overrides the search-arm walk) ·
-  `AI_ROUTER_MODE=legacy` (frozen pre-unification router snapshot).
+  `AI_ROUTER_MODE=legacy` (frozen pre-unification router snapshot) ·
+  `GROQ_DISABLED_KEY_SLOTS` (2026-12-22 quarantine: comma-separated Groq
+  pool slot numbers parked out of every rotation WITHOUT deleting the
+  secret — "2" parks GROQ_API_KEY_2, the key proven invalid 401 on
+  2026-12-21 and held pending the owner's decision; empty = all active).
 
 ### 2.3 Forbidden actions
 
@@ -150,7 +154,10 @@ in the data-only registry `src/lib/ai-registry.ts` (dispatched via
   optional pool slots `GROQ_API_KEY_2`/`GROQ_API_KEY_3` (owner order
   2026-12-21 — the chain rotates round-robin across every configured
   Groq key and switches account mid-walk on auth/quota failures; an
-  auth-class failure cools only the offending key, never the sibling),
+  auth-class failure cools only the offending key, never the sibling;
+  since the 2026-12-22 fix the grounded `browser_search` arm rides the
+  SAME pool law — a dead key's 401 switches to the sibling inside the
+  same model walk),
   `NVIDIA_API_KEY`, `GEMINI_API_KEY` (single optional tail key — a second
   Gemini key is retired permanently; no code path reads one),
   `TAVILY_API_KEY`, `EXA_API_KEY`, `CLOUDFLARE_AI_TOKEN` +

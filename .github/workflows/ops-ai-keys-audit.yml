@@ -15,8 +15,14 @@
 #     free check endpoint (both search-credit meters) — fingerprint layer
 #     only, their live measurements live in the phase-3 battery records.
 #   • ENGINE TEST (dispatch input): scripts/ai-providers/groq-dual-key-
-#     verify.mts — real tiny calls through the app's OWN engine per key +
-#     the poisoned-primary failover walk (GROQ_DUAL battery precedent).
+#     verify.mts — real tiny calls through the app's OWN engine per
+#     ENABLED key + the poisoned-primary failover walk (GROQ_DUAL battery
+#     precedent). VERDICT LAW (owner order 2026-12-22): TWO separated
+#     verdicts — (1) KEY VALIDITY fails if ANY present-and-enabled slot is
+#     invalid (one live key never rescues it) · (2) FAILOVER MECHANISM on
+#     its own line — exit 0 only when BOTH pass. No key value, part, or
+#     fingerprint is ever printed (slot names + HTTP statuses only).
+#     Parked slots (GROQ_DISABLED_KEY_SLOTS) are listed, never probed.
 #
 # SAFETY LAWS (aws-ai-test / model-battery precedent):
 #   - workflow_dispatch ONLY from main + push on the tooling branch
@@ -121,6 +127,11 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
       GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+      # GROQ key quarantine (owner order 2026-12-22): slot #2 holds the
+      # proven-invalid key (401, runner-measured 2026-12-21) — the engine
+      # test mirrors the PRODUCTION pool shape (parked out of rotation;
+      # the secret stays pending the owner's decision on its fate).
+      GROQ_DISABLED_KEY_SLOTS: "2"
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit

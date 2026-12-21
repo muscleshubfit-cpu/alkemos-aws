@@ -354,6 +354,14 @@ jobs:
           # stored, with no code change ever needed.
           R_GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
           R_GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+          # GROQ key quarantine (owner order 2026-12-22): slot #2's key is
+          # PROVEN invalid (401, runner-measured 2026-12-21) — a PUBLIC
+          # literal (the AMAZON_ASSOCIATES_TAG precedent), never a secret:
+          # the engine excludes the parked slot from every rotation path
+          # while the secret itself stays in GitHub + shared/.env awaiting
+          # the owner's decision. Remove this literal in the SAME change
+          # that replaces the GROQ_API_KEY_2 secret with a valid key.
+          R_GROQ_DISABLED_KEY_SLOTS: "2"
           R_NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           R_BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           R_EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
@@ -399,6 +407,7 @@ jobs:
           stage GROQ_API_KEY                   "$R_GROQ_API_KEY"
           stage GROQ_API_KEY_2                 "$R_GROQ_API_KEY_2"
           stage GROQ_API_KEY_3                 "$R_GROQ_API_KEY_3"
+          stage GROQ_DISABLED_KEY_SLOTS        "$R_GROQ_DISABLED_KEY_SLOTS"
           stage NVIDIA_API_KEY                 "$R_NVIDIA_API_KEY"
           stage BREVO_API_KEY                  "$R_BREVO_API_KEY"
           stage EMAIL_FROM                     "$R_EMAIL_FROM"

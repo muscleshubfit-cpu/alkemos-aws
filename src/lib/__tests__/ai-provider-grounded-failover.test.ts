@@ -720,7 +720,9 @@ describe("cross-provider walk — tavily quota drain moves to groq browser_searc
     const err = (await callGroundedSearch("research").catch((e: Error) => e)) as Error;
     expect(err.message).toContain("EXA_API_KEY is not configured");
     expect(err.message).toContain("TAVILY_API_KEY is not configured");
-    expect(err.message).toContain("GROQ_API_KEY is not configured");
+    // GROQ DUAL-KEY POOL (2026-12-22): the arm's no-key message names the
+    // POOL slots (GROQ_API_KEY/_2/_3) + the GROQ_DISABLED_KEY_SLOTS knob.
+    expect(err.message).toContain("no Groq key configured (GROQ_API_KEY / GROQ_API_KEY_2 / GROQ_API_KEY_3");
     expect(err.message).toContain("GEMINI_API_KEY is not configured");
     expect(log).toHaveLength(0);
   });

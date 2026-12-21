@@ -46,6 +46,16 @@ jobs:
               # the running process holds (names only — the engine rotates
               # across GROQ_API_KEY/_2/_3 per its pool law).
               echo "groq pool slots in the running process: $(echo "$RUN_KEYS" | tr ',' '\n' | grep -E '^GROQ_API_KEY' | paste -sd, -)"
+              # GROQ key quarantine (owner order 2026-12-22): the parked slot's
+              # secret still sits in the process env (unchanged, pending the
+              # owner's decision) — this proves the QUARANTINE KNOB reached
+              # production too (a public slot list, never a secret value).
+              QUARANTINE=$(tr '\0' '\n' < /proc/$APP_PID/environ 2>/dev/null | grep -E '^GROQ_DISABLED_KEY_SLOTS=' | cut -d= -f2)
+              if [ -n "$QUARANTINE" ]; then
+                ok "groq quarantine knob live in production (GROQ_DISABLED_KEY_SLOTS=$QUARANTINE — slot(s) parked out of rotation)"
+              else
+                bad "GROQ_DISABLED_KEY_SLOTS absent from the running process (expected after the 2026-12-22 deploy — every slot rides active rotation)"
+              fi
             else
               bad "pm2 app alkemos not running"
             fi

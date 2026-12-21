@@ -1118,11 +1118,19 @@ model:
   rotates round-robin across every configured key and switches account
   mid-walk on an auth/quota-class failure; an auth-class (401/403) failure
   cools ONLY the offending key (`chain:groq:key#N`) so a dead key never
-  evicts its healthy sibling, and the secrets audit workflow
+  evicts its healthy sibling. Since the 2026-12-22 fix the grounded
+  `browser_search` arm rides the SAME pool law (round-robin + in-walk key
+  switch + key-scoped `grounded:groq:key#N` cooldown) instead of pinning
+  the primary key alone, and `GROQ_DISABLED_KEY_SLOTS` quarantines a
+  proven-invalid key out of every rotation WITHOUT deleting its secret
+  (slot #2's key is parked pending the owner's decision — the 2026-12-21
+  runner-measured 401). The secrets audit workflow
   (`ops-ai-keys-audit.yml` — fingerprints + free zero-credit validity
-  probes + the live dual-key engine test `groq-dual-key-verify.mts`)
-  answers "which key sits in which slot, and can the app actually use it"
-  without ever printing a value. **Measured
+  probes + the live dual-key engine test `groq-dual-key-verify.mts`,
+  whose two separated verdicts — key validity, which fails if ANY
+  configured slot is invalid, and the failover mechanism — must BOTH
+  pass) answers "which key sits in which slot, and can the app actually
+  use it" without ever printing a value or fingerprint. **Measured
   re-ranking (AI-PROVIDERS-REPAIR 2026-12-20 · R2 2026-12-21):** every
   chain entry is re-validated by a LIVE per-task battery
   (`ai-model-battery.yml` — JSON, Arabic MSA, P2-class long output, and a

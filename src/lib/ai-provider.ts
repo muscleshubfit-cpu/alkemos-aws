@@ -226,14 +226,37 @@ export function getGroqKey(): string {
  * law unchanged (a sibling key from the SAME org shares the bucket — the
  * pool adds resilience and switching, it cannot out-run an org-wide
  * ceiling; two keys from two SEPARATE orgs do stack).
+ *
+ * QUARANTINE KNOB (2026-12-22 — the owner's parking decision for the
+ * invalid key #2): `GROQ_DISABLED_KEY_SLOTS` lists slot NUMBERS
+ * (comma-separated — "2" parks GROQ_API_KEY_2, "2,3" also parks _3) that
+ * are EXCLUDED from the pool entirely. A parked slot's key is never sent
+ * to Groq by ANY path (chain walk, grounded-search arm, single-call
+ * getEnvConfig path) while its secret stays untouched wherever it lives
+ * (GitHub secrets + shared/.env) — awaiting the owner's decision on its
+ * fate. Unset/empty (the default) = every slot active. Not a secret — an
+ * ops knob (the CF_ARM_ENABLED pattern). Remove the slot number from the
+ * knob in the same change that replaces the secret with a valid key.
  */
+export function getGroqDisabledKeySlots(): Set<number> {
+  const out = new Set<number>();
+  for (const part of (process.env.GROQ_DISABLED_KEY_SLOTS || "").split(/[,\s]+/)) {
+    const n = Number.parseInt(part, 10);
+    if (Number.isInteger(n) && n >= 1 && n <= 3) out.add(n);
+  }
+  return out;
+}
+
 export function getGroqKeys(): string[] {
+  const disabled = getGroqDisabledKeySlots();
   const raw = [
     process.env.GROQ_API_KEY,
     process.env.GROQ_API_KEY_2,
     process.env.GROQ_API_KEY_3,
   ];
-  const keys = raw.filter((k): k is string => typeof k === "string" && k.trim().length > 0);
+  const keys = raw
+    .filter((_, i) => !disabled.has(i + 1))
+    .filter((k): k is string => typeof k === "string" && k.trim().length > 0);
   return [...new Set(keys)];
 }
 
@@ -2485,10 +2508,18 @@ export async function callGroqGroundedSearch(
   prompt: string,
   options: CallAIOptions = {},
 ): Promise<GroundedSearchResult> {
-  const key = getGroqKey();
-  if (!key) {
+  // GROQ DUAL-KEY POOL (2026-12-22 fix — the independent review's finding):
+  // the arm rides the SAME pool law as the chain walk instead of pinning
+  // getGroqKey() (key #1 alone). Every configured key (GROQ_DISABLED_KEY_
+  // SLOTS-quarantined slots excluded) is eligible: round-robin lead, an
+  // in-walk key switch on AUTH-class failures (a dead/revoked key answers
+  // 401/403 — its healthy sibling must answer the SAME model walk), and a
+  // KEY-scoped auth cooldown (grounded:groq:key#N) so the dead key is
+  // never retried on later walks while its sibling stays healthy.
+  const keys = getGroqKeys();
+  if (keys.length === 0) {
     throw new Error(
-      "callGroqGroundedSearch: GROQ_API_KEY is not configured — the real browser_search arm is unavailable, and no simulated/curated substitute is allowed (owner order 2026-10-06).",
+      "callGroqGroundedSearch: no Groq key configured (GROQ_API_KEY / GROQ_API_KEY_2 / GROQ_API_KEY_3 — all unset or parked via GROQ_DISABLED_KEY_SLOTS) — the real browser_search arm is unavailable, and no simulated/curated substitute is allowed (owner order 2026-10-06).",
     );
   }
   const models = groqGroundedModelCandidates();
@@ -2504,279 +2535,325 @@ export async function callGroqGroundedSearch(
       console.warn(`${LP} ${model} in quota-cooldown → skipped`);
       continue;
     }
+    // KEY POOL (the chain walk's dual-key law, mirrored here): round-robin
+    // lead across calls + keys under a KEY-scoped auth cooldown
+    // (grounded:groq:key#N — a dead/revoked key, never the sibling) are
+    // filtered out BEFORE the walk burns attempts on them.
+    const lead = keys[groqKeyCursor++ % keys.length];
+    const rotated = [lead, ...keys.filter((k) => k !== lead)];
+    const candidateKeys = rotated.filter(
+      (k) => !cooldownState(`grounded:groq:key#${keys.indexOf(k) + 1}`),
+    );
+    if (candidateKeys.length === 0) {
+      failures.push(
+        `[${model}] every configured Groq key is in auth-cooldown — skipped, no call made`,
+      );
+      console.warn(`${LP} ${model}: every configured key in auth-cooldown → skipped`);
+      continue;
+    }
     // Agentic browser walk (multi-hop navigate+read) needs the caller's
     // generous window (P0 passes 180s since 478a1afc); default stays 60s.
     const deadline = Date.now() + (options.timeoutMs ?? 60_000);
-    // R2 meter: t0 per model walk (all its internal attempts).
+    // R2 meter: t0 per model walk (all its internal attempts and keys).
     const t0 = Date.now();
-    // 3 attempts per model max: primary → format-flip («Parsing failed»
-    // 400) or TPM patient retry — never a hot loop.
-    for (
-      let attempt = 1, reasoningFormat: "hidden" | "parsed" = "hidden";
-      attempt <= 3;
-      attempt++
-    ) {
-      const remaining = deadline - Date.now();
-      if (remaining < 5_000) {
-        failures.push(
-          `[${model}+browser_search] timeout budget exhausted before attempt #${attempt} (deadline ${options.timeoutMs ?? 60_000}ms)`,
-        );
-        break;
-      }
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), remaining);
-      try {
-        // Groq free tier bills an 8k TPM token-bucket counting prompt AND
-        // max_tokens (the R3 chain-clamp law, measured Phase 177): keep the
-        // completion budget inside the window — floor 4096 (GPT-OSS burns
-        // reasoning tokens before content — the OR-arm CoT law), cap 5000
-        // (window − prompt reserve), caller values outside the band clamp
-        // INTO it, never above.
-        const effectiveMaxTokens = Math.min(
-          Math.max(options.maxTokens ?? 2_500, 4_096),
-          5_000,
-        );
-        const body: Record<string, unknown> = {
-          model,
-          messages: [
-            ...(options.systemPrompt
-              ? [{ role: "system", content: options.systemPrompt }]
-              : []),
-            { role: "user", content: prompt },
-          ],
-          temperature: options.temperature ?? 0.7,
-          max_tokens: effectiveMaxTokens,
-          // THE REAL SEARCH RIDE-ALONG (GROQ-2): Groq's built-in
-          // browser_search tool — the documented successor of the
-          // decommissioned compound system. No plain-generation path
-          // exists here; the honest evidence gate below enforces it.
-          tools: [{ type: "browser_search" }],
-          // GPT-OSS reasoning models REQUIRE parsed|hidden reasoning_format
-          // when tools are attached (Groq docs / promptfoo provider law).
-          // LIVE-MEASURED split (run 39061588932): 120b answers under
-          // "hidden"; 20b 400s «Parsing failed» under "hidden" and answers
-          // under "parsed" — the flip is attempted below on that exact
-          // error, so both ladder siblings stay one call away from their
-          // working format.
-          reasoning_format: reasoningFormat,
-          // No jsonMode (the gemini-arm STRICT-JSON pattern) and no manual
-          // function tools: browser_search performs its OWN live web walk.
-        };
-        const res = await fetch(`${AI_PROVIDERS.groq.baseUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${key}`,
-          },
-          body: JSON.stringify(body),
-          signal: controller.signal,
-        });
-        if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          // RECOVERY (a): the 20b's «Parsing failed» under "hidden" — flip
-          // to "parsed" and retry the SAME model once.
-          if (res.status === 400 && /parsing failed/i.test(text) && attempt < 3) {
-            reasoningFormat = "parsed";
-            console.warn(
-              `${LP} ${model} 400 «Parsing failed» under reasoning_format hidden → flipping to parsed (the measured 20b/120b split) and retrying`,
-            );
-            continue;
-          }
-          // RECOVERY (a2) (BLOG-RECOVERY 2026-10-20): the agentic «Tool
-          // call validation failed» 400 — measured on the EN twin (run
-          // 39403516194, gpt-oss-20b: "attempted to call tool 'assistant…'").
-          // The model occasionally opens its walk with a bogus tool call;
-          // one brief pause + retry of the SAME model is the remedy. A
-          // second occurrence falls through to the honest throw below.
-          if (
-            res.status === 400 &&
-            /tool call validation failed/i.test(text) &&
-            attempt < 3
-          ) {
-            console.warn(
-              `${LP} ${model} 400 «Tool call validation failed» (agentic quirk) → pausing 3s and retrying the same model`,
-            );
-            await sleep(3_000);
-            continue;
-          }
-          // RECOVERY (b) (BLOG-RECOVERY 2026-10-20 — the classification
-          // law above): EVERY 429 whose body is NOT daily-marked is a
-          // per-minute transient (TPM/RPM buckets, hint or hint-less) —
-          // wait Groq's own hint (+3s safety, floor 3s, cap 70s) and
-          // retry the SAME model. Daily-class 429s (Limit/Used numbers,
-          // hours hints) stay exhaustion: thrown + cooled below, exactly
-          // as before. The old TPM-only wording check killed 15 daily
-          // runs on hint-less per-minute 429s misread as exhaustion.
-          if (res.status === 429 && attempt < 3 && !groq429DailyClass(text)) {
-            const waitMs = Math.min(
-              Math.max(parseGroqTpmRetryHint(text) + 3_000, 3_000),
-              70_000,
-            );
-            if (deadline - Date.now() > waitMs + 10_000) {
+    for (let keyIdx = 0; keyIdx < candidateKeys.length; keyIdx++) {
+      const key = candidateKeys[keyIdx];
+      const keyNo = keys.indexOf(key) + 1;
+      let lastErr = "";
+      // 3 attempts per model max: primary → format-flip («Parsing failed»
+      // 400) or TPM patient retry — never a hot loop.
+      for (
+        let attempt = 1, reasoningFormat: "hidden" | "parsed" = "hidden";
+        attempt <= 3;
+        attempt++
+      ) {
+        const remaining = deadline - Date.now();
+        if (remaining < 5_000) {
+          failures.push(
+            `[${model}+browser_search] timeout budget exhausted before attempt #${attempt} (deadline ${options.timeoutMs ?? 60_000}ms)`,
+          );
+          break;
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), remaining);
+        try {
+          // Groq free tier bills an 8k TPM token-bucket counting prompt AND
+          // max_tokens (the R3 chain-clamp law, measured Phase 177): keep the
+          // completion budget inside the window — floor 4096 (GPT-OSS burns
+          // reasoning tokens before content — the OR-arm CoT law), cap 5000
+          // (window − prompt reserve), caller values outside the band clamp
+          // INTO it, never above.
+          const effectiveMaxTokens = Math.min(
+            Math.max(options.maxTokens ?? 2_500, 4_096),
+            5_000,
+          );
+          const body: Record<string, unknown> = {
+            model,
+            messages: [
+              ...(options.systemPrompt
+                ? [{ role: "system", content: options.systemPrompt }]
+                : []),
+              { role: "user", content: prompt },
+            ],
+            temperature: options.temperature ?? 0.7,
+            max_tokens: effectiveMaxTokens,
+            // THE REAL SEARCH RIDE-ALONG (GROQ-2): Groq's built-in
+            // browser_search tool — the documented successor of the
+            // decommissioned compound system. No plain-generation path
+            // exists here; the honest evidence gate below enforces it.
+            tools: [{ type: "browser_search" }],
+            // GPT-OSS reasoning models REQUIRE parsed|hidden reasoning_format
+            // when tools are attached (Groq docs / promptfoo provider law).
+            // LIVE-MEASURED split (run 39061588932): 120b answers under
+            // "hidden"; 20b 400s «Parsing failed» under "hidden" and answers
+            // under "parsed" — the flip is attempted below on that exact
+            // error, so both ladder siblings stay one call away from their
+            // working format.
+            reasoning_format: reasoningFormat,
+            // No jsonMode (the gemini-arm STRICT-JSON pattern) and no manual
+            // function tools: browser_search performs its OWN live web walk.
+          };
+          const res = await fetch(`${AI_PROVIDERS.groq.baseUrl}/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${key}`,
+            },
+            body: JSON.stringify(body),
+            signal: controller.signal,
+          });
+          if (!res.ok) {
+            const text = await res.text().catch(() => "");
+            // RECOVERY (a): the 20b's «Parsing failed» under "hidden" — flip
+            // to "parsed" and retry the SAME model once.
+            if (res.status === 400 && /parsing failed/i.test(text) && attempt < 3) {
+              reasoningFormat = "parsed";
               console.warn(
-                `${LP} ${model} 429 (per-minute class${groq429PerMinuteClass(text) ? " — hinted" : " — unmarked"}) → waiting ${waitMs}ms (Groq's own hint) and retrying`,
+                `${LP} ${model} 400 «Parsing failed» under reasoning_format hidden → flipping to parsed (the measured 20b/120b split) and retrying`,
               );
-              await sleep(waitMs);
               continue;
             }
-          }
-          throw new Error(
-            // GROQ-2 diagnosis law: 500 chars cut the TPD body before
-            // «Limit 200,000 · Used X · Requested Y · Please try again in
-            // Zh» — the numbers that settle the reset-time question.
-            `AI API error ${res.status} from groq (${model}+browser_search): ${text.slice(0, 1200)}`,
-          );
-        }
-        // The response is OpenAI-compatible PLUS the browser_search
-        // findings (measured: message.executed_tools[*].search_results.
-        // results — the PRIMARY location) and, on older shapes, citation
-        // arrays — the extractor accepts every documented location so a
-        // live shape change degrades to an honest gate failure, never a
-        // fake pass.
-        // INF-19 (P2-3): the OpenAI-compatible `usage` block rides the
-        // same response (Groq reports prompt/completion/total tokens on
-        // every chat/completions call) — captured for the central meter.
-        const data = (await res.json()) as {
-          choices?: Array<{
-            message?: {
-              content?: string | null;
-              reasoning?: string | null;
-              reasoning_details?: Array<{ text?: unknown } | null> | null;
-              executed_tools?: unknown;
-              citations?: unknown;
-              annotations?: unknown;
-            } | null;
-          }> | null;
-          citations?: unknown;
-          annotations?: unknown;
-          x_groq?: { citations?: unknown } | null;
-          usage?: {
-            prompt_tokens?: number | null;
-            completion_tokens?: number | null;
-            total_tokens?: number | null;
-          } | null;
-        } | null;
-        const armUsage: AIUsageSnapshot | undefined = data?.usage
-          ? {
-              promptTokens: Number(data.usage.prompt_tokens) || 0,
-              completionTokens: Number(data.usage.completion_tokens) || 0,
-              totalTokens:
-                Number(data.usage.total_tokens) ||
-                (Number(data.usage.prompt_tokens) || 0) + (Number(data.usage.completion_tokens) || 0),
+            // RECOVERY (a2) (BLOG-RECOVERY 2026-10-20): the agentic «Tool
+            // call validation failed» 400 — measured on the EN twin (run
+            // 39403516194, gpt-oss-20b: "attempted to call tool 'assistant…'").
+            // The model occasionally opens its walk with a bogus tool call;
+            // one brief pause + retry of the SAME model is the remedy. A
+            // second occurrence falls through to the honest throw below.
+            if (
+              res.status === 400 &&
+              /tool call validation failed/i.test(text) &&
+              attempt < 3
+            ) {
+              console.warn(
+                `${LP} ${model} 400 «Tool call validation failed» (agentic quirk) → pausing 3s and retrying the same model`,
+              );
+              await sleep(3_000);
+              continue;
             }
-          : undefined;
-        const msg = data?.choices?.[0]?.message;
-        // Content fallbacks (the OR-arm content→reasoning law, mirrored for
-        // Groq — LIVE-MEASURED on the 20b+parsed flip path, blog run
-        // 39062486597: reasoning models sometimes answer with an EMPTY
-        // content channel and the actual text in reasoning_details /
-        // reasoning — read every documented location instead of failing
-        // "empty response".)
-        let content: string =
-          typeof msg?.content === "string" && msg.content.trim()
-            ? msg.content
-            : "";
-        if (!content && Array.isArray(msg?.reasoning_details)) {
-          content = msg.reasoning_details
-            .map((r) => (typeof r?.text === "string" ? r.text : ""))
-            .filter(Boolean)
-            .join("\n");
-        }
-        if (!content && typeof msg?.reasoning === "string") {
-          content = msg.reasoning;
-        }
-        const sources = mergeDedupedSources(
-          urlSourcesFromExecutedTools(msg?.executed_tools),
-          urlSourcesFromCitations(msg?.citations),
-          urlSourcesFromAnnotations(msg?.annotations),
-          urlSourcesFromCitations(data?.citations),
-          urlSourcesFromAnnotations(data?.annotations),
-          urlSourcesFromCitations(data?.x_groq?.citations),
-        );
-        // HONEST EVIDENCE GATE — no executed-tools/search/citation URLs =
-        // not built on live search.
-        if (!content.trim() || sources.length === 0) {
-          // BLOG-RECOVERY 2026-10-20: a 200-empty (or evidence-less) walk
-          // right after a sibling grounded call on the same free-tier
-          // bucket is the measured starvation shape (39403516194 EN
-          // twin: 120b answered 200-empty at 09:51:44, 5s after the AR
-          // walk's success). ONE pause + re-walk of the SAME model before
-          // the honest failure — every retry is still a REAL
-          // browser_search call and the evidence gate runs per attempt.
-          if (attempt < 3) {
-            console.warn(
-              `${LP} ${model} 200 ${!content.trim() ? "empty content" : "no search evidence"} → pausing 2s and re-walking (starvation class, attempt ${attempt}/3)`,
+            // RECOVERY (b) (BLOG-RECOVERY 2026-10-20 — the classification
+            // law above): EVERY 429 whose body is NOT daily-marked is a
+            // per-minute transient (TPM/RPM buckets, hint or hint-less) —
+            // wait Groq's own hint (+3s safety, floor 3s, cap 70s) and
+            // retry the SAME model. Daily-class 429s (Limit/Used numbers,
+            // hours hints) stay exhaustion: thrown + cooled below, exactly
+            // as before. The old TPM-only wording check killed 15 daily
+            // runs on hint-less per-minute 429s misread as exhaustion.
+            if (res.status === 429 && attempt < 3 && !groq429DailyClass(text)) {
+              const waitMs = Math.min(
+                Math.max(parseGroqTpmRetryHint(text) + 3_000, 3_000),
+                70_000,
+              );
+              if (deadline - Date.now() > waitMs + 10_000) {
+                console.warn(
+                  `${LP} ${model} 429 (per-minute class${groq429PerMinuteClass(text) ? " — hinted" : " — unmarked"}) → waiting ${waitMs}ms (Groq's own hint) and retrying`,
+                );
+                await sleep(waitMs);
+                continue;
+              }
+            }
+            throw new Error(
+              // GROQ-2 diagnosis law: 500 chars cut the TPD body before
+              // «Limit 200,000 · Used X · Requested Y · Please try again in
+              // Zh» — the numbers that settle the reset-time question.
+              `AI API error ${res.status} from groq (${model}+browser_search): ${text.slice(0, 1200)}`,
             );
-            await sleep(2_000);
-            continue;
           }
-          throw new Error(
-            `AI provider groq (${model}+browser_search) returned ${
-              !content.trim()
-                ? "an empty response"
-                : "no web-search evidence (executed_tools/search_results/citation URLs)"
-            } — the answer was not built on live search`,
+          // The response is OpenAI-compatible PLUS the browser_search
+          // findings (measured: message.executed_tools[*].search_results.
+          // results — the PRIMARY location) and, on older shapes, citation
+          // arrays — the extractor accepts every documented location so a
+          // live shape change degrades to an honest gate failure, never a
+          // fake pass.
+          // INF-19 (P2-3): the OpenAI-compatible `usage` block rides the
+          // same response (Groq reports prompt/completion/total tokens on
+          // every chat/completions call) — captured for the central meter.
+          const data = (await res.json()) as {
+            choices?: Array<{
+              message?: {
+                content?: string | null;
+                reasoning?: string | null;
+                reasoning_details?: Array<{ text?: unknown } | null> | null;
+                executed_tools?: unknown;
+                citations?: unknown;
+                annotations?: unknown;
+              } | null;
+            }> | null;
+            citations?: unknown;
+            annotations?: unknown;
+            x_groq?: { citations?: unknown } | null;
+            usage?: {
+              prompt_tokens?: number | null;
+              completion_tokens?: number | null;
+              total_tokens?: number | null;
+            } | null;
+          } | null;
+          const armUsage: AIUsageSnapshot | undefined = data?.usage
+            ? {
+                promptTokens: Number(data.usage.prompt_tokens) || 0,
+                completionTokens: Number(data.usage.completion_tokens) || 0,
+                totalTokens:
+                  Number(data.usage.total_tokens) ||
+                  (Number(data.usage.prompt_tokens) || 0) + (Number(data.usage.completion_tokens) || 0),
+              }
+            : undefined;
+          const msg = data?.choices?.[0]?.message;
+          // Content fallbacks (the OR-arm content→reasoning law, mirrored for
+          // Groq — LIVE-MEASURED on the 20b+parsed flip path, blog run
+          // 39062486597: reasoning models sometimes answer with an EMPTY
+          // content channel and the actual text in reasoning_details /
+          // reasoning — read every documented location instead of failing
+          // "empty response".)
+          let content: string =
+            typeof msg?.content === "string" && msg.content.trim()
+              ? msg.content
+              : "";
+          if (!content && Array.isArray(msg?.reasoning_details)) {
+            content = msg.reasoning_details
+              .map((r) => (typeof r?.text === "string" ? r.text : ""))
+              .filter(Boolean)
+              .join("\n");
+          }
+          if (!content && typeof msg?.reasoning === "string") {
+            content = msg.reasoning;
+          }
+          const sources = mergeDedupedSources(
+            urlSourcesFromExecutedTools(msg?.executed_tools),
+            urlSourcesFromCitations(msg?.citations),
+            urlSourcesFromAnnotations(msg?.annotations),
+            urlSourcesFromCitations(data?.citations),
+            urlSourcesFromAnnotations(data?.annotations),
+            urlSourcesFromCitations(data?.x_groq?.citations),
           );
-        }
-        if (failures.length > 0) {
-          console.warn(
-            `${LP} ${model}+browser_search (reasoning_format ${reasoningFormat}) succeeded after ${failures.length} earlier model failure(s)`,
+          // HONEST EVIDENCE GATE — no executed-tools/search/citation URLs =
+          // not built on live search.
+          if (!content.trim() || sources.length === 0) {
+            // BLOG-RECOVERY 2026-10-20: a 200-empty (or evidence-less) walk
+            // right after a sibling grounded call on the same free-tier
+            // bucket is the measured starvation shape (39403516194 EN
+            // twin: 120b answered 200-empty at 09:51:44, 5s after the AR
+            // walk's success). ONE pause + re-walk of the SAME model before
+            // the honest failure — every retry is still a REAL
+            // browser_search call and the evidence gate runs per attempt.
+            if (attempt < 3) {
+              console.warn(
+                `${LP} ${model} 200 ${!content.trim() ? "empty content" : "no search evidence"} → pausing 2s and re-walking (starvation class, attempt ${attempt}/3)`,
+              );
+              await sleep(2_000);
+              continue;
+            }
+            throw new Error(
+              `AI provider groq (${model}+browser_search) returned ${
+                !content.trim()
+                  ? "an empty response"
+                  : "no web-search evidence (executed_tools/search_results/citation URLs)"
+              } — the answer was not built on live search`,
+            );
+          }
+          if (failures.length > 0) {
+            console.warn(
+              `${LP} ${model}+browser_search (reasoning_format ${reasoningFormat}) succeeded after ${failures.length} earlier model failure(s)`,
+            );
+          }
+          // R2 meter: the agentic browser_search arm's successful walk.
+          // INF-19: the REAL usage Groq reported for this walk rides the
+          // attempt — recorded (with the free-tier cost) instead of the
+          // chars/4 estimate whenever it was present.
+          meterTap(
+            options.tag,
+            "groq",
+            `${model}+browser_search`,
+            "ok",
+            Date.now() - t0,
+            armUsage ? undefined : Math.ceil(prompt.length / 4) + Math.ceil(content.length / 4),
+            armUsage,
           );
-        }
-        // R2 meter: the agentic browser_search arm's successful walk.
-        // INF-19: the REAL usage Groq reported for this walk rides the
-        // attempt — recorded (with the free-tier cost) instead of the
-        // chars/4 estimate whenever it was present.
-        meterTap(
-          options.tag,
-          "groq",
-          `${model}+browser_search`,
-          "ok",
-          Date.now() - t0,
-          armUsage ? undefined : Math.ceil(prompt.length / 4) + Math.ceil(content.length / 4),
-          armUsage,
-        );
-        return {
-          text: content.trim(),
-          provider: "groq",
-          model,
-          grounding: { searchQueries: [], sources },
-        };
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        // R2 meter: the arm's failed walk (quota-class vs ordinary fail).
-        meterTap(
-          options.tag,
-          "groq",
-          `${model}+browser_search`,
-          meterQuotaClass(msg) ? "quota" : "fail",
-          Date.now() - t0,
-        );
-        // A per-minute 429 (TPM/RPM bucket — seconds hint or per-minute
-        // words, NO daily markers) is TRANSIENT, never a sustained
-        // exhaustion — it must NOT poison the 30-min quota registry (the
-        // measured "Please try again in 2.7s" class + the hint-less RPM
-        // variant that killed 15 daily runs). Daily-class 429s and every
-        // other exhaustion class still cool, exactly as before.
-        const isPerMinute429 = /\b429\b/.test(msg) && !groq429DailyClass(msg);
-        if (!isPerMinute429) {
-          const cls = classifyForCooldown(msg);
-          if (cls) markCooldown(cdScope, `${cls}: ${msg.slice(0, 120)}`);
-        } else {
-          console.warn(
-            `${LP} ${model} per-minute 429 exhausted its retries — NOT cooling the 30-min registry (transient bucket)`,
+          return {
+            text: content.trim(),
+            provider: "groq",
+            model,
+            grounding: { searchQueries: [], sources },
+          };
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          lastErr = msg;
+          // R2 meter: the arm's failed walk (quota-class vs ordinary fail).
+          meterTap(
+            options.tag,
+            "groq",
+            `${model}+browser_search`,
+            meterQuotaClass(msg) ? "quota" : "fail",
+            Date.now() - t0,
           );
+          // A per-minute 429 (TPM/RPM bucket — seconds hint or per-minute
+          // words, NO daily markers) is TRANSIENT, never a sustained
+          // exhaustion — it must NOT poison the 30-min quota registry (the
+          // measured "Please try again in 2.7s" class + the hint-less RPM
+          // variant that killed 15 daily runs). Daily-class 429s and every
+          // other exhaustion class still cool, exactly as before.
+          const isPerMinute429 = /\b429\b/.test(msg) && !groq429DailyClass(msg);
+          if (!isPerMinute429) {
+            const cls = classifyForCooldown(msg);
+            if (cls) {
+              // KEY-scoped for AUTH-class failures (pool >1 key — a dead/
+              // revoked key never freezes its healthy sibling; the chain
+              // walk's dual-key law), model-scoped otherwise as before.
+              const keyScopedAuth = keys.length > 1 && GROQ_AUTH_KEY_CLASS_RE.test(msg);
+              markCooldown(
+                keyScopedAuth ? `grounded:groq:key#${keyNo}` : cdScope,
+                `${cls}: ${msg.slice(0, 120)}`,
+              );
+            }
+          } else {
+            console.warn(
+              `${LP} ${model} per-minute 429 exhausted its retries — NOT cooling the 30-min registry (transient bucket)`,
+            );
+          }
+          console.warn(`${LP} key#${keyNo} ${model}+browser_search failed: ${msg.slice(0, 180)}`);
+          failures.push(`[key#${keyNo} ${model}+browser_search] ${msg.slice(0, 240)}`);
+          break; // the recovery loops `continue` — a thrown error ends this key's attempts
+        } finally {
+          clearTimeout(timer);
         }
-        console.warn(`${LP} ${model}+browser_search failed: ${msg.slice(0, 180)}`);
-        failures.push(`[${model}+browser_search] ${msg.slice(0, 240)}`);
-        break; // the recovery loops `continue` — a thrown error ends this model
-      } finally {
-        clearTimeout(timer);
       }
+      // KEY-SWITCH law (the chain walk's dual-key law, mirrored): an
+      // AUTH-class failure (401/403/invalid key) names ONE key — switch to
+      // the sibling for the SAME model walk. Quota/other classes stay
+      // model-scoped: the ladder moves on to the next model.
+      if (
+        lastErr &&
+        GROQ_AUTH_KEY_CLASS_RE.test(lastErr) &&
+        keyIdx < candidateKeys.length - 1
+      ) {
+        console.log(
+          `${LP} key#${keyNo} auth-class failure → switching Groq key for ${model}+browser_search`,
+        );
+        continue;
+      }
+      break;
     }
   }
   throw new Error(
-    `callGroqGroundedSearch: every configured Groq grounded model failed the REAL browser_search call (${models.length} model(s): ${models.join(", ")}) — no simulated/curated substitute is allowed (owner order 2026-10-06). Per-model errors: ${failures.join(" | ")}`,
+    `callGroqGroundedSearch: every configured Groq grounded model failed the REAL browser_search call (${models.length} model(s) × ${keys.length} configured key(s): ${models.join(", ")}) — no simulated/curated substitute is allowed (owner order 2026-10-06). Per-model errors: ${failures.join(" | ")}`,
   );
 }
 
