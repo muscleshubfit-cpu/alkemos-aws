@@ -36,20 +36,18 @@ jobs:
             APP_PID=$(pm2 pid alkemos 2>/dev/null | tail -1)
             echo "pm2 alkemos pid: $APP_PID"
             if [ -n "$APP_PID" ] && [ "$APP_PID" != "0" ]; then
-              # ── env probe with fallback ─────────────────────────────
-              # /proc/<pid>/environ is ptrace-blocked on this host (measured
-              # empty on EVERY run since 2026-10-09) — the probe falls back
-              # to the CURRENT RELEASE .env, the exact file `next start`
-              # loaded at boot (deploy.sh cats shared/.env into it and the
-              # build-info beacon proves which release is live).
+              # ── env probe (exec environ ∪ release .env) ───────────────
+              # /proc/<pid>/environ shows ONLY the EXEC-time env (pm2's
+              # ecosystem block: NODE_ENV/PORT/…) — vars from the release
+              # .env are loaded INTO process.env by next start AFTER
+              # exec, so they can never appear in /proc (measured: every
+              # run since 2026-10-09 reads "no AI keys" from /proc alone
+              # while EVO chat answers on those same keys). The runtime
+              # env = exec environ ∪ release .env — probe BOTH, merged.
               PROC_KEYS=$(tr '\0' '\n' < /proc/$APP_PID/environ 2>/dev/null | cut -d= -f1 | grep -v '^$' || true)
-              if [ -n "$PROC_KEYS" ]; then
-                ENV_KEYS="$PROC_KEYS"
-                echo "env probe source: live process /proc/$APP_PID/environ"
-              else
-                ENV_KEYS=$(grep -v '^#' /srv/alkemos/current/.env 2>/dev/null | cut -d= -f1 | grep -v '^$' || true)
-                echo "env probe source: current release .env (/proc/$APP_PID/environ unreadable — ptrace-blocked since 2026-10-09)"
-              fi
+              FILE_KEYS=$(grep -v '^#' /srv/alkemos/current/.env 2>/dev/null | cut -d= -f1 | grep -v '^$' || true)
+              ENV_KEYS=$(printf '%s\n%s\n' "$PROC_KEYS" "$FILE_KEYS" | sort -u)
+              echo "env probe: /proc/$APP_PID/environ ($(printf '%s' "$PROC_KEYS" | grep -c .) exec keys) + current/.env ($(printf '%s' "$FILE_KEYS" | grep -c .) file keys) — merged"
               RUN_KEYS=$(echo "$ENV_KEYS" | grep -E '^(GEMINI_API_KEY|GEMINI_MODEL|OPENROUTER_API|OPENROUTER_API_KEY|GROQ_API_KEY|GROQ_API_KEY_2|GROQ_API_KEY_3|NVIDIA_API_KEY|BREVO_API_KEY|SUPABASE_SERVICE_ROLE_KEY)$' | paste -sd, -)
               echo "running-process AI env keys: $RUN_KEYS"
               case "$RUN_KEYS" in
@@ -64,7 +62,11 @@ jobs:
               # secret still sits in the process env (unchanged, pending the
               # owner's decision) — this proves the QUARANTINE KNOB reached
               # production too (a public slot list, never a secret value).
-              QUARANTINE=$(echo "$ENV_KEYS" | grep -E '^GROQ_DISABLED_KEY_SLOTS$' >/dev/null && grep -E '^GROQ_DISABLED_KEY_SLOTS=' /srv/alkemos/current/.env 2>/dev/null | cut -d= -f2 | head -1)
+              if echo "$ENV_KEYS" | grep -q '^GROQ_DISABLED_KEY_SLOTS$'; then
+                QUARANTINE=$(grep -E '^GROQ_DISABLED_KEY_SLOTS=' /srv/alkemos/current/.env 2>/dev/null | cut -d= -f2 | head -1)
+              else
+                QUARANTINE=""
+              fi
               if [ -n "$QUARANTINE" ]; then
                 ok "groq quarantine knob live in production (GROQ_DISABLED_KEY_SLOTS=$QUARANTINE — slot(s) parked out of rotation)"
               else
