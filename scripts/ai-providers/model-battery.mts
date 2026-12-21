@@ -57,6 +57,20 @@
  * Env: OPENROUTER_API (or OPENROUTER_API_KEY) · GROQ_API_KEY ·
  *      NVIDIA_API_KEY · GEMINI_API_KEY — all optional (absent provider =
  *     honest «not configured», never an error).
+ *      COMPLETE-EXAM extension (AI-PROVIDERS-COMPLETE-EXAM 2026-12-21,
+ *      owner order «استكمل الفحص الشامل لجميع مزودي ونماذج الذكاء
+ *      الاصطناعي الموجودة بالفعل في المشروع … وليس فقط النماذج الموجودة
+ *      في سلسلة التشغيل الحالية»): + CLOUDFLARE_AI_TOKEN +
+ *      CLOUDFLARE_ACCOUNT_ID (the two CF agile-role models — the FIRST
+ *      time CF is measured on the T4 production shape; a
+ *      /accounts/{id}/ai/run/{model} call, the PRODUCTION adapter path,
+ *      parsing choices[0].finish_reason which the live shape now carries)
+ *      and + MISTRAL_API_KEY (mistral-small-latest — the phase-3
+ *      referenced id that was never quality-measured: the 2026-10-30
+ *      battery hit the account-level 429 «x-ratelimit-limit-req-minute:
+ *      0» wall on every call). Both optional like the rest.
+ *      MODEL_BATTERY_FAILOVER=1 additionally runs the live P4
+ *      independent-failover probe (see the failover section below).
  * Output: model-battery-results.json (working dir) + a markdown table on
  * stdout (and $GITHUB_STEP_SUMMARY when present).
  */
@@ -81,6 +95,19 @@ const OUT_PATH = process.env.MODEL_BATTERY_OUT || "model-battery-results.json";
 
 type TestVerdict = "pass" | "fail" | "quota" | "error" | "not-tested";
 
+/* COMPLETE-EXAM: Cloudflare Workers AI measured neuron spend guard. The
+ * shared free tier carries 10,000 neurons/day for the WHOLE account — the
+ * production agile roles bill the same bucket. The battery stops making
+ * new CF calls once its own measured spend crosses this cap and records
+ * the remaining CF tests as «not-tested» with the reason (never a silent
+ * skip, never a success/failure claim). Default 8,000 — the §8-ج BARRIER
+ * (95% = 9,500) leaves headroom for the production roles below this cap. */
+const CF_NEURON_CAP = Number(process.env.MODEL_BATTERY_CF_NEURON_CAP || 8000);
+let cfNeuronsSpent = 0;
+function cfBudgetTripped(): boolean {
+  return cfNeuronsSpent >= CF_NEURON_CAP;
+}
+
 type ProbeResult = {
   provider: string;
   model: string;
@@ -98,6 +125,7 @@ type ProbeResult = {
     sumCorrect: boolean;
     completionTokens?: number | null;
     promptTokens?: number | null;
+    neurons?: number | null;
     error?: string;
   };
   t2_arabic?: {
@@ -108,6 +136,7 @@ type ProbeResult = {
     words?: number;
     arabicRatio?: number;
     latinTokens?: number;
+    neurons?: number | null;
     error?: string;
   };
   t3_p2?: {
@@ -117,6 +146,7 @@ type ProbeResult = {
     finishReason?: string | null;
     wordsOut?: number;
     completionTokens?: number | null;
+    neurons?: number | null;
     error?: string;
   };
   t4_p4?: {
@@ -132,6 +162,7 @@ type ProbeResult = {
     externalLinks?: number | null;
     estTokens?: number;
     completionTokens?: number | null;
+    neurons?: number | null;
     failReasons?: string[];
     error?: string;
   };
@@ -161,6 +192,9 @@ function looksLikeQuota(msg: string): boolean {
 }
 
 function verdictFromError(msg: string): TestVerdict {
+  // The CF §8-ج shared-allocation guard is a BATTERY-side stop, never a
+  // model verdict — the honest label for a test the guard prevented.
+  if (/budget guard/.test(msg)) return "not-tested";
   if (looksLikeQuota(msg)) return "quota";
   return "error";
 }
@@ -258,6 +292,165 @@ async function fetchGeminiCatalog(apiKey: string): Promise<CatalogEntry[]> {
   }
 }
 
+/* COMPLETE-EXAM: Cloudflare Workers AI — catalog + call, mirroring the
+ * PRODUCTION adapter path exactly (callCloudflareGenerate in
+ * ai-provider.ts: POST /accounts/{id}/ai/run/{model} with
+ * {messages, max_tokens, temperature} + json response_format when
+ * asked). The live shape (measured 2026-12-21) carries BOTH the classic
+ * result.response string AND an OpenAI-shaped result.choices[0] with
+ * message.content + finish_reason — the probe parses the choices first
+ * (the honest finish verdict) and falls back to the tolerant string
+ * shapes exactly like the production adapter. usage.neurons is metered
+ * per call into the shared battery budget (the §8-ج law). */
+async function fetchCloudflareCatalog(
+  token: string,
+  accountId: string,
+): Promise<CatalogEntry[]> {
+  if (!token || !accountId) return [];
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/models/search?per_page=100`,
+      { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30_000) },
+    );
+    if (!res.ok) {
+      console.log(`[catalog] cloudflare HTTP ${res.status}`);
+      return [];
+    }
+    const json = (await res.json()) as {
+      result?: unknown;
+    };
+    const resultField = json.result;
+    const models = Array.isArray(resultField)
+      ? (resultField as Array<Record<string, unknown>>)
+      : (((resultField as { models?: Array<Record<string, unknown>> } | null)?.models) ?? []);
+    return (
+      models as Array<{ name?: string; id?: string; properties?: Array<{ property_id?: string; value?: unknown }> }>
+    )
+      .map((m) => {
+        const ctxProp = (m.properties || []).find((p) => p.property_id === "context_window");
+        return {
+          id: m.name || m.id || "",
+          context: ctxProp && ctxProp.value ? Number(ctxProp.value) : null,
+          maxOutput: null, // CF publishes no per-model output cap — measured by the call
+        };
+      })
+      .filter((m) => m.id);
+  } catch (e) {
+    console.log(`[catalog] cloudflare failed: ${clip(e)}`);
+    return [];
+  }
+}
+
+async function callCloudflare(
+  token: string,
+  accountId: string,
+  model: string,
+  system: string,
+  user: string,
+  maxTokens: number,
+  jsonMode: boolean,
+  timeoutMs: number,
+  temperature = 0.5,
+): Promise<CallOutcome> {
+  const t0 = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const messages: Array<{ role: string; content: string }> = [];
+  if (system) messages.push({ role: "system", content: system });
+  messages.push({ role: "user", content: user });
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          messages,
+          max_tokens: maxTokens,
+          temperature,
+          ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+        }),
+        signal: controller.signal,
+      },
+    );
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return {
+        ok: false,
+        http: res.status,
+        latencyMs: Date.now() - t0,
+        error: `HTTP ${res.status}: ${clip(text, 160)}`,
+      };
+    }
+    const data = (await res.json()) as {
+      result?: {
+        response?: unknown;
+        usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } | null;
+        choices?: Array<{ finish_reason?: string | null; message?: { content?: unknown } | null } | null> | null;
+      } | null;
+    };
+    const r = data.result || {};
+    const neurons = typeof r.usage?.neurons === "number" ? r.usage.neurons : null;
+    if (neurons !== null) cfNeuronsSpent += neurons;
+    // Production-mirror tolerant parsing (the adapter's shapes): choices
+    // first (finish_reason rides it live), then response-as-string, then
+    // response-as-object re-serialized (json mode).
+    const choice0 = r.choices?.[0];
+    let text: string = "";
+    let finishReason: string | null = null;
+    if (typeof choice0?.message?.content === "string") text = choice0.message.content;
+    if (!text && typeof r.response === "string") text = r.response;
+    if (!text && r.response && typeof r.response === "object") text = JSON.stringify(r.response);
+    if (typeof choice0?.finish_reason === "string") finishReason = choice0.finish_reason;
+    return {
+      ok: true,
+      http: 200,
+      latencyMs: Date.now() - t0,
+      finishReason,
+      text,
+      promptTokens: r.usage?.prompt_tokens ?? null,
+      completionTokens: r.usage?.completion_tokens ?? null,
+      neurons,
+    };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return {
+      ok: false,
+      latencyMs: Date.now() - t0,
+      error: /abort/i.test(msg) ? `timeout after ${timeoutMs}ms` : clip(msg, 160),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* COMPLETE-EXAM: Mistral — the OpenAI-compatible shape the phase-3 probe
+ * already exercised (api.mistral.ai/v1, mistral-small-latest). */
+async function fetchMistralCatalog(apiKey: string): Promise<CatalogEntry[]> {
+  if (!apiKey) return [];
+  try {
+    const res = await fetch("https://api.mistral.ai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) {
+      console.log(`[catalog] mistral HTTP ${res.status}`);
+      return [];
+    }
+    const data = (await res.json()) as {
+      data?: Array<{ id: string; max_context_length?: number; max_tokens?: number }>;
+    };
+    return (data.data || []).map((m) => ({
+      id: m.id,
+      context: m.max_context_length ?? null,
+      maxOutput: m.max_tokens ?? null,
+    }));
+  } catch (e) {
+    console.log(`[catalog] mistral failed: ${clip(e)}`);
+    return [];
+  }
+}
+
 /* ── generation calls (one per provider shape) ─────────────────────── */
 
 type CallOutcome = {
@@ -268,6 +461,7 @@ type CallOutcome = {
   text?: string;
   promptTokens?: number | null;
   completionTokens?: number | null;
+  neurons?: number | null;
   error?: string;
 };
 
@@ -481,6 +675,7 @@ async function testT1(provider: string, model: string, call: () => Promise<CallO
     sumCorrect: sumOk,
     completionTokens: out.completionTokens,
     promptTokens: out.promptTokens,
+    neurons: out.neurons ?? null,
   };
 }
 
@@ -529,6 +724,7 @@ async function testT2(provider: string, model: string, call: () => Promise<CallO
     words: a.words,
     arabicRatio: Math.round(a.arabicRatio * 1000) / 1000,
     latinTokens: a.latinTokens,
+    neurons: out.neurons ?? null,
   };
 }
 
@@ -594,6 +790,7 @@ async function testT3(provider: string, model: string, call: (maxTokens: number)
     finishReason: out.finishReason,
     wordsOut: words,
     completionTokens: out.completionTokens,
+    neurons: out.neurons ?? null,
   };
 }
 
@@ -655,6 +852,7 @@ async function testT4(provider: string, model: string, call: (maxTokens: number)
     externalLinks: ev.externalLinks,
     estTokens: T4_EST_TOKENS,
     completionTokens: out.completionTokens,
+    neurons: out.neurons ?? null,
     failReasons: ev.failReasons,
   };
 }
@@ -665,25 +863,35 @@ const orKey = (process.env.OPENROUTER_API || process.env.OPENROUTER_API_KEY || "
 const groqKey = (process.env.GROQ_API_KEY || "").trim();
 const nvidiaKey = (process.env.NVIDIA_API_KEY || "").trim();
 const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+/* COMPLETE-EXAM: the two providers the exam adds — Cloudflare Workers AI
+ * (the two agile-role models defined in ai-provider.ts, measured on the
+ * T4 production shape for the first time) and Mistral (the phase-3
+ * referenced id). */
+const cfKey = (process.env.CLOUDFLARE_AI_TOKEN || "").trim();
+const cfAccount = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+const mistralKey = (process.env.MISTRAL_API_KEY || "").trim();
 
 const OR_BASE = "https://openrouter.ai/api/v1";
 const GROQ_BASE = "https://api.groq.com/openai/v1";
 const NV_BASE = "https://integrate.api.nvidia.com/v1";
+const MISTRAL_BASE = "https://api.mistral.ai/v1";
 
 console.log("=== AI MODEL BATTERY (live discovery + per-task tests) ===");
 console.log(
-  `keys: openrouter=${orKey ? "yes" : "NO"} groq=${groqKey ? "yes" : "NO"} nvidia=${nvidiaKey ? "yes" : "NO"} gemini=${geminiKey ? "yes" : "NO"}`,
+  `keys: openrouter=${orKey ? "yes" : "NO"} groq=${groqKey ? "yes" : "NO"} nvidia=${nvidiaKey ? "yes" : "NO"} gemini=${geminiKey ? "yes" : "NO"} cloudflare=${cfKey && cfAccount ? "yes" : "NO"} mistral=${mistralKey ? "yes" : "NO"}`,
 );
 
 /* Phase A — catalogs */
 console.log("\n=== [A] LIVE CATALOGS ===");
-const [orCat, groqCat, nvCat, gemCat] = await Promise.all([
+const [orCat, groqCat, nvCat, gemCat, cfCat, mistralCat] = await Promise.all([
   fetchOpenRouterCatalog(),
   fetchOpenAICompatibleCatalog("groq", GROQ_BASE, groqKey),
   fetchOpenAICompatibleCatalog("nvidia", NV_BASE, nvidiaKey),
   fetchGeminiCatalog(geminiKey),
+  fetchCloudflareCatalog(cfKey, cfAccount),
+  fetchMistralCatalog(mistralKey),
 ]);
-console.log(`catalogs: openrouter=${orCat.length} groq=${groqCat.length} nvidia=${nvCat.length} gemini=${gemCat.length}`);
+console.log(`catalogs: openrouter=${orCat.length} groq=${groqCat.length} nvidia=${nvCat.length} gemini=${gemCat.length} cloudflare=${cfCat.length} mistral=${mistralCat.length}`);
 
 const orFree = orCat.filter((m) => m.id.endsWith(":free"));
 console.log(`openrouter :free ids = ${orFree.length}`);
@@ -699,6 +907,12 @@ for (const m of nvCat) {
 }
 for (const m of gemCat) {
   ensure("gemini", m.id).catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
+}
+for (const m of cfCat) {
+  ensure("cloudflare", m.id).catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
+}
+for (const m of mistralCat) {
+  ensure("mistral", m.id).catalog = { listed: true, context: m.context, maxOutput: m.maxOutput };
 }
 
 /* Candidate sets — R2 (gap-4 fix, owner order 2026-12-21 «وسّع اكتشاف
@@ -842,6 +1056,24 @@ function pickGeminiCandidates(): string[] {
   return out;
 }
 
+/* COMPLETE-EXAM — Cloudflare Workers AI candidates: ONLY the two
+ * project-defined agile-role models (CF_PAIRING_MODEL + CF_SCOUT_MODEL in
+ * src/lib/ai-provider.ts — the single source; the ids are pinned here as
+ * battery candidates with this citation, the battery's GEMINI_CHAIN/
+ * GROQ_PREFERRED precedent). No other CF catalog model is tested — the
+ * «لا يُختبر نموذج لمجرد ظهوره في الكتالوج» law; the paid-only CF models
+ * are NEVER called (the phase-3 avoidance law). The neuron budget guard
+ * caps the shared free-tier spend. */
+const CF_CANDIDATES = [
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast", // CF_PAIRING_MODEL (blog:pairing lead)
+  "@cf/meta/llama-4-scout-17b-16e-instruct", // CF_SCOUT_MODEL (blog:latin-tokens-ar lead)
+];
+// Mistral — the phase-3 referenced id only (the project's tests/configs
+// name mistral-small-latest; the account-level 429 «req-minute: 0» wall
+// blocked every call on 2026-10-30 — a fresh window gets one honest
+// re-probe per run, never a verdict without measurement).
+const MISTRAL_CANDIDATES = ["mistral-small-latest"];
+
 /* A generic per-provider candidate runner: T1 + T2 for every candidate
  * (sequential per provider — quota-friendly), shortlists for T3, then T4. */
 
@@ -979,6 +1211,32 @@ function geminiInvoke(model: string, system: string, user: string, maxTokens: nu
   return callGemini(geminiKey, model, system, user, maxTokens, timeoutMs, temperature);
 }
 
+function cfInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number, temperature = 0.5) {
+  // Production mirror: the CF adapter sends the system message when
+  // present (callCloudflareGenerate builds messages the same way) and
+  // bills the shared neuron bucket — the guard trips BEFORE the call.
+  if (cfBudgetTripped()) {
+    return Promise.resolve({
+      ok: false as const,
+      latencyMs: 0,
+      error: `cf neuron budget guard: measured spend ${Math.round(cfNeuronsSpent)} ≥ cap ${CF_NEURON_CAP} — remaining CF tests recorded not-tested (the shared free tier carries the production roles)`,
+    });
+  }
+  return callCloudflare(cfKey, cfAccount, model, system, user, maxTokens, jsonMode, timeoutMs, temperature);
+}
+
+function mistralInvoke(model: string, system: string, user: string, maxTokens: number, jsonMode: boolean, timeoutMs: number, temperature = 0.5) {
+  const messages = system
+    ? [{ role: "system", content: system }, { role: "user", content: user }]
+    : [{ role: "user", content: user }];
+  return callOpenAICompatible("mistral", MISTRAL_BASE, mistralKey, model, {
+    messages,
+    temperature,
+    max_tokens: maxTokens,
+    ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+  }, timeoutMs);
+}
+
 if (orKey) await runProvider("openrouter", OR_CANDIDATES, orInvoke);
 else console.log("\n[openrouter] not configured — skipped honestly");
 
@@ -991,6 +1249,32 @@ else console.log("\n[nvidia] not configured — skipped honestly");
 if (geminiKey) await runProvider("gemini", pickGeminiCandidates(), geminiInvoke);
 else console.log("\n[gemini] not configured — skipped honestly");
 
+/* COMPLETE-EXAM: the CF neuron guard verdicts — a tripped guard records
+ * the remaining candidates honestly as not-tested (never pass/fail). */
+if (cfKey && cfAccount) {
+  for (const model of CF_CANDIDATES) {
+    if (cfBudgetTripped()) {
+      const r = ensure("cloudflare", model);
+      if (!r.t1_json) {
+        r.t1_json = {
+          verdict: "not-tested",
+          jsonParsed: false,
+          sumCorrect: false,
+          error: `cf neuron budget guard: measured spend ${Math.round(cfNeuronsSpent)} ≥ cap ${CF_NEURON_CAP} (the §8-ج shared-allocation law — never drained to zero for a measurement)`,
+        };
+      }
+      console.log(`  ${model}: cf neuron budget guard tripped (spent ${Math.round(cfNeuronsSpent)}) → not-tested`);
+      continue;
+    }
+    await runProvider("cloudflare", [model], cfInvoke);
+  }
+} else console.log("\n[cloudflare] not configured — skipped honestly");
+
+if (mistralKey) await runProvider("mistral", MISTRAL_CANDIDATES, mistralInvoke);
+else console.log("\n[mistral] not configured — skipped honestly");
+
+console.log(`[cf-neurons] battery spend so far: ${Math.round(cfNeuronsSpent)} / cap ${CF_NEURON_CAP} (shared 10k/day free allocation — §8-ج)`);
+
 /* Phase C — T3 shortlist (passed T1 + T2). */
 console.log("\n=== [C] T3 P2-class shortlist ===");
 const t3Shortlist = results.filter(
@@ -1001,7 +1285,17 @@ console.log(`shortlist (${t3Shortlist.length}): ${t3Shortlist.map((r) => r.provi
 const t3Prompt = buildT3Prompt();
 for (const r of t3Shortlist) {
   const invoke =
-    r.provider === "openrouter" ? orInvoke : r.provider === "groq" ? groqInvoke : r.provider === "nvidia" ? nvInvoke : geminiInvoke;
+    r.provider === "openrouter"
+      ? orInvoke
+      : r.provider === "groq"
+        ? groqInvoke
+        : r.provider === "nvidia"
+          ? nvInvoke
+          : r.provider === "cloudflare"
+            ? cfInvoke
+            : r.provider === "mistral"
+              ? mistralInvoke
+              : geminiInvoke;
   await testT3(r.provider, r.model, (maxTokens) =>
     // Production mirror: blog:content rides temperature 0.7 (registry).
     invoke(r.model, "You are a senior fitness editor for Alkemos.", t3Prompt, maxTokens, false, 240_000, 0.7),
@@ -1023,7 +1317,17 @@ console.log(`shortlist (${t4Shortlist.length}): ${t4Shortlist.map((r) => r.provi
 
 for (const r of t4Shortlist) {
   const invoke =
-    r.provider === "openrouter" ? orInvoke : r.provider === "groq" ? groqInvoke : r.provider === "nvidia" ? nvInvoke : geminiInvoke;
+    r.provider === "openrouter"
+      ? orInvoke
+      : r.provider === "groq"
+        ? groqInvoke
+        : r.provider === "nvidia"
+          ? nvInvoke
+          : r.provider === "cloudflare"
+            ? cfInvoke
+            : r.provider === "mistral"
+              ? mistralInvoke
+              : geminiInvoke;
   // The system prompt mirrors production: the P4 dispatch rides the
   // chain with NO extra system layer (the review prompt carries its own
   // role line) — an empty system keeps provider-native defaults.
@@ -1039,6 +1343,86 @@ for (const r of t4Shortlist) {
   await sleep(600);
 }
 
+/* ── Phase E — LIVE P4 INDEPENDENT-FAILOVER PROBE (COMPLETE-EXAM,
+ * opt-in via MODEL_BATTERY_FAILOVER=1) — the practical answer to the
+ * standing question: «اختبر التحويل التلقائي (failover) عمليًا من
+ * Gemini إلى بديل مستقل ناجح». Runs ONLY when explicitly enabled (the
+ * normal battery run is byte-identical in behavior).
+ *
+ * WHAT IT DOES: one REAL engine walk of the production blog:review call
+ * (callFreeAIFallbackChain, tag "blog:review-en", the registry policy —
+ * temperature 0.4 · maxTokens 6400 · timeout 150s · maxModels 4 · NO
+ * jsonMode · NO system layer) with the gemini lead poisoned via the
+ * engine's OWN ops knob (GEMINI_MODEL=gemini-2.5-flash — the measured
+ * 404-retired id: both gemini chain entries answer 404 → the walk must
+ * cross providers to answer). The verdict layers:
+ *   1. TRANSITION: which provider actually answered (provider != gemini
+ *      = a live cross-provider failover, the thing the unit test
+ *      ai-provider-p4-guard-failover proves with mocks — this measures
+ *      it on real credentials).
+ *   2. QUALITY: the returned article is evaluated by the SAME shared
+ *      P4 evaluator (strict JSON + length + H2 sequence + FAQ 4-7).
+ *      finish=stop is NOT re-derivable from the chain result (the
+ *      engine returns text only) — the completion criterion rides the
+ *      winning model's OWN direct T4 measurements in this same run
+ *      (the 443 honest-completion law inside the engine already fails
+ *      empty+length answers over before a text is ever returned).
+ *   3. NO-ENTRY CASE: when the heavy chain carries NO independent
+ *      entry, the poisoned walk must fail HONESTLY (all entries failed)
+ *      — that IS the measured pending-state proof, printed as such. */
+if (process.env.MODEL_BATTERY_FAILOVER === "1") {
+  console.log("\n=== [E] LIVE P4 independent-failover probe (GEMINI_MODEL poisoned → gemini-2.5-flash, the retired 404 id) ===");
+  const { callFreeAIFallbackChain } = await import("../../src/lib/ai-provider");
+  process.env.GEMINI_MODEL = "gemini-2.5-flash"; // the engine's own runtime override knob (ai-provider.ts:3894)
+  const t0 = Date.now();
+  try {
+    const out = await callFreeAIFallbackChain(T4_PROMPT, {
+      tag: "blog:review-en",
+      maxTokens: P4_BATTERY_SHAPE.maxTokens,
+      temperature: 0.4,
+      timeoutMs: 150_000,
+      maxModels: 4,
+    });
+    const latencyMs = Date.now() - t0;
+    const ev = evaluateP4ReviewBatteryOutput(out.text || "", "stop", T4_DRAFT);
+    const independent = out.provider !== "gemini";
+    console.log(
+      `[failover] ANSWERED by ${out.provider}/${out.model} (tier ${out.qualityTier}) in ${latencyMs}ms — ${independent ? "INDEPENDENT-PROVIDER TRANSITION measured live" : "answered by gemini (the poison did not bite — investigate)"} `,
+    );
+    console.log(
+      `[failover] quality: verdict=${ev.verdict} words=${ev.articleWords ?? "-"}/${ev.draftWords} headings=${ev.headingsKept}/${ev.headingsTotal} faq=${ev.faqQuestions ?? "-"} fails=${ev.failReasons.join(" ; ") || "none"}`,
+    );
+    const fsFailover = await import("node:fs");
+    fsFailover.writeFileSync(
+      "model-battery-failover.json",
+      JSON.stringify(
+        {
+          ranAt: new Date().toISOString(),
+          answeredBy: { provider: out.provider, model: out.model, qualityTier: out.qualityTier },
+          independentProvider: independent,
+          latencyMs,
+          quality: ev,
+        },
+        null,
+        2,
+      ),
+      "utf8",
+    );
+  } catch (e) {
+    // The honest no-answer case: every entry failed (the poisoned gemini
+    // duo + no independent entry behind them) — the measured PENDING
+    // state, printed as the finding it is (never a crash).
+    console.log(
+      `[failover] NO ANSWER (${Date.now() - t0}ms): the walk failed honestly — ${clip(e, 400)}`,
+    );
+    console.log(
+      "[failover] this is the measured pending-state: the heavy chain carries no independent P4 entry behind the gemini lead today (the registry documents it — a battery T4 pass re-admits one by evidence)",
+    );
+  } finally {
+    delete process.env.GEMINI_MODEL; // never leak the poison into anything after this section
+  }
+}
+
 /* ── output ────────────────────────────────────────────────────────── */
 
 const summary: string[] = [];
@@ -1052,6 +1436,8 @@ for (const r of results) {
     !OR_CANDIDATES.includes(r.model) &&
     !GROQ_PREFERRED.includes(r.model) &&
     !NV_CANDIDATES.includes(r.model) &&
+    !CF_CANDIDATES.includes(r.model) &&
+    !MISTRAL_CANDIDATES.includes(r.model) &&
     r.provider === "gemini" &&
     !r.t1_json
   )
@@ -1061,6 +1447,8 @@ for (const r of results) {
   if (r.t1_json?.error) notes.push(clip(r.t1_json.error, 60));
   if (r.t3_p2?.error) notes.push(clip(r.t3_p2.error, 60));
   if (r.t4_p4?.failReasons?.length) notes.push(clip(r.t4_p4.failReasons.join(" ; "), 80));
+  const n = r.t4_p4?.neurons ?? r.t3_p2?.neurons ?? r.t1_json?.neurons ?? null;
+  if (n !== null) notes.push(`neurons ${Math.round(n)}/call (battery total ${Math.round(cfNeuronsSpent)})`);
   summary.push(
     `| ${id} | ${r.catalog.listed ? `ctx ${r.catalog.context ?? "?"}` : "NOT LISTED"} | ${r.t1_json?.verdict ?? "-"} | ${r.t2_arabic?.verdict ?? "-"} | ${r.t3_p2?.verdict ?? "-"} | ${r.t4_p4?.verdict ?? "-"} | ${notes.join(" · ") || "-"} |`,
   );

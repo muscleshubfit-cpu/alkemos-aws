@@ -10,6 +10,20 @@
 # evidence base for the chain/registry re-ranking — no model is adopted
 # on catalog presence alone (the 161.2 live-call law).
 #
+# COMPLETE-EXAM extension (AI-PROVIDERS-COMPLETE-EXAM 2026-12-21, owner
+# order «استكمل الفحص الشامل لجميع مزودي ونماذج الذكاء الاصطناعي
+# الموجودة بالفعل في المشروع»): the battery now ALSO measures the two
+# Cloudflare Workers AI agile-role models (@cf/meta/llama-3.3-70b-
+# instruct-fp8-fast · @cf/meta/llama-4-scout-17b-16e-instruct — the
+# first T4 production-shape measurement for CF) and Mistral
+# (mistral-small-latest — the phase-3 referenced id that was blocked
+# 429 account-level on 2026-10-30 and never quality-measured), with a
+# measured neuron-spend guard (§8-ج: the shared 10k/day free allocation
+# is never drained for a measurement). The opt-in `failover` input runs
+# the live P4 independent-failover probe (the gemini lead poisoned via
+# the engine's own GEMINI_MODEL knob — the walk must cross providers to
+# answer; quality judged by the same shared P4 evaluator).
+#
 # DISCIPLINE (aws-ai-test / cf-role-probe / plan-ai-probe precedent):
 # REAL calls, EXISTING free-tier secrets, NO code changes, NO deploy, NO
 # production settings. Prints provider/model names, statuses, latencies,
@@ -18,6 +32,11 @@
 name: ai-model-battery
 on:
   workflow_dispatch:
+    inputs:
+      failover:
+        description: "Also run the live P4 independent-failover probe (poisons the gemini lead via GEMINI_MODEL — the walk must cross providers)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,6 +56,10 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      MODEL_BATTERY_FAILOVER: ${{ github.event.inputs.failover == 'true' && '1' || '0' }}
       MODEL_BATTERY_OUT: model-battery-results.json
 
     steps:
@@ -50,7 +73,7 @@ jobs:
       - name: Report configured providers (names only)
         run: |
           echo "=== Preflight [ai-model-battery]: provider keys present? ==="
-          for v in OPENROUTER_API GROQ_API_KEY NVIDIA_API_KEY GEMINI_API_KEY; do
+          for v in OPENROUTER_API GROQ_API_KEY NVIDIA_API_KEY GEMINI_API_KEY CLOUDFLARE_AI_TOKEN CLOUDFLARE_ACCOUNT_ID MISTRAL_API_KEY; do
             if [ -n "${!v}" ]; then echo "✓ $v present"; else echo "– $v ABSENT (that provider is skipped honestly)"; fi
           done
 
@@ -63,5 +86,8 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 — pinned 2026-10-10 audit
         with:
           name: model-battery-results
-          path: model-battery-results.json
+          path: |
+            model-battery-results.json
+            model-battery-failover.json
           retention-days: 30
+          if-no-files-found: ignore
