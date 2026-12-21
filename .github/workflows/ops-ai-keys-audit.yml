@@ -187,6 +187,18 @@ jobs:
             [ "$pg" -le 10 ] || break
           done
           echo "cloudflare: $(wc -l < dump/cloudflare.jsonl) models"
+          # classic Workers AI catalog (the battery's endpoint — @cf/ ids)
+          pg=1
+          : > dump/cloudflare-classic.jsonl
+          while :; do
+            curl -s -H "Authorization: Bearer $CLOUDFLARE_AI_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/models/search?per_page=100&page=$pg" -o /tmp/cfc_page.json
+            n=$(jq -r '.result | length' /tmp/cfc_page.json)
+            jq -c '.result[]?' /tmp/cfc_page.json >> dump/cloudflare-classic.jsonl
+            [ "$n" -gt 0 ] || break
+            pg=$((pg+1))
+            [ "$pg" -le 10 ] || break
+          done
+          echo "cloudflare-classic (@cf/): $(grep -c '^{' dump/cloudflare-classic.jsonl) models"
       - name: Upload catalogs artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 — pinned 2026-10-10 audit
         with:
