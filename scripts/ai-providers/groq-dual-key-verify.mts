@@ -165,18 +165,19 @@ async function main(): Promise<number> {
   console.log(`== engine per-key test (the app's own callAI path, model ${verifyModel}) ==`);
   for (const report of liveSlots) {
     try {
-      const out = await callAI(
+      // callAI returns the answer text directly (string contract).
+      const text = await callAI(
         "Reply with exactly: OK",
         { maxTokens: 512, temperature: 0, tag: "groq-dual-key-verify" },
         { provider: "groq", apiKey: slotValue(report.slot as (typeof SLOT_NAMES)[number]), model: verifyModel },
       );
       report.engineCall = {
-        ok: out.text.trim().length > 0,
-        provider: out.provider,
-        model: out.model,
-        textHead: out.text.slice(0, 60),
+        ok: text.trim().length > 0,
+        provider: "groq",
+        model: verifyModel,
+        textHead: text.slice(0, 60),
       };
-      console.log(`  ${report.slot}: engine OK — ${out.provider}/${out.model} "${out.text.slice(0, 40)}"`);
+      console.log(`  ${report.slot}: engine OK — groq/${verifyModel} "${text.slice(0, 40)}"`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       report.engineCall = { ok: false, provider: "groq", model: verifyModel, textHead: msg.slice(0, 120) };
