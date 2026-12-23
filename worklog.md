@@ -11,7 +11,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: مجس 0150 محاذي للحقيقة المطبقة فبوابة الحالة تخضرّ والنشر يستأنف — بلا أي تحرير لميجريشن مطبق وبلا أي تغيير بيانات إضافي (القيمة المطبقة عربية سليمة ومتسقة مع زوجها).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة aea8def على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-23 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: RECIPES-BILINGUAL-CONTENT-FIX-2026-12-24
