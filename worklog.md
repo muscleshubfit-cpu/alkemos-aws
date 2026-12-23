@@ -12,7 +12,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: أدلة ما بعد النشر مقيسة وموثقة بمسار المهمة المعتمد — مجسات خضراء + أصل يقدم المحتوى المصحح + نافذة حافة معلنة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 730e7bb على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-23 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: RECIPES-BILINGUAL-CONTENT-FIX-GATE-ALIGN-2026-12-24
