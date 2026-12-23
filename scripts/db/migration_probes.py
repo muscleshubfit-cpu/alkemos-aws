@@ -1328,6 +1328,97 @@ PROBES: list[dict] = [
             {"type": "swagger_rpc", "rpc": "stamp_queue_bundle_cas"},
         ],
     },
+    # 0150 — RECIPES-BILINGUAL-CONTENT-FIX (owner order 2026-12-23
+    # «تدقيق وإصلاح شاملة لجودة محتوى الوصفات» — the full AR+EN audit of
+    # all 33 published pairs). Data-only fixes; strong probes read the
+    # corrected values back through the PUBLIC anon lens (published
+    # versions are anon-readable, same as the site pages): the five
+    # corrected titles, the two meal_types reclassifications, the cleaned
+    # shrimp ingredient name, and zero step texts still carrying the
+    # embedded numbering prefixes across the six most-affected recipes.
+    {
+        "file": "20261224120000_0150_recipes_bilingual_content_fix.sql",
+        "label": "0150 RECIPES-BILINGUAL-CONTENT-FIX",
+        "strength": "strong",
+        "checks": [
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipe_versions?select=title"
+                      "&slug=eq.seared-scallops-with-cauliflower-rice-and-lemon-herb-sauce"
+                      "&language=eq.ar"
+                      "&title=eq.%D8%AC%D9%85%D8%A8%D8%B1%D9%8A%20%D9%85%D8%B4%D9%88%D9%8A"
+                      "%20%D9%85%D8%B9%20%D8%A3%D8%B1%D8%B2%20%D9%82%D8%B1%D9%86%D8%A8%D9%8A%D8%B7"
+                      "%20%D9%88%D8%B5%D9%84%D8%B5%D8%A9%20%D8%A7%D9%84%D9%84%D9%8A%D9%85%D9%88%D9%86"
+                      "%20%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B4%D8%A7%D8%A8"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipe_versions?select=title"
+                      "&slug=eq.oven-baked-grouper-with-arabian-spices"
+                      "&language=eq.ar"
+                      "&title=eq.%D8%B3%D9%85%D9%83%20%D8%A7%D9%84%D9%82%D8%AF%20%D8%A8%D8%A7%D9%84%D9%81%D8%B1%D9%86"
+                      "%20%D9%85%D8%B9%20%D8%AA%D8%AA%D8%A8%D9%8A%D9%84%D8%A9%20%D8%A7%D9%84%D8%A8%D9%87%D8%A7%D8%B1%D8%A7%D8%AA"
+                      "%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipe_versions?select=title"
+                      "&slug=eq.grilled-sea-bass-with-freekeh-and-okra-2"
+                      "&language=eq.en"
+                      "&title=eq.Grilled%20Cod%20with%20Freekeh%20and%20Okra"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipe_versions?select=title"
+                      "&slug=eq.grilled-sea-bream-with-quinoa-tabbouleh-2"
+                      "&language=eq.en"
+                      "&title=like.Grilled%20Tilapia*"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipe_versions?select=title"
+                      "&slug=eq.quinoa-spaghetti-with-shrimp-and-eastern-spices"
+                      "&language=eq.ar"
+                      "&title=eq.%D8%A7%D9%84%D9%83%D9%8A%D9%86%D9%88%D8%A7%20%D8%A8%D8%A7%D9%84%D8%B1%D9%88%D8%A8%D9%8A%D8%A7%D9%86"
+                      "%20%D9%88%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%D9%84%20%D8%A7%D9%84%D8%B4%D8%B1%D9%82%D9%8A%D8%A9"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipes?select=pair_slug"
+                      "&pair_slug=eq.grilled-salmon-with-greek-salad"
+                      "&meal_types=cs.%7Bdinner%7D"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipes?select=pair_slug"
+                      "&pair_slug=eq.grilled-salmon-with-greek-salad"
+                      "&meal_types=cs.%7Bdrink%7D"),
+             "transform": "count_rows",
+             "expect": 0},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipes?select=pair_slug"
+                      "&pair_slug=eq.ginger-chicken-noodle-soup"
+                      "&meal_types=cs.%7Bdinner%7D"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipe_ingredients?select=id"
+                      "&name_en=eq.Shrimp"
+                      "&name_ar=eq.%D8%AC%D9%85%D8%A8%D8%B1%D9%8A"
+                      "&nutrient_ref_slug=eq.shrimp-raw"
+                      "&amount_g=eq.200"),
+             "transform": "count_rows",
+             "expect": 1},
+            {"type": "rest_rows",
+             "path": ("/rest/v1/recipe_versions?select=slug,language,steps"
+                      "&slug=in.(seared-scallops-with-cauliflower-rice-and-lemon-herb-sauce,"
+                      "oven-baked-grouper-with-arabian-spices,"
+                      "grilled-sea-bream-with-quinoa-tabbouleh,"
+                      "chicken-stir-fry-with-vegetables-and-soy-sauce,"
+                      "mango-turmeric-protein-smoothie,oatmeal-with-dates-and-nuts)"),
+             "transform": "steps_with_number_prefix",
+             "expect": 0},
+        ],
+    },
 ]
 # fmt on
 
@@ -1404,6 +1495,23 @@ def out_of_budget_meta(rows: list[dict]) -> int:
     return n
 
 
+
+
+def steps_with_number_prefix(rows: list[dict]) -> int:
+    """0150's invariant: ZERO fetched recipe versions still carry a step
+    text with an embedded leading number (or emoji-digit) prefix — the
+    page renders its own ordered-list position, so the doubled «1. 1.»
+    numbering was a user-visible defect across both languages."""
+    import re
+    prefix = re.compile(r"^\s*(?:\d+[\.)]\s*|[\d\uFE0F\u20E3]+\s*)")
+    n = 0
+    for r in rows:
+        steps = r.get("steps") or []
+        if any(prefix.match(str(s.get("text", ""))) for s in steps if isinstance(s, dict)):
+            n += 1
+    return n
+
+
 TRANSFORMS = {
     "duplicate_draft_groups": duplicate_draft_groups,
     "at_least_one_admin": at_least_one_admin,
@@ -1411,4 +1519,5 @@ TRANSFORMS = {
     "food_catalog_size_ok": food_catalog_size_ok,
     "food_catalog_size_total_ok": food_catalog_size_total_ok,
     "out_of_budget_meta": out_of_budget_meta,
+    "steps_with_number_prefix": steps_with_number_prefix,
 }
