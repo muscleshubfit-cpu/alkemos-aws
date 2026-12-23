@@ -16,7 +16,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: فجوة بنية Markdown من المراجعة المستقلة مغلقة — الحراس ثمانية بحارسَي `table-structure`+`list-structure` يقبضان الصف/العنصر النصي الخالص حذفًا وإضافةً وترتيبًا وتداخلًا وتغيير أعمدة، مع سماح مثبت بالاختبار لتحرير النص داخل الخلايا والعناصر — بلا أي استدعاء نموذج ولا بوابة نشر ولا مساس بمسارات التوليد أو المهارات الأربع أو مفاتيح JSON أو أي سرّ/إعداد مزود.
-- Push status: pending-push (يُغلق آليًا بGOV-CLOSURE-BOT عند خضوع البوابات — §12.5.1 · M4-3)
+- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
 
 ---
 Task ID: GOV-COMMIT-MESSAGE-BUDGET-FIX-2026-12-23
