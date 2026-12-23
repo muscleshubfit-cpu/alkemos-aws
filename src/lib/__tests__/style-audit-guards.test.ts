@@ -279,7 +279,15 @@ describe("guard: integrity-degradation (R2 — Markdown/HTML must not get worse)
     expect(r.measurements.integrityDegradedFields.join("; ")).toContain(
       "unbalancedHtmlTagTotal: 0→1",
     );
-    expect(trippedGuards(r)).toEqual(["integrity-degradation"]);
+    // 2026-12-23: adding a tag ALSO trips the html-tag-multiset guard —
+    // two honest guards firing together, exactly like the empty-heading
+    // precedent below (breach isolation holds for PROSE-only changes;
+    // a tag change is legitimately both a membership change and an
+    // integrity regression).
+    expect(trippedGuards(r).sort()).toEqual([
+      "html-tag-multiset",
+      "integrity-degradation",
+    ]);
   });
 
   it("CATCHES an introduced empty heading (integrity + sequence, both honest)", () => {
@@ -390,6 +398,134 @@ describe("evaluateContentGuards — combined behavior", () => {
   it("identical before/after passes with zero violations", () => {
     const r = guardsFor(EN_ARTICLE, EN_ARTICLE);
     expect(r.pass).toBe(true);
+    expect(r.violations).toHaveLength(0);
+  });
+});
+
+// ── json-key-multiset guard — structured content is a contract ─────────────
+
+/** A recipes-pipeline-shaped JSON payload (faq_json/substitutions style)
+ *  — narrative VALUES are editable prose, KEYS are the untouchable
+ *  skeleton the 2026-12-23 completion round guards. */
+const RECIPE_JSON = `{
+  "faq": [
+    {"question": "هل يمكن التحضير مسبقًا؟", "answer": "نعم — يحفظ 3 أيام مبرداً."},
+    {"question": "Can I swap the protein?", "answer": "Yes — chicken works at 200 g."}
+  ],
+  "substitutions": [
+    {"from": "quinoa", "to": "bulgur", "note": "same 45 g serving"}
+  ]
+}`;
+
+describe("guard: json-key-multiset (2026-12-23 — JSON keys may not change)", () => {
+  it("CATCHES a renamed JSON key (the classic skeleton break)", () => {
+    const after = RECIPE_JSON.replace('"question":', '"prompt":');
+    const r = guardsFor(RECIPE_JSON, after);
+    expect(r.measurements.jsonKeysIdentical).toBe(false);
+    expect(trippedGuards(r)).toEqual(["json-key-multiset"]);
+    expect(r.pass).toBe(false);
+  });
+
+  it("CATCHES an added JSON key", () => {
+    const after = RECIPE_JSON.replace(
+      '{"from": "quinoa", "to": "bulgur", "note": "same 45 g serving"}',
+      '{"from": "quinoa", "to": "bulgur", "note": "same 45 g serving", "optional": true}',
+    );
+    const r = guardsFor(RECIPE_JSON, after);
+    expect(trippedGuards(r)).toEqual(["json-key-multiset"]);
+  });
+
+  it("CATCHES a removed JSON key", () => {
+    const after = RECIPE_JSON.replace(', "to": "bulgur"', "");
+    const r = guardsFor(RECIPE_JSON, after);
+    expect(trippedGuards(r)).toEqual(["json-key-multiset"]);
+  });
+
+  it("stays green when VALUES are point-edited and every key survives", () => {
+    const after = RECIPE_JSON.replace(
+      '"Yes — chicken works at 200 g."',
+      '"Yes — chicken works at the same 200 g."',
+    );
+    const r = guardsFor(RECIPE_JSON, after);
+    expect(r.measurements.jsonKeysIdentical).toBe(true);
+    expect(r.measurements.jsonKeyCountBefore).toBe(9);
+    expect(r.measurements.jsonKeyCountAfter).toBe(9);
+    expect(r.violations).toHaveLength(0);
+  });
+
+  it("counts keys in JSON embedded inside markdown, consistently", () => {
+    const md = `## Recipe\n\n\`\`\`json\n${RECIPE_JSON}\n\`\`\`\nDone.`;
+    const after = md.replace("## Recipe", "## الوصفة");
+    const r = guardsFor(md, after);
+    // A heading change trips the heading guard — but the embedded JSON
+    // keys survive untouched: the json guard stays green (isolation).
+    expect(r.measurements.jsonKeysIdentical).toBe(true);
+    expect(trippedGuards(r)).toEqual(["heading-sequence"]);
+  });
+});
+
+// ── html-tag-multiset guard — markup is not prose ──────────────────────────
+
+describe("guard: html-tag-multiset (2026-12-23 — HTML/JSX tags may not change)", () => {
+  const TAGGED = `<table>
+  <tr><td>200 g</td><td>Chicken breast</td></tr>
+</table>
+<p class="note">Serve with rice.</p>`;
+
+  it("CATCHES an added tag", () => {
+    const after = TAGGED.replace(
+      "Serve with rice.",
+      "<em>Serve</em> with rice.",
+    );
+    const r = guardsFor(TAGGED, after);
+    expect(r.measurements.htmlTagsIdentical).toBe(false);
+    expect(trippedGuards(r)).toEqual(["html-tag-multiset"]);
+    expect(r.pass).toBe(false);
+  });
+
+  it("CATCHES a removed closing tag (membership, beyond balance)", () => {
+    const after = TAGGED.replace("</p>", "");
+    const r = guardsFor(TAGGED, after);
+    expect(trippedGuards(r).sort()).toEqual([
+      "html-tag-multiset",
+      "integrity-degradation",
+    ]);
+  });
+
+  it("CATCHES a renamed tag", () => {
+    const after = TAGGED.replace("<td>", "<th>");
+    const r = guardsFor(TAGGED, after);
+    expect(trippedGuards(r).sort()).toEqual([
+      "html-tag-multiset",
+      "integrity-degradation",
+    ]);
+  });
+
+  it("CATCHES a JSX case flip (<Table> is not <table>)", () => {
+    const jsx = "<MacroTable rows={plan.rows} />";
+    const after = "<macroTable rows={plan.rows} />";
+    const r = guardsFor(jsx, after);
+    expect(r.measurements.htmlTagsIdentical).toBe(false);
+    expect(trippedGuards(r)).toEqual(["html-tag-multiset"]);
+  });
+
+  it("stays green when prose inside tags is point-edited", () => {
+    const after = TAGGED.replace(
+      "Serve with rice.",
+      "Serve it with rice.",
+    );
+    const r = guardsFor(TAGGED, after);
+    expect(r.measurements.htmlTagsIdentical).toBe(true);
+    expect(r.measurements.htmlTagCountBefore).toBe(10);
+    expect(r.measurements.htmlTagCountAfter).toBe(10);
+    expect(r.violations).toHaveLength(0);
+  });
+
+  it("does not mistake comparison operators for tags", () => {
+    const text = "keep calories < 500 and protein > 140 g daily";
+    const after = "keep calories < 500 and protein > 140 g every day";
+    const r = guardsFor(text, after);
+    expect(r.measurements.htmlTagsIdentical).toBe(true);
     expect(r.violations).toHaveLength(0);
   });
 });
@@ -525,6 +661,21 @@ describe("CLI scripts/blog-runner/style-audit.mts — honest exit codes (E2E)", 
       expect(res.stderr).toContain("DEGRADED");
       expect(guardsJson(res).violations.map((v) => v.guard)).toEqual([
         "integrity-degradation",
+      ]);
+    },
+    120_000,
+  );
+
+  it(
+    "exits 1 when a structured-content JSON KEY is renamed (the recipes/plan paths)",
+    () => {
+      const before = `## Recipe notes\n\n${RECIPE_JSON}\n`;
+      const after = before.replace('"question":', '"prompt":');
+      const res = runCli(before, after);
+      expect(res.status).toBe(1);
+      expect(res.stderr).toContain("jsonKeys=CHANGED");
+      expect(guardsJson(res).violations.map((v) => v.guard)).toEqual([
+        "json-key-multiset",
       ]);
     },
     120_000,

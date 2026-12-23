@@ -1415,14 +1415,19 @@ and it cannot modify articles. Its only importers outside its own unit
 tests: the OFFLINE audit script `scripts/blog-runner/style-audit.mts`
 (file input only — no network, no DB; scan mode + before/after compare
 mode with the content-constant guards from `src/lib/style-audit-guards.ts`
-— R2 hardening, owner order 2026-12-20: link multiset · number multiset ·
+— R2 hardening (owner order 2026-12-20): link multiset · number multiset ·
 heading level/text/ORDER sequence (renamed/reordered headings no longer
 pass on identical counts) · Markdown/HTML output-integrity no-degradation
 (introducing unbalanced bold/code, tag imbalance, unclosed link syntax,
 empty headings or placeholders trips it; fixing a pre-existing defect is
-allowed) — ANY actual guard violation exits non-zero, and each guard is
-proven by deliberate negative tests in
-`src/lib/__tests__/style-audit-guards.test.ts`). Actual operation runs the
+allowed) — plus the 2026-12-23 completion round's TWO structured-content
+guards: `json-key-multiset` (no JSON object key may be added, removed, or
+renamed — the recipes/meal-plan/workout-plan skeletons are contracts) and
+`html-tag-multiset` (no HTML/JSX tag may be added, removed, renamed, or
+case-flipped — `<Table>` is not `<table>`; balance stays the integrity
+guard's job) — ANY actual guard violation exits non-zero, and each guard
+is proven by deliberate negative tests in
+`src/lib/__tests__/style-audit-guards.test.ts` (48/48). Actual operation runs the
 OPERATIONAL surface (`scanOperationalContentStyle`): the
 vague-quantitative «meaningful» sub-detector is excluded from real runs
 (owner order 2026-12-20, integration task) while the D-1 evidence entry
@@ -1432,13 +1437,21 @@ Y") are pinned as excluded in the module itself.
 The four MIT content skills under `.agents/skills/` (copywriting ·
 copy-editing · humanizer · humanizer-ar-msa) are wired into the agent
 content workflow through the BINDING skills-usage protocol in
-`.agents/README.md` (read the skill live → measure before → point-edit
-per the skill under FACT GUARD → measure after and compare); the
-measured proof and accuracy boundaries live in the plan document
+`.agents/README.md` (read the LOCAL LAYER first → read the skill live →
+measure before → point-edit per the skill under FACT GUARD → measure
+after and compare); the measured proof and accuracy boundaries live in
+the plan document
 (`docs/CONTENT-QUALITY-SKILLS-INTEGRATION-PLAN-2026-12-19.md`,
-§13–§17 — §17 is the R2 final hardening round: strengthened guards,
-deliberate negative tests, and a freshly measured practical round on 10
-real published articles, read-only).
+§13–§20). The ALKEMOS LOCAL INSTRUCTION LAYER (owner order 2026-12-23,
+plan §20) — `.agents/ALKEMOS-CONTENT-LAW.md` — sits ABOVE the four
+skills as the binding local law: the Alkemos editorial identity, the
+two-language law (MSA-only Arabic per law 176, natural English), and
+the HARD output protections (JSON keys · HTML/JSX tags · output
+structure · every number incl. calories/macros/quantities · exercise
+instructions · language identity), enforced by the six deterministic
+guards with the precedence layer → AGENTS.md → skill text. Its
+consistency with the P4 block and its engine-isolation are pinned by
+`src/lib/__tests__/alkemos-content-layer.test.ts`.
 Decision D-2 (owner order 2026-12-20, plan §19) adds the summarized
 POINT-EDITING block — `EDITORIAL_POINT_EDITING` (EN/AR, 353/260 tokens
 on the chars/4 basis) in `src/lib/blog-editorial-law.ts` — composed as
@@ -1456,7 +1469,15 @@ canary (`src/lib/__tests__/blog-p4-point-editing-d2.test.ts` + the
 pre-change fixtures `fixtures/p4-review-prompt-pre-d2.{en,ar}.txt`)
 proves byte-for-byte that the rest of the P4 prompt is unchanged, that
 the block reaches P4 only, and that the block's model edits pass the
-four content-constant guards.
+six content-constant guards. The 2026-12-23 completion round (plan §20)
+practically exercised the FOUR content paths on real production content
+(two published recipes per language via PostgREST · the diet-plan
+engine's own solved day · the workout-programs module's own schedules):
+zero operational warnings at baseline (clean content left untouched
+byte-identical), the two skill-grounded point edits passed all six
+guards (exit 0), and six deliberate breaches — one per protected class
+per path (a calorie, a JSON key, a food gram, a table row, a sets
+value, a name cell) — were ALL caught (exit 1).
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its

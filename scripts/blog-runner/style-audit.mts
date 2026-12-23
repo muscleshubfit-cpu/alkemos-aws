@@ -174,6 +174,14 @@ interface GuardReport {
   /** R2: true when any output-integrity counter got WORSE after editing. */
   integrityDegraded: boolean;
   integrityDegradedFields: string[];
+  /** 2026-12-23 structured-content guards (Alkemos local layer): JSON
+   *  object keys and HTML/JSX tag tokens may not change at all. */
+  jsonKeysIdentical: boolean;
+  jsonKeyCountBefore: number;
+  jsonKeyCountAfter: number;
+  htmlTagsIdentical: boolean;
+  htmlTagCountBefore: number;
+  htmlTagCountAfter: number;
   violations: ContentGuardViolation[];
   totalFindingsBefore: number;
   totalFindingsAfter: number;
@@ -229,7 +237,7 @@ function compareFiles(
     after,
     guards: {
       measured: "guards",
-      note: "plan §9.2/§9.3 content-constant guards (links · numbers · heading level/text/order sequence · no integrity degradation) — a TEST harness assertion, never a publish gate",
+      note: "plan §9.2/§9.3 content-constant guards (links · numbers · heading level/text/order sequence · no integrity degradation · JSON keys · HTML/JSX tags) — a TEST harness assertion, never a publish gate",
       linkMultisetIdentical: g.linkMultisetIdentical,
       numberMultisetIdentical: g.numberMultisetIdentical,
       headingSequenceIdentical: g.headingSequenceIdentical,
@@ -239,6 +247,12 @@ function compareFiles(
       headingFirstDiff: g.headingFirstDiff,
       integrityDegraded: g.integrityDegraded,
       integrityDegradedFields: g.integrityDegradedFields,
+      jsonKeysIdentical: g.jsonKeysIdentical,
+      jsonKeyCountBefore: g.jsonKeyCountBefore,
+      jsonKeyCountAfter: g.jsonKeyCountAfter,
+      htmlTagsIdentical: g.htmlTagsIdentical,
+      htmlTagCountBefore: g.htmlTagCountBefore,
+      htmlTagCountAfter: g.htmlTagCountAfter,
       violations: result.violations,
       totalFindingsBefore: totalBefore,
       totalFindingsAfter: totalAfter,
@@ -266,12 +280,15 @@ function main(): number {
         `links=${g.linkMultisetIdentical ? "identical" : "CHANGED"} ` +
         `numbers=${g.numberMultisetIdentical ? "identical" : "CHANGED"} ` +
         `headings(seq)=${g.headingSequenceIdentical ? "identical" : `CHANGED${g.headingFirstDiff ? ` (${g.headingFirstDiff})` : ""}`} ` +
+        `jsonKeys=${g.jsonKeysIdentical ? `identical(${g.jsonKeyCountAfter})` : "CHANGED"} ` +
+        `htmlTags=${g.htmlTagsIdentical ? `identical(${g.htmlTagCountAfter})` : "CHANGED"} ` +
         `integrity ${g.integrityIssuesBefore}→${g.integrityIssuesAfter}${g.integrityDegraded ? " DEGRADED" : ""}\n`,
     );
     // Honest exits (the check-ui-wiring runner law): ANY actual guard
     // violation exits NON-ZERO (1) — link, number, heading-sequence
-    // (level/text/order), or integrity degradation. A clean run exits 0 —
-    // never a silent success, never a silent failure.
+    // (level/text/order), integrity degradation, JSON keys, or HTML/JSX
+    // tags. A clean run exits 0 — never a silent success, never a silent
+    // failure.
     return g.violations.length === 0 ? 0 : 1;
   }
   const reports = args.files.map((f) => scanFile(f, args.lang));

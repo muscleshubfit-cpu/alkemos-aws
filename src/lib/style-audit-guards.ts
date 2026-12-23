@@ -38,6 +38,23 @@
  *                              headings or template placeholders is a
  *                              violation; FIXING pre-existing defects is
  *                              allowed (improvement is never a violation).
+ *   5. json-key-multiset     — (COMPLETION round 2026-12-23 — the Alkemos
+ *                              local instruction layer's hard rule «لا
+ *                              تُغيّر مفاتيح JSON») the multiset of JSON
+ *                              object member keys anywhere in the text: a
+ *                              key may not be added, removed, or renamed.
+ *                              Protects the STRUCTURED content paths
+ *                              (recipes faq/substitutions JSON, meal-plan
+ *                              and workout-plan plan JSON) whose skeletons
+ *                              are contracts, not prose.
+ *   6. html-tag-multiset     — (same round — «لا تُغيّر وسوم HTML/JSX») the
+ *                              multiset of HTML/JSX tag tokens (tag name,
+ *                              case preserved — <Table> is not <table>;
+ *                              closing tags recorded as "/name"): a tag
+ *                              may not be added, removed, renamed, or
+ *                              case-flipped. Tag BALANCE stays the
+ *                              integrity guard's job (a pair that breaks
+ *                              both fires both — honest, not noisy).
  *
  * WHAT IT IS NOT
  *   Not a publish gate: guards are TEST-harness assertions over a before/
@@ -155,6 +172,42 @@ export function firstHeadingSequenceDiff(
   return null;
 }
 
+// ── JSON-key guard (structured content: recipes / meal & workout plans) ─────
+
+/**
+ * A JSON object member key: a double-quoted string followed by a colon.
+ * Escapes inside the key are handled. Applied to ANY text — a full JSON
+ * document or JSON embedded in markdown — because the guard compares the
+ * SAME pair before/after, consistent extractions cancel out (the same
+ * philosophy as numberMultiset over text tokens).
+ */
+const JSON_KEY_RE = /"((?:[^"\\]|\\.)*)"\s*:/g;
+
+export function jsonKeyMultiset(text: string): Record<string, number> {
+  const keys: string[] = [];
+  for (const m of text.matchAll(JSON_KEY_RE)) keys.push(m[1]);
+  return multiset(keys);
+}
+
+// ── HTML/JSX tag guard (markup is a contract, not prose) ────────────────────
+
+/**
+ * An HTML/JSX tag token: `<name attrs>`, `</name>`, `<name attrs />`.
+ * The tag NAME keeps its case (JSX components are case-sensitive:
+ * <Table> is not <table>); a closing tag is recorded as "/name". The
+ * self-closing slash is not part of the token (`<br/>` === `<br>` ===
+ * "br") — BALANCE is the integrity guard's job; MEMBERSHIP is this
+ * guard's job. Quoted attribute values may contain `>` safely.
+ */
+const HTML_TAG_RE =
+  /<(\/?)([A-Za-z][A-Za-z0-9]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
+
+export function htmlTagMultiset(text: string): Record<string, number> {
+  const tags: string[] = [];
+  for (const m of text.matchAll(HTML_TAG_RE)) tags.push(`${m[1]}${m[2]}`);
+  return multiset(tags);
+}
+
 // ── integrity-degradation guard (the R2 fix: regression detection) ─────────
 
 export interface IntegrityDegradation {
@@ -213,7 +266,9 @@ export type ContentGuardId =
   | "link-multiset"
   | "number-multiset"
   | "heading-sequence"
-  | "integrity-degradation";
+  | "integrity-degradation"
+  | "json-key-multiset"
+  | "html-tag-multiset";
 
 export interface ContentGuardViolation {
   guard: ContentGuardId;
@@ -232,6 +287,13 @@ export interface ContentGuardsMeasurement {
   headingFirstDiff: string | null;
   integrityDegraded: boolean;
   integrityDegradedFields: string[];
+  /** The structured-content guards (2026-12-23): JSON keys + HTML/JSX tags. */
+  jsonKeysIdentical: boolean;
+  jsonKeyCountBefore: number;
+  jsonKeyCountAfter: number;
+  htmlTagsIdentical: boolean;
+  htmlTagCountBefore: number;
+  htmlTagCountAfter: number;
 }
 
 export interface ContentGuardsResult {
@@ -298,6 +360,28 @@ export function evaluateContentGuards(
     });
   }
 
+  const jsonKeysBefore = jsonKeyMultiset(beforeText);
+  const jsonKeysAfter = jsonKeyMultiset(afterText);
+  const jsonKeysIdentical = multisetsEqual(jsonKeysBefore, jsonKeysAfter);
+  if (!jsonKeysIdentical) {
+    violations.push({
+      guard: "json-key-multiset",
+      detail:
+        "JSON object-key multiset changed (a key was added, removed, or renamed) — the structured-content skeleton is a contract",
+    });
+  }
+
+  const htmlTagsBefore = htmlTagMultiset(beforeText);
+  const htmlTagsAfter = htmlTagMultiset(afterText);
+  const htmlTagsIdentical = multisetsEqual(htmlTagsBefore, htmlTagsAfter);
+  if (!htmlTagsIdentical) {
+    violations.push({
+      guard: "html-tag-multiset",
+      detail:
+        "HTML/JSX tag multiset changed (a tag was added, removed, renamed, or case-flipped) — markup is not prose",
+    });
+  }
+
   return {
     violations,
     measurements: {
@@ -313,6 +397,24 @@ export function evaluateContentGuards(
       headingFirstDiff: firstDiff,
       integrityDegraded: degradation.degraded,
       integrityDegradedFields: degradation.fields,
+      jsonKeysIdentical,
+      jsonKeyCountBefore: Object.values(jsonKeysBefore).reduce(
+        (a, b) => a + b,
+        0,
+      ),
+      jsonKeyCountAfter: Object.values(jsonKeysAfter).reduce(
+        (a, b) => a + b,
+        0,
+      ),
+      htmlTagsIdentical,
+      htmlTagCountBefore: Object.values(htmlTagsBefore).reduce(
+        (a, b) => a + b,
+        0,
+      ),
+      htmlTagCountAfter: Object.values(htmlTagsAfter).reduce(
+        (a, b) => a + b,
+        0,
+      ),
     },
     pass: violations.length === 0,
   };
