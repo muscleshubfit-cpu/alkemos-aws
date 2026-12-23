@@ -4,9 +4,12 @@
  * CONTENT-QUALITY-SKILLS COMPLETION (owner order 2026-12-23 — «إنشاء طبقة
  * تعليمات محلية خاصة بـ Alkemos… ولا تسمح بتغيير مفاتيح JSON أو وسوم
  * HTML/JSX أو بنية المخرجات»): the binding contract tests between the
- * LOCAL INSTRUCTION LAYER (`.agents/ALKEMOS-CONTENT-LAW.md`), the SIX
+ * LOCAL INSTRUCTION LAYER (`.agents/ALKEMOS-CONTENT-LAW.md`), the EIGHT
  * deterministic guards (`src/lib/style-audit-guards.ts`), and the P4
  * review-stage point-editing block (D-2, `src/lib/blog-editorial-law.ts`).
+ * (MD-STRUCTURE round 2026-12-23: the guard set grew from six to eight —
+ * `table-structure` + `list-structure` — and this file is the pin that
+ * keeps the layer's documented guard table in lockstep with the code.)
  *
  * What this pins:
  *   1. THE LAYER EXISTS AND CARRIES ITS HARD CLAUSES — the owner-ordered
@@ -45,6 +48,8 @@ const ALL_GUARD_IDS: ContentGuardId[] = [
   "integrity-degradation",
   "json-key-multiset",
   "html-tag-multiset",
+  "table-structure",
+  "list-structure",
 ];
 
 describe("the Alkemos local instruction layer (2026-12-23) — hard clauses", () => {
@@ -78,7 +83,7 @@ describe("the Alkemos local instruction layer (2026-12-23) — hard clauses", ()
   });
 });
 
-describe("layer ↔ guards consistency (the six deterministic guards)", () => {
+describe("layer ↔ guards consistency (the eight deterministic guards)", () => {
   it("documents EVERY guard id the code enforces — no missing row", () => {
     for (const id of ALL_GUARD_IDS) {
       expect(layer).toContain(`\`${id}\``);
@@ -88,7 +93,7 @@ describe("layer ↔ guards consistency (the six deterministic guards)", () => {
   it("claims no guard the code does not have (no doc-drift ids)", () => {
     // Every backticked token in the layer that looks like a guard id must
     // be a real ContentGuardId.
-    const claimed = [...layer.matchAll(/`(link|number|heading|integrity|json-key|html-tag)-[a-z]+`/g)].map(
+    const claimed = [...layer.matchAll(/`(link|number|heading|integrity|json-key|html-tag|table|list)-[a-z]+`/g)].map(
       (m) => m[0].slice(1, -1),
     );
     expect(claimed.length).toBeGreaterThanOrEqual(ALL_GUARD_IDS.length);

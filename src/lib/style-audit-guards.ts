@@ -55,6 +55,28 @@
  *                              case-flipped. Tag BALANCE stays the
  *                              integrity guard's job (a pair that breaks
  *                              both fires both — honest, not noisy).
+ *   7. table-structure      — (MD-STRUCTURE round 2026-12-23 — the
+ *                              independent-review gap: a TEXT-ONLY pipe
+ *                              table row had no deterministic protection;
+ *                              numbers/tags/keys guards stay silent when a
+ *                              row carries none of them) the structure of
+ *                              every Markdown pipe-table block: block
+ *                              count, per-block row count, per-row cell
+ *                              count, and row ORDER (edit-tolerant
+ *                              matching — see the shared helper below). A
+ *                              row may not be added, removed, column-
+ *                              reshaped, or moved; the TEXT inside cells
+ *                              stays freely editable.
+ *   8. list-structure       — (same round) the structure of every Markdown
+ *                              list: item count, the (nesting level,
+ *                              ordered/bullet) skeleton in document order,
+ *                              and item ORDER. An item may not be added,
+ *                              removed, re-nested, or moved; the TEXT of
+ *                              an item stays freely editable. Cosmetic
+ *                              marker swaps (`-` ↔ `*` ↔ `+`) are allowed
+ *                              (identical rendering); ordered ↔ bullet is
+ *                              a structure change (and usually trips the
+ *                              number guard too — honest, not noisy).
  *
  * WHAT IT IS NOT
  *   Not a publish gate: guards are TEST-harness assertions over a before/
@@ -208,6 +230,272 @@ export function htmlTagMultiset(text: string): Record<string, number> {
   return multiset(tags);
 }
 
+// ── shared edit-tolerant line matching (table rows · list items) ───────────
+
+/**
+ * Word tokens for structure matching: Unicode letters + numbers (covers
+ * Arabic words and Arabic-Indic digits), lowercased. Markdown noise (`|`,
+ * `-`, `:` alignment, punctuation) produces no tokens.
+ */
+const NON_TOKEN_RE = /[^\p{L}\p{N}]+/u;
+
+interface LineSignature {
+  /** Unique word tokens (empty for punctuation-only lines, e.g. separators). */
+  tokens: Set<string>;
+  /** Whitespace-stripped raw line — the fallback identity for token-less lines. */
+  squashed: string;
+}
+
+function lineSignature(line: string): LineSignature {
+  return {
+    tokens: new Set(
+      line.toLowerCase().split(NON_TOKEN_RE).filter((t) => t.length > 0),
+    ),
+    squashed: line.replace(/\s+/g, ""),
+  };
+}
+
+/**
+ * How much of the SMALLER token set survives in the other (containment,
+ * 0..1 — a superset edit keeps score 1). Token-less lines (separator rows)
+ * fall back to squashed-text identity, so separators only match separators.
+ */
+function signatureScore(a: LineSignature, b: LineSignature): number {
+  if (a.tokens.size === 0 || b.tokens.size === 0) {
+    return a.squashed === b.squashed ? 1 : 0;
+  }
+  let inter = 0;
+  for (const t of a.tokens) if (b.tokens.has(t)) inter += 1;
+  return inter / Math.min(a.tokens.size, b.tokens.size);
+}
+
+/** A non-identity match must be at least this strong to count as a move. */
+const REORDER_CONFIDENCE = 0.6;
+/** …and this much stronger than the positional (self) match. */
+const REORDER_MARGIN = 0.15;
+
+/**
+ * Order identity over EQUAL-LENGTH line lists under edit-tolerant matching.
+ * A point-edited line still matches its own former position best (its
+ * numbers/links survive verbatim — those may not change under the other
+ * guards — and its words mostly survive), so in-place editing is never
+ * alarmed. A line whose STRONGEST match is a DIFFERENT former position —
+ * confidently above its positional score — has moved. Ties keep the
+ * positional (identity) reading: swapping two near-identical rows is not
+ * distinguishable from no change and is not alarmed (honest limit).
+ */
+function orderFirstDiff(
+  beforeSigs: readonly LineSignature[],
+  afterSigs: readonly LineSignature[],
+  label: (index: number) => string,
+): string | null {
+  for (let j = 0; j < afterSigs.length; j += 1) {
+    const selfScore = signatureScore(beforeSigs[j], afterSigs[j]);
+    let bestIdx = j;
+    let bestScore = selfScore;
+    for (let i = 0; i < beforeSigs.length; i += 1) {
+      if (i === j) continue;
+      const s = signatureScore(beforeSigs[i], afterSigs[j]);
+      if (s > bestScore + 1e-9) {
+        bestScore = s;
+        bestIdx = i;
+      }
+    }
+    if (
+      bestIdx !== j &&
+      bestScore >= REORDER_CONFIDENCE &&
+      bestScore - selfScore >= REORDER_MARGIN
+    ) {
+      return `${label(j)} best-matches former ${label(bestIdx)} (match ${bestScore.toFixed(2)}) — reordered`;
+    }
+  }
+  return null;
+}
+
+// ── table-structure guard (MD-STRUCTURE round 2026-12-23) ──────────────────
+
+/**
+ * A Markdown pipe-table block: a maximal run of ≥2 consecutive lines whose
+ * trimmed form starts with `|` (the leading-pipe style this repo's content
+ * uses). Rows are kept raw (trimmed) in document order — the separator row
+ * (`|---|---|`) is a row like any other: it is structure, and moving or
+ * removing it is a structure change.
+ */
+export interface TableBlockRef {
+  /** Rows in document order (raw trimmed lines). */
+  rows: string[];
+  /** Cell count per row (split on `|`, empty edge cells dropped). */
+  cellCounts: number[];
+}
+
+const TABLE_LINE_RE = /^\s*\|/;
+
+function rowCellCount(line: string): number {
+  const parts = line.split("|");
+  const start = parts.length > 0 && parts[0].trim() === "" ? 1 : 0;
+  const end =
+    parts.length > 0 && parts[parts.length - 1].trim() === ""
+      ? parts.length - 1
+      : parts.length;
+  return Math.max(1, parts.slice(start, end).length);
+}
+
+export function tableBlocks(text: string): TableBlockRef[] {
+  const blocks: TableBlockRef[] = [];
+  let rows: string[] = [];
+  const flush = () => {
+    if (rows.length >= 2) {
+      blocks.push({ rows: rows.slice(), cellCounts: rows.map(rowCellCount) });
+    }
+    rows = [];
+  };
+  for (const line of text.split(/\r?\n/)) {
+    if (TABLE_LINE_RE.test(line)) rows.push(line.trim());
+    else flush();
+  }
+  flush();
+  return blocks;
+}
+
+export interface TableStructureDiff {
+  identical: boolean;
+  blockCountBefore: number;
+  blockCountAfter: number;
+  rowCountBefore: number;
+  rowCountAfter: number;
+  firstDiff: string | null;
+}
+
+/**
+ * Deterministic table-structure comparison: block count → per-block row
+ * count → per-row cell count → row order (edit-tolerant). The FIRST
+ * difference is reported (like firstHeadingSequenceDiff); cell TEXT is
+ * never compared except as matching evidence for the order check.
+ */
+export function tableStructureDiff(
+  beforeText: string,
+  afterText: string,
+): TableStructureDiff {
+  const before = tableBlocks(beforeText);
+  const after = tableBlocks(afterText);
+  const rowCount = (bs: readonly TableBlockRef[]) =>
+    bs.reduce((n, b) => n + b.rows.length, 0);
+  let firstDiff: string | null = null;
+  if (before.length !== after.length) {
+    firstDiff = `table block count ${before.length}→${after.length}`;
+  } else {
+    for (let b = 0; b < before.length && firstDiff === null; b += 1) {
+      if (before[b].rows.length !== after[b].rows.length) {
+        firstDiff = `table[${b}] row count ${before[b].rows.length}→${after[b].rows.length} (row added or removed)`;
+        break;
+      }
+      const cellIdx = before[b].cellCounts.findIndex(
+        (c, i) => c !== after[b].cellCounts[i],
+      );
+      if (cellIdx >= 0) {
+        firstDiff = `table[${b}] row[${cellIdx}] column count ${before[b].cellCounts[cellIdx]}→${after[b].cellCounts[cellIdx]}`;
+        break;
+      }
+      const orderDiff = orderFirstDiff(
+        before[b].rows.map(lineSignature),
+        after[b].rows.map(lineSignature),
+        (i) => `row[${i}]`,
+      );
+      if (orderDiff) firstDiff = `table[${b}] ${orderDiff}`;
+    }
+  }
+  return {
+    identical: firstDiff === null,
+    blockCountBefore: before.length,
+    blockCountAfter: after.length,
+    rowCountBefore: rowCount(before),
+    rowCountAfter: rowCount(after),
+    firstDiff,
+  };
+}
+
+// ── list-structure guard (MD-STRUCTURE round 2026-12-23) ───────────────────
+
+const LIST_ITEM_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+
+export interface ListItemRef {
+  /** Nesting depth = expanded indent width (tab = 4 spaces), raw. */
+  level: number;
+  /** true for ordered markers (1. / 1)), false for bullets (- * +). */
+  ordered: boolean;
+  /** Item text after the marker — the editable prose. */
+  text: string;
+}
+
+/**
+ * All Markdown list items in document order (global sequence — loose vs
+ * tight list spacing is cosmetic and not compared). Continuation lines
+ * (indented prose under an item) are not items and are ignored.
+ */
+export function listItems(text: string): ListItemRef[] {
+  const out: ListItemRef[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const m = LIST_ITEM_RE.exec(line);
+    if (m) {
+      out.push({
+        level: m[1].replace(/\t/g, "    ").length,
+        ordered: /\d/.test(m[2]),
+        text: m[3].trim(),
+      });
+    }
+  }
+  return out;
+}
+
+export interface ListStructureDiff {
+  identical: boolean;
+  itemCountBefore: number;
+  itemCountAfter: number;
+  firstDiff: string | null;
+}
+
+/**
+ * Deterministic list-structure comparison: item count → the (level,
+ * ordered) skeleton in document order → item order (edit-tolerant). Item
+ * TEXT is never compared except as matching evidence for the order check.
+ */
+export function listStructureDiff(
+  beforeText: string,
+  afterText: string,
+): ListStructureDiff {
+  const before = listItems(beforeText);
+  const after = listItems(afterText);
+  let firstDiff: string | null = null;
+  if (before.length !== after.length) {
+    firstDiff = `list item count ${before.length}→${after.length} (item added or removed)`;
+  } else if (before.length > 0) {
+    for (let i = 0; i < before.length && firstDiff === null; i += 1) {
+      if (before[i].level !== after[i].level) {
+        firstDiff = `item[${i}] nesting level ${before[i].level}→${after[i].level}`;
+        break;
+      }
+      if (before[i].ordered !== after[i].ordered) {
+        firstDiff = `item[${i}] marker ${before[i].ordered ? "ordered" : "bullet"}→${after[i].ordered ? "ordered" : "bullet"}`;
+        break;
+      }
+    }
+    if (firstDiff === null) {
+      const orderDiff = orderFirstDiff(
+        before.map((it) => lineSignature(it.text)),
+        after.map((it) => lineSignature(it.text)),
+        (i) => `item[${i}]`,
+      );
+      if (orderDiff) firstDiff = orderDiff;
+    }
+  }
+  return {
+    identical: firstDiff === null,
+    itemCountBefore: before.length,
+    itemCountAfter: after.length,
+    firstDiff,
+  };
+}
+
 // ── integrity-degradation guard (the R2 fix: regression detection) ─────────
 
 export interface IntegrityDegradation {
@@ -268,7 +556,9 @@ export type ContentGuardId =
   | "heading-sequence"
   | "integrity-degradation"
   | "json-key-multiset"
-  | "html-tag-multiset";
+  | "html-tag-multiset"
+  | "table-structure"
+  | "list-structure";
 
 export interface ContentGuardViolation {
   guard: ContentGuardId;
@@ -294,6 +584,17 @@ export interface ContentGuardsMeasurement {
   htmlTagsIdentical: boolean;
   htmlTagCountBefore: number;
   htmlTagCountAfter: number;
+  /** The Markdown-structure guards (MD-STRUCTURE round 2026-12-23):
+   *  pipe-table structure (blocks · rows · cells · order) and list
+   *  structure (items · (level, marker) skeleton · order). */
+  tableStructureIdentical: boolean;
+  tableBlockCountBefore: number;
+  tableBlockCountAfter: number;
+  tableRowCountBefore: number;
+  tableRowCountAfter: number;
+  listStructureIdentical: boolean;
+  listItemCountBefore: number;
+  listItemCountAfter: number;
 }
 
 export interface ContentGuardsResult {
@@ -382,6 +683,22 @@ export function evaluateContentGuards(
     });
   }
 
+  const tables = tableStructureDiff(beforeText, afterText);
+  if (!tables.identical) {
+    violations.push({
+      guard: "table-structure",
+      detail: `markdown table structure changed — ${tables.firstDiff}`,
+    });
+  }
+
+  const lists = listStructureDiff(beforeText, afterText);
+  if (!lists.identical) {
+    violations.push({
+      guard: "list-structure",
+      detail: `markdown list structure changed — ${lists.firstDiff}`,
+    });
+  }
+
   return {
     violations,
     measurements: {
@@ -415,6 +732,14 @@ export function evaluateContentGuards(
         (a, b) => a + b,
         0,
       ),
+      tableStructureIdentical: tables.identical,
+      tableBlockCountBefore: tables.blockCountBefore,
+      tableBlockCountAfter: tables.blockCountAfter,
+      tableRowCountBefore: tables.rowCountBefore,
+      tableRowCountAfter: tables.rowCountAfter,
+      listStructureIdentical: lists.identical,
+      listItemCountBefore: lists.itemCountBefore,
+      listItemCountAfter: lists.itemCountAfter,
     },
     pass: violations.length === 0,
   };

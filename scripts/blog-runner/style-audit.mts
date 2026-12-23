@@ -26,6 +26,17 @@
  *     Deliberate negative tests (unit + CLI end-to-end) prove each guard
  *     catches its violating change: src/lib/__tests__/style-audit-guards.test.ts
  *
+ * MD-STRUCTURE ROUND (owner order 2026-12-23 — the independent-review gap:
+ * «أضف حماية حتمية لبنية الجداول والقوائم»): two more compare-mode guards
+ * moved into the SAME shared leaf module — `table-structure` (Markdown
+ * pipe-table blocks · rows · per-row cell counts · row order) and
+ * `list-structure` (item count · (nesting level, ordered/bullet) skeleton ·
+ * item order). Text INSIDE cells and items stays freely editable — the
+ * order checks match lines edit-tolerantly (containment of word tokens,
+ * with a confidence floor and margin so an in-place edit never alarms); a
+ * TEXT-ONLY row/item that carries no numbers, tags, or JSON keys is now
+ * protected too, which no previous guard covered.
+ *
  * WHAT IT IS
  *   * Offline: file input only — no network, no DB, no Supabase, no env
  *     vars, zero tokens. It never reads or writes production; test copies
@@ -182,6 +193,17 @@ interface GuardReport {
   htmlTagsIdentical: boolean;
   htmlTagCountBefore: number;
   htmlTagCountAfter: number;
+  /** MD-STRUCTURE round 2026-12-23: Markdown pipe-table structure and
+   *  list structure (counts · skeleton · order) may not change; the text
+   *  inside cells/items remains editable. */
+  tableStructureIdentical: boolean;
+  tableBlockCountBefore: number;
+  tableBlockCountAfter: number;
+  tableRowCountBefore: number;
+  tableRowCountAfter: number;
+  listStructureIdentical: boolean;
+  listItemCountBefore: number;
+  listItemCountAfter: number;
   violations: ContentGuardViolation[];
   totalFindingsBefore: number;
   totalFindingsAfter: number;
@@ -237,7 +259,7 @@ function compareFiles(
     after,
     guards: {
       measured: "guards",
-      note: "plan §9.2/§9.3 content-constant guards (links · numbers · heading level/text/order sequence · no integrity degradation · JSON keys · HTML/JSX tags) — a TEST harness assertion, never a publish gate",
+      note: "plan §9.2/§9.3 content-constant guards (links · numbers · heading level/text/order sequence · no integrity degradation · JSON keys · HTML/JSX tags · MD table structure · MD list structure) — a TEST harness assertion, never a publish gate",
       linkMultisetIdentical: g.linkMultisetIdentical,
       numberMultisetIdentical: g.numberMultisetIdentical,
       headingSequenceIdentical: g.headingSequenceIdentical,
@@ -253,6 +275,14 @@ function compareFiles(
       htmlTagsIdentical: g.htmlTagsIdentical,
       htmlTagCountBefore: g.htmlTagCountBefore,
       htmlTagCountAfter: g.htmlTagCountAfter,
+      tableStructureIdentical: g.tableStructureIdentical,
+      tableBlockCountBefore: g.tableBlockCountBefore,
+      tableBlockCountAfter: g.tableBlockCountAfter,
+      tableRowCountBefore: g.tableRowCountBefore,
+      tableRowCountAfter: g.tableRowCountAfter,
+      listStructureIdentical: g.listStructureIdentical,
+      listItemCountBefore: g.listItemCountBefore,
+      listItemCountAfter: g.listItemCountAfter,
       violations: result.violations,
       totalFindingsBefore: totalBefore,
       totalFindingsAfter: totalAfter,
@@ -282,12 +312,15 @@ function main(): number {
         `headings(seq)=${g.headingSequenceIdentical ? "identical" : `CHANGED${g.headingFirstDiff ? ` (${g.headingFirstDiff})` : ""}`} ` +
         `jsonKeys=${g.jsonKeysIdentical ? `identical(${g.jsonKeyCountAfter})` : "CHANGED"} ` +
         `htmlTags=${g.htmlTagsIdentical ? `identical(${g.htmlTagCountAfter})` : "CHANGED"} ` +
+        `tables=${g.tableStructureIdentical ? `identical(${g.tableBlockCountAfter} blocks/${g.tableRowCountAfter} rows)` : "CHANGED"} ` +
+        `lists=${g.listStructureIdentical ? `identical(${g.listItemCountAfter} items)` : "CHANGED"} ` +
         `integrity ${g.integrityIssuesBefore}→${g.integrityIssuesAfter}${g.integrityDegraded ? " DEGRADED" : ""}\n`,
     );
     // Honest exits (the check-ui-wiring runner law): ANY actual guard
     // violation exits NON-ZERO (1) — link, number, heading-sequence
-    // (level/text/order), integrity degradation, JSON keys, or HTML/JSX
-    // tags. A clean run exits 0 — never a silent success, never a silent
+    // (level/text/order), integrity degradation, JSON keys, HTML/JSX
+    // tags, markdown table structure, or markdown list structure. A
+    // clean run exits 0 — never a silent success, never a silent
     // failure.
     return g.violations.length === 0 ? 0 : 1;
   }

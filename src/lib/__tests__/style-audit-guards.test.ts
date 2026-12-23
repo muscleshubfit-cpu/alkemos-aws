@@ -6,10 +6,16 @@
  * CATCH its own violating change (not merely pass on well-behaved input),
  * and the CLI harness must exit NON-ZERO on any actual violation.
  *
- * The four guards under test (src/lib/style-audit-guards.ts):
+ * The guards under test (src/lib/style-audit-guards.ts):
  *   link-multiset · number-multiset · heading-sequence (level+text+order —
  *   the R2 fix for the counts-only blind spot) · integrity-degradation
- *   (the R2 fix: Markdown/HTML output-integrity counters may not worsen).
+ *   (the R2 fix: Markdown/HTML output-integrity counters may not worsen) ·
+ *   json-key-multiset · html-tag-multiset (the 2026-12-23 completion round)
+ *   · table-structure · list-structure (the MD-STRUCTURE round 2026-12-23 —
+ *   the independent-review gap: TEXT-ONLY table rows and list items that
+ *   carry no digits, no HTML tags, and no JSON keys had NO deterministic
+ *   protection; every structural break below is proven caught by the NEW
+ *   guard ALONE, and every text edit inside cells/items is proven ALLOWED).
  *
  * The E2E block spawns the real CLI (scripts/blog-runner/style-audit.mts)
  * through tsx exactly like the gov-closure test spawns its python script —
@@ -30,6 +36,8 @@ import {
   headingCounts,
   headingSequence,
   integrityDegradation,
+  listItems,
+  tableBlocks,
   type ContentGuardId,
   type ContentGuardsResult,
 } from "../style-audit-guards";
@@ -67,6 +75,69 @@ const AR_ARTICLE = `## كيف تحدد احتياجك
 ## أيام الراحة
 
 حافظ على الجرعة اليومية كما هي.
+`;
+
+/** An EN doc whose table rows are TEXT-ONLY — no digits, no HTML tags, no
+ *  JSON keys, no links: the exact surface where NO previous guard could
+ *  catch a structural break (the independent-review gap this round closes). */
+const EN_TABLE_DOC = `## Training Split
+
+The weekly split balances pushing and pulling.
+
+| Day | Focus |
+|---|---|
+| Squat day | Quads and glutes |
+| Bench day | Chest and triceps |
+| Row day | Back and biceps |
+
+Keep the rest days easy.`;
+
+/** The same gap, Arabic surface: text-only pipe-table rows. */
+const AR_TABLE_DOC = `## تقسيم التمرين
+
+| اليوم | التركيز |
+|---|---|
+| يوم القرفصاء | الفخذ الأمامي والمؤخرة |
+| يوم البنش | الصدر والترايسبس |
+| يوم السحب | الظهر والبايسبس |
+
+حافظ على أيام الراحة.`;
+
+/** Text-only list items with nesting (no digits, no tags, no JSON keys). */
+const EN_LIST_DOC = `## Session Checklist
+
+- Warmup
+  - Easy cycling for a while
+  - Shoulder circles
+- Main lift
+- Cooldown
+`;
+
+/** The same gap, Arabic surface: text-only list items. */
+const AR_LIST_DOC = `## قائمة التسوق
+
+- صدور الدجاج
+- الأرز الأبيض
+- زيت الزيتون
+
+اطبخ ببساطة:
+
+- اشوِ الدجاج
+- اسلق الأرز
+`;
+
+/** A mixed doc (pipe table + list) for the realistic point-edit proof. */
+const MIXED_DOC = `## Day One
+
+| Lift | Cue |
+|---|---|
+| Squat | Brace hard |
+| Press | Squeeze glutes |
+
+Notes:
+
+- Keep the bar path close
+- Breathe at the top
 `;
 
 // ── link-multiset guard — deliberate negatives ──────────────────────────────
@@ -530,6 +601,255 @@ describe("guard: html-tag-multiset (2026-12-23 — HTML/JSX tags may not change)
   });
 });
 
+// ── table-structure guard — the MD-STRUCTURE round (text-only rows) ─────────
+
+describe("guard: table-structure (2026-12-23 — text-only pipe rows)", () => {
+  it("CATCHES a deleted TEXT-ONLY table row (no digits/tags/JSON — no other guard can)", () => {
+    const after = EN_TABLE_DOC.replace("| Row day | Back and biceps |\n", "");
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(r.measurements.tableStructureIdentical).toBe(false);
+    expect(r.measurements.tableRowCountBefore).toBe(5);
+    expect(r.measurements.tableRowCountAfter).toBe(4);
+    expect(trippedGuards(r)).toEqual(["table-structure"]);
+    expect(r.pass).toBe(false);
+  });
+
+  it("CATCHES an added TEXT-ONLY table row", () => {
+    const after = EN_TABLE_DOC.replace(
+      "| Row day | Back and biceps |",
+      "| Row day | Back and biceps |\n| Lunge day | Legs all round |",
+    );
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(r.measurements.tableRowCountAfter).toBe(6);
+    expect(trippedGuards(r)).toEqual(["table-structure"]);
+  });
+
+  it("CATCHES reordered TEXT-ONLY rows (row count and cell counts identical)", () => {
+    const after = EN_TABLE_DOC.replace(
+      "| Bench day | Chest and triceps |\n| Row day | Back and biceps |",
+      "| Row day | Back and biceps |\n| Bench day | Chest and triceps |",
+    );
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(r.measurements.tableStructureIdentical).toBe(false);
+    expect(trippedGuards(r)).toEqual(["table-structure"]);
+  });
+
+  it("CATCHES a deleted TEXT-ONLY row in an Arabic table", () => {
+    const after = AR_TABLE_DOC.replace("| يوم السحب | الظهر والبايسبس |\n", "");
+    const r = guardsFor(AR_TABLE_DOC, after);
+    expect(r.measurements.tableRowCountBefore).toBe(5);
+    expect(r.measurements.tableRowCountAfter).toBe(4);
+    expect(trippedGuards(r)).toEqual(["table-structure"]);
+  });
+
+  it("CATCHES reordered TEXT-ONLY rows in an Arabic table", () => {
+    const after = AR_TABLE_DOC.replace(
+      "| يوم القرفصاء | الفخذ الأمامي والمؤخرة |\n| يوم البنش | الصدر والترايسبس |",
+      "| يوم البنش | الصدر والترايسبس |\n| يوم القرفصاء | الفخذ الأمامي والمؤخرة |",
+    );
+    const r = guardsFor(AR_TABLE_DOC, after);
+    expect(trippedGuards(r)).toEqual(["table-structure"]);
+  });
+
+  it("CATCHES a whole table block removed (block count)", () => {
+    const after = EN_TABLE_DOC.replace(
+      "| Day | Focus |\n|---|---|\n| Squat day | Quads and glutes |\n| Bench day | Chest and triceps |\n| Row day | Back and biceps |\n\n",
+      "",
+    );
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(r.measurements.tableBlockCountBefore).toBe(1);
+    expect(r.measurements.tableBlockCountAfter).toBe(0);
+    expect(trippedGuards(r)).toEqual(["table-structure"]);
+  });
+
+  it("CATCHES a column-structure change (a cell added to one row)", () => {
+    const after = EN_TABLE_DOC.replace(
+      "| Bench day | Chest and triceps |",
+      "| Bench day | Chest and triceps | Extra note |",
+    );
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(trippedGuards(r)).toEqual(["table-structure"]);
+  });
+
+  it("ALLOWS point-editing the TEXT inside a cell (structure preserved)", () => {
+    const after = EN_TABLE_DOC.replace(
+      "| Bench day | Chest and triceps |",
+      "| Bench day | Chest plus triceps work |",
+    );
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(r.measurements.tableStructureIdentical).toBe(true);
+    expect(r.violations).toHaveLength(0);
+    expect(r.pass).toBe(true);
+  });
+
+  it("ALLOWS point-editing the TEXT inside an Arabic cell", () => {
+    const after = AR_TABLE_DOC.replace(
+      "| يوم القرفصاء | الفخذ الأمامي والمؤخرة |",
+      "| يوم القرفصاء | الفخذ الأمامي والعضلات الخلفية |",
+    );
+    const r = guardsFor(AR_TABLE_DOC, after);
+    expect(r.measurements.tableStructureIdentical).toBe(true);
+    expect(r.violations).toHaveLength(0);
+  });
+
+  it("ALLOWS cosmetic separator spacing (|---|---| vs | --- | --- |)", () => {
+    const after = EN_TABLE_DOC.replace("|---|---|", "| --- | --- |");
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(r.measurements.tableStructureIdentical).toBe(true);
+    expect(r.violations).toHaveLength(0);
+  });
+
+  it("stays green when only prose around the table is edited (isolation)", () => {
+    const after = EN_TABLE_DOC.replace(
+      "The weekly split balances pushing and pulling.",
+      "The weekly split balances pushing with pulling.",
+    );
+    const r = guardsFor(EN_TABLE_DOC, after);
+    expect(r.measurements.tableStructureIdentical).toBe(true);
+    expect(r.violations).toHaveLength(0);
+  });
+
+  it("helper round-trip: tableBlocks parses blocks, rows, and cell counts", () => {
+    const blocks = tableBlocks(EN_TABLE_DOC);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].rows).toHaveLength(5);
+    expect(blocks[0].cellCounts).toEqual([2, 2, 2, 2, 2]);
+    expect(tableBlocks("no tables here")).toHaveLength(0);
+  });
+});
+
+// ── list-structure guard — the MD-STRUCTURE round (text-only items) ────────
+
+describe("guard: list-structure (2026-12-23 — text-only items)", () => {
+  it("CATCHES a deleted TEXT-ONLY list item (no digits/tags/JSON)", () => {
+    const after = EN_LIST_DOC.replace("- Main lift\n", "");
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(r.measurements.listStructureIdentical).toBe(false);
+    expect(r.measurements.listItemCountBefore).toBe(5);
+    expect(r.measurements.listItemCountAfter).toBe(4);
+    expect(trippedGuards(r)).toEqual(["list-structure"]);
+    expect(r.pass).toBe(false);
+  });
+
+  it("CATCHES an added TEXT-ONLY list item", () => {
+    const after = EN_LIST_DOC.replace("- Cooldown", "- Cooldown\n- Stretch");
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(r.measurements.listItemCountAfter).toBe(6);
+    expect(trippedGuards(r)).toEqual(["list-structure"]);
+  });
+
+  it("CATCHES reordered top-level items (skeleton identical)", () => {
+    const after = EN_LIST_DOC.replace(
+      "- Main lift\n- Cooldown",
+      "- Cooldown\n- Main lift",
+    );
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(r.measurements.listStructureIdentical).toBe(false);
+    expect(trippedGuards(r)).toEqual(["list-structure"]);
+  });
+
+  it("CATCHES reordered NESTED items (levels stay identical)", () => {
+    const after = EN_LIST_DOC.replace(
+      "  - Easy cycling for a while\n  - Shoulder circles",
+      "  - Shoulder circles\n  - Easy cycling for a while",
+    );
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(trippedGuards(r)).toEqual(["list-structure"]);
+  });
+
+  it("CATCHES a nesting-level change (dedent: nested item becomes top-level)", () => {
+    const after = EN_LIST_DOC.replace(
+      "  - Shoulder circles",
+      "- Shoulder circles",
+    );
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(r.measurements.listStructureIdentical).toBe(false);
+    expect(trippedGuards(r)).toEqual(["list-structure"]);
+  });
+
+  it("CATCHES a nesting-level change (top-level item indented deeper)", () => {
+    const after = EN_LIST_DOC.replace("- Main lift", "  - Main lift");
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(trippedGuards(r)).toEqual(["list-structure"]);
+  });
+
+  it("CATCHES a deleted TEXT-ONLY item in an Arabic list", () => {
+    const after = AR_LIST_DOC.replace("- زيت الزيتون\n", "");
+    const r = guardsFor(AR_LIST_DOC, after);
+    expect(r.measurements.listItemCountBefore).toBe(5);
+    expect(r.measurements.listItemCountAfter).toBe(4);
+    expect(trippedGuards(r)).toEqual(["list-structure"]);
+  });
+
+  it("ALLOWS point-editing the TEXT of an item (structure preserved)", () => {
+    const after = EN_LIST_DOC.replace(
+      "- Main lift",
+      "- The main lift of the day",
+    );
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(r.measurements.listStructureIdentical).toBe(true);
+    expect(r.violations).toHaveLength(0);
+    expect(r.pass).toBe(true);
+  });
+
+  it("ALLOWS a cosmetic marker swap (- to * — identical rendering)", () => {
+    const after = EN_LIST_DOC.replace("- Main lift", "* Main lift");
+    const r = guardsFor(EN_LIST_DOC, after);
+    expect(r.measurements.listStructureIdentical).toBe(true);
+    expect(r.violations).toHaveLength(0);
+  });
+
+  it("CATCHES a bullet→ordered marker change (list + number guards, both honest)", () => {
+    const after = EN_LIST_DOC.replace("- Main lift", "1. Main lift");
+    const r = guardsFor(EN_LIST_DOC, after);
+    // The marker digit ALSO trips the number guard — two honest guards
+    // firing together, exactly like the tag/integrity precedent above.
+    expect(trippedGuards(r).sort()).toEqual([
+      "list-structure",
+      "number-multiset",
+    ]);
+  });
+
+  it("stays green when only prose around lists is edited (isolation)", () => {
+    const after = AR_LIST_DOC.replace("اطبخ ببساطة:", "الطبخ يكون ببساطة:");
+    const r = guardsFor(AR_LIST_DOC, after);
+    expect(r.measurements.listStructureIdentical).toBe(true);
+    expect(r.violations).toHaveLength(0);
+  });
+
+  it("helper round-trip: listItems parses level, marker kind, and text", () => {
+    expect(listItems(EN_LIST_DOC)).toEqual([
+      { level: 0, ordered: false, text: "Warmup" },
+      { level: 2, ordered: false, text: "Easy cycling for a while" },
+      { level: 2, ordered: false, text: "Shoulder circles" },
+      { level: 0, ordered: false, text: "Main lift" },
+      { level: 0, ordered: false, text: "Cooldown" },
+    ]);
+    expect(listItems("1. First\n2. Second").map((i) => i.ordered)).toEqual([
+      true,
+      true,
+    ]);
+  });
+});
+
+// ── mixed-doc point edit — the MD-STRUCTURE positive integration ───────────
+
+describe("evaluateContentGuards — mixed-doc point edit (MD-STRUCTURE)", () => {
+  it("a REAL point-edit over a table cell AND a list item passes every guard", () => {
+    const after = MIXED_DOC.replace(
+      "| Press | Squeeze glutes |",
+      "| Press | Squeeze the glutes |",
+    ).replace("- Breathe at the top", "- Breathe in at the top");
+    const r = guardsFor(MIXED_DOC, after);
+    expect(r.violations).toHaveLength(0);
+    expect(r.pass).toBe(true);
+    expect(r.measurements.tableStructureIdentical).toBe(true);
+    expect(r.measurements.listStructureIdentical).toBe(true);
+    expect(r.measurements.tableRowCountAfter).toBe(4);
+    expect(r.measurements.listItemCountAfter).toBe(2);
+  });
+});
+
 // ── CLI end-to-end honest-exit law (the harness the protocol actually runs) ─
 
 describe("CLI scripts/blog-runner/style-audit.mts — honest exit codes (E2E)", () => {
@@ -677,6 +997,59 @@ describe("CLI scripts/blog-runner/style-audit.mts — honest exit codes (E2E)", 
       expect(guardsJson(res).violations.map((v) => v.guard)).toEqual([
         "json-key-multiset",
       ]);
+    },
+    120_000,
+  );
+
+  it(
+    "exits 1 when a TEXT-ONLY table row is deleted (the MD gap — no digits/tags/JSON keys anywhere)",
+    () => {
+      const res = runCli(
+        EN_TABLE_DOC,
+        EN_TABLE_DOC.replace("| Row day | Back and biceps |\n", ""),
+      );
+      expect(res.status).toBe(1);
+      expect(res.stderr).toContain("tables=CHANGED");
+      expect(guardsJson(res).violations.map((v) => v.guard)).toEqual([
+        "table-structure",
+      ]);
+    },
+    120_000,
+  );
+
+  it(
+    "exits 1 when list items are REORDERED with no digits, tags, or JSON keys",
+    () => {
+      const res = runCli(
+        EN_LIST_DOC,
+        EN_LIST_DOC.replace(
+          "- Main lift\n- Cooldown",
+          "- Cooldown\n- Main lift",
+        ),
+      );
+      expect(res.status).toBe(1);
+      expect(res.stderr).toContain("lists=CHANGED");
+      expect(guardsJson(res).violations.map((v) => v.guard)).toEqual([
+        "list-structure",
+      ]);
+    },
+    120_000,
+  );
+
+  it(
+    "exits 0 for a clean point-edit inside a table cell and a list item (MD structure preserved)",
+    () => {
+      const res = runCli(
+        MIXED_DOC,
+        MIXED_DOC.replace(
+          "| Press | Squeeze glutes |",
+          "| Press | Squeeze the glutes |",
+        ).replace("- Breathe at the top", "- Breathe in at the top"),
+      );
+      expect(res.status).toBe(0);
+      expect(res.stderr).toContain("tables=identical");
+      expect(res.stderr).toContain("lists=identical");
+      expect(guardsJson(res).violations).toHaveLength(0);
     },
     120_000,
   );

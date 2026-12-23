@@ -1425,9 +1425,16 @@ guards: `json-key-multiset` (no JSON object key may be added, removed, or
 renamed — the recipes/meal-plan/workout-plan skeletons are contracts) and
 `html-tag-multiset` (no HTML/JSX tag may be added, removed, renamed, or
 case-flipped — `<Table>` is not `<table>`; balance stays the integrity
-guard's job) — ANY actual guard violation exits non-zero, and each guard
-is proven by deliberate negative tests in
-`src/lib/__tests__/style-audit-guards.test.ts` (48/48). Actual operation runs the
+guard's job) — plus the 2026-12-23 MD-STRUCTURE round's TWO Markdown-
+structure guards (plan §21, the independent-review gap): `table-structure`
+(no Markdown pipe-table row added, removed, column-reshaped, or moved —
+even a TEXT-ONLY row carrying no digits/tags/JSON keys) and
+`list-structure` (no list item added, removed, moved, or re-nested;
+bullet marker swaps `-`↔`*` stay allowed) — both with edit-tolerant order
+matching, so point-editing the text INSIDE cells and items never alarms
+while structure breaks always exit non-zero. ANY actual guard violation
+exits non-zero, and each guard is proven by deliberate negative tests in
+`src/lib/__tests__/style-audit-guards.test.ts` (76/76). Actual operation runs the
 OPERATIONAL surface (`scanOperationalContentStyle`): the
 vague-quantitative «meaningful» sub-detector is excluded from real runs
 (owner order 2026-12-20, integration task) while the D-1 evidence entry
@@ -1442,15 +1449,16 @@ measure before → point-edit per the skill under FACT GUARD → measure
 after and compare); the measured proof and accuracy boundaries live in
 the plan document
 (`docs/CONTENT-QUALITY-SKILLS-INTEGRATION-PLAN-2026-12-19.md`,
-§13–§20). The ALKEMOS LOCAL INSTRUCTION LAYER (owner order 2026-12-23,
+§13–§21). The ALKEMOS LOCAL INSTRUCTION LAYER (owner order 2026-12-23,
 plan §20) — `.agents/ALKEMOS-CONTENT-LAW.md` — sits ABOVE the four
 skills as the binding local law: the Alkemos editorial identity, the
 two-language law (MSA-only Arabic per law 176, natural English), and
 the HARD output protections (JSON keys · HTML/JSX tags · output
-structure · every number incl. calories/macros/quantities · exercise
-instructions · language identity), enforced by the six deterministic
-guards with the precedence layer → AGENTS.md → skill text. Its
-consistency with the P4 block and its engine-isolation are pinned by
+structure incl. Markdown table/list skeletons · every number incl.
+calories/macros/quantities · exercise instructions · language identity),
+enforced by the eight deterministic guards with the precedence layer →
+AGENTS.md → skill text. Its consistency with the P4 block and its
+engine-isolation are pinned by
 `src/lib/__tests__/alkemos-content-layer.test.ts`.
 Decision D-2 (owner order 2026-12-20, plan §19) adds the summarized
 POINT-EDITING block — `EDITORIAL_POINT_EDITING` (EN/AR, 353/260 tokens
