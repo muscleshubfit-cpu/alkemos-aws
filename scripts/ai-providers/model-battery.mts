@@ -987,10 +987,22 @@ const OR_CANDIDATES = pickOpenRouterCandidates();
 // (round-1 measured) — all three are current chain ids; the catalog
 // shrank (llama-3.3-70b etc. are gone). The picker stays dynamic so a
 // NEW Groq instruct model is discovered the day it appears.
+// T3/P2 TRUTH (resolved 2026-12-23 — the last stale old-shape claim):
+// gpt-oss-120b passes T1+T2+T3 (T3 = the P2-class heavy-writing test —
+// rounds 1+3: 3.6s/1005w · R2 re-run #50677343288/#50677356668/#50679589098:
+// 4.6s/1571w) and that IS its anchor claim (P2 heavy writing); the
+// production-shaped T4 is a MEASURED 0/3 deterministic shrink (1088/1088/
+// 940w < the 1111w draft + H2 loss 6/7·5/7·6/7 — re-verified 0/3 by the
+// complete-exam runs #50796929163/#50802005645/#50805374891). The pre-R2
+// mini-T4 "all-four pass" is RETIRED (AGENTS §8 law 6) and NO P4
+// capability is claimed for groq — the R3 TPM guard excludes it from P4.
 const GROQ_PREFERRED = [
-  "openai/gpt-oss-120b", // rounds 1+3: T1+T2+T3+T4 pass — the anchor (chain entry, verify-alive)
+  "openai/gpt-oss-120b", // T1+T2+T3 pass — the P2 heavy-writing anchor (chain entry, verify-alive)
   "openai/gpt-oss-20b", // fast-chain lead (chain entry, verify-alive)
-  "qwen/qwen3.8-27b", // rounds 1+3: all measured classes pass (chain entry, verify-alive)
+  // qwen tail: T1+T2+T3 pass; the T4 verdict is a measured 0/1 fail
+  // (1109<1111 length shrink) + 2× the request-too-large 429 TPM wall
+  // (complete-exam) — never "all measured classes pass".
+  "qwen/qwen3.8-27b", // T1+T2+T3 pass — chain tail (chain entry, verify-alive)
 ];
 function pickGroqCandidates(): string[] {
   const instruct = groqCat
