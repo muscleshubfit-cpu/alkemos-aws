@@ -1486,6 +1486,19 @@ byte-identical), the two skill-grounded point edits passed all six
 guards (exit 0), and six deliberate breaches — one per protected class
 per path (a calorie, a JSON key, a food gram, a table row, a sets
 value, a name cell) — were ALL caught (exit 1).
+Post-deploy P5 monitoring (plan §22, first reading 2026-12-23): D-2
+went live on production 2026-12-20T12:57Z (deploy #50628064887); the
+first block-published article (EN, 2026-12-23) ran the full P0→P5
+pipeline with one in-run repair cycle; the measured P4 review-call
+tokens are BELOW the pre-D-2 baseline in both languages (EN −3.1% ·
+AR −19.1%, with the honest caveat that the provider chain was
+re-ranked in the same window), the publish gates are byte-identical
+since the D-2 commit and behaviorally unchanged, and the rollback is
+proven by the canary (removing the single composition line restores
+the byte-exact pre-D-2 prompt). The weekly-window verdict stays
+PENDING until the existing weekly instruments read the first full
+post-D-2 weeks (first readings 2026-12-26/27; the M2-5 publish-success
+window closes 2027-01-15).
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its
