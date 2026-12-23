@@ -11,7 +11,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: أدلة ما بعد الإبطال مقيسة عبر Cloudflare نفسها لا عبر RSS/الأصل — 54/54 صفحة و8/8 قوائم خضراء بالروابط الجرداء — الحاكم: §7-م.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 0d66c9d على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: RECIPES-BILINGUAL-CONTENT-FIX-EDGE-PURGE-2026-12-24
@@ -27,7 +27,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: سبب استمرار HTML القديم مُشخَّصًا بالقياس (حافة CF لا الأصل)، وأداة الإبطال المستهدف جاهزة بالقناة الرسمية، والتوثيق محاذى للأرقام والتواريخ الفعلية للمطبق.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة e359c5e على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: RECIPES-BILINGUAL-CONTENT-FIX-LIVE-VERIF-2026-12-24
