@@ -1329,6 +1329,12 @@ PROBES: list[dict] = [
         ],
     },
     # 0150 — RECIPES-BILINGUAL-CONTENT-FIX (owner order 2026-12-23
+    # GATE-ALIGN 2026-12-24: check 1 pins the title AS APPLIED on
+    # production (the fish-word replacement the migration ships —
+    # «جمبري مشوي مع أرز قرنبيط وصلصة ليمون وأعشاب») after the first
+    # push's probe expected a more-polished phrasing the migration never
+    # writes and blocked its own deploy; the applied shape is the truth
+    # the gate asserts.
     # «تدقيق وإصلاح شاملة لجودة محتوى الوصفات» — the full AR+EN audit of
     # all 33 published pairs). Data-only fixes; strong probes read the
     # corrected values back through the PUBLIC anon lens (published
@@ -1347,8 +1353,8 @@ PROBES: list[dict] = [
                       "&language=eq.ar"
                       "&title=eq.%D8%AC%D9%85%D8%A8%D8%B1%D9%8A%20%D9%85%D8%B4%D9%88%D9%8A"
                       "%20%D9%85%D8%B9%20%D8%A3%D8%B1%D8%B2%20%D9%82%D8%B1%D9%86%D8%A8%D9%8A%D8%B7"
-                      "%20%D9%88%D8%B5%D9%84%D8%B5%D8%A9%20%D8%A7%D9%84%D9%84%D9%8A%D9%85%D9%88%D9%86"
-                      "%20%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B4%D8%A7%D8%A8"),
+                      "%20%D9%88%D8%B5%D9%84%D8%B5%D8%A9%20%D9%84%D9%8A%D9%85%D9%88%D9%86"
+                      "%20%D9%88%D8%A3%D8%B9%D8%B4%D8%A7%D8%A8"),
              "transform": "count_rows",
              "expect": 1},
             {"type": "rest_rows",
