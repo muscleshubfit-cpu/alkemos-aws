@@ -16,7 +16,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: لا عيب تقني P0/P1 قبل نافذة 30-12 — الأدلة كلها خضراء (بطارية كاملة + قياس حي للإعلان والفهرسة والمراجعة) — ثلاثة بنود قرار مالك (slots الإعلانية الفارغة · صياغة About · رافعة التحميل المبكر احتياطًا) وفعل مالك واحد (اعتماد مقالي pending الاثنين) — التفاصيل بالتقرير الكامل في رد الجلسة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة cb77d42 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: RECIPES-BILINGUAL-CONTENT-FIX-EDGE-PURGE-LIVE-VERIF-2026-12-24
