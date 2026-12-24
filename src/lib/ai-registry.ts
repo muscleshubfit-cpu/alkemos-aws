@@ -901,6 +901,14 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       // article (~3000 output tokens) under the ceiling with headroom.
       // R3: maxModels 2→3 — the 480s budget funds a third live entry; the
       // per-entry clamp re-admits groq at ~4.8-4.9k max_tokens.
+      // ADSENSE-READINESS-AUDIT-CLOSURE (2026-12-24): the caller rides a
+      // chain-level LENGTH-CONTRACT GATE (dispatchAI validate →
+      // articleContractViolation in blog-pipeline.ts) — a sub-floor draft is
+      // an honest failure of its entry and the walk fails over in-call
+      // (the AR stall class: 51581749532 counted sub-floor drafts as chain
+      // success, the ×3 fresh-process retry re-rolled the same model).
+      // The floor itself is caller-owned single-source — never a policy
+      // field here.
       timeoutMs: 150_000,
       maxModels: 3,
       budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",

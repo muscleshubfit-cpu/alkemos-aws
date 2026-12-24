@@ -156,6 +156,14 @@ export interface AICallOverrides {
   onDelta?: (chunk: string) => void;
   maxTokens?: number;
   images?: AIImageInput[];
+  /** ADSENSE-READINESS-AUDIT-CLOSURE (2026-12-24) — per-call caller
+   *  contract, passed through to the engine's CALLER-CONTRACT GATE
+   *  (ai-provider.ts FallbackChainOptions.validate): returns a
+   *  violation message (sub-floor/unparseable draft class) or null.
+   *  Owned by the call site, never the registry — the threshold's single
+   *  source stays with the caller (e.g. BLOG_EXECUTION_WORD_FLOOR in
+   *  blog-pipeline.ts). */
+  validate?: (text: string) => string | null;
 }
 
 const FORBIDDEN_OVERRIDES = [
@@ -216,6 +224,7 @@ export function resolveFunction(
     ...(overrides?.onDelta !== undefined ? { onDelta: overrides.onDelta } : {}),
     ...(overrides?.maxTokens !== undefined ? { maxTokens: overrides.maxTokens } : {}),
     ...(overrides?.images !== undefined ? { images: overrides.images } : {}),
+    ...(overrides?.validate !== undefined ? { validate: overrides.validate } : {}),
   };
   return { effectiveId, spec, options };
 }

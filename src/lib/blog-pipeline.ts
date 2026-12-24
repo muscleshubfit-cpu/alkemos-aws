@@ -546,6 +546,24 @@ const FAQ_SECTION_HEADING: Record<"en" | "ar", string> = {
 // gate — the plan's law).
 export const BLOG_EXECUTION_WORD_FLOOR = 1000;
 
+/** ADSENSE-READINESS-AUDIT-CLOSURE (2026-12-24) — the P2 caller-contract
+ * validator for the engine's CALLER-CONTRACT GATE (dispatchAI validate
+ * override → ai-provider.ts chain walk): parses the model's answer with
+ * the SAME tolerant extractor, counts the SAME prose words, enforces the
+ * SAME floor — returns the violation message (rides the per-entry honest
+ * failure + failover) or null. Single source: BLOG_EXECUTION_WORD_FLOOR.
+ * The step's post-return floor net stays byte-identical — the gate and the
+ * net share one constant, one extractor, one counter. */
+export function articleContractViolation(rawText: string): string | null {
+  const parsed = parseJSON<{ articleMd?: string; article?: string }>(rawText);
+  const md = (parsed?.articleMd || parsed?.article || "").trim();
+  const wc = countProseWords(md);
+  if (!md || wc < BLOG_EXECUTION_WORD_FLOOR) {
+    return `${wc} words < ${BLOG_EXECUTION_WORD_FLOOR}-word execution floor`;
+  }
+  return null;
+}
+
 export async function generateFullArticle(
   lang: "en" | "ar",
   outline: OutlinePlan,
@@ -649,7 +667,20 @@ Return STRICT JSON only:
   // R4: policy (0.7 · 6400 groq-fit · tolerant extraction · 150s · depth 3
   // by the R3 per-entry-clamp re-admission) resolves from the registry —
   // the GROQ-FREE-FIT + R3 incident laws live in the blog:content spec.
-  const { text, model, provider } = await dispatchAI(`blog:content-${lang}`, prompt);
+  // ADSENSE-READINESS-AUDIT-CLOSURE (2026-12-24, owner order «افحص تعثر
+  // النشر العربي المجدول… نفّذ الإصلاحات التي تسمح بها الحوكمة»): the
+  // SAME floor now ALSO rides the dispatch as a chain-level caller
+  // contract (the JSON-CONTRACT GATE's length analogue — ai-provider.ts
+  // validate) — a sub-floor draft is an honest FAILURE of that chain entry
+  // and the walk fails over to the NEXT entry in-call, instead of counting
+  // as chain success and dying at the step's ×3 fresh-process retry, which
+  // re-rolled the same model byte-identically (AR run 51581749532:
+  // 935/964/866 words — zero failover, the second tail never reached).
+  // The post-return floor net below stays byte-identical (defense in
+  // depth — one constant, both surfaces).
+  const { text, model, provider } = await dispatchAI(`blog:content-${lang}`, prompt, {
+    validate: articleContractViolation,
+  });
   const parsed = parseJSON<{ articleMd?: string; article?: string }>(text);
   const md = (parsed?.articleMd || parsed?.article || "").trim();
   // ART-4 (audit P1): the floor measures PROSE — markdown scaffolding

@@ -3480,6 +3480,23 @@ export type FallbackChainOptions = CallAIOptions & {
    *  mid-stream failure aborts the whole chain (the caller decides what
    *  the user sees — the route sends an SSE error event). */
   onDelta?: (chunk: string) => void;
+  /** ADSENSE-READINESS-AUDIT-CLOSURE (2026-12-24, owner order «افحص تعثر
+   *  النشر العربي المجدول … نفّذ الإصلاحات التي تسمح بها الحوكمة») —
+   *  CALLER-CONTRACT GATE: the JSON-CONTRACT GATE's (§8 law 2) exact
+   *  semantics extended to caller-owned CONTENT contracts. When set, the
+   *  winning text is checked BEFORE success is counted: a violation
+   *  (non-null return) is an HONEST FAILURE of that entry — the throw
+   *  lands in the catch → metered "fail" → the walk fails over to the
+   *  next entry. Born from the 2026-12-24 AR stall class (run 51581749532):
+   *  a sub-floor ~900-word draft from the first gemini tail counted as
+   *  chain SUCCESS because the floor check ran OUTSIDE the chain, so the
+   *  ×3 fresh-process step retry re-rolled the same model byte-identically
+   *  (935/964/866 words < the 1000-word execution floor) and the second
+   *  tail was never reached. The validator receives the RAW response
+   *  text; the caller owns the contract (parse + measure + threshold —
+   *  single source, e.g. BLOG_EXECUTION_WORD_FLOOR). Absent = pre-gate
+   *  behavior verbatim (no validation, no budget consumed). */
+  validate?: (text: string) => string | null;
 };
 
 /** Total time budget reserved for the whole chain (Vercel Hobby-safe).
@@ -4094,7 +4111,7 @@ export async function callFreeAIFallbackChain(
   // chain stops honestly with the attempts-so-far error list.
   const chainDeadlineMs = Date.now() + CHAIN_TOTAL_BUDGET_MS;
 
-  const { maxModels: _omit, timeoutMs: _omit2, chain: _omit3, onUsage: _omit4, ...callOptions } = options;
+  const { maxModels: _omit, timeoutMs: _omit2, chain: _omit3, onUsage: _omit4, validate: _omit5, ...callOptions } = options;
 
   /** Quota/auth-style failures justify burning another KEY on the SAME model. */
   const looksLikeQuota = (m: string) => /\b(401|402|429|403)\b|quota|rate.?limit|credit|insufficient/i.test(m);
@@ -4313,6 +4330,24 @@ export async function callFreeAIFallbackChain(
               if (parsed === null || typeof parsed !== "object") {
                 throw new Error(
                   `${provider}/${model}: jsonMode contract violated — response is not parseable JSON (chain-level gate, failing over)`,
+                );
+              }
+            }
+            // ADSENSE-READINESS-AUDIT-CLOSURE (2026-12-24) — CALLER-
+            // CONTRACT GATE: the JSON gate's law for caller-owned content
+            // contracts. A winning text that violates the caller's declared
+            // contract is an HONEST FAILURE of this entry (metered "fail",
+            // walk fails over to the next entry) — never a chain "success"
+            // the caller's own post-check would reject (the 2026-12-24 AR
+            // P2 stall: sub-floor drafts from the first tail counted as
+            // success and the ×3 fresh-process retry re-rolled the same
+            // model byte-identically). A streamed attempt rethrows per the
+            // attemptStreamed law below (no model splice mid-stream).
+            if (options.validate) {
+              const contractError = options.validate(text);
+              if (contractError) {
+                throw new Error(
+                  `${provider}/${model}: caller contract violated — ${contractError} (chain-level gate, failing over)`,
                 );
               }
             }
