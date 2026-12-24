@@ -17,7 +17,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: جذر تعثر AR مشخصًا بالقياس (سلسلة ثقيلة gemini-only بعد إسقاط Groq الحسابي + مسودة دون الأرضية تعد نجاحًا خارج السلسلة) وإصلاحه منفَّذًا ومثبتًا بالبطارية الكاملة (بوابة عقد المستدعي — قانون §8-2 نفسه بلا مساس بأي بوابة أو حد أو نموذج) — ومدخل 544bf6 BLOCKED-RED أُغلق بالدليل المقيس (سابقة fddf4d57) — وإعادة التحقق الحي لعينة الجاهزية كلها مؤكدة — وبنود المالك الأربعة (slots الإعلانية الفارغة · صياغة About · رافعة التحميل المبكر احتياطًا · اعتماد المقالين pending) باقية لقراره.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة deefbcf على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = deefbcf مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: ADSENSE-READINESS-AUDIT-2026-12-24
