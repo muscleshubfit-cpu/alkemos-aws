@@ -1527,10 +1527,22 @@ AR −19.1%, with the honest caveat that the provider chain was
 re-ranked in the same window), the publish gates are byte-identical
 since the D-2 commit and behaviorally unchanged, and the rollback is
 proven by the canary (removing the single composition line restores
-the byte-exact pre-D-2 prompt). The weekly-window verdict stays
-PENDING until the existing weekly instruments read the first full
-post-D-2 weeks (first readings 2026-12-26/27; the M2-5 publish-success
-window closes 2027-01-15).
+the byte-exact pre-D-2 prompt). The closure round (2026-12-24 evening,
+plan §23) executed two REAL production runs through the approved
+dispatch channel: the AR run published the FIRST post-D-2 Arabic
+article (the P2 caller-contract gate proven live: a 961-word draft
+failed over to the next chain entry which wrote 1108) while the EN run
+was honestly REJECTED by the pre-existing title-dedup gate (ART-10,
+3 redraws — a class documented before D-2); measuring the published
+queue rows' draft→P4 pairs in both languages showed the P4 direction
+reversed from growing the draft (+9.4%, longer sentences) to measured
+point-editing (trimmed/tightened, more varied sentence openings, less
+repetition) with ZERO content numbers removed, and no token surface
+exceeds the +10% limit — the task is CLOSED by §23, with the standing
+weekly instruments (first readings 2026-12-26/27; the two-week
+comparison 2027-01-02; the M2-5 window closes 2027-01-15) continuing
+as scheduled automation, and the blind human editor evaluation
+remaining an owner-side item.
 
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its
