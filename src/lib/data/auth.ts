@@ -31,6 +31,9 @@ import { isDuplicateEmailSignup } from "../auth-signup-signals";
 import { requestInviteAdoption } from "../auth-invite-adopt";
 // m3 FIX (DEEP-UX-AUDIT-2026-09-18): sign-out wipes the EVO chat surface.
 import { resetEvoChatOnSignOut } from "../evo-chat-events";
+// SUPPORT-TICKETS-UI-REPAIR (2026-12-24): referential-stability gate for
+// onAuthChange — see src/lib/profile-equal.ts for the root-cause note.
+import { isSameProfile } from "../profile-equal";
 
 /* -------------------------------------------------------------------------- */
 /* Public API */
@@ -418,6 +421,27 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
 }
 
 export function onAuthChange(cb: (profile: Profile | null) => void): () => void {
+ // SUPPORT-TICKETS-UI-REPAIR (2026-12-24): referential-stability gate.
+ // Every auth event (INITIAL_SESSION · TOKEN_REFRESHED · USER_UPDATED ·
+ // re-focus auto-refresh) re-fetches the profile; emitting a FRESH
+ // object for identical content re-rendered every useAuth() consumer
+ // and re-ran the `}, [profile])` loaders app-wide — with their
+ // top-level `if (loading)` collapse this destroyed in-progress input
+ // (the owner-reported «الصفحة تعيد التحميل أثناء الكتابة»). The emit
+ // gate reuses the LAST reference when content is unchanged
+ // (isSameProfile — exact for the all-primitives profiles row), so
+ // React bails out and effect storms stay silent. A REAL content
+ // change (role edit, name change) still emits the fresh object.
+ // Pure identity stabilization — zero signup/role/B2B behavior change.
+ let lastEmitted: Profile | null = null;
+ const emit = (p: Profile | null) => {
+ if (isSameProfile(lastEmitted, p)) {
+ cb(lastEmitted);
+ return;
+ }
+ lastEmitted = p;
+ cb(p);
+ };
  if (isSupabaseConfigured && supabase) {
  // CRITICAL: @supabase/ssr stores the session in cookies (not localStorage).
  // onAuthStateChange may NOT fire on page load with an INITIAL_SESSION event
@@ -426,19 +450,19 @@ export function onAuthChange(cb: (profile: Profile | null) => void): () => void 
  supabase.auth.getSession().then(async ({ data: { session } }) => {
  if (session?.user) {
  const profile = await fetchProfile(session.user.id);
- cb(profile);
+ emit(profile);
  } else {
- cb(null);
+ emit(null);
  }
- }).catch(() => cb(null));
+ }).catch(() => emit(null));
 
  // Also subscribe to future auth state changes (sign in/out, token refresh).
  const { data } = supabase.auth.onAuthStateChange(async (_event, session) => {
  if (session?.user) {
  const profile = await fetchProfile(session.user.id);
- cb(profile);
+ emit(profile);
  } else {
- cb(null);
+ emit(null);
  }
  });
  return () => data.subscription.unsubscribe();
@@ -447,9 +471,9 @@ export function onAuthChange(cb: (profile: Profile | null) => void): () => void 
  const session = read<Session>(LS_SESSION, null);
  if (session) {
  const profiles = read<Record<string, Profile>>(LS_PROFILES, {});
- cb(profiles[session.userId] ?? null);
+ emit(profiles[session.userId] ?? null);
  } else {
- cb(null);
+ emit(null);
  }
  return () => {};
 }

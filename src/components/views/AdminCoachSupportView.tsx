@@ -31,6 +31,13 @@ export function AdminCoachSupportView() {
   const isAr = lang === "ar";
   const [threads, setThreads] = useState<Thread[]>([]);
   const [loading, setLoading] = useState(true);
+  // SUPPORT-TICKETS-UI-REPAIR (2026-12-24): first-load gate — the 30s poll
+  // used to flip the WHOLE view back to «جارٍ التحميل…» every cycle,
+  // unmounting the reply textarea mid-typing (focus/keyboard lost — the
+  // owner-reported «reload while typing"). The loading screen now renders
+  // ONLY before the first load; polls refresh silently and the draft,
+  // focus and scroll position all survive.
+  const [bootstrapped, setBootstrapped] = useState(false);
   const [active, setActive] = useState<Thread | null>(null);
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
@@ -47,6 +54,7 @@ export function AdminCoachSupportView() {
       }
     } finally {
       setLoading(false);
+      setBootstrapped(true);
     }
   }, [isAr]);
 
@@ -107,7 +115,7 @@ export function AdminCoachSupportView() {
       minute: "2-digit",
     });
 
-  if (loading) {
+  if (loading && !bootstrapped) {
     return (
       <div className="py-20 text-center text-base font-normal text-[#6e6e73]">
         {isAr ? "جارٍ التحميل…" : "Loading…"}

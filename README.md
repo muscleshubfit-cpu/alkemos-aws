@@ -703,6 +703,38 @@ a 7-day conditional refund (no-features-used, ledger-based —
 - Structured emits carry event-identity keys with dedup guards — double-clicks
   and retries never double-fire
 
+### Support tickets (member ↔ coach ↔ admin, bilingual)
+- **Member tickets** (`/support`, signed-in members —
+  `src/components/views/SupportView.tsx`) — open a ticket (server-side
+  priority routing: an active coaching subscription → high priority) and
+  reply in a thread dialog. **SUPPORT-TICKETS-UI-REPAIR (2026-12-24):**
+  sending a reply is EXCLUSIVELY the visible «إرسال / Send reply» button
+  (Enter just types), a failed send rolls back honestly (optimistic
+  bubble removed, draft restored, error toast), and refreshes after the
+  first load update silently — an auth event or background reload can no
+  longer collapse the view and destroy the typed reply.
+- **Coach client-support inbox** (`/coach/support`,
+  `src/components/views/CoachSupportView.tsx`) — every assigned client's
+  ticket in one inbox (polls in the background WITHOUT collapsing the
+  open thread; the reply draft survives every poll cycle; deep links
+  `?ticket=<id>` auto-open the announced thread).
+- **Coach → site support** (`/coach/help`, `src/components/views/`
+  `CoachHelpView.tsx`) and the **admin mirror** (`/admin/coach-support`,
+  `src/components/views/AdminCoachSupportView.tsx`) — the platform-side
+  channels (wallet / activation / ads / public pages); the admin replies
+  from a textarea (Enter = newline) and his draft likewise survives the
+  background refresh.
+- **Shared hardening:** every Radix dialog in the app is bounded by the
+  dynamic viewport (`max-h-[calc(100dvh-2rem)]` + internal scroll —
+  `src/components/ui/dialog.tsx`) so no popup can exceed the screen on
+  mobile or desktop, and the auth context emits a reference-stable
+  profile (content-equality gate in `src/lib/profile-equal.ts` +
+  `onAuthChange`) so token refreshes no longer re-trigger data-loading
+  effects app-wide. Storage: `support_tickets` + `ticket_messages`
+  behind RLS; regression canaries:
+  `src/lib/__tests__/support-tickets-regression.test.ts` +
+  `src/lib/__tests__/profile-equal.test.ts`.
+
 ### For coaches (B2B)
 - **Client dashboard** — lifecycle filters and per-client management
   (overview, subscription, plans, AI plans, questionnaires, progress); every

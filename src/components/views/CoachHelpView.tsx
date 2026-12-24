@@ -30,6 +30,11 @@ export function CoachHelpView() {
   const isAr = lang === "ar";
   const [threads, setThreads] = useState<Thread[]>([]);
   const [loading, setLoading] = useState(true);
+  // SUPPORT-TICKETS-UI-REPAIR (2026-12-24): first-load gate — the 30s poll
+  // replaces the threads list silently after the first load instead of
+  // flashing the loading block every cycle (the compose form above never
+  // unmounts either way, but the flash read as a page reload).
+  const [bootstrapped, setBootstrapped] = useState(false);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
@@ -49,6 +54,7 @@ export function CoachHelpView() {
       }
     } finally {
       setLoading(false);
+      setBootstrapped(true);
     }
   }, [isAr]);
 
@@ -180,7 +186,7 @@ export function CoachHelpView() {
       </div>
 
       {/* Threads */}
-      {loading ? (
+      {loading && !bootstrapped ? (
         <div className="py-10 text-center text-base font-normal text-[#6e6e73]">
           {isAr ? "جارٍ التحميل…" : "Loading…"}
         </div>

@@ -271,6 +271,8 @@ const en: Dict = {
  "support.noTickets": "No tickets yet.",
  "support.reply": "Type your reply…",
  "support.send": "Send reply",
+ "support.sending": "Sending…",
+ "support.sent": "Reply sent",
 
  "coach.title": "Coach Dashboard",
  "coach.subtitle": "Manage your clients and their progress.",
@@ -647,6 +649,8 @@ const ar: Dict = {
  "support.noTickets": "لا توجد تذاكر بعد.",
  "support.reply": "اكتب ردك…",
  "support.send": "إرسال الرد",
+ "support.sending": "جارٍ الإرسال…",
+ "support.sent": "تم إرسال ردك",
 
  "coach.title": "لوحة تحكم المدرب",
  "coach.subtitle": "أدر عملائك وتقدمهم.",
