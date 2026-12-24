@@ -11,7 +11,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: سقف STATE مستوفى برأس حركة يعيد الإغلاق الآلي CLOSE-ON-GREEN للعمل على دفعة 24de0fcc — صفر مساس بأي معلومة حية (التاريخ المسقط محفوظ بworklog/الأرشيف/git) — الحاكم: هذا المدخل.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 88b0ea5 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: CONTENT-SKILLS-P5-MONITOR-S22-CORRECTION-2026-12-24
 Agent: Main (Z User)
@@ -29,7 +29,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: حساب §22.2 لكل مقال صار موحدًا عادلًا قابلًا لإعادة الإثبات (كل رقم مسمّى بتشغلته) بفصل بحث الزوج المشترك عن التوليد والمراجعة وطرق نسب مسمّاة · معنى AI_METER=0 مثبّت بدقة (عزل قياس لا تراجع) · الصياغة محاذاة ل§11/§19.4 (البطارية ≠ الأثر الفعلي · لا استنتاج من غياب البيانات) · صفر قيمة مقيسة تغيرت وصفر استنتاج جديد — حكم P5 يبقى معلقًا بأدلته المجدولة (12-26 · 12-27 · 01-02 · 01-15 · AR عند أول مقال يجتاز) — الحاكم: §22.7 + هذا المدخل.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 24de0fc على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: ADSENSE-READINESS-AUDIT-CLOSURE-2026-12-24
 Agent: Main (Z User)
