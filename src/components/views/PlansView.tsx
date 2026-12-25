@@ -36,7 +36,9 @@ import { Modal } from "@/components/ui/modal";
 import { toast } from "sonner";
 
 // M53 fix: escape HTML to prevent XSS in print window
-function escapeHtml(str: string | undefined | null): string {
+// (POST-RENDERING-FIX VERIFICATION 2026-12-26: widened to accept numbers —
+// the coach twin's helper signature, so numeric plan fields escape the same.)
+function escapeHtml(str: string | number | undefined | null): string {
  if (!str) return "";
  return String(str)
  .replace(/&/g, "&amp;")
@@ -782,7 +784,9 @@ export function PlansView() {
  ["نسبة الدهون", da.body_fat_pct],
  ];
  for (const [label, val] of fields) {
- if (val) html += `<div class="analysis-item"><span class="analysis-label">${label}:</span> ${val}</div>`;
+ // POST-RENDERING-FIX VERIFICATION 2026-12-26: content fields escaped
+ // (the audit's «PlansView already escapes» claim was false for these).
+ if (val) html += `<div class="analysis-item"><span class="analysis-label">${label}:</span> ${escapeHtml(val)}</div>`;
  }
  if (da.bmr) html += `<div class="analysis-item"><span class="analysis-label">BMR:</span> ~${da.bmr} سعرة</div>`;
  if (da.tdee) html += `<div class="analysis-item"><span class="analysis-label">TDEE:</span> ~${da.tdee} سعرة</div>`;
@@ -804,10 +808,10 @@ export function PlansView() {
  if (content && "meals" in content && (content.supplements?.length ?? 0) > 0) {
  html += `<h2> المكملات والتوصيات الصحية</h2>`;
  for (const s of content.supplements ?? []) {
- html += `<div class="supplement"><div class="supplement-name">${s.name}</div>`;
- if (s.dose) html += `<div>الجرعة: ${s.dose}</div>`;
- if (s.timing) html += `<div>الموعد: ${s.timing}</div>`;
- if (s.purpose) html += `<div>الهدف: ${s.purpose}</div>`;
+ html += `<div class="supplement"><div class="supplement-name">${escapeHtml(s.name)}</div>`;
+ if (s.dose) html += `<div>الجرعة: ${escapeHtml(s.dose)}</div>`;
+ if (s.timing) html += `<div>الموعد: ${escapeHtml(s.timing)}</div>`;
+ if (s.purpose) html += `<div>الهدف: ${escapeHtml(s.purpose)}</div>`;
  html += `</div>`;
  }
  }
@@ -816,13 +820,13 @@ export function PlansView() {
  if (content && "meals" in content && (content.health_notes?.length ?? 0) > 0) {
  html += `<h2> توصيات صحية خاصة</h2>`;
  for (const n of content.health_notes ?? []) {
- html += `<div class="health-note">${n}</div>`;
+ html += `<div class="health-note">${escapeHtml(n)}</div>`;
  }
  }
 
  // Water target
  if (content && "meals" in content && content.water_target) {
- html += `<h2> استهلاك الماء</h2><p>${content.water_target}</p>`;
+ html += `<h2> استهلاك الماء</h2><p>${escapeHtml(content.water_target)}</p>`;
  }
 
  // Meals
@@ -835,10 +839,10 @@ export function PlansView() {
  html += `<tr><td>${i + 1}</td><td>${escapeHtml(it.food)}</td><td>${escapeHtml(it.amount)}</td><td>${escapeHtml(String(it.calories))}</td><td style="font-size:11px;color:#666">${escapeHtml(it.alternatives) || "—"}</td></tr>`;
  });
  if (m.total_calories || m.total_protein_g) {
- html += `<tr class="meal-total"><td colspan="3">إجمالي الوجبة: ~${m.total_calories || (m.items || []).reduce((s, i) => s + (i.calories || 0), 0)} سعرة</td><td>${m.total_protein_g || ""} ${m.total_protein_g ? "جم بروتين" : ""}</td><td></td></tr>`;
+ html += `<tr class="meal-total"><td colspan="3">إجمالي الوجبة: ~${m.total_calories || (m.items || []).reduce((s, i) => s + (i.calories || 0), 0)} سعرة</td><td>${escapeHtml(m.total_protein_g || "")} ${m.total_protein_g ? "جم بروتين" : ""}</td><td></td></tr>`;
  }
  html += `</table>`;
- if (m.notes) html += `<p style="font-size:12px;color:#666"> ${m.notes}</p>`;
+ if (m.notes) html += `<p style="font-size:12px;color:#666"> ${escapeHtml(m.notes)}</p>`;
  // NUT-1: the whole-meal alternatives ride the print export too.
  if (Array.isArray(m.meal_alternatives) && m.meal_alternatives.length > 0) {
  html += `<p style="font-size:12px;color:#666">بدائل الوجبة الكاملة: ${m.meal_alternatives
@@ -851,8 +855,8 @@ export function PlansView() {
  // Workout volume + progression
  if (content.weekly_volume || content.progression) {
  html += `<h2> الحجم والتقدم</h2>`;
- if (content.weekly_volume) html += `<p><strong>الحجم الأسبوعي:</strong> ${content.weekly_volume}</p>`;
- if (content.progression) html += `<p><strong>طريقة التقدم:</strong> ${content.progression}</p>`;
+ if (content.weekly_volume) html += `<p><strong>الحجم الأسبوعي:</strong> ${escapeHtml(content.weekly_volume)}</p>`;
+ if (content.progression) html += `<p><strong>طريقة التقدم:</strong> ${escapeHtml(content.progression)}</p>`;
  }
  // WOR-7 / P2-1: the deterministic 4-week training-intelligence stamp
  // rides the print/PDF export too — the member's printed plan carries the
@@ -875,9 +879,9 @@ export function PlansView() {
  html += `<h2> البرنامج الأسبوعي</h2>`;
  for (const d of content.days) {
  if (d.isRest) {
- html += `<h3>${d.day} — راحة </h3><div class="rest-day">يوم راحة — استشفِ وارتاح. اشرب ماء كافي ونم 7-9 ساعات.</div>`;
+ html += `<h3>${escapeHtml(d.day)} — راحة </h3><div class="rest-day">يوم راحة — استشفِ وارتاح. اشرب ماء كافي ونم 7-9 ساعات.</div>`;
  } else {
- html += `<h3>${d.day} — ${d.focus || ""}</h3>`;
+ html += `<h3>${escapeHtml(d.day)} — ${escapeHtml(d.focus || "")}</h3>`;
  html += `<table><tr><th style="width:30px">#</th><th>التمرين</th><th>مجموعات</th><th>تكرارات</th><th>راحة</th></tr>`;
  (d.exercises || []).forEach((ex, i) => {
  // Find exercise in library for images
@@ -887,7 +891,7 @@ export function PlansView() {
  if (exImages.length > 0) {
  imgHtml = `<div style="display:flex;gap:4px;margin-bottom:4px">`;
  exImages.slice(0, 2).forEach((url: string) => {
- imgHtml += `<img src="${url}" alt="${escapeHtml(ex.name)}" style="width:60px;height:60px;object-fit:contain;border:1px solid #e2e2e2;border-radius:6px;background:#fafafa" onerror="this.style.display='none'">`;
+ imgHtml += `<img src="${escapeHtml(url)}" alt="${escapeHtml(ex.name)}" style="width:60px;height:60px;object-fit:contain;border:1px solid #e2e2e2;border-radius:6px;background:#fafafa" onerror="this.style.display='none'">`;
  });
  imgHtml += `</div>`;
  }

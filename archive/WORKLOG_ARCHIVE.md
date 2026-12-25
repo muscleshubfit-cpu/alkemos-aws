@@ -12180,3 +12180,25 @@ Stage Summary:
 - الحصيلة: أدلة ما بعد الإبطال مقيسة عبر Cloudflare نفسها لا عبر RSS/الأصل — 54/54 صفحة و8/8 قوائم خضراء بالروابط الجرداء — الحاكم: §7-م.
 - Push status: pushed — كوميت المهمة 0d66c9d على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
+
+<!-- rotated 2026-12-25 by scripts/worklog_rotate.py (Phase 288, ARCH-REMEDIATION): 1 entries moved verbatim from worklog.md -->
+---
+Task ID: ADSENSE-READINESS-AUDIT-2026-12-24
+Agent: Main (Z User)
+Task: التدقيق الشامل لجاهزية AdSense قبل نافذة 30-12-2026 (أمر المالك) — فحص الحالة والحوكمة وسير المحتوى والمراجعة البشرية + الفحص التقني المستقل لAdSense والفهرسة وSEO حيًا — بلا أي تغيير في سياسات المراجعة أو البوابات أو المحتوى.
+
+Work Log:
+- (الحالة) main متزامن مع origin (ac8d5ce — نظيف بلا تغييرات غير ملتزمة · آخر كوميت 2026-12-24 00:13 Africa/Cairo) — المرحلة 586 — قراءة كاملة للحوكمة: AGENTS §1–§4+§12 · STATE · آخر 3 مدخلات worklog · AUDIT_REPORT §9 — توقيت القاهرة معتمد في كل التواريخ.
+- (البطارية القانونية §3.5 كاملة) tsc صفر أخطاء · eslint صفر أخطاء (التحذيران المسبقان نفساهما الموثقان) · vitest ‏8,845/8,845 (364 ملفًا) · next build ‏exit-0 (2,959 صفحة) · docs_parity · docs_audit · migration_audit · migration_hygiene (101 ملفًا CLEAN) · stale-refs · ai-router-guard — كلها خضراء.
+- (AdSense تقنيًا — قياس حي مباشر) اللودر server-rendered في HTML العام للفرعين EN/AR كاملًا: data-src بالرابط الكامل ca-pub-8658364692422583 + سكربت المفعِّل (تفاعل المستخدم/rIC ‏2.5ث/شبكة أمان 6ث) — وغائب تمامًا عن مجموعة (app) المصادق عليها (dashboard/diary مقيس noindex,nofollow وصفر adsbygoogle) — ads.txt حي 200 ومطابق للمستودع بايت-بايت (google.com, pub-8658364692422583, DIRECT, f08c47fec0942fa0) — CSP المفروض لا يقيد script-src (frame-ancestors/base-uri/object-src/form-action فقط) وreport-only يبيح صراحة pagead2/googletagmanager/doubleclick/adtrafficquality — زحف بGooglebot UA يقبل 200 على الصفحات والخرائط وads.txt — GA ‏G-QQQW1EH2LK بconsent-mode-v2 مرتبًا صحيحًا قبل التحميل.
+- (الوحدات الإعلانية — الفجوة المقيسة) كل الأسطح العشرة (مقالات المدونة + 9 أدوات) ترسم ‏ins بdata-ad-slot فارغ — لا توجد slot IDs مضبوطة بالمستودع إطلاقًا — الوحدات اليدوية لن تُقدّم بعد القبول دون إنشائها بلوحة AdSense وربطها، أو الاعتماد على Auto Ads — بند قرار مالك (بلا slotIDs لا يصلح إصلاح فني من الوكيل).
+- (المراجعة البشرية — قياس كل المقالات) سير 0097 صادق حيًا بمقاس HTML المقالات ال162 بخريطة المدونة: 160 مقالًا «reviewed» (سطر Last reviewed بتاريخ حقيقي + reviewedBy بالمخطط) و2 pending فقط (best-time-to-take-magnesium-glycinate-for-sleep المنشور 12-23 وeaas-preserve-muscle-intermittent-fasting-science-review) بأثر صادق «AI-generated · medical review pending» ومخطط بلا reviewedBy/lastReviewed — الفعل المتبقي على المالك: اعتماد الاثنين من Admin▸Blog.
+- (الفهرسة/SEO الحية) الخرائط التسع حية (2,612 رابطًا: pages ‏114 · commercial ‏102 · exercises ‏1,736 · foods ‏156 · recipes ‏66 · blog ‏162 · collections ‏78 · comparisons ‏28 · affiliate-store ‏170) — كل المفحوص 200 (216 أساسيًا كاملًا + عينة 150 عشوائية من المحتوى) — robots.txt الحي = المستودع (md5 متطابق) — parity تام: pages ‏57/57 (EN/AR) وcommercial/exercises/foods/recipes/collections/comparisons كلها متطابقة العددين — canonical/hreflang صحيحان بكل العينات (en/ar/x-default بالتفصيلية وen/x-default للمقالات غير المقرنة) و/workout-planner ومرآته صحيحان حيًا (إصلاح SEO-META-WP 2026-12-17 منشور) — تحويلات سليمة (www→apex ‏301 · http→https ‏301 · الشرطة 308) — صفر noindex بالخريطة (عينة 60) وصفر mixed-content وصفر روابط داخلية مكسورة (487 رابطًا مستكشفًا/400 مفحوص) — الوسيط 1,336 كلمة/مقالة (عينة 15: ‏min 1,079/max 1,599) وFAQPage بكل العينة ووصفات اللغتين سليمة بعد إصلاح 0150 (عينة 8 AR نظيفة).
+- (صياغة عن المؤسس — حالات قرار) نص About «يمرّ كل محتوى على مراجعة للدقة قبل النشر» (AR/EN بسطحَي static-pages وbio بauthors.ts) لا يطابق سير المدونة المطبق (نشر آلي بحالة pending صادقة ثم مراجعة المالك بعد النشر — 0097): عُرضت بقرينة الكود + صياغة مقترحة على المالك ولم تُمس — إبراز دور المؤسس في المراجعة قائم وموثق (مراجعة 160/162 مقالًا مقيسة).
+- (نطاق صادق) إصلاح صفر أكواد: لم يُعثر على عيب تقني مؤكد P0/P1 — كل الفحوص خضراء والأدلة أعلاه مقيسة مباشرة من الإنتاج — البنود المتبقية كلها قرارات مالك (§6 بالتقرير) أو تتطلب وصولًا مباشرًا (GSC/AdSense).
+- (أدوات الفحص) سكربتات الجلب والمقارنة محلية غير محفوظة (local-only, not preserved) — القياسات موثقة أعلاه بالأرقام.
+
+Stage Summary:
+- الحصيلة: لا عيب تقني P0/P1 قبل نافذة 30-12 — الأدلة كلها خضراء (بطارية كاملة + قياس حي للإعلان والفهرسة والمراجعة) — ثلاثة بنود قرار مالك (slots الإعلانية الفارغة · صياغة About · رافعة التحميل المبكر احتياطًا) وفعل مالك واحد (اعتماد مقالي pending الاثنين) — التفاصيل بالتقرير الكامل في رد الجلسة.
+- Push status: pushed — كوميت المهمة cb77d42 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-24 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
+
