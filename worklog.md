@@ -13,7 +13,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: جذر عيب الجداول مُصلح في العارض العام (لا ترقيع محتوى) — جداول ذرية كاملة برأس محاذٍ الأعمدة باللغتين، ومحتوى المقالات وقاعدة البيانات لم يُمس بايتًا واحدًا (قانون render-time)، والمكاسب الجانبية الموثقة: <pre> و</ol> لم يعودا داخل <p>.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 7e6449d على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 7e6449d مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-25 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: PUBLISHED-ARTICLES-QUALITY-REPAIR-2026-12-25
