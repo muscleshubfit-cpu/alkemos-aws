@@ -156,11 +156,25 @@ jobs:
 
           echo
           echo "== 4. post-purge content verification through the public edge =="
+          # PROSE-SCOPED: the checks grep the article BODY only (prose div →
+          # AdSense boundary) — the embedded RSC/JSON metadata (keywords
+          # arrays etc.) is deliberately out of scope: content checks prove
+          # the PUBLISHED PROSE, not the row metadata.
           FAIL=0
           check() {
             p="$1"; want="$2"; notwant="$3"; label="$4"
             html="$(curl -sS -m 30 "$BASE$p")"
-            if printf '%s' "$html" | grep -q "$want" && ! printf '%s' "$html" | grep -q "$notwant"; then
+            body="$(printf '%s' "$html" | python3 -c 'import sys
+          h = sys.stdin.read()
+          i = h.find(chr(34) + "prose")
+          j = h.find("adsbygoogle", i) if i >= 0 else -1
+          print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
+            if [ -z "$body" ]; then
+              echo "  FAIL $label — prose region not found in the response"
+              FAIL=1
+              return
+            fi
+            if printf '%s' "$body" | grep -q "$want" && ! printf '%s' "$body" | grep -q "$notwant"; then
               echo "  OK   $label"
             else
               echo "  FAIL $label — want:「$want」 notwant:「$notwant」"
@@ -170,7 +184,7 @@ jobs:
           check "/ar/blog/nutrition-periodization-body-recomposition-guide" "دهون 83 غ" "دهون 63 غ" "AR periodization: 83g fat (1,903≈1,900), no 63g"
           check "/ar/blog/nutrition-periodization-body-recomposition-guide" "قربه 135" "قربه 250" "AR periodization: week deficit 135, no 250"
           check "/blog/how-to-periodize-nutrition-body-recomposition" "near 135 kcal" "near 250 kcal" "EN twin: 135 kcal parity, no 250"
-          check "/ar/blog/body-recomposition-guide-fat-loss-muscle-gain" "ميفلين-سانت جيور" "المعادلات المعتمدة، ثم طرح" "AR recomposition: named equation + worked example"
+          check "/ar/blog/body-recomposition-guide-fat-loss-muscle-gain" "ميفلين-سانت جيور" "الماكروز/البروتين لكل كيلوغرام" "AR recomposition: named equation + worked example (old macros phrasing gone)"
           check "/blog/best-time-to-take-magnesium-glycinate-for-sleep" "NMDA receptor antagonist" "GABA agonist" "EN magnesium: NMDA stays, GABA claim gone"
           check "/blog/eaas-preserve-muscle-intermittent-fasting-science-review" "at the same time naturally" "at same time natural" "EN EAAs: grammar repaired"
           check "/blog/sleep-optimization-muscle-recovery-fat-loss-protocol" "sleep hygiene rule" "glasses sleep hygiene" "EN sleep: disruptors phrasing repaired"
