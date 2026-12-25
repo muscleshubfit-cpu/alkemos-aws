@@ -1,0 +1,221 @@
+name: CF blog-articles cache purge — published-quality-repair 2026-12-25 URLs (dispatch-only)
+
+# =====================================================================
+# PUBLISHED-ARTICLES-QUALITY-REPAIR-2026-12-25 (owner order — «تحقق
+# بنفسك من المقالات المنشورة بعد النشر، وليس من نجاح CI فقط»):
+# the two DB repair channels (published-quality-repair + article-
+# treatment q1) rewrote 9 published article rows, but the Cloudflare
+# edge keeps serving PRE-repair HTML for article pages that were
+# already cached — measured live 2026-12-25 ~14:12Z: cf-cache-status
+# HIT with age 5,809-35,717s on the repaired articles (the zone rule
+# `alkemos-public-html-cache` edge_ttl 43200s overrides the origin's
+# s-maxage=3600 — the exact layer law measured by the recipes purge
+# channel 2026-12-23 and its root-cause doc).
+#
+# THE FIX (this workflow): a TARGETED purge of exactly the 9 repaired
+# article pages + the surfaces that mirror their content: the two blog
+# listing roots, sitemap-blog.xml (lastmod), and the two blog RSS
+# feeds = 14 URLs. Article og:images are the featured Pexels photos
+# (external CDN — outside the zone, nothing to purge).
+#
+# MODES (input `mode`):
+#   probe (default) — READ-ONLY: token verify + the measured pre-state
+#     of two repaired pages + the exact URL count. Zero writes.
+#   apply — probe steps + the purge (single chunk, success must be
+#     true) + a post-purge CONTENT verification of all 9 articles
+#     through the public edge (corrected strings present, pre-repair
+#     strings absent).
+#
+# GUARDRAILS:
+#   - The URL list is HARDCODED from the task's measured repair set.
+#   - No rules/ruleset/config is touched anywhere — purge_cache only.
+#   - A purge failure FAILS the run loudly; the origin is never
+#     affected by a cache purge.
+#   - The content verification DEPENDS on the origin serving the
+#     repaired render (fresh prerender at the task's deploy / ISR
+#     revalidation past its 3600s window) — run apply only after the
+#     deploy that follows the DB writes is green.
+#
+# AUTH: the CF token never leaves the origin box — the script runs ON
+# the server over SSH (deploy user, same pinned-key path as
+# cf-recipes-cache-purge / deploy.sh) and reads CLOUDFLARE_ZONE_ID +
+# CLOUDFLARE_PURGE_TOKEN from /srv/alkemos/shared/.env. Only
+# statuses/ids/counts are printed — never a secret value.
+#
+# workflow_dispatch ONLY — never fires on a push or schedule.
+# =====================================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = read-only pre-state | apply = purge 14 URLs + verify corrected content"
+        type: choice
+        options:
+          - probe
+          - apply
+        required: false
+        default: probe
+
+concurrency:
+  group: cf-blog-articles-cache-purge-2026-12-25
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    name: "${{ inputs.mode }} — purge the 9 repaired articles + 5 surfaces at the CF edge"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Stage the remote script (runs on the origin — the CF token never leaves the box)
+        env:
+          MODE_INPUT: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/purge.sh" <<'EOS'
+          set -euo pipefail
+          MODE="${1:-probe}"
+          ENV_FILE=/srv/alkemos/shared/.env
+          API=https://api.cloudflare.com/client/v4
+          BASE=https://alkemos.com
+
+          command -v curl >/dev/null || { echo "FATAL: curl not found on origin"; exit 1; }
+          command -v python3 >/dev/null || { echo "FATAL: python3 not found on origin"; exit 1; }
+
+          ZID="$(grep -m1 '^CLOUDFLARE_ZONE_ID='    "$ENV_FILE" | cut -d= -f2-)"
+          TOK="$(grep -m1 '^CLOUDFLARE_PURGE_TOKEN=' "$ENV_FILE" | cut -d= -f2-)"
+          [ -n "$ZID" ] || { echo "FATAL: CLOUDFLARE_ZONE_ID absent from $ENV_FILE"; exit 1; }
+          [ -n "$TOK" ] || { echo "FATAL: CLOUDFLARE_PURGE_TOKEN absent from $ENV_FILE"; exit 1; }
+
+          echo "== 0. token verify (status only — the value is never printed) =="
+          CODE="$(curl -sS -m 20 -w '%{http_code}' -o /tmp/cf-verify.json \
+            "$API/user/tokens/verify" -H "Authorization: Bearer $TOK")"
+          [ "$CODE" = "200" ] || { echo "FATAL: token verify -> $CODE"; cat /tmp/cf-verify.json; exit 1; }
+
+          # ── the 14 URLs: 9 repaired article pages + 5 surfaces ──
+          URLS="$BASE/ar/blog/nutrition-periodization-body-recomposition-guide
+          $BASE/blog/how-to-periodize-nutrition-body-recomposition
+          $BASE/ar/blog/body-recomposition-guide-fat-loss-muscle-gain
+          $BASE/blog/best-time-to-take-magnesium-glycinate-for-sleep
+          $BASE/blog/eaas-preserve-muscle-intermittent-fasting-science-review
+          $BASE/blog/sleep-optimization-muscle-recovery-fat-loss-protocol
+          $BASE/blog/how-to-read-supplement-ingredient-lists-hidden-fillers
+          $BASE/ar/blog/pre-workout-meal-timing-muscle-performance-guide
+          $BASE/ar/blog/creatine-brain-muscle-over-50-science-guide
+          $BASE/blog
+          $BASE/ar/blog
+          $BASE/sitemap-blog.xml
+          $BASE/rss.xml
+          $BASE/ar/rss.xml"
+
+          TOTAL="$(printf '%s\n' "$URLS" | grep -c .)"
+          echo
+          echo "== 1. purge scope: 9 repaired articles + 5 surfaces = $TOTAL URLs =="
+          [ "$TOTAL" = "14" ] || { echo "FATAL: expected 14 URLs, got $TOTAL"; exit 1; }
+
+          echo
+          echo "== 2. measured pre-state of two repaired pages (through the public edge) =="
+          for p in "/ar/blog/nutrition-periodization-body-recomposition-guide" \
+                   "/ar/blog/body-recomposition-guide-fat-loss-muscle-gain"; do
+            hdr="$(curl -sS -m 30 -D - -o /tmp/pg.html "$BASE$p")"
+            st="$(printf '%s' "$hdr" | tr -d '\r' | awk 'tolower($1)=="cf-cache-status:"{print $2}')"
+            ag="$(printf '%s' "$hdr" | tr -d '\r' | awk 'tolower($1)=="age:"{print $2}')"
+            echo "  $p -> cf-cache-status=${st:-none} age=${ag:-none}"
+          done
+
+          if [ "$MODE" != "apply" ]; then
+            echo
+            echo "PROBE COMPLETE — read-only, zero changes (re-run with mode=apply to purge)"
+            exit 0
+          fi
+
+          echo
+          echo "== 3. purge (chunks of 30 — success must be true for EVERY chunk) =="
+          CH=0
+          while IFS= read -r body; do
+            [ -n "$body" ] || continue
+            CH=$((CH+1))
+            cnt="$(printf '%s' "$body" | python3 -c 'import json,sys; print(len(json.loads(sys.stdin.read())["files"]))')"
+            CODE="$(curl -sS -m 30 -w '%{http_code}' -o /tmp/cf-purge.json -X POST \
+              "$API/zones/$ZID/purge_cache" \
+              -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" \
+              --data-binary "$body")"
+            OK="$(python3 -c 'import json;d=json.load(open("/tmp/cf-purge.json"));print(d.get("success"))' 2>/dev/null || echo parse-fail)"
+            PID="$(python3 -c 'import json;d=json.load(open("/tmp/cf-purge.json"));print((d.get("result") or {}).get("id","?"))' 2>/dev/null || echo '?')"
+            echo "  chunk $CH: $cnt urls -> HTTP $CODE success=$OK purge_id=$PID"
+            { [ "$CODE" = "200" ] && [ "$OK" = "True" ]; } || { echo "FATAL: purge chunk $CH failed"; cat /tmp/cf-purge.json; exit 1; }
+          done < <(printf '%s\n' "$URLS" | grep . | python3 -c '
+          import sys, json
+          urls = [l.strip() for l in sys.stdin if l.strip()]
+          for i in range(0, len(urls), 30):
+              print(json.dumps({"files": urls[i:i+30]}, ensure_ascii=False))
+          ')
+
+          echo
+          echo "== 4. post-purge content verification through the public edge =="
+          FAIL=0
+          check() {
+            p="$1"; want="$2"; notwant="$3"; label="$4"
+            html="$(curl -sS -m 30 "$BASE$p")"
+            if printf '%s' "$html" | grep -q "$want" && ! printf '%s' "$html" | grep -q "$notwant"; then
+              echo "  OK   $label"
+            else
+              echo "  FAIL $label — want:「$want」 notwant:「$notwant」"
+              FAIL=1
+            fi
+          }
+          check "/ar/blog/nutrition-periodization-body-recomposition-guide" "دهون 83 غ" "دهون 63 غ" "AR periodization: 83g fat (1,903≈1,900), no 63g"
+          check "/ar/blog/nutrition-periodization-body-recomposition-guide" "قربه 135" "قربه 250" "AR periodization: week deficit 135, no 250"
+          check "/blog/how-to-periodize-nutrition-body-recomposition" "near 135 kcal" "near 250 kcal" "EN twin: 135 kcal parity, no 250"
+          check "/ar/blog/body-recomposition-guide-fat-loss-muscle-gain" "ميفلين-سانت جيور" "المعادلات المعتمدة، ثم طرح" "AR recomposition: named equation + worked example"
+          check "/blog/best-time-to-take-magnesium-glycinate-for-sleep" "NMDA receptor antagonist" "GABA agonist" "EN magnesium: NMDA stays, GABA claim gone"
+          check "/blog/eaas-preserve-muscle-intermittent-fasting-science-review" "at the same time naturally" "at same time natural" "EN EAAs: grammar repaired"
+          check "/blog/sleep-optimization-muscle-recovery-fat-loss-protocol" "sleep hygiene rule" "glasses sleep hygiene" "EN sleep: disruptors phrasing repaired"
+          check "/blog/how-to-read-supplement-ingredient-lists-hidden-fillers" "supplements reading guide" "reading supplements guide mindset" "EN labels: mindset phrasing repaired"
+          check "/ar/blog/pre-workout-meal-timing-muscle-performance-guide" "60–120 جم كربوهيدرات" "40–60 جم كربوهيدرات" "AR pre-workout meal: 60–120g carbs consistency"
+          check "/ar/blog/creatine-brain-muscle-over-50-science-guide" "11740307" "29462921" "AR creatine 50+: real Chrusch 2001 citation, not the plant-genome paper"
+          [ "$FAIL" = "0" ] || { echo "FATAL: post-purge content verification failed"; exit 1; }
+          echo
+          echo "PURGE APPLIED AND VERIFIED — $TOTAL URLs invalidated; corrected content served through the edge"
+          EOS
+          echo "staged $RUNNER_TEMP/purge.sh (mode: ${MODE_INPUT:-probe})"
+
+      - name: Write CI deploy user key
+        env:
+          DEPLOY_KEY: ${{ secrets.AWS_DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_KEY" ]; then echo "FATAL: AWS_DEPLOY_SSH_KEY secret absent"; exit 1; fi
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy.key"
+          chmod 600 "$RUNNER_TEMP/deploy.key"
+
+      - name: Run the mode script on the origin (SSH — token stays on the box)
+        env:
+          DEPLOY_HOST: ${{ secrets.AWS_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.AWS_DEPLOY_USER }}
+          MODE_INPUT: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          MODE="${MODE_INPUT:-probe}"
+          ssh -i "$RUNNER_TEMP/deploy.key" \
+            -o StrictHostKeyChecking=accept-new \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' -- "$MODE" \
+            < "$RUNNER_TEMP/purge.sh"
+
+      - name: Verify the corrected content from the runner (apply mode only — through Cloudflare)
+        if: inputs.mode == 'apply'
+        run: |
+          set -euo pipefail
+          base="https://alkemos.com"
+          sleep 5
+          for p in "/ar/blog/nutrition-periodization-body-recomposition-guide" \
+                   "/ar/blog/body-recomposition-guide-fat-loss-muscle-gain" \
+                   "/blog/eaas-preserve-muscle-intermittent-fasting-science-review"; do
+            s="$(curl -sS --max-time 30 -o /dev/null -D - "$base$p" | tr -d '\r' | awk 'tolower($1)=="cf-cache-status:"{print $2}')"
+            echo "$p -> cf-cache-status=${s:-none}"
+          done
