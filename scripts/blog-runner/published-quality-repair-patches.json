@@ -1,0 +1,184 @@
+[
+ {
+  "slug": "nutrition-periodization-body-recomposition-guide",
+  "lang": "ar",
+  "desc": "1-أ/1-ب/1-ج: 63غ→83غ (1,903≈1,900) + 60غ→72غ (1,612≈1,615) + المتوسط 1,735→نحو1,737 والعجز 165→نحو163 والمعدل 0.7%→0.24%",
+  "find": "ثلاث جلسات أسبوعيًا (اثنين وأربعاء وجمعة) فيصير أسبوعها: ثلاثة أيام تدريب عند 1,900 سعرة (بروتين 124 غ = 2.0 غ/كغ، كربوهيدرات 165 غ، دهون 63 غ) وأربعة أيام راحة عند 1,615 سعرة (−15%: بروتين 136 غ = 2.2 غ/كغ، كربوهيدرات 105 غ، دهون 60 غ). متوسط الأسبوع 1,735 سعرة — عجز 165 سعرة يوميًا، أي نحو 0.7% من وزنها أسبوعيًا مع هامش خطأ الحساب الواقعي.",
+  "replace": "ثلاث جلسات أسبوعيًا (اثنين وأربعاء وجمعة) فيصير أسبوعها: ثلاثة أيام تدريب عند 1,900 سعرة (بروتين 124 غ = 2.0 غ/كغ، كربوهيدرات 165 غ، دهون 83 غ = 747 سعرة) وأربعة أيام راحة عند 1,615 سعرة (−15%: بروتين 136 غ = 2.2 غ/كغ، كربوهيدرات 105 غ، دهون 72 غ = 648 سعرة). متوسط الأسبوع نحو 1,737 سعرة — عجز نحو 163 سعرة يوميًا، أي نحو ربع بالمئة (0.24%) من وزنها أسبوعيًا مع هامش خطأ الحساب الواقعي."
+ },
+ {
+  "slug": "nutrition-periodization-body-recomposition-guide",
+  "lang": "ar",
+  "desc": "1-د: عجز جدول الأسبوع الفعلي 135 لا 250 (4×2,700+2×2,295+2,565)÷7=2,565",
+  "find": "متوسط الأسبوع عجز قربه 250 سعرة يوميًا — إيقاع إعادة التشكيل.",
+  "replace": "متوسط الأسبوع عجز قربه 135 سعرة يوميًا — إيقاع إعادة التشكيل."
+ },
+ {
+  "slug": "how-to-periodize-nutrition-body-recomposition",
+  "lang": "en",
+  "desc": "EN twin parity: week-table deficit is 135 not 250 (same proven arithmetic as the AR 1-د fix)",
+  "find": "The week averages a deficit near 250 kcal daily — recomposition tempo.",
+  "replace": "The week averages a deficit near 135 kcal daily — recomposition tempo."
+ },
+ {
+  "slug": "pre-workout-meal-timing-muscle-performance-guide",
+  "lang": "ar",
+  "desc": "40–60 جم كربوهيدرات لا تسعة 400–600 سعرة مع قاعدة الدهون ≤10 غ نفسها (حد أقصى 450 سعرة) — يوسع إلى 60–120 جم بما يطابق قاعدة 1–1.5 جم/كغ في الخطوة نفسها",
+  "find": "وجبة رئيسية (400–600 سعرة، 40–60 جم كربوهيدرات، 20–30 جم بروتين)",
+  "replace": "وجبة رئيسية (400–600 سعرة، 60–120 جم كربوهيدرات، 20–30 جم بروتين)"
+ },
+ {
+  "slug": "creatine-brain-muscle-over-50-science-guide",
+  "lang": "ar",
+  "desc": "استشهاد خارج الموضوع (جينوم نبات) → مراجعة JISSN 2025 الحقيقية عن كبار السن، والادعاء غير القابل للتوثيق (PCr مماثلة للشباب) يُستبدل بما تقوله المراجعة",
+  "find": "[مراجعة علمية عن الكرياتين والشيخوخة](https://pubmed.ncbi.nlm.nih.gov/30625172/) توضح أن المكملة ترفع تركيزات الفوسفوكرياتين في العضلات والدماغ بنسب مماثلة للشباب.",
+  "replace": "[مراجعة علمية عن الكرياتين لكبار السن](https://pubmed.ncbi.nlm.nih.gov/40673730/) توضح أن المكملة — خصوصًا مع تدريب المقاومة — تحسّن الكتلة النحيفة والقوة والقدرة الوظيفية، مع فوائد محتملة لوظائف الدماغ."
+ },
+ {
+  "slug": "creatine-brain-muscle-over-50-science-guide",
+  "lang": "ar",
+  "desc": "استشهاد خارج الموضوع (عوالق مائية) → تجربة Chrusch 2001 الحقيقية (12 أسبوعًا، +3.3 مقابل +1.3 كجم، قوة الرجلين) والوصف يطابق التجربة الفعلية",
+  "find": "في دراسة استمرت 12 أسبوعًا مع تمارين مقاومة، أضافت مجموعة الكرياتين (5 غرام يوميًا) حوالي 1.5–2 كجم كتلة عضلية نحيفة مقارنة بالمجموعة الوهمية، مع تحسن ملحوظ في قوة الضغط والسحب. [دراسة عن الكرياتين والكتلة العضلية لكبار السن](https://pubmed.ncbi.nlm.nih.gov/29462921/)",
+  "replace": "في تجربة محكومة استمرت 12 أسبوعًا على رجال متوسط أعمارهم 70 عامًا، أضافت مجموعة الكرياتين (تحميل قصير ثم نحو 5 غرامات يوميًا) مع تدريب المقاومة نحو 3.3 كجم من الكتلة النحيفة مقابل 1.3 كجم للمجموعة الوهمية (فارق يقارب 2 كجم)، مع تحسن أكبر في قوة دفع الرجلين وتحملهما. [دراسة عن الكرياتين والكتلة العضلية لكبار السن](https://pubmed.ncbi.nlm.nih.gov/11740307/)"
+ },
+ {
+  "slug": "creatine-brain-muscle-over-50-science-guide",
+  "lang": "ar",
+  "desc": "استشهاد خارج الموضوع (أجنة خنازير) → مراجعة Avgerinos 2018 الحقيقية (ذاكرة قصيرة المدى/استدلال — أوضح لدى كبار السن والمحرومين من النوم)",
+  "find": "أظهرت مراجعة منهجية أن الكرياتين يحسن الذاكرة قصيرة المدى والذكاء السائل (قدرة الاستدلال وحل المشكلات الجديدة) لدى كبار السن الأصحاء، وكان التأثير أوضح في مهام تتطلب سرعة معالجة وذاكرة عاملة. [مراجعة عن الكرياتين والوظائف الإدراكية](https://pubmed.ncbi.nlm.nih.gov/33477489/)",
+  "replace": "أظهرت مراجعة منهجية أن الكرياتين قد يحسن الذاكرة قصيرة المدى والاستدلال لدى الأصحاء، وكان التأثير أوضح لدى كبار السن وفي حالات الحرمان من النوم أو الإجهاد الذهني. [مراجعة عن الكرياتين والوظائف الإدراكية](https://pubmed.ncbi.nlm.nih.gov/29704637/)"
+ },
+ {
+  "slug": "creatine-brain-muscle-over-50-science-guide",
+  "lang": "ar",
+  "desc": "شظية كلمة مفتاحية معلقة بعد نقطة (وبخطأ إملائي «الماكرز») تُدمج في جملة سلية — الروابط كما هي",
+  "find": "راجع [توزيع البروتين على مدار اليوم](/ar/blog/protein-distribution-daily-meals-muscle-building). [الماكرز/البروتين](/ar/tools/macro-calculator)",
+  "replace": "راجع [توزيع البروتين على مدار اليوم](/ar/blog/protein-distribution-daily-meals-muscle-building)، واضبط حصتك اليومية من [الماكروز والبروتين](/ar/tools/macro-calculator) بالأرقام."
+ },
+ {
+  "slug": "creatine-brain-muscle-over-50-science-guide",
+  "lang": "ar",
+  "desc": "شظية كلمة مفتاحية معلقة بعد نقطة تُدمج في الجملة — الرابط كما هو",
+  "find": "زد شرب الماء 300–500 مل إضافية يوميًا لتعويض السحب الأسموزي داخل الخلية العضلية وتجنب التشنجات الخفيفة. [الماء/الترطيب](/ar/tools/water-tracker)",
+  "replace": "زد شرب الماء 300–500 مل إضافية يوميًا لتعويض السحب الأسموزي داخل الخلية العضلية وتجنب التشنجات الخفيفة، وتابع [الماء والترطيب](/ar/tools/water-tracker) يوميًا."
+ },
+ {
+  "slug": "best-time-to-take-magnesium-glycinate-for-sleep",
+  "lang": "en",
+  "desc": "«GABA agonist» ادعاء غير مدعوم للمغنيسيوم يُحذف (مضاد NMDA موثق يبقى) — خطأ مثبت لا مجرد صياغة",
+  "find": "It functions as a natural NMDA receptor antagonist and a GABA agonist, helping to quiet neuronal firing that might otherwise keep you awake after a high-intensity training session.",
+  "replace": "It functions as a natural NMDA receptor antagonist, helping to quiet neuronal firing that might otherwise keep you awake after a high-intensity training session."
+ },
+ {
+  "slug": "best-time-to-take-magnesium-glycinate-for-sleep",
+  "lang": "en",
+  "desc": "جملة استفهامية مكسورة (query-echo) تُعاد صياغتها — رابط WHO محفوظ بنفس الموضع",
+  "find": "Finally, remember that [is metabolic walking effective for fat loss](https://www.who.int/news-room/fact-sheets/detail/physical-activity)? Yes, it is an excellent tool for increasing energy expenditure",
+  "replace": "Finally, remember that [everyday physical activity such as metabolic walking](https://www.who.int/news-room/fact-sheets/detail/physical-activity) is an excellent tool for increasing energy expenditure"
+ },
+ {
+  "slug": "eaas-preserve-muscle-intermittent-fasting-science-review",
+  "lang": "en",
+  "desc": "«during fat loss supplements strategies» تركيب مكسور يُعاد بناؤه بمفاتيح الكلمات نفسها",
+  "find": "supports their role in **muscle preservation during fat loss supplements** strategies.",
+  "replace": "supports their role as a **fat loss supplement** strategy for muscle preservation."
+ },
+ {
+  "slug": "eaas-preserve-muscle-intermittent-fasting-science-review",
+  "lang": "en",
+  "desc": "«If your goal is best supplements for…» تركيب مكسور — المرتكز الدلالي يبقى والجملة تسوى",
+  "find": "If your goal is **best supplements for body recomposition** while fasting, EAAs are the evidence‑backed choice.",
+  "replace": "If your goal is **body recomposition** while fasting, EAAs are the evidence‑backed choice."
+ },
+ {
+  "slug": "eaas-preserve-muscle-intermittent-fasting-science-review",
+  "lang": "en",
+  "desc": "تركيب الكلمة المفتاحية داخل الجملة يُسوَّى بلا حذف أي كلمة منه",
+  "find": "This makes EAAs uniquely suited for **EAAs during fasting for fat loss** protocols where maintaining a fat‑burning hormonal milieu is the goal.",
+  "replace": "This makes EAAs uniquely suited for protocols built around **EAAs during fasting for fat loss**, where maintaining a fat‑burning hormonal milieu is the goal."
+ },
+ {
+  "slug": "eaas-preserve-muscle-intermittent-fasting-science-review",
+  "lang": "en",
+  "desc": "«If you're asking what should I eat…» echo مكسور يُعاد ترتيبه بنفس الكلمات المفتاحية",
+  "find": "If you're asking **what should I eat before workout for muscle gain** and you train fed, a balanced meal with 30–40 g protein 2–3 hours pre‑workout outperforms EAAs.",
+  "replace": "If you train fed, a balanced meal with 30–40 g protein 2–3 hours pre‑workout — the practical answer to **what to eat before a workout for muscle gain** — outperforms EAAs."
+ },
+ {
+  "slug": "eaas-preserve-muscle-intermittent-fasting-science-review",
+  "lang": "en",
+  "desc": "«they don't directly how to shred belly fat fast» فعل بلا مفعول يُسوى",
+  "find": "EAAs preserve muscle; they don't directly **how to shred belly fat fast**. Fat loss requires a sustained energy deficit.",
+  "replace": "EAAs preserve muscle; they are not a shortcut to **how to shred belly fat fast** — fat loss requires a sustained energy deficit."
+ },
+ {
+  "slug": "eaas-preserve-muscle-intermittent-fasting-science-review",
+  "lang": "en",
+  "desc": "«at same time natural» سقتان نحويّتان تُصححان (the/naturally)",
+  "find": "they help you **build muscle and lose fat at same time natural** while honoring your fasting protocol.",
+  "replace": "they help you **build muscle and lose fat at the same time naturally** while honoring your fasting protocol."
+ },
+ {
+  "slug": "eaas-preserve-muscle-intermittent-fasting-science-review",
+  "lang": "en",
+  "desc": "«Creatine for women over 40 benefits include» لحام مكسور يُعاد بناؤه",
+  "find": "Creatine for women over 40 benefits include improved lean‑mass retention and cognitive function during caloric restriction, making it a staple alongside EAAs.",
+  "replace": "For women over 40, creatine’s benefits include improved lean‑mass retention and cognitive function during caloric restriction, making it a staple alongside EAAs."
+ },
+ {
+  "slug": "sleep-optimization-muscle-recovery-fat-loss-protocol",
+  "lang": "en",
+  "desc": "سؤال عارٍ بلا علامات تنصيص يُحاط بعلامات تنصيص إنجليزية",
+  "find": "and answers the question *How much protein do I need?*",
+  "replace": "and answers the question “How much protein do I need?”"
+ },
+ {
+  "slug": "sleep-optimization-muscle-recovery-fat-loss-protocol",
+  "lang": "en",
+  "desc": "سؤال عارٍ يُحاط بعلامات تنصيص",
+  "find": "This routine answers *What is the best way to lose weight?*",
+  "replace": "This routine answers “What is the best way to lose weight?”"
+ },
+ {
+  "slug": "sleep-optimization-muscle-recovery-fat-loss-protocol",
+  "lang": "en",
+  "desc": "سؤال عارٍ يُحاط بعلامات تنصيص",
+  "find": "They answer *Does creatine make you gain weight?*",
+  "replace": "They answer “Does creatine make you gain weight?”"
+ },
+ {
+  "slug": "sleep-optimization-muscle-recovery-fat-loss-protocol",
+  "lang": "en",
+  "desc": "«glasses sleep hygiene» كلمتان مفتاحيتان ملحومتان تُفصلان في صياغة سليمة",
+  "find": "Top disruptors: **blue light blocking glasses sleep hygiene** (wear 90 minutes before bed if screens are unavoidable),",
+  "replace": "Top disruptors: forgoing **blue light blocking glasses** — a basic **sleep hygiene** rule is to wear them 90 minutes before bed if screens are unavoidable —"
+ },
+ {
+  "slug": "sleep-optimization-muscle-recovery-fat-loss-protocol",
+  "lang": "en",
+  "desc": "«supports how to lose…» فعل بمفعول غير سليم يُستبدل بتعبير سليم بنفس الكلمات المفتاحية",
+  "find": "Addressing these directly supports **how to lose belly fat fast without losing muscle** because visceral",
+  "replace": "Addressing these directly moves the needle on **how to lose belly fat fast without losing muscle**, because visceral"
+ },
+ {
+  "slug": "how-to-read-supplement-ingredient-lists-hidden-fillers",
+  "lang": "en",
+  "desc": "«ingredient list reading supplements guide mindset» لحام مكسور يُعاد بناؤه",
+  "find": "Use an ingredient list reading supplements guide mindset: if you can’t verify the dose, don’t buy.",
+  "replace": "Treat every ingredient list like a supplements reading guide: if you can’t verify the dose, don’t buy."
+ },
+ {
+  "slug": "how-to-read-supplement-ingredient-lists-hidden-fillers",
+  "lang": "en",
+  "desc": "«tea heart health benefits» و«super glp1 supplement reviews 2026» لحامان مكسوران يُعاد بناؤهما بالكلمات نفسها",
+  "find": "Emerging trends like tea heart health benefits for athletes highlight how whole-food compounds (e.g., catechins in green tea) support recovery, while the buzz around super glp1 supplement reviews 2026 reminds us to wait for long-term safety data before chasing novel ingredients.",
+  "replace": "Emerging trends — like the heart-health benefits of tea for athletes, which highlight how whole-food compounds (e.g., catechins in green tea) support recovery — and the buzz around “super GLP-1 supplement” reviews in 2026 remind us to wait for long-term safety data before chasing novel ingredients."
+ },
+ {
+  "slug": "how-to-read-supplement-ingredient-lists-hidden-fillers",
+  "lang": "en",
+  "desc": "وصل سببي مكسور يسوى بواصلة (hyphen) واحدة — بلا حذف كلمات",
+  "find": "Pair this label audit with food pairing for muscle building nutrition — whole foods deliver micronutrients and fiber no powder can match.",
+  "replace": "Pair this label audit with food pairing for muscle-building nutrition — whole foods deliver micronutrients and fiber no powder can match."
+ }
+]

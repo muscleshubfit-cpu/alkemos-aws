@@ -1,0 +1,60 @@
+# WHY: PUBLISHED-ARTICLES-QUALITY-REPAIR-2026-12-25 (owner order — «نفّذ مهمة
+# مستقلة… أصلح المقالات الضعيفة مباشرة، مع الحفاظ على عناوينها وروابطها
+# وبياناتها الأساسية وتهيئتها لمحركات البحث»): the repo-owned remediation
+# channel for the measured defects in the latest published articles (both
+# languages) — 4 proven calculation errors + 1 parity error in the EN twin + 1
+# internal numeric inconsistency + 3 misattributed PubMed citations + 2
+# dangling keyword fragments + 17 proven keyword-splice grammar breaks + 1
+# unprovable GABA claim. Every patch is exact-match-fail-safe, extracted
+# byte-precisely from the live articles and validated to occur exactly once
+# before this file was committed.
+#
+# Channel law (the content-audit-db-remediation / editorial pattern):
+# dispatch-only, DRY_RUN=1 by default (plan + validation report, zero writes),
+# the service key never leaves GitHub secrets, a row that does not match is
+# refused individually (never a blind apply), idempotent re-runs, writes touch
+# only content/reading_time/updated_at (title/slug/is_published/images/links:
+# never). Production pages pick the new content up via the ISR revalidate
+# window (revalidate=3600 on the article routes).
+name: Published-quality repair 2026-12-25 (dispatch-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = plan + validation only (zero writes) · 0 = apply to blog_posts"
+        required: false
+        default: "1"
+
+concurrency:
+  group: published-quality-repair-2026-12-25
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit (pre-enable hardening)
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2 — pinned 2026-10-10 audit (pre-enable hardening)
+        with:
+          bun-version: 1.3.14
+
+      - name: Install dependencies (frozen bun.lock = production tree)
+        run: bun install --frozen-lockfile
+
+      - name: Published-quality repair (validated before any write)
+        run: bun scripts/blog-runner/published-quality-repair-2026-12-25.mts
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '1' }}
+
+      - name: Summary
+        if: always()
+        run: echo "Published-quality repair finished — see the per-slug report above."
