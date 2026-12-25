@@ -30,7 +30,14 @@ import {
   pickBestPolishAttempt,
   type PolishAttemptRecord,
 } from "@/lib/blog-post-edit-gates";
-import { runConstructionAudit } from "@/lib/blog-construction-audit";
+import {
+  runConstructionAudit,
+  buildConstructionRepairDirective,
+} from "@/lib/blog-construction-audit";
+import {
+  composeDeterministicNotes,
+  DETERMINISTIC_NOTES_CHAR_CAP,
+} from "@/lib/blog-p4-review-contract";
 import { mapP5FailureToRerunTarget } from "@/lib/blog-repair-target";
 import { runTargetedRepairLoop, type RepairStrategy } from "@/lib/quality-repair/repair-loop";
 import type { QualityDefect } from "@/lib/quality-repair/defect-report";
@@ -286,5 +293,147 @@ describe("repair-first regression · 7 — a transient failure never loses the w
     runPostEditGates({ lang: "ar", draftMd: draft, finalMd: "منسوج رديء" });
     runConstructionAudit({ lang: "ar", title: "كيف تحسب سعراتك", draftMd: draft });
     expect(draft).toBe(E2_PARAGRAPH); // byte-identical after every check
+  });
+});
+
+/* ── 8 · the directed-notes channel never silently truncates ──────
+ * POST-DEPLOYMENT-CONTENT-QUALITY-VALIDATION (owner order 2026-12-25).
+ * The measured defect: the S1+S2 directives join into ONE
+ * sanitizeRepairDirective line with a hard 1500-char slice — on the
+ * real shapes below the slice cut MID-WORD and dropped the channel's
+ * never-invent law entirely (the shallow-no-citation class: 1,631
+ * chars; the four published-error violations + source gap: 1,735).
+ * The bounded composition keeps every law, rides only COMPLETE
+ * findings, marks omissions honestly, and stays within the SAME cap
+ * (the T4 window law is untouched). */
+
+const SHALLOW_NOCITE_DRAFT = `# كيف تحسب السعرات الحرارية بدقة؟
+
+## الخطوة الأولى: كيف تحسب السعرات
+
+يعد ضبط الطاقة الأساس العلمي لأي عملية. يمكنك تقدير الرقم باستخدام المعادلات المعتمدة ثم طرح نسبة بسيطة بين عشرة إلى عشرين بالمئة فقط لضمان عجز خفيف.
+
+## الخطوة الثانية: البروتين
+
+تشير الأدلة العامة إلى ما بين 1.6 إلى 2.2 غرام لكل كيلوغرام يومياً من مصادر عالية الجودة.
+`;
+
+describe("repair-first regression · 8 — directed-notes bounded composition (no silent truncation)", () => {
+  it("when the channels fit the cap, composition is byte-identical to the plain join", () => {
+    const a = "channel A short";
+    const b = "channel B short";
+    const composed = composeDeterministicNotes([
+      { full: a, bounded: () => a },
+      { full: b, bounded: () => b },
+    ]);
+    expect(composed).toBe(`${a}\n\n${b}`);
+    expect(composed.length).toBeLessThanOrEqual(DETERMINISTIC_NOTES_CHAR_CAP);
+  });
+
+  it("zero channels compose to the empty string (no notes block)", () => {
+    expect(composeDeterministicNotes([])).toBe("");
+    expect(composeDeterministicNotes([{ full: "", bounded: () => "" }])).toBe("");
+  });
+
+  it("the measured shallow+no-citation overflow (1631 chars): laws survive, both gaps ride, ≤ cap, no mid-word cut", () => {
+    const science = runScienceReview({
+      lang: "ar",
+      draftMd: SHALLOW_NOCITE_DRAFT,
+      outlineHeadings: ["الخطوة الأولى: كيف تحسب السعرات", "الخطوة الثانية: البروتين"],
+    });
+    const construction = runConstructionAudit({
+      lang: "ar",
+      title: "كيف تحسب السعرات الحرارية بدقة؟",
+      draftMd: SHALLOW_NOCITE_DRAFT,
+      headings: [],
+      focusKeyword: "حساب السعرات",
+    });
+    expect(science.violations.length).toBe(0);
+    expect(construction.violations.length).toBe(2);
+    expect(construction.gapKinds).toEqual(["calculation-numbers", "calculation-worked"]);
+    const scienceFull = buildScienceRepairDirective(science);
+    const constructionFull = buildConstructionRepairDirective(construction);
+    // the defect's precondition: the plain join overflows the cap
+    expect(`${scienceFull}\n\n${constructionFull}`.length).toBeGreaterThan(
+      DETERMINISTIC_NOTES_CHAR_CAP,
+    );
+    const composed = composeDeterministicNotes([
+      { full: scienceFull, bounded: (b) => buildScienceRepairDirective(science, b) },
+      { full: constructionFull, bounded: (b) => buildConstructionRepairDirective(construction, b) },
+    ]);
+    // the composer's contract
+    expect(composed.length).toBeLessThanOrEqual(DETERMINISTIC_NOTES_CHAR_CAP);
+    // the anti-invention laws ALL survive (the silent cut dropped these)
+    expect(composed).toContain("NEVER invent a URL, study, or number");
+    expect(composed).toContain("never invent a citation");
+    // BOTH construction gaps ride (compact rendering from the kinds)
+    expect(composed).toContain("distinct absolute numbers");
+    expect(composed).toContain("worked example");
+    // no mid-sentence cut: every CONTENT line ends on its own
+    // terminator (the \n\n join's empty separator lines are skipped)
+    for (const line of composed.split("\n")) {
+      if (line.length === 0) continue;
+      expect(line).toMatch(/[):.)\]»"]$/);
+    }
+  });
+
+  it("a single channel over the cap bounds itself: complete findings only, honest omission marker, ≤ cap", () => {
+    // THREE worked examples carrying the published error families
+    // (multi-trainee worked examples — the old article's real
+    // shape) + a non-authority citation — enough real findings to
+    // overflow the cap on the S2 channel alone.
+    const SECOND_TRAINee = `## مثال محلول ثانٍ: متدرب وزنه 90 كغ بثبات 2,800 سعرة
+
+يومان تدريب عند 2,800 سعرة (بروتين 180 غ، كربوهيدرات 300 غ، دهون 60 غ) وخمسة أيام راحة عند 2,380 سعرة. متوسط الأسبوع عجز 300 سعرة يوميًا، أي نحو 1.5% من وزنه أسبوعيًا.
+
+## مثال محلول ثالث: متدربة وزنها 55 كغ بثبات 1,600 سعرة
+
+ثلاثة أيام تدريب عند 1,600 سعرة (بروتين 110 غ، كربوهيدرات 150 غ، دهون 45 غ) وأربعة أيام راحة عند 1,360 سعرة (بروتين 121 غ، كربوهيدرات 90 غ، دهون 40 غ). عجز 200 سعرة يوميًا أي نحو 1.2% من وزنها أسبوعيًا.
+
+راجع [مصدر عام](https://fitness-shop.example.com/article) للتفاصيل.`;
+    const science = runScienceReview({
+      lang: "ar",
+      draftMd: `${E2_PARAGRAPH}\n\n${SECOND_TRAINee}`,
+      outlineHeadings: ["حساب محلول كامل"],
+    });
+    expect(science.violations.length).toBeGreaterThanOrEqual(5);
+    const full = buildScienceRepairDirective(science);
+    expect(full.length).toBeGreaterThan(DETERMINISTIC_NOTES_CHAR_CAP);
+    const bounded = buildScienceRepairDirective(science, DETERMINISTIC_NOTES_CHAR_CAP);
+    expect(bounded.length).toBeLessThanOrEqual(DETERMINISTIC_NOTES_CHAR_CAP);
+    // the never-delete law survives bounding
+    expect(bounded).toContain("NEVER delete the worked example");
+    // only COMPLETE violation bullets ride — fewer than the full list,
+    // each never cut mid-word
+    const bullets = bounded.split("\n").filter((l) => l.startsWith("- "));
+    expect(bullets.length).toBeGreaterThanOrEqual(1);
+    expect(bullets.length).toBeLessThan(science.violations.length);
+    expect(bounded).toMatch(/\(\+\d+ further deterministic finding\(s\) omitted/);
+    // the source-gap law survives in compact form when it fits
+    if (bounded.includes("SOURCE GAP")) {
+      expect(bounded).toContain("never invent a URL, study, or number");
+    }
+  });
+
+  it("default (unbudgeted) builders stay byte-identical to the original contracts — no behavior change in the common case", () => {
+    const science = runScienceReview({
+      lang: "ar",
+      draftMd: E2_PARAGRAPH,
+      outlineHeadings: ["حساب محلول كامل"],
+    });
+    const d = buildScienceRepairDirective(science);
+    expect(d).toContain("SCIENCE REVIEW — PROVEN DEFECTS (deterministic checks found these in the draft;");
+    expect(d).not.toContain("omitted here for space");
+    const construction = runConstructionAudit({
+      lang: "ar",
+      title: "كيف تحسب السعرات الحرارية بدقة؟",
+      draftMd: SHALLOW_NOCITE_DRAFT,
+      headings: [],
+      focusKeyword: "حساب السعرات",
+    });
+    const c = buildConstructionRepairDirective(construction);
+    expect(c).toContain("the deterministic construction audit found these gaps");
+    expect(c).toContain("use ONLY instruction 9's verified pages.");
+    expect(c).not.toContain("omitted here for space");
   });
 });

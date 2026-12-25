@@ -498,7 +498,21 @@ export function runScienceReview(args: {
  * filled ONLY from the verified seed pages — never invented. The
  * builder is pure so the p4-review route composes it byte-stably and
  * the unit battery pins its contract. */
-export function buildScienceRepairDirective(result: ScienceReviewResult): string {
+export function buildScienceRepairDirective(
+  result: ScienceReviewResult,
+  /** POST-DEPLOYMENT-CONTENT-QUALITY-VALIDATION (owner order
+   *  2026-12-25): the channel's CHAR BUDGET from the directed-notes
+   *  composer. Default = unbounded — the output stays byte-identical
+   *  to the original contract (every existing pin holds). Under a
+   *  budget the builder keeps the never-delete law header and as many
+   *  COMPLETE violation bullets as fit, closes with an honest omission
+   *  marker (the P5 battery re-verifies every finding), and keeps a
+   *  compact never-invent source-gap line when the full advisory does
+   *  not fit — a bounded directive is NEVER a silent mid-sentence cut
+   *  (the measured defect: the 1500-char sanitize slice used to drop
+   *  the channel's tail laws exactly on the highest-risk drafts). */
+  budgetChars: number = Number.POSITIVE_INFINITY,
+): string {
   const parts: string[] = [];
   if (result.violations.length > 0) {
     parts.push(
@@ -512,5 +526,77 @@ export function buildScienceRepairDirective(result: ScienceReviewResult): string
       `SOURCE GAP (advisory — distinct from the proven defects above): the draft carries no authority citation. Fill the floor with ONLY a verified page from instruction 9's list, attached to a sentence it directly supports. NEVER invent a URL, study, or number to compensate for a missing source — an unattributed general phrasing is honest; an invented citation is not.`,
     );
   }
-  return parts.join("\n\n");
+  const full = parts.join("\n\n");
+  if (full.length <= budgetChars) return full;
+
+  /* ── bounded mode: laws first, complete findings only, honest
+   * omission markers — output guaranteed ≤ budgetChars. ── */
+  const header =
+    "SCIENCE REVIEW — PROVEN DEFECTS (fix every one AT ITS CAUSE; correct the arithmetic or the wording — NEVER delete the worked example, table or citation it lives in):";
+  const compactGap =
+    "SOURCE GAP: the draft carries no authority citation — fill the floor ONLY from instruction 9's verified pages; never invent a URL, study, or number.";
+  const hasSourceGap = result.advisories.some((a) => a.includes("no authority citation"));
+  const out: string[] = [];
+  let used = 0;
+  // The never-delete law header rides BEFORE any bullet — defect bullets
+  // without it would invite deletion (worse than an honest summary).
+  const headerIncluded = result.violations.length > 0 && header.length <= budgetChars;
+  if (headerIncluded) {
+    out.push(header);
+    used += header.length;
+  }
+  let omitted = 0;
+  if (headerIncluded) {
+    let collected = 0;
+    for (const v of result.violations) {
+      const bullet = `- ${v}`;
+      if (used + 1 + bullet.length > budgetChars) break;
+      out.push(bullet);
+      used += 1 + bullet.length;
+      collected += 1;
+    }
+    omitted = result.violations.length - collected;
+    if (omitted > 0) {
+      // The honesty marker is NON-NEGOTIABLE when findings were omitted:
+      // drop the last fitted bullet(s) to make room for it — a bounded
+      // list without its omission marker would be a silent cut.
+      const markerFor = (n: number) =>
+        `(+${n} further deterministic finding(s) omitted here for space — every finding re-verifies at the P5 battery; fix the listed ones first)`;
+      while (
+        out.length > 1 &&
+        used + 1 + markerFor(omitted).length > budgetChars
+      ) {
+        const last = out.pop();
+        if (!last) break;
+        used -= 1 + last.length;
+        omitted += 1;
+      }
+      const marker = markerFor(omitted);
+      if (used + 1 + marker.length <= budgetChars) {
+        out.push(marker);
+        used += 1 + marker.length;
+      } else {
+        // pathological budget: the honest minimum instead of a bare header
+        return `SCIENCE REVIEW found ${result.violations.length} deterministic defect(s) — fix every one at its cause, never deleting the example it lives in (the P5 battery re-verifies each)`.slice(
+          0,
+          Math.max(0, budgetChars),
+        );
+      }
+    }
+  }
+  if (hasSourceGap) {
+    const line = compactGap;
+    if (used + (out.length > 0 ? 1 : 0) + line.length <= budgetChars) {
+      out.push(line);
+      used += (out.length > 0 ? 1 : 0) + line.length;
+    }
+  }
+  if (out.length === 0) {
+    // pathological budget (< the law header): the honest minimum.
+    return `SCIENCE REVIEW found ${result.violations.length} deterministic defect(s) — fix every one at its cause, never deleting the example it lives in (the P5 battery re-verifies each)`.slice(
+      0,
+      Math.max(0, budgetChars),
+    );
+  }
+  return out.join("\n");
 }

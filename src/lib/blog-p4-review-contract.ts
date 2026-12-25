@@ -85,6 +85,72 @@ NEVER mask a gap with filler, repetition, padding, or invented facts — an hone
 `;
 }
 
+/* ── POST-DEPLOYMENT-CONTENT-QUALITY-VALIDATION (owner order
+ * 2026-12-25): the directed-notes channel's BOUNDED COMPOSITION.
+ *
+ * THE MEASURED DEFECT this closes: the S1+S2 directives join into a
+ * single sanitizeRepairDirective line with a hard 1500-char slice. On
+ * the real measured shapes (the shallow-no-citation draft: S2
+ * source-gap 364 + S1 rebuild 1265 = 1631; the four published-error
+ * violations + source gap = 1735) the slice cut MID-WORD and silently
+ * dropped the channel's tail laws — on the shallow-no-citation class
+ * it dropped «never invent a citation — use ONLY instruction 9's
+ * verified pages» ENTIRELY, i.e. the anti-invention law was lost
+ * exactly on the highest invention-risk drafts, and every truncated
+ * finding wasted a repair cycle downstream (P5 catches it, but at the
+ * cost of a full extra P4 round).
+ *
+ * THE LAW this composer enforces: when everything fits, the output is
+ * byte-identical to the plain join (the common case — zero behavior
+ * change). When it does not fit, each present channel is re-rendered
+ * through its own budget-aware builder: its laws always survive, only
+ * COMPLETE findings ride (never a mid-sentence cut), and an honest
+ * omission marker tells the model the list is bounded (the P5 battery
+ * re-verifies every finding). The composed channel stays within the
+ * SAME 1500-char cap — the T4 window law is untouched. */
+export const DETERMINISTIC_NOTES_CHAR_CAP = 1_500;
+
+export interface DeterministicNotesChannel {
+  /** The channel's full directive text ("" = audit clean — excluded). */
+  full: string;
+  /** Budget-bounded rebuild: laws intact, complete findings only,
+   *  honest omission markers, output ≤ budget. */
+  bounded: (budget: number) => string;
+}
+
+export function composeDeterministicNotes(
+  channels: DeterministicNotesChannel[],
+  cap: number = DETERMINISTIC_NOTES_CHAR_CAP,
+): string {
+  const present = channels.filter((c) => c.full.length > 0);
+  if (present.length === 0) return "";
+  const sep = "\n\n";
+  const plain = present.map((c) => c.full).join(sep);
+  if (plain.length <= cap) return plain;
+  const budget = Math.max(0, cap - sep.length * (present.length - 1));
+  // Proportional shares with a floor (600 = the compact-render floor:
+  // both construction laws + both compact gaps ≈ 543) so no channel is
+  // starved below its viable minimum; a share never exceeds the
+  // channel's own full length.
+  const totalLen = present.reduce((n, c) => n + c.full.length, 0);
+  const shares = present.map((c) =>
+    Math.min(c.full.length, Math.max(600, Math.floor((c.full.length / totalLen) * budget))),
+  );
+  // Clamp the sum back to the budget, taking the excess from the
+  // largest share first (never below the 600 floor while excess allows).
+  let over = shares.reduce((a, b) => a + b, 0) - budget;
+  if (over > 0) {
+    const order = present.map((_, i) => i).sort((a, b) => shares[b] - shares[a]);
+    for (const i of order) {
+      const cut = Math.min(over, Math.max(0, shares[i] - 600));
+      shares[i] -= cut;
+      over -= cut;
+      if (over <= 0) break;
+    }
+  }
+  return present.map((c, i) => c.bounded(shares[i])).join(sep);
+}
+
 export type P4ReviewLang = "en" | "ar";
 
 /** The internal-link candidate rows the prompt renders (production

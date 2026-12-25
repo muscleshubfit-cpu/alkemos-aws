@@ -56,6 +56,14 @@ import { distinctProseNumbers, stripFaqSectionBody } from "./blog-post-edit-gate
 
 export type ConstructionLang = "en" | "ar";
 
+/** POST-DEPLOYMENT-CONTENT-QUALITY-VALIDATION (owner order
+ *  2026-12-25): the structured gap kinds behind the S1 violations —
+ *  the bounded directed-notes composer renders its compact rebuild
+ *  order from these kinds (the SAME branches that push the full-text
+ *  violations push these — one condition, no fork), so a budgeted
+ *  directive never needs to text-surgery the long violation strings. */
+export type ConstructionGapKind = "calculation-numbers" | "calculation-worked";
+
 /** Distinct absolute numbers a calculation-promising body must carry
  *  (the measured baseline: the failed 2026-12-24 article carried 2;
  *  the redesigned pipeline's compliant draft carried 39 — a healthy
@@ -143,6 +151,9 @@ export interface ConstructionAuditResult {
    *  where, and what rebuilding means). Empty array = the draft's
    *  construction satisfies its own promise. */
   violations: string[];
+  /** The structured kinds of the construction gaps (parallel to
+   *  `violations` — POST-DEPLOYMENT-CONTENT-QUALITY-VALIDATION). */
+  gapKinds: ConstructionGapKind[];
   /** Non-blocking notes (the plan-structure family — D-1 law). */
   advisories: string[];
   metrics: {
@@ -181,6 +192,7 @@ export function runConstructionAudit(args: {
   const planPromise = promisesAny(promiseSurface, PLAN_PROMISE_MARKERS[lang]);
 
   const violations: string[] = [];
+  const gapKinds: ConstructionGapKind[] = [];
   const advisories: string[] = [];
 
   const numbers = distinctProseNumbers(draftMd);
@@ -192,11 +204,13 @@ export function runConstructionAudit(args: {
       violations.push(
         `construction gap [«${title.slice(0, 80)}»]: the article promises a calculation workflow but the body carries only ${numbers.size} distinct absolute number(s) (floor: ${CALC_PROMISE_NUMBER_FLOOR}) — REBUILD the calculation sections with real absolute figures a reader can copy (a worked instance in grams/kcal, not percentages alone)`,
       );
+      gapKinds.push("calculation-numbers");
     }
     if (!evidence) {
       violations.push(
         `construction gap [«${title.slice(0, 80)}»]: no worked calculation exists in the body (no macro gram amounts, no explicit sum, no g/kg × weight pairing) while the article promises one — REBUILD a complete worked example as its own section: inputs → formula → step-by-step computation → result, every number either present in the draft or arithmetically derived from stated inputs (never invented; the deterministic science check will verify the arithmetic)`,
       );
+      gapKinds.push("calculation-worked");
     }
   }
 
@@ -212,6 +226,7 @@ export function runConstructionAudit(args: {
 
   return {
     violations: [...new Set(violations)],
+    gapKinds: [...new Set(gapKinds)],
     advisories,
     metrics: {
       calculationPromise,
@@ -222,4 +237,86 @@ export function runConstructionAudit(args: {
       listItems: listItemCount(body),
     },
   };
+}
+
+/* ── POST-DEPLOYMENT-CONTENT-QUALITY-VALIDATION (owner order
+ * 2026-12-25): the S1 repair-directive builder — the prompt text that
+ *  lived inline in the p4-review route moved HERE verbatim (one
+ *  wording source, no fork) and gained a budget-aware bounded mode.
+ *  Default (no budget) is byte-identical to the route's original
+ *  directive. Bounded mode keeps BOTH laws (nothing-else-removed +
+ *  never-invent) and renders the gaps from their structured kinds —
+ *  compact but complete — instead of letting the 1500-char sanitize
+ *  slice cut the channel mid-word (the measured defect: on the
+ *  shallow-no-citation drafts — the highest invention-risk class —
+ *  the silent cut dropped «never invent a citation» entirely). */
+export function buildConstructionRepairDirective(
+  audit: { violations: string[]; gapKinds?: ConstructionGapKind[] },
+  budgetChars: number = Number.POSITIVE_INFINITY,
+): string {
+  if (audit.violations.length === 0) return "";
+  const header =
+    "SECTION REBUILD (bounded authorization): the deterministic construction audit found these gaps — ADD exactly these named elements as new or expanded sections; everything else stays polish-only and no existing section, number, citation or example may be removed:";
+  const tail =
+    "Every added number must be present in the draft or arithmetically derived from a standard formula with its inputs shown (the science check verifies the arithmetic); never invent a citation — use ONLY instruction 9's verified pages.";
+  const full = `${header}\n${audit.violations.map((v) => `- ${v}`).join("\n")}\n${tail}`;
+  if (full.length <= budgetChars) return full;
+
+  // Bounded mode: both laws first (they are the safety contract), then
+  // every gap rendered compactly from its structured kind — output
+  // guaranteed ≤ budgetChars, never a mid-sentence cut.
+  const compactHeader =
+    "SECTION REBUILD (bounded authorization): ADD exactly these named elements as new or expanded sections; everything else stays polish-only — no existing section, number, citation or example is removed:";
+  const compactLaw =
+    "Every added number must be present in the draft or arithmetically derived from a standard formula with its inputs shown; never invent a citation — use ONLY instruction 9's verified pages.";
+  const compactGapText: Record<ConstructionGapKind, string> = {
+    "calculation-numbers": `- calculation promised but the body carries too few distinct absolute numbers (floor ${CALC_PROMISE_NUMBER_FLOOR}) — REBUILD the calculation sections with copyable absolute figures (a worked instance in grams/kcal, not percentages alone)`,
+    "calculation-worked": `- no worked calculation exists in the body — REBUILD a complete worked example as its own section (inputs → formula → step-by-step computation → result; derive every number from the draft or a standard formula with its inputs shown)`,
+  };
+  const kinds = audit.gapKinds ?? [];
+  if (kinds.length > 0) {
+    const lines: string[] = [compactHeader, compactLaw];
+    let added = 0;
+    for (const kind of kinds) {
+      const text = compactGapText[kind];
+      if (lines.join("\n").length + 1 + text.length > budgetChars) break;
+      lines.push(text);
+      added += 1;
+    }
+    if (added < kinds.length) {
+      // the honesty marker is reserved room, never a silent drop
+      let omitted = kinds.length - added;
+      let marker = `(+${omitted} further gap(s) omitted here for space — the P5 battery re-verifies every gap)`;
+      while (lines.length > 2 && lines.join("\n").length + 1 + marker.length > budgetChars) {
+        lines.pop();
+        omitted += 1;
+        marker = `(+${omitted} further gap(s) omitted here for space — the P5 battery re-verifies every gap)`;
+      }
+      lines.push(marker);
+    }
+    return lines.join("\n").slice(0, Math.max(0, budgetChars));
+  }
+  // No structured kinds (defensive — the audit always sends them):
+  // fall back to as many COMPLETE full violations as fit, with an
+  // honest omission marker (reserved room — never a silent cut).
+  const parts: string[] = [compactHeader, compactLaw];
+  let collected = 0;
+  for (const v of audit.violations) {
+    const bullet = `- ${v}`;
+    if (parts.join("\n").length + 1 + bullet.length > budgetChars) break;
+    parts.push(bullet);
+    collected += 1;
+  }
+  if (collected < audit.violations.length) {
+    const markerFor = (n: number) =>
+      `(+${n} further gap(s) omitted here for space — the P5 battery re-verifies every gap)`;
+    let omitted = audit.violations.length - collected;
+    while (parts.length > 2 && parts.join("\n").length + 1 + markerFor(omitted).length > budgetChars) {
+      const last = parts.pop();
+      if (!last) break;
+      omitted += 1;
+    }
+    parts.push(markerFor(omitted));
+  }
+  return parts.join("\n").slice(0, Math.max(0, budgetChars));
 }

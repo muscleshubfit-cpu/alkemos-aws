@@ -28,7 +28,14 @@ import { getRecentPostsByLanguage } from "@/lib/blog-topics";
 // bundle (nothing thrown away — repair-first, never reject-and-drop).
 import { runScienceReview, buildScienceRepairDirective } from "@/lib/blog-science-review";
 import { runPostEditGates, pickBestPolishAttempt, type PolishAttemptRecord } from "@/lib/blog-post-edit-gates";
-import { runConstructionAudit } from "@/lib/blog-construction-audit";
+import { runConstructionAudit, buildConstructionRepairDirective } from "@/lib/blog-construction-audit";
+// POST-DEPLOYMENT-CONTENT-QUALITY-VALIDATION (owner order 2026-12-25):
+// the directed-notes channel's bounded composition — byte-identical
+// when the S1+S2 directives fit the 1500-char sanitize cap; honest
+// per-channel bounding (laws intact, complete findings only, omission
+// markers) when they don't. The silent mid-word slice that dropped the
+// never-invent law exactly on the shallow-no-citation drafts is gone.
+import { composeDeterministicNotes } from "@/lib/blog-p4-review-contract";
 import {
   getQueueIdParam,
   fetchQueueItem,
@@ -184,13 +191,9 @@ export async function GET(request: NextRequest) {
     // audit failed on final: …"), the draft-level rebuild order is
     // redundant — the B1 note keeps its slot inside the sanitize cap.
     const b1AlreadyCarriesGaps = (repairDiagnostics ?? "").includes("construction gap");
-    const constructionDirective =
+    const constructionFull =
       construction.violations.length > 0 && !b1AlreadyCarriesGaps
-        ? `SECTION REBUILD (bounded authorization): the deterministic construction audit found these gaps — ADD exactly these named elements as new or expanded sections; everything else stays polish-only and no existing section, number, citation or example may be removed:
-${construction.violations
-          .map((v) => `- ${v}`)
-          .join("\n")}
-Every added number must be present in the draft or arithmetically derived from a standard formula with its inputs shown (the science check verifies the arithmetic); never invent a citation — use ONLY instruction 9's verified pages.`
+        ? buildConstructionRepairDirective(construction)
         : "";
     if (construction.violations.length > 0) {
       console.warn(
@@ -207,10 +210,21 @@ Every added number must be present in the draft or arithmetically derived from a
     // REJECTED" retry preface, which would be false for a first-pass
     // draft). Both channels are sanitized and capped upstream by the
     // same law.
+    const scienceFull = buildScienceRepairDirective(science);
     const deterministicNotes =
-      [buildScienceRepairDirective(science), constructionDirective]
-        .filter(Boolean)
-        .join("\n\n") || undefined;
+      composeDeterministicNotes([
+        {
+          full: scienceFull,
+          bounded: (budget) => buildScienceRepairDirective(science, budget),
+        },
+        {
+          full: constructionFull,
+          bounded: (budget) =>
+            construction.violations.length > 0 && !b1AlreadyCarriesGaps
+              ? buildConstructionRepairDirective(construction, budget)
+              : "",
+        },
+      ]) || undefined;
 
     // Internal-link candidates come from THIS language's own archive so
     // an EN article never links to an Arabic slug and vice versa.
