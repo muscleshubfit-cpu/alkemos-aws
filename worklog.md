@@ -15,7 +15,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: عارض واحد فقط (renderMarkdown) ومسارا طباعة هما كل تحويل HTML للمحتوى في الموقع — عيبا القوائم مُصلحان جذريًا بالبانٍ الذري (201 عنصر عارٍ + المتداخلات الخام تلقت عرضها الصحيح باللغتين) وطباعة المدرب مؤمّنة بالإفلات — صفر مساس بالمحتوى المنشور وقاعدة البيانات، وصفر موحّد جديد للعارضات (لا حاجة تقنية مثبتة).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 6aa1003 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 6aa1003 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-25 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: MARKDOWN-TABLE-RENDERER-REPAIR-2026-12-25
