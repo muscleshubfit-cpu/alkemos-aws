@@ -270,6 +270,107 @@ export function isSafeUrl(url: string): boolean {
  return false;
 }
 
+/**
+ * TABLE BLOCK LAW — table-row line parser (MARKDOWN-TABLE-RENDERER-REPAIR
+ * 2026-12-25, owner order «إصلاح عيب عارض جداول Markdown العام»).
+ *
+ * A table row is a line that (trimmed) STARTS and ENDS with `|` — the
+ * standard markdown table-row shape. Cells live between the first and
+ * the last pipe; empty cells are KEPT as empty cells (the legacy
+ * `.filter(Boolean)` silently dropped them, shifting every later column
+ * of that row). A pipe span that does not span the whole line (prose
+ * like `a | b | c`, or a list item `- x | y | z`) is NOT a table row —
+ * the legacy span-regex embedded a broken 1-cell <tr> mid-<li>/mid-text;
+ * those lines now stay the literal text their author wrote.
+ */
+function splitTableRowCells(line: string): string[] | null {
+ const t = line.trim();
+ if (!t.startsWith("|") || !t.endsWith("|") || t.length < 3) return null;
+ return t.slice(1, -1).split("|").map((c) => c.trim());
+}
+
+/**
+ * CONTENT-AUDIT P0-2 (2026-09-28, audit 1.2) — separator-row law: a row
+ * whose non-empty cells are ALL `:?-{3,}:?` is separator SYNTAX, never
+ * data — it never renders (live-audit: 4 AR articles, 17 visible
+ * separator cells under the legacy row-by-row regex).
+ */
+function isSeparatorRow(cells: string[]): boolean {
+ const nonEmpty = cells.filter(Boolean);
+ return nonEmpty.length > 0 && nonEmpty.every((c) => /^:?-{3,}:?$/.test(c));
+}
+
+/**
+ * Alignment carrier — the separator row's colons map to direction-aware
+ * (logical) Tailwind classes so Arabic RTL tables mirror correctly:
+ * `:---` → text-start · `:---:` → text-center · `---:` → text-end ·
+ * plain `---` → "" (block default). Logical classes are the site's RTL
+ * law (the prose layer styles `[&_th]:text-start` the same way).
+ */
+function tableAlignmentClass(cell: string): string {
+ const start = cell.startsWith(":");
+ const end = cell.endsWith(":");
+ if (start && end) return " text-center";
+ if (end) return " text-end";
+ if (start) return " text-start";
+ return "";
+}
+
+/**
+ * Build ONE table from a run of consecutive table-row lines.
+ *
+ * Structure follows standard markdown tables: the first row is a header
+ * (`<thead><th>`) if and only if the second row is a separator row; the
+ * separator's colons become per-column alignment. Any separator-shaped
+ * row further down the run is dropped (P0-2 law). The whole table is
+ * emitted as a SINGLE-LINE <table> so the paragraph step below can
+ * never interleave it — see the root-cause notes in renderMarkdown step 10.
+ */
+function buildTableBlock(rows: string[][]): string {
+ const hasHeader = rows.length >= 2 && isSeparatorRow(rows[1]);
+ const aligns = hasHeader ? rows[1].map(tableAlignmentClass) : [];
+ const cellTag = (cell: string, i: number, tag: "th" | "td") =>
+  `<${tag} class="p-2 border border-border${aligns[i] ?? ""}">${cell}</${tag}>`;
+ const thead = hasHeader
+  ? `<thead><tr>${rows[0].map((c, i) => cellTag(c, i, "th")).join("")}</tr></thead>`
+  : "";
+ const dataRows = rows
+  .slice(hasHeader ? 2 : 0)
+  .filter((cells) => !isSeparatorRow(cells));
+ const tbody = dataRows
+  .map((cells) => `<tr>${cells.map((c, i) => cellTag(c, i, "td")).join("")}</tr>`)
+  .join("");
+ return `<table class="w-full text-sm border-collapse my-4">${thead}<tbody>${tbody}</tbody></table>`;
+}
+
+/**
+ * Replace every run of consecutive table-row lines with its atomic table.
+ * Line-based scan (same `\n` boundaries the rest of the pipeline uses).
+ */
+function renderTableBlocks(html: string): string {
+ const lines = html.split("\n");
+ const out: string[] = [];
+ let i = 0;
+ while (i < lines.length) {
+  const first = splitTableRowCells(lines[i]);
+  if (first === null) {
+   out.push(lines[i]);
+   i += 1;
+   continue;
+  }
+  const rows: string[][] = [first];
+  i += 1;
+  for (;;) {
+   const cells = i < lines.length ? splitTableRowCells(lines[i]) : null;
+   if (cells === null) break;
+   rows.push(cells);
+   i += 1;
+  }
+  out.push(buildTableBlock(rows));
+ }
+ return out.join("\n");
+}
+
 /** Convert markdown to HTML (basic — for production use a proper parser) */
 export function renderMarkdown(content: string): string {
  // 1. Extract code blocks first (their content is escaped, not markdown-parsed)
@@ -329,22 +430,23 @@ export function renderMarkdown(content: string): string {
  // 9. Unordered lists
  html = html.replace(/^-\s+(.+)$/gm, '<li class="ms-6 list-disc">$1</li>');
 
- // 10. Tables (basic) — cells already escaped
- // CONTENT-AUDIT P0-2 (2026-09-28, audit 1.2): the old rule matched EVERY
- // pipe-bearing line, including the markdown separator row (`| --- | --- |`),
- // which then rendered as a VISIBLE `<tr><td>---</td>...` row inside the
- // table (live-audit: 4 AR articles, 17 visible separator cells). A row
- // whose cells are all colon/dash filler is separator syntax, never data -
- // dropped here so every stored article renders clean regardless of when
- // it was written (render-time law: DB rows untouched).
- html = html.replace(/\|(.+)\|/g, (_, body) => {
- const cells = body.split("|").map((c: string) => c.trim()).filter(Boolean);
- const isSeparatorRow =
-   cells.length > 0 && cells.every((c: string) => /^:?-{3,}:?$/.test(c));
- if (isSeparatorRow) return "";
- return `<tr>${cells.map((c: string) => `<td class="p-2 border border-border">${c}</td>`).join("")}</tr>`;
- });
- html = html.replace(/(<tr>.*<\/tr>\n?)+/g, (match) => `<table class="w-full text-sm border-collapse my-4"><tbody>${match}</tbody></table>`);
+ // 10. Tables — ONE atomic block per run of pipe-rows (root fix).
+ // MARKDOWN-TABLE-RENDERER-REPAIR 2026-12-25 (owner order «إصلاح عيب عارض
+ // جداول Markdown العام»; the defect was measured live in docs/PUBLISHED-
+ // ARTICLES-QUALITY-REPAIR-2026-12-25.md §5 — every table-bearing article
+ // on the site): (a) the legacy row-by-row pair dropped the separator
+ // row's span but LEFT the now-empty line between the header <tr> and
+ // the data <tr>s, so the `(<tr>.*</tr>\n?)+` wrapper split the table
+ // into a header-only <table> + a data-only <table>; (b) the paragraph
+ // step (12) then wrapped those table lines inside <p> — invalid HTML
+ // the browser tore apart on recovery. The block builder above keeps
+ // the P0-2 separator law (syntax never renders) and adds proper
+ // markdown semantics: thead/<th> + per-column alignment from the
+ // separator's colons, direction-aware for the AR mirror. Cell content
+ // keeps its already-converted inline markdown (bold/italic from steps
+ // 5-6); links/images inside cells still convert at steps 10.5-11
+ // because the table stays inline in the html string.
+ html = renderTableBlocks(html);
 
  // 10.5 Images — ![alt](url) MUST be converted BEFORE the link rule.
  // OWNER BUG (2026-08-28): with no image rule, the link regex below
@@ -378,8 +480,18 @@ export function renderMarkdown(content: string): string {
  return `<a href="${url}" rel="noopener noreferrer" class="text-primary hover:underline">${text}</a>`;
  });
 
- // 12. Paragraphs
- html = html.replace(/^(?!<[hbluiol])(.+)$/gm, '<p class="my-3 leading-relaxed">$1</p>');
+ // 12. Paragraphs — plain-text lines only.
+ // A line is SKIPPED (already block html) when it starts with one of the
+ // renderer's own BLOCK tags — <h/eadings, <b/lockquote, <l/i, <u/l + <o/l,
+ // <i/mg, <t/able (root fix: `<t` was missing and every table line got
+ // wrapped inside <p>) — with a BLOCK closer (`</ol>`, `</tbody>`…: raw
+ // user `<` is escaped at step 3, so a literal tag at line start here is
+ // ALWAYS our own output) — or with the CODEBLOCK placeholder (the
+ // restored <pre> must not nest inside <p> either; the same root cause
+ // left a stray empty <p> before every code block and after every
+ // ordered list). Inline shapes keep their wrapper: text lines, <a…>
+ // link lines and the INLINE placeholder (standalone `code` paragraph).
+ html = html.replace(/^(?!<\/|<[hbluiot]|\u0000CODEBLOCK)(.+)$/gm, '<p class="my-3 leading-relaxed">$1</p>');
 
  // 13. Restore code blocks and inline code
  html = html.replace(/\u0000CODEBLOCK(\d+)\u0000/g, (_, i) => codeBlocks[Number(i)]);
