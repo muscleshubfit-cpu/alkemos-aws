@@ -309,6 +309,16 @@ scripts/db/__pycache__/
 !/scripts/food-catalog/
 !/scripts/food-catalog/**
 
+#   scripts/dev/ → one-shot developer tools that regenerate pinned
+#   fixtures after a prompt-contract change (CONTENT-QUALITY-REPAIR-FIRST,
+#   owner order 2026-12-25: regen-p4-fixtures.mts recomposes the D-2
+#   canary fixtures p4-review-prompt-redesign-2026-12-25.{en,ar}.txt with
+#   the SHARED builder — byte-identical inputs to
+#   blog-p4-point-editing-d2.test.ts; hit the /scripts/* blanket trap like
+#   geo/ before it — exception added in the same frame).
+!/scripts/dev/
+!/scripts/dev/**
+
 #   :memory:/ — accidental local PostgreSQL 16 cluster data dir (29MB ·
 #   1003 files, auth=trust; finding E-09 of the SITE-REVIEW independent
 #   review docs/archive/SITE-REVIEW-INDEPENDENT-2026-12-15.md §68),

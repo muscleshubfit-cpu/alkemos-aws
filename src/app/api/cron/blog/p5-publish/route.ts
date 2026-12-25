@@ -36,6 +36,13 @@ import { mapP5FailureToRerunTarget } from "@/lib/blog-repair-target";
 // science review + the S4 post-edit gates + the pair-parity helper —
 // the P5 defense-in-depth re-run (see the battery extension below).
 import { runScienceReview } from "@/lib/blog-science-review";
+// CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): the S1
+// deterministic construction audit joins the P5 defense-in-depth
+// re-checks — the article's OWN promise (title/headings/focus) is
+// re-verified against the FINAL body; a persistent construction gap
+// rides the battery's p4-review rerunTarget (the bounded section-rebuild
+// directive), never a silent publish.
+import { runConstructionAudit } from "@/lib/blog-construction-audit";
 import {
   runPostEditGates,
   stripFaqSectionBody,
@@ -540,6 +547,29 @@ export async function GET(request: NextRequest) {
       });
       for (const v of postEdit.violations) {
         gateViolations.push(`post-edit battery failed on final: ${v}`);
+      }
+      // ── CONTENT-QUALITY-REPAIR-FIRST: the S1 construction audit on
+      // the FINAL (topic-conditional — the same audit p4-review ran
+      // on the draft, now verifying the rebuild actually happened: a
+      // calculation-promising article whose final still carries no
+      // calculation is the 2026-12-24 published failure class, and it
+      // does NOT pass here no matter how green the earlier stages
+      // were — «لا تعتبر نجاح المراحل السابقة دليلًا كافيًا»). Rides
+      // the same battery throw → p4-review with the gaps as the
+      // repair directive (the existing B1 chain — no new failure
+      // surface).
+      const constructionFinal = runConstructionAudit({
+        lang,
+        title: outline.title,
+        draftMd: gateMd,
+        headings: Array.isArray(outline.sections) ? outline.sections : [],
+        focusKeyword: qi.focus_keyword,
+      });
+      for (const v of constructionFinal.violations) {
+        gateViolations.push(`construction audit failed on final: ${v}`);
+      }
+      if (constructionFinal.advisories.length > 0) {
+        console.log(`[blog/p5-publish] S1 advisory: ${constructionFinal.advisories.join(" | ")}`);
       }
     }
     // ── AR/EN pair parity (CONTENT-QUALITY-PIPELINE-REDESIGN):

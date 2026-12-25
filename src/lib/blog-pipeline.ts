@@ -1398,6 +1398,13 @@ export async function reviewAndEnhance(
    * for the pre-existing test callers; the production route always
    * passes it. */
   focusKeyword?: string,
+  /** CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): the S1/S2
+   *  deterministic audit findings (science + construction) — a SEPARATE
+   *  channel from repairDiagnostics so a normal run's directed notes
+   *  never wear the B1 "REPAIR RETRY / previous version REJECTED"
+   *  preface (a first-pass draft was never rejected). Sanitized by the
+   *  same law; absent on every clean run. */
+  deterministicNotes?: string,
 ): Promise<{
   markdown: string;
   report: ReviewReport;
@@ -1435,6 +1442,9 @@ export async function reviewAndEnhance(
   // canary-pinned).
   // B1: sanitized one-shot repair directive (null on every normal run).
   const directive = sanitizeRepairDirective(repairDiagnostics);
+  // CONTENT-QUALITY-REPAIR-FIRST: the S1/S2 deterministic findings ride
+  // their own channel (same sanitize law — one-shot, single line, capped).
+  const notes = sanitizeRepairDirective(deterministicNotes);
   const prompt = buildP4ReviewPrompt({
     lang,
     draftMd,
@@ -1442,6 +1452,7 @@ export async function reviewAndEnhance(
     sections: Array.isArray(outline.sections) ? outline.sections : [],
     internalCandidates,
     directive,
+    notes,
   });
   // The draft's measured word count (the builder states it in the LENGTH
   // CONTRACT; the repair path below targets it in its error messages).

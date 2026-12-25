@@ -249,6 +249,40 @@ export function runPostEditGates(args: {
   };
 }
 
+/* ── REPAIR-FIRST: best-attempt retention (owner order ────────────
+ * 2026-12-25 — CONTENT-QUALITY-REPAIR-FIRST): an S4 rejection never
+ * throws the polished version away. The p4-review route persists
+ * every polish attempt (markdown + violations + metrics) into the
+ * queue bundle; when repair cycles exhaust, the BEST attempt — not
+ * the last — is the row's retained work product for human review
+ * («احتفظ بالنسخة الأفضل من المسودة ولا تستبدل محتوى جيدًا بإصلاح
+ * أسوأ»). Best = fewest S4 violations, then the most distinct numbers
+ * preserved, then the most body prose. Pure and unit-pinned. */
+
+export interface PolishAttemptRecord {
+  /** ISO timestamp of the attempt. */
+  at: string;
+  /** The polished markdown this attempt produced (never lost). */
+  markdown: string;
+  /** The S4 violations the attempt failed on (empty = clean). */
+  violations: string[];
+  metrics: PostEditMetrics;
+}
+
+export function pickBestPolishAttempt(
+  attempts: PolishAttemptRecord[],
+): PolishAttemptRecord | null {
+  if (attempts.length === 0) return null;
+  const ranked = [...attempts].sort(
+    (a, b) =>
+      a.violations.length - b.violations.length ||
+      b.metrics.finalDistinctNumbers - a.metrics.finalDistinctNumbers ||
+      b.metrics.finalProseWords - a.metrics.finalProseWords ||
+      b.metrics.finalAuthorityCitations - a.metrics.finalAuthorityCitations,
+  );
+  return ranked[0];
+}
+
 /* ── AR/EN pair parity (advisory, measured at P5) ────────────────── */
 
 export interface ParitySide {

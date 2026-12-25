@@ -68,6 +68,23 @@ Fixing a violation means correcting its cause — e.g. FAQ count: add a genuinel
 `;
 }
 
+/* ── CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): the
+ * DETERMINISTIC-NOTES channel — a second, honest preface for the S1
+ * construction audit and the S2 science review findings on a NORMAL
+ * run. The B1 block above is a REPAIR RETRY (a previous version WAS
+ * rejected by the publish gates — that preface would be a lie for a
+ * first-pass draft that was never rejected); these notes are directed
+ * findings on THIS draft — «اكتشاف المشكلة ← تحديد موضعها ← إصلاحها ←
+ * إعادة فحصها»: the findings name their section, values and reason,
+ * and the polish + bounded rebuild below fixes them at their cause
+ * before S4/P5 re-measure. */
+function directedNotesBlock(notes: string): string {
+  return `DIRECTED REVIEW NOTES — deterministic audits of THIS draft (this is NOT a retry; the draft was not rejected): fix every item below at its actual cause; all the standing instructions that follow still apply in full.
+${notes}
+NEVER mask a gap with filler, repetition, padding, or invented facts — an honest, deep article is preferred to a hollow one that games a check.
+`;
+}
+
 export type P4ReviewLang = "en" | "ar";
 
 /** The internal-link candidate rows the prompt renders (production
@@ -91,8 +108,12 @@ export function buildP4ReviewPrompt(args: {
   internalCandidates: P4InternalLinkCandidate[];
   /** Pre-sanitized one-shot repair note (null on every normal run). */
   directive?: string | null;
+  /** CONTENT-QUALITY-REPAIR-FIRST: pre-sanitized deterministic S1/S2
+   *  findings (the directed-notes channel — absent when the audits
+   *  are clean). */
+  notes?: string | null;
 }): string {
-  const { lang, draftMd, title, sections, internalCandidates, directive } = args;
+  const { lang, draftMd, title, sections, internalCandidates, directive, notes } = args;
   // PHASE 157 ROOT FIX verbatim: the internal-link prefix is the run
   // language's real blog mount (EN → /blog/ · AR → /ar/blog/).
   const blogPrefix = lang === "ar" ? "/ar/blog" : "/blog";
@@ -136,8 +157,8 @@ ${EDITORIAL_LANG_RULE[lang]}
 
 ARTICLE TITLE: ${title}
 TARGET LENGTH: ${EDITORIAL_WORD_TARGET[lang]} — the draft below already carries its depth; maintain it through polishing (never pad with filler, never thin it out).
-SUBSTANCE CONTRACT: the draft below is ~${draftWords} words and it is the SUBSTANCE — every fact, number, worked example, calculation, table and citation in it SURVIVES this pass. Polishing may trim repetition and filler, never more than ~15% of the draft's words net (never below the publish floor): polish, not condensation, never a rebuild. NEVER manufacture length with filler, repeated advice, or padding. Do NOT add new sections, claims, or depth — construction happened upstream.
-${directive ? repairDirectiveBlock(directive) : ""}
+SUBSTANCE CONTRACT: the draft below is ~${draftWords} words and it is the SUBSTANCE — every fact, number, worked example, calculation, table and citation in it SURVIVES this pass. Polishing may trim repetition and filler, never more than ~15% of the draft's words net (never below the publish floor): polish, not condensation, never a rebuild. NEVER manufacture length with filler, repeated advice, or padding. Do NOT add new sections, claims, or depth — construction happened upstream. ONE bounded exception: a REPAIR/REBUILD directive above may name specific missing elements — ADD exactly those (derived from the draft's numbers or standard formulas, inputs shown), nothing else — a targeted repair, never open construction.
+${directive ? repairDirectiveBlock(directive) : ""}${notes ? directedNotesBlock(notes) : ""}
 DRAFT (markdown):
 """
 ${draftMd}

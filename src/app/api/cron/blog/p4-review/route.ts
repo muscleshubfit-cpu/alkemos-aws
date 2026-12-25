@@ -19,8 +19,16 @@ import { getRecentPostsByLanguage } from "@/lib/blog-topics";
 // sections — zero tokens, zero network) and the S4 post-edit gates
 // (draft-vs-final information preservation, over-abbreviation,
 // repetition) — stages 2 and 4 of the four-stage pipeline.
-import { runScienceReview } from "@/lib/blog-science-review";
-import { runPostEditGates } from "@/lib/blog-post-edit-gates";
+// CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): S1 gains its
+// DETERMINISTIC construction audit (topic-conditional — findings ride
+// this same P4 prompt as a BOUNDED section-rebuild authorization, the
+// targeted repair instead of full-article regeneration); S2's
+// directive is classified (proven defects vs source gaps); S4's
+// rejection now RETAINS the best polished attempt in the queue
+// bundle (nothing thrown away — repair-first, never reject-and-drop).
+import { runScienceReview, buildScienceRepairDirective } from "@/lib/blog-science-review";
+import { runPostEditGates, pickBestPolishAttempt, type PolishAttemptRecord } from "@/lib/blog-post-edit-gates";
+import { runConstructionAudit } from "@/lib/blog-construction-audit";
 import {
   getQueueIdParam,
   fetchQueueItem,
@@ -154,24 +162,55 @@ export async function GET(request: NextRequest) {
       draftMd: draft,
       outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
     });
-    const scienceDirective =
-      science.violations.length > 0
-        ? `SCIENCE REVIEW FINDINGS (deterministic checks found these in the draft — fix every one at its actual cause inside your polished output; correct the arithmetic or wording, never delete the worked example, table or citation it lives in):\n${science.violations
-            .map((v) => `- ${v}`)
-            .join("\n")}`
+    // CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): the S1
+    // DETERMINISTIC CONSTRUCTION AUDIT — the verification half of S1.
+    // Topic-conditional (nothing is demanded that the article's own
+    // title/headings/focus does not promise — the order's explicit
+    // «لا تفرض جدولًا أو حسابًا على كل موضوع» law). A gap is a
+    // SECTION REBUILD directive riding this same P4 call (zero extra
+    // model calls — the S2 pattern): the review is authorized to ADD
+    // exactly the named missing element and nothing else, so the
+    // repair is targeted (never a full P2 regeneration for a missing
+    // section, the order's cost law) and the draft is never dropped.
+    const construction = runConstructionAudit({
+      lang,
+      title: outline.title,
+      draftMd: draft,
+      headings: Array.isArray(outline.sections) ? outline.sections : [],
+      focusKeyword: qi.focus_keyword,
+    });
+    // De-dup law (REPAIR-FIRST): when this call is a repair retry whose
+    // P5 B1 note already carries the construction gaps ("construction
+    // audit failed on final: …"), the draft-level rebuild order is
+    // redundant — the B1 note keeps its slot inside the sanitize cap.
+    const b1AlreadyCarriesGaps = (repairDiagnostics ?? "").includes("construction gap");
+    const constructionDirective =
+      construction.violations.length > 0 && !b1AlreadyCarriesGaps
+        ? `SECTION REBUILD (bounded authorization): the deterministic construction audit found these gaps — ADD exactly these named elements as new or expanded sections; everything else stays polish-only and no existing section, number, citation or example may be removed:
+${construction.violations
+          .map((v) => `- ${v}`)
+          .join("\n")}
+Every added number must be present in the draft or arithmetically derived from a standard formula with its inputs shown (the science check verifies the arithmetic); never invent a citation — use ONLY instruction 9's verified pages.`
         : "";
-    if (science.violations.length > 0) {
+    if (construction.violations.length > 0) {
       console.warn(
-        `[blog/p4-review] S2 science review: ${science.violations.length} finding(s) on the draft — auto repair directive engaged`,
+        `[blog/p4-review] S1 construction audit: ${construction.violations.length} gap(s) on the draft — section-rebuild directive engaged`,
       );
     }
-    if (science.advisories.length > 0) {
-      console.log(`[blog/p4-review] S2 advisories: ${science.advisories.join(" | ")}`);
+    for (const a of construction.advisories) {
+      console.log(`[blog/p4-review] S1 advisory: ${a}`);
     }
-    // The merged directive (P5's B1 note first when present, then S2's
-    // findings; capped together by sanitizeRepairDirective upstream).
-    const mergedDiagnostics =
-      [repairDiagnostics?.trim(), scienceDirective].filter(Boolean).join("\n\n") || undefined;
+    // CONTENT-QUALITY-REPAIR-FIRST: the S1/S2 deterministic findings ride
+    // their OWN channel (deterministicNotes) — the B1 repairDiagnostics
+    // stay EXACTLY the P5 note (the original B1 contract, byte-for-byte:
+    // a normal run's findings never wear the "previous version was
+    // REJECTED" retry preface, which would be false for a first-pass
+    // draft). Both channels are sanitized and capped upstream by the
+    // same law.
+    const deterministicNotes =
+      [buildScienceRepairDirective(science), constructionDirective]
+        .filter(Boolean)
+        .join("\n\n") || undefined;
 
     // Internal-link candidates come from THIS language's own archive so
     // an EN article never links to an Arabic slug and vice versa.
@@ -190,8 +229,11 @@ export async function GET(request: NextRequest) {
       draft,
       outline,
       candidates,
-      mergedDiagnostics,
+      // B1 channel: exactly the P5 repair note (absent on normal runs).
+      repairDiagnostics?.trim() || undefined,
       qi.focus_keyword,
+      // REPAIR-FIRST channel: the S1/S2 deterministic findings.
+      deterministicNotes,
     );
 
     // Deterministic safety net: article-specific FAQ section guaranteed.
@@ -279,6 +321,49 @@ export async function GET(request: NextRequest) {
       outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
     });
     if (postEdit.violations.length > 0) {
+      // CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): the
+      // polished version is NEVER thrown away. The attempt (markdown +
+      // violations + metrics) is persisted into the queue bundle
+      // BEFORE the rejection throw so that (a) every repair cycle
+      // retains the best-so-far work product, (b) if the repair budget
+      // exhausts, the best attempt + its measured issue list survive
+      // as the row's record for human review instead of a bare
+      // failure — «إذا تعذر الإصلاح بعد المحاولات المحددة، احتفظ
+      // بالعمل المنجز، وسجل المشكلة والجزء المتأثر». Best-effort:
+      // a DB hiccup here never masks the gate rejection below.
+      try {
+        const attempts: PolishAttemptRecord[] = Array.isArray(bundle.polishAttempts)
+          ? (bundle.polishAttempts as PolishAttemptRecord[])
+          : [];
+        attempts.push({
+          at: new Date().toISOString(),
+          markdown: review.markdown,
+          violations: postEdit.violations,
+          metrics: postEdit.metrics,
+        });
+        // Cap the retained history at 3 attempts (the repair budget's
+        // ceiling) — the oldest drop off, the best is re-picked fresh.
+        const kept = attempts.slice(-3);
+        const best = pickBestPolishAttempt(kept);
+        await updateQueueItem(qi.id, {
+          // status unchanged (still images_done/failed at this point) —
+          // only the bundle carries the retained attempt.
+          status: qi.status,
+          article_bundle: JSON.stringify({
+            ...bundle,
+            polishAttempts: kept,
+            bestPolish: best,
+          }),
+        });
+        console.warn(
+          `[blog/p4-review] S4 rejection: polish attempt retained in the bundle (${kept.length} kept; best has ${best?.violations.length ?? 0} violation(s)) — repair directive rides the closed-set contract`,
+        );
+      } catch (persistErr) {
+        console.warn(
+          "[blog/p4-review] polishAttempt retention degraded (best-effort):",
+          persistErr instanceof Error ? persistErr.message : persistErr,
+        );
+      }
       // Named-error class the catch block recognizes (never a plain
       // throwaway message — the violations ride the directive verbatim).
       throw new PostEditGateError(postEdit.violations);
@@ -286,7 +371,15 @@ export async function GET(request: NextRequest) {
 
     const updateErr = await updateQueueItem(qi.id, {
       status: "reviewed",
-      article_bundle: JSON.stringify({ ...bundle, review }),
+      // CONTENT-QUALITY-REPAIR-FIRST: a clean pass supersedes the
+      // retained failed attempts — the review object itself is the
+      // record; stale polishAttempts/bestPolish never ride onward.
+      article_bundle: JSON.stringify({
+        ...bundle,
+        review,
+        polishAttempts: undefined,
+        bestPolish: undefined,
+      }),
     });
     if (updateErr) throw new Error(updateErr);
 

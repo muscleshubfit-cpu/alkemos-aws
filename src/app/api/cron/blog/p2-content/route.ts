@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateFullArticle, countWords } from "@/lib/blog-pipeline";
+// CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): the S1
+// construction audit runs HERE on the fresh draft as read-only
+// observability — the REPAIR itself engages at P4 (the bounded
+// section-rebuild directive riding the existing review call — zero
+// extra model calls). The log line gives the queue-health digest an
+// early signal while the row is still `written`.
+import { runConstructionAudit } from "@/lib/blog-construction-audit";
 import type { LanguageResearch } from "@/lib/blog-research";
 import type { OutlinePlan } from "@/lib/blog-pipeline";
 import {
@@ -127,6 +134,24 @@ export async function GET(request: NextRequest) {
 
     const article = await generateFullArticle(lang, outline, research);
     bundle = { ...bundle, content: { markdown: article.markdown, words: article.wordCount, source: article.source } };
+
+    // CONTENT-QUALITY-REPAIR-FIRST: read-only S1 audit on the fresh
+    // draft (the P2 mandate already asked for the depth; this measures
+    // it). Findings are logged here and repaired at P4 — never a P2
+    // rejection: the draft is never dropped for a construction gap
+    // («أعد بناء القسم الناقص بدل إسقاط المسودة»).
+    const construction = runConstructionAudit({
+      lang,
+      title: outline.title,
+      draftMd: article.markdown,
+      headings: Array.isArray(outline.sections) ? outline.sections : [],
+      focusKeyword: qi.focus_keyword,
+    });
+    if (construction.violations.length > 0) {
+      console.warn(
+        `[blog/p2-content] S1 construction audit (advisory at P2, repair engages at P4): ${construction.violations.length} gap(s) — ${construction.metrics.calculationPromise ? "calculation promise" : "promise"} unmet (distinct numbers: ${construction.metrics.distinctNumbers}, worked-calculation evidence: ${construction.metrics.workedCalculationEvidence})`,
+      );
+    }
 
     const upd2 = await updateQueueItem(qi.id, {
       status: "written",

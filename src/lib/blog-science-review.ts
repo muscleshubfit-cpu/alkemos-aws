@@ -127,6 +127,29 @@ function sections(md: string): Array<{ title: string; body: string }> {
   return out;
 }
 
+/* ── CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): every
+ * finding must name its LOCATION (the owning section) so the repair
+ * directive is targeted — values + position + reason, the order's
+ * «طلب إصلاح محدد» law. Section-scoped paragraph walk: each paragraph
+ * carries the H2 it lives under. */
+function paragraphsWithHeadings(md: string): Array<{ heading: string; para: string }> {
+  const out: Array<{ heading: string; para: string }> = [];
+  for (const sec of sections(md)) {
+    for (const para of sec.body.split(/\n{2,}/)) {
+      const t = para.trim();
+      if (t) out.push({ heading: sec.title, para: t });
+    }
+  }
+  return out;
+}
+
+/** The location suffix — ` [in section: «…»]`, omitted for the
+ *  preamble (no heading). Appending (never prefixing) keeps every
+ *  existing consumer's startsWith/contains contracts intact. */
+function loc(heading: string): string {
+  return heading ? ` [in section: «${heading.slice(0, 70)}»]` : "";
+}
+
 /* ── family 1: MACRO SUM (protein/carbs/fat vs calories) ─────────── */
 
 const RE_KCAL_AR = /(\d[\d.,\u0660-\u0669]*)\s*(?:سعرة|سعرات|كالوري|كيلوكالوري)/g;
@@ -146,7 +169,7 @@ const MACRO_LABELS: Array<{ key: "p" | "c" | "f"; ar: RegExp[]; en: RegExp[] }> 
  *  list separators ، ؛ ; ( ) and the و-conjunction, then the label and
  *  the grams figure living in the SAME item bind. A grams figure
  *  followed by /كغ (a g/kg RATE, not an amount) never binds. */
-function bindMacrosInSegment(segment: string): Partial<Record<"p" | "c" | "f", number>> {
+export function bindMacrosInSegment(segment: string): Partial<Record<"p" | "c" | "f", number>> {
   const found: Partial<Record<"p" | "c" | "f", number>> = {};
   const items = segment.split(/[،,؛;()]|\sو/);
   for (const item of items) {
@@ -168,7 +191,7 @@ function bindMacrosInSegment(segment: string): Partial<Record<"p" | "c" | "f", n
  *  1,723-vs-1,900 and 1,504-vs-1,615 published errors. */
 function macroSumViolations(md: string, lang: ScienceLang): string[] {
   const out: string[] = [];
-  for (const para of paragraphs(md)) {
+  for (const { heading, para } of paragraphsWithHeadings(md)) {
     const norm = normalizeDigits(para);
     const kcalHits = [
       ...norm.matchAll(lang === "ar" ? RE_KCAL_AR : RE_KCAL_EN),
@@ -187,7 +210,7 @@ function macroSumViolations(md: string, lang: ScienceLang): string[] {
       const tolerance = Math.max(0.05 * stated, 60);
       if (Math.abs(computed - stated) > tolerance) {
         out.push(
-          `arithmetic: macros sum to ${Math.round(computed)} kcal but the text states ${stated} kcal (protein ${p}g × 4 + carbs ${c}g × 4 + fat ${f}g × 9) — a ${Math.abs(computed - stated) > 0 ? Math.round(computed - stated) : Math.round(stated - computed)} kcal gap`,
+          `arithmetic: macros sum to ${Math.round(computed)} kcal but the text states ${stated} kcal (protein ${p}g × 4 + carbs ${c}g × 4 + fat ${f}g × 9) — a ${Math.abs(computed - stated) > 0 ? Math.round(computed - stated) : Math.round(stated - computed)} kcal gap${loc(heading)}`,
         );
       }
     }
@@ -199,23 +222,25 @@ function macroSumViolations(md: string, lang: ScienceLang): string[] {
 
 function explicitSumViolations(md: string): string[] {
   const out: string[] = [];
-  for (const line of normalizeDigits(md).split("\n")) {
-    if (!line.includes("+") || !line.includes("=")) continue;
-    const eq = line.indexOf("=");
-    const lhs = line.slice(0, eq);
-    // The CLAIMED result: the first number of the first clause after
-    // the «=» (later sentences on the same line are not the claim).
-    const rhs = line.slice(eq + 1).split(/[.؛;،,]/)[0];
-    const operands = numsIn(lhs).filter((v) => v > 0);
-    const total = numsIn(rhs).find((v) => v > 0);
-    if (operands.length < 2 || total === undefined) continue;
-    const sum = operands.reduce((a, b) => a + b, 0);
-    // Explicit sums are EXACT claims («بالضبط») — a tight tolerance:
-    // 1% or 1 unit, never a 5% band.
-    if (total > 0 && Math.abs(sum - total) > Math.max(0.01 * total, 1)) {
-      out.push(
-        `arithmetic: explicit sum adds to ${Math.round(sum * 100) / 100} but the text states ${total} ("${line.trim().slice(0, 60)}…")`,
-      );
+  for (const sec of sections(md)) {
+    for (const line of normalizeDigits(sec.body).split("\n")) {
+      if (!line.includes("+") || !line.includes("=")) continue;
+      const eq = line.indexOf("=");
+      const lhs = line.slice(0, eq);
+      // The CLAIMED result: the first number of the first clause after
+      // the «=» (later sentences on the same line are not the claim).
+      const rhs = line.slice(eq + 1).split(/[.؛;،,]/)[0];
+      const operands = numsIn(lhs).filter((v) => v > 0);
+      const total = numsIn(rhs).find((v) => v > 0);
+      if (operands.length < 2 || total === undefined) continue;
+      const sum = operands.reduce((a, b) => a + b, 0);
+      // Explicit sums are EXACT claims («بالضبط») — a tight tolerance:
+      // 1% or 1 unit, never a 5% band.
+      if (total > 0 && Math.abs(sum - total) > Math.max(0.01 * total, 1)) {
+        out.push(
+          `arithmetic: explicit sum adds to ${Math.round(sum * 100) / 100} but the text states ${total} ("${line.trim().slice(0, 60)}…")${loc(sec.title)}`,
+        );
+      }
     }
   }
   return out;
@@ -256,7 +281,7 @@ function gkgViolations(md: string, lang: ScienceLang): string[] {
         }
         if (total > 0 && (total > 3 * expected || total < expected / 3)) {
           slip =
-            `arithmetic: ${rate} g/kg × ${weight} kg = ${Math.round(rate * weight)} g, but the text states ${total} g — a 3×+ mismatch in either direction (check for a unit or decimal slip)`;
+            `arithmetic: ${rate} g/kg × ${weight} kg = ${Math.round(rate * weight)} g, but the text states ${total} g — a 3×+ mismatch in either direction (check for a unit or decimal slip)${loc(sec.title)}`;
         }
       }
       if (!satisfied && slip) out.push(slip);
@@ -276,7 +301,7 @@ const REDUCTION_MARKERS: RegExp[] = [
 
 function percentOfBaseViolations(md: string): string[] {
   const out: string[] = [];
-  for (const para of paragraphs(md)) {
+  for (const { heading, para } of paragraphsWithHeadings(md)) {
     const norm = normalizeDigits(para);
     const kcals = [
       ...norm.matchAll(RE_KCAL_AR),
@@ -294,7 +319,7 @@ function percentOfBaseViolations(md: string): string[] {
     const expected = base * (1 - p / 100);
     if (Math.abs(expected - derived) > Math.max(0.05 * base, 60)) {
       out.push(
-        `arithmetic: −${p}% of the ${base} kcal base computes to ${Math.round(expected)} kcal, but the text states ${derived} kcal`,
+        `arithmetic: −${p}% of the ${base} kcal base computes to ${Math.round(expected)} kcal, but the text states ${derived} kcal${loc(heading)}`,
       );
     }
   }
@@ -333,7 +358,7 @@ function deficitRateViolations(md: string): string[] {
     const ratio = claimed / (computed || 1e-9);
     if (ratio > 1.5 || ratio < 0.67) {
       out.push(
-        `arithmetic: a ${deficit} kcal/day deficit computes to ~${computed.toFixed(2)}% of body weight per week (at ${weight} kg, 7,700 kcal/kg), but the text claims ${claimed}%`,
+        `arithmetic: a ${deficit} kcal/day deficit computes to ~${computed.toFixed(2)}% of body weight per week (at ${weight} kg, 7,700 kcal/kg), but the text claims ${claimed}%${loc(sec.title)}`,
       );
     }
   }
@@ -364,15 +389,17 @@ const UNIT_BOUNDS: UnitBound[] = [
 
 function unitSanityViolations(md: string): string[] {
   const out: string[] = [];
-  for (const bound of UNIT_BOUNDS) {
-    for (const m of normalizeDigits(md).matchAll(bound.re)) {
-      const groups = m.slice(1).filter(Boolean).map((g) => parseNum(String(g)));
-      for (const v of groups) {
-        if (v === null) continue;
-        if (v < bound.min || v > bound.max) {
-          out.push(
-            `unit sanity: ${bound.label} value ${v} is outside the plausible ${bound.min}-${bound.max} range ("${m[0].slice(0, 40)}") — check for a decimal or unit slip`,
-          );
+  for (const sec of sections(md)) {
+    for (const bound of UNIT_BOUNDS) {
+      for (const m of normalizeDigits(sec.body).matchAll(bound.re)) {
+        const groups = m.slice(1).filter(Boolean).map((g) => parseNum(String(g)));
+        for (const v of groups) {
+          if (v === null) continue;
+          if (v < bound.min || v > bound.max) {
+            out.push(
+              `unit sanity: ${bound.label} value ${v} is outside the plausible ${bound.min}-${bound.max} range ("${m[0].slice(0, 40)}") — check for a decimal or unit slip${loc(sec.title)}`,
+            );
+          }
         }
       }
     }
@@ -458,4 +485,32 @@ export function runScienceReview(args: {
     advisories,
     authorityCitations: citations.count,
   };
+}
+
+/* ── CONTENT-QUALITY-REPAIR-FIRST (owner order 2026-12-25): the
+ * classified repair-directive builder. The order's S2 law: «عند
+ * اكتشاف خطأ، أنشئ طلب إصلاح محددًا يتضمن القيم والموضع والسبب…
+ * ميّز بين الخطأ المثبت والمعلومة التي تحتاج مصدرًا إضافيًا». PROVEN
+ * defects (the violations — every one already names its values,
+ * section and reason) and SOURCE GAPS (the zero-citation advisory)
+ * are two different repair orders with two different honesty
+ * contracts: a proven error is FIXED at its cause; a source gap is
+ * filled ONLY from the verified seed pages — never invented. The
+ * builder is pure so the p4-review route composes it byte-stably and
+ * the unit battery pins its contract. */
+export function buildScienceRepairDirective(result: ScienceReviewResult): string {
+  const parts: string[] = [];
+  if (result.violations.length > 0) {
+    parts.push(
+      `SCIENCE REVIEW — PROVEN DEFECTS (deterministic checks found these in the draft; each names the values, its section and the reason — fix every one AT ITS CAUSE inside your polished output; correct the arithmetic or the wording, NEVER delete the worked example, table or citation it lives in):\n${result.violations
+        .map((v) => `- ${v}`)
+        .join("\n")}`,
+    );
+  }
+  if (result.advisories.some((a) => a.includes("no authority citation"))) {
+    parts.push(
+      `SOURCE GAP (advisory — distinct from the proven defects above): the draft carries no authority citation. Fill the floor with ONLY a verified page from instruction 9's list, attached to a sentence it directly supports. NEVER invent a URL, study, or number to compensate for a missing source — an unattributed general phrasing is honest; an invented citation is not.`,
+    );
+  }
+  return parts.join("\n\n");
 }
