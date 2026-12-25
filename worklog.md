@@ -17,7 +17,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: البنود الثلاثة المعلقة بخطة 594 حُسمت بالتحقق الحي (en3 شُفي) وبالإصلاح المثبت (إسناد WHO أُصلح · ±15% استُبدل بالمقيس 50–80%) عبر القناة الرسمية نفسها — مراجعة المقالات العشرة كاملة بإعادة إنتاج كل الحسابات كودًا — الحاكم: هذا المدخل + §5/§6 بوثيقة الخطة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 35b262e على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 35b262e مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-26 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: POST-RENDERING-FIX-VERIFICATION-2026-12-26
 Agent: Main (Z User)
