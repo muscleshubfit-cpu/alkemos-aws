@@ -13,7 +13,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: الإصلاحان المنشوران صحيحان وحيان بالإنتاج (كل الأدلة خضراء) وعيب واحد حقيقي اكتشفه التحقق المستقل وأُغلق بنفس معيار التدقيق — بلا أي مساس بالمحتوى المنشور أو البيانات العلمية أو قاعدة البيانات.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة b42f3dd على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = b42f3dd مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-25 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: SITE-WIDE-CONTENT-RENDERING-AUDIT-2026-12-25
