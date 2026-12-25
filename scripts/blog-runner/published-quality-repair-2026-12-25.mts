@@ -77,9 +77,8 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 
 type Patch = { slug: string; lang: "ar" | "en"; desc: string; find: string; replace: string };
 
-const { patches } = JSON.parse(readFileSync(PATCHES_PATH, "utf8")) as {
-  patches: Patch[];
-};
+const loaded = JSON.parse(readFileSync(PATCHES_PATH, "utf8")) as Patch[] | { patches: Patch[] };
+const patches: Patch[] = Array.isArray(loaded) ? loaded : loaded.patches;
 
 const supabase: SupabaseClient = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
