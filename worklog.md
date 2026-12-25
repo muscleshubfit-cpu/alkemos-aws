@@ -16,8 +16,8 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: خط أربع مراحل منفّذ فوق P0→P5 بلا استدعاءات نموذج جديدة (S1 عقد بناء بـP2 والأسئلة الإلزامية بـP1 · S2 مراجعة علمية حتمية قبل الاستدعاء · S3 تلميع أخير بموجّه معاد تصميمه · S4 بوابات حفظ المعلومات حاجزة) — والقياس أثبت عقد التصميم: البنية القديمة تنتهي عند 2 رقم/0 جدول أيًّا كانت المراجعة، والمعاد تصميمها تبني 39 رقمًا وجدولًا ومثالين بحسابات متسقة وS4 يحميها عبر التلميع.
-- Push status: pending-push (VERIFY-PUBLISHED واجب التنفيذ بعد الدفع — §12.2)
-- Commit SHA (optional, post-push): <يُستكمل بعد الدفع>
+- Push status: pushed — VERIFY-PUBLISHED مكتمل بالدليل: كوميت المهمة 6f3c7710 على main وبواباته الست خضراء بالـAPI (Quality gate run 51699664453 ✓ · Docs parity run 51699664456 ✓ · Anti-regression run 51699664459 ✓ · Migration audit run 51699664412 ✓ بعد إعادة تشغيل عابرة [مهلة statement timeout على استعلام food_catalog الإنتاجي — مستقلة عن الكوميت: صفر ميجريشنز به وحدثت قبل الدفع مجسًا يدويًا] · Deploy run 51699664336 ✓ · GOV-CLOSURE run 51699664451 ✓) · الإنتاج الحي alkemos.com/api/build-info = 6f3c7710 (قراءة 2026-12-25T01:26:41Z) · إغلاق البوت 3263edb3 فوقه
+- Commit SHA (optional, post-push): 6f3c77109dc5f4c237dc9aed9e07a5e364749c89
 ---
 Task ID: CONTENT-SKILLS-CLOSURE-2026-12-24
 Agent: Main (Z User)
