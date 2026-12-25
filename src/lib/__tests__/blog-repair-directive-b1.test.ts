@@ -92,12 +92,16 @@ beforeEach(() => {
 // ─────────────────────────────────────────────────────────────────
 
 describe("B1 · P4 length-preservation contract (always-on prompt clause)", () => {
-  it("states the draft's MEASURED word count and the never-shorter obligation", async () => {
+  it("states the draft's MEASURED word count and the substance-survival obligation", async () => {
     state.articleMd = filler(1300);
     await reviewAndEnhance("en", filler(1217), OUTLINE, []);
     const p = prompts[0];
-    expect(p).toContain("LENGTH CONTRACT: the draft below is ~1217 words.");
-    expect(p).toContain("MUST be AT LEAST ~1217 words — NEVER shorter than the draft");
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the LENGTH CONTRACT
+    // became the SUBSTANCE CONTRACT — the measured count still stated,
+    // the preservation intent now phrased as substance SURVIVAL (and
+    // measured deterministically by the S4 post-edit gates).
+    expect(p).toContain("SUBSTANCE CONTRACT: the draft below is ~1217 words");
+    expect(p).toContain("SURVIVES this pass");
     // the count is DERIVED (a different draft reports its own count)
     prompts.length = 0;
     await reviewAndEnhance("en", filler(950), OUTLINE, []);
@@ -108,20 +112,23 @@ describe("B1 · P4 length-preservation contract (always-on prompt clause)", () =
     state.articleMd = filler(1300);
     await reviewAndEnhance("en", filler(1217), OUTLINE, []);
     const p = prompts[0];
-    // deletions are offset by DEPTH, never by padding…
-    expect(p).toContain("OFFSET every deletion by deepening what remains");
-    // …and manufacturing length with filler is explicitly forbidden
-    expect(p).toContain("NEVER manufacture length with filler, repeated advice, motivational padding, or off-topic sections");
-    // no invented evidence while deepening (FACT GUARD stays king)
-    expect(p).toContain("NO invented statistics, studies, or citations");
-    // keep-as-is beats padding (the honest floor of the contract)
-    expect(p).toContain("if you cannot honestly deepen a point, keep it as-is rather than pad it");
+    // …manufacturing length with filler stays explicitly forbidden
+    expect(p).toContain("NEVER manufacture length with filler, repeated advice, or padding");
+    // the polish-only scope is the redesign's own guardrail
+    expect(p).toContain("POLISH-ONLY CONTRACT");
+    // no invented evidence (FACT GUARD stays king)
+    expect(p).toContain("NEVER fabricate citations");
+    // padding-to-depth inversion is gone by design — the offset-by-
+    // deepening clause was the review-stage construction duty this
+    // redesign removed (S1 owns construction; S4 measures the delta)
+    expect(p).not.toContain("OFFSET every deletion by deepening");
   });
 
   it("the contract rides BOTH languages (no EN/AR fork)", async () => {
     state.articleMd = filler(1300);
     await reviewAndEnhance("ar", filler(1217), OUTLINE, []);
-    expect(prompts[0]).toContain("LENGTH CONTRACT: the draft below is ~1217 words.");
+    expect(prompts[0]).toContain("SUBSTANCE CONTRACT: the draft below is ~1217 words");
+    expect(prompts[0]).toContain("عقد التلميع فقط");
   });
 
   it("the TARGET LENGTH guidance line survives beside the new contract (SITE-REVIEW M2-3: it composes the shared word-target law)", async () => {
@@ -130,10 +137,11 @@ describe("B1 · P4 length-preservation contract (always-on prompt clause)", () =
     // M2-3 (2026-12-18): the line's BARE-BAND form («TARGET LENGTH:
     // 1500-2500 words») was replaced by the shared EDITORIAL_WORD_TARGET
     // law (raised generation target: 1200+ body-prose words, FAQ
-    // excluded; the 1000 floors unchanged). The B1 intent — a
-    // target-length guidance line beside the never-shorter contract —
-    // is preserved and strengthened.
-    expect(prompts[0]).toContain(`TARGET LENGTH: ${EDITORIAL_WORD_TARGET.en} (expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).`);
+    // excluded; the 1000 floors unchanged).
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the expand clause is
+    // gone (construction moved to S1) — the maintain-depth phrasing took
+    // its place, composing the same shared law.
+    expect(prompts[0]).toContain(`TARGET LENGTH: ${EDITORIAL_WORD_TARGET.en} — the draft below already carries its depth; maintain it through polishing (never pad with filler, never thin it out).`);
   });
 });
 

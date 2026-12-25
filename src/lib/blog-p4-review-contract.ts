@@ -46,6 +46,7 @@ import {
   EDITORIAL_FAQ_COUNT_RANGE,
   EDITORIAL_LANG_RULE,
   EDITORIAL_POINT_EDITING,
+  EDITORIAL_POLISH_ONLY,
   EDITORIAL_WORD_TARGET,
 } from "./blog-editorial-law";
 
@@ -100,15 +101,21 @@ export function buildP4ReviewPrompt(args: {
       ? internalCandidates.slice(0, 15).map((c) => `- ${blogPrefix}/${c.slug} → ${c.title}`).join("\n")
       : "(no previous posts yet)";
 
-  // LENGTH-PRESERVATION CONTRACT (owner order 2026-10-01 — the live P4
-  // failure class: runs 75-82 killed complete drafts because the review
-  // pass SHRANK them below the execution floor; live-measured shrinkage
-  // 1217→671/1113/1133 words). The contract states the draft's measured
-  // word count and makes "never shorter than the draft" an explicit
-  // prompt-level obligation, with the owner's QUALITY-FIRST guardrail:
-  // deletions are offset by DEPTH (mechanisms, steps, examples, pitfalls)
-  // — never by filler, repetition, or unverifiable additions. This is
-  // prompt guidance only: every code gate/floor stays byte-identical.
+  // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): P4 is
+  // the FINAL POLISH LAYER of a four-stage pipeline — construction
+  // (S1) and deterministic scientific review (S2) happened upstream,
+  // and a deterministic post-edit gate (S4) compares this pass's output
+  // against the draft (numbers/links/headings/citations preserved, net
+  // loss ≤15%). The historical LENGTH CONTRACT made THIS stage a
+  // constructor ("expand thin sections… offset every deletion by
+  // deepening…") — the measured inversion: drafts arrived thin and the
+  // review rebuilt them badly (queue row 00ee0332: the review's own
+  // changesSummary says "Expanded sections to meet the 1200+ word floor
+  // by adding depth" — construction work inside a polish pass). The
+  // contract below is now the SUBSTANCE CONTRACT: polish preserves the
+  // draft's depth; it never adds and never condenses. The floor guard
+  // stays (the BLOG-RECOVERY-3 shrinkage class 1217→671 is still
+  // guarded — deterministically at S4/P5 now, prompt-side here).
   const draftWords = countWords(draftMd);
 
   // PHASE 173 (current law): NO closing CTA in the article — the site
@@ -116,19 +123,20 @@ export function buildP4ReviewPrompt(args: {
   // its content. History: archive/PROMPT-LAW-HISTORY.md.
   // SITE-REVIEW M2-2 (defect E-02's dominant class): instruction 6 below
   // carries the REWRITE-ON-TOPIC mandate as an explicit GENERATION
-  // instruction. SITE-REVIEW M2-3 (the «too short» class): the TARGET
-  // LENGTH line composes EDITORIAL_WORD_TARGET (the shared raised-target
-  // law) so the review's re-emission aims at the same measured surface
-  // P5 gates; the LENGTH CONTRACT (never shorter than the draft) is
-  // UNCHANGED. CONTENT-QUALITY-SKILLS D-2: the POINT-EDITING block
-  // composes EDITORIAL_POINT_EDITING between instruction 1 and 2 — the
-  // ONLY editorial addition of that decision, P4-only by canary.
-  return `You are a senior editor doing FINAL QUALITY REVIEW of a fitness blog article.
+  // instruction. SITE-REVIEW M2-3: the TARGET LENGTH line composes
+  // EDITORIAL_WORD_TARGET (the shared raised-target law).
+  // CONTENT-QUALITY-SKILLS D-2: the POINT-EDITING block composes
+  // EDITORIAL_POINT_EDITING between instruction 1 and 2.
+  // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the LENGTH CONTRACT
+  // became the SUBSTANCE CONTRACT (polish preserves substance; it never
+  // rebuilds — the S4 gates measure the delta), and the POLISH-ONLY law
+  // composes directly after the point-editing block.
+  return `You are a senior editor doing the FINAL POLISH PASS of a fitness blog article.
 ${EDITORIAL_LANG_RULE[lang]}
 
 ARTICLE TITLE: ${title}
-TARGET LENGTH: ${EDITORIAL_WORD_TARGET[lang]} (expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).
-LENGTH CONTRACT: the draft below is ~${draftWords} words. Your final article MUST be AT LEAST ~${draftWords} words — NEVER shorter than the draft. When proofreading removes repetition, filler, or unverifiable claims, OFFSET every deletion by deepening what remains: concrete mechanisms, practical step-by-step guidance, real training/nutrition examples, or common mistakes and how to avoid them — knowledge a qualified coach would state, with NO invented statistics, studies, or citations. NEVER manufacture length with filler, repeated advice, motivational padding, or off-topic sections: if you cannot honestly deepen a point, keep it as-is rather than pad it.
+TARGET LENGTH: ${EDITORIAL_WORD_TARGET[lang]} — the draft below already carries its depth; maintain it through polishing (never pad with filler, never thin it out).
+SUBSTANCE CONTRACT: the draft below is ~${draftWords} words and it is the SUBSTANCE — every fact, number, worked example, calculation, table and citation in it SURVIVES this pass. Polishing may trim repetition and filler, never more than ~15% of the draft's words net (never below the publish floor): polish, not condensation, never a rebuild. NEVER manufacture length with filler, repeated advice, or padding. Do NOT add new sections, claims, or depth — construction happened upstream.
 ${directive ? repairDirectiveBlock(directive) : ""}
 DRAFT (markdown):
 """
@@ -141,9 +149,10 @@ ${candidates}
 DO ALL OF THE FOLLOWING:
 1. Proofread: fix grammar/spelling, improve flow, remove repetition (merge advice that appears in more than one section into its single best home; delete generic motivational filler; if a point is simple, keep it simple).
 ${EDITORIAL_POINT_EDITING[lang]}
+${EDITORIAL_POLISH_ONLY[lang]}
 2. ANSWER-FIRST CHECK (mandatory): if the opening 1-2 paragraphs do not DIRECTLY answer the title's core question, rewrite them so they do — specific, quotable, 2-4 sentences, no scene-setting warm-up, no restating the title.
 3. Keyword coverage: verify every main keyword & LSI term appears naturally at least once; add a sentence ONLY where missing, and never at the cost of natural language (fix any sentence that reads as keyword stuffing).
-4. FACT GUARD (health claims): remove or soften any specific statistic, study, paper, author, or clinical claim that cannot be verified — unverifiable precise numbers attached to evidence claims go; keep generic phrasing like "research suggests" or a direct link to an authority domain from the list in instruction 9. Timing, dosage, and outcome claims (supplements, nutrition, training, recovery, weight loss, muscle gain) must read as commonly recommended, context-dependent ranges — never absolute rules. NEVER fabricate new citations; an authority link you ADD must be a page you are certain exists.
+4. FACT GUARD (a GUARD, not a deletion license): a number, dose, or study the draft carries WITH a valid authority link STAYS. Remove or soften ONLY a claim that is BOTH unverifiable AND hazardous — replace it with generic phrasing like "research suggests", never deleting the surrounding guidance. If a number looks arithmetically inconsistent, CORRECT it and name the fix in factCheckNotes — never strip the worked example it lives in. NEVER fabricate citations; an authority link you ADD must be a page you are certain exists (instruction 9's verified list). Timing, dosage, and outcome claims read as commonly recommended, context-dependent ranges — never absolute rules.
 5. E-E-A-T GUARD: delete any fabricated client story, testimonial, personal experience, coaching case, credential, or claimed experiment. Keep expert reasoning and the practical coaching perspective. Do not insert the coach's name into the body.
 6. FAQ SECTION: keep the "## " FAQ section — ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} questions serving THIS article's search intent; REWRITE any generic or loosely-worded question to sit on THIS article's own topic — each question must clearly name the article's topic and share at least 2 meaningful words with the article's title/focus keyword (at publish, a question that doesn't is dropped by the deterministic relevance filter and the count then fails the ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} gate); DELETE any off-topic or generic question the article doesn't need; answers stay plain text (no links inside FAQ answers).
 7. Add EXACTLY 2-4 internal links using [anchor](${blogPrefix}/slug) format on fitting anchor text from the list above (only real slugs — copy the prefix exactly as shown). ${EDITORIAL_ANCHOR_GRAMMAR_LAW}
@@ -293,16 +302,23 @@ Creatine monohydrate at 3 to 5 grams a day is cheap, well-studied, and genuinely
  * T4 SHAPE — the production est window the harness self-checks.
  *
  * The engine's Groq big-payload guard computes est = ceil(prompt/4) +
- * maxTokens + 800. The registry's blog:review measurement puts the
- * production review call at ~10.4-11.1k est — the battery fixture MUST
- * land inside that window or the T4 shape has drifted from production
+ * maxTokens + 800. The registry's blog:review measurement put the
+ * production review call at ~10.4-11.1k est; the battery fixture MUST
+ * land inside the window or the T4 shape has drifted from production
  * (a smaller payload would let models pass that would freeze on the
  * real P4 call; a larger one tests a surface production never sends).
+ *
+ * CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the P4
+ * prompt gained the POLISH-ONLY law + the SUBSTANCE CONTRACT (and
+ * lost the old LENGTH CONTRACT's offset-by-deepening clause) — the
+ * measured window grew +137 est tokens (~1.2%, inside the ≤+10%
+ * token doctrine the redesign is bound to) and the ceiling moves
+ * 11.1k → 11.3k in the same commit. maxTokens is UNCHANGED (6400).
  * ───────────────────────────────────────────────────────────────── */
 
 export const P4_BATTERY_SHAPE = {
   estMinTokens: 10_400,
-  estMaxTokens: 11_100,
+  estMaxTokens: 11_300,
   /** The production blog:review output window (registry policy). */
   maxTokens: 6_400,
 } as const;

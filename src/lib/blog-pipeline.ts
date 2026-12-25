@@ -60,6 +60,7 @@ import {
   EDITORIAL_DEPTH_OVER_LENGTH,
   EDITORIAL_WORD_TARGET,
   EDITORIAL_FAQ_CONTRACT,
+  EDITORIAL_CONSTRUCTION_MANDATE,
 } from "./blog-editorial-law";
 // SITE-REVIEW M2-4-REVIEW (the M2-4 technical-review feedback, owner
 // order 2026-12-18): the raw-markdown wrap's EDITORIAL PROOF reuses the
@@ -101,6 +102,17 @@ export type OutlinePlan = {
    *  shapes the outline + writing instructions so consecutive articles
    *  stop sharing one structural mold. */
   angle?: string;
+  /** CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+   *  4-6 MUST-ANSWER questions P1 seals into the outline — the reader's
+   *  real search questions for THIS topic, rewritten on-topic (drawn
+   *  from the researched question list). P2 must answer each one
+   *  explicitly inside the relevant section; the S2 science review
+   *  and S4 post-edit gate measure the final against this list.
+   *  Best-effort by design (ART-1 fail-fast is NOT extended to it —
+   *  a missing list falls back to the researched FAQ pool, the
+   *  pre-redesign behavior, instead of creating a new P1 rejection
+   *  class on the fragile AR chain). */
+  mustAnswerQuestions?: string[];
 };
 
 export type ReviewReport = {
@@ -377,6 +389,7 @@ Create the detailed article blueprint. Return STRICT JSON only:
   "metaDescription": "140-155 chars including the long-tail keyword",
   "slugBase": "short-url-slug-in-lowercase-english-even-for-arabic",
   "sections": ["H2 heading 1", "..."],            // exactly 5-7 H2s shaped for the article type above; at least TWO phrased as real long-tail search questions; NOT copying the section skeletons of the recent articles above
+  "mustAnswerQuestions": ["...", "..."],            // 4-6 REAL searcher questions for THIS topic, rewritten on-topic (not copied verbatim from the research list) — every one is answered explicitly inside the article's sections
   "lsiKeywords": ["...", "..."],                   // 8-12 sub-keywords to weave in naturally; at least 5 must be 3+ word long-tail phrases
   "imagePlan": [ {"subject": "exact visual subject", "type": "photo|infographic|diagram"} ] // 3-5 items, ONE per major section. IMAGE LAW: subjects MUST be ENGLISH physical OBJECTS or SCENES ONLY (equipment, food, interiors) — NEVER any person, body part, people word, or clothing wording. PHASE 173 OWNER LAW (absolute): NEVER any woman, girl, or female subject in any image — if a person is ever needed, adult MEN only; otherwise use non-human subjects (equipment, food, anatomy diagrams, empty gym scenes). SPECIFICITY LAW (BLOG-DIVERSITY-ENGINE): each subject names THE EXACT object/food/equipment/scene of ITS section (e.g. "curd yogurt casein night bowl", "kettlebell goblet squat living room") — a generic subject like "dumbbell", "healthy food" or "gym equipment" is a FAILURE because every article would then search the same photo.
 }`;
@@ -393,6 +406,7 @@ Create the detailed article blueprint. Return STRICT JSON only:
     sections?: unknown[];
     imagePlan?: unknown[];
     lsiKeywords?: unknown[];
+    mustAnswerQuestions?: unknown[];
   }>(text);
   if (!parsed?.title || !Array.isArray(parsed.sections)) {
     throw new Error(`P1 ${lang}: invalid outline JSON from ${provider}:${model}`);
@@ -465,6 +479,17 @@ Create the detailed article blueprint. Return STRICT JSON only:
   }
 
   console.log(`[blog-pipeline] P1 ${lang} done (${provider}:${model}, angle: ${angle.id})`);
+  // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+  // must-answer questions, best-effort (see OutlinePlan.mustAnswerQuestions)
+  // — cleaned and capped at 6; a missing/short list does NOT fail P1
+  // (P2 falls back to the researched FAQ pool — the pre-redesign
+  // behavior — instead of a new rejection class on the fragile AR chain).
+  const mustAnswerQuestions: string[] = Array.isArray(parsed.mustAnswerQuestions)
+    ? parsed.mustAnswerQuestions
+        .filter((q: unknown): q is string => typeof q === "string" && q.trim().length > 5)
+        .map((q: string) => q.trim())
+        .slice(0, 6)
+    : [];
   return {
     outline: {
       title: String(parsed.title),
@@ -482,6 +507,7 @@ Create the detailed article blueprint. Return STRICT JSON only:
       lsiKeywords: lsi,
       imagePlan,
       angle: angle.id,
+      ...(mustAnswerQuestions.length > 0 ? { mustAnswerQuestions } : {}),
     },
     source: `${provider}:${model}`,
   };
@@ -617,11 +643,35 @@ export async function generateFullArticle(
   // SITE-REVIEW M2-3 (2026-12-18): requirement 1's length line below
   // is the sixth composed law — EDITORIAL_WORD_TARGET (the raised
   // generation target; see the law block for the measured defect).
+  // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+  // seventh composed law — EDITORIAL_CONSTRUCTION_MANDATE (S1: the
+  // article's depth is BUILT here, never rebuilt at review — the
+  // measured inversion: the 2026-12-24 draft arrived thin and P4
+  // "expanded sections" by prompt).
   const answerFirstLine = EDITORIAL_ANSWER_FIRST[lang];
   const eeatLine = EDITORIAL_EEAT[lang];
   const factLine = EDITORIAL_FACT_GUARD[lang];
   const faqSectionLine = EDITORIAL_FAQ_CONTRACT[lang];
   const qualityLine = EDITORIAL_DEPTH_OVER_LENGTH[lang];
+  const constructionLine = EDITORIAL_CONSTRUCTION_MANDATE[lang];
+
+  // CONTENT-QUALITY-PIPELINE-REDESIGN (S1): the outline's sealed
+  // MUST-ANSWER questions — explicit, answered inside the body (the
+  // researched-question list remains the fallback pool when P1 sealed
+  // no list, preserving the pre-redesign behavior for legacy/outline
+  // bundles and models that drop the field).
+  const mustAnswerBlock =
+    (outline.mustAnswerQuestions ?? []).length > 0
+      ? outline.mustAnswerQuestions!.map((q) => `- ${q}`).join("\n")
+      : "";
+  const mustAnswerHeader =
+    (outline.mustAnswerQuestions ?? []).length > 0
+      ? lang === "ar"
+        ? "الأسئلة الإلزامية (أجب عن كل واحد منها صراحة داخل القسم المعني — لا تترك سؤالًا بلا إجابة في المتن):"
+        : "MUST-ANSWER QUESTIONS (answer every one of them explicitly inside the relevant section — no question below goes unanswered in the body):"
+      : lang === "ar"
+        ? "أسئلة بحثية (أجب عما يناسب نية المقال منها داخل الأقسام — لا تنسخها حرفيًا في قسم الأسئلة الشائعة كما هو، بل أعد كتابة ما تبقيه ليكون عن موضوع هذا المقال وفق قانون الأسئلة أعلاه):"
+        : "Researched questions (where one fits the article's intent, answer it inside the relevant section — never copy this list into the FAQ section as-is: the FAQ questions are REWRITTEN on THIS article's own topic per the FAQ SECTION law above):";
 
   const prompt = `You are an elite fitness/nutrition copywriter. Write the FULL article.
 ${LANG_RULE[lang]}
@@ -644,6 +694,7 @@ ${variationSeed}
 ${eeatLine}
 ${factLine}
 ${qualityLine}
+${constructionLine}
 ${faqSectionLine}
 
 EXACT OUTLINE — follow it section by section:
@@ -656,9 +707,9 @@ REQUIREMENTS:
 1. Length: ${EDITORIAL_WORD_TARGET[lang]}
 2. Use "## " for each H2 exactly as outlined (keep the wording), short paragraphs (2-4 sentences), bullet lists where useful.
 3. Weave keywords + LSI terms NATURALLY (never at the cost of readability).
-4. Where a researched question fits the article's intent, answer it inside the relevant section (this list feeds the BODY sections — never copy it into the FAQ section as-is: the FAQ questions are REWRITTEN on THIS article's own topic per the FAQ SECTION law above):
-${faqBlock}
-5. Evidence-aligned practical advice. Cite evidence ONLY as markdown links to the authority domains listed in the FACT GUARD law above (each link directly supporting its sentence — certain-to-exist pages); when no certain link fits, use generic evidence phrasing. Do NOT invent paper names, authors, URLs, or statistics.
+4. ${mustAnswerHeader}
+${mustAnswerBlock || faqBlock}
+5. Evidence-aligned practical advice. Cite evidence ONLY as markdown links to the authority domains listed in the FACT GUARD law above (each link directly supporting its sentence — certain-to-exist pages; the CONSTRUCTION MANDATE lists verified pages you may always use); when no certain link fits, use generic evidence phrasing. Do NOT invent paper names, authors, URLs, or statistics.
 6. No title repetition at the top — start directly with the ANSWER-FIRST introduction paragraph.
 
 Return STRICT JSON only:

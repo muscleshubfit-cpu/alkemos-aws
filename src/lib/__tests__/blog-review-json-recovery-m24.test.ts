@@ -343,8 +343,11 @@ describe("M2-4 · reviewAndEnhance (normalize-first, ONE directed re-call)", () 
     expect(out.markdown).toContain("## Section One");
     // the re-call rides the SAME prompt with the directive prepended.
     expect(captured[1].startsWith(REVIEW_JSON_REPAIR_DIRECTIVE)).toBe(true);
-    expect(captured[1]).toContain("FINAL QUALITY REVIEW");
-    expect(captured[1]).toContain("LENGTH CONTRACT: the draft below is ~1201 words.");
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the review prompt's
+    // opener changed to the FINAL POLISH PASS — the same-prompt-body
+    // assertion rides the new opener.
+    expect(captured[1]).toContain("FINAL POLISH PASS");
+    expect(captured[1]).toContain("SUBSTANCE CONTRACT: the draft below is ~1201 words");
   });
 
   it("a raw-markdown draw BELOW the floor is refused by the wrap and rescued by the re-call (guard + fallback interplay)", async () => {

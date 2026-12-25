@@ -19,14 +19,19 @@ import { join } from "node:path";
  *   2. blog-pipeline.ts composes the block into the P4 review prompt
  *      ONLY (between instruction 1 and instruction 2). NO new model
  *      call, NO new phase, NO other prompt grows, NO gate.
- *   3. THE BYTE-FOR-BYTE CANARY (the D-2 order's explicit demand): the
- *      committed fixtures fixtures/p4-review-prompt-pre-d2.{en,ar}.txt
+ *   3. THE BYTE-FOR-BYTE CANARY (the D-2 order's explicit demand):
+ *      the committed fixtures fixtures/p4-review-prompt-pre-d2.{en,ar}.txt
  *      are the PRE-D-2 P4 prompts captured with FIXED deterministic
  *      inputs (same outline/draft/candidates as below) BEFORE the
- *      change landed; this suite rebuilds the post-D-2 prompt with the
- *      SAME inputs, strips the inserted block line, and asserts
- *      byte-for-byte equality — the rest of the prompt is provably
- *      untouched.
+ *      change landed.
+ *      CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+ *      P4 prompt was DELIBERATELY redesigned (polish-only scope, the
+ *      SUBSTANCE CONTRACT replacing the LENGTH CONTRACT, the FACT
+ *      GUARD reworded from a deletion license to a guard) — the
+ *      pre-D-2 fixtures remain committed as historical evidence, and
+ *      the byte pin now rides NEW fixtures captured from the
+ *      redesigned builder with the SAME fixed inputs:
+ *      fixtures/p4-review-prompt-redesign-2026-12-25.{en,ar}.txt.
  *   4. PROTECTED OUTPUTS: the point edits the block mandates are proven
  *      guard-clean — a real doc-narration point edit (the §16.3 edit
  *      class) passes all four content-constant guards (links · numbers
@@ -85,7 +90,7 @@ vi.mock("@/lib/ai-provider", () => {
   };
 });
 
-import { EDITORIAL_POINT_EDITING } from "@/lib/blog-editorial-law";
+import { EDITORIAL_POINT_EDITING, EDITORIAL_POLISH_ONLY, EDITORIAL_CONSTRUCTION_MANDATE } from "@/lib/blog-editorial-law";
 import {
   buildOutline,
   generateFullArticle,
@@ -129,18 +134,24 @@ const DRAFT_AR =
   "## القسم الأول\n" + "نصيحة تدريبية عملية مع تدرج أحمال مناسب. ".repeat(40) +
   "\n\n## القسم الثاني\n" + "بروتين كافٍ موزع على اليوم يدعم الاستشفاء. ".repeat(40);
 
-/** The pre-D-2 P4 prompt fixtures (captured before the change landed). */
+/** The pre-D-2 P4 prompt fixtures (historical evidence — the state
+ * D-2 inserted the point-editing block into; kept byte-exact). */
 const fixture = (lang: "en" | "ar") =>
   readFileSync(join(libDir, "__tests__", "fixtures", `p4-review-prompt-pre-d2.${lang}.txt`), "utf-8");
+
+/** CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the REDESIGNED
+ * prompt's fixtures — captured from buildP4ReviewPrompt with the SAME
+ * fixed inputs (the byte-for-byte stability pin of the redesign). */
+const redesignedFixture = (lang: "en" | "ar") =>
+  readFileSync(
+    join(libDir, "__tests__", "fixtures", `p4-review-prompt-redesign-2026-12-25.${lang}.txt`),
+    "utf-8",
+  );
 
 /** chars/4 — the repo's documented tokens_est fallback basis
  * (ai-usage-meter.ts: "Token estimate (chars/4 in + chars/4 out)"),
  * used here for the D-2 block's 250-400-token budget law. */
 const tokensEst = (text: string) => Math.ceil(text.length / 4);
-
-/** The exact composed form the pipeline inserts: block + newline (the
- * template line `${EDITORIAL_POINT_EDITING[lang]}` on its own line). */
-const insertedForm = (lang: "en" | "ar") => `${EDITORIAL_POINT_EDITING[lang]}\n`;
 
 const occurrences = (haystack: string, needle: string) =>
   haystack.split(needle).length - 1;
@@ -210,11 +221,11 @@ describe("D-2 — the POINT-EDITING law block (single source, budget)", () => {
   });
 });
 
-describe("D-2 — P4 composes the block; nobody else does (P4-only reach)", () => {
-  it("the P4 review prompt carries the block BYTE-EXACT, exactly once (en + ar)", async () => {
+describe("D-2 + PIPELINE-REDESIGN — P4 composes the blocks; nobody else does", () => {
+  it("the P4 review prompt carries the POINT-EDITING block BYTE-EXACT, exactly once (en + ar)", async () => {
     await reviewAndEnhance("en", DRAFT_EN, OUTLINE, []).catch(() => {});
     await reviewAndEnhance("ar", DRAFT_AR, OUTLINE, []).catch(() => {});
-    const p4s = captured.filter((p) => p.includes("FINAL QUALITY REVIEW"));
+    const p4s = captured.filter((p) => p.includes("FINAL POLISH PASS"));
     expect(p4s.length).toBe(2);
     const en = p4s.find((p) => p.includes("Write in ENGLISH"))!;
     const ar = p4s.find((p) => p.includes("اكتب باللغة العربية"))!;
@@ -222,9 +233,23 @@ describe("D-2 — P4 composes the block; nobody else does (P4-only reach)", () =
     expect(occurrences(ar, EDITORIAL_POINT_EDITING.ar)).toBe(1);
   });
 
+  it("the POLISH-ONLY law rides the P4 prompt exactly once, right after the point-editing block (en + ar)", async () => {
+    await reviewAndEnhance("en", DRAFT_EN, OUTLINE, []).catch(() => {});
+    await reviewAndEnhance("ar", DRAFT_AR, OUTLINE, []).catch(() => {});
+    const en = captured.find((p) => p.includes("FINAL POLISH PASS") && p.includes("Write in ENGLISH"))!;
+    const ar = captured.find((p) => p.includes("FINAL POLISH PASS") && p.includes("اكتب باللغة العربية"))!;
+    for (const p of [en, ar]) {
+      const lang = p === en ? "en" : "ar";
+      expect(occurrences(p, EDITORIAL_POLISH_ONLY[lang as "en" | "ar"])).toBe(1);
+      const pe = p.indexOf(EDITORIAL_POINT_EDITING[lang as "en" | "ar"]);
+      const po = p.indexOf(EDITORIAL_POLISH_ONLY[lang as "en" | "ar"]);
+      expect(po).toBeGreaterThan(pe); // polish-only follows point-editing
+    }
+  });
+
   it("the block rides between instruction 1 and instruction 2 of the DO-ALL list", async () => {
     await reviewAndEnhance("en", DRAFT_EN, OUTLINE, []).catch(() => {});
-    const p4 = captured.find((p) => p.includes("FINAL QUALITY REVIEW"))!;
+    const p4 = captured.find((p) => p.includes("FINAL POLISH PASS"))!;
     const i1 = p4.indexOf("1. Proofread:");
     const block = p4.indexOf(EDITORIAL_POINT_EDITING.en);
     const i2 = p4.indexOf("2. ANSWER-FIRST CHECK");
@@ -238,15 +263,17 @@ describe("D-2 — P4 composes the block; nobody else does (P4-only reach)", () =
     expect(p4).toContain("DO ALL OF THE FOLLOWING:");
   });
 
-  it("P1 (outline) NEVER carries the block (en + ar)", async () => {
+  it("P1 (outline) NEVER carries the blocks (en + ar)", async () => {
     await buildOutline("en", "how to build muscle at home", fallbackResearch("en", [])).catch(() => {});
     await buildOutline("ar", "كيف تبني العضلات في المنزل", fallbackResearch("ar", [])).catch(() => {});
     const joined = captured.join("\n<<<SEP>>>\n");
     expect(joined).not.toContain(EDITORIAL_POINT_EDITING.en);
     expect(joined).not.toContain(EDITORIAL_POINT_EDITING.ar);
+    expect(joined).not.toContain(EDITORIAL_POLISH_ONLY.en);
+    expect(joined).not.toContain(EDITORIAL_POLISH_ONLY.ar);
   });
 
-  it("P2 (content) NEVER carries the block — the writing phase is untouched (en + ar)", async () => {
+  it("P2 (content) NEVER carries the review laws — but DOES carry the CONSTRUCTION MANDATE (en + ar)", async () => {
     await generateFullArticle("en", OUTLINE, fallbackResearch("en", [])).catch(() => {});
     await generateFullArticle("ar", OUTLINE, fallbackResearch("ar", [])).catch(() => {});
     const p2 = captured.filter((p) => p.includes("Write the FULL article"));
@@ -254,43 +281,61 @@ describe("D-2 — P4 composes the block; nobody else does (P4-only reach)", () =
     const joined = p2.join("\n<<<SEP>>>\n");
     expect(joined).not.toContain(EDITORIAL_POINT_EDITING.en);
     expect(joined).not.toContain(EDITORIAL_POINT_EDITING.ar);
+    expect(joined).not.toContain(EDITORIAL_POLISH_ONLY.en);
+    expect(joined).not.toContain(EDITORIAL_POLISH_ONLY.ar);
+    // S1 (the redesign's core move): construction lives at P2.
+    expect(joined).toContain(EDITORIAL_CONSTRUCTION_MANDATE.en);
+    expect(joined).toContain(EDITORIAL_CONSTRUCTION_MANDATE.ar);
   });
 
-  it("the coach-path fallback generator NEVER carries the block (en + ar)", async () => {
+  it("the coach-path fallback generator carries the CONSTRUCTION MANDATE, never the review laws (en + ar)", async () => {
     await PROCESSORS.article_generate({ topic: "how to build muscle at home", language: "en" }).catch(() => {});
     await PROCESSORS.article_generate({ topic: "كيف تبني العضلات في المنزل", language: "ar" }).catch(() => {});
     const joined = captured.join("\n<<<SEP>>>\n");
     expect(joined).not.toContain(EDITORIAL_POINT_EDITING.en);
     expect(joined).not.toContain(EDITORIAL_POINT_EDITING.ar);
+    expect(joined).not.toContain(EDITORIAL_POLISH_ONLY.en);
+    expect(joined).not.toContain(EDITORIAL_POLISH_ONLY.ar);
+    expect(joined).toContain(EDITORIAL_CONSTRUCTION_MANDATE.en);
+    expect(joined).toContain(EDITORIAL_CONSTRUCTION_MANDATE.ar);
   });
 
-  it("source pins: only the shared P4 contract builder composes the block; recipes/P5/gates never see it", () => {
+  it("source pins: only the shared P4 contract builder composes the review laws; recipes/P5/gates never see them", () => {
     // AI-PROVIDERS-REPAIR-R2 (2026-12-21): the P4 prompt (including the
     // D-2 interpolation) moved VERBATIM from blog-pipeline's inline
     // template into the SHARED contract builder — the pipeline now
     // delegates (one law, no fork) so the live battery measures the
     // same surface. The no-fork proof follows the move: the composed
     // interpolation exists exactly ONCE in the builder, the pipeline
-    // carries the delegation exactly ONCE, and the byte-for-byte
-    // canaries above still pin the composed prompt against the
-    // pre-D-2 fixtures.
+    // carries the delegation exactly ONCE.
+    // PIPELINE-REDESIGN (2026-12-25): the builder now composes BOTH
+    // review laws (POINT_EDITING + POLISH_ONLY) — each exactly once.
     const contractSrc = readSrc("blog-p4-review-contract.ts");
     expect(contractSrc).toContain("${EDITORIAL_POINT_EDITING[lang]}");
     expect(occurrences(contractSrc, "${EDITORIAL_POINT_EDITING[lang]}")).toBe(1);
+    expect(contractSrc).toContain("${EDITORIAL_POLISH_ONLY[lang]}");
+    expect(occurrences(contractSrc, "${EDITORIAL_POLISH_ONLY[lang]}")).toBe(1);
     expect(pipelineSrc).toContain("buildP4ReviewPrompt({");
     expect(pipelineSrc).not.toContain("${EDITORIAL_POINT_EDITING[lang]}");
-    expect(pipelineSrc).not.toContain("FINAL QUALITY REVIEW");
-    // the other generation surfaces never import/reference the block
+    expect(pipelineSrc).not.toContain("FINAL POLISH PASS");
+    // the other generation surfaces never import/reference the review laws
     expect(processorsSrc).not.toContain("EDITORIAL_POINT_EDITING");
     expect(recipesSrc).not.toContain("EDITORIAL_POINT_EDITING");
     expect(gatesSrc).not.toContain("EDITORIAL_POINT_EDITING");
     expect(p5Src).not.toContain("EDITORIAL_POINT_EDITING");
+    expect(processorsSrc).not.toContain("EDITORIAL_POLISH_ONLY");
+    expect(recipesSrc).not.toContain("EDITORIAL_POLISH_ONLY");
+    expect(gatesSrc).not.toContain("EDITORIAL_POLISH_ONLY");
+    expect(p5Src).not.toContain("EDITORIAL_POLISH_ONLY");
     // and the builder itself never leaks into the other surfaces
     expect(processorsSrc).not.toContain("blog-p4-review-contract");
     expect(recipesSrc).not.toContain("blog-p4-review-contract");
     expect(gatesSrc).not.toContain("blog-p4-review-contract");
-    // the law block lives ONCE
-    expect(readSrc("blog-editorial-law.ts")).toContain("export const EDITORIAL_POINT_EDITING");
+    // the law blocks live ONCE each
+    const lawSrc = readSrc("blog-editorial-law.ts");
+    expect(lawSrc).toContain("export const EDITORIAL_POINT_EDITING");
+    expect(lawSrc).toContain("export const EDITORIAL_POLISH_ONLY");
+    expect(lawSrc).toContain("export const EDITORIAL_CONSTRUCTION_MANDATE");
   });
 
   it("NO new model call / phase: dispatchAI call sites in blog-pipeline stay at the pre-D-2 count (7)", () => {
@@ -307,29 +352,44 @@ describe("D-2 — P4 composes the block; nobody else does (P4-only reach)", () =
   });
 });
 
-describe("D-2 — the BYTE-FOR-BYTE canary: the rest of the P4 prompt is untouched", () => {
-  it("prompt-minus-block === the pre-D-2 fixture (en)", async () => {
+describe("D-2 + PIPELINE-REDESIGN — the BYTE-FOR-BYTE canaries", () => {
+  it("the REDESIGNED P4 prompt === the redesign fixture, byte-for-byte (en)", async () => {
     await reviewAndEnhance("en", DRAFT_EN, OUTLINE, []).catch(() => {});
-    const p4 = captured.find((p) => p.includes("FINAL QUALITY REVIEW"))!;
-    expect(occurrences(p4, insertedForm("en"))).toBe(1);
-    const stripped = p4.replace(insertedForm("en"), "");
-    expect(stripped).toBe(fixture("en"));
+    const p4 = captured.find((p) => p.includes("FINAL POLISH PASS"))!;
+    expect(p4).toBe(redesignedFixture("en"));
   });
 
-  it("prompt-minus-block === the pre-D-2 fixture (ar)", async () => {
+  it("the REDESIGNED P4 prompt === the redesign fixture, byte-for-byte (ar)", async () => {
     await reviewAndEnhance("ar", DRAFT_AR, OUTLINE, []).catch(() => {});
-    const p4 = captured.find((p) => p.includes("FINAL QUALITY REVIEW"))!;
-    expect(occurrences(p4, insertedForm("ar"))).toBe(1);
-    const stripped = p4.replace(insertedForm("ar"), "");
-    expect(stripped).toBe(fixture("ar"));
+    const p4 = captured.filter((p) => p.includes("FINAL POLISH PASS"))
+      .find((p) => p.includes("اكتب باللغة العربية"))!;
+    expect(p4).toBe(redesignedFixture("ar"));
   });
 
-  it("the fixtures are the honest pre-D-2 shape: no block, ten instructions, strict-JSON tail", () => {
+  it("the redesign fixtures are the honest redesigned shape: both laws, ten instructions, polish-only scope, no construction duties", () => {
+    for (const lang of ["en", "ar"] as const) {
+      const cur = redesignedFixture(lang);
+      // each fixture carries BOTH laws in ITS language
+      expect(cur).toContain(lang === "en" ? "POINT-EDITING PASS" : "جولة التحرير النقطي");
+      expect(cur).toContain(lang === "en" ? "POLISH-ONLY CONTRACT" : "عقد التلميع فقط");
+      expect(cur).toContain("SUBSTANCE CONTRACT");
+      for (let n = 1; n <= 10; n++) {
+        expect(occurrences(cur, `\n${n}. `)).toBeGreaterThanOrEqual(1);
+      }
+      expect(cur).toContain("Return STRICT JSON only:");
+      expect(cur).toContain('"externalLinks": [{"url":"https://...","anchorText":"anchor"}]');
+      // the measured inversion clauses are GONE (the redesign's core)
+      expect(cur).not.toContain("expand thin sections");
+      expect(cur).not.toContain("OFFSET every deletion by deepening");
+      expect(cur).not.toContain("never shorter than the draft");
+    }
+  });
+
+  it("the historical pre-D-2 fixtures stay committed and unchanged (evidence, not law)", () => {
     for (const lang of ["en", "ar"] as const) {
       const pre = fixture(lang);
       expect(pre).not.toContain("POINT-EDITING PASS");
       expect(pre).not.toContain("جولة التحرير النقطي");
-      expect(pre).not.toContain("EDITORIAL_POINT_EDITING");
       for (let n = 1; n <= 10; n++) {
         expect(occurrences(pre, `\n${n}. `)).toBeGreaterThanOrEqual(1);
       }

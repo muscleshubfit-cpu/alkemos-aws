@@ -966,7 +966,9 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       jsonMode: false,
       // GUARD-CONSISTENT LADDER (R2, gap 3): groq is EXCLUDED for this
       // call BY DESIGN and BY ARITHMETIC — the R3 Groq TPM guard computes
-      // est = prompt/4 + maxTokens + 800 ≈ 10.4–11.1k for the production
+      // est = prompt/4 + maxTokens + 800 ≈ 10.4–11.3k for the production
+      // (CONTENT-QUALITY-PIPELINE-REDESIGN 2026-12-25: +137 est tokens from
+      // the POLISH-ONLY law + SUBSTANCE CONTRACT — same-commit window update)
       // review payload, over the 7.2k request window; the clamp floor
       // (3800 output tokens) is not met, so every groq entry is dropped
       // before the network call (a P4 request CANNOT fit Groq's free-tier
@@ -1023,7 +1025,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     doc: {
       since: "PHASE 177 (4 models) · 2026-10-16 (150s/600s) · AI-PROVIDERS-REPAIR-R2 2026-12-21 (guard-consistent explicit ladder; 3-round production-shaped battery re-ranked the lead to gemini-3.1-flash-lite 3/3)",
       rationale:
-        "P4 review — full-draft payload, deep walk 4, real CoT window. The ladder lists ONLY guard-eligible entries (gemini lite ×2): groq is dropped by the R3 TPM guard at this payload size (est 10.4-11.1k > 7.2k window; clamp below the 3800 floor), openrouter/nvidia carry no measured P4-capable entry — an independent-provider P4 fallback is pending the next battery's production-shaped T4 evidence (never claimed before measured).",
+        "P4 review — full-draft payload, deep walk 4, real CoT window. The ladder lists ONLY guard-eligible entries (gemini lite ×2): groq is dropped by the R3 TPM guard at this payload size (est 10.4-11.3k > 7.2k window; clamp below the 3800 floor — window updated by the 2026-12-25 redesign, +137 est tokens), openrouter/nvidia carry no measured P4-capable entry — an independent-provider P4 fallback is pending the next battery's production-shaped T4 evidence (never claimed before measured).",
       evidence: "blog-pipeline.ts:1010 option block (audit §3-ب row 6) · blog-p4-review-contract.ts (the shared prompt the battery measures) · battery runs #50677343288/#50677356668/#50679589098 (production-shaped T4, 3 rounds: 3.1-lite 3/3 · flash-lite-latest 1/3) · COMPLETE-EXAM 2026-12-21 runs #50796929163/#50802005645/#50805374891 (the every-provider sweep: 3.1-lite 1 pass + 1 structure-fail + 1 transient — still the best measured P4 set, no independent pass)",
     },
   },

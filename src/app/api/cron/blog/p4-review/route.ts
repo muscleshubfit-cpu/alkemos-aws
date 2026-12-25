@@ -14,6 +14,13 @@ import { verifyCronAuth } from "@/lib/cron-auth";
 import { cronBlogQueueQuerySchema } from "@/lib/validation/schemas";
 import type { LanguageResearch } from "@/lib/blog-research";
 import { getRecentPostsByLanguage } from "@/lib/blog-topics";
+// CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the S2
+// deterministic science review (arithmetic / units / citations /
+// sections — zero tokens, zero network) and the S4 post-edit gates
+// (draft-vs-final information preservation, over-abbreviation,
+// repetition) — stages 2 and 4 of the four-stage pipeline.
+import { runScienceReview } from "@/lib/blog-science-review";
+import { runPostEditGates } from "@/lib/blog-post-edit-gates";
 import {
   getQueueIdParam,
   fetchQueueItem,
@@ -127,6 +134,45 @@ export async function GET(request: NextRequest) {
       throw new Error(`p4 ${lang}: missing outline/research/draft artifacts`);
     }
 
+    // ── S2 · DETERMINISTIC SCIENCE REVIEW ─────────────────────────
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+    // draft is verified BEFORE the polish call — arithmetic
+    // consistency (macro sums, explicit sums, g/kg×weight, percent of
+    // base, deficit→rate), unit sanity, citation format and outline
+    // coverage, all deterministic and free (zero tokens). The
+    // findings ride INTO the polish prompt as an auto repair
+    // directive (the B1 law's shape): the review model is told to FIX
+    // the flagged arithmetic at its cause, not to delete the worked
+    // example it lives in (the POLISH-ONLY contract). S2 therefore
+    // never blocks the model call itself — its violations are either
+    // fixed by P4 (re-measured by S4 below) or, if they persist, S4 +
+    // the P5 battery reject the article honestly. That is the task's
+    // stage law: a major error means the article does not move on
+    // until it is fixed.
+    const science = runScienceReview({
+      lang,
+      draftMd: draft,
+      outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
+    });
+    const scienceDirective =
+      science.violations.length > 0
+        ? `SCIENCE REVIEW FINDINGS (deterministic checks found these in the draft — fix every one at its actual cause inside your polished output; correct the arithmetic or wording, never delete the worked example, table or citation it lives in):\n${science.violations
+            .map((v) => `- ${v}`)
+            .join("\n")}`
+        : "";
+    if (science.violations.length > 0) {
+      console.warn(
+        `[blog/p4-review] S2 science review: ${science.violations.length} finding(s) on the draft — auto repair directive engaged`,
+      );
+    }
+    if (science.advisories.length > 0) {
+      console.log(`[blog/p4-review] S2 advisories: ${science.advisories.join(" | ")}`);
+    }
+    // The merged directive (P5's B1 note first when present, then S2's
+    // findings; capped together by sanitizeRepairDirective upstream).
+    const mergedDiagnostics =
+      [repairDiagnostics?.trim(), scienceDirective].filter(Boolean).join("\n\n") || undefined;
+
     // Internal-link candidates come from THIS language's own archive so
     // an EN article never links to an Arabic slug and vice versa.
     const recent = await getRecentPostsByLanguage(lang, 20);
@@ -144,7 +190,7 @@ export async function GET(request: NextRequest) {
       draft,
       outline,
       candidates,
-      repairDiagnostics,
+      mergedDiagnostics,
       qi.focus_keyword,
     );
 
@@ -213,6 +259,31 @@ export async function GET(request: NextRequest) {
       source: r.source,
     };
 
+    // ── S4 · DETERMINISTIC POST-EDIT GATES ───────────────────────
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+    // polished output is measured against the P2 draft — information
+    // preservation (distinct numbers, authority citations, H2
+    // structure, outline coverage), over-abbreviation (≥85% net body
+    // prose), number-density collapse and in-article repetition. A
+    // violation REJECTS this polished version: the error below rides
+    // the closed-set rerunTarget contract so run-step.sh's repair
+    // chain re-runs P4 with the measured violations as the directive
+    // (the REPAIR LOOP LAW's exact pattern — a deterministic gate
+    // failure is a repair directive, never a terminal event). The
+    // S2 arithmetic findings are re-measured on the FINAL by the P5
+    // battery (defense in depth).
+    const postEdit = runPostEditGates({
+      lang,
+      draftMd: draft,
+      finalMd: review.markdown,
+      outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
+    });
+    if (postEdit.violations.length > 0) {
+      // Named-error class the catch block recognizes (never a plain
+      // throwaway message — the violations ride the directive verbatim).
+      throw new PostEditGateError(postEdit.violations);
+    }
+
     const updateErr = await updateQueueItem(qi.id, {
       status: "reviewed",
       article_bundle: JSON.stringify({ ...bundle, review }),
@@ -227,6 +298,7 @@ export async function GET(request: NextRequest) {
       words: countWords(review.markdown),
       coverage: review.report.keywordCoverage,
       source: review.source,
+      ...(science.violations.length > 0 ? { scienceReviewFindings: science.violations.length } : {}),
       ...(repairDiagnostics ? { repairDirected: true } : {}),
       ...(dialectRepairNote ? { dialectRepair: dialectRepairNote } : {}),
       ...(latinRepairNote ? { latinRepair: latinRepairNote } : {}),
@@ -253,7 +325,9 @@ export async function GET(request: NextRequest) {
     // class (no content exists to direct a repair at). No gate or
     // threshold changed — only WHO recovers the row and WHEN.
     const rerunTarget =
-      /^(dialect|latin)-repair failed|quality-repair unfixable/i.test(msg) ? "p4-review" : null;
+      /^(dialect|latin)-repair failed|quality-repair unfixable|^post-edit gates:/i.test(msg)
+        ? "p4-review"
+        : null;
     const repairDiag =
       rerunTarget === "p4-review"
         ? buildP4RepairDiagnostics(msg, err instanceof UnfixableDefectError ? err.ledger : null)
@@ -271,6 +345,21 @@ export async function GET(request: NextRequest) {
         : { error: msg },
       { status: 500 },
     );
+  }
+}
+
+/**
+ * CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the S4
+ * post-edit gate's rejection error — message shape
+ * «post-edit gates: <violations joined>» so the catch block's
+ * rerunTarget regex recognizes the class and the violations ride the
+ * repair directive verbatim (run-step.sh re-runs P4 directed at the
+ * measured information loss).
+ */
+class PostEditGateError extends Error {
+  constructor(violations: string[]) {
+    super(`post-edit gates: ${violations.join(" | ")}`);
+    this.name = "PostEditGateError";
   }
 }
 

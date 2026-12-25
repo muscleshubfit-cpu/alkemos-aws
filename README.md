@@ -1544,6 +1544,30 @@ comparison 2027-01-02; the M2-5 window closes 2027-01-15) continuing
 as scheduled automation, and the blind human editor evaluation
 remaining an owner-side item.
 
+### Content pipeline — the four-stage redesign (owner order 2026-12-25)
+
+The article pipeline is now FOUR stages over the same P0→P5 skeleton,
+with the four editing skills repositioned as the FINAL POLISH LAYER
+(the measured inversion — drafts arriving thin and the review stage
+doing construction work — is what this redesign kills): **S1
+construction** (P1 seals must-answer questions; P2 composes
+`EDITORIAL_CONSTRUCTION_MANDATE` — worked example, absolute numbers, a
+table where it helps, citations from the verified seed pages) · **S2
+deterministic science review** (`src/lib/blog-science-review.ts`, zero
+tokens —
+arithmetic families, unit sanity, citation format, outline coverage;
+its findings ride the P4 prompt as an auto repair directive) · **S3
+final polish** (the redesigned P4 prompt: `EDITORIAL_POLISH_ONLY` +
+the SUBSTANCE CONTRACT; construction duties removed, FACT GUARD is a
+guard never a deletion license) · **S4 post-edit gates**
+(`src/lib/blog-post-edit-gates.ts`, zero tokens, blocking:
+distinct-number /
+citation / heading preservation, ≥85% net-prose floor, number-density
+floor, AR/EN parity measurement) re-checked at P5. Word count is ONE
+input, never the metric. The T4 est window moved 11.1k→11.3k (+137
+tokens). Governance + the A/B/C experiment + evaluation:
+`docs/CONTENT-QUALITY-PIPELINE-REDESIGN-2026-12-25.md`.
+
 ### Owner review workflow (honest E-E-A-T)
 Every pipeline-published article lands in the **pending review** state — its
 page honestly says "AI-generated · medical review pending" and the structured

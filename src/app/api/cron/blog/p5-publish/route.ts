@@ -7,7 +7,7 @@ import { countProseWords } from "@/lib/blog-word-count";
 // ART-7: deterministic internal-link verification (slug exists + language rule).
 import { verifyInternalLinks } from "@/lib/blog-link-verify";
 import { scanLatinContamination, scanArabicDialect, needsMsaRepair } from "@/lib/blog-msa";
-import { runP5QualityGates, completeTitlePrefixAnchors, maxShingleContainment, SHINGLE_CONTAINMENT_CEILING } from "@/lib/blog-quality-gates";
+import { runP5QualityGates, completeTitlePrefixAnchors, maxShingleContainment, SHINGLE_CONTAINMENT_CEILING, findAuthorityLinks } from "@/lib/blog-quality-gates";
 import { verifyBodyLinks } from "@/lib/blog-link-verify";
 import { EDITORIAL_FAQ_COUNT_RANGE, EDITORIAL_AUTHORITY_DOMAINS, EDITORIAL_SEED_AUTHORITY_LINKS } from "@/lib/blog-editorial-law";
 import { getRecentPostsByLanguage } from "@/lib/blog-topics";
@@ -32,6 +32,15 @@ import {
 import { verifyCronAuth } from "@/lib/cron-auth";
 import { cronBlogQueueQuerySchema } from "@/lib/validation/schemas";
 import { mapP5FailureToRerunTarget } from "@/lib/blog-repair-target";
+// CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the S2
+// science review + the S4 post-edit gates + the pair-parity helper —
+// the P5 defense-in-depth re-run (see the battery extension below).
+import { runScienceReview } from "@/lib/blog-science-review";
+import {
+  runPostEditGates,
+  stripFaqSectionBody,
+  compareLanguageParity,
+} from "@/lib/blog-post-edit-gates";
 
 export const maxDuration = 60;
 
@@ -498,6 +507,88 @@ export async function GET(request: NextRequest) {
       // every section the outline promised (P4 may polish, not drop).
       outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
     });
+    // ── CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25):
+    // the P5 defense-in-depth re-run of S2 (deterministic science
+    // review on the FINAL body — arithmetic, units, citation format)
+    // and S4 (draft-vs-final information preservation). Both already
+    // ran at P4 (inside /api/cron/blog/p4-review); the body changed
+    // between the two points (FAQ lift, tool links, anchor completion,
+    // link-verify — link-verify may legitimately REMOVE a dead
+    // citation, and this re-check then directs P4 to replace it with a
+    // live seed — the loop converges on the same gates that would
+    // otherwise fail it). Violations ride the SAME battery throw below
+    // (mapP5FailureToRerunTarget's "quality-gate battery failed" →
+    // p4-review), so no new failure surface exists.
+    const draftMd: string | undefined =
+      (bundle.content as { markdown?: string } | undefined)?.markdown;
+    if (typeof draftMd === "string" && draftMd.trim().length > 0) {
+      // S2 re-check on the final body (arithmetic / units / citations).
+      const scienceFinal = runScienceReview({
+        lang,
+        draftMd: gateMd,
+        outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
+      });
+      for (const v of scienceFinal.violations) {
+        gateViolations.push(`science review failed on final: ${v}`);
+      }
+      // S4 re-check: draft vs final (information preservation).
+      const postEdit = runPostEditGates({
+        lang,
+        draftMd,
+        finalMd: gateMd,
+        outlineHeadings: Array.isArray(outline.sections) ? outline.sections : [],
+      });
+      for (const v of postEdit.violations) {
+        gateViolations.push(`post-edit battery failed on final: ${v}`);
+      }
+    }
+    // ── AR/EN pair parity (CONTENT-QUALITY-PIPELINE-REDESIGN):
+    // measured at publish — advisory metrics + a NARROW blocking set
+    // (a 0-vs-≥3 citation asymmetry or a <40% prose asymmetry between
+    // the pair's finals). Fail-open: async twins mean the first side
+    // of a pair publishes before its twin's final exists — the
+    // measurement runs whenever the twin row carries a review.
+    try {
+      if (qi.pair_id) {
+        const myId = qi.id; // narrowed snapshot (mutable let loses narrowing in callbacks)
+        const pairRows = await findRecentPairRows(qi.pair_id);
+        const twin = pairRows.find((r) => r.id !== myId && r.language !== lang);
+        const twinReviewMd = (() => {
+          if (!twin?.article_bundle) return null;
+          try {
+            const tb = JSON.parse(twin.article_bundle) as {
+              review?: { markdown?: string };
+            };
+            return tb.review?.markdown ?? null;
+          } catch {
+            return null;
+          }
+        })();
+        if (twinReviewMd) {
+          const twinBody = stripFaqSectionBody(twinReviewMd);
+          const parity = compareLanguageParity(
+            {
+              authorityCitations: findAuthorityLinks(gateMd).length,
+              h2: (gateMd.match(/^##[ \t]+\S/gm) || []).length,
+              proseWords: countProseWords(gateMd),
+            },
+            {
+              authorityCitations: findAuthorityLinks(twinBody).length,
+              h2: (twinBody.match(/^##[ \t]+\S/gm) || []).length,
+              proseWords: countProseWords(twinBody),
+            },
+          );
+          if (parity.advisory) console.log(`[blog/p5-publish] ${parity.advisory}`);
+          for (const v of parity.violations) {
+            gateViolations.push(`AR/EN parity gate: ${v}`);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn(
+        `[blog/p5-publish] parity measurement skipped (best-effort): ${e instanceof Error ? e.message : e}`,
+      );
+    }
     // ART-11 (audit P1): the review's own keywordCoverage verdict was
     // DECORATIVE — a review that graded its article's coverage «poor»
     // still published. The verdict now rides the battery as a directed

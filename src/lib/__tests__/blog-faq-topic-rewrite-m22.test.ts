@@ -175,7 +175,10 @@ describe("M2-2 — P2 composes the amended contract (generation instruction, not
     await generateFullArticle("en", OUTLINE, research).catch(() => {});
     const p2 = captured.find((p) => p.includes("Write the FULL article"));
     expect(p2).toBeDefined();
-    expect(p2).toContain("never copy it into the FAQ section as-is");
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the requirement-4
+    // line is now composed from the must-answer/researched-questions
+    // header — the same mandate, new shape (the S1 construction law).
+    expect(p2).toContain("never copy this list into the FAQ section as-is");
     expect(p2).toContain(
       "the FAQ questions are REWRITTEN on THIS article's own topic",
     );
@@ -188,7 +191,7 @@ describe("M2-2 — P4 instruction 6 carries the same mandate (no fork)", () => {
       "## One\n" + Array.from({ length: 1200 }, (_, i) => `t${i}`).join(" ");
     await reviewAndEnhance("en", draft, OUTLINE, []).catch(() => {});
     await reviewAndEnhance("ar", draft, OUTLINE, []).catch(() => {});
-    const p4 = captured.filter((p) => p.includes("FINAL QUALITY REVIEW"));
+    const p4 = captured.filter((p) => p.includes("FINAL POLISH PASS"));
     expect(p4.length).toBeGreaterThanOrEqual(2);
     for (const p of p4) {
       expect(p).toContain("4-7 questions serving THIS article's search intent");

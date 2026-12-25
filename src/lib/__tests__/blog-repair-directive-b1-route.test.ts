@@ -58,7 +58,12 @@ vi.mock("@/lib/blog-pipeline", async (importOriginal) => {
   return {
     ...orig,
     reviewAndEnhance: vi.fn(async () => ({
-      markdown: "## Reviewed\n\n" + "solid reviewed advice with depth. ".repeat(40),
+      // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the mocked
+      // polish output KEEPS the draft's section structure and its
+      // depth — exactly what the S4 post-edit gates measure (a review
+      // that renamed/dropped the section or halved the prose now fails
+      // the route honestly).
+      markdown: "## One\n\n" + "solid reviewed advice with depth. ".repeat(90),
       report: {
         changesSummary: ["proofread"],
         keywordCoverage: "good" as const,
@@ -191,7 +196,13 @@ function p4Row() {
         subtitle: "s",
         metaDescription: "d",
         slugBase: "build-muscle-home-guide",
-        sections: ["s1", "s2", "s3", "s4", "s5"],
+        // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the outline's
+        // committed sections must be carried by BOTH the draft and the
+        // (mocked) polished output — S2 measures the draft's coverage,
+        // S4 measures the final's (the s1-s5 synthetic sections were
+        // never covered by either, which the new gates now reject —
+        // correctly).
+        sections: ["One"],
         lsiKeywords: [],
         imagePlan: [],
       },

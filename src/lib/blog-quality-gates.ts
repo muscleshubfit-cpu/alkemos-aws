@@ -313,6 +313,48 @@ export function findQuotedSearchPhrases(bodyMd: string, lang: GateLang): string[
   return violations;
 }
 
+/** ART-15's heading normalizer + coverage check, extracted verbatim
+ *  from runP5QualityGates (CONTENT-QUALITY-PIPELINE-REDESIGN 2026-12-25:
+ *  the S2 science review reuses the SAME outline-commitment law — one
+ *  law, no fork). Normalization: case-folded, punctuation stripped,
+ *  Arabic diacritics/article/letter-variants folded. Returns the
+ *  violation messages (empty = covered). */
+export function outlineCoverageViolations(
+  outlineHeadings: string[],
+  bodyMd: string,
+): string[] {
+  const normalizeHeading = (h: string) =>
+    String(h ?? "")
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[إأآا]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ال(?=\S)/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const bodyNorm = normalizeHeading(bodyMd);
+  // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): only STRING headings
+  // are enforceable commitments — legacy queue rows may carry object-
+  // shaped section entries (measured in the wild: [{h2: "s1"}, …]),
+  // and a non-string entry is not a heading to enforce (String({…})
+  // would read "[object Object]" and false-fail every row that carries
+  // the legacy shape).
+  const headings = outlineHeadings.filter(
+    (h): h is string => typeof h === "string" && h.trim().length > 0,
+  );
+  const missing = headings
+    .map(normalizeHeading)
+    .filter((h) => h.length > 2 && !bodyNorm.includes(h));
+  if (missing.length > 0) {
+    return [
+      `${missing.length} outline section heading(s) missing from the final body: ${missing.slice(0, 3).map((h) => `"${h}"`).join(", ")}`,
+    ];
+  }
+  return [];
+}
+
 /** The full battery's verdict for one article. `args` carries the two
  * computed artifacts P5 already has: the final BODY markdown (post
  * FAQ-lift + tool-link pass) and the final FAQ list (post relevance +
@@ -342,27 +384,11 @@ export function runP5QualityGates(args: {
   // case-folded, punctuation stripped, Arabic diacritics/article removed)
   // must appear in the normalized body. A missing heading is a battery
   // violation → p4-review repairs by restoring the section.
+  // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the logic now lives
+  // in the exported outlineCoverageViolations helper (S2 reuses it —
+  // one law, no fork); the composed behavior is unchanged.
   if (args.outlineHeadings && args.outlineHeadings.length > 0) {
-    const normalizeHeading = (h: string) =>
-      String(h ?? "")
-        .toLowerCase()
-        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-        .replace(/[إأآا]/g, "ا")
-        .replace(/ى/g, "ي")
-        .replace(/ة/g, "ه")
-        .replace(/ال(?=\S)/g, "")
-        .replace(/[^\p{L}\p{N}\s]/gu, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    const bodyNorm = normalizeHeading(bodyMd);
-    const missing = args.outlineHeadings
-      .map(normalizeHeading)
-      .filter((h) => h.length > 2 && !bodyNorm.includes(h));
-    if (missing.length > 0) {
-      violations.push(
-        `${missing.length} outline section heading(s) missing from the final body: ${missing.slice(0, 3).map((h) => `"${h}"`).join(", ")}`,
-      );
-    }
+    violations.push(...outlineCoverageViolations(args.outlineHeadings, bodyMd));
   }
 
   if (faqCount < EDITORIAL_FAQ_COUNT_RANGE.min || faqCount > EDITORIAL_FAQ_COUNT_RANGE.max) {

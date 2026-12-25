@@ -65,7 +65,7 @@ const compliantJson = JSON.stringify({
 });
 
 describe("AI-PROVIDERS-REPAIR-R2 — the production-shaped T4 battery payload", () => {
-  it("the composed request lands INSIDE the registry's measured blog:review est window (10.4k-11.1k) at the production output limit", () => {
+  it("the composed request lands INSIDE the registry's measured blog:review est window (10.4k-11.3k post-redesign) at the production output limit", () => {
     expect(P4_BATTERY_SHAPE.maxTokens).toBe(6_400); // the registry policy
     const est = p4ChainEstimateTokens(PROMPT.length, P4_BATTERY_SHAPE.maxTokens);
     expect(est).toBeGreaterThanOrEqual(P4_BATTERY_SHAPE.estMinTokens);
@@ -92,9 +92,16 @@ describe("AI-PROVIDERS-REPAIR-R2 — the production-shaped T4 battery payload", 
   });
 
   it("the prompt IS the production contract (composed by the SAME builder blog-pipeline composes)", () => {
-    expect(PROMPT).toContain("You are a senior editor doing FINAL QUALITY REVIEW");
-    expect(PROMPT).toContain("LENGTH CONTRACT: the draft below is ~");
-    expect(PROMPT).toContain("NEVER shorter than the draft");
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the review is the
+    // FINAL POLISH PASS — the polish-only scope's own phrasing is pinned
+    // (the old FINAL QUALITY REVIEW / LENGTH CONTRACT wording is GONE by
+    // redesign; the substance protections moved to the SUBSTANCE
+    // CONTRACT + the deterministic S4 gates).
+    expect(PROMPT).toContain("You are a senior editor doing the FINAL POLISH PASS");
+    expect(PROMPT).toContain("SUBSTANCE CONTRACT: the draft below is ~");
+    expect(PROMPT).toContain("every fact, number, worked example, calculation, table and citation in it SURVIVES this pass");
+    expect(PROMPT).toContain("NEVER manufacture length with filler");
+    expect(PROMPT).toContain("POLISH-ONLY CONTRACT");
     expect(PROMPT).toContain("Return STRICT JSON only");
     expect(PROMPT).toContain('"articleMd": "full final article markdown"');
     expect(PROMPT).toContain("EXISTING SITE POSTS you may internally link to");

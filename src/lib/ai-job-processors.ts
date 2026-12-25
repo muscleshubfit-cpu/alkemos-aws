@@ -72,6 +72,7 @@ import {
   EDITORIAL_EEAT,
   EDITORIAL_FACT_GUARD,
   EDITORIAL_FAQ_COUNT_RANGE,
+  EDITORIAL_CONSTRUCTION_MANDATE,
 } from "@/lib/blog-editorial-law";
 import {
   fetchFeaturedImage,
@@ -1379,6 +1380,14 @@ async function runArticleGenerate(payload: Record<string, unknown>) {
     EDITORIAL_ANSWER_FIRST[isAr ? "ar" : "en"],
     EDITORIAL_EEAT[isAr ? "ar" : "en"],
     EDITORIAL_FACT_GUARD[isAr ? "ar" : "en"],
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+    // construction mandate rides the fallback generator too — the
+    // UNIFIED EDITORIAL CONSTITUTION's no-fork law (one writing law,
+    // every surface). The fallback already demands concrete examples
+    // in its hard-requirements line; the mandate adds the worked-example
+    // + absolute-numbers + verified-citation contract and the reason it
+    // exists (the review stage polishes only — it no longer rebuilds).
+    EDITORIAL_CONSTRUCTION_MANDATE[isAr ? "ar" : "en"],
     internalLinksLine,
     isAr
       ? `أنشئ أيضًا قسم أسئلة شائعة: ${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} أسئلة حقيقية عن هذا الموضوع تحديدًا (نية بحث المقال نفسه — لا أسئلة عامة عن اللياقة) مع إجابات موجزة دقيقة (تعرض في قسم الأسئلة الشائعة بالصفحة).`

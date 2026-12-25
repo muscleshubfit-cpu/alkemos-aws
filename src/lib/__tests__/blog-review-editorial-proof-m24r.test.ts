@@ -443,7 +443,11 @@ describe("M2-4-REVIEW · source pins (P5 parity · proof reuses P5's own battery
   });
 
   it("the P4 route passes the queue row's focus keyword through (the hint cannot drift from P5's)", () => {
-    expect(P4ROUTE).toContain("repairDiagnostics,\n      qi.focus_keyword,");
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the route now
+    // passes MERGED diagnostics (P5's B1 note + the S2 science-review
+    // findings) — the focus keyword still rides as the 6th arg,
+    // exactly one call site.
+    expect(P4ROUTE).toContain("mergedDiagnostics,\n      qi.focus_keyword,");
   });
 
   it("the proof rides P5's OWN battery function — no fork, no re-implemented gate, no new threshold constant", () => {

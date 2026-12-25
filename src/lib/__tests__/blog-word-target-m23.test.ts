@@ -193,17 +193,21 @@ describe("M2-3 — P2 composes the law (generation instruction, not repair-only)
 });
 
 describe("M2-3 — P4's TARGET LENGTH line carries the same law (no fork)", () => {
-  it("the review prompt composes EDITORIAL_WORD_TARGET (en + ar) and keeps its expand/anti-pad phrasing", async () => {
+  it("the review prompt composes EDITORIAL_WORD_TARGET (en + ar) with the redesign's maintain-depth phrasing", async () => {
     const draft = "## One\n" + filler(1250);
     await reviewAndEnhance("en", draft, OUTLINE, []).catch(() => {});
     await reviewAndEnhance("ar", draft, OUTLINE, []).catch(() => {});
-    const p4 = captured.filter((p) => p.includes("FINAL QUALITY REVIEW"));
+    const p4 = captured.filter((p) => p.includes("FINAL POLISH PASS"));
     expect(p4.length).toBeGreaterThanOrEqual(2);
     for (const p of p4) {
       expect(p).toContain("TARGET LENGTH: ");
+      // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the expand duty
+      // is GONE (construction moved to P2/S1) — the polish framing took
+      // its place, with the anti-pad law intact.
       expect(p).toContain(
-        "(expand thin sections if needed; NEVER pad with filler to reach the length — depth, not repetition).",
+        "the draft below already carries its depth; maintain it through polishing (never pad with filler, never thin it out).",
       );
+      expect(p).not.toContain("expand thin sections");
     }
     const p4Joined = p4.join("\n<<<SEP>>>\n");
     expect(p4Joined).toContain(EDITORIAL_WORD_TARGET.en);
@@ -217,12 +221,18 @@ describe("M2-3 — P4's TARGET LENGTH line carries the same law (no fork)", () =
     );
   });
 
-  it("the LENGTH CONTRACT (never shorter than the draft) is UNCHANGED", async () => {
+  it("the SUBSTANCE CONTRACT (the redesign's replacement of the LENGTH CONTRACT) states the measured count and the survival obligation", async () => {
     const draft = filler(1250); // countWords basis: exactly 1250
     await reviewAndEnhance("en", draft, OUTLINE, []).catch(() => {});
-    const p4 = captured.find((p) => p.includes("FINAL QUALITY REVIEW"));
-    expect(p4).toContain("LENGTH CONTRACT: the draft below is ~1250 words.");
-    expect(p4).toContain("NEVER shorter than the draft");
+    const p4 = captured.find((p) => p.includes("FINAL POLISH PASS"));
+    // CONTENT-QUALITY-PIPELINE-REDESIGN (2026-12-25): the LENGTH CONTRACT
+    // became the SUBSTANCE CONTRACT — the measured count is still stated,
+    // the never-shorter intent is now carried by the survival obligation
+    // + the deterministic S4 over-abbreviation gate (85% net floor).
+    expect(p4).toContain("SUBSTANCE CONTRACT: the draft below is ~1250 words");
+    expect(p4).toContain("SURVIVES this pass");
+    expect(p4).toContain("NEVER manufacture length with filler");
+    expect(p4).not.toContain("NEVER shorter than the draft");
   });
 });
 

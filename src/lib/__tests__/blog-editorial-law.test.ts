@@ -70,6 +70,8 @@ import {
   EDITORIAL_FAQ_COUNT_RANGE,
   EDITORIAL_AUTHORITY_DOMAINS,
   EDITORIAL_ANCHOR_GRAMMAR_LAW,
+  EDITORIAL_CONSTRUCTION_MANDATE,
+  EDITORIAL_POLISH_ONLY,
 } from "@/lib/blog-editorial-law";
 import { buildOutline, generateFullArticle, reviewAndEnhance, type OutlinePlan } from "@/lib/blog-pipeline";
 import { PROCESSORS } from "@/lib/ai-job-processors";
@@ -95,6 +97,10 @@ describe("AUDIT §9-1.2 — the law blocks themselves", () => {
       EDITORIAL_EEAT,
       EDITORIAL_FACT_GUARD,
       EDITORIAL_FAQ_CONTRACT,
+      // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the
+      // two redesign laws — S1 construction + S3 polish-only.
+      EDITORIAL_CONSTRUCTION_MANDATE,
+      EDITORIAL_POLISH_ONLY,
     ]) {
       expect(block.en.length).toBeGreaterThan(40);
       expect(block.ar.length).toBeGreaterThan(40);
@@ -148,7 +154,7 @@ describe("AUDIT §9-1.2 — NO-FORK: P1/P2/P4 compose the shared blocks", () => 
     expect(joined).toContain(EDITORIAL_LANG_RULE.ar);
   });
 
-  it("P2 (content) embeds all five writing laws byte-exact (en + ar)", async () => {
+  it("P2 (content) embeds every writing law byte-exact, construction mandate included (en + ar)", async () => {
     const outline: OutlinePlan = {
       title: "How to Build Muscle at Home",
       subtitle: "complete guide",
@@ -166,13 +172,15 @@ describe("AUDIT §9-1.2 — NO-FORK: P1/P2/P4 compose the shared blocks", () => 
       EDITORIAL_EEAT,
       EDITORIAL_FACT_GUARD,
       EDITORIAL_FAQ_CONTRACT,
+      // S1 (CONTENT-QUALITY-PIPELINE-REDESIGN): depth is BUILT at P2.
+      EDITORIAL_CONSTRUCTION_MANDATE,
     ]) {
       expect(joined).toContain(block.en);
       expect(joined).toContain(block.ar);
     }
   });
 
-  it("P4 (review) composes the authority whitelist + anchor law + FAQ range", async () => {
+  it("P4 (review) composes the authority whitelist + anchor law + FAQ range + the POLISH-ONLY law", async () => {
     const outline: OutlinePlan = {
       title: "How to Build Muscle at Home",
       subtitle: "s",
@@ -190,6 +198,13 @@ describe("AUDIT §9-1.2 — NO-FORK: P1/P2/P4 compose the shared blocks", () => 
     expect(p4).toContain(
       `${EDITORIAL_FAQ_COUNT_RANGE.min}-${EDITORIAL_FAQ_COUNT_RANGE.max} questions serving THIS article's search intent`,
     );
+    // S3 (CONTENT-QUALITY-PIPELINE-REDESIGN): the review is a polish
+    // layer — the POLISH-ONLY law rides the P4 prompt.
+    expect(p4).toContain(EDITORIAL_POLISH_ONLY.en);
+    // and the construction duties are GONE from the review prompt (the
+    // measured inversion this redesign kills).
+    expect(p4).not.toContain("expand thin sections");
+    expect(p4).not.toContain("OFFSET every deletion by deepening");
   });
 });
 
@@ -205,6 +220,10 @@ describe("AUDIT §9-1.2 — NO-FORK: the fallback generator rides the SAME laws"
     expect(joined).toContain(EDITORIAL_EEAT.ar);
     expect(joined).toContain(EDITORIAL_FACT_GUARD.en);
     expect(joined).toContain(EDITORIAL_FACT_GUARD.ar);
+    // S1 (CONTENT-QUALITY-PIPELINE-REDESIGN): the construction mandate
+    // rides the fallback generator too (one writing law, every surface).
+    expect(joined).toContain(EDITORIAL_CONSTRUCTION_MANDATE.en);
+    expect(joined).toContain(EDITORIAL_CONSTRUCTION_MANDATE.ar);
     // The old paraphrased forms must never come back.
     expect(joined).not.toContain("no generic warm-up, no filler.");
     expect(joined).not.toContain("fabricating client stories, results, testimonials");

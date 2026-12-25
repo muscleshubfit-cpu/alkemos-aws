@@ -188,6 +188,91 @@ PROTECTED — never change: facts, numbers, doses, calories, percentages, dates,
 };
 
 // ─────────────────────────────────────────────────────────────────
+// CONSTRUCTION MANDATE — the S1 content-construction law
+// (CONTENT-QUALITY-PIPELINE-REDESIGN, owner order 2026-12-25).
+//
+// MEASURED DEFECT THIS LAW KILLS (the task's audit, 2026-12-25): the
+// 2026-12-24 AR body-recomposition pair — the P2 draft itself arrived
+// with ZERO absolute calorie numbers, ZERO worked examples, ZERO
+// tables and ZERO citations (queue row 00ee0332, read-only: draft
+// 1115 words / 0 pubmed / 0 authority links), while the 2026-11-02
+// predecessor article on the SAME topic carried 14 absolute-calorie
+// mentions, 2 tables, 2 worked examples and 6 PubMed citations. The
+// review stage then did construction work by prompt («expand thin
+// sections…»), which is exactly the inversion this redesign fixes:
+// DEPTH IS BUILT AT P2 (and the coach fallback), and the review is a
+// polish layer only.
+//
+// WHY THE PIPELINE WENT SILENT ON CITATIONS (root cause, measured):
+// P0's live research returns random web sources (fitness shops,
+// YouTube, regional portals — row 00ee0332's source list carries
+// ZERO authority domains), and FACT GUARD correctly forbids citing
+// them or inventing URLs — so a model that obeys the law ships ZERO
+// citations. The deterministic cure is the VERIFIED SEED pages (the
+// BLOG-RECOVERY-3 verified-200 list): the construction law NAMES
+// them so the writer always has certain-to-exist citation targets.
+//
+// WHERE IT COMPOSES: P2 (generateFullArticle) AND the coach-path
+// fallback generator (ai-job-processors runArticleGenerate) — the
+// UNIFIED EDITORIAL CONSTITUTION's no-fork law (one law, every
+// surface). NEVER P1 (the outline shapes structure, P2 carries the
+// mandate), never P4 (the review is polish-only — see
+// EDITORIAL_POLISH_ONLY), never the recipes pipeline.
+// ─────────────────────────────────────────────────────────────────
+export const EDITORIAL_CONSTRUCTION_MANDATE: Record<EditorialLang, string> = {
+  en: `CONSTRUCTION MANDATE (this draft is the ARTICLE ITSELF — the review stage will only polish language, never rebuild content): the article is COMPLETE here, with its depth built in from the start:
+- WORKED EXAMPLE: include at least ONE fully worked example with real numbers (e.g. a trainee profile: body weight → estimated maintenance calories → the deficit applied → the resulting macro targets in grams), computed consistently so the numbers add up.
+- CONCRETE NUMBERS: calorie and macro targets appear as RANGES plus at least one worked instance in absolute numbers — never percentages alone.
+- STRUCTURE: use a comparison table or a step-by-step calculation block wherever it genuinely helps the reader copy the plan (not decoration).
+- CITATIONS: cite at least 1-2 evidence claims as markdown links to authority domains. When the research context carries no authority-domain link, use one of these VERIFIED pages (they exist — link each only where it directly supports its sentence): https://www.who.int/news-room/fact-sheets/detail/healthy-diet · https://www.who.int/news-room/fact-sheets/detail/physical-activity · https://www.cdc.gov/physical-activity-basics/ · https://www.ncbi.nlm.nih.gov/books/NBK537084/ — never invent any other URL.
+- RESEARCH FIDELITY: keep every specific number, dose, and range the research materials actually provided; answer every MUST-ANSWER question of this topic explicitly inside the relevant section.
+Depth here is cheaper than depth at review: a specific, well-worked draft survives polishing intact.`,
+  ar: `عقد البناء (هذه المسودة هي المقال نفسه — مرحلة المراجعة اللاحقة تصقل اللغة فقط ولن تعيد بناء المحتوى): المقال يكتمل هنا بعمقه من البداية:
+- مثال محلول: اشتمل على مثال واحد محلول كامل بأرقام حقيقية (مثلًا: ملف متدرب — وزن الجسم ← تقدير سعرات الثبات ← العجز المطبق ← الماكروز الناتجة بالغرامات)، محسوبًا بشكل متسق تصحّ أرقامه معًا.
+- أرقام ملموسة: تظهر أهداف السعرات والماكروز نطاقات مع مثال محلول واحد على الأقل بأرقام مطلقة — لا نسبًا مئوية فقط أبدًا.
+- البنية: استخدم جدول مقارنة أو كتلة حساب خطوة بخطوة أينما يفيد القارئ فعلًا في نسخ الخطة (لا للزخرفة).
+- الاستشهاد: استشهد على ادعاء أو ادعاءين على الأقل بروابط markdown إلى نطاقات سلطات موثوقة. إذا كان سياق البحث خاليًا من روابط نطاقات السلطات فاستخدم إحدى هذه الصفحات الموثقة (موجودة فعلًا — لا تربط إلا حيث تدعم جملتها مباشرة): https://www.who.int/news-room/fact-sheets/detail/healthy-diet · https://www.who.int/news-room/fact-sheets/detail/physical-activity · https://www.cdc.gov/physical-activity-basics/ · https://www.ncbi.nlm.nih.gov/books/NBK537084/ — ولا تختلق أي رابط آخر أبدًا.
+- أمانة البحث: حافظ على كل رقم وجرعة ونطاق قدّمتها مواد البحث فعلًا، وأجب صراحة عن كل سؤال إلزامي من أسئلة هذا الموضوع داخل القسم المعني.
+بناء العمق هنا أوفر بكثير من استدراكه عند المراجعة: المسودة المحددة المحلولة تتجاوز التلميع سليمة.`,
+};
+
+// ─────────────────────────────────────────────────────────────────
+// POLISH-ONLY — the S3 final-polish law (CONTENT-QUALITY-PIPELINE-
+// REDESIGN, owner order 2026-12-25).
+//
+// WHAT THIS IS: the review stage's CONTRACT OF SCOPE — it exists to
+// stop the measured inversion where the review pass rebuilt, trimmed
+// and de-cited articles the construction stage should have carried
+// (the same audit as CONSTRUCTION MANDATE above; the two laws are the
+// two halves of the redesign — build at P2, polish at P4).
+//
+// WHAT IT ALLOWS: language-level edits ONLY — naturalness, clarity,
+// flow, transitions, de-duplication, cutting filler that adds no
+// meaning. The skills layer (.agents/skills — humanizer,
+// humanizer-ar-msa, copy-editing, copywriting) rides exactly this
+// contract: the EDITORIAL_POINT_EDITING block below is its distilled
+// form and its rules are the boundary of what may change.
+//
+// WHAT IT FORBIDS (each line is a measured loss class from the audit):
+// deleting scientific information / worked examples / calculations /
+// tables / citations · abbreviating to reduce length · changing a
+// number, dose, formula or scientific meaning · replacing a specific
+// professional explanation with a generic simplification · imposing
+// one style across the AR/EN pair (each language keeps its own voice
+// — plan §5.6's per-language law).
+//
+// WHERE IT COMPOSES: P4 reviewAndEnhance ONLY (blog-p4-review-
+// contract.ts) — never P1/P2, never the coach-path fallback, never
+// recipes. The net-length guard (≤15% net loss, floor intact) is
+// enforced deterministically at the post-edit gate (S4) and P5 —
+// this text is the prompt-side statement of it.
+// ─────────────────────────────────────────────────────────────────
+export const EDITORIAL_POLISH_ONLY: Record<EditorialLang, string> = {
+  en: `POLISH-ONLY CONTRACT: construction happened upstream — you add none of it here. Your edits are language-level only: naturalness, clarity, flow, transitions, merging duplicated advice, cutting filler that carries no meaning. NEVER: delete scientific information, worked examples, calculations, tables or citations; shorten a section to reduce length; change any number, dose, formula or scientific meaning; swap a specific professional explanation for a generic simplification; or flatten the article's own voice toward a house template. If a sentence reads badly, rephrase it — do not remove it. If a fact is wrong, correct the number or wording and name the fix in factCheckNotes — never delete the fact.`,
+  ar: `عقد التلميع فقط: البناء حدث قبل هذه الجولة فلا تضيف منه شيئًا — تعديلاتك لغوية فقط: السلاسة والوضوح والانسيابية والانتقالات، ودمج النصيحة المكررة، وحذف الحشو الذي لا يحمل معنى. ممنوع قطعًا: حذف معلومة علمية أو مثال محلول أو حساب أو جدول أو استشهاد؛ أو اختصار قسم لإنقاص الطول؛ أو تغيير أي رقم أو جرعة أو معادلة أو معنى علمي؛ أو استبدال شرح مهني محدد بصياغة عامة مبسطة؛ أو تسوية صوت المقال إلى قالب واحد موحد. إن ساءت صياغة جملة فأعد صياغتها — لا تحذفها. وإن كان ثمة خطأ فصحّح الرقم أو اللفظ وسمِّه في factCheckNotes — ولا تحذف الحقيقة أبدًا.`,
+};
+
+// ─────────────────────────────────────────────────────────────────
 // LINKING — external authority whitelist (P4 instruction 9 + the P5
 // authority-link gate) and the anchor grammar law (P4 instruction 7 +
 // the P5 anchor gate). Audit F6/F7: 62/97 articles carried ZERO
