@@ -360,8 +360,17 @@ describe("WOR-7 — UI wiring: the stamp is RENDERED, never generated-then-dropp
     expect(src).toContain("content.periodization && (");
     expect(src).toContain("التدرج عبر 4 أسابيع");
     expect(src).toContain("أسبوع استشفاء (Deload)");
-    expect(src).toContain("c.periodization");
-    expect(src).toContain("الكارديو حسب الهدف");
+    // SITE-WIDE-CONTENT-RENDERING-AUDIT 2026-12-26: the print builder
+    // moved VERBATIM to the pure src/lib/coach-plan-print-html.ts (so it
+    // is unit-testable + content-escaped) — the print-export pins now
+    // read that module; the modal pins stay on the view.
+    const printSrc = read("src/lib/coach-plan-print-html.ts");
+    expect(printSrc).toContain("c.periodization");
+    expect(printSrc).toContain("التدرج عبر 4 أسابيع");
+    expect(printSrc).toContain("الكارديو حسب الهدف");
+    expect(printSrc).toContain("escapeHtml");
+    // and the view actually calls the extracted builder
+    expect(src).toContain("buildCoachPlanPrintHtml({");
   });
 
   it("the coach prompt file carries the system-prompt law + the per-request block", () => {

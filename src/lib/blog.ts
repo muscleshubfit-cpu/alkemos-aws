@@ -301,6 +301,139 @@ function isSeparatorRow(cells: string[]): boolean {
 }
 
 /**
+ * LIST BLOCK LAW — list-line parser (SITE-WIDE-CONTENT-RENDERING-AUDIT
+ * 2026-12-25). A list line is an optional-indentation marker followed by
+ * content: `- ` (bullet, the generator's documented marker) or `<digits>. `
+ * (ordered — the same shapes the content guard `listItems` in
+ * style-audit-guards.ts recognizes). Leading indentation is NESTING depth
+ * (tab = 4 spaces, the guard's model): the legacy step-8/9 regexes were
+ * column-0 only, so every indented sub-list line fell through to the
+ * paragraph step and rendered as literal `- ` / `1. ` text to the reader
+ * — the first such line even glued itself to the previous `</ol>` as raw
+ * unwrapped text (measured live: ar-hiit-home-workout-guide + ar-home-gym-
+ * beginners-under-500-dollars, 2026-12-25 sample).
+ */
+type ListLine = { indent: number; ordered: boolean; text: string };
+
+function parseListLine(line: string): ListLine | null {
+ // The text already carries steps 5-6 output (bold/italic) — same as the
+ // legacy regexes, which also ran after those steps.
+ const m = /^(\s*)(-|\d{1,9}\.)\s+(.+)$/.exec(line);
+ if (!m) return null;
+ return {
+  indent: m[1].replace(/\t/g, "    ").length,
+  ordered: m[2] !== "-",
+  text: m[3],
+ };
+}
+
+/**
+ * Build the atomic list block for a run of consecutive list lines.
+ *
+ * Phase 1 — LEVELS: each item gets a nesting level via an indent stack
+ * (an item within ±1 of the current level's indent is a sibling; ≥ 2
+ * deeper opens a new level; shallower pops levels). Phase 2 — EMISSION:
+ * a stack of open lists; an item at level L joins the list at L (a
+ * marker-type change at L closes that list and opens a sibling one —
+ * `1. a` + `- b` renders <ol> followed by <ul>, never a decimalised
+ * bullet), and a level-L+1 list opens INSIDE the previous level-L
+ * item's <li> (standard markdown nesting — the article prose layer's
+ * [&_ul]/[&_ol]/[&_li] styles were built for exactly this shape).
+ *
+ * Flat single-level output is byte-identical to the legacy shapes:
+ * ordered runs keep the exact `<ol class="space-y-1 my-4">` +
+ * `\n`-joined `<li class="ms-6 list-decimal">` emission the previous
+ * step-8 wrapper produced; unordered runs gain the
+ * `<ul class="space-y-1 my-4">` wrapper they never had (the live
+ * defect — 201 bare <li> elements outside any list across the
+ * 2026-12-25 26-article EN+AR sample: invalid HTML; the prose layer's
+ * [&_ul] styles prove the wrapper was always the intended structure).
+ */
+function buildListBlock(items: ListLine[]): string {
+ // Phase 1 — nesting level per item (indent stack, ±1 sibling window).
+ const levels: number[] = [];
+ const indents: number[] = [];
+ for (const item of items) {
+  while (indents.length > 0 && item.indent < indents[indents.length - 1] - 1) {
+   indents.pop();
+  }
+  if (indents.length === 0 || item.indent > indents[indents.length - 1] + 1) {
+   indents.push(item.indent);
+  }
+  levels.push(indents.length - 1);
+ }
+
+ // Phase 2 — emission over a stack of open lists. Each open list keeps
+ // its items as { text, children } so nested lists attach INSIDE the
+ // parent item's <li> (rendered at close time).
+ type OpenItem = { text: string; children: string[] };
+ type OpenList = { ordered: boolean; lis: OpenItem[] };
+ const stack: OpenList[] = [];
+ const out: string[] = [];
+
+ const liHtml = (l: OpenList, it: OpenItem) =>
+  `<li class="ms-6 list-${l.ordered ? "decimal" : "disc"}">${it.text}${it.children.join("")}</li>`;
+ const closeTop = () => {
+  const l = stack.pop()!;
+  const tag = l.ordered ? "ol" : "ul";
+  const html = `<${tag} class="space-y-1 my-4">${l.lis.map((it) => liHtml(l, it)).join("\n")}</${tag}>`;
+  if (stack.length > 0) {
+   // Nested list: goes inside the parent's CURRENT (last) <li>.
+   stack[stack.length - 1].lis[stack[stack.length - 1].lis.length - 1].children.push(html);
+  } else {
+   out.push(html);
+  }
+ };
+
+ items.forEach((item, idx) => {
+  const level = levels[idx];
+  // Close deeper lists this item is no longer inside.
+  while (stack.length > level + 1) closeTop();
+  // Same-level marker-type change → close that list (a sibling list opens below).
+  if (stack.length === level + 1 && stack[level].ordered !== item.ordered) {
+   closeTop();
+  }
+  // Open the list at this level if needed (nested inside the parent's last li).
+  if (stack.length === level) {
+   stack.push({ ordered: item.ordered, lis: [] });
+  }
+  stack[level].lis.push({ text: item.text, children: [] });
+ });
+ while (stack.length > 0) closeTop();
+ return out.join("\n");
+}
+
+/**
+ * Replace every run of consecutive list lines with its atomic list
+ * block. Line-based scan (same `\n` boundaries the rest of the pipeline
+ * uses) — a non-list line (prose, blank line, table row, code block…)
+ * ends the run, exactly the run semantics the legacy ol wrapper had.
+ */
+function renderListBlocks(html: string): string {
+ const lines = html.split("\n");
+ const out: string[] = [];
+ let i = 0;
+ while (i < lines.length) {
+  const first = parseListLine(lines[i]);
+  if (first === null) {
+   out.push(lines[i]);
+   i += 1;
+   continue;
+  }
+  const items: ListLine[] = [first];
+  i += 1;
+  for (;;) {
+   const it = i < lines.length ? parseListLine(lines[i]) : null;
+   if (it === null) break;
+   items.push(it);
+   i += 1;
+  }
+  out.push(buildListBlock(items));
+ }
+ return out.join("\n");
+}
+
+/**
  * Alignment carrier — the separator row's colons map to direction-aware
  * (logical) Tailwind classes so Arabic RTL tables mirror correctly:
  * `:---` → text-start · `:---:` → text-center · `---:` → text-end ·
@@ -423,12 +556,25 @@ export function renderMarkdown(content: string): string {
  // 7. Blockquotes
  html = html.replace(/^&gt; (.+)$/gm, '<blockquote class="border-s-4 border-primary ps-4 py-2 my-4 text-muted-foreground italic">$1</blockquote>');
 
- // 8. Ordered lists
- html = html.replace(/^(\d+)\.\s+(.+)$/gm, '<li class="ms-6 list-decimal">$2</li>');
- html = html.replace(/(<li[^>]*>.*<\/li>\n?)+/g, (match) => `<ol class="space-y-1 my-4">${match}</ol>`);
-
- // 9. Unordered lists
- html = html.replace(/^-\s+(.+)$/gm, '<li class="ms-6 list-disc">$1</li>');
+ // 8-9. Lists — ONE atomic block per run of list lines (root fix,
+ // SITE-WIDE-CONTENT-RENDERING-AUDIT 2026-12-25). The legacy pair
+ // converted only column-0 markers and wrapped ONLY the ordered run:
+ // (a) unordered items stayed BARE <li> elements with no <ul> — invalid
+ // HTML measured live at 201 instances across the 2026-12-25 26-article
+ // EN+AR sample (the article prose layer's [&_ul] styles were built for
+ // the wrapper that never existed); (b) indented (nested) markers never
+ // matched, so sub-lists fell through to the paragraph step and the
+ // reader saw literal `- ` / `1. ` text — the first such line even
+ // glued itself to the previous `</ol>` as raw unwrapped text (measured
+ // live: ar-hiit-home-workout-guide, ar-home-gym-beginners-under-500-
+ // dollars). The block builder above keeps the legacy flat output
+ // byte-identical and adds proper nesting: an item ≥2 indents past its
+ // parent opens a sub-list INSIDE the parent's <li>; a marker-type
+ // change at the same level closes the list and opens a sibling one.
+ // Item text keeps its already-converted inline markdown (bold/italic
+ // from steps 5-6); links/images inside items still convert at steps
+ // 10.5-11 because the list block stays inline in the html string.
+ html = renderListBlocks(html);
 
  // 10. Tables — ONE atomic block per run of pipe-rows (root fix).
  // MARKDOWN-TABLE-RENDERER-REPAIR 2026-12-25 (owner order «إصلاح عيب عارض
