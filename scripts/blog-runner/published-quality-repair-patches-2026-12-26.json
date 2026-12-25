@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "pre-workout-meal-timing-muscle-performance-guide",
+    "lang": "ar",
+    "desc": "WHO misattribution removed, rule kept: «25 ml/kg» daily rule re-attributed from WHO (WHO's Domestic water quantity 2020 gives IOM AIs 3.7/2.7 L/day, lists 25-35 ml/kg as France 2001, own adapted table adults 16 ml/kg drinking water) to the common clinical guideline wording — number/add-on/links preserved byte-exactly",
+    "find": "قاعدة «25 مل/كجم» اليومية من منظمة الصحة العالمية تنطبق على الأيام العادية؛",
+    "replace": "قاعدة «25 مل/كجم» اليومية الشائعة في الإرشاد السريري تنطبق على الأيام العادية؛"
+  },
+  {
+    "slug": "sleep-optimization-muscle-recovery-fat-loss-protocol",
+    "lang": "en",
+    "desc": "Understated stage-accuracy figure replaced with the measured literature range (Robbins 2024 Sensors: PSG-stage match 51-83%, deep-sleep sensitivity 50.5-79.5%; Herberger 2025 rings ~50-53%) — trend advice kept, no link change",
+    "find": "but stage classification (deep vs. REM) can vary by ±15 %.",
+    "replace": "but stage classification (deep vs. REM) is far less reliable — validation studies find roughly 50–80 % agreement with polysomnography."
+  }
+]
