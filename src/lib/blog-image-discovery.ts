@@ -45,7 +45,8 @@
  * SAFETY LAWS UNCHANGED: every query passes sanitizeImageQuery (NSFW +
  * negation + PHASE 173 female-subject stripping) and every candidate's
  * alt-text passes the combined modesty screen — the image-safety.ts choke
- * point stays the single door. Pexels-first, Unsplash/Pixabay failover.
+ * point stays the single door. All three sources queried in PARALLEL
+ * (FINAL-PHASE law).
  */
 
 import jpeg from "jpeg-js";

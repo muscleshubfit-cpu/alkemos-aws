@@ -14,12 +14,14 @@ import { fetchFeaturedImage } from "@/lib/blog-images";
  * للمقال (بنفس طريقة التوليد) لان احيانا الصور بتكون غير مناسبة»): the
  * coach reviews every AI draft in the editor and must be able to swap an
  * inappropriate cover WITHOUT leaving the review flow. This endpoint is a
- * thin call over the SAME v3.1 sourcing pipeline the automated pipeline
- * uses (sanitizeImageQuery → Pexels-first → NSFW/immodest alt screening →
- * pool rotation → compressed landscape CDN variant) plus an EXCLUDE list:
- * every rejected URL is passed back so the same photo is never suggested
- * twice in one session. Nothing is written here — the editor applies the
- * accepted candidate to featured_image/cover_alt and saves with the post.
+ * thin call over the SAME unified sourcing pipeline every consumer uses
+ * (sanitizeImageQuery → the PARALLEL Pexels+Unsplash+Pixabay pool →
+ * NSFW/immodest alt screening → pool rotation → compressed landscape CDN
+ * variant — FINAL-PHASE law: no sequential-ladder bypass) plus an
+ * EXCLUDE list: every rejected URL is passed back so the same photo is
+ * never suggested twice in one session. Nothing is written here — the
+ * editor applies the accepted candidate to featured_image/cover_alt and
+ * saves with the post.
  */
 export const maxDuration = 30;
 
@@ -29,9 +31,14 @@ export async function POST(request: NextRequest) {
     if (auth instanceof Response) return auth;
   }
 
-  if (!process.env.PEXELS_API_KEY) {
+  const stockKeys = [
+    process.env.PEXELS_API_KEY,
+    process.env.UNSPLASH_ACCESS_KEY,
+    process.env.PIXABAY_API_KEY,
+  ].filter(Boolean);
+  if (stockKeys.length === 0) {
     return NextResponse.json(
-      { error: "PEXELS_API_KEY not set on this deployment" },
+      { error: "No stock source key set on this deployment (PEXELS_API_KEY / UNSPLASH_ACCESS_KEY / PIXABAY_API_KEY)" },
       { status: 503 },
     );
   }

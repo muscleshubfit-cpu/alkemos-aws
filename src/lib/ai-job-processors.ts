@@ -370,9 +370,11 @@ const LIGHT = { timeoutMs: 70_000 as const, maxModels: 2 as const };
  *
  * IMAGE BUNDLE LAW: the same JSON contract carries image_queries —
  * 3-5 ENGLISH photo-search phrases for concrete safe scenes (the photo
- * pipeline is language-independent; English queries hit Pexels far better
- * for AR posts — same choice the automated pipeline's imagePlan makes).
- * fetchFeaturedImage (Pexels-first, NSFW/immodest-screened) resolves them;
+ * pipeline is language-independent; English queries hit the stock sites
+ * far better for AR posts — same choice the automated pipeline's
+ * imagePlan makes). fetchFeaturedImage (the unified PARALLEL
+ * Pexels+Unsplash+Pixabay pool, NSFW/immodest-screened — FINAL-PHASE
+ * law: no sequential-ladder bypass) resolves them;
  * images[0] = featured cover, images[1..] = embedBodyImages at ## section
  * boundaries. Every step degrades gracefully — an image failure can NEVER
  * fail the article itself.

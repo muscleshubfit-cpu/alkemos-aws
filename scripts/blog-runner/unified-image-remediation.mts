@@ -82,6 +82,7 @@ import {
   clusterVisualFamilies,
   extractCreator,
   isSameSession,
+  SAME_SESSION_ID_WINDOW,
   type VisualSignature,
 } from "../../src/lib/visual-diversity";
 import {
@@ -145,6 +146,9 @@ let visualFamilyMembers = 0;
 let visualRepairPlanned = 0;
 let visualRepairSkipped = 0;
 let visualRepairApplied = 0;
+// FINAL-PHASE counters (creator backfill)
+let creatorsBackfilled = 0;
+let creatorsFailed = 0;
 
 const log = (m: string) => console.log(`[unified-image-remediation] ${m}`);
 const warn = (m: string) => console.warn(`[unified-image-remediation] ${m}`);
@@ -165,20 +169,25 @@ function bodyImageUrls(content: string): string[] {
  *  multi-signature + creator (0152 columns) so the family/session
  *  memory works from the full publishing history. When the 0152 RPC
  *  params are not live yet, it retries the legacy payload (the
- *  channel never blocks on migration timing). */
+ *  channel never blocks on migration timing). FINAL-PHASE: the stock
+ *  credit line rides along — the creator (photographer) it carries is
+ *  the same-session/overuse evidence, and it was being dropped on the
+ *  floor (measured: 0/320 registry rows had a creator). */
 async function registerSighting(
   url: string,
   family: "blog" | "recipe",
   alt?: string | null,
+  credit?: string | null,
 ): Promise<boolean> {
   const normalized = normalizeImageUrlForCompare(url) || "";
   if (!normalized) return false;
   const sig = await signatureImageUrl(url);
   const dhash = sig?.dhash ?? null;
+  const creator = extractCreator(credit ?? null);
   const legacyPayload = {
     p_normalized_url: normalized,
     p_alt: alt ?? null,
-    p_credit: null,
+    p_credit: credit ?? null,
     p_source_host: extractSourceHost(url),
     p_photo_id: extractPhotoId(url),
     p_dhash: dhash,
@@ -191,7 +200,7 @@ async function registerSighting(
     p_ahash: sig?.ahash ?? null,
     p_phash: sig?.phash ?? null,
     p_color_sig: sig?.colorSig ?? null,
-    p_creator: null,
+    p_creator: creator,
   };
   let { error } = await supabase.rpc("register_image_usage", fullPayload);
   if (error) {
@@ -256,6 +265,137 @@ async function phaseBackfill(): Promise<void> {
     }
   }
   log(`backfill sightings: blog=${backfilledBlog} recipes=${backfilledRecipes}`);
+}
+
+/* ═══════════════ PHASE A2 — creator backfill (FINAL-PHASE) ═══════════════ */
+
+/**
+ * FINAL-PHASE (2026-12-27): fill the registry's creator column for
+ * Pexels-hosted assets. Measured live: 0/320 rows carried a creator —
+ * the same-session guard (adjacent stock photo ids + same photographer)
+ * and the creator overuse quotas were armed IN CODE but inert IN DATA:
+ * every side of the comparison was null, so neither could ever fire
+ * against the historical corpus. The photographer name comes from the
+ * PUBLIC Pexels photo endpoint (GET /v1/photos/:id → .photographer) —
+ * public stock-API metadata only, NEVER identity recognition (owner law).
+ *
+ * PRIORITY (budget-limited, rate-safe — the free tier allows 200
+ * req/hour and Phase B/C searches share it): rows whose photo id sits in
+ * an ADJACENCY GROUP (another registry photo id within
+ * SAME_SESSION_ID_WINDOW — the measured same-session class:
+ * 31144004/08/10, 5910759/73, 13013765/68) are backfilled FIRST, then
+ * the rest by usage_count. A row whose photo lookup fails (404 /
+ * timeout) is skipped honestly — no fabricated names. Idempotent: rows
+ * with a creator are never re-asked; re-runs fill the remaining budget.
+ */
+const CREATOR_BACKFILL_BUDGET = 100;
+
+async function fetchPexelsCreator(photoId: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://api.pexels.com/v1/photos/${photoId}`, {
+      headers: { Authorization: PEXELS_KEY },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { photographer?: string | null } | null;
+    const name = data?.photographer?.trim();
+    return name ? name : null;
+  } catch {
+    return null;
+  }
+}
+
+async function phaseCreatorBackfill(): Promise<void> {
+  log(`PHASE A2 — creator backfill ${DRY_RUN ? "(DRY RUN)" : "(APPLY)"} (budget ${CREATOR_BACKFILL_BUDGET}/run)`);
+  const { data, error } = await supabase
+    .from("image_asset_registry")
+    .select("normalized_url, photo_id, creator, source_host, usage_count")
+    .is("creator", null)
+    .limit(5000);
+  if (error || !data) {
+    warn(`creator backfill registry read failed: ${error?.message ?? "no data"}`);
+    return;
+  }
+  type RegRow = {
+    normalized_url: string;
+    photo_id: string | null;
+    source_host: string | null;
+    usage_count: number | null;
+  };
+  const pending = (data as RegRow[]).filter(
+    (r) => r.source_host === "pexels" && r.photo_id && /^\d+$/.test(r.photo_id),
+  );
+  if (pending.length === 0) {
+    log("creator backfill: nothing pending (all rows carry a creator) — clean");
+    return;
+  }
+  // Adjacency groups among the PENDING ids themselves AND the whole
+  // registry (a pending id adjacent to an ALREADY-creator-backed id is
+  // also priority — it arms a live guard pair).
+  const { data: allIds } = await supabase
+    .from("image_asset_registry")
+    .select("photo_id")
+    .not("photo_id", "is", null)
+    .limit(5000);
+  const knownIds = ((allIds ?? []) as Array<{ photo_id: string | null }>)
+    .map((r) => (r.photo_id && /^\d+$/.test(r.photo_id) ? Number(r.photo_id) : null))
+    .filter((n): n is number => n !== null)
+    .sort((a, b) => a - b);
+  const isAdjacent = (id: number): boolean => {
+    // binary search the neighbours
+    let lo = 0;
+    let hi = knownIds.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (knownIds[mid] === id) {
+        return (
+          (mid > 0 && id - knownIds[mid - 1] <= SAME_SESSION_ID_WINDOW) ||
+          (mid < knownIds.length - 1 && knownIds[mid + 1] - id <= SAME_SESSION_ID_WINDOW)
+        );
+      }
+      if (knownIds[mid] < id) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return false;
+  };
+  const priority = [
+    ...pending.filter((r) => isAdjacent(Number(r.photo_id))),
+    ...pending
+      .filter((r) => !isAdjacent(Number(r.photo_id)))
+      .sort((a, b) => (b.usage_count ?? 0) - (a.usage_count ?? 0)),
+  ].slice(0, CREATOR_BACKFILL_BUDGET);
+  const adjacentCount = priority.filter((r) => isAdjacent(Number(r.photo_id))).length;
+  log(
+    `creator backfill: pending=${pending.length} (adjacent-priority=${adjacentCount}) — this run asks ${priority.length}`,
+  );
+  if (DRY_RUN) {
+    for (const r of priority.slice(0, 8)) log(`  would ask Pexels for photo ${r.photo_id}`);
+    if (priority.length > 8) log(`  … and ${priority.length - 8} more`);
+    return;
+  }
+  let updated = 0;
+  let failed = 0;
+  for (const r of priority) {
+    const creator = await fetchPexelsCreator(r.photo_id!);
+    if (!creator) {
+      failed += 1;
+      continue;
+    }
+    const { error: updErr } = await supabase
+      .from("image_asset_registry")
+      .update({ creator, credit: `Photo by ${creator} on Pexels` })
+      .eq("normalized_url", r.normalized_url)
+      .is("creator", null); // exact-value guard: never overwrite evidence
+    if (updErr) {
+      failed += 1;
+      warn(`creator update failed for ${r.normalized_url.slice(0, 60)}: ${updErr.message}`);
+      continue;
+    }
+    updated += 1;
+  }
+  creatorsBackfilled += updated;
+  creatorsFailed += failed;
+  log(`creator backfill applied=${updated} failed=${failed}`);
 }
 
 /* ═══════════════ PHASE B — duplicate-cover repair ═══════════════ */
@@ -335,36 +475,36 @@ type VisualMemory = {
   assets: Array<{ url: string; creator?: string | null }>;
 };
 
-async function rememberUrl(memory: VisualMemory, url: string): Promise<void> {
+async function rememberUrl(memory: VisualMemory, url: string, creator?: string | null): Promise<void> {
   const k = normalizeImageUrlForCompare(url);
   if (k) memory.urls.add(k);
   const sig = await signatureImageUrl(url);
   if (sig) {
     memory.signatures.push({ sig, url });
-    memory.assets.push({ url, creator: null });
+    memory.assets.push({ url, creator: creator ?? null });
   }
 }
 
 /** TRUE-VISUAL-DIVERSITY: is a candidate visually related to anything
  *  in the memory? near-dup → always reject; family/same-session →
  *  reject for COVER repair (a repair that lands a lookalike of the
- *  photo it replaced is not a repair). */
-function visuallyRelatedToMemory(url: string, sig: VisualSignature | null, memory: VisualMemory): boolean {
+ *  photo it replaced is not a repair). FINAL-PHASE: the candidate's own
+ *  creator (from the stock API — public metadata, never identity
+ *  recognition) now reaches the same-session guard — before this fix
+ *  BOTH sides were always null and the guard could never fire. */
+function visuallyRelatedToMemory(
+  url: string,
+  sig: VisualSignature | null,
+  memory: VisualMemory,
+  creator?: string | null,
+): boolean {
   if (sig) {
     for (const m of memory.signatures) {
       const rel = classifyVisualRelation(sig, m.sig);
       if (rel === "near-duplicate" || rel === "family") return true;
     }
   }
-  const creator = extractCreatorFromCandidateUrl(url);
-  return memory.assets.some((a) => isSameSession(a, { url, creator }));
-}
-
-function extractCreatorFromCandidateUrl(_url: string): string | null {
-  // creator is not derivable from a stock URL — same-session detection
-  // falls back to URL-id adjacency only when creator evidence exists;
-  // kept as an explicit honest null (no fabricated identity).
-  return null;
+  return memory.assets.some((a) => isSameSession(a, { url, creator: creator ?? null }));
 }
 
 /** Pick a NEW cover for one article through the full unified pipeline. */
@@ -373,7 +513,7 @@ async function pickReplacementCover(
   excludeUrls: Set<string>,
   knownHashes: Array<{ hash: string; url: string }>,
   visualMemory?: VisualMemory,
-): Promise<{ url: string; alt: string } | null> {
+): Promise<{ url: string; alt: string; credit: string } | null> {
   // The query LADDER: the full 3-term topical query (category-anchored —
   // the false-friend guard), then its tighter 2-term core (wider stock
   // matching — the measured skip class was 3-token AR-translated queries
@@ -424,16 +564,24 @@ async function pickReplacementCover(
         ? knownHashes.some((k) => hammingDistance(h, k.hash) < NEAR_DUPLICATE_BITS)
         : false;
       if (nearDup) continue;
-      if (visualMemory && visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory)) continue;
-      return { url: c.url, alt: c.alt || q };
+      if (
+        visualMemory &&
+        visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory, c.creator)
+      )
+        continue;
+      return { url: c.url, alt: c.alt || q, credit: c.credit };
     }
     // 2nd pass: floor-passing only (near-dup tolerated vs starving —
     // but a VISUAL FAMILY of the replaced photo never re-enters: the
     // owner would see the same image again).
     const floorPassing = safe.filter((s) => s.rel >= REMEDIATION_RELEVANCE_FLOOR);
     for (const s of floorPassing) {
-      if (visualMemory && visuallyRelatedToMemory(s.c.url, sigs.get(s.c.url) ?? null, visualMemory)) continue;
-      return { url: s.c.url, alt: s.c.alt || q };
+      if (
+        visualMemory &&
+        visuallyRelatedToMemory(s.c.url, sigs.get(s.c.url) ?? null, visualMemory, s.c.creator)
+      )
+        continue;
+      return { url: s.c.url, alt: s.c.alt || q, credit: s.c.credit };
     }
   }
   return null;
@@ -466,9 +614,27 @@ async function flushCache(slug: string, language: string): Promise<boolean> {
 /** Build the SHARED visual memory: every live cover's URL + FULL
  *  signature (cached downloads — the same fingerprints Phase A just
  *  registered). Feeds both repair phases; a candidate related to ANY
- *  live cover's visual family is rejected for replacement picks. */
+ *  live cover's visual family is rejected for replacement picks.
+ *  FINAL-PHASE: creator evidence is merged from the REGISTRY (backfilled
+ *  by Phase A2 / carried by P3 registrations) — the same-session guard
+ *  needs BOTH sides' creator, and a null side disarms it. */
 async function buildGlobalVisualMemory(): Promise<VisualMemory> {
   const memory: VisualMemory = { urls: new Set(), signatures: [], assets: [] };
+  // registry creator evidence first (url → creator).
+  const creatorByNormUrl = new Map<string, string | null>();
+  try {
+    const { data: reg } = await supabase
+      .from("image_asset_registry")
+      .select("normalized_url, creator")
+      .not("creator", "is", null)
+      .limit(5000);
+    for (const r of (reg ?? []) as Array<{ normalized_url: string; creator: string | null }>) {
+      if (r.normalized_url && r.creator) creatorByNormUrl.set(r.normalized_url, r.creator);
+    }
+    log(`visual memory: ${creatorByNormUrl.size} registry creator evidence row(s)`);
+  } catch {
+    // fail-soft — the guard degrades to signature-only evidence.
+  }
   const { data: posts, error } = await supabase
     .from("blog_posts")
     .select("featured_image, content, is_published")
@@ -478,9 +644,13 @@ async function buildGlobalVisualMemory(): Promise<VisualMemory> {
     warn(`visual memory build failed (degraded to URL-only): ${error?.message ?? "no data"}`);
     return memory;
   }
+  const remember = async (rawUrl: string) => {
+    const key = normalizeImageUrlForCompare(rawUrl);
+    await rememberUrl(memory, rawUrl, key ? (creatorByNormUrl.get(key) ?? null) : null);
+  };
   for (const p of posts as Array<{ featured_image: string | null; content: string }>) {
-    if (p.featured_image) await rememberUrl(memory, p.featured_image);
-    for (const u of bodyImageUrls(p.content)) await rememberUrl(memory, u);
+    if (p.featured_image) await remember(p.featured_image);
+    for (const u of bodyImageUrls(p.content)) await remember(u);
   }
   log(`visual memory: ${memory.urls.size} URLs · ${memory.signatures.length} signatures`);
   return memory;
@@ -537,7 +707,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
     }
   }
 
-  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string }> = [];
+  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string; credit: string }> = [];
   const sharedMemory: VisualMemory = globalMemory ?? { urls: new Set(), signatures: [], assets: [] };
   for (const [key, group] of byUrl) {
     // pair twins inside one group are ONE deliberate usage cluster —
@@ -570,7 +740,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
           continue;
         }
         repairPlanned += 1;
-        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt, credit: pick.credit });
         const k = normalizeImageUrlForCompare(pick.url);
         if (k) excludeUrls.add(k);
         const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
@@ -612,7 +782,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
       continue;
     }
     repairPlanned += 1;
-    repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
+    repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt, credit: pick.credit });
     const k = normalizeImageUrlForCompare(pick.url);
     if (k) excludeUrls.add(k);
     const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
@@ -646,7 +816,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
       continue;
     }
     repairApplied += 1;
-    await registerSighting(rp.newUrl, "blog", rp.row.title);
+    await registerSighting(rp.newUrl, "blog", rp.row.title, rp.credit);
     await flushCache(rp.row.slug, rp.row.language);
   }
   log(`applied=${repairApplied}/${repairPlanned} flushOk=${flushesOk} flushSkipped=${flushesSkipped}`);
@@ -729,7 +899,7 @@ async function phaseVisualFamilyRepair(
     assets: [...globalMemory.assets],
   };
 
-  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string }> = [];
+  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string; credit: string }> = [];
   for (const fam of families) {
     // Article clusters inside the family: pair twins = ONE cluster.
     const clusters: BlogRow[][] = [];
@@ -765,7 +935,7 @@ async function phaseVisualFamilyRepair(
       }
       for (const r of cluster) {
         visualRepairPlanned += 1;
-        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt, credit: pick.credit });
         log(
           `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
         );
@@ -794,7 +964,7 @@ async function phaseVisualFamilyRepair(
       continue;
     }
     visualRepairApplied += 1;
-    await registerSighting(rp.newUrl, "blog", rp.row.title);
+    await registerSighting(rp.newUrl, "blog", rp.row.title, rp.credit);
     await flushCache(rp.row.slug, rp.row.language);
   }
   log(`visual repair applied=${visualRepairApplied}/${visualRepairPlanned} skipped=${visualRepairSkipped}`);
@@ -816,6 +986,10 @@ async function phaseVisualFamilyRepair(
       process.exit(2);
     }
     await phaseBackfill();
+    // FINAL-PHASE: creator backfill BEFORE the visual memory builds, so
+    // the same-session guard in Phases B/C runs on creator-backed
+    // registry evidence (measured pre-fix: 0/320 rows carried a creator).
+    await phaseCreatorBackfill();
     // TRUE-VISUAL-DIVERSITY: the SHARED visual memory — signatures of
     // every live cover — so Phase B's replacements never land a
     // lookalike of another cover, and Phase C repairs against the full
@@ -826,6 +1000,7 @@ async function phaseVisualFamilyRepair(
     const rc = failures > 0 ? 1 : 0;
     log(
       `DONE rc=${rc} — backfill(blog=${backfilledBlog} recipes=${backfilledRecipes}) ` +
+        `creators(backfilled=${creatorsBackfilled} failed=${creatorsFailed}) ` +
         `groups=${groupsDetected} planned=${repairPlanned} applied=${repairApplied} ` +
         `visualFamilies=${visualFamiliesDetected} visualPlanned=${visualRepairPlanned} ` +
         `visualApplied=${visualRepairApplied} visualSkipped=${visualRepairSkipped} ` +

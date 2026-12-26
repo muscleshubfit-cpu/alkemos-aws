@@ -54,13 +54,15 @@ const FALLBACK_QUERIES = [
  * random-index pick (below, kept as the fallback) produced the same
  * generic scenes across articles. V2 plans 4-6 PRECISE English queries
  * from the article itself (model visual brief, deterministic per-domain
- * fallback), runs each against the SAME free stock sources (Pexels-first,
- * Unsplash/Pixabay failover — image-source law untouched), downloads and
- * fingerprints (dHash) every candidate + the last 30 articles' images,
- * REJECTS near-duplicates (<10 Hamming bits), ranks the rest by relevance
- * × visual diversity, re-phrases weak queries via the alternatives, and
- * adopts the bilingual twin's cover when the pair already sourced one
- * (owner order §3). Diagnostics are stored on the bundle for the batch
+ * fallback), runs each against the SAME free stock sources (the
+ * PARALLEL Pexels+Unsplash+Pixabay pool — FINAL-PHASE law: every fetch
+ * path, including this fallback, rides the parallel pool — no
+ * sequential-ladder bypass), downloads and fingerprints (dHash) every
+ * candidate + the last 30 articles' images, REJECTS near-duplicates
+ * (<10 Hamming bits), ranks the rest by relevance × visual diversity,
+ * re-phrases weak queries via the alternatives, and adopts the
+ * bilingual twin's cover when the pair already sourced one (owner
+ * order §3). Diagnostics are stored on the bundle for the batch
  * review. Any failure degrades to the legacy path — P3 never dies.
  */
 async function sourceImagesV2(
@@ -173,8 +175,10 @@ async function sourceImages(
 ): Promise<SourcedImage[]> {
   // Image #1 = topical COVER derived from focus keyword/title (drives
   // featured_image + og:image). Plan items fill positions 2..N.
-  // IMAGE SOURCE LAW v3 (2026-08-28): Pexels-first real photography —
-  // normal people ALLOWED, NSFW screened. Every position carries its own
+  // IMAGE SOURCE LAW (FINAL-PHASE 2026-12-27): every pick rides the
+  // unified PARALLEL three-source pool (Pexels+Unsplash+Pixabay peers,
+  // round-robin interleaved — the retired sequential ladder was the
+  // 99.4%-single-source root cause). Every position carries its own
   // variationKey = `${queueId}-${slot}` which rotates the picked result
   // inside each search — no two slots repeat the same photo.
   // PHASE 62 VARIETY: every fetch also excludes the last 30 published

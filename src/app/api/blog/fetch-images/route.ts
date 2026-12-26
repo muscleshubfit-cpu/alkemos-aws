@@ -14,10 +14,12 @@ import { fetchFeaturedImage } from "@/lib/blog-images";
  * query sanitization, NO alt-text modesty screening, and stored the
  * heavyweight src.large variant. One call could have reintroduced exactly
  * the shirtless-cover class of incident v3.1 exists to prevent. It is now
- * a thin loop over `fetchFeaturedImage()` — the SAME pipeline the cron
- * pipeline uses (sanitizeImageQuery → Pexels → NSFW/immodest alt screening
- * → deterministic rotation → compressed landscape CDN variant) — and is
- * wired into BlogAdminView as the "fill missing covers" button.
+ * a thin loop over `fetchFeaturedImage()` — the SAME unified pipeline the
+ * cron pipeline uses (sanitizeImageQuery → the PARALLEL
+ * Pexels+Unsplash+Pixabay pool → NSFW/immodest alt screening →
+ * deterministic rotation → compressed landscape CDN variant — FINAL-PHASE
+ * law: no sequential-ladder bypass) — and is wired into BlogAdminView as
+ * the "fill missing covers" button.
  *
  * NOTE: posts that ALREADY have a featured_image are never touched —
  * re-sourcing existing covers stays the job of the GHA remediate runner.
@@ -33,13 +35,17 @@ export async function POST(request: NextRequest) {
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const pexelsKey = process.env.PEXELS_API_KEY;
+  const stockKeys = [
+    process.env.PEXELS_API_KEY,
+    process.env.UNSPLASH_ACCESS_KEY,
+    process.env.PIXABAY_API_KEY,
+  ].filter(Boolean);
 
   if (!supabaseUrl || !serviceKey) {
     return NextResponse.json({ error: "Supabase not configured" }, { status: 500 });
   }
-  if (!pexelsKey) {
-    return NextResponse.json({ error: "PEXELS_API_KEY not set" }, { status: 500 });
+  if (stockKeys.length === 0) {
+    return NextResponse.json({ error: "No stock source key set" }, { status: 500 });
   }
 
   const supabase = createClient(supabaseUrl, serviceKey, {
@@ -78,8 +84,9 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      // v3.1 pipeline: sanitized query → Pexels primary (Unsplash/Pixabay
-      // failover) → alt-screened → rotated pool pick → light CDN variant.
+      // unified pipeline: sanitized query → the PARALLEL
+      // Pexels+Unsplash+Pixabay pool → alt-screened → rotated pool pick
+      // → light CDN variant (FINAL-PHASE: no sequential-ladder bypass).
       const photo = await fetchFeaturedImage(query, {
         variationKey: `${post.id}-cover-backfill`,
       });

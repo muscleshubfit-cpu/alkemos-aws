@@ -7,8 +7,9 @@
  *
  *   • image-safety.ts stays the SINGLE safety choke point (NSFW +
  *     immodesty + PHASE 173 no-women screening) — untouched.
- *   • The Pexels→Unsplash→Pixabay source ladder (blog-images.ts) stays
- *     the ONLY fetch path — untouched.
+ *   • The unified PARALLEL three-source pool (blog-images.ts —
+ *     Pexels+Unsplash+Pixabay peers, round-robin interleaved) stays the
+ *     ONLY fetch path (FINAL-PHASE: the sequential ladder is retired).
  *   • The visual-brief + dHash ranked discovery (blog-image-discovery.ts)
  *     stays the P3 PRIMARY path — untouched.
  *

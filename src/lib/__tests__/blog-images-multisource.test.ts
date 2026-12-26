@@ -18,7 +18,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
  * source degrades fail-soft (the pool never empties because of it).
  */
 
-import { fetchImageCandidates } from "@/lib/blog-images";
+import { fetchImageCandidates, fetchFeaturedImage } from "@/lib/blog-images";
 
 const pexelsPhoto = (id: number) => ({
   alt: "gym equipment",
@@ -141,5 +141,71 @@ describe("fetchImageCandidates — parallel 3-source round-robin pool", () => {
     expect(out.slice(0, 6).map((c) => c.source)).toEqual([
       "pexels", "unsplash", "pixabay", "pexels", "pexels", "pexels",
     ]);
+  });
+});
+
+describe("fetchFeaturedImage — FINAL-PHASE single-pick law (no sequential ladder bypass)", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("ONE single pick queries ALL THREE sources in parallel — no Pexels-only shortcut", async () => {
+    vi.stubEnv("PEXELS_API_KEY", "test-key");
+    vi.stubEnv("UNSPLASH_ACCESS_KEY", "test-key");
+    vi.stubEnv("PIXABAY_API_KEY", "test-key");
+    const fetchMock = mockFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const img = await fetchFeaturedImage("dumbbell rack", { variationKey: "k-1" });
+    expect(img).toBeTruthy();
+    expect(img!.url).toMatch(/images\.pexels\.com|images\.unsplash\.com|pixabay\.com/);
+    expect(img!.alt).toBeTypeOf("string");
+    expect(img!.credit).toBeTypeOf("string");
+    // the retired ladder made ONE Pexels call per pick; the unified law
+    // asks all three peers in parallel for the SAME pick.
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const calledUrls = fetchMock.mock.calls.map((c) => String(c[0]));
+    expect(calledUrls.some((u) => u.includes("api.pexels.com"))).toBe(true);
+    expect(calledUrls.some((u) => u.includes("api.unsplash.com"))).toBe(true);
+    expect(calledUrls.some((u) => u.includes("pixabay.com/api"))).toBe(true);
+  });
+
+  it("degrades fail-soft to the remaining sources when one key is absent", async () => {
+    vi.stubEnv("PEXELS_API_KEY", "test-key");
+    vi.stubEnv("PIXABAY_API_KEY", "test-key");
+    // UNSPLASH_ACCESS_KEY intentionally absent
+    vi.stubGlobal("fetch", mockFetch());
+    const img = await fetchFeaturedImage("dumbbell rack", { variationKey: "k-2" });
+    expect(img).toBeTruthy();
+    expect(img!.url).toMatch(/images\.pexels\.com|pixabay\.com/);
+  });
+
+  it("returns null when NOTHING is safe/configured — never fabricates an image", async () => {
+    // no stock keys at all → the pool is empty → honest null
+    const img = await fetchFeaturedImage("dumbbell rack", { variationKey: "k-3" });
+    expect(img).toBeNull();
+  });
+
+  it("honors the exclude list — a rejected URL is never re-suggested", async () => {
+    vi.stubEnv("PEXELS_API_KEY", "test-key");
+    vi.stubEnv("UNSPLASH_ACCESS_KEY", "test-key");
+    vi.stubEnv("PIXABAY_API_KEY", "test-key");
+    vi.stubGlobal("fetch", mockFetch());
+    const pool = await fetchImageCandidates("dumbbell rack", { limit: 12 });
+    expect(pool.length).toBeGreaterThan(1);
+    const excluded = pool.slice(0, -1).map((c) => c.url);
+    const img = await fetchFeaturedImage("dumbbell rack", {
+      variationKey: "k-4",
+      excludeUrls: excluded,
+    });
+    expect(img).toBeTruthy();
+    expect(excluded).not.toContain(img!.url);
+    expect(pool[pool.length - 1].url).toBe(img!.url);
   });
 });

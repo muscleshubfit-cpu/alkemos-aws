@@ -1,25 +1,25 @@
 /**
- * Blog featured image sourcing — PEXELS-FIRST REAL PHOTOGRAPHY.
+ * Blog featured image sourcing — FREE-STOCK REAL PHOTOGRAPHY.
  *
  * OWNER DIRECTIVE (2026-08-28): «استبدل خطوه الصور تماما الى
  * PEXELS_API_KEY داخل GitHub Action … بحيث يكون فى اشخاص عادى لكن لا عرى»
  *
- * Sources (in order of priority):
- *   1. Pexels API (PEXELS_API_KEY) — PRIMARY. Real fitness photography,
- *      normal people ALLOWED, nudity screened out at query AND result
- *      level. PHASE 173 OWNER LAW: no women or girls in any NEW article
- *      image — female-subject alt-texts rejected, female words stripped
- *      from queries; men-only or non-human subjects.
- *      `src.landscape` = 1200×627 auto=compress CDN URL → the
- *      site's next/image system converts it to lightweight WebP.
- *   2. Unsplash API (optional key)
- *   3. Pixabay API (optional key, safesearch=true)
+ * SOURCES (FINAL-PHASE law 2026-12-27): Pexels + Unsplash + Pixabay are
+ * PEERS, queried in PARALLEL and interleaved round-robin — the measured
+ * failure of the retired sequential Pexels-first ladder: 99.4% of
+ * production images came from Pexels alone (one source = one aesthetic
+ * = the same photographers, models, gyms and formulas). Safety per source
+ * is unchanged (PHASE 173 owner law: no women or girls in any NEW article
+ * image — female-subject alt-texts rejected, female words stripped from
+ * queries; men-only or non-human subjects).
+ *   `src.landscape` = 1200×627 auto=compress CDN URL → the site's
+ *   next/image system converts it to lightweight WebP.
  *
  * RETIRED (2026-08-28): Pollinations AI generation — removed entirely
  * per owner directive (real photography only, no diffusion renders).
  *
- * DIVERSITY: search returns up to 6 results; the picked index rotates
- * deterministically per variationKey = (article, position) so posts and
+ * DIVERSITY: every search returns up to 15 results per source; the picked
+ * index rotates per variationKey = (article, position) so posts and
  * in-article slots never repeat the same photo while staying stable.
  */
 
@@ -164,20 +164,6 @@ async function searchPexelsCandidates(
   }
 }
 
-/**
- * Search Pexels for a photo matching the query. PRIMARY source.
- * Alt-texts are NSFW-screened; the picked index rotates per variationKey.
- */
-async function searchPexels(
-  query: string,
-  opts?: ImageSourceOptions,
-): Promise<SourcedImage> {
-  const candidates = await searchPexelsCandidates(query, opts);
-  if (candidates.length === 0) return null;
-  const picked = candidates[pickResultIndex(candidates.length, opts?.variationKey)];
-  return { url: picked.url, alt: picked.alt, credit: picked.credit };
-}
-
 /** Unsplash search-result photo shape (only the fields we consume). */
 type UnsplashPhoto = {
   alt_description?: string | null;
@@ -188,7 +174,7 @@ type UnsplashPhoto = {
   user?: { name?: string | null } | null;
 };
 
-/** All safe Unsplash results for a query (failover source). */
+/** All safe Unsplash results for a query (peer source). */
 async function searchUnsplashCandidates(
   query: string,
   opts?: ImageSourceOptions,
@@ -231,19 +217,6 @@ async function searchUnsplashCandidates(
   }
 }
 
-/**
- * Search Unsplash for a photo matching the query (failover source).
- */
-async function searchUnsplash(
-  query: string,
-  opts?: ImageSourceOptions,
-): Promise<SourcedImage> {
-  const candidates = await searchUnsplashCandidates(query, opts);
-  if (candidates.length === 0) return null;
-  const picked = candidates[pickResultIndex(candidates.length, opts?.variationKey)];
-  return { url: picked.url, alt: picked.alt, credit: picked.credit };
-}
-
 /** Pixabay search-result photo shape (only the fields we consume). */
 type PixabayPhoto = {
   tags?: string | null;
@@ -255,7 +228,7 @@ type PixabayPhoto = {
   imageHeight?: number;
 };
 
-/** All safe Pixabay results for a query (failover source; safesearch=true). */
+/** All safe Pixabay results for a query (peer source; safesearch=true). */
 async function searchPixabayCandidates(
   query: string,
   opts?: ImageSourceOptions,
@@ -295,48 +268,39 @@ async function searchPixabayCandidates(
   }
 }
 
-/**
- * Search Pixabay for a photo matching the query (failover source;
- * safesearch=true is enforced by their API).
- */
-async function searchPixabay(
-  query: string,
-  opts?: ImageSourceOptions,
-): Promise<SourcedImage> {
-  const candidates = await searchPixabayCandidates(query, opts);
-  if (candidates.length === 0) return null;
-  const picked = candidates[pickResultIndex(candidates.length, opts?.variationKey)];
-  return { url: picked.url, alt: picked.alt, credit: picked.credit };
-}
+// ─────────────────────────────────────────────────────────────────
+// The single-pick facade — ONE law for every consumer (FINAL-PHASE)
+// ─────────────────────────────────────────────────────────────────
 
 /**
- * Fetch a featured image for a blog article.
- * Pexels first (real photography, people OK / nudity never), then
- * Unsplash, then Pixabay.
+ * Fetch a featured image for a blog article — THE single-pick facade.
+ *
+ * FINAL-PHASE (2026-12-27): this function used to run its own sequential
+ * Pexels → Unsplash → Pixabay ladder — the measured bypass that kept
+ * every single-pick consumer (P3 min-fill, the editor suggest/swap
+ * flow, the missing-cover backfill, coach article materialization,
+ * recipes) on Pexels-only imagery even after the discovery engine went
+ * parallel. It now rides `fetchImageCandidates` — the SAME parallel
+ * round-robin three-source pool the discovery engine ranks against —
+ * so there is NO image fetch path in the codebase that queries the
+ * sources sequentially:
+ *   • all THREE configured sources are asked in parallel (≤3 free API
+ *     calls, the retired ladder already allowed 3),
+ *   • the pool is interleaved round-robin so no source monopolizes,
+ *   • the pick rotates per variationKey exactly as before,
+ *   • sanitizeImageQuery + alt-text screening run inside the pool build
+ *     (unchanged safety law),
+ *   • a missing key or failing source degrades fail-soft to the rest.
  */
 export async function fetchFeaturedImage(
   query: string,
   opts?: ImageSourceOptions,
 ): Promise<SourcedImage> {
   if (!query.trim()) return null;
-
-  // DEFENSIVE GATE: every source receives a sanitized query — NSFW vocab
-  // and negation constructions stripped; people words preserved (v3 law).
-  const { query: safeQuery } = sanitizeImageQuery(query);
-  if (!safeQuery) return null;
-
-  const sources = [
-    () => searchPexels(safeQuery, opts),
-    () => searchUnsplash(safeQuery, opts),
-    () => searchPixabay(safeQuery, opts),
-  ];
-
-  for (const source of sources) {
-    const result = await source();
-    if (result) return result;
-  }
-
-  return null;
+  const pool = await fetchImageCandidates(query, { ...opts, limit: 12 });
+  if (pool.length === 0) return null;
+  const picked = pool[pickResultIndex(pool.length, opts?.variationKey)];
+  return { url: picked.url, alt: picked.alt, credit: picked.credit };
 }
 
 /**
