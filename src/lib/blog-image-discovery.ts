@@ -203,15 +203,25 @@ export async function signatureImageUrl(
   return sig;
 }
 
-/** Smallest practical variant of a stock CDN URL for hashing (~96px). */
+/**
+ * Small CDN variant of a stock URL for fingerprinting.
+ * TRUE-VISUAL-DIVERSITY (2026-12-26 calibration fix): 160px, not the
+ * historic 96px. The family-relation thresholds (pHash ≤ 10/14 bits +
+ * palette ≥ 0.62/0.72) were VALIDATED against the live production
+ * clusters at 160px; at 96px the extra smoothing pushed real
+ * same-session/same-scene pairs (the fork×4 / adjacent-id classes)
+ * below the family thresholds — the live repair channel saw 6 families
+ * where the 160px audit saw 12. Still a tiny download (~5 KB), capped,
+ * cached — the dHash-era cost law is unchanged.
+ */
 export function thumbnailUrl(url: string): string {
   try {
     const u = new URL(url);
     if (u.hostname.endsWith("images.pexels.com")) {
-      return `${u.origin}${u.pathname}?auto=compress&cs=tinysrgb&w=96`;
+      return `${u.origin}${u.pathname}?auto=compress&cs=tinysrgb&w=160`;
     }
     if (u.hostname.endsWith("images.unsplash.com")) {
-      u.searchParams.set("w", "96");
+      u.searchParams.set("w", "160");
       return u.toString();
     }
     return url;

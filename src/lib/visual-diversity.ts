@@ -179,7 +179,13 @@ export function computeVisualSignature(
     }
     const low: number[] = [];
     for (let u = 0; u < 8; u += 1) for (let v = 0; v < 8; v += 1) low.push(dct2[u * G + v]);
-    const ac = low.slice(1);
+    // Median over the 7×7 AC sub-block (first row AND first column
+    // excluded) — the exact basis the production-validated thresholds
+    // were calibrated on (the 2026-12-27 live audit); a median over the
+    // full-minus-DC block shifts the bit pattern and hides the
+    // same-session/same-scene families.
+    const ac: number[] = [];
+    for (let u = 1; u < 8; u += 1) for (let v = 1; v < 8; v += 1) ac.push(dct2[u * G + v]);
     ac.sort((x, y) => x - y);
     const med = ac[Math.floor(ac.length / 2)];
     const pbits = low.map((x) => (x > med ? 1 : 0));
@@ -258,6 +264,18 @@ export const FAMILY_PHASH_LOOSE = 14; // pHash — same visual formula
 export const FAMILY_PALETTE_STRICT = 0.62;
 export const FAMILY_PALETTE_LOOSE = 0.72;
 export const FAMILY_AHASH_BITS = 8;
+/** TRUE-VISUAL-DIVERSITY formula arm — calibrated 2026-12-26 on the FULL
+ *  live corpus (156 covers, 12,046 distinct pairs, 44 audit-verified
+ *  family pairs): same-CONCEPT shots (fork+measuring-tape ×4, the
+ *  white-studio stock formulas) are structurally DIFFERENT (dHash
+ *  p50=30, pHash p50=30 across true family pairs — the structural
+ *  arms cannot see them) but share the palette almost exactly
+ *  (ci ≥ 0.93 on 0.1% of distinct pairs only). This arm is what makes
+ *  the engine catch the class the owner actually reported. */
+export const FAMILY_FORMULA_PALETTE = 0.93;
+/** Soft "samey look" threshold (palette-only, penalty not quota):
+ *  ≈ p99 of the distinct-pair distribution. */
+export const SIMILAR_PALETTE = 0.85;
 
 /**
  * Classify the relation of two images by multi-signature distance.
@@ -275,10 +293,18 @@ export function classifyVisualRelation(
   const ph = signatureHamming(a.phash, b.phash);
   const ah = signatureHamming(a.ahash, b.ahash);
   const ci = paletteIntersection(a.colorSig, b.colorSig);
+  // structural arms — same scene/same crop family
   if (ph <= FAMILY_PHASH_STRICT && ci >= FAMILY_PALETTE_STRICT) return "family";
   if (ph <= FAMILY_PHASH_LOOSE && ci >= FAMILY_PALETTE_LOOSE) return "family";
   if (ah <= FAMILY_AHASH_BITS && ci >= 0.7) return "family";
   if (ph <= 12 && ci >= 0.8) return "family";
+  // formula arm (calibrated on the live corpus) — same visual CONCEPT
+  // across structurally different shots: the fork×4 / white-studio
+  // formula class. Palette intersection alone, at 0.1% distinct-pair
+  // false-positive rate.
+  if (ci >= FAMILY_FORMULA_PALETTE) return "family";
+  // soft "samey look" — a penalty signal, never a quota rejection
+  if (ci >= SIMILAR_PALETTE) return "similar";
   if (ph <= FAMILY_PHASH_STRICT + 6 && ci >= FAMILY_PALETTE_LOOSE) return "similar";
   return null;
 }

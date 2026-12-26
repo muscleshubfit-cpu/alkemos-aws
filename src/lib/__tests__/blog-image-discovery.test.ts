@@ -5,7 +5,7 @@ import jpeg from "jpeg-js";
  * BLOG-DIVERSITY-ENGINE (owner order 2026-11-13 §2) — the V2 image
  * discovery battery. The dHash visual-inspection core is tested against
  * REAL JPEG bytes (synthetic images encoded with jpeg-js, embedded as
- * data: URLs — the production fetch path downloads 96px CDN variants;
+ * data: URLs — the production fetch path downloads 160px CDN variants;
  * data URLs exercise the identical decode→grayscale→dHash pipeline
  * without network), and the orchestrator is tested end-to-end with the
  * stock-source fetch and the AI router mocked — proving the multi-query
@@ -162,13 +162,16 @@ describe("dHash — decode → grayscale → 64-bit difference hash", () => {
 });
 
 describe("thumbnailUrl — smallest CDN variant per stock source", () => {
-  it("pexels → 96px compressed variant", () => {
+  // TRUE-VISUAL-DIVERSITY calibration: 160px — the family thresholds
+  // were validated on the live production clusters at this resolution
+  // (96px smoothed same-session pairs below the family thresholds).
+  it("pexels → 160px compressed variant", () => {
     expect(thumbnailUrl("https://images.pexels.com/photos/1.jpeg?a=b")).toBe(
-      "https://images.pexels.com/photos/1.jpeg?auto=compress&cs=tinysrgb&w=96",
+      "https://images.pexels.com/photos/1.jpeg?auto=compress&cs=tinysrgb&w=160",
     );
   });
-  it("unsplash → w=96", () => {
-    expect(thumbnailUrl("https://images.unsplash.com/photo-x?w=1200")).toContain("w=96");
+  it("unsplash → w=160", () => {
+    expect(thumbnailUrl("https://images.unsplash.com/photo-x?w=1200")).toContain("w=160");
   });
   it("unknown host → unchanged (hash the original)", () => {
     expect(thumbnailUrl("https://cdn.example.com/img.jpg")).toBe("https://cdn.example.com/img.jpg");

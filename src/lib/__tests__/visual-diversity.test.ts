@@ -221,9 +221,16 @@ describe("isSameSession — adjacent stock ids by the same creator", () => {
  * 4) Clustering — average linkage, NO single-link chaining
  * ───────────────────────────────────────────────────────────────── */
 
-/** A crafted signature with controlled bit-distances (see block docs). */
-function crafted(ph: string, dh: string, ah: string, colorSig?: string): VisualSignature {
-  return { dhash: dh, ahash: ah, phash: ph, colorSig: colorSig ?? "04".repeat(64) };
+/** A crafted signature with controlled bit-distances (see block docs).
+ *  The colorSig spreads weight evenly over the given bins — partial
+ *  overlap keeps the STRUCTURAL arms in play (they require ci ≥ 0.62)
+ *  while staying below the palette-only formula/similar arms, so the
+ *  phash geometry is exactly what drives these fixtures. */
+function crafted(ph: string, dh: string, ah: string, bins: number[]): VisualSignature {
+  const per = Math.round(255 / bins.length);
+  const arr: string[] = [];
+  for (let i = 0; i < 64; i += 1) arr.push(bins.includes(i) ? per.toString(16).padStart(2, "0") : "00");
+  return { dhash: dh, ahash: ah, phash: ph, colorSig: arr.join("") };
 }
 /** Flip the `count` bits starting at position `from` (disjoint regions
  *  keep pairwise distances exact and independent). */
@@ -237,20 +244,23 @@ function flipRange(s: string, from: number, count: number): string {
 const BASE_PH = "0".repeat(64);
 const BASE_DH = "0".repeat(64);
 const BASE_AH = "1".repeat(64);
-// X = base; Y = X with region-A flips; Z = Y with region-B flips:
-//   X~Y: dh=12 ph=8  → family (dHash NOT near-dup, pHash+palette close)
-//   Y~Z: dh=12 ph=8  → family
-//   X~Z: dh=24 ph=18 → unrelated (no family arm, no similar arm)
-const X_SIG = crafted(BASE_PH, BASE_DH, BASE_AH);
+// X = base; Y = X with region-A flips; Z = Y with region-B flips;
+// palettes overlap 75% for the adjacent pairs, 50% for X~Z:
+//   X~Y: dh=12 ph=8, ci=.75  → family (structural arm)
+//   Y~Z: dh=12 ph=8, ci=.75  → family (structural arm)
+//   X~Z: dh=24 ph=18, ci=.5  → unrelated (no family arm, no similar arm)
+const X_SIG = crafted(BASE_PH, BASE_DH, BASE_AH, [0, 1, 2, 3]);
 const Y_SIG = crafted(
   flipRange(BASE_PH, 0, 8),
   flipRange(BASE_DH, 0, 12),
   flipRange(BASE_AH, 0, 16),
+  [1, 2, 3, 4],
 );
 const Z_SIG = crafted(
   flipRange(flipRange(BASE_PH, 0, 8), 20, 10),
   flipRange(flipRange(BASE_DH, 0, 12), 12, 12),
   flipRange(flipRange(BASE_AH, 0, 16), 16, 16),
+  [2, 3, 4, 5],
 );
 
 describe("clusterVisualFamilies — visual families without chaining", () => {
