@@ -62,7 +62,7 @@ const AR_NSFW_RE =
  * screen. Published legacy images are untouched.
  */
 const FEMALE_TOKENS_LATIN =
-  /\b(?:women|woman|girls?|females?|lad(?:y|ies)|girlfriends?|mothers?|wife|wives|feminine|sportswom[ae]n|businesswom[ae]n|womens)\b/gi;
+  /\b(?:women|woman|girls?|females?|lad(?:y|ies)|girlfriends?|mothers?|wife|wives|feminine|sportswom[ae]n|businesswom[ae]n|womens|couple|couple's|couples|couplehood)\b/gi;
 
 /** Arabic female-subject words (prefix/suffix tolerant; المرأة/امرأة/
  * مراه variants cover the definite article forms). */

@@ -9,6 +9,7 @@ import {
   sanitizeImageQuery,
   hasNsfwVocabulary,
   hasImmodestSignal,
+  hasFemaleSubjectSignal,
   hashKey,
   pickResultIndex,
   isExcludedImageUrl,
@@ -35,6 +36,19 @@ describe("image-safety v3 — query sanitizer (people OK / NSFW never)", () => {
     expect(query).not.toMatch(/wom/i);
     expect(query).toMatch(/pushups/i);
     expect(query).toMatch(/gym/i);
+  });
+
+  it("v→173 (2026-12-26): COUPLE wording is female-subject too — stripped from queries and rejected in alts", () => {
+    // A stock "couple exercising" photo carries a woman in virtually
+    // every case — the 173 screen closes the gap caught by the live
+    // remediation DRY run (a "Happy couple exercising" candidate was
+    // about to take a cover).
+    const { query } = sanitizeImageQuery("happy couple exercising at home");
+    expect(query).not.toMatch(/couple/i);
+    expect(query).toMatch(/exercising/i);
+    expect(hasFemaleSubjectSignal("Happy couple exercising at home with dumbbells")).toBe(true);
+    expect(hasFemaleSubjectSignal("couple's home workout session")).toBe(true);
+    expect(hasFemaleSubjectSignal("Adult male athlete training alone in a gym")).toBe(false);
   });
 
   it("strips NSFW vocabulary from queries", () => {
