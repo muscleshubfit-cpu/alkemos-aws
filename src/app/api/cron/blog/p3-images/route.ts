@@ -6,6 +6,7 @@ import {
   type SourcedImage,
 } from "@/lib/blog-images";
 import { selectImagesWithDiscovery } from "@/lib/blog-image-discovery";
+import { getGlobalImageMemory, registerImageUsage } from "@/lib/image-asset-system";
 import { verifyCronAuth } from "@/lib/cron-auth";
 import { cronBlogQueueQuerySchema } from "@/lib/validation/schemas";
 import { sanitizeImageQuery } from "@/lib/image-safety";
@@ -79,6 +80,21 @@ async function sourceImagesV2(
   // legacy memory saw covers only — a repeated scene could re-enter
   // through a body slot). Degrades to [] on any failure.
   const recentUrls = await getRecentImageUrls(30, 10);
+  // UNIFIED-IMAGE-ASSET-SYSTEM (0151): the GLOBAL registry memory —
+  // every canonical URL + dHash ever registered. Merged with the
+  // sliding window the exclusion becomes the FULL publishing history
+  // (measured gap: photos used >30 articles ago re-entered freely;
+  // concurrent rows never saw each other). Fail-soft by law — a
+  // registry hiccup degrades to the legacy window, never blocks P3.
+  const globalMemory = await getGlobalImageMemory({
+    urls: recentUrls,
+    hashes: {},
+    fromRegistry: false,
+  });
+  const mergedExclusion = Array.from(
+    new Set([...recentUrls, ...globalMemory.urls]),
+  );
+  const registryHashes = Object.values(globalMemory.hashes);
   let images: Array<NonNullable<SourcedImage>> = [];
   let diagnostics: Record<string, unknown> = {};
   try {
@@ -91,8 +107,9 @@ async function sourceImagesV2(
       sections: ctx.sections,
       imagePlanSubjects: plan.map((p) => p.subject),
       pairId: ctx.pairId ?? null,
-      excludeUrls: recentUrls,
+      excludeUrls: mergedExclusion,
       recentImageUrls: recentUrls,
+      knownHashes: registryHashes,
       minImages: MIN_IMAGES,
       maxImages: MAX_IMAGES,
     });
@@ -125,6 +142,18 @@ async function sourceImagesV2(
       }
     }
     diagnostics.legacyFill = legacy.length;
+  }
+  // UNIFIED-IMAGE-ASSET-SYSTEM (0151): the LEGACY-fill images register
+  // here too (the V2 picks already registered inside the discovery
+  // module) — every image that enters a bundle lands in the ledger.
+  for (const img of images) {
+    if (!img.url) continue;
+    registerImageUsage({
+      url: img.url,
+      alt: img.alt,
+      credit: img.credit,
+      family: "blog",
+    }).catch(() => undefined);
   }
   return { images: images.slice(0, MAX_IMAGES), diagnostics };
 }

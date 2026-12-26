@@ -1,0 +1,484 @@
+#!/usr/bin/env node
+/**
+ * scripts/blog-runner/unified-image-remediation.mts
+ *
+ * UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26) — the remediation channel for
+ * the measured published-image duplication debt. The live audit this
+ * system was built from (2026-12-26, measured from production):
+ *
+ *   • 165 published blog articles share 128 unique cover photos — 25
+ *     TRUE cross-article duplicate groups (worst: one photo on 5
+ *     unrelated articles; a "training shoes + mat" photo on 4
+ *     supplement articles — also the semantic-irrelevance class).
+ *   • Recipe og:image declared the raw 1200×627 CDN default while the
+ *     blog declared a sized 1200×630 crop — the unjustified dimension
+ *     drift between sections (fixed in code by buildPlatformAssets; this
+ *     script does NOT touch recipe rows).
+ *
+ * TWO PHASES (both idempotent, re-runnable, DRY_RUN=1 default):
+ *
+ *   PHASE A — REGISTRY BACKFILL: every image usage currently live in
+ *   production is registered in image_asset_registry (0151) so the
+ *   GLOBAL dedup memory starts from the FULL current state, not from
+ *   the moment the system deployed:
+ *     - every published blog_posts row's featured_image (family blog)
+ *     - every markdown body image of those rows (family blog)
+ *     - every published recipes row's image_url (family recipe)
+ *   Each sighting = one register_image_usage RPC call → usage_count
+ *   ends up equal to the REAL number of usages. dHash computed by the
+ *   same dHash pipeline the P3 discovery uses (96px CDN thumb).
+ *
+ *   PHASE B — DUPLICATE-COVER REPAIR: for every duplicate cover group,
+ *   the EARLIEST published article keeps the photo (its SEO history is
+ *   the oldest); every LATER article gets a NEW topical cover sourced
+ *   through the full unified safety pipeline:
+ *     - query built from the article's own title/focus_keyword (AR
+ *       translated through the deterministic AR→EN vocabulary),
+ *     - sanitizeImageQuery + the altTextUnsafe modesty screens (the
+ *       image-safety choke point — unchanged law),
+ *     - the cover RELEVANCE FLOOR (passesCoverRelevanceFloor — the
+ *       candidate's alt must share the query's subject),
+ *     - exclusion of EVERY known URL (the backfilled registry + all
+ *       current covers + this run's picks — global, not a window),
+ *     - writes ONLY featured_image + updated_at (honest lastmod for a
+ *       visible change — the 594/598 channel law). slug/title/content/
+ *     links/faq/meta/is_published: NEVER touched.
+ *   Pairs (linked_post_id twins sharing a cover BY DESIGN — the pair
+ *   cover law) are detected and EXCLUDED from repair: a deliberate
+ *   share is not a defect. Only true cross-article duplicates repair.
+ *
+ * CHANNEL LAW (the published-quality-repair precedent):
+ *   - DRY_RUN=1 (default) reports the plan, zero writes.
+ *   - Per-article refusal: an article with NO safe relevant candidate
+ *     is SKIPPED honestly (reported), never forced with a random photo
+ *     (the owner's «لا تستبدل الصور بصور عشوائية» law).
+ *   - Idempotent: re-runs converge (a no-longer-duplicated row skips;
+ *     the registry backfill just bumps honest usage counts).
+ *   - After APPLY, call /api/cron/blog/flush-cache?slug=…&language=…
+ *     per repaired row (CRON_SECRET) so the reader-visible page and the
+ *     og:image update for the visitor (the 2026-12-26 cache-layer law:
+ *     a purge success is not the proof — a live read is).
+ *
+ * ENV: NEXT_PUBLIC_SUPABASE_URL · SUPABASE_SERVICE_ROLE_KEY ·
+ *      PEXELS_API_KEY (fail-fast without it — the IMAGE SOURCE LAW) ·
+ *      optional SITE_URL + CRON_SECRET (post-apply flush; absent = the
+ *      flush step self-heals within TTL and is reported skipped).
+ *
+ * EXIT: 0 ok · 1 at least one failure · 2 misconfig.
+ *
+ * Usage:
+ *   DRY_RUN=1 bun|tsx scripts/blog-runner/unified-image-remediation.mts
+ */
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { fetchImageCandidates } from "../../src/lib/blog-images";
+import {
+  hashImageUrl,
+  translateArabicToImageEnglish,
+  hammingDistance,
+  NEAR_DUPLICATE_BITS,
+} from "../../src/lib/blog-image-discovery";
+import {
+  sanitizeImageQuery,
+  hasNsfwVocabulary,
+  hasImmodestSignal,
+  hasFemaleSubjectSignal,
+  normalizeImageUrlForCompare,
+} from "../../src/lib/image-safety";
+import {
+  buildPlatformAssets,
+  extractPhotoId,
+  extractSourceHost,
+  imageAltRelevance,
+  MIN_COVER_RELEVANCE,
+} from "../../src/lib/image-asset-system";
+
+const DRY_RUN = process.env.DRY_RUN !== "0";
+const SUPABASE_URL =
+  process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const PEXELS_KEY = process.env.PEXELS_API_KEY || "";
+const SITE_URL = process.env.SITE_URL || "https://alkemos.com";
+const CRON_SECRET = process.env.CRON_SECRET || "";
+
+if (!SUPABASE_URL || !SERVICE_KEY) {
+  console.error("[unified-image-remediation] missing env: NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
+  process.exit(2);
+}
+
+type BlogRow = {
+  id: string;
+  slug: string;
+  language: "en" | "ar";
+  title: string;
+  focus_keyword: string | null;
+  category: string;
+  featured_image: string | null;
+  published_at: string | null;
+  linked_post_id: string | null;
+  content: string;
+};
+
+const supabase: SupabaseClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+/* ── honest counters ── */
+let failures = 0;
+let backfilledBlog = 0;
+let backfilledRecipes = 0;
+let groupsDetected = 0;
+let repairPlanned = 0;
+let repairSkippedNoCandidate = 0;
+let repairApplied = 0;
+let flushesOk = 0;
+let flushesSkipped = 0;
+
+const log = (m: string) => console.log(`[unified-image-remediation] ${m}`);
+const warn = (m: string) => console.warn(`[unified-image-remediation] ${m}`);
+
+/* ═══════════════════ PHASE A — registry backfill ═══════════════════ */
+
+/** Every markdown body image URL of a post (the getRecentImageUrls regex). */
+function bodyImageUrls(content: string): string[] {
+  const out: string[] = [];
+  const re = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)[^)]*\)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(content || "")) !== null) out.push(m[1]);
+  return out;
+}
+
+/** Register one sighting (best-effort per row; a failure is a failure). */
+async function registerSighting(
+  url: string,
+  family: "blog" | "recipe",
+  alt?: string | null,
+): Promise<boolean> {
+  const normalized = normalizeImageUrlForCompare(url) || "";
+  if (!normalized) return false;
+  const dhash = await hashImageUrl(url);
+  const { error } = await supabase.rpc("register_image_usage", {
+    p_normalized_url: normalized,
+    p_alt: alt ?? null,
+    p_credit: null,
+    p_source_host: extractSourceHost(url),
+    p_photo_id: extractPhotoId(url),
+    p_dhash: dhash,
+    p_width: null,
+    p_height: null,
+    p_family: family,
+  });
+  if (error) {
+    warn(`registry write failed for ${normalized.slice(0, 70)}: ${error.message}`);
+    return false;
+  }
+  return true;
+}
+
+async function phaseBackfill(): Promise<void> {
+  log(`PHASE A — registry backfill ${DRY_RUN ? "(DRY RUN)" : "(APPLY)"}`);
+  // A1: blog posts — featured + body images.
+  const { data: posts, error: postsErr } = await supabase
+    .from("blog_posts")
+    .select("id, slug, language, title, featured_image, cover_alt, content, is_published")
+    .eq("is_published", true)
+    .order("published_at", { ascending: true })
+    .limit(500);
+  if (postsErr || !posts) {
+    warn(`blog_posts read failed: ${postsErr?.message ?? "no data"}`);
+    failures += 1;
+    return;
+  }
+  log(`published blog rows: ${posts.length}`);
+  for (const p of posts as (BlogRow & { cover_alt: string | null })[]) {
+    if (!DRY_RUN) {
+      if (p.featured_image && (await registerSighting(p.featured_image, "blog", p.cover_alt))) {
+        backfilledBlog += 1;
+      }
+      for (const u of bodyImageUrls(p.content)) {
+        await registerSighting(u, "blog");
+        backfilledBlog += 1;
+      }
+    } else {
+      if (p.featured_image) backfilledBlog += 1;
+      backfilledBlog += bodyImageUrls(p.content).length;
+    }
+  }
+  // A2: recipes — the master image per published pair.
+  const { data: recipes, error: recErr } = await supabase
+    .from("recipes")
+    .select("pair_slug, image_url, image_alt_en, status")
+    .eq("status", "published")
+    .limit(200);
+  if (recErr || !recipes) {
+    warn(`recipes read failed: ${recErr?.message ?? "no data"}`);
+    failures += 1;
+    return;
+  }
+  for (const r of recipes as Array<{ pair_slug: string; image_url: string | null; image_alt_en: string | null }>) {
+    if (!r.image_url) continue;
+    if (!DRY_RUN) {
+      if (await registerSighting(r.image_url, "recipe", r.image_alt_en)) {
+        backfilledRecipes += 1;
+      }
+    } else {
+      backfilledRecipes += 1;
+    }
+  }
+  log(`backfill sightings: blog=${backfilledBlog} recipes=${backfilledRecipes}`);
+}
+
+/* ═══════════════ PHASE B — duplicate-cover repair ═══════════════ */
+
+/** The article's own topical EN search query (deterministic, no model). */
+function coverQueryFor(row: {
+  language: "en" | "ar";
+  title: string;
+  focus_keyword: string | null;
+}): string {
+  const concat = `${row.title} ${row.focus_keyword ?? ""}`;
+  if (row.language === "ar") {
+    const en = translateArabicToImageEnglish(concat).slice(0, 3);
+    if (en.length > 0) return en.join(" ");
+    return "fitness gym equipment";
+  }
+  const stop = new Set([
+    "the", "a", "an", "of", "to", "for", "in", "on", "at", "and", "or",
+    "how", "what", "why", "best", "your", "with", "vs", "is", "are",
+    "do", "does", "guide", "complete", "ultimate",
+  ]);
+  const words = concat
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !stop.has(w) && !/^\d+$/.test(w));
+  const uniq = [...new Set(words)].slice(0, 3);
+  return uniq.length > 0 ? uniq.join(" ") : "fitness gym equipment";
+}
+
+const altUnsafe = (alt: string | null | undefined): boolean =>
+  !alt
+    ? false
+    : hasNsfwVocabulary(alt) || hasImmodestSignal(alt) || hasFemaleSubjectSignal(alt);
+
+/** Pick a NEW cover for one article through the full unified pipeline. */
+async function pickReplacementCover(
+  row: BlogRow,
+  excludeUrls: Set<string>,
+  knownHashes: Array<{ hash: string; url: string }>,
+): Promise<{ url: string; alt: string } | null> {
+  const rawQueries = [coverQueryFor(row), row.focus_keyword || ""]
+    .map((q) => sanitizeImageQuery(q).query)
+    .filter((q) => q.split(/\s+/).length >= 2);
+  for (const q of rawQueries.slice(0, 2)) {
+    const candidates = await fetchImageCandidates(q, {
+      variationKey: `remediate-${row.slug}`,
+      excludeUrls: Array.from(excludeUrls),
+      limit: 12,
+    });
+    if (candidates.length === 0) continue;
+    // relevance-ordered: the floor first (cover law), then token overlap.
+    const hashed = new Map<string, string | null>();
+    for (const c of candidates.slice(0, 8)) {
+      hashed.set(c.url, await hashImageUrl(c.url));
+    }
+    const safe = candidates
+      .filter((c) => !altUnsafe(c.alt) && !excludeUrls.has(normalizeImageUrlForCompare(c.url)))
+      .map((c) => ({ c, rel: imageAltRelevance(q, c.alt) }))
+      .sort((a, b) => b.rel - a.rel);
+    // 1st pass: relevance floor + no near-duplicate against history.
+    for (const { c, rel } of safe) {
+      if (rel < MIN_COVER_RELEVANCE) break; // sorted — nothing better below
+      const h = hashed.get(c.url) ?? null;
+      const nearDup = h
+        ? knownHashes.some((k) => hammingDistance(h, k.hash) < NEAR_DUPLICATE_BITS)
+        : false;
+      if (nearDup) continue;
+      return { url: c.url, alt: c.alt || q };
+    }
+    // 2nd pass: floor-passing only (near-dup tolerated vs starving).
+    const floorPassing = safe.filter((s) => s.rel >= MIN_COVER_RELEVANCE);
+    if (floorPassing.length > 0) {
+      const c = floorPassing[0].c;
+      return { url: c.url, alt: c.alt || q };
+    }
+  }
+  return null;
+}
+
+async function flushCache(slug: string, language: string): Promise<boolean> {
+  if (!CRON_SECRET) {
+    flushesSkipped += 1;
+    return false;
+  }
+  try {
+    const res = await fetch(
+      `${SITE_URL}/api/cron/blog/flush-cache?slug=${encodeURIComponent(slug)}&language=${language}`,
+      { headers: { Authorization: `Bearer ${CRON_SECRET}` }, signal: AbortSignal.timeout(20_000) },
+    );
+    if (res.ok) {
+      flushesOk += 1;
+      return true;
+    }
+    warn(`flush-cache ${language}/${slug} → HTTP ${res.status}`);
+    flushesSkipped += 1;
+    return false;
+  } catch (e) {
+    warn(`flush-cache ${language}/${slug} failed: ${e instanceof Error ? e.message : e}`);
+    flushesSkipped += 1;
+    return false;
+  }
+}
+
+async function phaseDedupRepair(): Promise<void> {
+  log(`PHASE B — duplicate-cover repair ${DRY_RUN ? "(DRY RUN)" : "(APPLY)"}`);
+  if (!PEXELS_KEY && !DRY_RUN) {
+    // Fail fast per the IMAGE SOURCE LAW — never silently randomize.
+    warn("PEXELS_API_KEY missing — repair cannot source real photos (exit)");
+    process.exit(2);
+  }
+  const { data: posts, error } = await supabase
+    .from("blog_posts")
+    .select("id, slug, language, title, focus_keyword, category, featured_image, published_at, linked_post_id, content")
+    .eq("is_published", true)
+    .order("published_at", { ascending: true })
+    .limit(500);
+  if (error || !posts) {
+    warn(`blog_posts read failed: ${error?.message ?? "no data"}`);
+    failures += 1;
+    return;
+  }
+  const rows = posts as BlogRow[];
+
+  // Group by normalized cover URL; map pair twins so deliberate cover
+  // shares between linked twins are NOT treated as defects.
+  const byUrl = new Map<string, BlogRow[]>();
+  for (const r of rows) {
+    const key = normalizeImageUrlForCompare(r.featured_image || "");
+    if (!key) continue;
+    if (!byUrl.has(key)) byUrl.set(key, []);
+    byUrl.get(key)!.push(r);
+  }
+  const partnerIds = new Set<string>();
+  for (const r of rows) {
+    if (r.linked_post_id) {
+      partnerIds.add(r.id);
+      const twin = rows.find((x) => x.id === r.linked_post_id);
+      if (twin) partnerIds.add(twin.id);
+    }
+  }
+
+  // Global exclusion = every live cover + every body image (post-repair
+  // state must not introduce NEW duplicates against ANY live usage).
+  const excludeUrls = new Set<string>();
+  const knownHashes: Array<{ hash: string; url: string }> = [];
+  for (const r of rows) {
+    const key = normalizeImageUrlForCompare(r.featured_image || "");
+    if (key) excludeUrls.add(key);
+    for (const u of bodyImageUrls(r.content)) {
+      const k = normalizeImageUrlForCompare(u);
+      if (k) excludeUrls.add(k);
+    }
+  }
+
+  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string }> = [];
+  for (const [key, group] of byUrl) {
+    // pair twins inside one group are ONE deliberate usage cluster —
+    // count them as a single "keeper" cluster, not duplicates.
+    const clusters: BlogRow[][] = [];
+    for (const r of group) {
+      const cluster = clusters.find((c) =>
+        c.some((x) => x.linked_post_id === r.id || r.linked_post_id === x.id),
+      );
+      if (cluster) cluster.push(r);
+      else clusters.push([r]);
+    }
+    if (clusters.length < 2) continue; // one cluster = one deliberate usage
+    groupsDetected += 1;
+    // keeper = the cluster whose EARLIEST publish date is oldest.
+    clusters.sort((a, b) =>
+      String(a[0].published_at ?? "").localeCompare(String(b[0].published_at ?? "")),
+    );
+    const [keeper, ...loserClusters] = clusters;
+    log(
+      `duplicate group ${key.split("/").pop()} — keeper ${keeper[0].language}/${keeper[0].slug} ` +
+        `(${group.length} rows / ${clusters.length} clusters)`,
+    );
+    for (const cluster of loserClusters) {
+      for (const r of cluster) {
+        const pick = await pickReplacementCover(r, excludeUrls, knownHashes);
+        if (!pick) {
+          repairSkippedNoCandidate += 1;
+          warn(`NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly (not forced)`);
+          continue;
+        }
+        repairPlanned += 1;
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
+        const k = normalizeImageUrlForCompare(pick.url);
+        if (k) excludeUrls.add(k);
+        const h = await hashImageUrl(pick.url);
+        if (h) knownHashes.push({ hash: h, url: pick.url });
+        log(
+          `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
+        );
+      }
+    }
+  }
+  log(
+    `groups=${groupsDetected} planned=${repairPlanned} skipped=${repairSkippedNoCandidate}`,
+  );
+
+  if (DRY_RUN) {
+    log("DRY RUN — zero writes (re-run with DRY_RUN=0 to apply)");
+    return;
+  }
+
+  // APPLY — one write per repaired row: featured_image + updated_at only.
+  for (const rp of repairs) {
+    const { error: updErr } = await supabase
+      .from("blog_posts")
+      .update({
+        featured_image: rp.newUrl,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", rp.row.id)
+      .eq("featured_image", rp.oldUrl); // exact-value guard: refuse a row that moved under us
+    if (updErr) {
+      failures += 1;
+      warn(`APPLY failed ${rp.row.language}/${rp.row.slug}: ${updErr.message}`);
+      continue;
+    }
+    repairApplied += 1;
+    await registerSighting(rp.newUrl, "blog", rp.row.title);
+    await flushCache(rp.row.slug, rp.row.language);
+  }
+  log(`applied=${repairApplied}/${repairPlanned} flushOk=${flushesOk} flushSkipped=${flushesSkipped}`);
+}
+
+/* ── main ── */
+(async () => {
+  try {
+    // sanity: the registry table must exist before ANY phase runs.
+    const { error: probe } = await supabase
+      .from("image_asset_registry")
+      .select("normalized_url")
+      .limit(1);
+    if (error) {
+      console.error(
+        `[unified-image-remediation] image_asset_registry unavailable — apply migration 0151 first: ${error.message}`,
+      );
+      process.exit(2);
+    }
+    await phaseBackfill();
+    await phaseDedupRepair();
+    const rc = failures > 0 ? 1 : 0;
+    log(
+      `DONE rc=${rc} — backfill(blog=${backfilledBlog} recipes=${backfilledRecipes}) ` +
+        `groups=${groupsDetected} planned=${repairPlanned} applied=${repairApplied} ` +
+        `skippedNoCandidate=${repairSkippedNoCandidate} failures=${failures}`,
+    );
+    process.exit(rc);
+  } catch (e) {
+    console.error("[unified-image-remediation] FATAL:", e instanceof Error ? e.message : e);
+    process.exit(1);
+  }
+})();

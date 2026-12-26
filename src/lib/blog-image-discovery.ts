@@ -62,6 +62,10 @@ import {
 } from "@/lib/blog-semantic";
 import { fetchImageCandidates, type ImageCandidate } from "@/lib/blog-images";
 import { findRecentPairRows } from "@/lib/blog-queue";
+import {
+  passesCoverRelevanceFloor,
+  registerImageUsage,
+} from "@/lib/image-asset-system";
 
 // ─────────────────────────────────────────────────────────────────
 // Perceptual hashing (dHash 64-bit) — the REAL visual inspection
@@ -649,6 +653,11 @@ export async function selectImagesWithDiscovery(input: {
   recentImageUrls: string[];
   minImages: number;
   maxImages: number;
+  /** UNIFIED-IMAGE-ASSET-SYSTEM (0151): dHashes already known to the
+   *  GLOBAL registry — they join the visual-dedup memory WITHOUT any
+   *  thumbnail download (the registry pre-computed them). Optional and
+   *  backwards-compatible: absent = the historic 30-URL behavior. */
+  knownHashes?: string[];
 }): Promise<ImageDiscoveryResult> {
   const slots = Math.max(3, Math.min(input.maxImages, 5));
   const diagnostics: ImageDiscoveryResult["diagnostics"] = {
@@ -685,8 +694,10 @@ export async function selectImagesWithDiscovery(input: {
   diagnostics.briefSource = brief.source;
   diagnostics.visualDescription = brief.visualDescription;
 
-  // 2) Fingerprints of everything recently used (featured + body images).
-  const recentHashes: string[] = [];
+  // 2) Fingerprints of everything recently used (featured + body images)
+  //    PLUS the GLOBAL registry's stored dHashes (0151) — the visual-dedup
+  //    memory now covers the FULL publishing history, not a 30-post window.
+  const recentHashes: string[] = [...(input.knownHashes ?? [])];
   for (const url of input.recentImageUrls.slice(0, 30)) {
     const h = await hashImageUrl(url);
     if (h) {
@@ -736,8 +747,24 @@ export async function selectImagesWithDiscovery(input: {
         hashes,
       );
       rejectedNearDup = ranked.filter((r) => r.rejected === "near-duplicate").length;
-      const best = ranked.find((r) => !r.rejected && r.candidate.url);
-      if (best && best.score > 0) {
+      // UNIFIED-IMAGE-ASSET-SYSTEM (0151) — the COVER RELEVANCE FLOOR:
+      // the slot-0 pick (the featured/og cover, when no twin cover was
+      // adopted) must be topically CONNECTED to its query — a candidate
+      // whose alt shares zero meaningful tokens with the query is
+      // demoted behind the relevance-passing ones (measured failure
+      // class: "training shoes beside a mat" on four supplement
+      // articles). Soft floor: when NOTHING passes, the historic best
+      // pick stands — the pipeline never starves on the floor.
+      const isCoverSlot = picked.length === 0 && !diagnostics.twinCoverAdopted;
+      const unrejected = ranked.filter((r) => !r.rejected && r.candidate.url && r.score > 0);
+      let best = unrejected[0];
+      if (isCoverSlot) {
+        const relevancePassing = unrejected.filter((r) =>
+          passesCoverRelevanceFloor(rawQuery, r.candidate.alt),
+        );
+        if (relevancePassing.length > 0) best = relevancePassing[0];
+      }
+      if (best) {
         chosen = {
           url: best.candidate.url,
           alt: best.candidate.alt || rawQuery,
@@ -808,6 +835,22 @@ export async function selectImagesWithDiscovery(input: {
       });
       if (img) picked.push(img);
     }
+  }
+
+  // 5) UNIFIED-IMAGE-ASSET-SYSTEM (0151) — register every picked image
+  //    in the GLOBAL ledger at SELECTION time (before publish). This is
+  //    what closes the concurrent-sourcing race: the second of two rows
+  //    sourcing in the same hour sees the first row's picks. Best-effort
+  //    by law — a registry hiccup NEVER fails the images_done step.
+  for (const p of picked) {
+    const h = diagnostics.hashes[p.url.split("?")[0]] ?? null;
+    registerImageUsage({
+      url: p.url,
+      alt: p.alt,
+      credit: p.credit,
+      family: "blog",
+      dhash: h,
+    }).catch(() => undefined);
   }
 
   return {

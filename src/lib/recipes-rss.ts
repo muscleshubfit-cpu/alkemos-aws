@@ -1,5 +1,6 @@
 import { listRecipesForFeed, type RecipeFeedItem } from "@/lib/recipes-server";
 import { resolveFeedImageMeta, mimeFromImageUrl, type FeedImageMeta } from "@/lib/rss-images";
+import { buildPlatformAssets } from "@/lib/image-asset-system";
 
 /**
  * RECIPES RSS (HEALTHY-RECIPES-PLATFORM plan §9.1 / decision ق7 — a
@@ -63,6 +64,13 @@ export async function buildRecipesRss(channel: {
   selfUrl: string;
 }): Promise<string> {
   const posts = await listRecipesForFeed(channel.language, MAX_ITEMS);
+  // UNIFIED-IMAGE-ASSET-SYSTEM (0151): the feed carries the page's REAL
+  // og:image — which the recipe detail pages now declare as the official
+  // 1200×630 JPEG derivative (the SAME unified spec the blog declares).
+  // The raw 1200×627 CDN default retired with the unified og spec.
+  for (const p of posts) {
+    if (p.imageUrl) p.imageUrl = buildPlatformAssets(p.imageUrl).og_facebook;
+  }
   // Resolve every distinct share image once (CDN probes are cached +
   // fail-soft), then render. No image → the exact pre-image item shape.
   const imageUrls = [...new Set(posts.map((p) => p.imageUrl).filter((u): u is string => !!u))];

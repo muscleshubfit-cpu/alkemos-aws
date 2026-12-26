@@ -10,10 +10,18 @@ import type { RecipeFeedItem } from "@/lib/recipes-server";
  * <enclosure> and <media:content>, ADDITIVELY — titles, links, guids,
  * descriptions and pubDates stay byte-identical to the pre-image feed,
  * and an item without an image degrades to the exact old shape.
+ *
+ * UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26): the page's og:image is now
+ * the official 1200×630 JPEG derivative (the same unified spec the
+ * blog declares) — the feed carries THAT URL, so the pinned URL below
+ * is the raw DB form and the feed output is its sized derivative.
  */
 
-const PEXELS_URL =
+const RAW_DB_URL =
   "https://images.pexels.com/photos/21482823/pexels-photo-21482823.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200";
+
+const PEXELS_URL =
+  "https://images.pexels.com/photos/21482823/pexels-photo-21482823.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=630&w=1200&fm=jpeg";
 
 vi.mock("@/lib/recipes-server", () => ({
   listRecipesForFeed: vi.fn(async (lang: "en" | "ar"): Promise<RecipeFeedItem[]> => [
@@ -22,7 +30,7 @@ vi.mock("@/lib/recipes-server", () => ({
       slug: "tofu-cashew-stir-fry-2",
       excerpt: "Elevate your lunch with this vibrant, protein-packed stir-fry.",
       published_at: "2026-12-25T14:09:37.000Z",
-      imageUrl: PEXELS_URL,
+      imageUrl: RAW_DB_URL,
     },
     {
       title: lang === "ar" ? "وصفة بلا صورة" : "Recipe Without Image",
@@ -39,7 +47,7 @@ vi.mock("@/lib/rss-images", () => ({
   resolveFeedImageMeta: vi.fn(async (url: string) => ({
     type: "image/jpeg",
     length: 2206026,
-    ...(url.includes("h=627") ? { width: 1200, height: 627 } : {}),
+    ...(url.includes("h=630") ? { width: 1200, height: 630 } : {}),
   })),
   mimeFromImageUrl: vi.fn(() => "image/jpeg"),
 }));
@@ -59,7 +67,7 @@ describe("buildRecipesRss — item images (SECTION-RSS)", () => {
     expect(xml).toContain('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">');
   });
 
-  it("adds an enclosure pointing at the item's REAL og:image (escaped, real type/length, crop dims)", async () => {
+  it("adds an enclosure pointing at the item's REAL og:image (the unified 1200×630 derivative, escaped, real type/length)", async () => {
     const xml = await buildRecipesRss(CHANNEL("en"));
     const escaped = PEXELS_URL.replace(/&/g, "&amp;");
     expect(xml).toContain(
@@ -67,11 +75,11 @@ describe("buildRecipesRss — item images (SECTION-RSS)", () => {
     );
   });
 
-  it("adds media:content for the SAME image with medium/width/height", async () => {
+  it("adds media:content for the SAME image with medium/width/height (the unified 1200×630 crop dims)", async () => {
     const xml = await buildRecipesRss(CHANNEL("en"));
     const escaped = PEXELS_URL.replace(/&/g, "&amp;");
     expect(xml).toContain(
-      `<media:content url="${escaped}" type="image/jpeg" medium="image" width="1200" height="627" />`,
+      `<media:content url="${escaped}" type="image/jpeg" medium="image" width="1200" height="630" />`,
     );
   });
 

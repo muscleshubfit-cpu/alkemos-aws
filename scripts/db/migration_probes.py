@@ -1425,6 +1425,21 @@ PROBES: list[dict] = [
              "expect": 0},
         ],
     },
+    # 0151 — UNIFIED-IMAGE-ASSET-SYSTEM (owner order 2026-12-26 «نظام
+    # واحد مستدام لا سلسلة إصلاحات مؤقتة»): the global stock-image usage
+    # ledger behind src/lib/image-asset-system.ts — table + the atomic
+    # registration RPC. Strong probes, both fetched with the service key
+    # (service-role-only posture, the 0149 precedent): the table present
+    # in the PostgREST OpenAPI spec and the RPC present in the same spec.
+    {
+        "file": "20261226160000_0151_image_asset_registry.sql",
+        "label": "0151 UNIFIED-IMAGE-ASSET-SYSTEM",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_table", "table": "image_asset_registry"},
+            {"type": "swagger_rpc", "rpc": "register_image_usage"},
+        ],
+    },
 ]
 # fmt on
 

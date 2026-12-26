@@ -27,6 +27,7 @@ import {
   getRecentFeaturedImageUrls,
   type SourcedImage,
 } from "./blog-images";
+import { getGlobalImageMemory, registerImageUsage } from "./image-asset-system";
 
 export type RecipeImageInput = {
   /** the dish name for the search query (EN works best on stock sites) */
@@ -124,8 +125,13 @@ export async function fetchRecipeImage(input: RecipeImageInput): Promise<RecipeI
   ];
 
   // Exclude the last 30 images used by BOTH recipes and the blog (the
-  // cross-family dedup — same discipline, wider net).
+  // cross-family dedup — same discipline, wider net), PLUS the GLOBAL
+  // registry memory (UNIFIED-IMAGE-ASSET-SYSTEM 0151): every canonical
+  // URL ever registered across all families — fail-soft, degrades to
+  // the legacy window when the registry is unavailable.
   const excludeUrls = new Set(await getRecentFeaturedImageUrls(30));
+  const globalMemory = await getGlobalImageMemory({ urls: [], hashes: {}, fromRegistry: false });
+  for (const u of globalMemory.urls) excludeUrls.add(u);
   if (globalThis.__recentRecipeImageUrls) {
     for (const u of globalThis.__recentRecipeImageUrls) excludeUrls.add(u);
   }
@@ -149,6 +155,14 @@ export async function fetchRecipeImage(input: RecipeImageInput): Promise<RecipeI
       continue;
     }
     rememberRecipeImage(img.url);
+    // UNIFIED-IMAGE-ASSET-SYSTEM (0151): the recipe's pick lands in the
+    // GLOBAL ledger (family "recipe") — best-effort, never blocks R4.
+    registerImageUsage({
+      url: img.url,
+      alt: img.alt,
+      credit: img.credit,
+      family: "recipe",
+    }).catch(() => undefined);
     return {
       url: img.url,
       altEn: buildAltEn(input, keyword),

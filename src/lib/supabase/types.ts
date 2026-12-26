@@ -3264,9 +3264,80 @@ export type Database = {
           },
         ];
       };
+      // 0151 (UNIFIED-IMAGE-ASSET-SYSTEM) — the global stock-image usage
+      // ledger: canonical asset identity (normalized_url + photo_id +
+      // dHash) with usage_count/last_used_at per family. The GLOBAL dedup
+      // memory behind image-asset-system.ts. RLS on, zero client policies
+      // — service-role only (same posture as 0080/0081/0085).
+      image_asset_registry: {
+        Row: {
+          id: string;
+          normalized_url: string;
+          source_host: string;
+          photo_id: string | null;
+          dhash: string | null;
+          alt: string | null;
+          credit: string | null;
+          width: number | null;
+          height: number | null;
+          family: string;
+          usage_count: number;
+          last_used_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          normalized_url: string;
+          source_host?: string;
+          photo_id?: string | null;
+          dhash?: string | null;
+          alt?: string | null;
+          credit?: string | null;
+          width?: number | null;
+          height?: number | null;
+          family?: string;
+          usage_count?: number;
+          last_used_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          normalized_url?: string;
+          source_host?: string;
+          photo_id?: string | null;
+          dhash?: string | null;
+          alt?: string | null;
+          credit?: string | null;
+          width?: number | null;
+          height?: number | null;
+          family?: string;
+          usage_count?: number;
+          last_used_at?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {};
     Functions: {
+      // 0151 (UNIFIED-IMAGE-ASSET-SYSTEM) — the atomic registration RPC
+      // behind registerImageUsage(): first use INSERTs the asset, every
+      // later use atomically bumps usage_count + last_used_at. Security
+      // definer, service-role only.
+      register_image_usage: {
+        Args: {
+          p_normalized_url: string;
+          p_alt?: string | null;
+          p_credit?: string | null;
+          p_source_host?: string | null;
+          p_photo_id?: string | null;
+          p_dhash?: string | null;
+          p_width?: number | null;
+          p_height?: number | null;
+          p_family?: string | null;
+        };
+        Returns: boolean;
+      };
       // 0120 (AFFILIATE-STORE-AUTOMATION) — the atomic daily-aggregate
       // impression increment (beacon endpoint, service-role only).
       // 0133 (OPENCALORY-F3B-FOOD-CATALOG-SIZE-RPC) — the measured F3-ب

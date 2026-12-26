@@ -439,4 +439,91 @@ describe("selectImagesWithDiscovery — the V2 flow", () => {
     expect(result.diagnostics.queries.length).toBeGreaterThanOrEqual(3);
     expect(result.diagnostics.queries.some((q) => q.rejectedNearDup)).toBe(true);
   });
+
+  // ─────────────────────────────────────────────────────────────────
+  // UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26) — the two integration laws
+  // the global registry adds to the discovery flow.
+  // ─────────────────────────────────────────────────────────────────
+
+  it("UNIFIED 1 — the COVER RELEVANCE FLOOR demotes a topically-disconnected rank-0 candidate", async () => {
+    // The measured production failure class: diversity can outscore a
+    // RELEVANT pick (score 0.5 relevance + 0.5 diversity), letting an
+    // irrelevant-but-novel photo (a "training shoes beside a mat" shot)
+    // take the COVER of a supplement article. The floor demotes it.
+    const pools: ImageCandidate[][] = [
+      [
+        // rank 0, irrelevant alt, maximally novel (diversity 1) — the
+        // ranker WOULD prefer it on pure diversity.
+        cand(dataUrl(STAIRS), "training shoes beside a rolled exercise mat in a bright home room", 0),
+        // rank 1, RELEVANT alt, diversity 0.75 (16 bits from the
+        // registry hash below) — the cover the floor must protect.
+        cand(dataUrl(ALT_BANDS), "protein powder jars compared on a shelf", 1),
+      ],
+      [cand(dataUrl(DESC), "creatine jar measuring spoon", 0)],
+      [cand(dataUrl(ASC_96), "vitamin supplement bottles counter", 0)],
+    ];
+    let call = 0;
+    mockFetch.mockImplementation(async () => pools[call++] ?? []);
+
+    const registryHash = dHashFromJpegBytes(DESC) ?? ""; // the DESC scene is "in the ledger"
+    const result = await selectImagesWithDiscovery({
+      lang: "ar",
+      queueId: "unified-floor-1",
+      topic: "مكملات البروتين للمقارنة",
+      title: "مقارنة مكملات البروتين الحيواني والنباتي",
+      focusKeyword: "مكملات البروتين",
+      sections: ["أنواع البروتين", "المقارنة", "الجرعات"],
+      imagePlanSubjects: ["protein jars", "supplements shelf", "comparison"],
+      pairId: null,
+      excludeUrls: [],
+      recentImageUrls: [],
+      knownHashes: [registryHash],
+      minImages: 3,
+      maxImages: 5,
+    });
+
+    // The cover slot picked the RELEVANT candidate, not the novel-but-
+    // irrelevant one — the floor law.
+    expect(result.images[0]?.url).toBe(dataUrl(ALT_BANDS));
+    expect(result.images.map((i) => i.url)).not.toContain(dataUrl(STAIRS));
+  });
+
+  it("UNIFIED 2 — knownHashes (the GLOBAL registry) reject a near-duplicate the sliding window never saw", async () => {
+    // recentImageUrls EMPTY (nothing "recent"), but the registry's dHash
+    // of the ascending-ramp scene is in knownHashes: the same scene
+    // re-served at another size (ASC_192, fresh URL) must be visually
+    // REJECTED — proof the global hash memory participates without any
+    // thumbnail download of "recent" URLs.
+    const pools: ImageCandidate[][] = [
+      [
+        cand(dataUrl(ASC_192), "protein powder scoop shaker", 0),
+        cand(dataUrl(DESC), "creatine jar measuring spoon", 1),
+      ],
+      [cand(dataUrl(ALT_BANDS), "workout timer stopwatch gym", 0)],
+      [cand(dataUrl(STAIRS), "push up mat home training", 0)],
+    ];
+    let call = 0;
+    mockFetch.mockImplementation(async () => pools[call++] ?? []);
+
+    const registryHash = dHashFromJpegBytes(ASC_96) ?? "";
+    const result = await selectImagesWithDiscovery({
+      lang: "en",
+      queueId: "unified-hash-1",
+      topic: "protein supplements comparison",
+      title: "Protein Supplement Comparison Guide",
+      focusKeyword: "protein supplement",
+      sections: ["Types", "Comparison", "Dosing"],
+      imagePlanSubjects: ["protein jars", "supplements shelf", "comparison"],
+      pairId: null,
+      excludeUrls: [],
+      recentImageUrls: [], // EMPTY — only the registry hash can catch the dup
+      knownHashes: [registryHash],
+      minImages: 3,
+      maxImages: 5,
+    });
+
+    expect(result.diagnostics.nearDuplicateRejected).toBeGreaterThanOrEqual(1);
+    expect(result.images.map((i) => i.url)).not.toContain(dataUrl(ASC_192));
+    expect(result.images.length).toBeGreaterThanOrEqual(3);
+  });
 });

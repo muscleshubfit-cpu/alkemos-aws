@@ -18,6 +18,7 @@ import {
   jsonLd,
   stripTrailingBrandForArTemplate,
 } from "@/lib/seo";
+import { buildPlatformAssets } from "@/lib/image-asset-system";
 
 /**
  * /ar/recipes/[slug] — Arabic mirror of the recipe detail page.
@@ -74,15 +75,19 @@ export async function generateMetadata({
       description,
       siteName: "Alkemos",
       locale: "ar_EG",
+      // UNIFIED-IMAGE-ASSET-SYSTEM: the og asset is the official
+      // 1200×630 JPEG derivative (the SAME spec the blog declares) —
+      // the raw 1200×627 CDN default retires; in-page cards keep the
+      // original imageUrl untouched.
       ...(detail.imageUrl
-        ? { images: [{ url: detail.imageUrl, alt: detail.imageAlt ?? detail.title }] }
+        ? { images: [{ url: buildPlatformAssets(detail.imageUrl).og_facebook, alt: detail.imageAlt ?? detail.title }] }
         : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(detail.imageUrl ? { images: [detail.imageUrl] } : {}),
+      ...(detail.imageUrl ? { images: [buildPlatformAssets(detail.imageUrl).og_facebook] } : {}),
     },
   };
 }
