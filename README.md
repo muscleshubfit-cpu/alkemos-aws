@@ -1338,7 +1338,22 @@ model:
 ### Automated content pipeline
 The bilingual blog is generated end-to-end — research → outline → article →
 images → review → publish — as scheduled GitHub Actions workflows, one English
-and one Arabic article per day. The pipeline carries editorial gates: Arabic
+and one Arabic article per day. The image stage runs a TRUE visual-diversity
+engine on top of the unified image-asset registry: every candidate thumbnail
+is fingerprinted with a multi-signature perceptual hash (dHash + aHash + DCT
+pHash + a color palette) so the same person, scene, shooting session or
+visual formula is caught ACROSS different URLs and crops — not just
+identical links; all three free stock sources (Pexels, Unsplash, Pixabay)
+are queried in parallel and interleaved round-robin so no single source can
+own the imagery; and per-photographer overuse quotas, same-session guards
+(adjacent stock photo ids from the same creator's upload batch — public
+stock metadata only, never identity recognition) and source rebalancing
+steer every article's pick set toward genuinely distinct scenes, settings
+and shot types while the safety screens and the cover relevance floor stay
+untouched (`src/lib/visual-diversity.ts`, `src/lib/blog-images.ts`,
+`src/lib/blog-image-discovery.ts`, registry columns from migration 0152;
+the published-image visual-family repair rides the
+`unified-image-remediation` workflow, DRY_RUN by default). The pipeline carries editorial gates: Arabic
 Modern-Standard purity, image-safety rules, FAQ single-display, and topic
 selection deduplicated against the search-intent map (`src/lib/intent-map.ts`)
 so articles never compete with canonical pages. The generation prompts

@@ -269,12 +269,38 @@ export type GlobalImageMemory = {
   /** True when the registry table served the data (false = legacy
    *  fallback served it — callers may log the degradation). */
   fromRegistry: boolean;
+  /** TRUE-VISUAL-DIVERSITY (0152): the FULL registry assets — url +
+   *  multi-signature (dhash/ahash/phash/colorSig) + creator + source —
+   *  the visual-family and same-session dedup memory. Optional and
+   *  empty when absent (pre-0152 callers keep compiling; pre-0152
+   *  rows carry NULL signatures — honest absence, the backfill
+   *  channel fills them). */
+  assets?: RegisteredAsset[];
+};
+
+/** One registry asset as the diversity memory consumes it (0152). */
+export type RegisteredAsset = {
+  url: string;
+  dhash: string | null;
+  ahash: string | null;
+  phash: string | null;
+  colorSig: string | null;
+  creator: string | null;
+  sourceHost: string | null;
+  photoId: string | null;
+  usageCount: number;
 };
 
 /** Registry row shape (only the fields this module consumes). */
 type RegistryRow = {
   normalized_url: string;
   dhash: string | null;
+  ahash: string | null;
+  phash: string | null;
+  color_sig: string | null;
+  creator: string | null;
+  source_host: string | null;
+  photo_id: string | null;
   usage_count: number | null;
 };
 
@@ -327,7 +353,12 @@ export function __resetRegistryProbe(): void {
  * warnings must not stall the pipeline).
  */
 export async function getGlobalImageMemory(
-  legacyFallback: GlobalImageMemory = { urls: [], hashes: {}, fromRegistry: false },
+  legacyFallback: GlobalImageMemory = {
+    urls: [],
+    hashes: {},
+    fromRegistry: false,
+    assets: [],
+  },
 ): Promise<GlobalImageMemory> {
   const usable = await probeRegistryTable();
   if (!usable) return legacyFallback;
@@ -335,16 +366,32 @@ export async function getGlobalImageMemory(
     if (!isSupabaseAdminConfigured || !supabaseAdmin) return legacyFallback;
     const { data, error } = await supabaseAdmin
       .from("image_asset_registry")
-      .select("normalized_url, dhash, usage_count")
+      .select(
+        "normalized_url, dhash, ahash, phash, color_sig, creator, source_host, photo_id, usage_count",
+      )
       .order("last_used_at", { ascending: false })
       .limit(5_000);
     if (error || !Array.isArray(data)) return legacyFallback;
+    // (typed as unknown first: the generated DB types predate 0152 —
+    //  the runtime rows carry the new columns once the migration lands)
     const urls: string[] = [];
     const hashes: Record<string, string> = {};
-    for (const r of data as RegistryRow[]) {
+    const assets: RegisteredAsset[] = [];
+    for (const r of data as unknown as RegistryRow[]) {
       if (!r.normalized_url) continue;
       urls.push(r.normalized_url);
       if (r.dhash) hashes[r.normalized_url] = r.dhash;
+      assets.push({
+        url: r.normalized_url,
+        dhash: r.dhash,
+        ahash: r.ahash,
+        phash: r.phash,
+        colorSig: r.color_sig,
+        creator: r.creator,
+        sourceHost: r.source_host,
+        photoId: r.photo_id,
+        usageCount: r.usage_count ?? 1,
+      });
     }
     // merge the legacy window — the registry only knows what was
     // REGISTERED; pre-0151 rows backfilled by the remediation channel
@@ -358,7 +405,12 @@ export async function getGlobalImageMemory(
       if (!seen.has(k)) { seen.add(k); urls.push(u); }
     }
     const hashesMerged = { ...legacyFallback.hashes, ...hashes };
-    return { urls, hashes: hashesMerged, fromRegistry: true };
+    return {
+      urls,
+      hashes: hashesMerged,
+      fromRegistry: true,
+      assets,
+    };
   } catch {
     return legacyFallback;
   }
@@ -374,6 +426,15 @@ export type ImageUsageRegistration = {
   height?: number;
   family?: "blog" | "recipe" | "exercise" | "food" | "other";
   dhash?: string | null;
+  /** TRUE-VISUAL-DIVERSITY (0152): the rest of the multi-signature —
+   *  all optional, all NULL-safe in the RPC (the COALESCE law fills
+   *  the registry whenever a caller starts sending them). */
+  ahash?: string | null;
+  phash?: string | null;
+  colorSig?: string | null;
+  /** The photographer credit name (public stock metadata — never
+   *  identity recognition). Parsed from the credit line when absent. */
+  creator?: string | null;
 };
 
 /** Derive the stock photo id from a CDN URL (pexels-photo-<id>). */
@@ -420,9 +481,25 @@ export async function registerImageUsage(
       p_width: reg.width ?? null,
       p_height: reg.height ?? null,
       p_family: reg.family ?? "blog",
+      // TRUE-VISUAL-DIVERSITY (0152): the rest of the multi-signature —
+      // optional params, NULL-safe upsert in the RPC (COALESCE law).
+      p_ahash: reg.ahash ?? null,
+      p_phash: reg.phash ?? null,
+      p_color_sig: reg.colorSig ?? null,
+      p_creator: reg.creator ?? extractCreatorFromCredit(reg.credit),
     });
     return !error;
   } catch {
     return false;
   }
+}
+
+/** TRUE-VISUAL-DIVERSITY (0152): creator from the credit line (the
+ *  stock photographer name — public metadata, never identity
+ *  recognition). Kept local to avoid a circular import with
+ *  visual-diversity.ts (same parsing law as extractCreator there). */
+function extractCreatorFromCredit(credit: string | null | undefined): string | null {
+  if (!credit) return null;
+  const m = String(credit).match(/^Photo by (.+?) on (Pexels|Unsplash|Pixabay)$/i);
+  return m ? m[1].trim().toLowerCase() : null;
 }

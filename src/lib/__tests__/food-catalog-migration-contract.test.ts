@@ -212,7 +212,7 @@ describe("F3-b (540) — the migration-law objects ship in the same commit", () 
     // stamp_queue_bundle_cas RPC), then 0149 → 0150 by
     // RECIPES-BILINGUAL-CONTENT-FIX (2026-12-24, the full bilingual
     // recipes content audit — data-only recipe title/meta/steps fixes).
-    expect(index).toMatch(/الترقيم 0001 → 0151/); // bumped 0150→0151 by UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26);
+    expect(index).toMatch(/الترقيم 0001 → 0152/); // bumped 0151→0152 by TRUE-VISUAL-DIVERSITY (2026-12-26);
   });
 
   it("types.ts carries both new tables (the migration-law regeneration)", () => {

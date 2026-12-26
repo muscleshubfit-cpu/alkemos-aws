@@ -3280,6 +3280,12 @@ export type Database = {
           credit: string | null;
           width: number | null;
           height: number | null;
+          // 0152 (TRUE-VISUAL-DIVERSITY) — the full multi-signature +
+          // creator (same-commit law with the 0152 migration).
+          ahash: string | null;
+          phash: string | null;
+          color_sig: string | null;
+          creator: string | null;
           family: string;
           usage_count: number;
           last_used_at: string;
@@ -3295,6 +3301,10 @@ export type Database = {
           credit?: string | null;
           width?: number | null;
           height?: number | null;
+          ahash?: string | null;
+          phash?: string | null;
+          color_sig?: string | null;
+          creator?: string | null;
           family?: string;
           usage_count?: number;
           last_used_at?: string;
@@ -3310,6 +3320,10 @@ export type Database = {
           credit?: string | null;
           width?: number | null;
           height?: number | null;
+          ahash?: string | null;
+          phash?: string | null;
+          color_sig?: string | null;
+          creator?: string | null;
           family?: string;
           usage_count?: number;
           last_used_at?: string;
@@ -3335,6 +3349,12 @@ export type Database = {
           p_width?: number | null;
           p_height?: number | null;
           p_family?: string | null;
+          // 0152 (TRUE-VISUAL-DIVERSITY) — optional, NULL-safe params
+          // (COALESCE law: later sightings fill gaps, never erase).
+          p_ahash?: string | null;
+          p_phash?: string | null;
+          p_color_sig?: string | null;
+          p_creator?: string | null;
         };
         Returns: boolean;
       };

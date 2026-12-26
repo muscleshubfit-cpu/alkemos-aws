@@ -1440,6 +1440,22 @@ PROBES: list[dict] = [
             {"type": "swagger_rpc", "rpc": "register_image_usage"},
         ],
     },
+    # 0152 — TRUE-VISUAL-DIVERSITY (owner order 2026-12-27 «نفس الأشخاص
+    # والمشاهد مع اختلاف الروابط»): the multi-signature columns on the
+    # registry (phash = the same-scene/same-session backbone; creator =
+    # the photographer quota key) + the extended RPC.
+    {
+        "file": "20261227120000_0152_visual_diversity_signatures.sql",
+        "label": "0152 TRUE-VISUAL-DIVERSITY",
+        "strength": "strong",
+        "checks": [
+            {"type": "swagger_column", "table": "image_asset_registry",
+             "column": "phash"},
+            {"type": "swagger_column", "table": "image_asset_registry",
+             "column": "creator"},
+            {"type": "swagger_rpc", "rpc": "register_image_usage"},
+        ],
+    },
 ]
 # fmt on
 

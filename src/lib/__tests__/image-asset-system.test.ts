@@ -289,6 +289,12 @@ describe("registerImageUsage — the ledger write", () => {
       p_width: null,
       p_height: null,
       p_family: "blog",
+      // TRUE-VISUAL-DIVERSITY (0152): the multi-signature + creator
+      // params ride every registration (NULL-safe in the RPC).
+      p_ahash: null,
+      p_phash: null,
+      p_color_sig: null,
+      p_creator: "x",
     });
   });
 

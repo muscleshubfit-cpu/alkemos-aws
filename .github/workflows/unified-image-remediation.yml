@@ -1,13 +1,21 @@
-name: Unified image remediation (registry backfill + duplicate-cover repair)
+name: Unified image remediation (registry backfill + duplicate + visual-family repair)
 
-# UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26) — the remediation channel for the
-# measured published-image duplication debt: 165 published articles share
-# 128 unique covers (25 true cross-article duplicate groups, worst 5×).
-# Phase A backfills image_asset_registry (0151) from every live usage;
-# Phase B re-sources duplicate covers through the full unified pipeline
-# (safety screens + cover relevance floor + GLOBAL exclusion), writing
-# ONLY featured_image + updated_at. DRY_RUN=1 by default — an APPLY run
-# is an explicit input. workflow_dispatch only (the one-off-channel law).
+# UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26) + TRUE-VISUAL-DIVERSITY
+# (2026-12-27) — the remediation channel for the measured
+# published-image duplication debt. Phase A backfills
+# image_asset_registry (0151/0152, now with the FULL multi-signature)
+# from every live usage; Phase B re-sources duplicate covers (identical
+# URLs) through the full unified pipeline (safety screens + cover
+# relevance floor + GLOBAL exclusion + visual-family exclusion), writing
+# ONLY featured_image + updated_at; Phase C — NEW — fingerprints every
+# published cover (dhash/ahash/phash/palette via visual-diversity.ts),
+# clusters them into VISUAL FAMILIES (same person/scene/session across
+# DIFFERENT URLs — the owner-measured "same images, different links"
+# gap) and re-sources the later members of every family spanning
+# unrelated articles (pair twins still count as ONE deliberate
+# cluster; honest skip when no safe relevant candidate exists — never
+# random). DRY_RUN=1 by default — an APPLY run is an explicit input.
+# workflow_dispatch only (the one-off-channel law).
 
 on:
   workflow_dispatch:
@@ -54,7 +62,7 @@ jobs:
       - name: Install dependencies (frozen bun.lock = production tree)
         run: bun install --frozen-lockfile
 
-      - name: Unified image remediation (backfill + dedup repair)
+      - name: Unified image remediation (backfill + dedup + visual-family repair)
         run: npx --no-install tsx scripts/blog-runner/unified-image-remediation.mts
 
       - name: Summary

@@ -90,11 +90,18 @@ async function sourceImagesV2(
     urls: recentUrls,
     hashes: {},
     fromRegistry: false,
+    assets: [],
   });
   const mergedExclusion = Array.from(
     new Set([...recentUrls, ...globalMemory.urls]),
   );
   const registryHashes = Object.values(globalMemory.hashes);
+  // TRUE-VISUAL-DIVERSITY (0152): the FULL registry assets — multi-
+  // signature + creator + source — feed the family-relation memory,
+  // the same-session guard, the creator quotas and the source
+  // rebalancing inside the discovery ranker. Pre-0152 rows degrade
+  // gracefully (dHash-only memory) — the backfill channel fills them.
+  const registryAssets = globalMemory.assets;
   let images: Array<NonNullable<SourcedImage>> = [];
   let diagnostics: Record<string, unknown> = {};
   try {
@@ -110,6 +117,7 @@ async function sourceImagesV2(
       excludeUrls: mergedExclusion,
       recentImageUrls: recentUrls,
       knownHashes: registryHashes,
+      knownAssets: registryAssets,
       minImages: MIN_IMAGES,
       maxImages: MAX_IMAGES,
     });

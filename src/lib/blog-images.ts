@@ -99,7 +99,6 @@ type PexelsPhoto = {
   height?: number | null;
   src?: { landscape?: string; large?: string; medium?: string; original?: string } | null;
 };
-
 /**
  * BLOG-DIVERSITY-ENGINE (2026-11-13) — full candidate lists for the ranked
  * image-discovery path: every safe result of ONE source search, in result
@@ -115,6 +114,13 @@ export type ImageCandidate = {
   height?: number;
   /** 0-based position in the source's own result order. */
   rank: number;
+  /** TRUE-VISUAL-DIVERSITY: the photographer/creator (from the credit
+   *  line — `extractCreator` parses it) — the same-session overuse
+   *  quota and the registry's creator ledger key off this. */
+  creator?: string | null;
+  /** TRUE-VISUAL-DIVERSITY: the stock photo id where the URL carries
+   *  one — same-session (adjacent-id) detection uses it. */
+  photoId?: string | null;
 };
 
 /** All safe Pexels results for a query (alt-screened + exclusion-filtered). */
@@ -150,6 +156,8 @@ async function searchPexelsCandidates(
         width: c.p.width ?? undefined,
         height: c.p.height ?? undefined,
         rank: c.rank,
+        creator: c.p.photographer ?? null,
+        photoId: c.url.match(/pexels-photo-(\d+)/i)?.[1] ?? null,
       }));
   } catch {
     return [];
@@ -215,6 +223,8 @@ async function searchUnsplashCandidates(
         width: c.p.width ?? undefined,
         height: c.p.height ?? undefined,
         rank: c.rank,
+        creator: c.p.user?.name ?? null,
+        photoId: c.url.match(/photo-(\d+)-[0-9a-f]+/i)?.[1] ?? null,
       }));
   } catch {
     return [];
@@ -277,6 +287,8 @@ async function searchPixabayCandidates(
         width: c.h.imageWidth,
         height: c.h.imageHeight,
         rank: c.rank,
+        creator: c.h.user ?? null,
+        photoId: null,
       }));
   } catch {
     return [];
@@ -345,9 +357,20 @@ export async function fetchFeaturedImageMultiQuery(
 
 /**
  * BLOG-DIVERSITY-ENGINE (2026-11-13) — multi-source candidate pool for the
- * ranked discovery path: Pexels first; when it returns fewer than `limit`
- * safe results the failover sources top the list up (one query, one pass,
- * no repeated searches). Results are URL-deduped and capped at `limit`.
+ * ranked discovery path. TRUE-VISUAL-DIVERSITY (2026-12-27): the pool is
+ * now built from ALL THREE sources in PARALLEL and INTERLEAVED
+ * round-robin (Pexels, Unsplash, Pixabay — each preserving its own
+ * relevance order), instead of Pexels-first-with-top-up. The measured
+ * failure of the old ladder: Pexels returns 15 results for any fitness
+ * query → the 12-slot pool filled with Pexels alone → Unsplash/Pixabay
+ * were NEVER queried (live audit 2026-12-27: 154/155 production images
+ * = Pexels, 99.4% single-source). One source = one aesthetic = the
+ * same photographers, models, gyms and formulas across every article.
+ *
+ * COST LAW (unchanged): all three APIs are free; per query this makes
+ * ≤3 requests instead of 1 (the failover ladder already allowed 3) and
+ * the per-source abort/absent-key behavior degrades to fewer sources —
+ * the pool NEVER fails because one source is missing.
  */
 export async function fetchImageCandidates(
   query: string,
@@ -357,21 +380,36 @@ export async function fetchImageCandidates(
   if (!safeQuery) return [];
   const limit = Math.max(1, Math.min(opts?.limit ?? 12, 20));
 
+  // TRUE-VISUAL-DIVERSITY: query every configured source in PARALLEL —
+  // Unsplash and Pixabay are PEER sources, not fallbacks.
+  const settled = await Promise.allSettled([
+    searchPexelsCandidates(safeQuery, opts),
+    searchUnsplashCandidates(safeQuery, opts),
+    searchPixabayCandidates(safeQuery, opts),
+  ]);
+  const bySource: ImageCandidate[][] = settled.map((s) =>
+    s.status === "fulfilled" ? s.value : [],
+  );
+
+  // Round-robin interleave: 1st of each source, then 2nd of each…
+  // Every source's own relevance head reaches the ranker, and no
+  // single source can own the pool even when it returns the most rows.
   const out: ImageCandidate[] = [];
   const seen = new Set<string>();
-  const push = (list: ImageCandidate[]) => {
-    for (const c of list) {
+  for (let rank = 0; out.length < limit; rank += 1) {
+    let addedThisRound = 0;
+    for (const list of bySource) {
+      if (out.length >= limit) break;
+      const c = list[rank];
+      if (!c) continue;
       const key = normalizeImageUrlForCompare(c.url);
       if (!key || seen.has(key)) continue;
       seen.add(key);
       out.push(c);
-      if (out.length >= limit) return;
+      addedThisRound += 1;
     }
-  };
-
-  push(await searchPexelsCandidates(safeQuery, opts));
-  if (out.length < limit) push(await searchUnsplashCandidates(safeQuery, opts));
-  if (out.length < limit) push(await searchPixabayCandidates(safeQuery, opts));
+    if (addedThisRound === 0) break; // every source exhausted
+  }
   return out;
 }
 

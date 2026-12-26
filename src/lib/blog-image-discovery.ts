@@ -66,6 +66,13 @@ import {
   passesCoverRelevanceFloor,
   registerImageUsage,
 } from "@/lib/image-asset-system";
+import {
+  computeVisualSignature,
+  classifyVisualRelation,
+  isSameSession,
+  extractCreator,
+  type VisualSignature,
+} from "@/lib/visual-diversity";
 
 // ─────────────────────────────────────────────────────────────────
 // Perceptual hashing (dHash 64-bit) — the REAL visual inspection
@@ -138,16 +145,62 @@ export function hammingDistance(a: string | null | undefined, b: string | null |
 
 /** Decode JPEG bytes → dHash (null for non-JPEG / broken bytes — honest skip). */
 export function dHashFromJpegBytes(bytes: Uint8Array): string | null {
+  const sig = visualSignatureFromJpegBytes(bytes);
+  return sig ? sig.dhash : null;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TRUE-VISUAL-DIVERSITY (2026-12-27) — the FULL multi-signature
+// inspection. dHash alone catches only the SAME photo re-cropped;
+// the same person/scene/session from a different angle keeps dHash
+// far but pHash + palette close — that measured class (14 families,
+// fork×4 covers, adjacent-id same-session batches) needs the full
+// signature + creator + photo-id evidence (visual-diversity.ts).
+// ─────────────────────────────────────────────────────────────────
+
+/** Decode JPEG bytes → the FULL multi-signature (dhash+ahash+phash+colorSig). */
+export function visualSignatureFromJpegBytes(bytes: Uint8Array): VisualSignature | null {
   try {
     const img = jpeg.decode(Buffer.from(bytes), {
       useTArray: true,
       maxMemoryUsageInMB: 256,
       formatAsRGBA: true,
     });
-    return computeDHash(img.data, img.width, img.height);
+    return computeVisualSignature(img.data, img.width, img.height);
   } catch {
     return null;
   }
+}
+
+const signatureCache = new Map<string, VisualSignature | null>();
+
+/** Download (tiny variant) + fingerprint the FULL signature of one URL;
+ *  cached, never throws. TRUE-VISUAL-DIVERSITY replaces the dHash-only
+ *  memory at the SAME download cost (one 96px thumbnail per URL). */
+export async function signatureImageUrl(
+  url: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<VisualSignature | null> {
+  if (!url) return null;
+  const key = url.split("?")[0];
+  if (signatureCache.has(key)) return signatureCache.get(key) ?? null;
+  let sig: VisualSignature | null = null;
+  try {
+    const res = await fetchImpl(thumbnailUrl(url), {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) {
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.byteLength > 0 && buf.byteLength <= MAX_HASH_DOWNLOAD_BYTES) {
+        sig = visualSignatureFromJpegBytes(buf);
+      }
+    }
+  } catch {
+    sig = null;
+  }
+  if (signatureCache.size > 300) signatureCache.clear(); // bounded memory
+  signatureCache.set(key, sig);
+  return sig;
 }
 
 /** Smallest practical variant of a stock CDN URL for hashing (~96px). */
@@ -175,26 +228,8 @@ export async function hashImageUrl(
   url: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<string | null> {
-  if (!url) return null;
-  const key = url.split("?")[0];
-  if (hashCache.has(key)) return hashCache.get(key) ?? null;
-  let hash: string | null = null;
-  try {
-    const res = await fetchImpl(thumbnailUrl(url), {
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (res.ok) {
-      const buf = new Uint8Array(await res.arrayBuffer());
-      if (buf.byteLength > 0 && buf.byteLength <= MAX_HASH_DOWNLOAD_BYTES) {
-        hash = dHashFromJpegBytes(buf);
-      }
-    }
-  } catch {
-    hash = null;
-  }
-  if (hashCache.size > 300) hashCache.clear(); // bounded memory
-  hashCache.set(key, hash);
-  return hash;
+  const sig = await signatureImageUrl(url, fetchImpl);
+  return sig ? sig.dhash : null;
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -266,30 +301,35 @@ export function translateArabicToImageEnglish(text: string): string[] {
 /** Domain-specific scene pools — DIFFERENT domains default to DIFFERENT
  *  scenes, so even the deterministic fallback never repeats one look. */
 const DOMAIN_SCENE_POOLS: Record<DomainId, string[]> = {
+  // TRUE-VISUAL-DIVERSITY: the pools now rotate SETTINGS (gym / home /
+  // outdoor / kitchen / studio) and SHOT TYPES (close-up / wide /
+  // overhead / action) inside every domain — the measured repetition
+  // came from every nutrition article landing on the same airy white
+  // flat-lay and every training article on the same rack close-up.
   nutrition: [
-    "grilled chicken rice meal bowl", "fresh vegetables cutting board",
-    "food scale measuring kitchen", "oats berries breakfast bowl",
-    "salmon avocado dinner plate", "grocery basket healthy food",
+    "grilled chicken rice meal bowl", "grocery aisle fresh produce shopping",
+    "meal prep containers kitchen counter", "oats berries breakfast bowl",
+    "salmon avocado dinner plate restaurant", "outdoor picnic healthy food",
   ],
   "muscle-strength": [
     "barbell squat rack gym", "dumbbell bench press setup",
-    "pull up bar grip hands", "lat pulldown machine gym",
-    "loaded barbell plates closeup", "chest press machine gym",
+    "pull up bar outdoor calisthenics", "home gym setup small apartment",
+    "loaded barbell plates closeup", "kettlebell swing outdoor action",
   ],
   "fat-loss": [
     "body weighing scale floor", "measuring tape waist closeup",
     "treadmill running cardio gym", "portion control meal plate",
-    "high fiber vegetables plate", "calorie tracking notebook",
+    "outdoor running trail athlete", "swimming pool lanes cardio",
   ],
   training: [
     "home workout dumbbells living room", "kettlebell wooden floor training",
     "resistance bands exercise home", "workout timer stopwatch gym",
-    "push up mat home training", "jump rope outdoor fitness",
+    "push up mat outdoor park", "jump rope outdoor fitness",
   ],
   recovery: [
     "dark quiet bedroom sleep", "foam roller stretching mat",
-    "massage gun leg muscles", "legs up wall resting",
-    "cold water immersion tub", "relaxation breathing calm",
+    "massage gun leg muscles", "outdoor stretching park morning",
+    "cold water immersion tub", "sauna room wooden bench",
   ],
   supplements: [
     "protein powder scoop shaker", "creatine jar measuring spoon",
@@ -299,27 +339,27 @@ const DOMAIN_SCENE_POOLS: Record<DomainId, string[]> = {
   "injury-prevention": [
     "knee support brace closeup", "resistance band shoulder exercise",
     "athletic tape wrist wrapping", "dynamic warm up stretching gym",
-    "foam pad joint protection", "physiotherapy elastic band rehab",
+    "physiotherapy clinic elastic band", "ice pack knee treatment",
   ],
   "metabolic-aging": [
     "light dumbbells home training", "brisk walking outdoor park",
     "balance pad stability training", "swimming pool lanes adult",
-    "resistance band strength senior gym", "stairs climbing fitness",
+    "group fitness class seniors studio", "stairs climbing fitness",
   ],
   "mistakes-myths": [
     "gym chalk hands barbell", "crumpled paper notes desk",
     "wrong vs right checklist paper", "man thinking confused gym",
-    "red flag warning note", "crossed out mistakes list",
+    "red flag warning note", "question marks chalkboard thinking",
   ],
   "research-applied": [
     "science journal papers desk", "microscope laboratory research",
     "data charts graph analysis", "sports science lab testing equipment",
-    "researcher notes statistics", "metabolism lab equipment",
+    "researcher notes statistics", "blood test lab results analysis",
   ],
   "practical-guides": [
     "meal prep containers week", "gym bag packed equipment",
-    "shopping list groceries planning", "checklist notebook pen",
-    "weekly planner schedule desk", "training log journal",
+    "shopping list groceries planning", "checklist notebook pen desk",
+    "weekly planner schedule desk", "training log journal smartphone",
   ],
 };
 
@@ -419,6 +459,7 @@ TASK — build a PRECISE image search plan (the current pipeline fails because e
 1. "visualDescription": ONE concrete sentence describing the single cover image that fits THIS article's core idea (name the actual objects/scene/action — never "a fitness image").
 2. "queries": 4 to 6 search queries, ALL IN ENGLISH, 2 to 7 words each, each describing a DIFFERENT visual scene that DIRECTLY illustrates one section of THIS article (specific equipment, food, body area, environment or action from the article).
    - Scene spread (mandatory): across the queries use at least 3 DIFFERENT sceneType values from: person-action (adult men only if people appear), equipment, food, anatomy, environment, detail.
+   - SETTING spread (mandatory — TRUE-VISUAL-DIVERSITY): across the queries vary the SETTING and the SHOT TYPE — different environments (commercial gym, home setup, outdoors, kitchen, studio, laboratory), different framings (close-up, wide shot, overhead, action mid-shot). NEVER let two queries describe the same flat-lay-on-white-background concept (the measured repetition formula).
    - SPECIFICITY (mandatory): a query naming the article's actual subject beats any generic word — "kettlebell goblet squat home" beats "workout"; "casein yogurt night meal" beats "food".
    - FORBIDDEN: standalone generic words (fitness, gym, workout, health alone), brand names, and any female subject wording (the site's image law: no women/girls in photos; adult men or non-human subjects only).
    - Each query carries exactly 2 alternative phrasings in "alternatives" (different wording, same scene idea) used when the primary returns weak results.
@@ -523,6 +564,18 @@ export type RankContext = {
   usedHashes: string[];
   pickedSceneTypes: SceneType[];
   excludeUrls: string[];
+  /** TRUE-VISUAL-DIVERSITY: FULL signatures of everything recently
+   *  used (registry + this run's picks) — the family-relation memory. */
+  usedSignatures?: Array<VisualSignature | null>;
+  /** TRUE-VISUAL-DIVERSITY: {url, creator} of everything recently
+   *  used — the same-session (adjacent photo-id) guard evidence. */
+  usedAssets?: Array<{ url: string; creator?: string | null }>;
+  /** TRUE-VISUAL-DIVERSITY: how many times each creator (stock
+   *  photographer) appears in the recent window — the overuse quota. */
+  creatorCounts?: Record<string, number>;
+  /** TRUE-VISUAL-DIVERSITY: per-source share of the recent window —
+   *  the source-rebalancing signal (measured: 99.4% Pexels). */
+  recentSourceCounts?: Record<string, number>;
 };
 
 export type RankedCandidate = {
@@ -531,8 +584,28 @@ export type RankedCandidate = {
   relevance: number;
   diversity: number;
   hamming: number;
-  rejected?: "excluded" | "near-duplicate";
+  rejected?:
+    | "excluded"
+    | "near-duplicate"
+    | "family-overused"
+    | "same-session"
+    | "creator-overused";
 };
+
+/** TRUE-VISUAL-DIVERSITY quotas (the anti-repetition laws):
+ *  · CREATOR_SOFT_QUOTA — a photographer already in ≥ 3 recent
+ *    images is heavily penalized (NOT rejected: the never-starve law —
+ *    when everything else fails a repeatable source still fills).
+ *  · CREATOR_HARD_QUOTA — ≥ 6 recent images by the same photographer
+ *    = the measured "same person across the whole blog" failure →
+ *    REJECT.
+ *  · SOURCE_DOMINANCE — when one source holds ≥ 80% of the recent
+ *    window (the 99.4%-Pexels measurement), other sources get a
+ *    bounded rebalancing boost (×1.15 — relevance still decides). */
+export const CREATOR_SOFT_QUOTA = 3;
+export const CREATOR_HARD_QUOTA = 6;
+export const SOURCE_DOMINANCE_SHARE = 0.8;
+export const SOURCE_REBALANCE_BOOST = 1.15;
 
 /** Query↔alt token overlap (0..1). */
 function altRelevance(query: string, alt: string): number {
@@ -548,12 +621,34 @@ function altRelevance(query: string, alt: string): number {
  * Rank candidates: relevance (alt overlap + result position) × visual
  * diversity (min Hamming distance to everything used) × scene spread.
  * Near-duplicates (Hamming < NEAR_DUPLICATE_BITS) are REJECTED outright.
+ *
+ * TRUE-VISUAL-DIVERSITY (2026-12-27): on top of the dHash near-dup
+ * law, the ranker now enforces the MEASURED anti-repetition rules —
+ * visual-family relation (same person/scene/session/formula across
+ * angles and URLs), same-session guard (adjacent stock photo ids by
+ * the same creator), creator overuse quotas, and source rebalancing.
+ * DIVERSITY NEVER OVERRIDES SAFETY: the safety screens already ran
+ * upstream (sanitizeImageQuery + altTextUnsafe at fetch time) — the
+ * ranker only reorders safe candidates and can never resurrect one.
  */
 export function rankImageCandidates(
   candidates: ImageCandidate[],
   ctx: RankContext,
   hashes: Map<string, string | null>,
+  signatures?: Map<string, VisualSignature | null>,
 ): RankedCandidate[] {
+  const usedSigs = [
+    ...(ctx.usedSignatures ?? []),
+    ...ctx.usedHashes
+      .filter((h) => h && /^[01]{64}$/.test(h))
+      .map((h) => ({ dhash: h }) as VisualSignature),
+  ].filter(Boolean);
+  // source rebalancing pre-computation
+  const srcCounts = ctx.recentSourceCounts ?? {};
+  const srcTotal = Object.values(srcCounts).reduce((a, b) => a + b, 0);
+  const dominantSource = Object.entries(srcCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const dominantShare = srcTotal > 0 && dominantSource ? (srcCounts[dominantSource] ?? 0) / srcTotal : 0;
+
   const out: RankedCandidate[] = [];
   for (const c of candidates) {
     if (isExcludedImageUrl(c.url, ctx.excludeUrls)) {
@@ -567,9 +662,33 @@ export function rankImageCandidates(
         Math.max(0, 1 - (c.rank ?? 0) * 0.04) * 0.3 +
         (qTokens.length > 0 && qTokens.every((t) => c.alt.toLowerCase().includes(t)) ? 0.15 : 0),
     );
+
+    // TRUE-VISUAL-DIVERSITY — same-session guard FIRST (a same-session
+    // photo is the same person/scene even when every hash looks far).
+    if (
+      ctx.usedAssets &&
+      ctx.usedAssets.some((u) => isSameSession(u, { url: c.url, creator: c.creator }))
+    ) {
+      out.push({ candidate: c, score: 0, relevance, diversity: 0, hamming: Number.POSITIVE_INFINITY, rejected: "same-session" });
+      continue;
+    }
+
+    // creator overuse quotas (soft penalty, hard reject).
+    const creator = c.creator ?? extractCreator(c.credit);
+    let creatorMultiplier = 1;
+    if (creator && ctx.creatorCounts) {
+      const used = ctx.creatorCounts[creator] ?? 0;
+      if (used >= CREATOR_HARD_QUOTA) {
+        out.push({ candidate: c, score: 0, relevance, diversity: 0, hamming: Number.POSITIVE_INFINITY, rejected: "creator-overused" });
+        continue;
+      }
+      if (used >= CREATOR_SOFT_QUOTA) creatorMultiplier = 0.5;
+    }
+
     const hash = hashes.get(c.url) ?? null;
     let diversity = 0.5; // unknown hash (download/decode failed) — neutral
     let hamming = Number.POSITIVE_INFINITY;
+    let familyPenalty = 1;
     if (hash && ctx.usedHashes.length > 0) {
       hamming = Math.min(...ctx.usedHashes.map((h) => hammingDistance(hash, h)));
       if (hamming < NEAR_DUPLICATE_BITS) {
@@ -580,11 +699,41 @@ export function rankImageCandidates(
     } else if (hash) {
       diversity = 1; // hashable and nothing to compare against
     }
+
+    // TRUE-VISUAL-DIVERSITY — family relation against the FULL
+    // multi-signature memory: "family" to 2+ used images = the family
+    // is already spread → REJECT; "family"/"similar" to any → penalty.
+    const sig = signatures?.get(c.url) ?? null;
+    if (sig && usedSigs.length > 0) {
+      let familyHits = 0;
+      let similarHits = 0;
+      for (const u of usedSigs) {
+        const rel = classifyVisualRelation(sig, u);
+        if (rel === "near-duplicate") { familyHits += 2; break; }
+        if (rel === "family") familyHits += 1;
+        else if (rel === "similar") similarHits += 1;
+      }
+      if (familyHits >= 2) {
+        out.push({ candidate: c, score: 0, relevance, diversity: 0, hamming, rejected: "family-overused" });
+        continue;
+      }
+      if (familyHits === 1) familyPenalty = 0.45;
+      else if (similarHits > 0) familyPenalty = 0.75;
+      if (familyHits > 0) diversity = Math.min(diversity, 0.35);
+    }
+
     const scenePenalty =
       ctx.sceneType && ctx.pickedSceneTypes.includes(ctx.sceneType) ? 0.85 : 1;
+    // source rebalancing: measured 99.4%-one-source imagery is a
+    // diversity failure; a bounded boost steers the POOL mix without
+    // overriding relevance (relevance still wins close comparisons).
+    const sourceBoost =
+      dominantShare >= SOURCE_DOMINANCE_SHARE && dominantSource && c.source !== dominantSource
+        ? SOURCE_REBALANCE_BOOST
+        : 1;
     out.push({
       candidate: c,
-      score: (relevance * 0.5 + diversity * 0.5) * scenePenalty,
+      score: (relevance * 0.5 + diversity * 0.5) * scenePenalty * creatorMultiplier * familyPenalty * sourceBoost,
       relevance,
       diversity,
       hamming,
@@ -668,6 +817,20 @@ export async function selectImagesWithDiscovery(input: {
    *  thumbnail download (the registry pre-computed them). Optional and
    *  backwards-compatible: absent = the historic 30-URL behavior. */
   knownHashes?: string[];
+  /** TRUE-VISUAL-DIVERSITY (0152): the FULL registry assets —
+   *  multi-signature (dhash/ahash/phash/colorSig) + creator + source —
+   *  feeding the family-relation memory, the same-session guard, the
+   *  creator overuse quotas and the source rebalancing signal at zero
+   *  extra download cost. Optional and backwards-compatible. */
+  knownAssets?: Array<{
+    url: string;
+    dhash?: string | null;
+    ahash?: string | null;
+    phash?: string | null;
+    colorSig?: string | null;
+    creator?: string | null;
+    sourceHost?: string | null;
+  }>;
 }): Promise<ImageDiscoveryResult> {
   const slots = Math.max(3, Math.min(input.maxImages, 5));
   const diagnostics: ImageDiscoveryResult["diagnostics"] = {
@@ -705,16 +868,40 @@ export async function selectImagesWithDiscovery(input: {
   diagnostics.visualDescription = brief.visualDescription;
 
   // 2) Fingerprints of everything recently used (featured + body images)
-  //    PLUS the GLOBAL registry's stored dHashes (0151) — the visual-dedup
-  //    memory now covers the FULL publishing history, not a 30-post window.
+  //    PLUS the GLOBAL registry's stored signatures (0151/0152) — the
+  //    visual-dedup memory now covers the FULL publishing history.
+  //    TRUE-VISUAL-DIVERSITY: the memory is the FULL multi-signature +
+  //    creator + session evidence, not dHash strings alone.
   const recentHashes: string[] = [...(input.knownHashes ?? [])];
+  const recentSignatures: Array<VisualSignature> = [];
+  const usedAssets: Array<{ url: string; creator?: string | null }> = [];
+  const creatorCounts: Record<string, number> = {};
+  const recentSourceCounts: Record<string, number> = {};
+  for (const a of input.knownAssets ?? []) {
+    if (a.phash || a.ahash) {
+      recentSignatures.push({
+        dhash: a.dhash ?? "",
+        ahash: a.ahash ?? "",
+        phash: a.phash ?? "",
+        colorSig: a.colorSig ?? "",
+      });
+    } else if (a.dhash && /^[01]{64}$/.test(a.dhash)) {
+      recentHashes.push(a.dhash);
+    }
+    if (a.url) usedAssets.push({ url: a.url, creator: a.creator ?? null });
+    if (a.creator) creatorCounts[a.creator] = (creatorCounts[a.creator] ?? 0) + 1;
+    const host = a.sourceHost ?? "other";
+    recentSourceCounts[host] = (recentSourceCounts[host] ?? 0) + 1;
+  }
   for (const url of input.recentImageUrls.slice(0, 30)) {
-    const h = await hashImageUrl(url);
-    if (h) {
-      recentHashes.push(h);
-      diagnostics.hashes[url.split("?")[0]] = h;
+    const sig = await signatureImageUrl(url);
+    if (sig) {
+      recentSignatures.push(sig);
+      recentHashes.push(sig.dhash);
+      diagnostics.hashes[url.split("?")[0]] = sig.dhash;
     }
   }
+  const signaturesByRun: Array<{ url: string; creator?: string | null; sig: VisualSignature }> = [];
 
   // 3) Per-slot sourcing with the re-query ladder.
   const briefQueries = brief.queries.slice(0, slots - picked.length);
@@ -738,11 +925,17 @@ export async function selectImagesWithDiscovery(input: {
         continue; // weak results → re-phrase (owner order §2.7)
       }
       const hashes = new Map<string, string | null>();
+      const sigs = new Map<string, VisualSignature | null>();
       for (const c of candidates.slice(0, MAX_HASHED_CANDIDATES_PER_QUERY)) {
-        const h = await hashImageUrl(c.url);
+        const sig = await signatureImageUrl(c.url);
+        sigs.set(c.url, sig);
+        const h = sig ? sig.dhash : null;
         hashes.set(c.url, h);
         if (h) diagnostics.hashes[c.url.split("?")[0]] = h;
       }
+      // TRUE-VISUAL-DIVERSITY: the run's own picks join the memory
+      // incrementally (family + session + creator + source evidence).
+      const runSigMemory = signaturesByRun.map((r) => r.sig);
       const ranked = rankImageCandidates(
         candidates,
         {
@@ -751,10 +944,15 @@ export async function selectImagesWithDiscovery(input: {
           usedHashes: [...recentHashes, ...picked
             .map((p) => diagnostics.hashes[p.url.split("?")[0]])
             .filter((h): h is string => Boolean(h))],
+          usedSignatures: [...recentSignatures, ...runSigMemory],
+          usedAssets: [...usedAssets, ...signaturesByRun.map((r) => ({ url: r.url, creator: r.creator }))],
+          creatorCounts,
+          recentSourceCounts,
           pickedSceneTypes,
           excludeUrls: input.excludeUrls,
         },
         hashes,
+        sigs,
       );
       rejectedNearDup = ranked.filter((r) => r.rejected === "near-duplicate").length;
       // UNIFIED-IMAGE-ASSET-SYSTEM (0151) — the COVER RELEVANCE FLOOR:
@@ -782,6 +980,22 @@ export async function selectImagesWithDiscovery(input: {
           sceneType: bq.sceneType,
         };
         pickedSceneTypes.push(bq.sceneType);
+        // TRUE-VISUAL-DIVERSITY: remember this run's pick as full
+        // evidence (signature + creator) for the next slots and the
+        // registry registration below.
+        const pickedSig = sigs.get(best.candidate.url) ?? null;
+        if (pickedSig) {
+          signaturesByRun.push({
+            url: best.candidate.url,
+            creator: best.candidate.creator ?? extractCreator(best.candidate.credit),
+            sig: pickedSig,
+          });
+        }
+        const pc = best.candidate.creator ?? extractCreator(best.candidate.credit);
+        if (pc) creatorCounts[pc] = (creatorCounts[pc] ?? 0) + 1;
+        const ph = sourceHostOfCandidate(best.candidate);
+        recentSourceCounts[ph] = (recentSourceCounts[ph] ?? 0) + 1;
+        usedAssets.push({ url: best.candidate.url, creator: pc });
         break;
       }
       requeryUsed = true; // all rejected/excluded → try the alternative phrasing
@@ -847,19 +1061,27 @@ export async function selectImagesWithDiscovery(input: {
     }
   }
 
-  // 5) UNIFIED-IMAGE-ASSET-SYSTEM (0151) — register every picked image
-  //    in the GLOBAL ledger at SELECTION time (before publish). This is
-  //    what closes the concurrent-sourcing race: the second of two rows
-  //    sourcing in the same hour sees the first row's picks. Best-effort
-  //    by law — a registry hiccup NEVER fails the images_done step.
+  // 5) UNIFIED-IMAGE-ASSET-SYSTEM (0151) + TRUE-VISUAL-DIVERSITY (0152)
+  //    — register every picked image in the GLOBAL ledger at SELECTION
+  //    time (before publish). This is what closes the concurrent-sourcing
+  //    race: the second of two rows sourcing in the same hour sees the
+  //    first row's picks. TRUE-VISUAL-DIVERSITY: the registration now
+  //    carries the FULL multi-signature + creator so the NEXT article's
+  //    family/session/creator memory works with zero extra downloads.
+  //    Best-effort by law — a registry hiccup NEVER fails images_done.
   for (const p of picked) {
-    const h = diagnostics.hashes[p.url.split("?")[0]] ?? null;
+    const runEvidence = signaturesByRun.find((r) => r.url === p.url);
+    const h = runEvidence?.sig.dhash ?? diagnostics.hashes[p.url.split("?")[0]] ?? null;
     registerImageUsage({
       url: p.url,
       alt: p.alt,
       credit: p.credit,
       family: "blog",
       dhash: h,
+      ahash: runEvidence?.sig.ahash ?? null,
+      phash: runEvidence?.sig.phash ?? null,
+      colorSig: runEvidence?.sig.colorSig ?? null,
+      creator: runEvidence?.creator ?? extractCreator(p.credit),
     }).catch(() => undefined);
   }
 
@@ -867,4 +1089,18 @@ export async function selectImagesWithDiscovery(input: {
     images: picked.slice(0, input.maxImages),
     diagnostics,
   };
+}
+
+/** TRUE-VISUAL-DIVERSITY: the source label of a candidate (the
+ *  rebalancing evidence — the candidate's own declared source wins,
+ *  the URL host is the fallback). */
+function sourceHostOfCandidate(c: ImageCandidate): string {
+  return c.source ?? extractSourceHostFromUrl(c.url);
+}
+
+function extractSourceHostFromUrl(url: string): string {
+  if (url.includes("images.pexels.com")) return "pexels";
+  if (url.includes("unsplash")) return "unsplash";
+  if (url.includes("pixabay")) return "pixabay";
+  return "other";
 }

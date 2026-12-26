@@ -72,11 +72,18 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { fetchImageCandidates } from "../../src/lib/blog-images";
 import {
-  hashImageUrl,
+  signatureImageUrl,
   translateArabicToImageEnglish,
   hammingDistance,
   NEAR_DUPLICATE_BITS,
 } from "../../src/lib/blog-image-discovery";
+import {
+  classifyVisualRelation,
+  clusterVisualFamilies,
+  extractCreator,
+  isSameSession,
+  type VisualSignature,
+} from "../../src/lib/visual-diversity";
 import {
   sanitizeImageQuery,
   hasNsfwVocabulary,
@@ -132,6 +139,12 @@ let repairSkippedNoCandidate = 0;
 let repairApplied = 0;
 let flushesOk = 0;
 let flushesSkipped = 0;
+// TRUE-VISUAL-DIVERSITY counters
+let visualFamiliesDetected = 0;
+let visualFamilyMembers = 0;
+let visualRepairPlanned = 0;
+let visualRepairSkipped = 0;
+let visualRepairApplied = 0;
 
 const log = (m: string) => console.log(`[unified-image-remediation] ${m}`);
 const warn = (m: string) => console.warn(`[unified-image-remediation] ${m}`);
@@ -147,7 +160,12 @@ function bodyImageUrls(content: string): string[] {
   return out;
 }
 
-/** Register one sighting (best-effort per row; a failure is a failure). */
+/** Register one sighting (best-effort per row; a failure is a failure).
+ *  TRUE-VISUAL-DIVERSITY: the backfill now registers the FULL
+ *  multi-signature + creator (0152 columns) so the family/session
+ *  memory works from the full publishing history. When the 0152 RPC
+ *  params are not live yet, it retries the legacy payload (the
+ *  channel never blocks on migration timing). */
 async function registerSighting(
   url: string,
   family: "blog" | "recipe",
@@ -155,8 +173,9 @@ async function registerSighting(
 ): Promise<boolean> {
   const normalized = normalizeImageUrlForCompare(url) || "";
   if (!normalized) return false;
-  const dhash = await hashImageUrl(url);
-  const { error } = await supabase.rpc("register_image_usage", {
+  const sig = await signatureImageUrl(url);
+  const dhash = sig?.dhash ?? null;
+  const legacyPayload = {
     p_normalized_url: normalized,
     p_alt: alt ?? null,
     p_credit: null,
@@ -166,7 +185,19 @@ async function registerSighting(
     p_width: null,
     p_height: null,
     p_family: family,
-  });
+  };
+  const fullPayload = {
+    ...legacyPayload,
+    p_ahash: sig?.ahash ?? null,
+    p_phash: sig?.phash ?? null,
+    p_color_sig: sig?.colorSig ?? null,
+    p_creator: null,
+  };
+  let { error } = await supabase.rpc("register_image_usage", fullPayload);
+  if (error) {
+    // migration-timing fallback: 0152 columns/RPC params not live yet.
+    ({ error } = await supabase.rpc("register_image_usage", legacyPayload));
+  }
   if (error) {
     warn(`registry write failed for ${normalized.slice(0, 70)}: ${error.message}`);
     return false;
@@ -287,11 +318,54 @@ const altUnsafe = (alt: string | null | undefined): boolean =>
     ? false
     : hasNsfwVocabulary(alt) || hasImmodestSignal(alt) || hasFemaleSubjectSignal(alt);
 
+/** The visual-family repair memory — the FULL multi-signature
+ *  evidence every candidate is checked against (TRUE-VISUAL-
+ *  DIVERSITY: URL exclusion alone left same-person/same-scene
+ *  covers in place). */
+type VisualMemory = {
+  urls: Set<string>;
+  signatures: Array<{ sig: VisualSignature; url: string }>;
+  assets: Array<{ url: string; creator?: string | null }>;
+};
+
+async function rememberUrl(memory: VisualMemory, url: string): Promise<void> {
+  const k = normalizeImageUrlForCompare(url);
+  if (k) memory.urls.add(k);
+  const sig = await signatureImageUrl(url);
+  if (sig) {
+    memory.signatures.push({ sig, url });
+    memory.assets.push({ url, creator: null });
+  }
+}
+
+/** TRUE-VISUAL-DIVERSITY: is a candidate visually related to anything
+ *  in the memory? near-dup → always reject; family/same-session →
+ *  reject for COVER repair (a repair that lands a lookalike of the
+ *  photo it replaced is not a repair). */
+function visuallyRelatedToMemory(url: string, sig: VisualSignature | null, memory: VisualMemory): boolean {
+  if (sig) {
+    for (const m of memory.signatures) {
+      const rel = classifyVisualRelation(sig, m.sig);
+      if (rel === "near-duplicate" || rel === "family") return true;
+    }
+  }
+  const creator = extractCreatorFromCandidateUrl(url);
+  return memory.assets.some((a) => isSameSession(a, { url, creator }));
+}
+
+function extractCreatorFromCandidateUrl(_url: string): string | null {
+  // creator is not derivable from a stock URL — same-session detection
+  // falls back to URL-id adjacency only when creator evidence exists;
+  // kept as an explicit honest null (no fabricated identity).
+  return null;
+}
+
 /** Pick a NEW cover for one article through the full unified pipeline. */
 async function pickReplacementCover(
   row: BlogRow,
   excludeUrls: Set<string>,
   knownHashes: Array<{ hash: string; url: string }>,
+  visualMemory?: VisualMemory,
 ): Promise<{ url: string; alt: string } | null> {
   // The query LADDER: the full 3-term topical query (category-anchored —
   // the false-friend guard), then its tighter 2-term core (wider stock
@@ -318,14 +392,19 @@ async function pickReplacementCover(
     if (candidates.length === 0) continue;
     // relevance-ordered: the floor first (cover law), then token overlap.
     const hashed = new Map<string, string | null>();
+    const sigs = new Map<string, VisualSignature | null>();
     for (const c of candidates.slice(0, 8)) {
-      hashed.set(c.url, await hashImageUrl(c.url));
+      const s = await signatureImageUrl(c.url);
+      sigs.set(c.url, s);
+      hashed.set(c.url, s ? s.dhash : null);
     }
     const safe = candidates
       .filter((c) => !altUnsafe(c.alt) && !excludeUrls.has(normalizeImageUrlForCompare(c.url)))
       .map((c) => ({ c, rel: imageAltRelevance(q, c.alt) }))
       .sort((a, b) => b.rel - a.rel);
-    // 1st pass: relevance floor + no near-duplicate against history.
+    // 1st pass: relevance floor + no near-duplicate against history +
+    // TRUE-VISUAL-DIVERSITY: not visually related to the repair memory
+    // (family/same-session — the same person/scene must not re-enter).
     for (const { c, rel } of safe) {
       if (rel < MIN_COVER_RELEVANCE) break; // sorted — nothing better below
       const h = hashed.get(c.url) ?? null;
@@ -333,13 +412,16 @@ async function pickReplacementCover(
         ? knownHashes.some((k) => hammingDistance(h, k.hash) < NEAR_DUPLICATE_BITS)
         : false;
       if (nearDup) continue;
+      if (visualMemory && visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory)) continue;
       return { url: c.url, alt: c.alt || q };
     }
-    // 2nd pass: floor-passing only (near-dup tolerated vs starving).
+    // 2nd pass: floor-passing only (near-dup tolerated vs starving —
+    // but a VISUAL FAMILY of the replaced photo never re-enters: the
+    // owner would see the same image again).
     const floorPassing = safe.filter((s) => s.rel >= MIN_COVER_RELEVANCE);
-    if (floorPassing.length > 0) {
-      const c = floorPassing[0].c;
-      return { url: c.url, alt: c.alt || q };
+    for (const s of floorPassing) {
+      if (visualMemory && visuallyRelatedToMemory(s.c.url, sigs.get(s.c.url) ?? null, visualMemory)) continue;
+      return { url: s.c.url, alt: s.c.alt || q };
     }
   }
   return null;
@@ -369,7 +451,30 @@ async function flushCache(slug: string, language: string): Promise<boolean> {
   }
 }
 
-async function phaseDedupRepair(): Promise<void> {
+/** Build the SHARED visual memory: every live cover's URL + FULL
+ *  signature (cached downloads — the same fingerprints Phase A just
+ *  registered). Feeds both repair phases; a candidate related to ANY
+ *  live cover's visual family is rejected for replacement picks. */
+async function buildGlobalVisualMemory(): Promise<VisualMemory> {
+  const memory: VisualMemory = { urls: new Set(), signatures: [], assets: [] };
+  const { data: posts, error } = await supabase
+    .from("blog_posts")
+    .select("featured_image, content, is_published")
+    .eq("is_published", true)
+    .limit(500);
+  if (error || !posts) {
+    warn(`visual memory build failed (degraded to URL-only): ${error?.message ?? "no data"}`);
+    return memory;
+  }
+  for (const p of posts as Array<{ featured_image: string | null; content: string }>) {
+    if (p.featured_image) await rememberUrl(memory, p.featured_image);
+    for (const u of bodyImageUrls(p.content)) await rememberUrl(memory, u);
+  }
+  log(`visual memory: ${memory.urls.size} URLs · ${memory.signatures.length} signatures`);
+  return memory;
+}
+
+async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
   log(`PHASE B — duplicate-cover repair ${DRY_RUN ? "(DRY RUN)" : "(APPLY)"}`);
   if (!PEXELS_KEY && !DRY_RUN) {
     // Fail fast per the IMAGE SOURCE LAW — never silently randomize.
@@ -421,6 +526,7 @@ async function phaseDedupRepair(): Promise<void> {
   }
 
   const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string }> = [];
+  const sharedMemory: VisualMemory = globalMemory ?? { urls: new Set(), signatures: [], assets: [] };
   for (const [key, group] of byUrl) {
     // pair twins inside one group are ONE deliberate usage cluster —
     // count them as a single "keeper" cluster, not duplicates.
@@ -445,7 +551,7 @@ async function phaseDedupRepair(): Promise<void> {
     );
     for (const cluster of loserClusters) {
       for (const r of cluster) {
-        const pick = await pickReplacementCover(r, excludeUrls, knownHashes);
+        const pick = await pickReplacementCover(r, excludeUrls, knownHashes, sharedMemory);
         if (!pick) {
           repairSkippedNoCandidate += 1;
           warn(`NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly (not forced)`);
@@ -455,7 +561,7 @@ async function phaseDedupRepair(): Promise<void> {
         repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
         const k = normalizeImageUrlForCompare(pick.url);
         if (k) excludeUrls.add(k);
-        const h = await hashImageUrl(pick.url);
+        const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
         if (h) knownHashes.push({ hash: h, url: pick.url });
         log(
           `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
@@ -487,7 +593,7 @@ async function phaseDedupRepair(): Promise<void> {
       const k = normalizeImageUrlForCompare(r.featured_image);
       if (k) excludeUrls.add(k);
     }
-    const pick = await pickReplacementCover(r, excludeUrls, knownHashes);
+    const pick = await pickReplacementCover(r, excludeUrls, knownHashes, sharedMemory);
     if (!pick) {
       repairSkippedNoCandidate += 1;
       warn(`REPAIR_SLUGS: NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly`);
@@ -497,7 +603,7 @@ async function phaseDedupRepair(): Promise<void> {
     repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
     const k = normalizeImageUrlForCompare(pick.url);
     if (k) excludeUrls.add(k);
-    const h = await hashImageUrl(pick.url);
+    const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
     if (h) knownHashes.push({ hash: h, url: pick.url });
     log(
       `  REPAIR ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
@@ -534,6 +640,151 @@ async function phaseDedupRepair(): Promise<void> {
   log(`applied=${repairApplied}/${repairPlanned} flushOk=${flushesOk} flushSkipped=${flushesSkipped}`);
 }
 
+/* ═══════════════ PHASE C — TRUE-VISUAL-DIVERSITY family repair ═══════════════ */
+
+/**
+ * The visual-family repair arm (owner order TRUE-VISUAL-DIVERSITY
+ * 2026-12-27: «ما زالت الصور تتكرر في الأشخاص والموديلات والمشاهد
+ * والزوايا حتى عندما تختلف الروابط»).
+ *
+ * Measured live 2026-12-27: URL-uniqueness work left 14 visual families
+ * (37 lookalike covers) on the live site — worst: 4 near-identical
+ * "fork + measuring tape" covers on 4 unrelated articles and
+ * same-photographer same-session batches (adjacent stock ids) spread
+ * across different articles.
+ *
+ * Method: fingerprint EVERY published cover with the FULL
+ * multi-signature (dhash/ahash/phash/palette — visual-diversity.ts),
+ * cluster into visual families (average linkage, no chaining), and for
+ * every family spanning UNRELATED articles keep the EARLIEST-published
+ * cluster (pair twins still count as ONE deliberate cluster — the pair
+ * cover law) and re-source every later member through the full unified
+ * pipeline with the family's own signatures in the exclusion memory (a
+ * lookalike of the replaced photo can never re-enter). Honest skip per
+ * article when no safe relevant candidate exists — NEVER random.
+ */
+async function phaseVisualFamilyRepair(
+  globalMemory: VisualMemory,
+): Promise<void> {
+  log(`PHASE C — visual-family repair ${DRY_RUN ? "(DRY RUN)" : "(APPLY)"}`);
+  if (!PEXELS_KEY && !DRY_RUN) {
+    warn("PEXELS_API_KEY missing — visual repair cannot source real photos (exit)");
+    process.exit(2);
+  }
+  const { data: posts, error } = await supabase
+    .from("blog_posts")
+    .select("id, slug, language, title, focus_keyword, category, featured_image, published_at, linked_post_id, content")
+    .eq("is_published", true)
+    .order("published_at", { ascending: true })
+    .limit(500);
+  if (error || !posts) {
+    warn(`blog_posts read failed: ${error?.message ?? "no data"}`);
+    failures += 1;
+    return;
+  }
+  const rows = posts as BlogRow[];
+
+  // Distinct covers with their signatures (cached downloads).
+  const coverByKey = new Map<string, BlogRow[]>();
+  for (const r of rows) {
+    const key = normalizeImageUrlForCompare(r.featured_image || "");
+    if (!key) continue;
+    if (!coverByKey.has(key)) coverByKey.set(key, []);
+    coverByKey.get(key)!.push(r);
+  }
+  const clusterable: Array<{ key: string; signature: VisualSignature | null; url: string }> = [];
+  for (const [key, rs] of coverByKey) {
+    const sig = await signatureImageUrl(rs[0].featured_image || "");
+    clusterable.push({ key, signature: sig, url: rs[0].featured_image || "" });
+  }
+  log(`fingerprinted ${clusterable.filter((c) => c.signature).length}/${clusterable.length} covers`);
+
+  // Average-linkage visual families.
+  const families = clusterVisualFamilies(
+    clusterable.map((c) => ({ key: c.key, signature: c.signature, url: c.url })),
+  );
+  visualFamiliesDetected = families.length;
+  visualFamilyMembers = families.reduce((a, f) => a + f.length, 0);
+  log(`visual families (2+ lookalike covers): ${families.length} — members total ${visualFamilyMembers}`);
+
+  // Exclusion = every live URL (covers + bodies) + this run's picks.
+  const excludeUrls = new Set<string>(globalMemory.urls);
+  const knownHashes: Array<{ hash: string; url: string }> = [];
+  for (const m of globalMemory.signatures) knownHashes.push({ hash: m.sig.dhash, url: m.url });
+  const memory: VisualMemory = {
+    urls: excludeUrls,
+    signatures: [...globalMemory.signatures],
+    assets: [...globalMemory.assets],
+  };
+
+  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string }> = [];
+  for (const fam of families) {
+    // Article clusters inside the family: pair twins = ONE cluster.
+    const clusters: BlogRow[][] = [];
+    for (const key of fam) {
+      for (const r of coverByKey.get(key) ?? []) {
+        const cluster = clusters.find((c) =>
+          c.some((x) => x.linked_post_id === r.id || r.linked_post_id === x.id),
+        );
+        if (cluster) cluster.push(r);
+        else clusters.push([r]);
+      }
+    }
+    if (clusters.length < 2) continue; // one article cluster = deliberate
+    // keeper = earliest-published cluster (its SEO history is oldest).
+    clusters.sort((a, b) =>
+      String(a[0].published_at ?? "").localeCompare(String(b[0].published_at ?? "")),
+    );
+    const [keeper, ...loserClusters] = clusters;
+    log(
+      `visual family (${fam.length} covers) — keeper ${keeper[0].language}/${keeper[0].slug}; ` +
+        `repairing ${loserClusters.length} later cluster(s)`,
+    );
+    for (const cluster of loserClusters) {
+      for (const r of cluster) {
+        const pick = await pickReplacementCover(r, excludeUrls, knownHashes, memory);
+        if (!pick) {
+          visualRepairSkipped += 1;
+          warn(`NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly (not forced)`);
+          continue;
+        }
+        visualRepairPlanned += 1;
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
+        await rememberUrl(memory, pick.url);
+        log(
+          `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
+        );
+      }
+    }
+  }
+
+  if (DRY_RUN) {
+    log("DRY RUN — zero writes (re-run with DRY_RUN=0 to apply)");
+    return;
+  }
+
+  for (const rp of repairs) {
+    const { error: updErr } = await supabase
+      .from("blog_posts")
+      .update({
+        featured_image: rp.newUrl,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", rp.row.id)
+      .eq("featured_image", rp.oldUrl); // exact-value guard
+    if (updErr) {
+      failures += 1;
+      warn(`APPLY failed ${rp.row.language}/${rp.row.slug}: ${updErr.message}`);
+      continue;
+    }
+    visualRepairApplied += 1;
+    await registerSighting(rp.newUrl, "blog", rp.row.title);
+    await flushCache(rp.row.slug, rp.row.language);
+  }
+  log(`visual repair applied=${visualRepairApplied}/${visualRepairPlanned} skipped=${visualRepairSkipped}`);
+}
+
+
 /* ── main ── */
 (async () => {
   try {
@@ -549,11 +800,19 @@ async function phaseDedupRepair(): Promise<void> {
       process.exit(2);
     }
     await phaseBackfill();
-    await phaseDedupRepair();
+    // TRUE-VISUAL-DIVERSITY: the SHARED visual memory — signatures of
+    // every live cover — so Phase B's replacements never land a
+    // lookalike of another cover, and Phase C repairs against the full
+    // publishing history (not a window).
+    const globalMemory = await buildGlobalVisualMemory();
+    await phaseDedupRepair(globalMemory);
+    await phaseVisualFamilyRepair(globalMemory);
     const rc = failures > 0 ? 1 : 0;
     log(
       `DONE rc=${rc} — backfill(blog=${backfilledBlog} recipes=${backfilledRecipes}) ` +
         `groups=${groupsDetected} planned=${repairPlanned} applied=${repairApplied} ` +
+        `visualFamilies=${visualFamiliesDetected} visualPlanned=${visualRepairPlanned} ` +
+        `visualApplied=${visualRepairApplied} visualSkipped=${visualRepairSkipped} ` +
         `skippedNoCandidate=${repairSkippedNoCandidate} failures=${failures}`,
     );
     process.exit(rc);
