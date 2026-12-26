@@ -318,6 +318,13 @@ const altUnsafe = (alt: string | null | undefined): boolean =>
     ? false
     : hasNsfwVocabulary(alt) || hasImmodestSignal(alt) || hasFemaleSubjectSignal(alt);
 
+/** The REPLACEMENT relevance floor (stricter than the 0.2 selection
+ *  floor): an existing published cover is only swapped when the
+ *  alternative shares at least HALF the query's meaningful tokens —
+ *  the measured false-friend class (a "Metabolic Workout" neon dance
+ *  scene for a train-after-40 article) passes 0.2 but not 0.5. */
+const REMEDIATION_RELEVANCE_FLOOR = 0.5;
+
 /** The visual-family repair memory — the FULL multi-signature
  *  evidence every candidate is checked against (TRUE-VISUAL-
  *  DIVERSITY: URL exclusion alone left same-person/same-scene
@@ -405,8 +412,13 @@ async function pickReplacementCover(
     // 1st pass: relevance floor + no near-duplicate against history +
     // TRUE-VISUAL-DIVERSITY: not visually related to the repair memory
     // (family/same-session — the same person/scene must not re-enter).
+    // The REPLACEMENT floor is STRICTER than the selection floor
+    // (REMEDIATION_RELEVANCE_FLOOR, half the query's tokens): a swap is
+    // only honest when the alternative is CLEARLY on-topic — the owner
+    // law «لا تستبدل الصور عشوائيًا» (a weak-topic swap of an existing
+    // cover is a regression, not a repair).
     for (const { c, rel } of safe) {
-      if (rel < MIN_COVER_RELEVANCE) break; // sorted — nothing better below
+      if (rel < REMEDIATION_RELEVANCE_FLOOR) break; // sorted — nothing better below
       const h = hashed.get(c.url) ?? null;
       const nearDup = h
         ? knownHashes.some((k) => hammingDistance(h, k.hash) < NEAR_DUPLICATE_BITS)
@@ -418,7 +430,7 @@ async function pickReplacementCover(
     // 2nd pass: floor-passing only (near-dup tolerated vs starving —
     // but a VISUAL FAMILY of the replaced photo never re-enters: the
     // owner would see the same image again).
-    const floorPassing = safe.filter((s) => s.rel >= MIN_COVER_RELEVANCE);
+    const floorPassing = safe.filter((s) => s.rel >= REMEDIATION_RELEVANCE_FLOOR);
     for (const s of floorPassing) {
       if (visualMemory && visuallyRelatedToMemory(s.c.url, sigs.get(s.c.url) ?? null, visualMemory)) continue;
       return { url: s.c.url, alt: s.c.alt || q };
@@ -741,20 +753,24 @@ async function phaseVisualFamilyRepair(
         `repairing ${loserClusters.length} later cluster(s)`,
     );
     for (const cluster of loserClusters) {
+      // PAIR-COVER LAW (owner order §3): a linked twin cluster shares
+      // ONE cover — repair it AS A UNIT (one pick applied to every row
+      // of the cluster) or skip it honestly. Per-row repair would split
+      // the twins' shared cover apart.
+      const pick = await pickReplacementCover(cluster[0], excludeUrls, knownHashes, memory);
+      if (!pick) {
+        visualRepairSkipped += 1;
+        warn(`NO safe relevant candidate for ${cluster[0].language}/${cluster[0].slug} (+${cluster.length - 1} twin row(s)) — SKIPPED honestly (not forced)`);
+        continue;
+      }
       for (const r of cluster) {
-        const pick = await pickReplacementCover(r, excludeUrls, knownHashes, memory);
-        if (!pick) {
-          visualRepairSkipped += 1;
-          warn(`NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly (not forced)`);
-          continue;
-        }
         visualRepairPlanned += 1;
         repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
-        await rememberUrl(memory, pick.url);
         log(
           `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
         );
       }
+      await rememberUrl(memory, pick.url);
     }
   }
 
