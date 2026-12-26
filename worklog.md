@@ -17,7 +17,7 @@ Work Log:
 
 Stage Summary:
 - الحصيلة: المساران القائمان حُرّزا بالصور الحقيقية (35×2 عنصرًا بكل حقوله القائمة بايت-بايت + enclosure وmedia:content من og:image بطول مقيس) وأربعة مسارات جديدة منشورة (تمارين 868×2 وأطعمة 78×2 من مصادر البيانات الفعلية بفصل لغوي صارم) — البطارية 9,035/9,035 والبناء أخضر والتحقق الحي بعد النشر موثق أدناه — الحاكم: قانون SECTION RSS FEEDS بAGENTS/TECH_REFERENCE + هذا المدخل.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 06f3ed5 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 06f3ed5 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-26 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: PUBLISHED-CONTENT-QUALITY-REVIEW-FIX-2026-12-26
 Agent: Main (Z User)
