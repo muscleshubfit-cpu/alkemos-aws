@@ -188,7 +188,10 @@ describe("translateArabicToImageEnglish — stock sites are searched in EN", () 
   });
 
   it("returns [] for text with no known terms", () => {
-    expect(translateArabicToImageEnglish("الصدر فقط")).toEqual([]);
+    // UNIFIED (2026-12-26): صدر/الصدر gained a dictionary arm (chest) —
+    // the unknown-terms example moves to a word the vocabulary still
+    // has no arm for.
+    expect(translateArabicToImageEnglish("الفراشة فقط")).toEqual([]);
   });
 });
 

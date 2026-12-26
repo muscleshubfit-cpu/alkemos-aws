@@ -225,6 +225,16 @@ const AR_EN_IMAGE_TERMS: Record<string, string> = {
   وقايه: "prevention", هرمون: "hormone", تستوستيرون: "testosterone",
   ايض: "metabolism", ساركوبينيا: "sarcopenia", تقدم_العمر: "aging",
   دراسه: "study", علمي: "science", ابحاث: "research", دليل: "guide",
+  // UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26): the live remediation measured
+  // AR articles whose strongest subject words had NO dictionary arm (صدر/
+  // الساونا/تقسيم/مبتدئين…) so their cover queries degraded to noise words
+  // ("muscle guide") and the stock search returned nothing floor-passing —
+  // the dictionary grows here (ONE vocabulary for P3 AND the channel).
+  // (The definite-article forms need no entries: translateArabicToImageEnglish
+  // strips الـ before lookup.)
+  صدر: "chest", ساونا: "sauna", بخار: "steam", تقسيم: "split",
+  علوي: "upper", سفلي: "lower", مبتدئين: "beginner", مبتدئ: "beginner",
+  اجهزه: "equipment", ادوات: "equipment", جلسه: "session", توقيت: "timing",
   مقارنه: "comparison", خطا: "mistake", اخطاء: "mistakes",
   خرافه: "myth", خطه: "plan", برنامج: "program", جدول: "schedule",
   تحضير: "prep", وصفه: "recipe", مطبخ: "kitchen", تسوق: "groceries",

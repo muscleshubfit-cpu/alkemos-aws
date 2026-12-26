@@ -235,16 +235,23 @@ function coverQueryFor(row: {
   title: string;
   focus_keyword: string | null;
 }): string {
+  // Stock-search noise words: they match nothing useful on Pexels and
+  // burned query slots in the measured skip class ("muscle guide").
+  const NOISE = new Set([
+    "guide", "program", "plan", "complete", "ultimate", "detailed",
+    "step", "steps", "evidence", "measured", "science", "beginners",
+  ]);
   const concat = `${row.title} ${row.focus_keyword ?? ""}`;
   if (row.language === "ar") {
-    const en = translateArabicToImageEnglish(concat).slice(0, 3);
+    const en = translateArabicToImageEnglish(concat).filter((w) => !NOISE.has(w)).slice(0, 3);
     if (en.length > 0) return en.join(" ");
     return "fitness gym equipment";
   }
   const stop = new Set([
     "the", "a", "an", "of", "to", "for", "in", "on", "at", "and", "or",
     "how", "what", "why", "best", "your", "with", "vs", "is", "are",
-    "do", "does", "guide", "complete", "ultimate",
+    "do", "does",
+    ...NOISE,
   ]);
   const words = concat
     .toLowerCase()
