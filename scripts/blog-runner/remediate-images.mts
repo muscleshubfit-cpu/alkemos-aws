@@ -8,12 +8,14 @@
  * (normal people allowed, NSFW screened), rewritten in DB.
  *
  * LAW: src/lib/image-safety.ts v3 + src/lib/blog-images.ts
- * (Pexels primary; deterministic result rotation per (row, slot) so
- * migrated images stay diverse).
+ * (unified PARALLEL pool — law 603: all three sources queried together;
+ * deterministic result rotation per (row, slot) so migrated images stay
+ * diverse).
  *
  * USAGE (inside GHA remediate-blog-images.yml):
  *   npx --no-install tsx scripts/blog-runner/remediate-images.mts
- * ENV: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PEXELS_API_KEY
+ * ENV: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PEXELS_API_KEY,
+ *      UNSPLASH_ACCESS_KEY, PIXABAY_API_KEY (parallel law 603)
  */
 import { supabaseAdmin } from "../../src/lib/supabase/admin";
 import { fetchFeaturedImage } from "../../src/lib/blog-images";

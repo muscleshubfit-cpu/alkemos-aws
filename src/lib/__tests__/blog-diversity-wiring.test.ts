@@ -107,7 +107,7 @@ describe("P3 images — V2 discovery is the PRIMARY production path", () => {
 describe("image sources — the free-stock law is untouched", () => {
   const images = src("src/lib/blog-images.ts");
 
-  it("still Pexels-first with Unsplash/Pixabay failover (no AI images)", () => {
+  it("all three stock sources ride the unified parallel pool (no AI images)", () => {
     expect(images).toContain("api.pexels.com/v1/search");
     expect(images).toContain("api.unsplash.com/search/photos");
     expect(images).toContain("pixabay.com/api/");

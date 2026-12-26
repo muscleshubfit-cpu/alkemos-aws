@@ -204,10 +204,11 @@ jobs:
       UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
       UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
 
-      # ── IMAGE SOURCE LAW v3 (Pexels-first real photography) ──
-      # PEXELS_API_KEY = PRIMARY (required per law v3); Unsplash/Pixabay
-      # = failover. Pollinations/AI generation RETIRED by law v3 —
-      # these three stock keys are the only image sources.
+      # ── IMAGE SOURCE LAW (603 — parallel pool, no ladder) ──
+      # Pexels/Unsplash/Pixabay are queried TOGETHER (Promise.allSettled,
+      # round-robin interleave) by the unified fetchImageCandidates pool;
+      # an absent key soft-skips that source. Pollinations/AI generation
+      # RETIRED — these three stock keys are the only image sources.
       UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}

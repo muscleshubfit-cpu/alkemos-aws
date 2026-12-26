@@ -126,9 +126,13 @@ jobs:
       UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
       UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
       # IMAGE BUNDLE (2026-08-28i): article_generate now sources its cover +
-      # body photos through the safe Pexels pipeline inside this runner.
-      # Optional: absent key degrades gracefully to imageless drafts.
+      # body photos through the unified PARALLEL image pipeline (law 603 —
+      # Pexels/Unsplash/Pixabay queried together; no ladder) inside this
+      # runner. Optional: an absent key soft-skips that source; all three
+      # absent degrades gracefully to imageless drafts.
+      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
 
     steps:
       - name: Checkout repository

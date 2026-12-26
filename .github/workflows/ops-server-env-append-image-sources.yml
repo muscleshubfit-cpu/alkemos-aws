@@ -1,0 +1,80 @@
+# Ops server env append (dispatch-only — image source keys)
+#
+# WHY (owner note 2026-12-27: PIXABAY_API_KEY landed in GitHub Secrets —
+# measured added 2026-12-26T21:04:56Z; UNSPLASH_ACCESS_KEY pending the
+# 5-10 day Unsplash review): the unified PARALLEL image law (603) needs
+# every source key on EVERY execution surface. GHA runners read them
+# straight from Secrets; the AWS origin assembles its release .env from
+# /srv/alkemos/shared/.env (deploy.sh §2 — the documented owner-managed
+# path). This workflow is the audited bridge: it appends the image-source
+# keys there so the server-side flows (suggest-image / fetch-images /
+# p3-images cron / ai-job-processors) ride the same parallel pool.
+#
+# SAFETY LAWS (same lineage as ops-server-env-append.yml — 2026-10-21):
+#   - workflow_dispatch ONLY — never on schedule/push/PR.
+#   - APPEND-ONLY + IDEMPOTENT: an existing key is NEVER rewritten
+#     (grep-guard before append); existing lines are never touched.
+#   - Fixed allowlist: only PEXELS_API_KEY / UNSPLASH_ACCESS_KEY /
+#     PIXABAY_API_KEY can ever be appended — no generic key/value surface.
+#   - Values are sourced from the SAME GitHub Secrets (auto-masked in
+#     logs — a safer trust boundary than dispatch inputs) and forwarded
+#     via the action's `envs` channel; they NEVER appear in the script
+#     text and are never echoed back. The read-back prints key NAMES only.
+#   - A key whose secret is not set resolves to "" and is SKIPPED
+#     honestly — so re-running this after the Unsplash key lands simply
+#     appends it (idempotent).
+#   - The appended keys go LIVE on the next deploy (each release .env is
+#     assembled from shared/.env per deploy — deploy.sh §2); a dispatch
+#     re-run of deploy-aws.yml activates them without waiting for a push.
+name: Ops server env append (dispatch-only — image source keys)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ops-server-env-append-image-sources
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  append:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Idempotent append of the image-source keys to shared/.env (names-only read-back)
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0 — pinned 2026-10-10 audit
+        env:
+          # Forwarded to the remote script via `envs` below — values never
+          # appear in the script text (GitHub masks secret values in logs).
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        with:
+          host: ${{ secrets.AWS_DEPLOY_HOST }}
+          username: ${{ secrets.AWS_DEPLOY_USER }}
+          key: ${{ secrets.AWS_DEPLOY_SSH_KEY }}
+          envs: PEXELS_API_KEY,UNSPLASH_ACCESS_KEY,PIXABAY_API_KEY
+          script: |
+            set -eu
+            ENV=/srv/alkemos/shared/.env
+            [ -f "$ENV" ] || { echo "FATAL: $ENV missing (owner setup incomplete)"; exit 1; }
+            ensure_kv() {
+              KEY="$1"; VAL="$2"
+              if grep -q "^${KEY}=" "$ENV"; then
+                echo "$KEY already present — left untouched"
+              elif [ -z "${VAL:-}" ]; then
+                echo "$KEY — secret not set in GitHub, SKIPPED (honest no-op; re-run after the secret lands)"
+              else
+                printf '%s=%s\n' "$KEY" "$VAL" >> "$ENV"
+                echo "$KEY appended (value never printed)"
+              fi
+            }
+            ensure_kv PEXELS_API_KEY "$PEXELS_API_KEY"
+            ensure_kv UNSPLASH_ACCESS_KEY "$UNSPLASH_ACCESS_KEY"
+            ensure_kv PIXABAY_API_KEY "$PIXABAY_API_KEY"
+            chmod 600 "$ENV"
+            echo "--- verify (names only) ---"
+            grep -E -o '^(PEXELS_API_KEY|UNSPLASH_ACCESS_KEY|PIXABAY_API_KEY)=' "$ENV" || echo "no image-source keys found (unexpected)"

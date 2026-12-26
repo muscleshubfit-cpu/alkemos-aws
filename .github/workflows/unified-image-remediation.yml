@@ -41,7 +41,13 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # ── IMAGE SOURCE LAW (603 — parallel pool, no ladder) ──
+      # All three sources are queried in parallel by fetchImageCandidates;
+      # an absent key soft-skips that source (Unsplash joins automatically
+      # once its key lands — owner note 2026-12-27: pending 5-10 day review).
+      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
       SITE_URL: https://alkemos.com
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}

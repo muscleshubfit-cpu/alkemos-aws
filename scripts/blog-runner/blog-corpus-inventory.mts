@@ -149,7 +149,7 @@ function latinRatio(md: string): number {
   return latin.length / letters.length;
 }
 
-// Image CDN hosts are NOT authority links (the Pexels-first image law).
+// Image CDN hosts are NOT authority links (the unified image law).
 const IMAGE_HOSTS = new Set([
   "images.pexels.com",
   "images.unsplash.com",
