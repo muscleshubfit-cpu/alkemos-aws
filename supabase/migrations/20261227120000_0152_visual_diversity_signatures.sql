@@ -31,10 +31,16 @@
 
 BEGIN;
 
+-- One ADD COLUMN per statement (the migration_audit.py parser law —
+-- a comma-list hides the later columns from the migrations↔types.ts
+-- mirror audit; also cleaner idempotent SQL).
 ALTER TABLE public.image_asset_registry
-  ADD COLUMN IF NOT EXISTS ahash text,
-  ADD COLUMN IF NOT EXISTS phash text,
-  ADD COLUMN IF NOT EXISTS color_sig text,
+  ADD COLUMN IF NOT EXISTS ahash text;
+ALTER TABLE public.image_asset_registry
+  ADD COLUMN IF NOT EXISTS phash text;
+ALTER TABLE public.image_asset_registry
+  ADD COLUMN IF NOT EXISTS color_sig text;
+ALTER TABLE public.image_asset_registry
   ADD COLUMN IF NOT EXISTS creator text;
 
 CREATE INDEX IF NOT EXISTS image_asset_registry_creator_idx
