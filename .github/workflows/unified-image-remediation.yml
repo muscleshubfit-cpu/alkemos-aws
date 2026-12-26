@@ -16,6 +16,10 @@ on:
         description: "DRY_RUN (default true — plan + validations only, zero writes)"
         type: boolean
         default: true
+      repair_slugs:
+        description: "REPAIR_SLUGS — comma-separated published slugs to force re-source (the false-friend class; empty = duplicate groups only)"
+        type: string
+        default: ""
 
 concurrency:
   group: unified-image-remediation
@@ -33,6 +37,7 @@ jobs:
       SITE_URL: https://alkemos.com
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+      REPAIR_SLUGS: ${{ inputs.repair_slugs }}
 
     steps:
       - name: Checkout repository

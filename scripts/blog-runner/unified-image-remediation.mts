@@ -230,10 +230,25 @@ async function phaseBackfill(): Promise<void> {
 /* ═══════════════ PHASE B — duplicate-cover repair ═══════════════ */
 
 /** The article's own topical EN search query (deterministic, no model). */
+/** Category → the EN context word stock sites rank on (the false-friend
+ *  guard: "split" alone matched Split-CROATIA railway stations — the
+ *  category word anchors the query inside the fitness domain). */
+const CATEGORY_HINT: Record<string, string> = {
+  workout: "workout",
+  training: "training",
+  nutrition: "nutrition",
+  supplements: "supplements",
+  "weight-loss": "fat loss",
+  "muscle-building": "muscle training",
+  recovery: "recovery",
+  sleep: "sleep",
+};
+
 function coverQueryFor(row: {
   language: "en" | "ar";
   title: string;
   focus_keyword: string | null;
+  category?: string | null;
 }): string {
   // Stock-search noise words: they match nothing useful on Pexels and
   // burned query slots in the measured skip class ("muscle guide").
@@ -241,11 +256,16 @@ function coverQueryFor(row: {
     "guide", "program", "plan", "complete", "ultimate", "detailed",
     "step", "steps", "evidence", "measured", "science", "beginners",
   ]);
+  const hint = CATEGORY_HINT[row.category ?? ""] ?? "";
   const concat = `${row.title} ${row.focus_keyword ?? ""}`;
+  const withHint = (terms: string[]): string => {
+    const joined = terms.join(" ");
+    return hint && !joined.includes(hint) ? `${joined} ${hint}` : joined;
+  };
   if (row.language === "ar") {
     const en = translateArabicToImageEnglish(concat).filter((w) => !NOISE.has(w)).slice(0, 3);
-    if (en.length > 0) return en.join(" ");
-    return "fitness gym equipment";
+    if (en.length > 0) return withHint(en);
+    return withHint(["fitness", "gym", "equipment"]);
   }
   const stop = new Set([
     "the", "a", "an", "of", "to", "for", "in", "on", "at", "and", "or",
@@ -259,7 +279,7 @@ function coverQueryFor(row: {
     .split(/\s+/)
     .filter((w) => w.length > 2 && !stop.has(w) && !/^\d+$/.test(w));
   const uniq = [...new Set(words)].slice(0, 3);
-  return uniq.length > 0 ? uniq.join(" ") : "fitness gym equipment";
+  return uniq.length > 0 ? withHint(uniq) : withHint(["fitness", "gym", "equipment"]);
 }
 
 const altUnsafe = (alt: string | null | undefined): boolean =>
@@ -273,10 +293,11 @@ async function pickReplacementCover(
   excludeUrls: Set<string>,
   knownHashes: Array<{ hash: string; url: string }>,
 ): Promise<{ url: string; alt: string } | null> {
-  // The query LADDER: the full 3-term topical query first, then its
-  // tighter 2-term core (wider stock matching — the measured skip class
-  // was 3-token AR-translated queries returning too few floor-passing
-  // results), then the focus keyword when it is already Latin.
+  // The query LADDER: the full 3-term topical query (category-anchored —
+  // the false-friend guard), then its tighter 2-term core (wider stock
+  // matching — the measured skip class was 3-token AR-translated queries
+  // returning too few floor-passing results), then the focus keyword
+  // when it is already Latin.
   const full = coverQueryFor(row);
   const twoTerm = full.split(/\s+/).slice(0, 2).join(" ");
   const rawQueries = [full, twoTerm, row.focus_keyword || ""]
@@ -445,6 +466,46 @@ async function phaseDedupRepair(): Promise<void> {
   log(
     `groups=${groupsDetected} planned=${repairPlanned} skipped=${repairSkippedNoCandidate}`,
   );
+
+  // REPAIR_SLUGS — the directed re-repair arm (the false-friend class: a
+  // semantic mismatch that slipped the floor — e.g. a "railway station in
+  // Split, Croatia" photo on a training-split article). These rows re-source
+  // even though they are no longer DUPLICATED: their CURRENT cover is added
+  // to the exclusion so the bad pick can never re-enter. Honest skip when
+  // no safe relevant candidate exists (never random).
+  const forceSlugs = (process.env.REPAIR_SLUGS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (const fs of forceSlugs) {
+    const r = rows.find((x) => x.slug === fs);
+    if (!r) {
+      warn(`REPAIR_SLUGS: ${fs} not found among published rows — skipped`);
+      continue;
+    }
+    if (r.featured_image) {
+      const k = normalizeImageUrlForCompare(r.featured_image);
+      if (k) excludeUrls.add(k);
+    }
+    const pick = await pickReplacementCover(r, excludeUrls, knownHashes);
+    if (!pick) {
+      repairSkippedNoCandidate += 1;
+      warn(`REPAIR_SLUGS: NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly`);
+      continue;
+    }
+    repairPlanned += 1;
+    repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt });
+    const k = normalizeImageUrlForCompare(pick.url);
+    if (k) excludeUrls.add(k);
+    const h = await hashImageUrl(pick.url);
+    if (h) knownHashes.push({ hash: h, url: pick.url });
+    log(
+      `  REPAIR ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
+    );
+  }
+  if (forceSlugs.length > 0) {
+    log(`force-repair slugs=${forceSlugs.length} (planned total=${repairPlanned})`);
+  }
 
   if (DRY_RUN) {
     log("DRY RUN — zero writes (re-run with DRY_RUN=0 to apply)");
