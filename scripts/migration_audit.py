@@ -145,7 +145,13 @@ for f in files:
                     mig_tables[cur_table].add(col)
                     note_col_origin(cur_table, col, f.name)
         # alter add column (Phase 191: `active` — 0086 wraps the ADD onto
-        # its own line; the join makes the regex see the full statement)
+        # its own line; the join makes the regex see the full statement).
+        # TRUE-VISUAL-DIVERSITY (2026-12-26): a statement may add SEVERAL
+        # columns as a comma list — `ADD COLUMN IF NOT EXISTS a text,
+        # ADD COLUMN IF NOT EXISTS b text, ...` (the applied-0152 shape).
+        # The first match anchors the table; every later `ADD [COLUMN]
+        # [IF NOT EXISTS] <col>` in the SAME joined statement adds to the
+        # SAME table (finditer over the remainder).
         m = re.match(
             r"(?i)alter\s+table\s+(?:only\s+)?(?:public\.)?([\w.\"']+)\s+"
             r"add\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?([\w\"']+)",
@@ -156,6 +162,14 @@ for f in files:
                 mig_tables.setdefault(t, set()).add(col)
                 note_col_origin(t, col, f.name)
                 mig_order.setdefault(t, f.name)
+            rest = active[m.end():]
+            for m2 in re.finditer(
+                r"(?i)\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?([\w\"']+)",
+                rest):
+                col2 = m2.group(1).strip('"').lower()
+                if col2 not in CONSTRAINT_STARTERS:
+                    mig_tables.setdefault(t, set()).add(col2)
+                    note_col_origin(t, col2, f.name)
         # alter drop column (Phase 105): a later migration may legitimately
         # remove a column an earlier one created (e.g. 0069 dropping the
         # phantom mirror columns 0063 declared) — the effective migration
