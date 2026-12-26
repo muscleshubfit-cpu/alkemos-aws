@@ -1,4 +1,5 @@
 import { listRecipesForFeed, type RecipeFeedItem } from "@/lib/recipes-server";
+import { resolveFeedImageMeta, mimeFromImageUrl, type FeedImageMeta } from "@/lib/rss-images";
 
 /**
  * RECIPES RSS (HEALTHY-RECIPES-PLATFORM plan §9.1 / decision ق7 — a
@@ -26,16 +27,31 @@ function esc(s: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function item(post: RecipeFeedItem, lang: "en" | "ar"): string {
+function item(
+  post: RecipeFeedItem,
+  lang: "en" | "ar",
+  image?: { url: string } & FeedImageMeta,
+): string {
   const base = RECIPES_RSS_SITE_URL;
   const link = `${base}${lang === "ar" ? "/ar" : ""}/recipes/${post.slug}`;
   const pubDate = post.published_at ? new Date(post.published_at).toUTCString() : null;
+  // SECTION-RSS (2026-12-26): the item's REAL share image (the page's own
+  // og:image = recipes.image_url) in BOTH RSS 2.0 <enclosure> and MRSS
+  // <media:content> — the two tags Pinterest auto-publish reads first.
+  // Additive only: title/link/guid/description/pubDate stay byte-identical
+  // to the pre-image feed; an item without an image degrades honestly to
+  // the exact old shape. length/width/height are measured (CDN HEAD probe
+  // or URL crop params) — never fabricated.
+  const imageTags = image
+    ? `      <enclosure url="${esc(image.url)}" type="${esc(image.type)}"${image.length ? ` length="${image.length}"` : ""} />
+      <media:content url="${esc(image.url)}" type="${esc(image.type)}" medium="image"${image.width ? ` width="${image.width}"` : ""}${image.height ? ` height="${image.height}"` : ""} />`
+    : "";
   return `    <item>
       <title>${esc(post.title)}</title>
       <link>${esc(link)}</link>
       <guid isPermaLink="true">${esc(link)}</guid>
       <description>${esc(post.excerpt)}</description>
-      ${pubDate ? `<pubDate>${pubDate}</pubDate>` : ""}
+${imageTags ? `${imageTags}\n` : ""}      ${pubDate ? `<pubDate>${pubDate}</pubDate>` : ""}
     </item>`;
 }
 
@@ -47,11 +63,29 @@ export async function buildRecipesRss(channel: {
   selfUrl: string;
 }): Promise<string> {
   const posts = await listRecipesForFeed(channel.language, MAX_ITEMS);
-  const items = posts.map((p) => item(p, channel.language)).join("\n");
+  // Resolve every distinct share image once (CDN probes are cached +
+  // fail-soft), then render. No image → the exact pre-image item shape.
+  const imageUrls = [...new Set(posts.map((p) => p.imageUrl).filter((u): u is string => !!u))];
+  const metaByUrl = new Map<string, FeedImageMeta>();
+  await Promise.all(
+    imageUrls.map(async (u) => {
+      try {
+        metaByUrl.set(u, await resolveFeedImageMeta(u, RECIPES_RSS_SITE_URL));
+      } catch {
+        metaByUrl.set(u, { type: mimeFromImageUrl(u) });
+      }
+    }),
+  );
+  const items = posts
+    .map((p) => {
+      const image = p.imageUrl ? { url: p.imageUrl, ...(metaByUrl.get(p.imageUrl) ?? { type: mimeFromImageUrl(p.imageUrl) }) } : undefined;
+      return item(p, channel.language, image);
+    })
+    .join("\n");
   const lastBuild =
     posts.find((p) => p.published_at)?.published_at ?? null;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>${esc(channel.title)}</title>
     <link>${esc(channel.link)}</link>

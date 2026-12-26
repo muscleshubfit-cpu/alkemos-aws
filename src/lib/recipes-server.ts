@@ -432,6 +432,13 @@ export type RecipeFeedItem = {
   slug: string;
   excerpt: string;
   published_at: string | null;
+  /**
+   * SECTION-RSS (2026-12-26): the pair's REAL share image — the exact
+   * og:image the recipe detail pages declare (recipes.image_url, the
+   * R4-verified CDN photo). Carried into the feed's <enclosure> and
+   * <media:content>; null degrades the item to the pre-image shape.
+   */
+  imageUrl: string | null;
 };
 
 export async function listRecipesForFeed(lang: RecipeLanguage, limit = 30): Promise<RecipeFeedItem[]> {
@@ -441,6 +448,7 @@ export async function listRecipesForFeed(lang: RecipeLanguage, limit = 30): Prom
     slug: c.slug,
     excerpt: c.excerpt,
     published_at: c.publishedAt,
+    imageUrl: c.imageUrl,
   }));
 }
 
