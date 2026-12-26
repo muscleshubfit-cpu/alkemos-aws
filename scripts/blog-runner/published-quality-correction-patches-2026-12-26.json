@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "pre-workout-meal-timing-muscle-performance-guide",
+    "lang": "ar",
+    "desc": "Clinical-guidance framing removed (NICE's 25-30 ml/kg is IV-fluid therapy for hospital inpatients — not drinking-water evidence for healthy adults, the independent review's objection): the «25 ml/kg» daily rule re-anchored to the general-population France 2001 dietary guidance range (25-35 ml/kg total water for adults — WHO Domestic water quantity 2020 comparative Table 4, collated from EFSA 2010). Value, the 0.5-1 L/h training add-on and every link preserved byte-exactly",
+    "find": "قاعدة «25 مل/كجم» اليومية الشائعة في الإرشاد السريري تنطبق على الأيام العادية؛",
+    "replace": "قاعدة «25 مل/كجم» اليومية (الحد الأدنى لتوصيات فرنسا الغذائية 2001: 25–35 مل/كجم من إجمالي الماء للبالغين) تنطبق على الأيام العادية؛"
+  }
+]

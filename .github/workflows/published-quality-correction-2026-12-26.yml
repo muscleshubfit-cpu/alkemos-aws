@@ -1,0 +1,170 @@
+# WHY: PUBLISHED-CONTENT-CORRECTIVE-REVIEW-2026-12-26 (owner order — the
+# independent corrective review of the PUBLISHED-CONTENT-QUALITY-REVIEW-FIX
+# session): the repo-owned remediation channel for the review's two points:
+#
+#   1. EN sleep-optimization («±15%» in section 5 seen by the review): the
+#      DB row ALREADY carries the corrected sentence — the defect was the
+#      CACHE PATH, not the content. The repair channel purged the Cloudflare
+#      EDGE only, while the ORIGIN's ISR prerender (built pre-write) could
+#      still serve stale HTML that the edge happily re-latched for up to
+#      edge_ttl=43200 — a purge success is NOT evidence the page updated.
+#      The fix shipped in the same commit as this workflow: the cron-authed
+#      3-layer flush lever /api/cron/blog/flush-cache (data-cache tags +
+#      ISR revalidatePath + CF edge purge, run INSIDE the live server).
+#      This workflow calls it for BOTH task rows after APPLY (the patched
+#      AR row + the EN row under review — a pure cache heal for the
+#      latter), then verifies the PUBLISHED PROSE directly through the
+#      public edge.
+#   2. AR pre-workout-meal: the 2026-12-26 repair left the «25 ml/kg»
+#      rule attributed to «الشائعة في الإرشاد السريري» — whose real-world
+#      basis is NICE's IV-fluid guidance for HOSPITAL INPATIENTS, not
+#      drinking-water evidence for healthy adults. Re-anchored to the
+#      general-population France 2001 dietary guidance range (25–35 ml/kg
+#      total water for adults — WHO Domestic water quantity 2020 Table 4,
+#      from EFSA 2010); value/add-on/links preserved byte-exactly.
+#
+# Channel law (the published-quality-repair / editorial pattern):
+# dispatch-only, DRY_RUN=1 by default (plan + validation report, zero
+# writes), the service key never leaves GitHub secrets, a row that does
+# not match is refused individually, idempotent re-runs, writes touch only
+# content/reading_time/updated_at. Post-APPLY this workflow does what the
+# old channel lacked: the ORIGIN-side 3-layer flush (Bearer CRON_SECRET —
+# the same repo secret the cron workflows already use) + a direct content
+# read through the public edge (the only accepted evidence the page
+# updated — never the purge/flush status alone).
+name: Published-quality correction 2026-12-26 (dispatch-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = plan + validation only (zero writes) · 0 = apply + 3-layer flush + live edge verification"
+        required: false
+        default: "1"
+      flush:
+        description: "1 (default) = run the 3-layer origin flush after APPLY · 0 = skip (edge/ISR self-heal only)"
+        required: false
+        default: "1"
+
+concurrency:
+  group: published-quality-correction-2026-12-26
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit (pre-enable hardening)
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2 — pinned 2026-10-10 audit (pre-enable hardening)
+        with:
+          bun-version: 1.3.14
+
+      - name: Install dependencies (frozen bun.lock = production tree)
+        run: bun install --frozen-lockfile
+
+      - name: Published-quality correction (validated before any write)
+        run: bun scripts/blog-runner/published-quality-correction-2026-12-26.mts
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '1' }}
+
+      # ── The cache-path fix, executed: the 3-layer origin flush ────────
+      # Runs ONLY in apply mode (dry_run=0) and only when flush=1. The
+      # flush lever is the NEW cron-authed /api/cron/blog/flush-cache —
+      # it revalidates the data-cache tags + ISR paths INSIDE the live
+      # server and purges the CF edge for the post's URLs (env-gated on
+      # the origin box). /api/* is never edge-cached, so the runner's
+      # call reaches the live origin directly.
+      - name: Flush the 3 cache layers for both task rows (origin-side)
+        if: github.event.inputs.dry_run == '0' && github.event.inputs.flush != '0'
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE: https://alkemos.com
+        run: |
+          set -euo pipefail
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::CRON_SECRET repo secret is not configured — the flush was NOT sent (the endpoint would 401)."
+            exit 1
+          fi
+          # The patched AR row + the EN row under review (the review's
+          # point 1 — a pure cache heal; its DB row needs no write).
+          for pair in \
+            "pre-workout-meal-timing-muscle-performance-guide:ar" \
+            "sleep-optimization-muscle-recovery-fat-loss-protocol:en"; do
+            slug="${pair%%:*}"; lang="${pair##*:}"
+            echo "→ flush $slug [$lang] (Bearer via env; the value is never logged)"
+            # -f: any 4xx/5xx fails the run loudly — a failed flush must
+            # never be mistaken for a completed one.
+            curl -sS -f --max-time 30 \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "$SITE/api/cron/blog/flush-cache?slug=$slug&language=$lang" \
+              | python3 -c 'import json,sys; d=json.load(sys.stdin); print("   flushed:", d.get("ok"), "· tags:", d.get("refreshed",{}).get("invalidated",{}).get("tags"), "· edge:", d.get("refreshed",{}).get("edge"))'
+          done
+
+      # ── The only accepted evidence: the PUBLISHED PROSE itself ───────
+      # A direct content read through the public edge, prose-scoped
+      # (prose div → adsbygoogle boundary — the embedded RSC/JSON
+      # metadata is deliberately out of scope: content checks prove the
+      # PUBLISHED PROSE, not the row metadata). Two fetches per page:
+      # the first warms any regeneration the flush armed; the second is
+      # the one measured.
+      - name: Verify the corrected prose through the public edge
+        if: github.event.inputs.dry_run == '0'
+        env:
+          SITE: https://alkemos.com
+        run: |
+          set -euo pipefail
+          sleep 8
+          FAIL=0
+          check() {
+            p="$1"; want="$2"; notwant="$3"; keep="$4"; label="$5"
+            curl -sS --max-time 30 -o /dev/null "$SITE$p" || true   # warm fetch
+            sleep 2
+            html="$(curl -sS --max-time 30 "$SITE$p")"
+            body="$(printf '%s' "$html" | python3 -c 'import sys
+          h = sys.stdin.read()
+          i = h.find(chr(34) + "prose")
+          j = h.find("adsbygoogle", i) if i >= 0 else -1
+          print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
+            if [ -z "$body" ]; then
+              echo "  FAIL $label — prose region not found in the response"
+              FAIL=1; return
+            fi
+            if printf '%s' "$body" | grep -q "$want" \
+               && ! printf '%s' "$body" | grep -q "$notwant" \
+               && printf '%s' "$body" | grep -q "$keep"; then
+              echo "  OK   $label"
+            else
+              echo "  FAIL $label — want:「$want」 keep:「$keep」 notwant:「$notwant」"
+              FAIL=1
+            fi
+          }
+          check "/ar/blog/pre-workout-meal-timing-muscle-performance-guide" \
+            "الحد الأدنى لتوصيات فرنسا الغذائية 2001" \
+            "الشائعة في الإرشاد السريري" \
+            "25 مل/كجم" \
+            "AR pre-workout: France-2001 anchor live, clinical-guidance framing gone, 25 ml/kg value kept"
+          check "/ar/blog/pre-workout-meal-timing-muscle-performance-guide" \
+            "0.5–1 لتر/ساعة" \
+            "منظمة الصحة العالمية" \
+            "acsm.org" \
+            "AR pre-workout: the 0.5-1 L/h add-on + ACSM link kept; the original WHO attribution stays gone"
+          check "/blog/sleep-optimization-muscle-recovery-fat-loss-protocol" \
+            "polysomnography" \
+            "±15" \
+            "far less reliable" \
+            "EN sleep: polysomnography sentence live, ±15 gone (section 5)"
+          [ "$FAIL" = "0" ] || { echo "FATAL: live content verification failed"; exit 1; }
+          echo
+          echo "CORRECTION APPLIED, FLUSHED AND VERIFIED — the corrected prose is what the public edge serves"
+
+      - name: Summary
+        if: always()
+        run: echo "Published-quality correction finished — see the per-slug report above."
