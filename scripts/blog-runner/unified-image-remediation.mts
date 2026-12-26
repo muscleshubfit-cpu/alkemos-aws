@@ -497,11 +497,19 @@ function visuallyRelatedToMemory(
   sig: VisualSignature | null,
   memory: VisualMemory,
   creator?: string | null,
+  includeSimilar = false,
 ): boolean {
   if (sig) {
     for (const m of memory.signatures) {
       const rel = classifyVisualRelation(sig, m.sig);
       if (rel === "near-duplicate" || rel === "family") return true;
+      // FIRST-PASS ONLY: the "similar" soft class (samey look) is a
+      // penalty signal for quotas, but a REPLACEMENT pick that lands in
+      // it re-creates the lookalike family the repair exists to remove
+      // (measured post-APPLY 2026-12-26: egg-tray/supplement picks
+      // clustered into new families). Pass 2 keeps rejecting it as a
+      // fallback only when the pool would otherwise starve.
+      if (includeSimilar && rel === "similar") return true;
     }
   }
   return memory.assets.some((a) => isSameSession(a, { url, creator: creator ?? null }));
@@ -560,13 +568,17 @@ async function pickReplacementCover(
     for (const { c, rel } of safe) {
       if (rel < REMEDIATION_RELEVANCE_FLOOR) break; // sorted — nothing better below
       const h = hashed.get(c.url) ?? null;
+      // boundary parity with classifyVisualRelation: near-duplicate is
+      // dHash <= FAMILY_NEAR_DUP_BITS — the strict `<` let an exact-
+      // boundary pair through (the athlete-runner pair measured
+      // post-APPLY 2026-12-26).
       const nearDup = h
-        ? knownHashes.some((k) => hammingDistance(h, k.hash) < NEAR_DUPLICATE_BITS)
+        ? knownHashes.some((k) => hammingDistance(h, k.hash) <= NEAR_DUPLICATE_BITS)
         : false;
       if (nearDup) continue;
       if (
         visualMemory &&
-        visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory, c.creator)
+        visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory, c.creator, true)
       )
         continue;
       return { url: c.url, alt: c.alt || q, credit: c.credit };
@@ -745,6 +757,12 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
         if (k) excludeUrls.add(k);
         const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
         if (h) knownHashes.push({ hash: h, url: pick.url });
+        // CROSS-PHASE PICK MEMORY (measured gap 2026-12-26): a Phase-B
+        // pick must enter the SHARED visual memory immediately, or the
+        // later Phase-C run — which rebuilds its exclusion from this
+        // same memory object — can pick a lookalike of it (the
+        // athlete-runner near-duplicate pair created across B→C).
+        await rememberUrl(sharedMemory, pick.url);
         log(
           `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
         );
@@ -787,6 +805,8 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
     if (k) excludeUrls.add(k);
     const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
     if (h) knownHashes.push({ hash: h, url: pick.url });
+    // same cross-phase pick memory law as the duplicate-group arm
+    await rememberUrl(sharedMemory, pick.url);
     log(
       `  REPAIR ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
     );
