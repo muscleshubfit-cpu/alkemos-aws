@@ -462,9 +462,9 @@ async function phaseDedupRepair(): Promise<void> {
       .from("image_asset_registry")
       .select("normalized_url")
       .limit(1);
-    if (error) {
+    if (probe) {
       console.error(
-        `[unified-image-remediation] image_asset_registry unavailable — apply migration 0151 first: ${error.message}`,
+        `[unified-image-remediation] image_asset_registry unavailable — apply migration 0151 first: ${probe.message}`,
       );
       process.exit(2);
     }
