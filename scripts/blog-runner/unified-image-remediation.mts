@@ -266,10 +266,22 @@ async function pickReplacementCover(
   excludeUrls: Set<string>,
   knownHashes: Array<{ hash: string; url: string }>,
 ): Promise<{ url: string; alt: string } | null> {
-  const rawQueries = [coverQueryFor(row), row.focus_keyword || ""]
+  // The query LADDER: the full 3-term topical query first, then its
+  // tighter 2-term core (wider stock matching — the measured skip class
+  // was 3-token AR-translated queries returning too few floor-passing
+  // results), then the focus keyword when it is already Latin.
+  const full = coverQueryFor(row);
+  const twoTerm = full.split(/\s+/).slice(0, 2).join(" ");
+  const rawQueries = [full, twoTerm, row.focus_keyword || ""]
     .map((q) => sanitizeImageQuery(q).query)
     .filter((q) => q.split(/\s+/).length >= 2);
-  for (const q of rawQueries.slice(0, 2)) {
+  const seenQ = new Set<string>();
+  const ladder = rawQueries.filter((q) => {
+    if (seenQ.has(q)) return false;
+    seenQ.add(q);
+    return true;
+  }).slice(0, 3);
+  for (const q of ladder) {
     const candidates = await fetchImageCandidates(q, {
       variationKey: `remediate-${row.slug}`,
       excludeUrls: Array.from(excludeUrls),
