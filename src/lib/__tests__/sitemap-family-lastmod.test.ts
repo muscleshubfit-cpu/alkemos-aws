@@ -147,15 +147,15 @@ describe("M1-5 — derived per-family anchors (latest(BASE, ENRICHMENT_SHIPPED))
     // the 156 curated food detail URLs (both mirrors) + the /foods hub pair
     // rework → pages + foods. RESOURCES-UNIFY-INPLACE-USE (dc2d43b1,
     // 2026-12-10 22:23 Cairo): in-place add on ExerciseDetailClient →
-    // exercises base. CONTENT-DATA-DRIFT (2026-12-28 Cairo): the
+    // exercises base. CONTENT-DATA-DRIFT (2026-12-27 Cairo §3.9): the
     // barbell-squat instructions + enrichment re-edited in both languages →
     // exercises anchor; the 13 nutrient-list pages' copy re-anchored →
     // collections anchor. Verified by git (§3.9 — the commit stamp is the
     // reference).
     expect(SITEMAP_LASTMOD.pages).toBe("2026-12-10");
     expect(SITEMAP_LASTMOD.foods).toBe("2026-12-10");
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-28");
-    expect(SITEMAP_LASTMOD.collections).toBe("2026-12-28");
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-27");
+    expect(SITEMAP_LASTMOD.collections).toBe("2026-12-27");
   });
 });
 

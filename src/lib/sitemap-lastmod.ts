@@ -54,7 +54,7 @@
  *     split; HEALTHY-RECIPES-PLATFORM static surfaces joined 2026-11-10.
  *   commercial 2026-11-11 — born at the SEO-RECOVERY split ship date (its
  *     URLs moved containers; their last content/link change is this date).
- *   exercises 2026-12-28 — CONTENT-DATA-DRIFT (2026-12-28 Cairo): the
+ *   exercises 2026-12-27 — CONTENT-DATA-DRIFT (2026-12-27 21:57 Cairo — §3.9): the
  *     barbell-squat page's instructions + enrichment re-edited in both
  *     languages (the knee-law conflict fixed; the machine-translation
  *     wording repaired). Earlier: 2026-12-10 RESOURCES-UNIFY-INPLACE-USE
@@ -63,7 +63,7 @@
  *     the unified in-place add landed on FoodDetailClient — the 156
  *     curated detail URLs across BOTH language mirrors (they share the
  *     client component).
- *   collections 2026-12-28 — CONTENT-DATA-DRIFT (2026-12-28 Cairo): the
+ *   collections 2026-12-27 — CONTENT-DATA-DRIFT (2026-12-27 21:57 Cairo — §3.9): the
  *     nutrient-ranked list pages' editorial copy re-anchored to their tables
  *     by slug (13 lists corrected in both languages). Earlier: 2026-11-06
  *     SEO-GROWTH Phase 2 (the lists family joined + the hub deepening).
@@ -73,9 +73,9 @@
 const FAMILY_BASE = {
   pages: "2026-12-10",
   commercial: "2026-11-11",
-  exercises: "2026-12-28",
+  exercises: "2026-12-27",
   foods: "2026-12-10",
-  collections: "2026-12-28",
+  collections: "2026-12-27",
   comparisons: "2026-11-05",
 } as const;
 

@@ -293,12 +293,12 @@ describe("exercises-enrichment batches (P1-2 canaries)", () => {
     // (20 @ 2026-11-06) + tail batch 2 (10 @ 2026-11-06) = 80 live; the
     // ledger date derives from the LAST batch (2026-11-06); the anchor
     // derives latest(base, 2026-11-06) and can never fall behind the
-    // ledger. CONTENT-DATA-DRIFT (2026-12-28 Cairo): the barbell-squat
+    // ledger. CONTENT-DATA-DRIFT (2026-12-27 Cairo §3.9): the barbell-squat
     // instructions + enrichment re-edited in both languages — a served-HTML
     // content change that rides FAMILY_BASE.exercises (no entries moved,
     // so no ledger record: the binding law is about entry counts).
     expect(ENRICHMENT_SHIPPED.exercises).toBe("2026-11-06");
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-28");
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-27");
     expect(SITEMAP_LASTMOD.exercises >= ENRICHMENT_SHIPPED.exercises).toBe(true);
   });
 
