@@ -11,6 +11,7 @@ import {
   hasImmodestSignal,
   hasFemaleSubjectSignal,
   hasReligiousSymbolSignal,
+  hasChildOrAnimalSubjectSignal,
   hasFitnessDomainSignal,
   hashKey,
   pickResultIndex,
@@ -191,6 +192,40 @@ describe("603-post-audit — faith-imagery screen (2026-12-27)", () => {
   it("AR faith words are screened", () => {
     expect(hasReligiousSymbolSignal("كنيسة قديمة في المدينة")).toBe(true);
     expect(hasReligiousSymbolSignal("راهب يصلي في الدير")).toBe(true);
+  });
+
+  it("prayer/namaz are screened (the DRY-caught prayer-cap boy pick)", () => {
+    expect(hasReligiousSymbolSignal("boy, child, cap, prayer-cap, portrait, eating, snack")).toBe(true);
+    expect(hasReligiousSymbolSignal("man praying before meal at home")).toBe(true);
+  });
+});
+
+describe("603-post-audit — child/pet off-topic subject screen (first post-fix DRY catches)", () => {
+  it("child-subject stock is screened (the SECOND skiing-children catch)", () => {
+    expect(hasChildOrAnimalSubjectSignal("child, ski, skiing, beginner, lesson, slope, snow, winter")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("boy eating healthy snack at table")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("kids playing football outdoors")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("طفل يمارس الرياضة")).toBe(true);
+  });
+
+  it("animal-subject stock is screened (the sleeping-cat and seagull classes)", () => {
+    expect(hasChildOrAnimalSubjectSignal("cat, kitten, tabby, feline, pet, domestic, sleep, sleeping")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("gull, seabird, flock, bird, flight, sky, migration")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("frog, figurine, document, paperwork, calculator")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("wildlife photography safari")).toBe(true);
+  });
+
+  it("food animals and calisthenics monkey-bars stay legal (corpus exceptions)", () => {
+    expect(hasChildOrAnimalSubjectSignal("chicken, egg, asparagus, dill, high-protein, meal")).toBe(false);
+    expect(hasChildOrAnimalSubjectSignal("grilled salmon fillet with sesame seeds")).toBe(false);
+    expect(hasChildOrAnimalSubjectSignal("beef steak raw marbled on stone counter")).toBe(false);
+    expect(hasChildOrAnimalSubjectSignal("monkey bars calisthenics street workout upper body")).toBe(false);
+    expect(hasChildOrAnimalSubjectSignal("lamb chops with rosemary dinner plate")).toBe(false);
+  });
+
+  it("empty / null-ish input is safe", () => {
+    expect(hasChildOrAnimalSubjectSignal("")).toBe(false);
+    expect(hasChildOrAnimalSubjectSignal("man doing deadlift with barbell")).toBe(false);
   });
 });
 

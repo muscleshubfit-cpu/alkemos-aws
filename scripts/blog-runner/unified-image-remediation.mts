@@ -99,6 +99,7 @@ import {
   hasImmodestSignal,
   hasFemaleSubjectSignal,
   hasReligiousSymbolSignal,
+  hasChildOrAnimalSubjectSignal,
   hasFitnessDomainSignal,
   normalizeImageUrlForCompare,
 } from "../../src/lib/image-safety";
@@ -107,6 +108,7 @@ import {
   extractPhotoId,
   extractSourceHost,
   imageAltRelevance,
+  tokenVariants,
   MIN_COVER_RELEVANCE,
 } from "../../src/lib/image-asset-system";
 
@@ -471,7 +473,10 @@ const altUnsafe = (alt: string | null | undefined): boolean =>
       hasFemaleSubjectSignal(alt) ||
       // 603-POST-AUDIT: the Lent/cross/communion false-friend class never
       // enters a replacement pool.
-      hasReligiousSymbolSignal(alt);
+      hasReligiousSymbolSignal(alt) ||
+      // 603-POST-AUDIT: child/pet subject stock (the skiing-children and
+      // sleeping-cat DRY catches) never enters either.
+      hasChildOrAnimalSubjectSignal(alt);
 
 /** The REPLACEMENT relevance floor (stricter than the 0.2 selection
  *  floor): an existing published cover is only swapped when the
@@ -584,7 +589,48 @@ async function pickReplacementCover(
       )
       .map((c) => ({ c, rel: imageAltRelevance(q, c.alt) }))
       .sort((a, b) => b.rel - a.rel);
-    // 1st pass: relevance floor + no near-duplicate against history +
+    // 1st pass — SUBJECT ANCHOR (603-post-audit, first post-fix DRY-run
+    // catch): the query's HEAD word is its subject ("sauna muscle
+    // recovery" — sauna). The 0.5 floor with a 3-token query prefers
+    // generic-token matchers (a leg-cramp photo carrying "muscle" +
+    // "recovery") over the TRUE subject image (a sauna room whose alt
+    // carries only "sauna" = 0.33). The anchor pass runs FIRST: a
+    // candidate sharing the query's head token with at least a third of
+    // the query's tokens as overlap wins before any generic floor-passer.
+    // All other guards still apply (safety + domain + exclusion +
+    // near-dup + visual memory).
+    const SUBJECT_ANCHOR_RELEVANCE = 0.3;
+    const headWord = (q.toLowerCase().match(/[a-z][a-z-]{2,}/) || [])[0] ?? "";
+    const headVariants = headWord ? tokenVariants(headWord) : new Set<string>();
+    const altHasHead = (alt: string) => {
+      const toks = alt
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .split(/[\s-]+/)
+        .filter((w) => w.length > 2);
+      return toks.some((t) => {
+        const tv = tokenVariants(t);
+        return [...headVariants].some((v) => tv.has(v));
+      });
+    };
+    if (headWord) {
+      for (const { c, rel } of safe) {
+        if (rel < SUBJECT_ANCHOR_RELEVANCE) break; // sorted — nothing below
+        if (!altHasHead(c.alt)) continue;
+        const h = hashed.get(c.url) ?? null;
+        const nearDup = h
+          ? knownHashes.some((k) => hammingDistance(h, k.hash) <= NEAR_DUPLICATE_BITS)
+          : false;
+        if (nearDup) continue;
+        if (
+          visualMemory &&
+          visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory, c.creator, true)
+        )
+          continue;
+        return { url: c.url, alt: c.alt || q, credit: c.credit };
+      }
+    }
+    // 2nd pass: relevance floor + no near-duplicate against history +
     // TRUE-VISUAL-DIVERSITY: not visually related to the repair memory
     // (family/same-session — the same person/scene must not re-enter).
     // The REPLACEMENT floor is STRICTER than the selection floor

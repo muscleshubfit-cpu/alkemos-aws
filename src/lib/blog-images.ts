@@ -29,6 +29,7 @@ import {
   hasImmodestSignal,
   hasFemaleSubjectSignal,
   hasReligiousSymbolSignal,
+  hasChildOrAnimalSubjectSignal,
   pickResultIndex,
   isExcludedImageUrl,
   normalizeImageUrlForCompare,
@@ -58,7 +59,11 @@ function altTextUnsafe(alt: string | null | undefined): boolean {
     // 603-POST-AUDIT: faith-imagery false friends (Lent/cross/communion
     // stock sharing one generic token with the query) never enter the
     // pool, on any source.
-    hasReligiousSymbolSignal(alt)
+    hasReligiousSymbolSignal(alt) ||
+    // 603-POST-AUDIT: child/pet subject stock matching one generic tag
+    // (the skiing-children and sleeping-cat classes) never enters
+    // either — this corpus is adult human fitness/nutrition.
+    hasChildOrAnimalSubjectSignal(alt)
   );
 }
 

@@ -98,7 +98,7 @@ const AR_FEMALE_RE =
  * keep their fitness meaning via lookahead).
  */
 const RELIGIOUS_TOKENS_LATIN =
-  /\b(?:crucifix\w*|church\w*|cathedral\w*|basilica\w*|bibles?|jesus|christ(?!mas)|christian\w*|communion|lent|easter|monks?|nuns?|priests?|pastors?|rabbi|imams?|monaster\w*|hajj|kaaba|quran|koran|torah|synagogue\w*|buddh\w+|shrine|altar|chapels?|orthodox|catholic\w*|protestant\w*|baptism|baptist|cross(?:es)?(?!\s*-?\s*(?:fit|training|train|country)))\b/gi;
+  /\b(?:crucifix\w*|church\w*|cathedral\w*|basilica\w*|bibles?|jesus|christ(?!mas)|christian\w*|communion|lent|easter|monks?|nuns?|priests?|pastors?|rabbi|imams?|monaster\w*|hajj|kaaba|quran|koran|torah|synagogue\w*|buddh\w+|shrine|altar|chapels?|orthodox|catholic\w*|protestant\w*|baptism|baptist|prayers?|praying|namaz|cross(?:es)?(?!\s*-?\s*(?:fit|training|train|country)))\b/gi;
 
 /** Arabic faith-imagery words (same 603-post-audit screen). مسجد is
  * deliberately NOT screened — the owner's Ramadan/nutrition articles may
@@ -107,7 +107,26 @@ const RELIGIOUS_TOKENS_LATIN =
  * article is the same measured false-friend class (owner may override
  * via the editor flow). */
 const AR_RELIGIOUS_RE =
-  /\S*(?:كنيس[ةه]|كنائس|صليب|صلبان|صلب|يسوع|المسيح|مسيح|بوذا|بوذيه|دير|راهب|راهبه|قسيس|كاهن|انجيل|كتاب مقدس|توراه|حاخام|صلاه|صلاته)\S*/g;
+  /\S*(?:كنيس[ةه]|كنائس|صليب|صلبان|صلب|يسوع|المسيح|مسيح|بوذا|بوذيه|دير|راهب|راهبه|قسيس|كاهن|انجيل|كتاب مقدس|توراه|حاخام|صلاه|صلاته|صلاه|الصلاه)\S*/g;
+
+/**
+ * 603-POST-AUDIT OFF-TOPIC SUBJECT SCREENS (first post-fix DRY-run
+ * catches 2026-12-27): stock pools for fitness queries carry
+ * child-subject and animal-subject stock matching one generic tag
+ * ("beginner" — a SECOND skiing-children pick; "sleep" — a sleeping-cat
+ * pick on a sleep-science article; "fasting" — a prayer-cap boy
+ * snacking on an intermittent-fasting article). Children are never
+ * on-topic for this adult-fitness corpus, and pet/wildlife subjects
+ * likewise — food animals (chicken/fish/shrimp/beef…) are deliberately
+ * NOT screened (they are this corpus's recipe imagery), and monkey is
+ * NOT screened (monkey-bars is a legitimate calisthenics tag).
+ * Result-side only (queries never ask for children/pets).
+ */
+const CHILD_TOKENS_LATIN =
+  /\b(?:boys?|child(?:ren)?|kids?|babies|baby|infants?|toddlers?|schoolboys?|schoolgirls?|schoolchild(?:ren)?)\b/gi;
+const AR_CHILD_RE = /\S*(?:طفل|طفلا|اطفال|أطفال|صبي|صبيه|وليد|رضيع|حضانه)\S*/g;
+const ANIMAL_TOKENS_LATIN =
+  /\b(?:cats?|kittens?|dogs?|puppies|puppy|pets?|birds?|gulls?|seabirds?|seagulls?|wildlife|zoo|horses?|ponies?|pony|lions?|tigers?|elephants?|apes?|bears?|frogs?|toads?|turtles?|rabbits?|hamsters?|parrots?|pigeons?|doves?|squirrels?|fox(?:es)?|wolves|owls?|butterfl(?:y|ies)|insects?|bees?)\b/gi;
 
 /** Latin negation constructions — stripped (poison keyword search). */
 const NEGATION_LATIN = [
@@ -233,6 +252,14 @@ export function hasReligiousSymbolSignal(s: string): boolean {
   return false;
 }
 
+/** See the OFF-TOPIC SUBJECT SCREENS block above. */
+export function hasChildOrAnimalSubjectSignal(s: string): boolean {
+  if (!s) return false;
+  if (new RegExp(CHILD_TOKENS_LATIN.source, "i").test(s)) return true;
+  if (new RegExp(AR_CHILD_RE.source, "i").test(s)) return true;
+  return new RegExp(ANIMAL_TOKENS_LATIN.source, "i").test(s);
+}
+
 /**
  * 603-POST-AUDIT DOMAIN-ANCHOR SIGNAL: does a candidate alt-text carry
  * at least ONE fitness/nutrition domain token? The measured false-friend
@@ -258,7 +285,7 @@ const FITNESS_DOMAIN_TOKENS = new Set(
     "swimming", "hydration", "water", "protein", "whey", "creatine",
     "bcaa", "amino", "supplement", "supplements", "vitamin", "vitamins",
     "capsule", "capsules", "pill", "pills", "tablet", "tablets", "powder",
-    "nutrition", "nutrient", "nutrients", "healthy", "health", "diet",
+    "nutrition", "nutrient", "nutrients", "diet",
     "dieting", "macro", "carbohydrate", "carbs", "sugar", "calorie",
     "calories", "fat", "fats", "keto", "meal", "meals", "food", "foods",
     "eating", "recipe", "recipes", "cooking", "cook", "kitchen",
