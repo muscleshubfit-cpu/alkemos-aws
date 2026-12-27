@@ -16,7 +16,7 @@ Work Log:
 
 Stage Summary:
 - 13 قائمة من 15 (AR+EN) صيغت من جديد بمراسي slug + صفحة السكوات AR/EN كاملة + 3 بوابات حراسة تمنع عودة الصنف بنيويًا + صدق lastmod.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 89b7bc4 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 89b7bc4 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-27 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: IMAGE-SYSTEM-RESIDUAL-CLOSURE-2026-12-28
 Agent: Main (Z User)
