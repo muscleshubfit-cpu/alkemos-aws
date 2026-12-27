@@ -16,7 +16,7 @@ Work Log:
 
 Stage Summary:
 - الصفحات الأربع (AR+EN) خلت من صنف «الترجمة الحرفية المُدخل بمهمة المحتوى السابقة» من جذره (الاسم القاعدي + الفهرس المولد + كل النصوص) بلا تغيير أي قيمة غذائية أو مرساة slug أو بوابة — GATE 9/10/KNEE-LAW والبطارية كاملة خضراء.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 5affe5b على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 5affe5b مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: CONTENT-DATA-DRIFT-2026-12-28
 Agent: Main (Z User)
