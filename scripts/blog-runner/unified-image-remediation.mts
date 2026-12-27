@@ -82,14 +82,11 @@ import { fetchImageCandidates } from "../../src/lib/blog-images";
 import {
   signatureImageUrl,
   translateArabicToImageEnglish,
-  hammingDistance,
-  NEAR_DUPLICATE_BITS,
 } from "../../src/lib/blog-image-discovery";
 import {
-  classifyVisualRelation,
   clusterVisualFamilies,
   extractCreator,
-  isSameSession,
+  isVisuallySafeReplacement,
   SAME_SESSION_ID_WINDOW,
   type VisualSignature,
 } from "../../src/lib/visual-diversity";
@@ -186,24 +183,30 @@ function bodyImageUrls(content: string): string[] {
  *  channel never blocks on migration timing). FINAL-PHASE: the stock
  *  credit line rides along — the creator (photographer) it carries is
  *  the same-session/overuse evidence, and it was being dropped on the
- *  floor (measured: 0/320 registry rows had a creator). */
+ *  floor (measured: 0/320 registry rows had a creator).
+ *  NEAR-DUP-FLUX (2026-12-28): a KNOWN stable photo id (e.g. the
+ *  Pixabay hit id — the /get/ URL carries none) overrides the
+ *  URL-derived one so the registry stops minting id-less rows for
+ *  signed-URL sources. */
 async function registerSighting(
-  url: string,
+  url: string | null | undefined,
   family: "blog" | "recipe",
   alt?: string | null,
   credit?: string | null,
+  photoId?: string | null,
 ): Promise<boolean> {
-  const normalized = normalizeImageUrlForCompare(url) || "";
+  const urlStr = url ?? "";
+  const normalized = normalizeImageUrlForCompare(urlStr) || "";
   if (!normalized) return false;
-  const sig = await signatureImageUrl(url);
+  const sig = await signatureImageUrl(urlStr);
   const dhash = sig?.dhash ?? null;
   const creator = extractCreator(credit ?? null);
   const legacyPayload = {
     p_normalized_url: normalized,
     p_alt: alt ?? null,
     p_credit: credit ?? null,
-    p_source_host: extractSourceHost(url),
-    p_photo_id: extractPhotoId(url),
+    p_source_host: extractSourceHost(urlStr),
+    p_photo_id: photoId ?? extractPhotoId(urlStr),
     p_dhash: dhash,
     p_width: null,
     p_height: null,
@@ -507,34 +510,34 @@ async function rememberUrl(memory: VisualMemory, url: string, creator?: string |
   }
 }
 
-/** TRUE-VISUAL-DIVERSITY: is a candidate visually related to anything
- *  in the memory? near-dup → always reject; family/same-session →
- *  reject for COVER repair (a repair that lands a lookalike of the
- *  photo it replaced is not a repair). FINAL-PHASE: the candidate's own
- *  creator (from the stock API — public metadata, never identity
- *  recognition) now reaches the same-session guard — before this fix
- *  BOTH sides were always null and the guard could never fire. */
-function visuallyRelatedToMemory(
+/** NEAR-DUP-FLUX (2026-12-28) — the unified replacement-pick verdict,
+ *  single-sourced in visual-diversity.isVisuallySafeReplacement and
+ *  unit-pinned there. THE LAW: a candidate whose signature failed to
+ *  compute is UNVERIFIABLE and is SKIPPED honestly in EVERY pass —
+ *  the measured Phase-C fluctuation (6 writes to one row across 5
+ *  runs) came from null-signature candidates passing structurally
+ *  (`nearDup = h ? … : false` and a null candidate side skipping the
+ *  memory loop). A pick that cannot be proven visually distinct is
+ *  not a safe pick — the next run would detect the family it created
+ *  and re-repair the same row again. */
+function visuallySafePick(
   url: string,
-  sig: VisualSignature | null,
-  memory: VisualMemory,
-  creator?: string | null,
-  includeSimilar = false,
+  sig: VisualSignature | null | undefined,
+  creator: string | null | undefined,
+  knownHashes: Array<{ hash: string; url: string }>,
+  memory: VisualMemory | undefined,
+  includeSimilar: boolean,
 ): boolean {
-  if (sig) {
-    for (const m of memory.signatures) {
-      const rel = classifyVisualRelation(sig, m.sig);
-      if (rel === "near-duplicate" || rel === "family") return true;
-      // FIRST-PASS ONLY: the "similar" soft class (samey look) is a
-      // penalty signal for quotas, but a REPLACEMENT pick that lands in
-      // it re-creates the lookalike family the repair exists to remove
-      // (measured post-APPLY 2026-12-26: egg-tray/supplement picks
-      // clustered into new families). Pass 2 keeps rejecting it as a
-      // fallback only when the pool would otherwise starve.
-      if (includeSimilar && rel === "similar") return true;
-    }
-  }
-  return memory.assets.some((a) => isSameSession(a, { url, creator: creator ?? null }));
+  return isVisuallySafeReplacement(
+    sig,
+    url,
+    {
+      knownHashes: knownHashes.map((k) => k.hash),
+      signatures: memory ? memory.signatures.map((s) => s.sig) : [],
+      assets: memory ? memory.assets : [],
+    },
+    { creator: creator ?? null, includeSimilar },
+  );
 }
 
 /** Pick a NEW cover for one article through the full unified pipeline. */
@@ -543,7 +546,7 @@ async function pickReplacementCover(
   excludeUrls: Set<string>,
   knownHashes: Array<{ hash: string; url: string }>,
   visualMemory?: VisualMemory,
-): Promise<{ url: string; alt: string; credit: string } | null> {
+): Promise<{ url: string; alt: string; credit: string; photoId: string | null } | null> {
   // The query LADDER: the full 3-term topical query (category-anchored —
   // the false-friend guard), then its tighter 2-term core (wider stock
   // matching — the measured skip class was 3-token AR-translated queries
@@ -568,12 +571,9 @@ async function pickReplacementCover(
     });
     if (candidates.length === 0) continue;
     // relevance-ordered: the floor first (cover law), then token overlap.
-    const hashed = new Map<string, string | null>();
     const sigs = new Map<string, VisualSignature | null>();
     for (const c of candidates.slice(0, 8)) {
-      const s = await signatureImageUrl(c.url);
-      sigs.set(c.url, s);
-      hashed.set(c.url, s ? s.dhash : null);
+      sigs.set(c.url, await signatureImageUrl(c.url));
     }
     const safe = candidates
       .filter(
@@ -600,7 +600,8 @@ async function pickReplacementCover(
     // candidate sharing the query's head token with at least a third of
     // the query's tokens as overlap wins before any generic floor-passer.
     // All other guards still apply (safety + domain + exclusion +
-    // near-dup + visual memory).
+    // near-dup + visual memory). NEAR-DUP-FLUX: the guard now also
+    // rejects UNVERIFIABLE (null-signature) candidates in every pass.
     const SUBJECT_ANCHOR_RELEVANCE = 0.3;
     const headWord = (q.toLowerCase().match(/[a-z][a-z-]{2,}/) || [])[0] ?? "";
     const headVariants = headWord ? tokenVariants(headWord) : new Set<string>();
@@ -618,20 +619,22 @@ async function pickReplacementCover(
       });
     };
     if (headWord) {
-      for (const { c, rel } of safe) {
+      for (const { c } of safe) {
+        const rel = imageAltRelevance(q, c.alt);
         if (rel < SUBJECT_ANCHOR_RELEVANCE) break; // sorted — nothing below
         if (!altHasHead(c.alt)) continue;
-        const h = hashed.get(c.url) ?? null;
-        const nearDup = h
-          ? knownHashes.some((k) => hammingDistance(h, k.hash) <= NEAR_DUPLICATE_BITS)
-          : false;
-        if (nearDup) continue;
         if (
-          visualMemory &&
-          visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory, c.creator, true)
+          !visuallySafePick(
+            c.url,
+            sigs.get(c.url) ?? null,
+            c.creator,
+            knownHashes,
+            visualMemory,
+            true,
+          )
         )
           continue;
-        return { url: c.url, alt: c.alt || q, credit: c.credit };
+        return { url: c.url, alt: c.alt || q, credit: c.credit, photoId: c.photoId ?? null };
       }
     }
     // 2nd pass: relevance floor + no near-duplicate against history +
@@ -644,37 +647,44 @@ async function pickReplacementCover(
     // cover is a regression, not a repair).
     for (const { c, rel } of safe) {
       if (rel < REMEDIATION_RELEVANCE_FLOOR) break; // sorted — nothing better below
-      const h = hashed.get(c.url) ?? null;
-      // boundary parity with classifyVisualRelation: near-duplicate is
-      // dHash <= FAMILY_NEAR_DUP_BITS — the strict `<` let an exact-
-      // boundary pair through (the athlete-runner pair measured
-      // post-APPLY 2026-12-26).
-      const nearDup = h
-        ? knownHashes.some((k) => hammingDistance(h, k.hash) <= NEAR_DUPLICATE_BITS)
-        : false;
-      if (nearDup) continue;
       if (
-        visualMemory &&
-        visuallyRelatedToMemory(c.url, sigs.get(c.url) ?? null, visualMemory, c.creator, true)
+        !visuallySafePick(
+          c.url,
+          sigs.get(c.url) ?? null,
+          c.creator,
+          knownHashes,
+          visualMemory,
+          true,
+        )
       )
         continue;
-      return { url: c.url, alt: c.alt || q, credit: c.credit };
+      return { url: c.url, alt: c.alt || q, credit: c.credit, photoId: c.photoId ?? null };
     }
-    // 2nd pass: floor-passing only (near-dup tolerated vs starving —
+    // 3rd pass: floor-passing only (near-dup tolerated vs starving —
     // but a VISUAL FAMILY of the replaced photo never re-enters: the
     // owner would see the same image again). The domain anchor keeps
     // guarding here too — a floor pass without domain content is still
-    // a false friend.
+    // a false friend. NEAR-DUP-FLUX: the shared guard now covers this
+    // pass TOO (near-dup of any known hash + family of the memory +
+    // unverifiable-null skip) — the old code skipped the knownHashes
+    // near-dup check here entirely, the second structural hole the
+    // byte-identical Pixabay re-pick slipped through.
     const floorPassing = safe.filter(
       (s) => s.rel >= REMEDIATION_RELEVANCE_FLOOR && hasFitnessDomainSignal(s.c.alt),
     );
     for (const s of floorPassing) {
       if (
-        visualMemory &&
-        visuallyRelatedToMemory(s.c.url, sigs.get(s.c.url) ?? null, visualMemory, s.c.creator)
+        !visuallySafePick(
+          s.c.url,
+          sigs.get(s.c.url) ?? null,
+          s.c.creator,
+          knownHashes,
+          visualMemory,
+          false,
+        )
       )
         continue;
-      return { url: s.c.url, alt: s.c.alt || q, credit: s.c.credit };
+      return { url: s.c.url, alt: s.c.alt || q, credit: s.c.credit, photoId: s.c.photoId ?? null };
     }
   }
   return null;
@@ -800,7 +810,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
     }
   }
 
-  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string; credit: string }> = [];
+  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string; credit: string; photoId: string | null }> = [];
   const sharedMemory: VisualMemory = globalMemory ?? { urls: new Set(), signatures: [], assets: [] };
   for (const [key, group] of byUrl) {
     // pair twins inside one group are ONE deliberate usage cluster —
@@ -844,7 +854,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
           fallbackText: r.title,
         });
         repairPlanned += 1;
-        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit });
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit, photoId: pick.photoId ?? null });
         const k = normalizeImageUrlForCompare(pick.url);
         if (k) excludeUrls.add(k);
         const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
@@ -899,7 +909,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
       fallbackText: r.title,
     });
     repairPlanned += 1;
-    repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit });
+    repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit, photoId: pick.photoId ?? null });
     const k = normalizeImageUrlForCompare(pick.url);
     if (k) excludeUrls.add(k);
     const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
@@ -942,7 +952,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
       continue;
     }
     repairApplied += 1;
-    await registerSighting(rp.newUrl, "blog", rp.newAlt, rp.credit);
+    await registerSighting(rp.newUrl, "blog", rp.newAlt, rp.credit, rp.photoId);
     await flushCache(rp.row.slug, rp.row.language);
   }
   log(`applied=${repairApplied}/${repairPlanned} flushOk=${flushesOk} flushSkipped=${flushesSkipped}`);
@@ -1000,17 +1010,45 @@ async function phaseVisualFamilyRepair(
     if (!coverByKey.has(key)) coverByKey.set(key, []);
     coverByKey.get(key)!.push(r);
   }
-  const clusterable: Array<{ key: string; signature: VisualSignature | null; url: string }> = [];
+  // NEAR-DUP-FLUX (2026-12-28) — AUDIT↔CHANNEL PARITY: the post-apply
+  // visual audit (post-apply-visual-audit.mts) clusters with the
+  // registry's CREATOR evidence, so its same-session families count as
+  // debt; Phase C used to cluster signatures only and under-detected
+  // (measured live: audit 12 families vs channel 3). The registry
+  // creator map rides the clusterable entries now — the same
+  // methodology on both sides, as the audit's own header promises.
+  const creatorByNormUrl = new Map<string, string | null>();
+  try {
+    const { data: reg } = await supabase
+      .from("image_asset_registry")
+      .select("normalized_url, creator")
+      .not("creator", "is", null)
+      .limit(5000);
+    for (const r of (reg ?? []) as Array<{ normalized_url: string; creator: string | null }>) {
+      if (r.normalized_url && r.creator) creatorByNormUrl.set(r.normalized_url, r.creator);
+    }
+  } catch {
+    // fail-soft — clustering degrades to signature-only evidence.
+  }
+  const clusterable: Array<{
+    key: string;
+    signature: VisualSignature | null;
+    url: string;
+    creator: string | null;
+  }> = [];
   for (const [key, rs] of coverByKey) {
     const sig = await signatureImageUrl(rs[0].featured_image || "");
-    clusterable.push({ key, signature: sig, url: rs[0].featured_image || "" });
+    clusterable.push({
+      key,
+      signature: sig,
+      url: rs[0].featured_image || "",
+      creator: creatorByNormUrl.get(key) ?? null,
+    });
   }
   log(`fingerprinted ${clusterable.filter((c) => c.signature).length}/${clusterable.length} covers`);
 
   // Average-linkage visual families.
-  const families = clusterVisualFamilies(
-    clusterable.map((c) => ({ key: c.key, signature: c.signature, url: c.url })),
-  );
+  const families = clusterVisualFamilies(clusterable);
   visualFamiliesDetected = families.length;
   visualFamilyMembers = families.reduce((a, f) => a + f.length, 0);
   log(`visual families (2+ lookalike covers): ${families.length} — members total ${visualFamilyMembers}`);
@@ -1025,7 +1063,7 @@ async function phaseVisualFamilyRepair(
     assets: [...globalMemory.assets],
   };
 
-  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string; credit: string }> = [];
+  const repairs: Array<{ row: BlogRow; oldUrl: string; newUrl: string; newAlt: string; credit: string; photoId: string | null }> = [];
   for (const fam of families) {
     // Article clusters inside the family: pair twins = ONE cluster.
     const clusters: BlogRow[][] = [];
@@ -1068,7 +1106,7 @@ async function phaseVisualFamilyRepair(
           language: r.language,
           fallbackText: r.title,
         });
-        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit });
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit, photoId: pick.photoId ?? null });
         log(
           `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${newAlt.slice(0, 60)})`,
         );
@@ -1101,7 +1139,7 @@ async function phaseVisualFamilyRepair(
       continue;
     }
     visualRepairApplied += 1;
-    await registerSighting(rp.newUrl, "blog", rp.newAlt, rp.credit);
+    await registerSighting(rp.newUrl, "blog", rp.newAlt, rp.credit, rp.photoId);
     await flushCache(rp.row.slug, rp.row.language);
   }
   log(`visual repair applied=${visualRepairApplied}/${visualRepairPlanned} skipped=${visualRepairSkipped}`);
@@ -1187,6 +1225,97 @@ const ALT_PATCHES: Array<{
   { lang: "ar", slug: "water-intake-athlete-guide", imageHash: "pexels-photo-4920438", alt: "رجل ملتحٍ بقميص أبيض يجلس على الإسفلت رافعًا قارورة ماء شفافة نحو الكاميرا" },
   { lang: "ar", slug: "progressive-overload-without-weights-guide", imageHash: "g3d3b7e9fbfc207b", alt: "دمبلان أزرقان على طاولة خلفهما ميزان وكرة تمرين وحذاء رياضي أسود" },
   { lang: "ar", slug: "sleep-recovery-gym-results", imageHash: "pexels-photo-3917335", alt: "رجل بقميص أسود بلا أكمام يجلس متعبًا على مقعد صالة أوزان ويمسح جبهته" },
+
+  // ALT-QUALITY BATCH (owner order 2026-12-28 «سلامة أوصاف الصور التاريخية»):
+  // the measured 79 published rows whose cover_alt EQUALED the title. Each was
+  // audited with the vision model against the ACTUAL cover photo (2026-12-28,
+  // one concrete what-is-shown sentence per image, AR for AR rows / EN for EN
+  // rows — no guessing, no outside context). 78 of the 79 are PROVEN-WEAK: the
+  // title is a question/guide phrase that does not describe the visible image.
+  // The 79th (en/hiit-home-fat-burning-workout) is honestly EXCLUDED — its main
+  // subject is a woman, and describing her would need female wording the alt
+  // law forbids; its remedy is the REPAIR_SLUGS re-source arm (attempted in the
+  // same APPLY run), never an alt patch. Rows re-sourced by Phase B/C of the
+  // same run carry their pick's own alt — the image-hash CAS guard skips them
+  // honestly.
+  { lang: "ar", slug: "best-dynamic-stretching-before-gym", imageHash: "pexels-photo-32610333", alt: "رف معدني في صالة رياضية مليء بكرات لياقة سوداء وأقراص أوزان ملونة ومعدات تدريب متناثرة على الأرض" },
+  { lang: "ar", slug: "best-dynamic-stretching-exercises-athletes-injury-prevention", imageHash: "pexels-photo-7187860", alt: "رجل بقميص بنفسجي وشورت أسود يتمرن إطالة واضعًا ذراعيه على سياج معدني أخضر بجانب مضمار ألعاب قوى في يوم مشمس" },
+  { lang: "ar", slug: "best-omega-3-supplement-athletes", imageHash: "pexels-photo-29300543", alt: "أربع كبسولات هلامية ذهبية شفافة على سطح عاكس وخلفها وعاء أبيض مقلوب على خلفية داكنة" },
+  { lang: "ar", slug: "best-protein-supplement-ramadan", imageHash: "pexels-photo-4378521", alt: "رجل بقميص أسود يمسك بيديه زجاجة شاي شفافة بغطاء أحمر أمام خلفية طبيعية ضبابية" },
+  { lang: "ar", slug: "body-recomposition-guide-fat-loss-muscle-gain", imageHash: "pexels-photo-10143151", alt: "قطعتا صدر دجاج نيء على لوح تقطيع خشبي مرشوش بأعشاب مجففة وبجانبهما ثلاث حبات طماطم كرزية حمراء" },
+  { lang: "ar", slug: "calculate-daily-calories-muscle-gain-beginners-guide", imageHash: "ge97dcbd1a6ebfe69", alt: "أربعة أطفال يتزلجون على منحدر ثلجي واسع بين أشجار عارية تحت سماء فاتحة" },
+  { lang: "ar", slug: "calculate-daily-calories-weight-loss-muscle-gain", imageHash: "pexels-photo-5751072", alt: "فلفلة حلوة برتقالية على خلفية بنفسجية يلتف حولها شريط قياس أصفر بأرقام سوداء" },
+  { lang: "ar", slug: "calorie-macro-guide-muscle-fat", imageHash: "pexels-photo-10795063", alt: "شاب يؤدي تمرين الضغط على سطح خارجي بأرضية خشبية وخلفه نباتات ومظلات خضراء وسور معدني" },
+  { lang: "ar", slug: "carb-loading-plan-competition", imageHash: "pexels-photo-12499380", alt: "طاولة خشبية عليها طبق بشرائح تفاح وورقة جداول يدوية بقلم أسود وكوب ماء شفاف ومصباح قديم" },
+  { lang: "ar", slug: "chest-muscle-bodyweight-home", imageHash: "pexels-photo-4939930", alt: "يد تفتح غطاء صندوق خشبي صغير منقوش على شكل كنز ويدخل الضوء إلى داخله" },
+  { lang: "ar", slug: "chest-muscle-home-workout-guide", imageHash: "pexels-photo-5714312", alt: "رجل ملتحٍ يُقاس محيط صدره بشريط قياس وردي على خلفية بيضاء" },
+  { lang: "ar", slug: "choose-best-wearable-sleep-tracker-athletes", imageHash: "pexels-photo-27609746", alt: "ساعة ذكية سوداء على معصم تعرض شاشة إحصاءات نوم مع رسم بياني أعمدة بنفسجية وصفراء" },
+  { lang: "ar", slug: "choose-creatine-women-guide", imageHash: "pexels-photo-3850684", alt: "ثلاثة أوعية على سطح رخامي أبيض تحتوي كبسولات بيجية وبيضاء بأشكال مختلفة" },
+  { lang: "ar", slug: "choose-vitamin-d-supplement-athletes", imageHash: "pexels-photo-39724369", alt: "يد تمسك علبة سوداء دائرية مقسومة إلى ثلاثة أقسام فيها حبوب برتقالية وأقراص بيضاء وكبسولات طويلة" },
+  { lang: "ar", slug: "choose-weightlifting-shoes-men", imageHash: "pexels-photo-703010", alt: "ساقا شخص بحذاء رياضي ملون وجوارب مخططة داخل صالة رياضية ويد تمسك قرص وزن أسود على بار حديدي" },
+  { lang: "ar", slug: "choose-whey-protein-ramadan-women", imageHash: "pexels-photo-7956582", alt: "رجل ملتحٍ بعمامة وقميص بيج يشرب ماء من كوب زجاجي أمام زخرفة هلال رمضان وشموع مضيئة" },
+  { lang: "ar", slug: "common-fat-burning-mistakes", imageHash: "pexels-photo-5908643", alt: "قطع خشبية مرقمة بالأحرف اللاتينية مصفوفة على خلفية بيضاء في صفوف متراصة" },
+  { lang: "ar", slug: "compare-whey-soy-protein-athletes", imageHash: "pexels-photo-33921585", alt: "وعاء مكمل أسود مطبوع على واجهته على سطح أمام خلفية ضبابية فيها قوارير ومرطبانات متعددة" },
+  { lang: "ar", slug: "creatine-water-retention-scientific-analysis-beginners-guide", imageHash: "pexels-photo-4164512", alt: "رجل بقميص رمادي بلا أكمام يشرب من قارورة بلاستيكية داخل صالة رياضية بين حلقتي جمباز خشبيتين" },
+  { lang: "ar", slug: "deload-week-guide", imageHash: "pexels-photo-6636371", alt: "يدا شخص بسترة بيج تمسك شريط قياس أصفر بأرقام سوداء والجسم في خلفية ضبابية" },
+  { lang: "ar", slug: "design-diet-fat-loss-egyptian-lifestyle", imageHash: "pexels-photo-2377045", alt: "طبق أزرق فاتح مستدير على سطح أبيض تتوسطه مربعات فاتحة بحروف لاتينية سوداء وبجانبه ورقة سرخس خضراء" },
+  { lang: "ar", slug: "healthy-high-protein-meals-office", imageHash: "pexels-photo-5446524", alt: "يد تحمل شوكة فوق طبق أبيض كبير من السلطة بالخس والأفوكادو والجبن والطماطم وبجانبه كوب عصير برتقال" },
+  { lang: "ar", slug: "how-to-calc-daily-protein-athletes", imageHash: "pexels-photo-9122012", alt: "زجاجة ماء وردية ومعدات رياضية معدنية ودمبل وردية وكوب زجاجي مليء بحبوب الكورن فليكس والمكسرات على طاولة خشبية" },
+  { lang: "ar", slug: "increase-muscle-mass-no-protein-supplements", imageHash: "gce99f0225cfa85cd", alt: "زجاجة دواء بيضاء بغطاء أصفر مقلوبة على سطح أزرق تتناثر منها أقراص وكبسولات ملونة" },
+  { lang: "ar", slug: "is-creatine-harmful-to-kidneys-scientific-analysis", imageHash: "pexels-photo-8844391", alt: "يد ممدودة راحتها إلى الأعلى عليها أقراص بيضاء وكبسولات صفراء صغيرة على خلفية ضبابية" },
+  { lang: "ar", slug: "muscle-group-frequency-optimal", imageHash: "pexels-photo-31652486", alt: "شاب يقف من الخلف ممسكًا عكازين بقميص ملون ووشاح أحمر على أرض ترابية عند الغروب" },
+  { lang: "ar", slug: "nutrition-before-workout-guide", imageHash: "pexels-photo-1640768", alt: "ست حاويات زجاجية شفافة على سطح أبيض تحتوي أرزًا وخضارًا مطبوخًا وزبادي وتوتًا وفراولة وطبقات غرانولا بالفواكه" },
+  { lang: "ar", slug: "pre-workout-meal-timing-muscle-performance-guide", imageHash: "pexels-photo-842545", alt: "سلطانية داكنة على لوح خشبي مليئة بسلطة خضراء وأفوكادو وشرائح لحم بصوص أصفر وبجانبها شوكة فضية" },
+  { lang: "ar", slug: "progressive-weight-increase", imageHash: "pexels-photo-6550820", alt: "قدمان بجوربين أسودين فوق ميزان حمّام رقمي زجاجي أسود على أرضية خشبية فاتحة" },
+  { lang: "ar", slug: "protein-supplements-veg-animal-comparison", imageHash: "pexels-photo-6339725", alt: "رجل أشقر يجلس على سجادة حمراء في صالة رياضية يشرب من زجاجة سوداء أمامه حاسوب محمول ودمبلان صغيران" },
+  { lang: "ar", slug: "shoulder-strengthening-prevent-impingement-athletes-over-40", imageHash: "pexels-photo-209969", alt: "رجل ملتحٍ بقميص رمادي وشورت أسود وحذاء رياضي فيروزي يمارس تمرينًا على أرضية رمادية داكنة" },
+  { lang: "ar", slug: "sleep-muscle-growth-science", imageHash: "pexels-photo-20379178", alt: "شخص مستلقٍ على مقعد بالأبيض والأسود تظهر عضلات ذراعيه البارزة وهو بقميص بلا أكمام ونظارة" },
+  { lang: "ar", slug: "track-macros-without-scale-guide", imageHash: "pexels-photo-15555868", alt: "ثلاثة كتب تصميم جرافيكي بأغلفة ملونة واقفة على أريكة رمادية مزرقة" },
+  { lang: "ar", slug: "weekly-fat-burning-diet-plan", imageHash: "pexels-photo-13865666", alt: "رجل ملتحٍ بقميص أزرق بلا أكمام داخل صالة رياضية يمسك بحبل جهاز رفع أثقال ويظهر انعكاسه في المرآة" },
+  { lang: "en", slug: "12-week-progressive-overload-intermediate", imageHash: "pexels-photo-812733", alt: "A muscular man in a navy t-shirt squats outdoors holding a loaded barbell with heavy chains in a forested gym area" },
+  { lang: "en", slug: "4-day-split-hypertrophy-fat-loss", imageHash: "pexels-photo-13211583", alt: "A muscular bald man in a maroon tank top performs a cable fly exercise in a gym" },
+  { lang: "en", slug: "4-week-beginner-muscle-building-plan", imageHash: "pexels-photo-34043563", alt: "A muscular man seen from behind wears a backwards cap and over-ear headphones while lifting chrome dumbbells in a gym" },
+  { lang: "en", slug: "best-injury-prevention-strategies-home-workouts", imageHash: "pexels-photo-209969", alt: "A man in a gray t-shirt and teal sneakers holds a plank-like position on a dark gym floor" },
+  { lang: "en", slug: "best-plant-based-protein-powder-muscle-gain-2026", imageHash: "pexels-photo-7421385", alt: "Dried chickpeas scattered across a brown paper surface beside the corner of a white plate" },
+  { lang: "en", slug: "best-time-to-take-creatine-guide", imageHash: "pexels-photo-39853423", alt: "A bearded young man in a brown shirt checks the smartwatch on his wrist at a desk with a laptop and sticky notes" },
+  { lang: "en", slug: "best-time-to-take-magnesium-glycinate-for-sleep", imageHash: "pexels-photo-17604755", alt: "Three small amber pill bottles with white caps lie tilted on a mottled pink surface" },
+  { lang: "en", slug: "best-wearable-sleep-tracking-athletes-guide", imageHash: "pexels-photo-24426021", alt: "A hairy forearm wears a smartwatch showing a paused workout with time and heart-rate metrics against a blurred forest background" },
+  { lang: "en", slug: "budget-home-gym-equipment-comparison", imageHash: "pexels-photo-5622193", alt: "A digital kitchen scale, a bowl of cucumbers and lettuce, a red measuring tape, a tablet and a notebook arranged on a wooden table" },
+  { lang: "en", slug: "calculate-daily-calories-fuel-fat-loss-bulking", imageHash: "pexels-photo-12499375", alt: "Sliced red apples on a cream plate beside a glass of water and a handwritten calorie tracking sheet on a wooden table" },
+  { lang: "en", slug: "calculate-maintenance-calories-muscle-gain", imageHash: "pexels-photo-5837247", alt: "A man in a gray tank top and weightlifting belt stands under a loaded barbell on a squat rack in a backyard patio gym" },
+  { lang: "en", slug: "calorie-cycling-fat-loss-diet", imageHash: "g5b3f0113096975f", alt: "A person's bare belly behind a wooden board holding a cheeseburger and a pile of french fries" },
+  { lang: "en", slug: "choose-smart-scale-body-composition", imageHash: "pexels-photo-4474052", alt: "A pair of bare feet in dark denim hems stands on a vintage mechanical bathroom scale with a teal analog dial on white tiles" },
+  { lang: "en", slug: "choose-smartwatch-fitness-tracking", imageHash: "pexels-photo-1682821", alt: "A wrist wears a rose-gold smartwatch showing the time and activity notifications against a blurred sunlit background" },
+  { lang: "en", slug: "combine-hiit-strength-fat-loss-guide", imageHash: "pexels-photo-17093368", alt: "A dumbbell, two barbell collar clamps, a thick battle rope, a metal carabiner and a black weight plate arranged on a dark gym floor" },
+  { lang: "en", slug: "common-protein-timing-mistakes-muscle-growth", imageHash: "pexels-photo-7615571", alt: "Pills, capsules and herbal powders arranged in small white bowls and corked glass vials on a green surface, viewed from above" },
+  { lang: "en", slug: "creatine-cycling-long-term-gains", imageHash: "pexels-photo-16966305", alt: "A muscular man in a gray tank top holds a loaded barbell on a weightlifting competition floor" },
+  { lang: "en", slug: "creatine-loading-strength-hypertrophy-guide", imageHash: "pexels-photo-5327520", alt: "The muscular torso of a man in a white tank top gripping a barbell across his shoulders in a dimly lit gym" },
+  { lang: "en", slug: "debunking-dark-nutrition-supplement-trends", imageHash: "pexels-photo-2101261", alt: "An overhead arrangement of green onions, cucumbers, tomatoes, leafy greens, oranges, apples, a lemon and a pear on a black surface" },
+  { lang: "en", slug: "deload-week-structure-strength-gains", imageHash: "pexels-photo-31197870", alt: "A dark steel building framework with cross beams and light fixtures silhouetted against a pale blue sky" },
+  { lang: "en", slug: "does-creatine-make-you-gain-weight-water-retention-vs-muscle", imageHash: "pexels-photo-7811530", alt: "A man in a dark t-shirt and blue wristband stands on a gym floor beside a barbell loaded with black weight plates inside a squat rack" },
+  { lang: "en", slug: "eaas-preserve-muscle-intermittent-fasting-science-review", imageHash: "pexels-photo-9574561", alt: "A white tiled laboratory room with a desk holding a microscope, a monitor and a telephone, plus a teal lab stool" },
+  { lang: "en", slug: "heart-rate-monitor-fat-loss-guide", imageHash: "pexels-photo-28585010", alt: "A white Holter ECG monitor with color-coded electrode cables lies on printed ECG graph paper beside disposable electrode patches" },
+  { lang: "en", slug: "hrv-overtraining-7day-plan-athletes", imageHash: "pexels-photo-1640771", alt: "Four clear meal-prep containers on a white surface hold rice, falafel-style balls, potatoes, carrots, chickpeas and kale" },
+  { lang: "en", slug: "hrv-periodized-training-guide", imageHash: "pexels-photo-11589239", alt: "A gloved hand presses buttons on a laboratory balance holding a glass petri dish with blue-and-white capsules" },
+  { lang: "en", slug: "improve-gut-health-muscle-gain-4-week-plan", imageHash: "pexels-photo-34043574", alt: "A man in a yellow t-shirt holds a dumbbell behind his neck with both arms in a dimly lit gym" },
+  { lang: "en", slug: "intermittent-fasting-muscle-gain-workout-plan", imageHash: "g4997d0337fe1eca", alt: "A glass of water, two pieces of pale sponge cake and two crossed wooden sticks on a round woven bamboo plate" },
+  { lang: "en", slug: "lose-belly-fat-without-losing-muscle-cardio-plan", imageHash: "pexels-photo-12499379", alt: "A printed calorie tracking sheet with a pen on a wooden table beside a plate of apple slices and a glass of water" },
+  { lang: "en", slug: "macro-tracking-meal-prep-1800-fat-loss", imageHash: "pexels-photo-4730663", alt: "A silver fork lifts pesto-coated noodles above a white plate with pasta, greens and tomato pieces" },
+  { lang: "en", slug: "optimize-preworkout-nutrition-evening-training", imageHash: "pexels-photo-33137126", alt: "White wooden letters are arranged across a pink and red watercolor-textured paper background" },
+  { lang: "en", slug: "pilates-hypertrophy-muscle-building-guide", imageHash: "pexels-photo-6111587", alt: "A man lies on a Pilates Cadillac table gripping an overhead bar with raised arms in a bright studio with large windows" },
+  { lang: "en", slug: "post-workout-recovery-meal-plan-7-recipes", imageHash: "pexels-photo-6659698", alt: "A plate holds bread spread with peanut butter topped with overlapping banana slices beside a wooden cutting board" },
+  { lang: "en", slug: "pre-workout-nutrition-guide", imageHash: "pexels-photo-4378525", alt: "A man in a black shirt holds out a plastic shaker bottle with a red lid filled with a light protein drink outdoors" },
+  { lang: "en", slug: "progressive-overload-no-weight", imageHash: "pexels-photo-17092542", alt: "A barbell loaded with black weight plates lies on a dark gym floor in front of a wood-paneled wall" },
+  { lang: "en", slug: "protein-needs-ozempic-glp1-calculator-guide", imageHash: "pexels-photo-8669986", alt: "A black blood glucose meter sits on a white surface surrounded by colorful candies, a large syringe and a stethoscope" },
+  { lang: "en", slug: "protein-per-day-muscle-build-plan", imageHash: "pexels-photo-18060194", alt: "A shirtless muscular man in a black cap lies on a gym bench lifting a dumbbell overhead in a dimly lit gym" },
+  { lang: "en", slug: "schedule-cardio-muscle-gain-guide", imageHash: "pexels-photo-3888343", alt: "A bearded man in a white cutoff tank top stands on a treadmill in a gym looking off to the side" },
+  { lang: "en", slug: "sleep-better-faster-gym-results", imageHash: "g67dd69a08c4a2127", alt: "A lightbox sign on a table displays a colorful letter message against a blurred pink and purple background" },
+  { lang: "en", slug: "sleep-optimization-muscle-recovery-fat-loss-protocol", imageHash: "pexels-photo-15068318", alt: "A glossy red twin-bell alarm clock with a rainbow-striped dial and metal handle sits against a red background" },
+  { lang: "en", slug: "smart-water-bottle-hydration-tracking-during-workouts", imageHash: "pexels-photo-6922158", alt: "A gray-haired man in a red long-sleeve shirt with a white towel drinks water from a clear plastic bottle" },
+  { lang: "en", slug: "track-macros-no-food-scale", imageHash: "pexels-photo-15555868", alt: "Three books stand upright on a blue-green fabric couch" },
+  { lang: "en", slug: "train-muscle-group-frequency-fixes", imageHash: "pexels-photo-14623657", alt: "Three men do push-ups side by side on dark gym flooring in an outdoor gym area with black walls" },
+  { lang: "en", slug: "warm-up-before-lifting-5min-routine", imageHash: "pexels-photo-1092882", alt: "A person in red knee sleeves and black lifting shoes adjusts black weight plates on a barbell on dark gym flooring" },
+  { lang: "en", slug: "whey-protein-dosage-muscle-gain", imageHash: "pexels-photo-3926644", alt: "A bearded man in a black sleeveless shirt sits in a gym holding a black dumbbell" },
 ];
 
 let altResyncApplied = 0;

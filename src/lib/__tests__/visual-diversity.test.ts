@@ -61,6 +61,7 @@ import {
   clusterVisualFamilies,
   visualDiversityScore,
   familyCollisionRate,
+  isVisuallySafeReplacement,
   type VisualSignature,
 } from "@/lib/visual-diversity";
 import {
@@ -463,6 +464,102 @@ describe("rankImageCandidates — TRUE-VISUAL-DIVERSITY rules", () => {
       new Map(),
     );
     expect(ranked[0].rejected).toBe("near-duplicate");
+  });
+});
+
+/* ─────────────────────────────────────────────────────────────────
+ * 7b) NEAR-DUP-FLUX guard — the replacement-pick verdict
+ *     (owner order 2026-12-28: the Phase-C fluctuation + near-dup=1)
+ * ───────────────────────────────────────────────────────────────── */
+
+describe("isVisuallySafeReplacement — the NEAR-DUP-FLUX guard", () => {
+  // THE MEASURED FLUCTUATION: the channel's Phase C wrote ONE row 6
+  // times across 5 runs because a null-signature candidate passed the
+  // visual checks STRUCTURALLY (nearDup computed only when a hash
+  // existed; the memory loop skipped itself on a null candidate side).
+  // THE MEASURED near-dup=1: two live covers byte-identical under two
+  // different Pixabay /get/ signed URLs (dHash hamming 0) — URL
+  // exclusion is structurally blind on signed links, the signature
+  // guard is the only defense.
+  const forkSig = sigOf(FORK_A);
+  const forkFamilySig = sigOf(FORK_B); // family of FORK_A
+  const distinctSig = sigOf(GYM);
+
+  it("REJECTS a null signature — unverifiable is NOT safe (the 6-writes fluctuation root cause)", () => {
+    expect(isVisuallySafeReplacement(null, "https://pixabay.com/get/gX_1280.jpg", {})).toBe(false);
+    expect(
+      isVisuallySafeReplacement(undefined, "https://pixabay.com/get/gY_1280.jpg", {
+        knownHashes: [forkSig.dhash],
+        signatures: [forkSig],
+      }),
+    ).toBe(false);
+  });
+
+  it("REJECTS a byte-identical re-pick under a DIFFERENT signed URL (hamming 0 — the Pixabay /get/ class)", () => {
+    // different URL, identical photo bytes → the URL exclusion can
+    // never see it; the knownHashes arm must.
+    expect(
+      isVisuallySafeReplacement(
+        sigOf(FORK_A),
+        "https://pixabay.com/get/gDIFFERENT-signed-hash_1280.jpg",
+        { knownHashes: [forkSig.dhash] },
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps the <= boundary parity with classifyVisualRelation (hamming exactly 10 still rejects)", () => {
+    const h = forkSig.dhash;
+    let flipped = "";
+    let flippedCount = 0;
+    for (const ch of h) {
+      if (flippedCount < 10 && ch === "0") {
+        flipped += "1";
+        flippedCount += 1;
+      } else flipped += ch;
+    }
+    expect(signatureHamming(h, flipped)).toBe(10);
+    expect(isVisuallySafeReplacement({ ...forkSig, dhash: flipped }, "u", { knownHashes: [h] })).toBe(false);
+  });
+
+  it("REJECTS a family member of the live memory (the next run's Phase-C detection, pre-empted)", () => {
+    expect(
+      isVisuallySafeReplacement(forkFamilySig, "https://images.pexels.com/photos/1/pexels-photo-1.jpeg", {
+        signatures: [forkSig],
+      }),
+    ).toBe(false);
+    // strict mode (includeSimilar) makes no difference for family
+    expect(
+      isVisuallySafeReplacement(forkFamilySig, "https://images.pexels.com/photos/1/pexels-photo-1.jpeg", {
+        signatures: [forkSig],
+      }, { includeSimilar: true }),
+    ).toBe(false);
+  });
+
+  it("REJECTS a same-session neighbour (adjacent stock id, same creator)", () => {
+    expect(
+      isVisuallySafeReplacement(distinctSig, "https://images.pexels.com/photos/31144010/pexels-photo-31144010.jpeg", {
+        assets: [
+          {
+            url: "https://images.pexels.com/photos/31144004/pexels-photo-31144004.jpeg",
+            creator: "beyzaa",
+          },
+        ],
+      }, { creator: "Beyzaa" }),
+    ).toBe(false);
+  });
+
+  it("ACCEPTS a verifiable, visually distinct candidate (the repair goal)", () => {
+    expect(
+      isVisuallySafeReplacement(distinctSig, "https://images.pexels.com/photos/2/pexels-photo-2.jpeg", {
+        knownHashes: [forkSig.dhash],
+        signatures: [forkSig, forkFamilySig],
+        assets: [{ url: "https://images.pexels.com/photos/31144004/pexels-photo-31144004.jpeg", creator: "beyzaa" }],
+      }),
+    ).toBe(true);
+  });
+
+  it("accepts with empty evidence — an empty memory cannot starve the pick", () => {
+    expect(isVisuallySafeReplacement(distinctSig, "https://images.pexels.com/photos/3/pexels-photo-3.jpeg", {})).toBe(true);
   });
 });
 

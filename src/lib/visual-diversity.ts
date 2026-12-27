@@ -477,3 +477,71 @@ export function familyCollisionRate(
   }
   return collisions / picks.length;
 }
+
+/* ─────────────────────────────────────────────────────────────────
+ * 6) NEAR-DUP-FLUX guard (2026-12-28) — the replacement-pick verdict
+ * ─────────────────────────────────────────────────────────────────
+ *
+ * THE MEASURED FLUCTUATION (owner order 2026-12-28 «الإغلاق الشامل
+ * للمتبقي من نظام الصور»): the remediation channel's Phase C wrote
+ * ONE row 6 times across 5 runs, and the closing audit kept measuring
+ * near-dup=1 (two supplement covers byte-identical under two different
+ * Pixabay /get/ signed URLs — MD5-identical, dHash hamming 0). Root
+ * cause, proven from the live run logs: a fingerprint fetch that
+ * stumbles returns null and the OLD pick logic let null-signature
+ * candidates pass STRUCTURALLY (`nearDup = h ? … : false`, and the
+ * memory loop skipped itself when the candidate side was null) — a
+ * pick that cannot be verified distinct is not a safe pick, so the
+ * next run detected the family it created and re-repaired again, and
+ * again. THE LAW THIS GUARD PINS: a replacement pick must be
+ * VERIFIABLE (signature computed) and VERIFIED distinct — near-dup of
+ * any known hash (the byte-identical re-pick class, URL-blind by
+ * design on signed Pixabay links), not visually related (near-dup /
+ * family — optionally similar) to any live-memory signature, and not
+ * a same-session neighbour. null signature ⇒ NOT safe — honest skip.
+ */
+export type VisualGuardEvidence = {
+  /** dHash strings of every known/used image (nulls tolerated). */
+  knownHashes?: Array<string | null | undefined>;
+  /** Successful multi-signatures of the live/repair visual memory. */
+  signatures?: VisualSignature[];
+  /** Memory assets for the same-session guard (url + creator). */
+  assets?: Array<{ url?: string | null; creator?: string | null }>;
+};
+
+/** A replacement pick is acceptable ONLY when every visual check can
+ *  run AND passes. Unverifiable (null signature) is NOT acceptable. */
+export function isVisuallySafeReplacement(
+  sig: VisualSignature | null | undefined,
+  url: string,
+  evidence: VisualGuardEvidence,
+  opts?: { creator?: string | null; includeSimilar?: boolean },
+): boolean {
+  if (!sig) return false; // unverifiable ≠ safe — the fluctuation hole
+  const hashes = evidence.knownHashes ?? [];
+  if (
+    hashes.some((k) => signatureHamming(sig.dhash, k ?? null) <= FAMILY_NEAR_DUP_BITS)
+  ) {
+    return false; // near-duplicate of a known image (same photo, any URL)
+  }
+  for (const m of evidence.signatures ?? []) {
+    const rel = classifyVisualRelation(sig, m);
+    if (rel === "near-duplicate" || rel === "family") return false;
+    if (opts?.includeSimilar && rel === "similar") return false;
+  }
+  const assets = (evidence.assets ?? []).filter((a) => a && a.url);
+  // creators are compared on the extractCreator law (lowercased) — a
+  // raw-side "Beyzaa" vs a registry-side "beyzaa" is the same person.
+  const candCreator = (opts?.creator ?? null)?.trim().toLowerCase() || null;
+  if (
+    assets.some((a) =>
+      isSameSession(
+        { url: a.url ?? null, creator: a.creator ?? null },
+        { url, creator: candCreator },
+      ),
+    )
+  ) {
+    return false; // same-session neighbour (adjacent id, same creator)
+  }
+  return true;
+}

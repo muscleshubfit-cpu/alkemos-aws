@@ -35,6 +35,11 @@ const unsplashPhoto = (id: number) => ({
   user: { name: `Creator ${id}` },
 });
 const pixabayPhoto = (id: number) => ({
+  // NEAR-DUP-FLUX (2026-12-28): the STABLE numeric id rides the hit —
+  // largeImageURL is a per-request SIGNED /get/ link that changes on
+  // every API call for the SAME photo (measured live: two live covers
+  // byte-identical under two different /get/ URLs).
+  id,
   tags: "kettlebell, training",
   largeImageURL: `https://pixabay.com/get/large-${id}.jpg`,
   user: `Pixuser ${id}`,
@@ -96,6 +101,12 @@ describe("fetchImageCandidates — parallel 3-source round-robin pool", () => {
     expect(out[0].creator).toBe("Photographer 1");
     expect(out[0].photoId).toBe("1");
     expect(out[1].creator).toBe("Creator 10");
+    // NEAR-DUP-FLUX: the Pixabay hit id rides the candidate — the signed
+    // /get/ URL carries NO stable identity, so the id is the only
+    // registry/session evidence a re-pick can be matched on.
+    const pix = out.find((c) => c.source === "pixabay");
+    expect(pix?.photoId).toBe("20");
+    expect(pix?.credit).toBe("Photo by Pixuser 20 on Pixabay");
     // all three source APIs were queried for ONE pool build
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });

@@ -233,6 +233,7 @@ async function searchUnsplashCandidates(
 
 /** Pixabay search-result photo shape (only the fields we consume). */
 type PixabayPhoto = {
+  id?: number | null;
   tags?: string | null;
   largeImageURL?: string;
   webformatURL?: string;
@@ -275,7 +276,16 @@ async function searchPixabayCandidates(
         height: c.h.imageHeight,
         rank: c.rank,
         creator: c.h.user ?? null,
-        photoId: null,
+        // NEAR-DUP-FLUX (2026-12-28): the STABLE numeric id, not the URL.
+        // Pixabay's largeImageURL is a per-request SIGNED /get/<hash> link —
+        // the SAME photo returns under a DIFFERENT hash on every API call
+        // (measured live: two live covers byte-identical under two different
+        // /get/ URLs), so URL-based exclusion and registry photo_id can never
+        // see a re-pick. The hit id is the only stable identity; it rides
+        // the candidate so registration and the session guards get real
+        // evidence. The operative re-pick defense stays the visual signature
+        // (the near-dup-flux guard); this makes the metadata honest too.
+        photoId: c.h.id != null ? String(c.h.id) : null,
       }));
   } catch {
     return [];

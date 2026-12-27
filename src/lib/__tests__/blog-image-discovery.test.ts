@@ -44,6 +44,7 @@ import {
   computeDHash,
   hammingDistance,
   dHashFromJpegBytes,
+  signatureImageUrl,
   thumbnailUrl,
   translateArabicToImageEnglish,
   buildDeterministicQueries,
@@ -175,6 +176,60 @@ describe("thumbnailUrl — smallest CDN variant per stock source", () => {
   });
   it("unknown host → unchanged (hash the original)", () => {
     expect(thumbnailUrl("https://cdn.example.com/img.jpg")).toBe("https://cdn.example.com/img.jpg");
+  });
+});
+
+describe("signatureImageUrl — NEAR-DUP-FLUX bounded retry (2026-12-28)", () => {
+  // THE MEASURED FAILURE: the closing channel runs logged ~41/339 null
+  // signatures per run under load (rate-limit/timeout on the 160px
+  // thumbs) while the SAME 162/162 URLs fingerprint clean when calm —
+  // the failures are TRANSIENT. One bounded retry collapses the null
+  // rate; the final result (including a surviving null) is cached once
+  // — no hammering. Downstream the near-dup-flux guard treats a null
+  // as UNVERIFIABLE and skips the candidate honestly.
+  const jpgBytes = () => new Uint8Array(ASC_96);
+  const asFetch = (fn: (...a: unknown[]) => Promise<Response>) => fn as unknown as typeof fetch;
+
+  it("retries ONCE after a transient failure and returns the signature", async () => {
+    let calls = 0;
+    const fetchImpl = asFetch(async () => {
+      calls += 1;
+      if (calls === 1) throw new Error("transient network failure");
+      return new Response(Buffer.from(jpgBytes()));
+    });
+    const sig = await signatureImageUrl(
+      "https://images.pexels.com/photos/910001/pexels-photo-910001.jpeg",
+      fetchImpl,
+    );
+    expect(sig).not.toBeNull();
+    expect(sig?.dhash).toMatch(/^[01]{64}$/);
+    expect(calls).toBe(2); // attempt + one retry, then success
+  });
+
+  it("returns null after the bounded retry and caches it (no hammering)", async () => {
+    let calls = 0;
+    const fetchImpl = asFetch(async () => {
+      calls += 1;
+      throw new Error("down");
+    });
+    const url = "https://images.pexels.com/photos/910002/pexels-photo-910002.jpeg";
+    expect(await signatureImageUrl(url, fetchImpl)).toBeNull();
+    expect(await signatureImageUrl(url, fetchImpl)).toBeNull(); // cached
+    expect(calls).toBe(2); // two attempts total — never more
+  });
+
+  it("success on the first attempt makes no second request", async () => {
+    let calls = 0;
+    const fetchImpl = asFetch(async () => {
+      calls += 1;
+      return new Response(Buffer.from(jpgBytes()));
+    });
+    const sig = await signatureImageUrl(
+      "https://images.pexels.com/photos/910003/pexels-photo-910003.jpeg",
+      fetchImpl,
+    );
+    expect(sig).not.toBeNull();
+    expect(calls).toBe(1);
   });
 });
 

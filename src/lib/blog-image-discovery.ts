@@ -177,7 +177,16 @@ const signatureCache = new Map<string, VisualSignature | null>();
 
 /** Download (tiny variant) + fingerprint the FULL signature of one URL;
  *  cached, never throws. TRUE-VISUAL-DIVERSITY replaces the dHash-only
- *  memory at the SAME download cost (one 96px thumbnail per URL). */
+ *  memory at the SAME download cost (one 96px thumbnail per URL).
+ *  NEAR-DUP-FLUX (2026-12-28): ONE bounded retry with a short pause.
+ *  The measured channel failure was TRANSIENT, not permanent — the
+ *  closing runs logged ~41/339 null signatures under load (rate-limit /
+ *  timeout on the 160px CDN thumbs) while the SAME 162/162 URLs
+ *  fingerprint clean when calm. A single extra attempt collapses that
+ *  null rate; the FINAL result (including null after both attempts) is
+ *  cached once — bounded cost, no hammering. Downstream, the
+ *  near-dup-flux guard treats a surviving null as UNVERIFIABLE and
+ *  skips the candidate honestly (visual-diversity.ts). */
 export async function signatureImageUrl(
   url: string,
   fetchImpl: typeof fetch = fetch,
@@ -186,18 +195,21 @@ export async function signatureImageUrl(
   const key = url.split("?")[0];
   if (signatureCache.has(key)) return signatureCache.get(key) ?? null;
   let sig: VisualSignature | null = null;
-  try {
-    const res = await fetchImpl(thumbnailUrl(url), {
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (res.ok) {
-      const buf = new Uint8Array(await res.arrayBuffer());
-      if (buf.byteLength > 0 && buf.byteLength <= MAX_HASH_DOWNLOAD_BYTES) {
-        sig = visualSignatureFromJpegBytes(buf);
+  for (let attempt = 0; attempt < 2 && !sig; attempt += 1) {
+    try {
+      const res = await fetchImpl(thumbnailUrl(url), {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) {
+        const buf = new Uint8Array(await res.arrayBuffer());
+        if (buf.byteLength > 0 && buf.byteLength <= MAX_HASH_DOWNLOAD_BYTES) {
+          sig = visualSignatureFromJpegBytes(buf);
+        }
       }
+    } catch {
+      sig = null;
     }
-  } catch {
-    sig = null;
+    if (!sig && attempt === 0) await new Promise((r) => setTimeout(r, 250));
   }
   if (signatureCache.size > 300) signatureCache.clear(); // bounded memory
   signatureCache.set(key, sig);
