@@ -20,6 +20,10 @@
 import { supabaseAdmin } from "../../src/lib/supabase/admin";
 import { fetchFeaturedImage } from "../../src/lib/blog-images";
 import { hasNsfwVocabulary, hasImmodestSignal } from "../../src/lib/image-safety";
+import {
+  isValidCoverAlt,
+  localizedCoverAlt,
+} from "../../src/lib/blog-cover-alt";
 
 type SourcedImage = { url: string; alt?: string; credit?: string };
 
@@ -27,6 +31,7 @@ let rebuilt = 0;
 let kept = 0;
 let failed = 0;
 let rescreened = 0;
+let skippedNoValidAlt = 0;
 
 function isPollinations(u: string): boolean {
   return typeof u === "string" && u.startsWith("https://image.pollinations.ai/");
@@ -102,9 +107,27 @@ async function remediatePosts(): Promise<void> {
         // FIRST image slot is the COVER → anchor fully on article topic.
         const cover = await sourceReplacement(hint, jitterKey(`${p.id}-cover`));
         if (cover) {
-          patch.featured_image = cover.url;
-          if (cover.alt) patch.cover_alt = cover.alt.slice(0, 300);
-          if (altUnsafe(p.cover_alt)) rescreened += 1;
+          // COVER-ALT-INTEGRITY (owner order 2026-12-27): the alt TRAVELS
+          // WITH THE IMAGE — the previous `if (cover.alt)` silently kept
+          // the OLD photo's description under the new one. A candidate
+          // without a valid alt skips the cover change honestly; AR rows
+          // get the TRANSLATED MSA description (title fallback), never
+          // the raw English stock alt.
+          const coverAlt = await localizedCoverAlt({
+            pickAlt: cover.alt,
+            language: p.language,
+            fallbackText: p.title,
+          });
+          if (isValidCoverAlt(cover.alt)) {
+            patch.featured_image = cover.url;
+            patch.cover_alt = coverAlt.slice(0, 300);
+            if (altUnsafe(p.cover_alt)) rescreened += 1;
+          } else {
+            skippedNoValidAlt += 1;
+            console.log(
+              `· ${p.language}/${p.slug}: candidate cover has NO valid alt — SKIPPED honestly (image left as-is)`,
+            );
+          }
         }
       }
 
@@ -195,7 +218,7 @@ async function main(): Promise<void> {
   await remediateQueueBundles();
   await remediatePosts();
   console.log(
-    `[remediate-images] DONE · migrated=${rebuilt} rescreened=${rescreened} untouched_rows=${kept} failed=${failed}`,
+    `[remediate-images] DONE · migrated=${rebuilt} rescreened=${rescreened} untouched_rows=${kept} failed=${failed} skipped_no_valid_alt=${skippedNoValidAlt}`,
   );
 }
 

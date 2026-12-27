@@ -49,6 +49,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -330,16 +331,51 @@ def main() -> int:
             env["fixture_uid"] = ""
 
     try:
-        results = []
-        for p in PROBES:  # ordered registry — advisory anchors first
+        def run_probe_row(p: dict) -> dict:
+            """One registry row → its verdict row (re-runnable for retries)."""
             checks = []
             for c in p["checks"]:
                 ok, detail = run_probe(c, env, swagger)
                 checks.append({"check": c["type"], "ok": ok, "detail": detail})
-            passed = all(c["ok"] for c in checks)
-            results.append({"label": p["label"], "strength": p["strength"],
-                            "applies_to": p["file"], "passed": passed,
-                            "checks": checks})
+            return {"label": p["label"], "strength": p["strength"],
+                    "applies_to": p["file"],
+                    "passed": all(c["ok"] for c in checks), "checks": checks}
+
+        results = []
+        for p in PROBES:  # ordered registry — advisory anchors first
+            results.append(run_probe_row(p))
+
+        # ---- PUSH-EVENT APPLY-RACE WINDOW (added 2026-12-27 —
+        # MIGRATION-GATE stability, IMAGE-ALT-INTEGRITY task): on the push
+        # that INTRODUCES migration N, the batch's db-migrate job applies N
+        # WHILE this audit runs concurrently — the probe for N reads
+        # absent/column-missing and the gate goes red for a migration that
+        # the SAME batch lands minutes later (measured live: 0151 raced on
+        # fff9c1cb #855, 0152 raced on deb2acbf #864 — both green on the
+        # next run, both burned a red batch that BLOCKED-REDs their task
+        # entries in the closure bot). NOT gate-weakening: the bounded
+        # retry applies on PUSH events ONLY, ONLY while the LATEST
+        # migration's own probe row is the failing one, ONLY within the
+        # retry window — schedule/dispatch runs and genuinely-missing
+        # older migrations still fail RED instantly, and the final verdict
+        # after the window is exactly what the probes read, nothing less.
+        retry_min = int(os.environ.get("MIGRATION_APPLY_RACE_RETRY_MINUTES", "12"))
+        if (os.environ.get("GITHUB_EVENT_NAME") == "push"
+                and by_file.get(latest_file) is not None and retry_min > 0):
+            deadline = time.time() + retry_min * 60
+            while (any(r["applies_to"] == latest_file and not r["passed"]
+                       for r in results) and time.time() < deadline):
+                print("::notice::push-event apply-race window — the LATEST "
+                      f"migration's probe ({latest_file}) is failing while "
+                      "the same batch's db-migrate apply is in flight; "
+                      "re-reading it in 60s (bounded retry, verdict "
+                      "unchanged at the end)")
+                time.sleep(60)
+                for i, r in enumerate(results):
+                    if r["applies_to"] == latest_file and not r["passed"]:
+                        row = by_file.get(r["applies_to"])
+                        if row:
+                            results[i] = run_probe_row(row)
     finally:
         if probe_email:
             print(f"- probe session cleanup: "

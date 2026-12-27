@@ -60,6 +60,16 @@ import { spawnSync } from "node:child_process";
  *   S19 Cairo summer      — DST +03:00: 2026-07-15T21:45:57Z =
  *                          Cairo 2026-07-16 00:45:57 — the real-zone
  *                          winter/summer pair with S18
+ *   S23 last-commit       — a red-FIRST batch entry closes ONLY via the
+ *      resolution         task's green LAST commit, both endpoints
+ *                          narrated in the closure line (added
+ *                          2026-12-27, IMAGE-ALT-INTEGRITY +
+ *                          GOVERNANCE-GATES-CLOSURE — the 899cd02/
+ *                          deb2acbf immutable-red dead-end class)
+ *   S24 resolution        — a red-LAST batch NEVER resolves a red-FIRST
+ *      refused             entry (anti-weakening guard)
+ *   S25 bot-commit        — a GOV-CLOSURE commit quoting the Task ID
+ *      exemption           never counts as the task's last commit
  *
  * These pins verify the ACTUAL engine behavior (spawned selftest), not
  * script-text presence — plus the workflow contract pins below.
@@ -75,7 +85,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(existsSync(resolve(process.cwd(), WORKFLOW_PATH))).toBe(true);
   });
 
-  it("spawns the full regression battery — all 19 scenarios PASS", () => {
+  it("spawns the full regression battery — all 22 scenarios PASS", () => {
     const res = spawnSync("python3", [SCRIPT_PATH, "--selftest"], {
       cwd: process.cwd(),
       encoding: "utf8",
@@ -85,7 +95,7 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     expect(res.stdout).toContain("ALL SCENARIOS PASS");
     // every scenario reports PASS — no silent skips
     const passes = res.stdout.match(/\[PASS\]/g) ?? [];
-    expect(passes.length).toBe(19);
+    expect(passes.length).toBe(22);
     // the exact regression classes the owner ordered covered — failure
     // paths included, not just the success case
     expect(res.stdout).toContain("S2 push-failure");
@@ -109,6 +119,10 @@ describe("GOV-CLOSURE bot — the close-on-green mechanism (M4-3/E-10)", () => {
     // stamps ride the REAL Africa/Cairo zone — winter AND summer
     expect(res.stdout).toContain("S18 Cairo winter timing");
     expect(res.stdout).toContain("S19 Cairo summer timing");
+    // the LAST-COMMIT RESOLUTION classes (2026-12-27)
+    expect(res.stdout).toContain("S23 last-commit resolution");
+    expect(res.stdout).toContain("S24 resolution refused");
+    expect(res.stdout).toContain("S25 bot-commit exemption");
   });
 
   it("engine stamps closure dates with the REAL Africa/Cairo zone (§3.9) — never a fixed offset", () => {

@@ -58,7 +58,7 @@ jobs:
   audit:
     name: state probes (read-only)
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 25
     steps:
       - name: Checkout (pinned v4 — 2026-10-10 audit)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -69,6 +69,14 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           MIGRATION_STATE_JSON: ${{ runner.temp }}/state.json
+          # MIGRATION-GATE stability (2026-12-27): the push that introduces
+          # migration N races this audit against the same batch's
+          # db-migrate apply (measured: 0151 on fff9c1cb #855, 0152 on
+          # deb2acbf #864). The script holds a BOUNDED retry (12 min)
+          # ONLY for the latest migration's probe row on PUSH events —
+          # schedule/dispatch runs and older-migration failures stay RED
+          # instantly. timeout-minutes raised 8→25 to hold the window.
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           set +e
           python3 scripts/db/migration_state.py

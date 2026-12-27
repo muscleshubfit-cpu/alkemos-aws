@@ -264,14 +264,19 @@ describe("ت3 — specialization canaries (structural laws)", () => {
     for (const k of ENV_KEYS) delete process.env[k];
   });
 
-  it("cloudflare leads ONLY its measured first-wave roles (AI-QUALITY-REPAIR-LOOP: the dialect twin rides the same fixed-lead law)", () => {
+  it("cloudflare leads ONLY its measured first-wave roles (AI-QUALITY-REPAIR-LOOP: the dialect twin rides the same fixed-lead law; COVER-ALT-INTEGRITY 2026-12-27: the cover-alt twin rides it too — same light-JSON payload class as latin-tokens)", () => {
     const cfIds = new Set<string>();
     for (const [id, spec] of Object.entries(AI_FUNCTION_REGISTRY)) {
       for (const entry of spec.ladder) {
         if (entry.provider === "cloudflare") cfIds.add(id);
       }
     }
-    expect([...cfIds].sort()).toEqual(["blog:dialect-tokens-ar", "blog:latin-tokens-ar", "blog:pairing"]);
+    expect([...cfIds].sort()).toEqual([
+      "blog:cover-alt-ar",
+      "blog:dialect-tokens-ar",
+      "blog:latin-tokens-ar",
+      "blog:pairing",
+    ]);
     // and every one is fixed-lead with measured evidence
     for (const id of cfIds) {
       const lead = AI_FUNCTION_REGISTRY[id].ladder[0];

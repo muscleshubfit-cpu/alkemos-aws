@@ -1,0 +1,47 @@
+-- 0153 — MIGRATION-GATE-57014 STABILITY (2026-12-27, Africa/Cairo)
+--
+-- Owner order 2026-12-27 «IMAGE-ALT-INTEGRITY + GOVERNANCE-GATES-CLOSURE»
+-- (بوابة الهجرات): اِفحص إخفاقات 57014 السابقة، راجع سجلات التشغيل
+-- الفعلية وحدد المجسات المتأثرة، ميّز بين المهلة العابرة والخلل
+-- البنيوي، وأصلح المشكلة فقط إذا ثبت وجود خلل حقيقي.
+--
+-- THE MEASURED EVIDENCE (gate runs + live DB reads, not assumptions):
+--   • 8 migration-state-audit runs failed with PostgreSQL 57014
+--     («canceling statement due to statement timeout») between
+--     2026-12-10 and 2026-12-27 — runs #698 (12-10) · #813 (12-23) ·
+--     #841 (12-25) · #851/#858/#860/#862 (12-26) · #874 (12-27) — ALL
+--     of them on the SAME two probe queries, never any other probe:
+--       – 0142: /rest/v1/food_catalog?select=id
+--              &source=eq.curated_egypt-arab-foods&order=id.asc
+--              &limit=1&offset=200
+--       – 0145: the same walk at offset=300.
+--   • Live measurement 2026-12-27 (production PostgREST, 3 reads): the
+--     exact 0142 query took 11.76s (would have hit the ~8s statement
+--     timeout — the live 57014 class) · 6.5s · 0.755s, while the
+--     indexed pk-point read on the same table sat at the 0.7s network
+--     floor on every read. The structural cause: NO index existed on
+--     food_catalog.source, so every probe run (every push + daily 06:10Z)
+--     sequential-scanned 148,042 wide rows and only stayed under the
+--     timeout while caches were warm — the failures clustered exactly
+--     in busy deploy/repair windows (4 within 3 hours on 2026-12-26).
+--
+-- WHY THIS IS THE STRUCTURAL FIX (not gate-weakening, no probe edits):
+--   a composite index on (source, id) turns the family walk into an
+--   index-ordered read of the 303 curated_egypt-arab-foods rows —
+--   sub-millisecond at the DB regardless of cache/load, so probes
+--   0142/0145 keep asserting EXACTLY the same things with the same
+--   strength and stop timing out under production load. The probe
+--   queries, the verdict logic and the allowlist are untouched.
+--
+-- Migration law, same commit: INDEX.md row + probe row in
+-- scripts/db/migration_probes.py (weak rest_rows — an index is not
+-- PostgREST-observable; the row pins the family end-state and the
+-- registry obligation) + the canary test food-catalog-source-index
+-- migration-contract. No types.ts change (index-only — precedent:
+-- data-only rows 0136/0142/0144 carry no shape change).
+--
+-- Idempotent: `if not exists` — a re-run is a no-op. Additive only:
+-- zero rows read or written, zero policy/trigger/RPC changes.
+
+create index if not exists food_catalog_source_id_idx
+    on public.food_catalog (source, id);

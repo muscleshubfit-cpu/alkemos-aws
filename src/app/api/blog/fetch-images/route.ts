@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireAdmin, authRequired } from "@/lib/auth-server";
 import { fetchFeaturedImage } from "@/lib/blog-images";
+import { isValidCoverAlt } from "@/lib/blog-cover-alt";
 
 /**
  * Backfill featured images for published blog posts that don't have one.
@@ -94,6 +95,19 @@ export async function POST(request: NextRequest) {
       if (!photo) {
         failed++;
         results.push({ title: post.title, status: "no safe photo found" });
+        continue;
+      }
+
+      // COVER-ALT-INTEGRITY (owner order 2026-12-27): a backfilled cover
+      // lands ONLY with its own valid matching alt — a candidate whose
+      // description is empty/unsafe skips the row honestly instead of
+      // planting an image with a missing/lying description.
+      if (!isValidCoverAlt(photo.alt)) {
+        failed++;
+        results.push({
+          title: post.title,
+          status: "skipped — candidate alt missing/unsafe (cover left empty)",
+        });
         continue;
       }
 

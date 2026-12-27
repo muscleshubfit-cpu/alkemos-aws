@@ -139,9 +139,21 @@ export function BlogEditorView({ mode, postId }: { mode: "new" | "edit"; postId?
        return;
      }
      const nextExclude = [...imgExclude, data.image.url].slice(-12);
+     // COVER-ALT-INTEGRITY (owner order 2026-12-27): the suggestion is
+     // accepted ONLY with its own alt — the previous photo's description
+     // may never survive under the new image (`|| p.cover_alt` did exactly
+     // that when the suggested alt was empty).
+     if (!data.image.alt) {
+       toast.error(
+         isAr
+           ? "الاقتراح بلا وصف بديل صالح — لم تُستبدل الصورة"
+           : "Suggestion has no valid alt — cover not changed",
+       );
+       return;
+     }
      setImgExclude(nextExclude);
      setImgVariation((v) => v + 1);
-     setPost((p) => ({ ...p, featured_image: data.image.url, cover_alt: data.image.alt || p.cover_alt }));
+     setPost((p) => ({ ...p, featured_image: data.image.url, cover_alt: data.image.alt }));
      toast.success(isAr ? "وصلت صورة آمنة مقترحة ✅ اقبلها أو اطلب غيرها" : "Safe photo suggested ✅ accept it or ask for another");
    } catch (e) {
      toast.error(e instanceof Error ? e.message : (isAr ? "فشل اقتراح الصورة" : "Image suggestion failed"));

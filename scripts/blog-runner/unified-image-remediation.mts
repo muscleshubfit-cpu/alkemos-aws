@@ -111,6 +111,10 @@ import {
   tokenVariants,
   MIN_COVER_RELEVANCE,
 } from "../../src/lib/image-asset-system";
+import {
+  altPatchDecision,
+  localizedCoverAlt,
+} from "../../src/lib/blog-cover-alt";
 
 const DRY_RUN = process.env.DRY_RUN !== "0";
 const SUPABASE_URL =
@@ -830,8 +834,19 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
           warn(`NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly (not forced)`);
           continue;
         }
+        // COVER-ALT-INTEGRITY (owner order 2026-12-27): the alt TRAVELS
+        // WITH THE IMAGE and in the ROW'S language — AR rows get the
+        // screened stock alt TRANSLATED to MSA via blog:cover-alt-ar
+        // (title as the honest same-language fallback on translation
+        // failure; NEVER the raw English alt — the measured 20-row
+        // EN/mixed class). EN rows keep the screened stock alt.
+        const newAlt = await localizedCoverAlt({
+          pickAlt: pick.alt,
+          language: r.language,
+          fallbackText: r.title,
+        });
         repairPlanned += 1;
-        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt, credit: pick.credit });
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit });
         const k = normalizeImageUrlForCompare(pick.url);
         if (k) excludeUrls.add(k);
         const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
@@ -843,7 +858,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
         // athlete-runner near-duplicate pair created across B→C).
         await rememberUrl(sharedMemory, pick.url);
         log(
-          `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
+          `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${newAlt.slice(0, 60)})`,
         );
       }
     }
@@ -878,8 +893,15 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
       warn(`REPAIR_SLUGS: NO safe relevant candidate for ${r.language}/${r.slug} — SKIPPED honestly`);
       continue;
     }
+    // COVER-ALT-INTEGRITY: same law as the duplicate-group arm — AR rows'
+    // alt is the TRANSLATED description (title fallback), never raw English.
+    const newAlt = await localizedCoverAlt({
+      pickAlt: pick.alt,
+      language: r.language,
+      fallbackText: r.title,
+    });
     repairPlanned += 1;
-    repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt, credit: pick.credit });
+    repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit });
     const k = normalizeImageUrlForCompare(pick.url);
     if (k) excludeUrls.add(k);
     const h = (await signatureImageUrl(pick.url))?.dhash ?? null;
@@ -887,7 +909,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
     // same cross-phase pick memory law as the duplicate-group arm
     await rememberUrl(sharedMemory, pick.url);
     log(
-      `  REPAIR ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
+      `  REPAIR ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${newAlt.slice(0, 60)})`,
     );
   }
   if (forceSlugs.length > 0) {
@@ -1041,9 +1063,16 @@ async function phaseVisualFamilyRepair(
       }
       for (const r of cluster) {
         visualRepairPlanned += 1;
-        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt: pick.alt, credit: pick.credit });
+        // COVER-ALT-INTEGRITY: same law as Phase B — the AR rows' alt is
+        // the TRANSLATED description (title fallback), never raw English.
+        const newAlt = await localizedCoverAlt({
+          pickAlt: pick.alt,
+          language: r.language,
+          fallbackText: r.title,
+        });
+        repairs.push({ row: r, oldUrl: r.featured_image || "", newUrl: pick.url, newAlt, credit: pick.credit });
         log(
-          `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${pick.alt.slice(0, 60)})`,
+          `  ${r.language}/${r.slug}: ${r.featured_image?.split("/").pop()} → ${pick.url.split("/").pop()} (alt: ${newAlt.slice(0, 60)})`,
         );
       }
       await rememberUrl(memory, pick.url);
@@ -1136,7 +1165,30 @@ const ALT_PATCHES: Array<{
   { lang: "en", slug: "build-muscle-without-supplements-guide", imageHash: "g29a741211214491", alt: "Two male bodybuilders posing on stage at a bodybuilding competition" },
   { lang: "en", slug: "protein-after-workout-grams-guide", imageHash: "g79843f38425b193", alt: "A glass pitcher and a glass of milk on a colorful tablecloth outdoors" },
   { lang: "en", slug: "protein-myths-busted-muscle-gain", imageHash: "g22f5be99196a217", alt: "Cooked salmon fillets garnished with scallions and sesame seeds on a white plate" },
-  { lang: "en", slug: "train-after-40-metabolic-health-muscle-retention", imageHash: "ge694879ba83daf3", alt: "A raw marbled beef steak lying on a metal surface" },
+  { lang: "ar", slug: "train-after-40-metabolic-health-muscle-retention", imageHash: "ge694879ba83daf3", alt: "A raw marbled beef steak lying on a metal surface" },
+  // COVER-ALT-INTEGRITY batch (owner order 2026-12-27 — the 17 live
+  // AR rows whose channel/stock alts were ENGLISH or mixed, VLM-verified
+  // against the ACTUAL live images 2026-12-27: 17/17 no women/children;
+  // 3 further rows of the measured 20 (supplement-labels · hiit · calories)
+  // carry women in the IMAGE itself — they go through REPAIR_SLUGS
+  // replacement, never an alt patch).
+  { lang: "ar", slug: "home-gym-beginners-under-500-dollars", imageHash: "g55e6642a6ed96c2", alt: "سجادة يوغا خضراء ملفوفة ودمبل رمادي وزجاجة ماء على أرضية خشبية بجانب نافذة مشمسة" },
+  { lang: "ar", slug: "home-muscle-building-guide-simple-weights", imageHash: "pexels-photo-7446617", alt: "شاب بقميص أبيض ونظارة يمسك دمبلين أحمرين ويمد ذراعيه نحو الكاميرا في المنزل" },
+  { lang: "ar", slug: "muscle-building-home-workout-guide", imageHash: "pexels-photo-23224742", alt: "شاب يرفع دمبلًا أزرق في غرفة منزلية خلفها رف خشبي ونباتات" },
+  { lang: "ar", slug: "cold-bath-home-wellness", imageHash: "pexels-photo-16718612", alt: "حنفية نحاسية كلاسيكية بجانب خرطوم دش فوق حوض استحمام أبيض بجدار بلاط بيج" },
+  { lang: "ar", slug: "home-muscle-building-guide-no-equipment", imageHash: "pexels-photo-17956264", alt: "رجل يتخذ وضعية انطلاق بيدين على الأرض فوق أرضية خشبية بإضاءة درامية خافتة" },
+  { lang: "ar", slug: "optimal-rest-periods-resistance-training", imageHash: "pexels-photo-3837754", alt: "رجل ملتحٍ يتمرن مستلقيًا على مقعد داخل صالة رياضية محاطة بالأجهزة" },
+  { lang: "ar", slug: "women-bodyweight-muscle-workout", imageHash: "pexels-photo-8033013", alt: "رجل يؤدي تمرين الضغط داخل منزله مع رفع قدميه على كرة لياقة" },
+  { lang: "ar", slug: "fat-burning-macro-diet-plan", imageHash: "pexels-photo-5910773", alt: "شوكة وملعقة معدنيتان على خلفية بيضاء بينهما قطع حروف وردية" },
+  { lang: "ar", slug: "how-many-hours-sleep-for-muscle-growth", imageHash: "pexels-photo-8637970", alt: "رجل بقميص أحمر طويل الأكمام يضبط ساعة رياضية على معصمه فوق طريق ساحلي" },
+  { lang: "ar", slug: "4-week-beginner-muscle-building-plan-guide", imageHash: "g45dfe0a2b5accdb", alt: "ذراع رجل بقميص أزرق داكن ترفع دمبلًا داخل صالة رياضية خلفها صف دمبلات" },
+  { lang: "ar", slug: "protein-distribution-daily-meals-muscle-building", imageHash: "pexels-photo-11161463", alt: "طاولة فطور عليها أطباق تقليدية وفاكهة وخبز وإبريق أبيض دون أشخاص" },
+  { lang: "ar", slug: "bmr-calculator-athletes", imageHash: "g3a90bd3a5287de1", alt: "ثلاث تفاحات حمراء على خلفية بيضاء حول إحداها شريط قياس أزرق" },
+  { lang: "ar", slug: "creatine-brain-muscle-over-50-science-guide", imageHash: "pexels-photo-37407055", alt: "جدار من الطوب الأحمر عليه لافتة زرقاء تحمل الرقم خمسين وتظلله أشجار" },
+  { lang: "ar", slug: "home-muscle-gain-8-weeks", imageHash: "pexels-photo-23224745", alt: "رجل يؤدي تمرين الطعن في غرفة معيشة خلفها أريكة ورفوف خشبية ونباتات" },
+  { lang: "ar", slug: "water-intake-athlete-guide", imageHash: "pexels-photo-4920438", alt: "رجل ملتحٍ بقميص أبيض يجلس على الإسفلت رافعًا قارورة ماء شفافة نحو الكاميرا" },
+  { lang: "ar", slug: "progressive-overload-without-weights-guide", imageHash: "g3d3b7e9fbfc207b", alt: "دمبلان أزرقان على طاولة خلفهما ميزان وكرة تمرين وحذاء رياضي أسود" },
+  { lang: "ar", slug: "sleep-recovery-gym-results", imageHash: "pexels-photo-3917335", alt: "رجل بقميص أسود بلا أكمام يجلس متعبًا على مقعد صالة أوزان ويمسح جبهته" },
 ];
 
 let altResyncApplied = 0;
@@ -1165,14 +1217,23 @@ async function phaseAltResync(): Promise<void> {
       warn(`alt-resync: ${p.lang}/${p.slug} not found among published rows — skipped`);
       continue;
     }
-    if (!r.featured_image || !r.featured_image.includes(p.imageHash)) {
+    // COVER-ALT-INTEGRITY: the guard decision is the shared, unit-tested
+    // single source (blog-cover-alt altPatchDecision) — image-hash match
+    // first (never a blind overwrite), then alt-equality idempotency.
+    const decision = altPatchDecision({
+      currentFeaturedImage: r.featured_image,
+      currentAlt: r.cover_alt,
+      patchImageHash: p.imageHash,
+      patchAlt: p.alt,
+    });
+    if (decision === "skip-image-changed") {
       // the row moved on (e.g. re-repaired this same run — the repair arms
       // carry their own alt now) — honest skip, never a blind overwrite.
       altResyncSkipped += 1;
       log(`  ${p.lang}/${p.slug}: cover no longer matches the audited image — skipped`);
       continue;
     }
-    if ((r.cover_alt ?? "") === p.alt) {
+    if (decision === "skip-already-synced") {
       altResyncSkipped += 1; // idempotent: already synced
       continue;
     }

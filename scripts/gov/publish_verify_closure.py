@@ -53,6 +53,23 @@ THE MECHANISM (deterministic, order-safe — AGENTS §12.2/§12.5.1/§3.6-1b):
        the documented automation exemption (M4-3 wording) — no worklog
        entry of its own, GIT-IDENTITY law email kept.
 
+    LAST-COMMIT RESOLUTION (added 2026-12-27 — IMAGE-ALT-INTEGRITY +
+    GOVERNANCE-GATES-CLOSURE; pinned by selftest S23/S24/S25): the two
+    measured dead-ends (594's born-gate canary on 899cd02, 602's parity
+    failure + 0152 apply-race on deb2acbf) proved a structural flaw —
+    GitHub check conclusions are IMMUTABLE, so an entry whose FIRST push
+    batch was red could never close under the first-commit-only rule:
+    the bot stayed red «on purpose until they are resolved» with no
+    resolution path existing in the mechanism. The resolution law: such
+    an entry closes ONLY when the task's LAST commit (the newest
+    non-bot commit carrying the Task ID, an ancestor of main) reads
+    GREEN under the SAME GATE-CLASSIFICATION allowlist + push-batch
+    evidence laws — an evidence-STRENGTHENING extension (BOTH endpoints
+    verified instead of only the first), never a weakening: no allowlist
+    change, no record deletion, and the closure line NARRATES the first
+    red as immutable history. A red last commit (or no later commit at
+    all) keeps the entry BLOCKED-RED exactly as before.
+
 Cairo-time law (§3.9 — bot compliance fix 2026-12-18, owner order):
 every date stamp the bot writes is computed with the REAL
 Africa/Cairo zone (zoneinfo — winter +02:00 · summer +03:00 under
@@ -385,6 +402,37 @@ def map_task_commit(task_id: str, head: str,
     return shas[-1] if shas else None
 
 
+def map_task_last_commit(task_id: str, head: str, first_sha: str,
+                         repo: Path | None = None) -> str | None:
+    """Task ID → its LAST push commit (the LAST-COMMIT RESOLUTION law,
+    added 2026-12-27 — IMAGE-ALT-INTEGRITY+GOVERNANCE-GATES): the newest
+    non-bot commit carrying the Task ID, excluding the first commit
+    itself. Multi-commit tasks push their final state here; the entry's
+    verification truth is anchored to BOTH endpoints — the first commit
+    (the narrated history) and this one (the green evidence).
+
+    Measured dead-end this closes (2026-12-25→27, live): a task whose
+    FIRST push batch was red (born-gate canary on 899cd02, parity+
+    apply-race on deb2acbf) could NEVER close — GitHub conclusions are
+    immutable, so the bot stayed red "on purpose until they are
+    resolved" with no resolution path existing in the mechanism. The
+    rule keeps the honesty intact: the first red is NARRATED in the
+    closure line, never erased, and the LAST commit's batch must read
+    green under the same GATE-CLASSIFICATION allowlist."""
+    r = git("log", head, "--format=%H", "--fixed-strings",
+            f"--grep={task_id}", repo=repo)
+    shas = [l for l in r.stdout.strip().splitlines() if l]
+    for sha in shas:  # git log emits newest first
+        if sha == first_sha:
+            break
+        subject = git("log", "-1", "--format=%s", sha,
+                      repo=repo).stdout.strip()
+        if subject.startswith("docs(GOV-CLOSURE):"):
+            continue  # the automation exemption rides atop, never owns
+        return sha
+    return None
+
+
 def is_ancestor(sha: str, head: str, repo: Path | None = None) -> bool:
     return git("merge-base", "--is-ancestor", sha, head,
                repo=repo).returncode == 0
@@ -446,6 +494,23 @@ def closure_line_for_entry(sha: str, head: str, build_match: bool,
     return (base + " وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT "
             f"بتاريخ {when} من قيمة لحظة الكوميت pending-push "
             f"(§12.5.1 · M4-3)")
+
+
+def resolution_line_for_entry(first_sha: str, last_sha: str, head: str,
+                              when: str) -> str:
+    """Honest Arabic wording for the LAST-COMMIT RESOLUTION closure class
+    (added 2026-12-27). Claims ONLY measured evidence: the first push WAS
+    red (narrated as immutable history — never erased, never re-judged),
+    the task's last commit IS on main with a green push batch read via
+    the API under the same allowlist, and the verified head anchors the
+    production state."""
+    return (
+        f"- Push status: pushed — دفعة المهمة الأولى {short(first_sha)} "
+        "كانت حمراء بواباتها (تاريخ موثق بمدخل المهمة ولا يُمحى) وأُغلقت "
+        f"بدليل كوميتها الأخير {short(last_sha)} على main ودفعة الأخير "
+        f"خضراء كاملة بالـAPI (سلف الرأس المتحقق {short(head)}) — أُغلق "
+        f"آليًا بGOV-CLOSURE-BOT بتاريخ {when} بقانون الإغلاق-بالكوميت-"
+        "الأخير (§12.5.1 · M4-3)")
 
 
 def parse_state_verified(state_text: str) -> tuple[int, str] | None:
@@ -594,9 +659,42 @@ def decide(repo: Path, head: str, wait_minutes: float = 0.0,
             # the whole mechanism forever (the c4f4b0db lesson: one red
             # intermediate task commit may never close, yet the other
             # truthful closures and the STATE advance are still valid).
+            #
+            # LAST-COMMIT RESOLUTION (added 2026-12-27, IMAGE-ALT-INTEGRITY
+            # + GOVERNANCE-GATES-CLOSURE — the measured dead-end class:
+            # 899cd02's born-gate canary and deb2acbf's parity/apply-race
+            # are IMMUTABLE red conclusions, so under the first-commit-only
+            # rule the bot stayed red "until they are resolved" with no
+            # resolution path ever existing). The entry may close ONLY
+            # when the task's LAST commit (newest non-bot carrier of the
+            # Task ID) reads GREEN under the SAME allowlist + push-batch
+            # evidence laws — an evidence-STRENGTHENING extension (the
+            # engine verifies BOTH endpoints instead of only the first),
+            # never a weakening: no allowlist change, no record deletion,
+            # and the closure line NARRATES the first red as history.
+            resolved_last = None
+            last_sha = map_task_last_commit(e["task_id"], head, sha, repo)
+            if last_sha and is_ancestor(last_sha, head, repo):
+                last_states = run_states(
+                    batch_runs(get_check_runs(last_sha, fixtures),
+                               commit_time(last_sha, repo)))
+                if classify_runs(last_states) == "green":
+                    resolved_last = last_sha
+            if resolved_last:
+                closes.append({
+                    "task_id": e["task_id"], "sha": sha,
+                    "idx": e["status_idx"],
+                    "line": resolution_line_for_entry(
+                        sha, resolved_last, verified, when)})
+                report.append(
+                    f"CLOSE {e['task_id']} — first-red {short(sha)} "
+                    f"resolved by last-green {short(resolved_last)} "
+                    "(LAST-COMMIT RESOLUTION — both endpoints verified)")
+                continue
             report.append(f"BLOCKED-RED {e['task_id']} ({short(sha)}) — own "
                           "push batch had a RED/unacceptable gate "
-                          "(failure/stale/unknown/no-verdict) — stays "
+                          "(failure/stale/unknown/no-verdict) and no green "
+                          "task-last commit resolves it — stays "
                           "pending-push honestly; Owner surface (§3.7)")
             continue
         superseded = eclass in ("pending", "cancelled") or not estates
@@ -1345,6 +1443,128 @@ def selftest() -> int:
                       "2026-07-15T21:45:57Z = Cairo 2026-07-16 00:45:57 "
                       "(the real-zone winter/summer pair with S18)",
                       EXIT_OK, {"exit": EXIT_OK}))
+
+        # ---- S23 LAST-COMMIT RESOLUTION (added 2026-12-27 — the
+        #      899cd02/deb2acbf measured dead-end): a task entry whose
+        #      FIRST push batch was red may close ONLY when the task's
+        #      LAST commit reads green under the same allowlist — the
+        #      closure line narrates the first red as history, and the
+        #      run goes green because the entry honestly resolved.
+        b = root / "s23"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: RSLV-2026-01-01\n\nw", "file": "a.md"},
+            {"msg": "Task ID: RSLV-2026-01-01 — mid fix\n\nw",
+             "file": "b.md"},
+            {"msg": "Task ID: RSLV-2026-01-01 — final\n\nw", "file": "c.md"}])
+        first, last = info["shas"][0], info["head"]
+        _seed(repo, ["RSLV-2026-01-01"], first[:7], pendings=[0])
+        first_ct, last_ct = commit_time(first, repo), commit_time(last, repo)
+        fx = _evidence(b, {
+            first[:8]: [{"name": "quality", "status": "completed",
+                         "conclusion": "failure", "started_at": first_ct,
+                         "event": "push"}],  # first batch WAS red
+            last[:8]: [{"name": "quality", "status": "completed",
+                        "conclusion": "success", "started_at": last_ct,
+                        "event": "push"},
+                       {"name": "build-and-deploy", "status": "completed",
+                        "conclusion": "success", "started_at": last_ct,
+                        "event": "push"}]},  # last batch IS green
+            {"commitShort": last[:7]})
+        plan = decide(repo, last, 0, fx)
+        assert plan["exit"] == EXIT_OK, plan  # resolved honestly → no red
+        assert {c["task_id"] for c in plan["closes"]} == {"RSLV-2026-01-01"}
+        line = plan["closes"][0]["line"]
+        assert first[:7] in line and last[:7] in line, line
+        assert "كانت حمراء" in line, line  # the first red is NARRATED
+        apply(repo, plan)
+        wl = (repo / "worklog.md").read_text()
+        assert PENDING_TEMPLATE not in wl, wl  # entry closed for good
+        cases.append(("S23 last-commit resolution: red-FIRST batch closes "
+                      "honestly when the task's LAST commit is green — "
+                      "both endpoints in the closure line, run goes green",
+                      EXIT_OK, plan))
+
+        # ---- S24 resolution REFUSED (the anti-weakening guard): the
+        #      first batch red + the task's LAST batch still red → the
+        #      entry stays BLOCKED-RED pending; the resolution law may
+        #      never turn a still-failing task into a green closure.
+        #      (the HEAD is a different, green task — the bot verifies
+        #      every batch before any entry decision)
+        b = root / "s24"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: RSLV2-2026-01-01\n\nw", "file": "a.md"},
+            {"msg": "Task ID: RSLV2-2026-01-01 — still broken\n\nw",
+             "file": "b.md"},
+            {"msg": "Task ID: GOOD24-2026-01-03\n\nw", "file": "g.md"}])
+        first, rlast, head = info["shas"][0], info["shas"][1], info["head"]
+        _seed(repo, ["RSLV2-2026-01-01", "GOOD24-2026-01-03"], first[:7],
+              pendings=[0, 1])
+        first_ct = commit_time(first, repo)
+        rlast_ct = commit_time(rlast, repo)
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {
+            first[:8]: [{"name": "quality", "status": "completed",
+                         "conclusion": "failure", "started_at": first_ct,
+                         "event": "push"}],
+            rlast[:8]: [{"name": "quality", "status": "completed",
+                         "conclusion": "failure", "started_at": rlast_ct,
+                         "event": "push"}],
+            head[:8]: [{"name": "quality", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"},
+                       {"name": "build-and-deploy", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"}]},
+            {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan
+        assert {c["task_id"] for c in plan["closes"]} == {
+            "GOOD24-2026-01-03"}, plan["closes"]
+        assert any("BLOCKED-RED RSLV2" in r for r in plan["report"]), \
+            plan["report"]
+        cases.append(("S24 resolution refused: a red-LAST batch never "
+                      "resolves a red-FIRST entry — stays BLOCKED-RED "
+                      "honestly (anti-weakening guard)",
+                      EXIT_FAILED, plan))
+
+        # ---- S25 bot commit never counts as the task's last commit:
+        #      a GOV-CLOSURE bot commit whose message QUOTES the Task ID
+        #      riding atop a single-red-commit task must not become the
+        #      "green last commit" — the automation exemption owns
+        #      nothing (and the green HEAD behind it changes nothing).
+        b = root / "s25"
+        repo, info = _mk_repo(b, [
+            {"msg": "Task ID: LONE-2026-01-01\n\nw", "file": "a.md"},
+            {"msg": "docs(GOV-CLOSURE): close-on-green abc1234 — "
+                   "Task ID: LONE-2026-01-01 noted — 0 entries closed",
+             "file": "bot.md"},
+            {"msg": "Task ID: GOOD25-2026-01-04\n\nw", "file": "g.md"}])
+        first, head = info["shas"][0], info["head"]
+        _seed(repo, ["LONE-2026-01-01", "GOOD25-2026-01-04"], first[:7],
+              pendings=[0, 1])
+        first_ct = commit_time(first, repo)
+        head_ct = commit_time(head, repo)
+        fx = _evidence(b, {
+            first[:8]: [{"name": "quality", "status": "completed",
+                         "conclusion": "failure", "started_at": first_ct,
+                         "event": "push"}],
+            head[:8]: [{"name": "quality", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"},
+                       {"name": "build-and-deploy", "status": "completed",
+                        "conclusion": "success", "started_at": head_ct,
+                        "event": "push"}]},
+            {"commitShort": head[:7]})
+        plan = decide(repo, head, 0, fx)
+        assert plan["exit"] == EXIT_FAILED, plan
+        assert not any(c["task_id"] == "LONE-2026-01-01"
+                       for c in plan["closes"]), plan["closes"]
+        assert any("BLOCKED-RED LONE" in r for r in plan["report"]), \
+            plan["report"]
+        cases.append(("S25 bot-commit exemption: a GOV-CLOSURE commit atop "
+                      "a single-red-commit task never resolves the entry "
+                      "as the task's last commit",
+                      EXIT_FAILED, plan))
 
         ok = True
         print("=" * 68)

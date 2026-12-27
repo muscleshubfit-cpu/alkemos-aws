@@ -32,6 +32,7 @@ import {
 import { verifyCronAuth } from "@/lib/cron-auth";
 import { cronBlogQueueQuerySchema } from "@/lib/validation/schemas";
 import { mapP5FailureToRerunTarget } from "@/lib/blog-repair-target";
+import { localizedCoverAlt } from "@/lib/blog-cover-alt";
 // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the S2
 // science review + the S4 post-edit gates + the pair-parity helper —
 // the P5 defense-in-depth re-run (see the battery extension below).
@@ -319,6 +320,19 @@ export async function GET(request: NextRequest) {
       lang,
     );
     const featured = images[0]?.url ?? null;
+    // COVER-ALT-INTEGRITY (owner order 2026-12-27): the alt TRAVELS WITH
+    // THE IMAGE — P3 sourced images[0].alt through the same safety
+    // screens the channel uses, and publishing it was always the intent;
+    // the previous `cover_alt: title` dumped the article title instead
+    // (the standing title-dump generator Phase D had to patch by hand).
+    // EN rows publish the screened stock alt; AR rows publish its faithful
+    // MSA translation via blog:cover-alt-ar (title fallback — honest
+    // same-language degradation, never an English alt on an Arabic row).
+    const coverAlt = await localizedCoverAlt({
+      pickAlt: images[0]?.alt,
+      language: lang,
+      fallbackText: title,
+    });
 
     // AUTOMATIC FREE-TOOL INTERNAL LINKING (owner SEO directive,
     // 2026-09-01): deterministic pass — wraps natural mentions (calories,
@@ -733,7 +747,7 @@ export async function GET(request: NextRequest) {
       category: safeCategory,
       tags: outline.lsiKeywords.slice(0, 5),
       featured_image: featured,
-      cover_alt: title,
+      cover_alt: coverAlt,
       reading_time: Math.max(1, Math.ceil(countWords(review.markdown) / 200)),
       // Phase SEO-GEO-4.1 (2026-09-08): author is the human founder Ahmed
       // Zake, not the brand "Alkemos". The byline UI + Article schema's

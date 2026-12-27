@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabase as supabaseClient } from "@/lib/supabase/client";
 import { articleSlugFromTitle } from "@/lib/slug";
+import { isValidCoverAlt } from "@/lib/blog-cover-alt";
 import type { Database } from "@/lib/supabase/types";
 import type { BlogFaq } from "@/lib/blog";
 
@@ -110,6 +111,15 @@ export async function adminCreatePost(
   const client = typeof window === "undefined" ? supabaseAdmin : supabaseClient;
   if (!client) throw new Error("Supabase client unavailable");
 
+  // COVER-ALT-INTEGRITY guard (owner order 2026-12-27): a post that ships
+  // a featured image ships its OWN matching alt in the SAME write — an
+  // image may never land with an empty/unsafe/missing description.
+  if (post.featured_image && !isValidCoverAlt(post.cover_alt)) {
+    throw new Error(
+      "لا يمكن حفظ مقال بصورة غلاف بلا نص بديل صالح مطابق — أضف وصفًا يصف الصورة نفسها",
+    );
+  }
+
   const now = new Date().toISOString();
   const payload: BlogPostInsertWithSource = {
     // DB enum is en|ar only — boundary cast keeps the ||-"ar" fallback.
@@ -185,6 +195,26 @@ export async function adminUpdatePost(
 ): Promise<AdminBlogPost | null> {
   const client = typeof window === "undefined" ? supabaseAdmin : supabaseClient;
   if (!client) throw new Error("Supabase client unavailable");
+
+  // COVER-ALT-INTEGRITY guard (owner order 2026-12-27): changing the cover
+  // image in the SAME payload must carry the NEW image's own valid alt —
+  // the old description may never survive under a new photo, and a new
+  // image may never land without a description. Image REMOVAL (empty URL)
+  // needs no alt; an unchanged URL (re-saves of other fields) passes free.
+  if (updates.featured_image !== undefined) {
+    const { data: currentRow } = await client
+      .from("blog_posts")
+      .select("featured_image, cover_alt")
+      .eq("id", id)
+      .maybeSingle();
+    const oldImage = currentRow?.featured_image || "";
+    const newImage = updates.featured_image || "";
+    if (newImage && newImage !== oldImage && !isValidCoverAlt(updates.cover_alt)) {
+      throw new Error(
+        "تغيير صورة الغلاف يتطلب نصًا بديلًا صالحًا في نفس الحفظ — الوصف القديم لا يبقى فوق صورة جديدة",
+      );
+    }
+  }
 
   const { language, schema_json, ...restUpdates } = updates;
   const payload: Partial<BlogPostInsertWithSource> = {

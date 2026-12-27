@@ -1456,6 +1456,32 @@ PROBES: list[dict] = [
             {"type": "swagger_rpc", "rpc": "register_image_usage"},
         ],
     },
+    # 0153 — MIGRATION-GATE-57014 STABILITY (owner order 2026-12-27
+    # «IMAGE-ALT-INTEGRITY + GOVERNANCE-GATES-CLOSURE» — بوابة الهجرات):
+    # the composite index food_catalog_source_id_idx (source, id) that
+    # makes the 0142/0145 family walks index-ordered — the measured fix
+    # for the 8 statement-timeout (57014) gate failures documented in the
+    # migration header. WEAK by honest necessity: an index is NOT
+    # PostgREST-observable (no swagger surface exposes pg_index), so this
+    # row pins the intended END-STATE — the curated_egypt-arab-foods
+    # family still walks ordered at the deep offset only a >=303-row
+    # family serves (offset 302 → row 303) — while the migration's
+    # presence itself is enforced by the static hygiene gate (probe row
+    # + INDEX row) and the db-migrate apply channel. The 0142/0145
+    # strong rows keep asserting the family data unchanged.
+    {
+        "file": "20261227154000_0153_food_catalog_source_id_index.sql",
+        "label": "0153 FOOD-CATALOG-SOURCE-ID-INDEX",
+        "strength": "weak",
+        "checks": [
+            {"type": "rest_rows",
+             "path": ("/rest/v1/food_catalog?select=id"
+                      "&source=eq.curated_egypt-arab-foods"
+                      "&order=id.asc&limit=1&offset=302"),
+             "transform": "count_rows",
+             "expect": 1},
+        ],
+    },
 ]
 # fmt on
 

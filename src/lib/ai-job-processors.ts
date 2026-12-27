@@ -81,6 +81,7 @@ import {
   type SourcedImage,
 } from "@/lib/blog-images";
 import { sanitizeImageQuery } from "@/lib/image-safety";
+import { localizedCoverAlt } from "@/lib/blog-cover-alt";
 import { loadEvoNutritionKnowledge } from "@/lib/evo-nutrition-knowledge.server";
 // SWAP-DURABILITY 2026-10-25: the runner materializes gated meal/item swaps
 // into the owning plans row — the same pure totals math the coach editor
@@ -1579,6 +1580,15 @@ async function runArticleGenerate(payload: Record<string, unknown>) {
   // DRAFT MATERIALIZATION (2026-08-28d): persist the finished article as a
   // blog_posts DRAFT before reporting done — the draft exists in the
   // articles list even if every browser watcher missed the completion.
+  // COVER-ALT-INTEGRITY (owner order 2026-12-27): the draft's cover alt
+  // TRAVELS WITH THE IMAGE in the DRAFT'S language — AR drafts get the
+  // screened stock alt TRANSLATED to MSA (title fallback on translation
+  // failure), never the raw English alt.
+  const draftCoverAlt = await localizedCoverAlt({
+    pickAlt: images[0]?.alt,
+    language: isAr ? "ar" : "en",
+    fallbackText: title,
+  });
   const post_id = await materializeArticleDraft({
     title,
     markdown: finalMarkdown,
@@ -1592,7 +1602,7 @@ async function runArticleGenerate(payload: Record<string, unknown>) {
     focus_keyword: focusKeyword || undefined,
     slug: modelSlug || undefined,
     featured_image: images[0]?.url || "",
-    cover_alt: images[0]?.alt || "",
+    cover_alt: draftCoverAlt,
   });
   if (post_id) console.log(`[article_generate] draft materialized: blog_posts#${post_id}`);
 

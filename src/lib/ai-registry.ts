@@ -1088,6 +1088,43 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     },
   },
 
+  // COVER-ALT-INTEGRITY (owner order 2026-12-27 «IMAGE-ALT-INTEGRITY +
+  // GOVERNANCE-GATES-CLOSURE»): the EN→AR alt-description chain for
+  // image-change paths — a cover pick's screened stock alt is ENGLISH,
+  // and 20 live AR rows measured EN/mixed alts because every writer
+  // dumped it raw. One short faithful {alt} JSON per changed cover;
+  // blog-cover-alt.ts gates the value with the five selection screens +
+  // MSA + zero-Latin, and every failure degrades to the honest
+  // same-language fallback (never an English alt on an Arabic row).
+  "blog:cover-alt-ar": {
+    id: "blog:cover-alt-ar",
+    family: "blog",
+    role: { json: true, streaming: false, language: "ar", payloadClass: "light" },
+    ladder: [CF_SCOUT_LEAD, ...ROTATED_LEADS, GEMINI_TAIL],
+    policy: {
+      temperature: 0.2,
+      maxTokens: 400,
+      jsonMode: true,
+      timeoutMs: 60_000,
+      maxModels: 3,
+      budgetEnv: "AI_CHAIN_TOTAL_BUDGET_MS",
+    },
+    gates: [
+      "isValidCoverAlt/coverAltUnsafe (blog-cover-alt — the five selection screens, single-source)",
+      "MSA strong=0 + zero-Latin + no markdown/URLs (blog-cover-alt)",
+      "honest degradation: null → the article-title fallback, never an EN alt on an AR row",
+    ],
+    metering: { scope: "blog:cover-alt-ar" },
+    entry: { surface: "gha-workflow", trigger: "P5 publish + unified-image-remediation + ai-job drafts (AR rows' cover alts)" },
+    knobs: ["CF_ARM_ENABLED"],
+    doc: {
+      since: "IMAGE-ALT-INTEGRITY 2026-12-27",
+      rationale:
+        "One-{{\"alt\"}} JSON with an ≤300-char source description (est <1k tokens ⇒ groq-eligible); the mirrors-latin-tokens light ladder — same payload class as the measured scout role.",
+      evidence: "src/lib/blog-cover-alt.ts translateCoverAltToArabic + the 2026-12-27 live measured 20-row EN/mixed alt class it closes",
+    },
+  },
+
   "blog:latin-repair-ar": {
     id: "blog:latin-repair-ar",
     family: "blog",

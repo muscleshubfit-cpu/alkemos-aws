@@ -1,21 +1,27 @@
 name: Unified image remediation (registry backfill + duplicate + visual-family repair)
 
 # UNIFIED-IMAGE-ASSET-SYSTEM (2026-12-26) + TRUE-VISUAL-DIVERSITY
-# (2026-12-27) — the remediation channel for the measured
-# published-image duplication debt. Phase A backfills
-# image_asset_registry (0151/0152, now with the FULL multi-signature)
-# from every live usage; Phase B re-sources duplicate covers (identical
-# URLs) through the full unified pipeline (safety screens + cover
-# relevance floor + GLOBAL exclusion + visual-family exclusion), writing
-# ONLY featured_image + updated_at; Phase C — NEW — fingerprints every
-# published cover (dhash/ahash/phash/palette via visual-diversity.ts),
-# clusters them into VISUAL FAMILIES (same person/scene/session across
-# DIFFERENT URLs — the owner-measured "same images, different links"
-# gap) and re-sources the later members of every family spanning
-# unrelated articles (pair twins still count as ONE deliberate
-# cluster; honest skip when no safe relevant candidate exists — never
-# random). DRY_RUN=1 by default — an APPLY run is an explicit input.
-# workflow_dispatch only (the one-off-channel law).
+# (2026-12-27) + COVER-ALT-INTEGRITY (2026-12-27) — the remediation
+# channel for the measured published-image duplication debt. Phase A
+# backfills image_asset_registry (0151/0152, now with the FULL
+# multi-signature) from every live usage; Phase B re-sources duplicate
+# covers (identical URLs) through the full unified pipeline (safety
+# screens + cover relevance floor + GLOBAL exclusion + visual-family
+# exclusion), writing featured_image + cover_alt + updated_at TOGETHER
+# — the alt ALWAYS travels with the new image, and on ARABIC rows it is
+# the TRANSLATED MSA description (blog:cover-alt-ar chain; title as
+# the honest same-language fallback) — never the raw English stock
+# alt. Phase C — fingerprints every published cover (dhash/ahash/phash/
+# palette via visual-diversity.ts), clusters them into VISUAL FAMILIES
+# (same person/scene/session across DIFFERENT URLs — the owner-measured
+# "same images, different links" gap) and re-sources the later members
+# of every family spanning unrelated articles (pair twins still count
+# as ONE deliberate cluster; honest skip when no safe relevant
+# candidate exists — never random) with the same alt-travels law.
+# Phase D resyncs audited alts (VLM-verified per-image descriptions)
+# behind an image-hash CAS guard. DRY_RUN=1 by default — an APPLY run
+# is an explicit input. workflow_dispatch only (the one-off-channel
+# law).
 
 on:
   workflow_dispatch:
@@ -48,6 +54,22 @@ jobs:
       UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      # ── COVER-ALT-INTEGRITY (2026-12-27): the AR rows' alt rides the
+      # blog:cover-alt-ar chain (blog-cover-alt.ts — light JSON class,
+      # the latin-tokens ladder: CF scout lead + rotated leads + gemini
+      # tail). Absent keys degrade honestly to the same-language title
+      # fallback — never an English alt on an Arabic row.
+      CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+      GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+      GROQ_DISABLED_KEY_SLOTS: "2"
+      OPENROUTER_API: ${{ secrets.OPENROUTER_API }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      AI_CHAIN_TOTAL_BUDGET_MS: "180000"
       SITE_URL: https://alkemos.com
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
