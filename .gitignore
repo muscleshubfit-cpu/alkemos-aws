@@ -328,3 +328,4 @@ scripts/db/__pycache__/
 #   history rewrite, NO force-push; the ~29MB clone slimming via history
 #   rewrite stays a separate owner decision per the plan row).
 /:memory:/
+post-apply-visual-audit.json
