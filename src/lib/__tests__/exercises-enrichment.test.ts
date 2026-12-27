@@ -292,10 +292,41 @@ describe("exercises-enrichment batches (P1-2 canaries)", () => {
     // Current truth: P1-2 batches 1-10 (50 @ 2026-11-04) + tail batch 1
     // (20 @ 2026-11-06) + tail batch 2 (10 @ 2026-11-06) = 80 live; the
     // ledger date derives from the LAST batch (2026-11-06); the anchor
-    // derives latest(base 2026-12-10, 2026-11-06) = 2026-12-10 and can
-    // never fall behind the ledger.
+    // derives latest(base, 2026-11-06) and can never fall behind the
+    // ledger. CONTENT-DATA-DRIFT (2026-12-28 Cairo): the barbell-squat
+    // instructions + enrichment re-edited in both languages — a served-HTML
+    // content change that rides FAMILY_BASE.exercises (no entries moved,
+    // so no ledger record: the binding law is about entry counts).
     expect(ENRICHMENT_SHIPPED.exercises).toBe("2026-11-06");
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-10");
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-28");
     expect(SITEMAP_LASTMOD.exercises >= ENRICHMENT_SHIPPED.exercises).toBe(true);
+  });
+
+  it("KNEE-LAW CONSISTENCY — barbell-squat (CONTENT-DATA-DRIFT 2026-12-28): the instructions and the safety section speak with ONE voice in both languages, and no surface imposes the absolute knees-behind-toes myth", () => {
+    const squat = getExerciseEnrichment("barbell-squat");
+    expect(squat).not.toBeNull();
+    const ex = EXERCISES.find((e) => e.slug === "barbell-squat")!;
+    expect(ex).toBeDefined();
+    // the absolute "knees past toes = performed incorrectly" rule is gone
+    // from every language surface (the audited conflict: step 4 vs safety).
+    const allSteps = [...ex.instructionsEn, ...ex.instructionsAr];
+    for (const step of allSteps) {
+      expect(step, `absolute knee rule in: ${step.slice(0, 60)}`).not.toMatch(/performed incorrectly/i);
+      expect(step).not.toContain("undue stress");
+      expect(step).not.toContain("غير لائق");
+      expect(step).not.toContain("بشكل غير صحيح");
+    }
+    // the tracking cue survives in both languages of BOTH surfaces
+    const enMuscles = squat!.sections.en.muscles;
+    const arMuscles = squat!.sections.ar.muscles;
+    const enSafety = squat!.sections.en.safety!;
+    const arSafety = squat!.sections.ar.safety!;
+    expect(enMuscles).toContain("same direction as the toes");
+    expect(enSafety).toContain("same direction as the toes");
+    expect(arMuscles).toContain("اتجاه أصابع القدم");
+    expect(arSafety).toContain("اتجاه أصابع القدم");
+    // the instructions carry the same-direction cue in both languages
+    expect(ex.instructionsEn[3]).toContain("same direction as your toes");
+    expect(ex.instructionsAr[3]).toContain("في اتجاه أصابع قدميك");
   });
 });

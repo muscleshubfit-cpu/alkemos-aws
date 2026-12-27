@@ -54,26 +54,28 @@
  *     split; HEALTHY-RECIPES-PLATFORM static surfaces joined 2026-11-10.
  *   commercial 2026-11-11 — born at the SEO-RECOVERY split ship date (its
  *     URLs moved containers; their last content/link change is this date).
- *   exercises 2026-12-10 — RESOURCES-UNIFY-INPLACE-USE (dc2d43b1,
- *     2026-12-10 22:23 Cairo): the in-place add experience reached
- *     ExerciseDetailClient (every detail page's served HTML). Earlier:
- *     the 2026-11-06 title-ceiling family template change.
+ *   exercises 2026-12-28 — CONTENT-DATA-DRIFT (2026-12-28 Cairo): the
+ *     barbell-squat page's instructions + enrichment re-edited in both
+ *     languages (the knee-law conflict fixed; the machine-translation
+ *     wording repaired). Earlier: 2026-12-10 RESOURCES-UNIFY-INPLACE-USE
+ *     (dc2d43b1) reached ExerciseDetailClient; 2026-11-06 title ceiling.
  *   foods 2026-12-10 — FOODS-UNIFY-INPLACE-ADD (6f0b2601, 2026-12-10 Cairo):
  *     the unified in-place add landed on FoodDetailClient — the 156
  *     curated detail URLs across BOTH language mirrors (they share the
  *     client component).
- *   collections 2026-11-06 — SEO-GROWTH Phase 2: the nutrient-ranked lists
- *     family joined + the ten food-collection hubs gained the ranked-lists
- *     deepening section (the comparisons-family precedent, 2026-11-05).
+ *   collections 2026-12-28 — CONTENT-DATA-DRIFT (2026-12-28 Cairo): the
+ *     nutrient-ranked list pages' editorial copy re-anchored to their tables
+ *     by slug (13 lists corrected in both languages). Earlier: 2026-11-06
+ *     SEO-GROWTH Phase 2 (the lists family joined + the hub deepening).
  *   comparisons 2026-11-05 — SEO-GROWTH-P4: the food-vs-food family joined
  *     (20 URLs, both batches); Freeletics EN+AR title fixes same window.
  */
 const FAMILY_BASE = {
   pages: "2026-12-10",
   commercial: "2026-11-11",
-  exercises: "2026-12-10",
+  exercises: "2026-12-28",
   foods: "2026-12-10",
-  collections: "2026-11-06",
+  collections: "2026-12-28",
   comparisons: "2026-11-05",
 } as const;
 

@@ -391,4 +391,77 @@ describe("food-nutrient-lists family (SEO-GROWTH Phase 2 — audit 03 §4.3, gat
       }
     }
   });
+
+  it("GATE 9 — CONTENT-DATA-DRIFT LAW (2026-12-28): the editorial copy never interpolates ranked rows by INDEX — named foods resolve by slug anchors that fail the build loudly (the 177g fish / 23.9g sprouts / 224-kcal chia class cannot return)", () => {
+    const src = readFileSync("src/lib/food-nutrient-lists.ts", "utf8");
+    // the NUTRIENT_LISTS literal is index-free: no direct [n] pin may ever
+    // come back into the copy (a composition change must fail loudly at the
+    // slug anchor, never silently re-render a stale name).
+    const literal = src.slice(src.indexOf("export const NUTRIENT_LISTS"));
+    const offenders = [...literal.matchAll(/[A-Z]+_(?:TOP|ROWS)\[(\d+)\]/g)].map((m) => m[0]);
+    expect(offenders, `index pins found in the copy literal: ${offenders.join(", ")}`).toEqual([]);
+    // the strict anchor helpers guard the law at module scope (import above
+    // would throw if any named slug vanished from its rows).
+    expect(src).toContain("function mustRow(");
+    expect(src).toContain("function mustFood(");
+  });
+
+  it("GATE 10 — the repaired claims stay pinned to their table rows, both languages (the audited drift class)", () => {
+    const rowOf = (l: (typeof NUTRIENT_LISTS)[number], slug: string) =>
+      l.rows.find((r) => r.slug === slug)!;
+
+    // — protein-per-calorie: the intro's shrimp/tuna numbers ARE the table's rows —
+    const ppc = getNutrientListBySlug("protein-per-calorie")!;
+    const shrimp = rowOf(ppc, "shrimp");
+    const tuna = rowOf(ppc, "fish-tuna-light-canned-in-water-drained-solids");
+    const pollock = rowOf(ppc, "fish-pollock-alaska-raw-not-previously-frozen");
+    for (const text of [ppc.introEn, ppc.introAr]) {
+      expect(text).toContain(String(shrimp.value));
+      expect(text).toContain(String(tuna.value));
+    }
+    // the 200g-fillet verdict derives from the anchored white-fish row — the
+    // isolate's impossible "642 kcal / 177g" class can never render again.
+    for (const text of [ppc.verdicts[0].body.en, ppc.verdicts[0].body.ar]) {
+      expect(text).toContain(`${Math.round((pollock.calories * 200) / 100)}`);
+      expect(text).toContain(`${Math.round((pollock.protein * 200) / 100)}`);
+      expect(text).not.toContain("177");
+      expect(text).not.toContain("642");
+    }
+
+    // — highest-protein-vegetables: 23.9 belongs to the yeast-extract row, the sprouts carry their own 13.1 —
+    const veg = getNutrientListBySlug("highest-protein-vegetables")!;
+    const yeast = rowOf(veg, "yeast-extract-spread");
+    const sprouts = rowOf(veg, "soybeans-mature-seeds-sprouted-raw");
+    for (const text of [veg.introEn, veg.introAr]) {
+      expect(text).toContain(`${yeast.value}`);
+      expect(text).toContain(`${sprouts.value}`);
+    }
+    expect(veg.introEn).toContain(`sprouted soybeans open the fresh rows at ${sprouts.value}g`);
+
+    // — lowest-sugar-fruits: starfruit carries its own table value (the 2.5-for-4 drift is dead) —
+    const lsf = getNutrientListBySlug("lowest-sugar-fruits")!;
+    const star = rowOf(lsf, "carambola-starfruit-raw");
+    for (const text of [lsf.introEn, lsf.introAr]) {
+      expect(text).toContain(String(star.value));
+      expect(text).not.toContain("2.5");
+    }
+
+    // — highest-fiber-foods: chia's calories are CHIA's, not the bran leader's —
+    const fib = getNutrientListBySlug("highest-fiber-foods")!;
+    const chia = rowOf(fib, "chia-seeds");
+    const bran = rowOf(fib, "corn-bran-crude");
+    expect(fib.introEn).toContain(`corn bran measures ${bran.value}g`);
+    expect(fib.introEn).toContain(`chia at ${chia.value}g`);
+    expect(fib.introAr).toContain(`الشيا عند ${chia.value}`);
+    expect(fib.verdicts[2].body.en).toContain(`chia lands at ${chia.calories} kcal`);
+    expect(fib.verdicts[2].body.en).not.toContain(`${bran.calories} kcal per 100g,`);
+
+    // — lowest-calorie-high-satiety: the greens carry their own kcal, not the isolate's 321 —
+    const sat = getNutrientListBySlug("lowest-calorie-high-satiety")!;
+    const mustard = rowOf(sat, "mustard-greens-frozen-unprepared");
+    for (const text of [sat.introEn, sat.introAr]) {
+      expect(text).toContain(String(mustard.value));
+      expect(text).not.toContain("321");
+    }
+  });
 });
