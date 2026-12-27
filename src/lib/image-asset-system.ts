@@ -212,7 +212,10 @@ function phraseTokens(phrase: string): Set<string> {
     (phrase || "")
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, " ")
-      .split(/[\s-]+/)
+      // hyphens stay INSIDE tokens (603-post-audit catch #2: a
+      // "muscle-car" tag must never satisfy a "muscle" query —
+      // compounds match hyphen-for-hyphen only)
+      .split(/\s+/)
       .filter((w) => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w)),
   );
 }
@@ -256,7 +259,9 @@ export function imageAltRelevance(query: string, alt: string): number {
   const as = (alt || "").toLowerCase();
   const altVariantSets = as
     .replace(/[^a-z0-9\s-]/g, " ")
-    .split(/[\s-]+/)
+    // hyphens stay INSIDE tokens (the muscle-car/fat-bike smuggling
+    // class — compounds match hyphen-for-hyphen only)
+    .split(/\s+/)
     .filter((w) => w.length > 2)
     .map((w) => tokenVariants(w));
   let hit = 0;

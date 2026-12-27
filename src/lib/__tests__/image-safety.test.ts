@@ -227,6 +227,20 @@ describe("603-post-audit — child/pet off-topic subject screen (first post-fix 
     expect(hasChildOrAnimalSubjectSignal("")).toBe(false);
     expect(hasChildOrAnimalSubjectSignal("man doing deadlift with barbell")).toBe(false);
   });
+
+  it("transport stock is screened (the DRY-run muscle-car catch — same class as 601's Split railway station)", () => {
+    expect(hasChildOrAnimalSubjectSignal("red, car, sports-car, coupe, muscle-car, automobile")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("railway station platform with train")).toBe(true);
+    expect(hasChildOrAnimalSubjectSignal("motorcycle parked on road at sunset")).toBe(true);
+    // bicycles stay legal — cycling is core corpus content
+    expect(hasChildOrAnimalSubjectSignal("fat-bike, snow, winter, mountain, trail, cycling, bicycle")).toBe(false);
+  });
+
+  it("hyphenated compounds never satisfy the domain anchor by their parts (muscle-car is not muscle)", () => {
+    expect(hasFitnessDomainSignal("red, car, sports-car, coupe, muscle-car, automobile, vehicle")).toBe(false);
+    expect(hasFitnessDomainSignal("fat-bike, snow, winter, mountain, trail, cycling, bicycle, riding")).toBe(true); // cycling anchors it — the image IS a bike
+    expect(hasFitnessDomainSignal("pre-workout powder with caffeine and creatine")).toBe(true); // hyphen-for-hyphen + caffeine
+  });
 });
 
 describe("603-post-audit — domain-anchor signal (2026-12-27)", () => {

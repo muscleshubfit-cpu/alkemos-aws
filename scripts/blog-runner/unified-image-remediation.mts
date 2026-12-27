@@ -603,10 +603,12 @@ async function pickReplacementCover(
     const headWord = (q.toLowerCase().match(/[a-z][a-z-]{2,}/) || [])[0] ?? "";
     const headVariants = headWord ? tokenVariants(headWord) : new Set<string>();
     const altHasHead = (alt: string) => {
+      // hyphens stay INSIDE tokens (the muscle-car smuggling class —
+      // compounds match hyphen-for-hyphen only)
       const toks = alt
         .toLowerCase()
         .replace(/[^a-z0-9\s-]/g, " ")
-        .split(/[\s-]+/)
+        .split(/\s+/)
         .filter((w) => w.length > 2);
       return toks.some((t) => {
         const tv = tokenVariants(t);

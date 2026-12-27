@@ -127,6 +127,12 @@ const CHILD_TOKENS_LATIN =
 const AR_CHILD_RE = /\S*(?:طفل|طفلا|اطفال|أطفال|صبي|صبيه|وليد|رضيع|حضانه)\S*/g;
 const ANIMAL_TOKENS_LATIN =
   /\b(?:cats?|kittens?|dogs?|puppies|puppy|pets?|birds?|gulls?|seabirds?|seagulls?|wildlife|zoo|horses?|ponies?|pony|lions?|tigers?|elephants?|apes?|bears?|frogs?|toads?|turtles?|rabbits?|hamsters?|parrots?|pigeons?|doves?|squirrels?|fox(?:es)?|wolves|owls?|butterfl(?:y|ies)|insects?|bees?)\b/gi;
+/** Transport stock (603-post-audit DRY-run catch #2: a "muscle-car"
+ * photo floor-passed a muscle query — the same transport false-friend
+ * class as 601's "railway station in Split"). Bicycles are NOT screened
+ * (cycling is core corpus content). */
+const TRANSPORT_TOKENS_LATIN =
+  /\b(?:cars?|automobiles?|vehicles?|motorcycles?|trucks?|buses?|bus|trains?|railways?|locomotives?|subway|metro|traffic|highways?|motorway)\b/gi;
 
 /** Latin negation constructions — stripped (poison keyword search). */
 const NEGATION_LATIN = [
@@ -257,7 +263,8 @@ export function hasChildOrAnimalSubjectSignal(s: string): boolean {
   if (!s) return false;
   if (new RegExp(CHILD_TOKENS_LATIN.source, "i").test(s)) return true;
   if (new RegExp(AR_CHILD_RE.source, "i").test(s)) return true;
-  return new RegExp(ANIMAL_TOKENS_LATIN.source, "i").test(s);
+  if (new RegExp(ANIMAL_TOKENS_LATIN.source, "i").test(s)) return true;
+  return new RegExp(TRANSPORT_TOKENS_LATIN.source, "i").test(s);
 }
 
 /**
@@ -295,6 +302,13 @@ const FITNESS_DOMAIN_TOKENS = new Set(
     "smoothie", "shake", "juice", "caffeine", "coffee", "sleep",
     "sleeping", "rest", "recovery", "sauna", "steam", "spa", "scale",
     "measuring", "tape", "wellness", "bmi", "metabolism", "fatloss",
+    // hyphenated fitness compounds — with hyphens staying INSIDE tokens,
+    // the corpus's own compound tags must anchor hyphen-for-hyphen
+    "weight-loss", "fat-loss", "pre-workout", "post-workout", "meal-prep",
+    "muscle-building", "strength-training", "home-workout", "resistance-training",
+    "body-weight", "workout-plan", "training-plan", "full-body", "cross-training",
+    "cardio-workout", "gym-workout", "weight-training", "bench-press",
+    "push-up", "pull-up", "warm-up", "cool-down", "heart-rate", "body-building",
   ].map((w) => domainStem(w)),
 );
 
@@ -307,13 +321,17 @@ function domainStem(w: string): string {
   return w;
 }
 
-/** See FITNESS_DOMAIN_TOKENS — the domain-anchor screen. */
+/** See FITNESS_DOMAIN_TOKENS — the domain-anchor screen. NOTE: hyphens
+ * stay INSIDE tokens (muscle-car is ONE token and never satisfies a
+ * "muscle" query — the DRY-run catch #2; legit compounds match
+ * hyphen-for-hyphen: "pre-workout" == "pre-workout"). */
 export function hasFitnessDomainSignal(s: string): boolean {
   if (!s) return false;
   const tokens = String(s || "")
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, " ")
-    .split(/[\s-]+/);
+    .split(/\s+/)
+    .filter((t) => t && t !== "-");
   return tokens.some((t) => FITNESS_DOMAIN_TOKENS.has(domainStem(t)));
 }
 
