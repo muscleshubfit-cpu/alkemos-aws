@@ -89082,7 +89082,7 @@ export const FOODS: Food[] = [
   },
   {
     slug: "yeast-extract-spread",
-    nameAr: "فردة خلاصة الخميرة",
+    nameAr: "معجون خلاصة الخميرة",
     nameEn: "Yeast extract spread",
     category: "vegetable",
     per100g: { calories: 185, protein: 23.9, carbs: 20.4, fat: 0.9, fiber: 6.5, sugar: 1.6 },

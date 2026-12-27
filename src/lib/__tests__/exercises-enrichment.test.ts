@@ -298,7 +298,7 @@ describe("exercises-enrichment batches (P1-2 canaries)", () => {
     // content change that rides FAMILY_BASE.exercises (no entries moved,
     // so no ledger record: the binding law is about entry counts).
     expect(ENRICHMENT_SHIPPED.exercises).toBe("2026-11-06");
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-27");
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-28");
     expect(SITEMAP_LASTMOD.exercises >= ENRICHMENT_SHIPPED.exercises).toBe(true);
   });
 

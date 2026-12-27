@@ -533,9 +533,9 @@ export const NUTRIENT_LISTS: NutrientList[] = [
     descriptionEn: `Efficiency ranking: soy isolate tops at ${PPC_SOY.value}g protein per 100 kcal; Alaska pollock leads whole foods, ahead of shrimp and water-packed tuna.`,
     descriptionAr: `ترتيب الكفاءة: بروتين الصويا المعزول يتصدر بـ${PPC_SOY.value} جم لكل 100 سعرة، والبولاك يقود الأطعمة الكاملة أمام الجمبري والتونة المعلبة بالماء — من قاعدة Alkemos.`,
     introEn: `Efficiency, not size, is the question here: for every 100 calories you spend, which food returns the most protein grams? The name-based scope lets two soy-protein-isolate rows through, and they top the division — the potassium type returns ${PPC_SOY.value}g per 100 kcal — but they are spoon ingredients, not meals. Among the foods you actually cook, the white-fish sweep is total: Alaska pollock returns ${PPC_POLLOCK.value}g per 100 kcal, shrimp ${PPC_SHRIMP.value}g, water-packed tuna ${PPC_TUNA.value}g, and turkey breast ${PPC_TURKEY}g. When your calorie budget is tight, this single column is worth more than any protein-per-100g chart.`,
-    introAr: `السؤال هنا عن الكفاءة لا الحجم: مقابل كل 100 سعرة تدفعها، أي صنف يعيد إليك أكبر عدد من جرامات البروتين؟ قواعد النطاق المستندة إلى الأسماء سمحت لصفّي بروتين الصويا المعزول بالمرور، وهما يتصدران الترتيب — النوع البوتاسيومي يعيد ${PPC_SOY.value} جرامًا لكل 100 سعرة — لكنهما مكوّنان بالملعقة لا وجبتان. أما بين الأطعمة التي تُطهى فعلًا فاجتياح الأسماك البيضاء كاسح: البولاك يعيد ${PPC_POLLOCK.value} جرامًا، والجمبري ${PPC_SHRIMP.value} جرامًا، والتونة المعلبة بالماء ${PPC_TUNA.value} جرامًا، وصدر الديك الرومي ${PPC_TURKEY} جرامًا. حين تكون ميزانية سعراتك ضيقة، هذا العمود وحده أنفع من أي جدول بروتين لكل 100 جرام.`,
+    introAr: `السؤال هنا عن الكفاءة لا الحجم: مقابل كل 100 سعرة تدفعها، أي صنف يعيد إليك أكبر عدد من جرامات البروتين؟ قواعد النطاق المستندة إلى الأسماء سمحت لصفّي بروتين الصويا المعزول بالمرور، وهما يتصدران الترتيب — النوع البوتاسيومي يعيد ${PPC_SOY.value} جرامًا لكل 100 سعرة — لكنهما مكوّنان بالملعقة لا وجبتان. أما بين الأطعمة التي تُطهى فعلًا فالأسماك البيضاء تكتسح الميدان: البولاك يعيد ${PPC_POLLOCK.value} جرامًا، والجمبري ${PPC_SHRIMP.value} جرامًا، والتونة المعلبة بالماء ${PPC_TUNA.value} جرامًا، وصدر الديك الرومي ${PPC_TURKEY} جرامًا. حين تكون ميزانية سعراتك ضيقة، هذا العمود وحده أنفع من أي جدول بروتين لكل 100 جرام.`,
     criterionEn: `The metric is simple division: protein grams × 100 ÷ calories, both from the same database row. Foods with zero calories drop out, and the shared scope rules apply (real Arabic names, no spices, concentrates excluded BY NAME — which is why two soy-isolate rows ride through; read them as supplements, not meals). A high score means lean protein: you can eat a large portion before the calories bite.`,
-    criterionAr: `المقياس قسمة بسيطة: جرامات البروتين × 100 ÷ السعرات، وكلاهما من صف القاعدة نفسه. تسقط الأصناف الصفرية السعرات، وتنطبق قواعد النطاق المعلنة (أسماء عربية حقيقية، بلا توابل، والمركزات مستبعدة بالاسم — ولهذا عبر صفّا بروتين الصويا المعزول؛ اقرأهما كمكمّلَين لا كوجبتين). الدرجة العالية تعني بروتينًا خاليًا: تستطيع أكل حصة كبيرة قبل أن تعضّك السعرات.`,
+    criterionAr: `المقياس قسمة بسيطة: جرامات البروتين × 100 ÷ السعرات، وكلاهما من صف القاعدة نفسه. تسقط الأصناف الصفرية السعرات، وتنطبق قواعد النطاق المعلنة (أسماء عربية حقيقية، بلا توابل، والمركزات مستبعدة بالاسم — ولهذا عبر صفّا بروتين الصويا المعزول؛ اقرأهما كمكمّلَين لا كوجبتين). الدرجة العالية تعني بروتينًا قليل الدهن: تستطيع أكل حصة كبيرة قبل أن تعضّك السعرات.`,
     metricEn: "Protein (g / 100 kcal)",
     metricAr: "البروتين (جم / 100 سعرة)",
     verdicts: [
@@ -543,14 +543,14 @@ export const NUTRIENT_LISTS: NutrientList[] = [
         heading: { en: "For a hard cut", ar: "للتخسيس الصارم" },
         body: {
           en: `A 200g fillet of the leading white fish — ${PPC_POLLOCK.nameEn}, at ${PPC_POLLOCK.calories} kcal and ${PPC_POLLOCK.protein}g protein per 100g — costs about ${Math.round((PPC_POLLOCK.calories * 200) / 100)} calories and hands you ${Math.round((PPC_POLLOCK.protein * 200) / 100)}g of protein, the closest thing to free protein in the entire database. Rotate cod, pollock and haddock so the palate does not mutiny.`,
-          ar: `فيليه بوزن 200 جرام من السمك الأبيض المتصدر — ${PPC_POLLOCK.nameAr}، عند ${PPC_POLLOCK.calories} سعرة و${PPC_POLLOCK.protein} جرام بروتين لكل 100 جرام — يكلف نحو ${Math.round((PPC_POLLOCK.calories * 200) / 100)} سعرة ويسلمك ${Math.round((PPC_POLLOCK.protein * 200) / 100)} جرام بروتين، أقرب شيء للبروتين المجاني في القاعدة كلها. نوّع بين القدّاك والبولاك والهادوك كي لا تتمرد حاسة التذوق.`,
+          ar: `فيليه بوزن 200 جرام من السمك الأبيض المتصدر — ${PPC_POLLOCK.nameAr}، عند ${PPC_POLLOCK.calories} سعرة و${PPC_POLLOCK.protein} جرام بروتين لكل 100 جرام — يكلف نحو ${Math.round((PPC_POLLOCK.calories * 200) / 100)} سعرة ويسلمك ${Math.round((PPC_POLLOCK.protein * 200) / 100)} جرام بروتين، أقرب شيء للبروتين المجاني في القاعدة كلها. نوّع بين القد والبولاك والهادوك كي لا تملّ حاسة التذوق.`,
         },
       },
       {
-        heading: { en: "The pantry workhorses", ar: "خزائن المطبخ العاملة" },
+        heading: { en: "The pantry workhorses", ar: "أساسيات خزانة المطبخ" },
         body: {
           en: `Water-packed tuna and shrimp are the shelf-stable and freezer-stable ways to stay at the top of this table without smelling like a fish market. The canned light-tuna row sits at ${PPC_TUNA.value}g per 100 kcal — two grams behind the fresh pollock fillet, at a fraction of the price and prep.`,
-          ar: `التونة المعلبة بالماء والجمبري هما الطريقان المحفوظان لتثبت أعلى هذا الجدول دون أن تفوح رائحة سوق السمك من مطبخك. صف التونة الفاتحة المعلبة يجلس عند ${PPC_TUNA.value} جرامًا لكل 100 سعرة — خلف فيليه البولاك الطازج بجرامين، مقابل جزء يسير من السعر والتحضير.`,
+          ar: `التونة المعلبة بالماء والجمبري هما الحلان الصالحان للتخزين الطويل — على الرف وفي الفريزر — لتبقى في أعلى هذا الجدول دون أن تفوح رائحة سوق السمك من مطبخك. صف التونة الفاتحة المعلبة يستقر عند ${PPC_TUNA.value} جرامًا لكل 100 سعرة — خلف فيليه البولاك الطازج بجرامين، مقابل جزء يسير من السعر والتحضير.`,
         },
       },
       {
@@ -579,7 +579,7 @@ export const NUTRIENT_LISTS: NutrientList[] = [
         },
         a: {
           en: `Lean white fish carry almost no fat, so nearly every calorie is protein. Chicken breast is still excellent — turkey breast posts ${PPC_TURKEY}g per 100 kcal in this database — but the fish rows simply run leaner, at ${PPC_POLLOCK.calories}–90 kcal per 100g.`,
-          ar: `الأسماك البيضاء الخالية لا تحمل دهونًا تقريبًا، فكل سعرة فيها بروتين تقريبًا. صدر الدجاج ممتاز أيضًا — صدور الديك الرومي تسجل ${PPC_TURKEY} جرامًا لكل 100 سعرة في هذه القاعدة — لكن صفوف السمك أنحف ببساطة، عند ${PPC_POLLOCK.calories}–90 سعرة لكل 100 جرام.`,
+          ar: `الأسماك البيضاء قليلة الدهن لا تحمل دهونًا تقريبًا، فكل سعرة فيها بروتين تقريبًا. صدر الدجاج ممتاز أيضًا — صدور الديك الرومي تسجل ${PPC_TURKEY} جرامًا لكل 100 سعرة في هذه القاعدة — لكن صفوف السمك أنحف ببساطة، عند ${PPC_POLLOCK.calories}–90 سعرة لكل 100 جرام.`,
         },
       },
       {
@@ -589,7 +589,7 @@ export const NUTRIENT_LISTS: NutrientList[] = [
         },
         a: {
           en: `No — fats carry vitamins and keep hormones and joints happy, and a plate of nothing-but-white-fish is a sad plate. Use this ranking to pick your protein anchor for the meal, then let the rest of the plate carry flavour and fats. The macro calculator on this site splits the whole day, not just the protein line.`,
-          ar: `لا — الدهون تحمل الفيتامينات وتحفظ توازن الهرمونات والمفاصل، وطبق من السمك الأبيض وحده طبق بائس. استخدم هذا الترتيب لاختيار مرساة البروتين في الوجبة، ثم اترك بقية الطبق يحمل النكهة والدهون. حاسبة الماكروز بالموقع تقسم اليوم كله، لا سطر البروتين وحده.`,
+          ar: `لا — الدهون تحمل الفيتامينات وتحفظ توازن الهرمونات والمفاصل، وطبق من السمك الأبيض وحده طبق بائس. استخدم هذا الترتيب لاختيار مصدر البروتين الأساسي في الوجبة، ثم اترك بقية الطبق يحمل النكهة والدهون. حاسبة الماكروز بالموقع تقسم اليوم كله، لا سطر البروتين وحده.`,
         },
       },
     ],
@@ -1051,7 +1051,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     descriptionEn: `Fresh fruits ranked by measured sugar: avocado (${LOWSUGAR_AVOCADO.value}g), rhubarb (${LOWSUGAR_RHUBARB.value}g), lime (${LOWSUGAR_LIME.value}g) and starfruit lead — values from the Alkemos database.`,
     descriptionAr: `الفواكه الطازجة مرتبة بالسكر المقيس: الأفوكادو (${LOWSUGAR_AVOCADO.value} جم) والراوند (${LOWSUGAR_RHUBARB.value} جم) والليمون الأضالي (${LOWSUGAR_LIME.value} جم) والكاراميولا — من قاعدة بيانات Alkemos.`,
     introEn: `Fruit sugar is not a scandal, but if you are budgeting grams of it, the ranking starts surprisingly green: avocado leads at ${LOWSUGAR_AVOCADO.value}g of sugar per 100g, rhubarb follows at ${LOWSUGAR_RHUBARB.value}g, then lime at ${LOWSUGAR_LIME.value}g and starfruit at ${LOWSUGAR_STARFRUIT.value}g. The berries arrive just after — cranberry, raspberry, blackberry and strawberry all under 5g. One honest note: the sweet icons of the Arab table — dates at ${getFoodSugar("dates")}g and bananas at ${getFoodSugar("banana")}g — live at the other end of this database, and their pages say so plainly.`,
-    introAr: `سكر الفاكهة ليس فضيحة، لكن إن كنت تدبر جراماته فالترتيب يبدأ أخضر بشكل مدهش: الأفوكادو يقود بـ${LOWSUGAR_AVOCADO.value} جم سكر لكل 100 جرام، والراوند يتبع بـ${LOWSUGAR_RHUBARB.value} جم، ثم الليمون الأضالي بـ${LOWSUGAR_LIME.value} جم والكاراميولا بـ${LOWSUGAR_STARFRUIT.value} جم. والتوت يصل بعدها مباشرة — التوت البري والعليق والأسود والفراولة كلها تحت 5 جم. وملاحظة صادقة: أيقونتا المائدة العربية الحلويتان — التمر عند ${getFoodSugar("dates")} جم والموز عند ${getFoodSugar("banana")} جم — تسكنان الطرف الآخر من هذه القاعدة، وصفحتاهما تقولان ذلك بوضوح.`,
+    introAr: `سكر الفاكهة ليس فضيحة، لكن إن كنت تدبّر جراماته فبداية الترتيب «خضراء» على غير المتوقع: الأفوكادو يقود بـ${LOWSUGAR_AVOCADO.value} جم سكر لكل 100 جرام، والراوند يتبع بـ${LOWSUGAR_RHUBARB.value} جم، ثم الليمون الأضالي بـ${LOWSUGAR_LIME.value} جم والكاراميولا بـ${LOWSUGAR_STARFRUIT.value} جم. والتوت يصل بعدها مباشرة — التوت البري والعليق والتوت الأسود والفراولة كلها تحت 5 جم. وملاحظة صادقة: رمزا الحلاوة على المائدة العربية — التمر عند ${getFoodSugar("dates")} جم والموز عند ${getFoodSugar("banana")} جم — تسكنان الطرف الآخر من هذه القاعدة، وصفحتاهما تقولان ذلك بوضوح.`,
     criterionEn: `Only fresh fruits enter — rows recorded raw in the database — because canning syrup and drying change the sugar story completely. Rows whose sugar was never measured (recorded as zero) are excluded so the table never presents a data gap as a fact. Within that scope the sort is ascending by grams of sugar per 100g, ties broken deterministically.`,
     criterionAr: `الفواكه الطازجة فقط تدخل — الصفوف المسجلة نيئة في القاعدة — لأن شراب التعليب والتجفيف يغيران قصة السكر تمامًا. والصفوف التي لم يقس سكرها أصلًا (المسجلة صفرًا) مستبعدة كي لا يقدم الجدول فجوة بيانات كحقيقة. وداخل هذا النطاق الترتيب تصاعدي بجرامات السكر لكل 100 جرام، والتعادل يُحسم حسمًا حتميًا.`,
     metricEn: "Sugar (g / 100g)",
@@ -1061,14 +1061,14 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         heading: { en: "The avocado lesson", ar: "درس الأفوكادو" },
         body: {
           en: `The least sugary fruit is the fattiest one — ${LOWSUGAR_AVOCADO.value}g of sugar against ${LOWSUGAR_AVOCADO.fat}g of fat per 100g. It reframes "fruit" from sweetness to plant food: the low-sugar shelf is mostly fats (avocado, olives), acids (citrus, rhubarb) and berries.`,
-          ar: `أقل الفواكه سكرًا أكثرها دهنًا — ${LOWSUGAR_AVOCADO.value} جم سكر مقابل ${LOWSUGAR_AVOCADO.fat} جم دهن لكل 100 جرام. وهذا يعيد تعريف «الفاكهة» من الحلاوة إلى طعام النبات: رف السكر المنخفض دهون في معظمه (الأفوكادو والزيتون) وحوامض (الحمضيات والراوند) وتوت.`,
+          ar: `أقل الفواكه سكرًا أكثرها دهنًا — ${LOWSUGAR_AVOCADO.value} جم سكر مقابل ${LOWSUGAR_AVOCADO.fat} جم دهن لكل 100 جرام. وهذا يعيد تعريف «الفاكهة» من الحلاوة إلى طعام النبات: رف السكر المنخفض يتركب في معظمه من الدهون (الأفوكادو والزيتون) والحوامض (الحمضيات والراوند) والتوت.`,
         },
       },
       {
         heading: { en: "Berries: the sweet spot", ar: "التوت: النقطة المثلى" },
         body: {
           en: `Cranberry, raspberry, blackberry and strawberry all sit between ${LOWSUGAR_ROWS.find((r) => r.slug.startsWith("cranberries"))!.value}g and ${LOWSUGAR_ROWS.find((r) => r.slug.startsWith("strawberries"))!.value}g of sugar while tasting like dessert. For most people watching sugar, the berry rows are where enjoyment and the budget shake hands.`,
-          ar: `التوت البري والعليق والأسود والفراولة كلها بين ${LOWSUGAR_ROWS.find((r) => r.slug.startsWith("cranberries"))!.value} و${LOWSUGAR_ROWS.find((r) => r.slug.startsWith("strawberries"))!.value} جم سكر مع طعم الحلويات. لمعظم من يراقب سكره، صفوف التوت هي حيث تتصافح المتعة مع الميزانية.`,
+          ar: `التوت البري والعليق والتوت الأسود والفراولة كلها بين ${LOWSUGAR_ROWS.find((r) => r.slug.startsWith("cranberries"))!.value} و${LOWSUGAR_ROWS.find((r) => r.slug.startsWith("strawberries"))!.value} جم سكر مع طعم يشبه الحلويات. لمعظم من يراقب سكره، صفوف التوت هي نقطة اللقاء بين المتعة والميزانية.`,
         },
       },
       {
@@ -1076,7 +1076,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         body: {
           en: `Dates run near ${getFoodSugar("dates")}g of sugar per 100g and bananas near ${getFoodSugar("banana")}g in this database — not forbidden, just expensive for a sugar budget. The honest pattern: enjoy them as deliberate portions, and let the top of this table carry the casual snacking.`,
-          ar: `التمر يجري قرب ${getFoodSugar("dates")} جم سكر لكل 100 جرام والموز قرب ${getFoodSugar("banana")} جم في هذه القاعدة — ليسا محظورين، فقط مكلفين لميزانية السكر. والنمط الصادق: تمتع بهما كحصص مقصودة، ودع قمة هذا الجدول تحمل الأكل العفوي بين الوجبات.`,
+          ar: `التمر يبلغ نحو ${getFoodSugar("dates")} جم سكر لكل 100 جرام، والموز نحو ${getFoodSugar("banana")} جم في هذه القاعدة — ليسا محظورين، بل مكلفين فقط لميزانية السكر. والنمط الصادق: استمتع بهما كحصص مقصودة، ودع قمة هذا الجدول تتحمل وجباتك الخفيفة العفوية.`,
         },
       },
     ],
@@ -1088,7 +1088,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `Because the question is about fruit as picked, and processing rewrites the sugar column: syrup packs add it, drying concentrates it, and many canned rows in source databases simply never had their sugars measured. Fresh-only scope keeps every number comparable and every claim checkable.`,
-          ar: `لأن السؤال عن الفاكهة كما تُقطف، والتصنيع يعيد كتابة عمود السكر: الشراب يضيفه، والتجفيف يركزه، وكثير من صفوف المعلبات في القواعد المصدر لم يقس سكرها أصلًا. نطاق الطازج فقط يبقي كل رقم قابلً للمقارنة وكل ادعاء قابلًا للتحقق.`,
+          ar: `لأن السؤال عن الفاكهة كما تُقطف، والتصنيع يعيد كتابة عمود السكر: الشراب يضيفه، والتجفيف يركزه، وكثير من صفوف المعلبات في القواعد المصدر لم يقس سكرها أصلًا. نطاق الطازج فقط يبقي كل رقم قابلًا للمقارنة وكل ادعاء قابلًا للتحقق.`,
         },
       },
       {
@@ -1098,7 +1098,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `Chemically the molecules are the same; the packaging is what differs — whole fruit brings fiber, water and chewing speed along for the ride, which is why guidance treats whole fruit and added sugar very differently. This page only ranks the measured sugar grams; it does not editorialise about either.`,
-          ar: `كيميائيًا الجزيئات هي هي؛ العلبة هي المختلفة — الفاكهة الكاملة تجلب الألياف والماء وسرعة المضغ معها في الرحلة، ولهذا تعامل الإرشادات الفاكهة الكاملة والسكر المضاف معاملة مختلفة جدًا. هذه الصفحة ترتب جرامات السكر المقيسة فقط؛ ولا تفتي في أيٍّ منهما.`,
+          ar: `كيميائيًا الجزيئات هي هي؛ المختلف هو الغلاف الذي يأتي فيه السكر — الفاكهة الكاملة تجلب معها الألياف والماء ومضغًا أبطأ، ولهذا تعامل الإرشادات الفاكهة الكاملة والسكر المضاف معاملة مختلفة جدًا. هذه الصفحة ترتب جرامات السكر المقيسة فقط؛ ولا تبدي رأيًا في أيٍّ منهما.`,
         },
       },
       {
@@ -1108,7 +1108,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `Avocado and olives are keto staples by any margin; rhubarb, lime and the berries can fit small portions inside tight carb budgets. The keto-friendly collection on this site stages the wider pantry — this table simply shows where fruit's own sugars are lowest.`,
-          ar: `الأفوكادو والزيتون أساسيان في الكيتو بأي معيار؛ والراوند والليمون والتوت يمكن أن تسع حصصًا صغيرة داخل ميزانيات كربوهيدرات ضيقة. مجموعة الصديق للكيتو في هذا الموقع ترتب المخزن الأوسع — وهذا الجدول يكتفي بعرض حيث يكون سكر الفاكهة نفسه في أدناه.`,
+          ar: `الأفوكادو والزيتون أساسيان في الكيتو بأي معيار؛ ويمكن لحصص صغيرة من الراوند والليمون الأضالي والتوت أن تجد مكانها داخل ميزانيات كربوهيدرات ضيقة. مجموعة الأطعمة الصديقة للكيتو في هذا الموقع تعرض المخزن الأوسع — وهذا الجدول يكتفي بإظهار أين تكون سكريات الفاكهة نفسها في أدناها.`,
         },
       },
     ],
@@ -1346,9 +1346,9 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     h1En: "Highest Protein Vegetables",
     h1Ar: "ما أعلى الخضروات في البروتين؟",
     descriptionEn: `Yeast-extract spread tops the vegetable table at ${VEG_YEAST.value}g protein; soybean sprouts lead the produce rows at ${VEG_SPROUTS_RAW.value}g — Alkemos database.`,
-    descriptionAr: `فردة خلاصة الخميرة تتصدر جدول الخضروات بـ${VEG_YEAST.value} جم بروتين، وبراعم فول الصويا تقود صفوف الخضروات بـ${VEG_SPROUTS_RAW.value} جم — من قاعدة Alkemos.`,
+    descriptionAr: `معجون خلاصة الخميرة يتصدر جدول الخضروات بـ${VEG_YEAST.value} جم بروتين، وبراعم فول الصويا تقود صفوف الخضروات الطازجة بـ${VEG_SPROUTS_RAW.value} جم — من قاعدة Alkemos.`,
     introEn: `Vegetables peak where the legume family lives — with one condiment at the very top: yeast-extract spread, a spread measured by the teaspoon, opens at ${VEG_YEAST.value}g per 100g. The produce story belongs to soy: sprouted soybeans open the fresh rows at ${VEG_SPROUTS_RAW.value}g, green soybeans hold ${VEG_GREEN_RAW.value}g and edamame ${VEG_EDAMAME.value}g, and immature pinto beans, black-eyed peas and sprouted lentils fill the middle down to ${VEG_COWPEA_COOKED.value}g. The table's honest ceiling matters: not one leafy salad staple reaches it — spinach and broccoli sit far below, on their own pages, at a fraction of these numbers.`,
-    introAr: `تبلغ الخضروات ذروتها حيث تعيش عائلة البقوليات — مع تابل واحد أعلى القمة: فردة خلاصة الخميرة، تابل يُقاس بالملعقة الصغيرة، تفتتح عند ${VEG_YEAST.value} جرامًا لكل 100 جرام. وحكاية الخضروات الطازجة للصويا: براعم فول الصويا تفتتح الصفوف الطازجة عند ${VEG_SPROUTS_RAW.value} جرام، وفول الصويا الأخضر يحمل ${VEG_GREEN_RAW.value} جرامًا والإدامامي ${VEG_EDAMAME.value} جرامًا، وتملأ الفاصوليا الخضراء غير الناضجة ولوبيا العين السوداء والعدس المنبت الوسط نزولًا إلى ${VEG_COWPEA_COOKED.value} جرام. وسقف الجدول الصادق مهم: لا تصل إليه أي من أساسيات سلطة الورقيات — فالسبانخ والبروكلي يجلسان أسفل بكثير، في صفحتيهما، عند كسر من هذه الأرقام.`,
+    introAr: `تبلغ الخضروات ذروتها حيث تعيش عائلة البقوليات — وفي القمة إضافة وحيدة من خارجها: معجون خلاصة الخميرة، الذي يُقاس بالملعقة الصغيرة، يفتتح عند ${VEG_YEAST.value} جرامًا لكل 100 جرام. أما حكاية الخضروات الطازجة فتخص الصويا: براعم فول الصويا تفتتح الصفوف الطازجة عند ${VEG_SPROUTS_RAW.value} جرام، وفول الصويا الأخضر يحمل ${VEG_GREEN_RAW.value} جرامًا والإدامامي ${VEG_EDAMAME.value} جرامًا، وفي الوسط تمتد الفاصوليا البينتو غير الناضجة ولوبيا العين السوداء والعدس المنبت نزولًا إلى ${VEG_COWPEA_COOKED.value} جرام. وسقف الجدول الصادق مهم: لا تصل إليه أي من أساسيات سلطة الورقيات — فالسبانخ والبروكلي يقعان أسفل بكثير، في صفحتيهما، عند جزء يسير من هذه الأرقام.`,
     criterionEn: `Every vegetable-category row with a real Arabic name enters, ranked by protein per 100g, descending. Family scope rules apply, and dehydrated vegetable rows are additionally excluded — removing water concentrates the number without changing any real plate. Immature (green) beans and sprouts stay: they are the category's genuine vegetables-as-protein.`,
     criterionAr: `كل صف من فئة الخضروات باسم عربي حقيقي يدخل، مرتبًا بالبروتين لكل 100 جرام تنازليًا، مع قواعد نطاق العائلة، واستبعاد إضافي لصفوف الخضروات المجففة — نزع الماء يضخم الرقم دون أن يغير أي طبق حقيقي. وتبقى البقوليات غير الناضجة (الخضراء) والبراعم: فهي خضروات العائلة الحقيقية بوصفها مصدر بروتين.`,
     metricEn: "Protein (g / 100g)",
@@ -1358,7 +1358,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         heading: { en: "Soy owns the podium", ar: "الصويا تملك المنصة" },
         body: {
           en: `Minus the yeast-extract condiment, the produce podium is all soy: sprouts at ${VEG_SPROUTS_RAW.value}g, green soybeans at ${VEG_GREEN_RAW.value}g, edamame at ${VEG_EDAMAME.value}g. No other plant in the produce aisle comes close to that band — which is why tofu and its family anchor every serious plant-protein kitchen.`,
-          ar: `باستثناء تابل خلاصة الخميرة، منصة الخضروات الطازجة صويا بالكامل: البراعم عند ${VEG_SPROUTS_RAW.value} جرامًا وفول الصويا الأخضر عند ${VEG_GREEN_RAW.value} والإدامامي عند ${VEG_EDAMAME.value}. ولا يقترب من هذا النطاق أي نبات آخر في قسم الخضروات — ولهذا يرسي التوفو وعائلته مرساة كل مطبخ جاد للبروتين النباتي.`,
+          ar: `باستثناء معجون خلاصة الخميرة، فمنصة الخضروات الطازجة كلها صويا: البراعم عند ${VEG_SPROUTS_RAW.value} جرامًا وفول الصويا الأخضر عند ${VEG_GREEN_RAW.value} والإدامامي عند ${VEG_EDAMAME.value}. ولا يقترب من هذا النطاق أي نبات آخر في قسم الخضروات — ولهذا يبقى التوفو وعائلته حجر الأساس في كل مطبخ جاد للبروتين النباتي.`,
         },
       },
       {

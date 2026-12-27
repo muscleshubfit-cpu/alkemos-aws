@@ -180,10 +180,12 @@ describe("foods-enrichment batches 1-4 (P1-1 canaries)", () => {
     // Current truth: batch 1 (20 @ 2026-11-01) + batches 2-4 (net 58 @
     // 2026-11-04 — 60 shipped, 2 removed by the 2026-11-12 pork/alcohol
     // deletion) = 78 live; the ledger date derives from the LAST
-    // batch (2026-11-04); the anchor derives latest(base 2026-12-10,
-    // 2026-11-04) = 2026-12-10 and can never fall behind the ledger.
+    // batch (2026-11-04); the anchor derives latest(base 2026-12-28 —
+    // CONTENT-EDIT-POLISH repaired the yeast-extract nameAr on served
+    // detail pages, 2026-11-04) = 2026-12-28 and can never fall behind
+    // the ledger.
     expect(ENRICHMENT_SHIPPED.foods).toBe("2026-11-04");
-    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-10");
+    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-28");
     expect(SITEMAP_LASTMOD.foods >= ENRICHMENT_SHIPPED.foods).toBe(true);
   });
 });

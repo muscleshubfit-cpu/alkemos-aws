@@ -32,10 +32,10 @@ const W3C_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 describe("sitemap lastmod anchors (#14)", () => {
   it("foods carries the family's real last material change (M1-5 derivation)", () => {
-    // latest(FOODS base 2026-12-10 — FOODS-UNIFY-INPLACE-ADD: the
-    // in-place add reached the 156 curated detail pages across both
-    // mirrors, ENRICHMENT_SHIPPED 2026-11-04 — P1-1 batch 4).
-    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-10");
+    // latest(FOODS base 2026-12-28 — CONTENT-EDIT-POLISH: the
+    // yeast-extract-spread nameAr repaired on its served detail pages;
+    // ENRICHMENT_SHIPPED 2026-11-04 — P1-1 batch 4).
+    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-28");
   });
 
   it("foods pin is NEWER than the E-E-A-T review anchor it was decoupled from", () => {
@@ -47,13 +47,13 @@ describe("sitemap lastmod anchors (#14)", () => {
   });
 
   it("exercises carries the family's real last material change (M1-5 derivation)", () => {
-    // latest(EXERCISES base 2026-12-27 — CONTENT-DATA-DRIFT (Cairo §3.9): the
-    // barbell-squat page's instructions + enrichment re-edited in both
-    // languages (the knee-law conflict fixed); earlier base 2026-12-10 —
-    // RESOURCES-UNIFY-INPLACE-USE reached ExerciseDetailClient,
+    // latest(EXERCISES base 2026-12-28 — CONTENT-EDIT-POLISH (Cairo §3.9):
+    // the barbell-squat page's AR enrichment polished (MT residue removed);
+    // earlier base 2026-12-27 — CONTENT-DATA-DRIFT re-edited instructions +
+    // enrichment in both languages,
     // ENRICHMENT_SHIPPED 2026-11-06 — SEO-GROWTH tail batch 2 supersedes
     // the 2026-11-04 P1-2 enrichment date).
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-27");
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-28");
   });
 
   it("pages + comparisons carry their latest material ship dates (foods-hub rework 12-10 · food-comparison pilot 11-05)", () => {
@@ -69,15 +69,17 @@ describe("sitemap lastmod anchors (#14)", () => {
     expect(SITEMAP_LASTMOD.comparisons).toBe("2026-11-05");
   });
 
-  it("collections pinned to the nutrient-lists family's last material change (SEO-GROWTH Phase 2 joined 2026-11-06 · CONTENT-DATA-DRIFT re-anchored the copy 2026-12-28)", () => {
+  it("collections pinned to the nutrient-lists family's last material change (SEO-GROWTH Phase 2 joined 2026-11-06 · CONTENT-DATA-DRIFT re-anchored the copy 2026-12-27 · CONTENT-EDIT-POLISH polished 2026-12-28)", () => {
     // The nutrient-ranked «الأطعمة الغنية بـ…» family (audit 03 §4.3)
     // joining sitemap-collections.xml is a material family change, so
     // the anchor moved to the ship date (the UPDATE PROTOCOL — same
     // precedent as comparisons 2026-11-05). CONTENT-DATA-DRIFT
     // (2026-12-27 Cairo §3.9): the 13 list pages' editorial copy re-anchored
-    // to their tables by slug in both languages — the anchor moves to
-    // the frame's ship date again (UPDATE PROTOCOL).
-    expect(SITEMAP_LASTMOD.collections).toBe("2026-12-27");
+    // to their tables by slug in both languages. CONTENT-EDIT-POLISH
+    // (2026-12-28 Cairo §3.9): the vegetables/fruits/protein-per-calorie
+    // AR copy polished (MT residue removed) — the anchor moves to the
+    // frame's ship date again (UPDATE PROTOCOL).
+    expect(SITEMAP_LASTMOD.collections).toBe("2026-12-28");
   });
 
   it("every family is a W3C day-precision date", () => {

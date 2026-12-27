@@ -8133,7 +8133,7 @@ export const FOODS_SEARCH_INDEX: FoodSearchRow[] = [
   { slug: "beverages-coffee-instant-with-whitener-reduced-calorie", nameAr: "قهوة فورية ببياض القهوة — سعرات مخفضة", nameEn: "Beverages, coffee, instant, with whitener, reduced calorie", category: "drink", calories: 509, protein: 2, carbs: 59.9, fat: 29.1 },
   { slug: "beverages-cranberry-apple-juice-drink-low-calorie-with-vitam", nameAr: "مشروب عصير توت بري وتفاح بفيتامين سي مضاف (قليل السعرات)", nameEn: "Beverages, cranberry-apple juice drink, low calorie, with vitamin C added", category: "drink", calories: 19, protein: 0.1, carbs: 4.7, fat: 0 },
   { slug: "cheese-swiss-low-sodium", nameAr: "جبنة — سويسري (قليل الصوديوم)", nameEn: "Cheese, swiss, low sodium", category: "dairy", calories: 374, protein: 28.4, carbs: 3.4, fat: 27.4 },
-  { slug: "yeast-extract-spread", nameAr: "فردة خلاصة الخميرة", nameEn: "Yeast extract spread", category: "vegetable", calories: 185, protein: 23.9, carbs: 20.4, fat: 0.9 },
+  { slug: "yeast-extract-spread", nameAr: "معجون خلاصة الخميرة", nameEn: "Yeast extract spread", category: "vegetable", calories: 185, protein: 23.9, carbs: 20.4, fat: 0.9 },
   { slug: "babyfood-juice-pear", nameAr: "عصير أطفال — كمثرى", nameEn: "Babyfood, juice, pear", category: "snack", calories: 47, protein: 0, carbs: 11.9, fat: 0 },
   { slug: "chicken-meatless-breaded-fried", nameAr: "بدائل الدجاج النباتية — بالبقسماط مقلية", nameEn: "Chicken, meatless, breaded, fried", category: "carb", calories: 234, protein: 21.3, carbs: 8.5, fat: 12.8 },
   { slug: "babyfood-meat-beef-with-vegetables-toddler", nameAr: "طعام أطفال — لحم بقري بـخضار (للأطفال الصغار)", nameEn: "Babyfood, meat, beef with vegetables, toddler", category: "snack", calories: 68, protein: 3.5, carbs: 8.7, fat: 2.1 },

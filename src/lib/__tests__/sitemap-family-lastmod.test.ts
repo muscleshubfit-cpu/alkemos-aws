@@ -150,12 +150,15 @@ describe("M1-5 — derived per-family anchors (latest(BASE, ENRICHMENT_SHIPPED))
     // exercises base. CONTENT-DATA-DRIFT (2026-12-27 Cairo §3.9): the
     // barbell-squat instructions + enrichment re-edited in both languages →
     // exercises anchor; the 13 nutrient-list pages' copy re-anchored →
-    // collections anchor. Verified by git (§3.9 — the commit stamp is the
-    // reference).
+    // collections anchor. CONTENT-EDIT-POLISH (2026-12-28 Cairo §3.9):
+    // the squat AR enrichment + 3 lists' AR copy polished (MT residue)
+    // and the yeast-extract-spread nameAr repaired → exercises +
+    // collections + foods anchors. Verified by git (§3.9 — the commit
+    // stamp is the reference).
     expect(SITEMAP_LASTMOD.pages).toBe("2026-12-10");
-    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-10");
-    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-27");
-    expect(SITEMAP_LASTMOD.collections).toBe("2026-12-27");
+    expect(SITEMAP_LASTMOD.foods).toBe("2026-12-28");
+    expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-28");
+    expect(SITEMAP_LASTMOD.collections).toBe("2026-12-28");
   });
 });
 
