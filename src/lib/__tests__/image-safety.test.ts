@@ -10,6 +10,8 @@ import {
   hasNsfwVocabulary,
   hasImmodestSignal,
   hasFemaleSubjectSignal,
+  hasReligiousSymbolSignal,
+  hasFitnessDomainSignal,
   hashKey,
   pickResultIndex,
   isExcludedImageUrl,
@@ -122,6 +124,107 @@ describe("image-safety v3 — result screening", () => {
     const { query } = sanitizeImageQuery("bodybuilder six pack abs training");
     expect(hasImmodestSignal(query)).toBe(false);
     expect(query).toMatch(/training/i);
+  });
+});
+
+describe("603-post-audit — female-subject screen extensions (2026-12-27)", () => {
+  // Same couple/couples precedent: a stock photo of this class carries a
+  // woman in virtually every case — VLM-verified live on the 2026-12-26
+  // APPLY picks (the sauna "massage, shoulder, back, therapy, wellness,
+  // spa" cover and the zone-2 outdoor GROUP drill both showed women).
+  it("massage/masseuse class is female-subject (the live sauna-article catch)", () => {
+    expect(hasFemaleSubjectSignal("massage, shoulder, back, therapy, wellness, spa, relaxation")).toBe(true);
+    expect(hasFemaleSubjectSignal("masseuse massaging client on treatment table")).toBe(true);
+  });
+
+  it("massage GUN stays legal — the recovery device, no person class", () => {
+    expect(hasFemaleSubjectSignal("massage gun on wooden bench, recovery device")).toBe(false);
+    const { query } = sanitizeImageQuery("massage gun recovery muscles");
+    expect(query).toMatch(/gun/i);
+  });
+
+  it("group/team/class workout stock is female-subject (the live zone-2 catch)", () => {
+    expect(hasFemaleSubjectSignal("outdoor group fitness session with cones")).toBe(true);
+    expect(hasFemaleSubjectSignal("team training drill on sports field")).toBe(true);
+    expect(hasFemaleSubjectSignal("fitness class doing circuit workout")).toBe(true);
+    const { query } = sanitizeImageQuery("group workout class training");
+    expect(query).toMatch(/training/i);
+  });
+
+  it("AR مساج joins the female screens", () => {
+    expect(hasFemaleSubjectSignal("جلسة مساج واسترخاء بعد التمرين")).toBe(true);
+    const { query } = sanitizeImageQuery("تمرين جماعي في الصالة");
+    expect(query).not.toMatch(/جماعي/);
+  });
+});
+
+describe("603-post-audit — faith-imagery screen (2026-12-27)", () => {
+  // The measured live false friends: a "fasting, lent, easter, religion,
+  // christianity, cross, bread" photo on an intermittent-fasting article
+  // and a "cross, three-cross, silhouette, sunset" photo on a deload/rest
+  // article — both matched the query on ONE generic token and shipped.
+  it("rejects Lent/communion/cross alt-texts (the two live catches)", () => {
+    expect(hasReligiousSymbolSignal("fasting, lent, easter, religion, christianity, cross, bread")).toBe(true);
+    expect(hasReligiousSymbolSignal("cross, three-cross, silhouette, sunset, dusk, sky, horizon")).toBe(true);
+    expect(hasReligiousSymbolSignal("wooden cross on a bamboo plate with bread and water")).toBe(true);
+  });
+
+  it("strips faith imagery from queries too", () => {
+    const { query } = sanitizeImageQuery("cross silhouette sunset sky");
+    expect(query).not.toMatch(/cross/i);
+    const q2 = sanitizeImageQuery("lent fasting bread water");
+    expect(q2.query).not.toMatch(/lent/i);
+  });
+
+  it("cross-training / crossfit / cross-country / christmas stay legal", () => {
+    expect(hasReligiousSymbolSignal("cross-training shoes beside dumbbells")).toBe(false);
+    expect(hasReligiousSymbolSignal("crossfit athlete lifting barbell")).toBe(false);
+    expect(hasReligiousSymbolSignal("cross country running in winter")).toBe(false);
+    expect(hasReligiousSymbolSignal("christmas dinner table with family")).toBe(false);
+  });
+
+  it("Ramadan nutrition vocabulary stays legal (owner-content exception)", () => {
+    expect(hasReligiousSymbolSignal("ramadan iftar dates lantern meal")).toBe(false);
+    expect(hasReligiousSymbolSignal("مسجد رمضان فطور سحور")).toBe(false);
+  });
+
+  it("AR faith words are screened", () => {
+    expect(hasReligiousSymbolSignal("كنيسة قديمة في المدينة")).toBe(true);
+    expect(hasReligiousSymbolSignal("راهب يصلي في الدير")).toBe(true);
+  });
+});
+
+describe("603-post-audit — domain-anchor signal (2026-12-27)", () => {
+  // The measured false-friend picks all matched ONE generic query word
+  // ("beginner"/"better"/"overload") while carrying ZERO domain content.
+  it("the live false friends carry NO domain signal", () => {
+    expect(hasFitnessDomainSignal("child, ski, skiing, skilesson, beginner, slope, snow, winter")).toBe(false);
+    expect(hasFitnessDomainSignal("gull, seabird, flock, bird, flight, sky, blue, wing, migration")).toBe(false);
+    expect(hasFitnessDomainSignal("pyramid, giza, egypt, desert, sand, dune, ancient, historic")).toBe(false);
+    expect(hasFitnessDomainSignal("frog, figurine, document, paperwork, file, stack, calculator")).toBe(false);
+    expect(hasFitnessDomainSignal("toy, figurine, building-block, plastic, superhero, character")).toBe(false);
+    expect(hasFitnessDomainSignal("make-this-world-better, lightbox, message, motivation, inspirational")).toBe(false);
+    expect(hasFitnessDomainSignal("cross, three-cross, silhouette, sunset, dusk, sky, horizon")).toBe(false);
+  });
+
+  it("legitimate fitness/nutrition stock anchors DO carry the signal", () => {
+    expect(hasFitnessDomainSignal("dumbbell, weightlifting, gym, fitness, exercise, workout")).toBe(true);
+    expect(hasFitnessDomainSignal("chicken, egg, asparagus, dill, high-protein, protein, healthy")).toBe(true);
+    expect(hasFitnessDomainSignal("sauna, steam, spa, wooden bench, heater, stones")).toBe(true);
+    expect(hasFitnessDomainSignal("man sleeping in bedroom, rest, recovery")).toBe(true);
+    expect(hasFitnessDomainSignal("milk, dairy, glass, pitcher, protein, fresh")).toBe(true);
+    expect(hasFitnessDomainSignal("pasta, food, spaghetti, italian, meal, carbohydrates")).toBe(true);
+  });
+
+  it("plural stemming anchors (calories→calorie, classes→class)", () => {
+    expect(hasFitnessDomainSignal("counting calories in food diary")).toBe(true);
+    expect(hasFitnessDomainSignal("tablets and capsules on white background")).toBe(true);
+    expect(hasFitnessDomainSignal("empty road toward cloudy sky")).toBe(false);
+  });
+
+  it("empty / null-ish input is safe", () => {
+    expect(hasFitnessDomainSignal("")).toBe(false);
+    expect(hasFitnessDomainSignal("   ")).toBe(false);
   });
 });
 

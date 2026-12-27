@@ -196,6 +196,15 @@ describe("translateArabicToImageEnglish — stock sites are searched in EN", () 
     // has no arm for.
     expect(translateArabicToImageEnglish("الفراشة فقط")).toEqual([]);
   });
+
+  it("603-post-audit: صالة/منزلية gained arms (the home-gym query class)", () => {
+    // The live home-gym cover query degraded to "beginner protein muscle"
+    // because صالة رياضية منزلية had no arm — the stock search never saw
+    // gym/home equipment intent.
+    const terms = translateArabicToImageEnglish("كيف أنشئ صالة رياضية منزلية للمبتدئين");
+    expect(terms).toContain("gym");
+    expect(terms).toContain("home");
+  });
 });
 
 describe("buildDeterministicQueries — the no-model fallback plan", () => {

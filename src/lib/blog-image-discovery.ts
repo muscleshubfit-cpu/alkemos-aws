@@ -291,6 +291,11 @@ const AR_EN_IMAGE_TERMS: Record<string, string> = {
   شبع: "satiety", هضم: "digestion", معده: "stomach", امعاء: "gut",
   ميكروبيوم: "microbiome", منشط: "preworkout", طاقه: "energy",
   تعب: "tired", نتيجه: "results", تقدم: "progress", ثبات: "plateau",
+  // 603-POST-AUDIT (2026-12-27): the home-gym cover query degraded to
+  // "beginner protein muscle" because صالة/منزلية had no arm (the wrong
+  // focus_keyword on that row made it worse) — the home-gym equipment
+  // class must reach the stock search as "gym home equipment".
+  صاله: "gym", منزليه: "home", منزليا: "home", رياضيه: "fitness",
 };
 
 /** Translate the strongest Arabic concepts of a text into English query words. */

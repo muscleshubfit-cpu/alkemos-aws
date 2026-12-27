@@ -28,6 +28,7 @@ import {
   hasNsfwVocabulary,
   hasImmodestSignal,
   hasFemaleSubjectSignal,
+  hasReligiousSymbolSignal,
   pickResultIndex,
   isExcludedImageUrl,
   normalizeImageUrlForCompare,
@@ -50,7 +51,15 @@ import { supabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
  */
 function altTextUnsafe(alt: string | null | undefined): boolean {
   if (!alt) return false;
-  return hasNsfwVocabulary(alt) || hasImmodestSignal(alt) || hasFemaleSubjectSignal(alt);
+  return (
+    hasNsfwVocabulary(alt) ||
+    hasImmodestSignal(alt) ||
+    hasFemaleSubjectSignal(alt) ||
+    // 603-POST-AUDIT: faith-imagery false friends (Lent/cross/communion
+    // stock sharing one generic token with the query) never enter the
+    // pool, on any source.
+    hasReligiousSymbolSignal(alt)
+  );
 }
 
 export type SourcedImage = { url: string; alt: string; credit: string } | null;

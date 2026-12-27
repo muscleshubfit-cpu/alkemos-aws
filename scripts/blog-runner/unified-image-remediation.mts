@@ -37,15 +37,23 @@
  *     - sanitizeImageQuery + the altTextUnsafe modesty screens (the
  *       image-safety choke point — unchanged law),
  *     - the cover RELEVANCE FLOOR (passesCoverRelevanceFloor — the
- *       candidate's alt must share the query's subject),
+ *       candidate's alt must share the query's subject) PLUS the
+ *       603-POST-AUDIT DOMAIN ANCHOR (a replacement must carry at
+ *       least one fitness/nutrition domain token — the false-friend
+ *       class matched one generic word with zero domain content),
  *     - exclusion of EVERY known URL (the backfilled registry + all
  *       current covers + this run's picks — global, not a window),
- *     - writes ONLY featured_image + updated_at (honest lastmod for a
- *       visible change — the 594/598 channel law). slug/title/content/
- *     links/faq/meta/is_published: NEVER touched.
+ *     - writes featured_image + cover_alt + updated_at (603-POST-AUDIT:
+ *       the alt travels with the image — the editor-path law; a swap
+ *       without its alt leaves a misleading description behind).
+ *       slug/title/content/links/faq/meta/is_published: NEVER touched.
  *   Pairs (linked_post_id twins sharing a cover BY DESIGN — the pair
  *   cover law) are detected and EXCLUDED from repair: a deliberate
  *   share is not a defect. Only true cross-article duplicates repair.
+ *
+ *   PHASE D — COVER-ALT RESYNC (603 post-audit): the measured rows whose
+ *   cover changed without its alt get their VLM-audited true
+ *   description, exact-value-guarded on the current featured_image.
  *
  * CHANNEL LAW (the published-quality-repair precedent):
  *   - DRY_RUN=1 (default) reports the plan, zero writes.
@@ -90,6 +98,8 @@ import {
   hasNsfwVocabulary,
   hasImmodestSignal,
   hasFemaleSubjectSignal,
+  hasReligiousSymbolSignal,
+  hasFitnessDomainSignal,
   normalizeImageUrlForCompare,
 } from "../../src/lib/image-safety";
 import {
@@ -456,7 +466,12 @@ function coverQueryFor(row: {
 const altUnsafe = (alt: string | null | undefined): boolean =>
   !alt
     ? false
-    : hasNsfwVocabulary(alt) || hasImmodestSignal(alt) || hasFemaleSubjectSignal(alt);
+    : hasNsfwVocabulary(alt) ||
+      hasImmodestSignal(alt) ||
+      hasFemaleSubjectSignal(alt) ||
+      // 603-POST-AUDIT: the Lent/cross/communion false-friend class never
+      // enters a replacement pool.
+      hasReligiousSymbolSignal(alt);
 
 /** The REPLACEMENT relevance floor (stricter than the 0.2 selection
  *  floor): an existing published cover is only swapped when the
@@ -554,7 +569,19 @@ async function pickReplacementCover(
       hashed.set(c.url, s ? s.dhash : null);
     }
     const safe = candidates
-      .filter((c) => !altUnsafe(c.alt) && !excludeUrls.has(normalizeImageUrlForCompare(c.url)))
+      .filter(
+        (c) =>
+          !altUnsafe(c.alt) &&
+          !excludeUrls.has(normalizeImageUrlForCompare(c.url)) &&
+          // 603-POST-AUDIT DOMAIN ANCHOR: a replacement must carry at least
+          // ONE fitness/nutrition domain token. The measured false friends
+          // (skiing children, seagulls, Giza pyramids, toy frog, Hulk
+          // figurine, motivational lightbox) all matched ONE generic query
+          // word ("beginner"/"better"/"overload") with ZERO domain content —
+          // the 0.5 floor alone cannot see that. Honest skip when the whole
+          // pool is off-domain (never random).
+          hasFitnessDomainSignal(c.alt),
+      )
       .map((c) => ({ c, rel: imageAltRelevance(q, c.alt) }))
       .sort((a, b) => b.rel - a.rel);
     // 1st pass: relevance floor + no near-duplicate against history +
@@ -585,8 +612,12 @@ async function pickReplacementCover(
     }
     // 2nd pass: floor-passing only (near-dup tolerated vs starving —
     // but a VISUAL FAMILY of the replaced photo never re-enters: the
-    // owner would see the same image again).
-    const floorPassing = safe.filter((s) => s.rel >= REMEDIATION_RELEVANCE_FLOOR);
+    // owner would see the same image again). The domain anchor keeps
+    // guarding here too — a floor pass without domain content is still
+    // a false friend.
+    const floorPassing = safe.filter(
+      (s) => s.rel >= REMEDIATION_RELEVANCE_FLOOR && hasFitnessDomainSignal(s.c.alt),
+    );
     for (const s of floorPassing) {
       if (
         visualMemory &&
@@ -820,12 +851,19 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
     return;
   }
 
-  // APPLY — one write per repaired row: featured_image + updated_at only.
+  // APPLY — one write per repaired row: featured_image + cover_alt +
+  // updated_at. 603-POST-AUDIT: the alt TRAVELS WITH THE IMAGE (the
+  // editor path's own law — fetch-images route writes featured_image +
+  // cover_alt together). The two 603 APPLY runs changed 46 covers without
+  // cover_alt, leaving every repaired row with an alt describing the OLD
+  // photo — VLM-audited live: 44/44 stale or misleading (e.g. "Adult man
+  // in modern kitchen…" over a pills pile).
   for (const rp of repairs) {
     const { error: updErr } = await supabase
       .from("blog_posts")
       .update({
         featured_image: rp.newUrl,
+        cover_alt: rp.newAlt,
         updated_at: new Date().toISOString(),
       })
       .eq("id", rp.row.id)
@@ -836,7 +874,7 @@ async function phaseDedupRepair(globalMemory?: VisualMemory): Promise<void> {
       continue;
     }
     repairApplied += 1;
-    await registerSighting(rp.newUrl, "blog", rp.row.title, rp.credit);
+    await registerSighting(rp.newUrl, "blog", rp.newAlt, rp.credit);
     await flushCache(rp.row.slug, rp.row.language);
   }
   log(`applied=${repairApplied}/${repairPlanned} flushOk=${flushesOk} flushSkipped=${flushesSkipped}`);
@@ -974,6 +1012,10 @@ async function phaseVisualFamilyRepair(
       .from("blog_posts")
       .update({
         featured_image: rp.newUrl,
+        // 603-POST-AUDIT: same alt-travels-with-the-image law as Phase B
+        // (the editor path precedent) — a cover swap without its alt
+        // leaves a misleading description behind.
+        cover_alt: rp.newAlt,
         updated_at: new Date().toISOString(),
       })
       .eq("id", rp.row.id)
@@ -984,12 +1026,129 @@ async function phaseVisualFamilyRepair(
       continue;
     }
     visualRepairApplied += 1;
-    await registerSighting(rp.newUrl, "blog", rp.row.title, rp.credit);
+    await registerSighting(rp.newUrl, "blog", rp.newAlt, rp.credit);
     await flushCache(rp.row.slug, rp.row.language);
   }
   log(`visual repair applied=${visualRepairApplied}/${visualRepairPlanned} skipped=${visualRepairSkipped}`);
 }
 
+
+/* ═══════════════ PHASE D — cover-alt resync (603 post-audit) ═══════════════ */
+
+/**
+ * The 46 cover writes of the two 603 APPLY runs (and every earlier
+ * remediation repair) changed featured_image WITHOUT cover_alt — the
+ * VLM-audited live result: 44/44 repaired rows carry an alt describing
+ * the OLD photo ("Adult man in modern kitchen…" over a pills pile,
+ * "Athlete performing push-ups…" over a barbell bench photo) or a bare
+ * title-dump. Phase A's backfill then propagates the stale alt into the
+ * registry (register_image_usage overwrites alt with the non-null
+ * cover_alt), so the lie compounds every run.
+ *
+ * Phase D restores truth for the measured rows: per-image descriptions
+ * verified against the ACTUAL cover photos (vision-model audit
+ * 2026-12-27, evidence in the 603-post-audit worklog entry — one VLM
+ * "shows" sentence per image, Arabic for AR rows). Guarded by the
+ * CURRENT featured_image (imageHash must appear in it) so a row that
+ * moved on — e.g. re-repaired by Phase B in this same run — is skipped
+ * honestly: the repair arms now carry their own alt. Idempotent by
+ * construction (alt equality short-circuits).
+ */
+const ALT_PATCHES: Array<{
+  lang: "ar" | "en";
+  slug: string;
+  imageHash: string;
+  alt: string;
+}> = [
+  { lang: "ar", slug: "best-creatine-men-guide", imageHash: "g3aa837d1c9fee50", alt: "عبوة بيضاء تنسكب منها كبسولات جيلاتينية صفراء على سطح داكن عاكس" },
+  { lang: "ar", slug: "best-creatine-supplement-for-women-guide", imageHash: "gda077ee96b3690b", alt: "كبسولات وأقراص مكملات غذائية متنوعة في علب مبطنة" },
+  { lang: "ar", slug: "best-protein-supplement-women-ramadan", imageHash: "g35afa7dcc78fb9e", alt: "رجل بقميص رياضي يحمل عبوة مكمل بروتين ويرفع إبهامه على خلفية وردية" },
+  { lang: "ar", slug: "best-protein-timing-after-workout", imageHash: "g698dddefc423598", alt: "حليب يُسكب من إبريق زجاجي في كوب في الهواء الطلق" },
+  { lang: "ar", slug: "beta-alanine-guide-selection", imageHash: "pexels-photo-26781685", alt: "لقطة علوية لعلبة مكملات مفتوحة على خلفية بلون الخوخ" },
+  { lang: "ar", slug: "bfr-training-guide", imageHash: "g6453a3dd1032be9", alt: "دمبلات خفيفة وحذاء رياضي وكرة تمارين على أرضية خشبية" },
+  { lang: "ar", slug: "bmr-calculator-athletes", imageHash: "ga78c232c063ff62", alt: "مكعبات سكر أبيض متناثرة على سطح داكن" },
+  { lang: "ar", slug: "calorie-cycling-fat-loss-guide", imageHash: "g65373b37dbdd9a6", alt: "قدمة قياس تُقاس بها سماكة ساندويتش من خبز الحبوب الكاملة" },
+  { lang: "ar", slug: "carb-needs-athletes-by-training-intensity", imageHash: "g3224513d4410020", alt: "لقطة قريبة لمعكرونة فارفالي جافة تملأ الإطار" },
+  { lang: "ar", slug: "creatine-beginners-guide", imageHash: "gdc112f91dd376ac", alt: "أقراص مكمل بيضاء تنسكب من عبوة بلاستيكية على خلفية صفراء" },
+  { lang: "ar", slug: "fat-burners-effectiveness-scientific-comparison", imageHash: "g5e76bb9d7160d00", alt: "ثلاث تفاحات على سطح داكن عاكس بإضاءة درامية" },
+  { lang: "ar", slug: "fiber-supplements-athletes-gut-muscle-guide", imageHash: "gb7874437c585da0", alt: "قرص فوّار يذوب في كوب ماء بجوار دمبل أزرق" },
+  { lang: "ar", slug: "hiit-strength-training-fat-loss-guide", imageHash: "g41802e7778628c7", alt: "رف دمبلات في صالة رياضية بإضاءة ناعمة ونباتات في الخلفية" },
+  { lang: "ar", slug: "how-to-start-muscle-building-beginners", imageHash: "g16b7f8edd60f465", alt: "رياضي يمسك بارًا محمّلًا استعدادًا لتمرين الديدلفت في الصالة" },
+  { lang: "ar", slug: "maintain-muscle-prevent-injuries-aggressive-weight-loss", imageHash: "g28bf83ea5155057", alt: "عبوات مسحوق بروتين مكدسة على رف" },
+  { lang: "ar", slug: "nutrition-training-athletes-over-40-metabolic-hormonal-adaptation", imageHash: "ge694879ba83daf3", alt: "شريحة لحم بقري طازجة بلون رخامي على سطح حجري" },
+  { lang: "ar", slug: "pre-workout-supplements-performance-myths", imageHash: "pexels-photo-13327294", alt: "رياضي عضلي يجلس على مقعد بمضمار رياضي ممسكًا بقارورة خلاط ومكملاته" },
+  { lang: "ar", slug: "protein-intake-calculator-muscle-build", imageHash: "g5d59f49e8688149", alt: "مكسرات متنوعة من لوز وجوز وكاجو على ألواح تقطيع خشبية" },
+  { lang: "ar", slug: "reduce-water-retention-muscle-building", imageHash: "g2d77af6dd0f5388", alt: "خضروات طازجة مع رذاذ ماء منعش" },
+  { lang: "ar", slug: "upper-lower-split-4-days-guide", imageHash: "g61d097578819fee", alt: "رجل عضلي يؤدي تمرين المتوازي في الهواء الطلق" },
+  { lang: "en", slug: "12-week-dumbbell-band-muscle-plan", imageHash: "gf63af8d28fa8d0f", alt: "A hand reaching for a dumbbell on a gym rack full of dumbbells" },
+  { lang: "en", slug: "adjust-training-volume-cut-muscle-retention", imageHash: "g322df39afc9bce8", alt: "A runner's legs jogging down an empty road toward a dramatic cloudy sky" },
+  { lang: "en", slug: "beef-protein-vs-whey-isolate-muscle-comparison", imageHash: "g07d6a956eedfcd9", alt: "A platter of grilled beef steaks garnished with parsley on a rustic table" },
+  { lang: "en", slug: "best-fiber-supplement-gut-health-muscle-2026", imageHash: "g161311b2dac2437", alt: "A macro shot of psyllium husk seeds scattered on a glass surface" },
+  { lang: "en", slug: "best-protein-timing-after-workout-guide", imageHash: "g88d98ea14d6b2de", alt: "Red kidney beans arranged in a heart shape on a rustic wooden surface" },
+  { lang: "en", slug: "build-muscle-without-supplements-guide", imageHash: "g29a741211214491", alt: "Two male bodybuilders posing on stage at a bodybuilding competition" },
+  { lang: "en", slug: "protein-after-workout-grams-guide", imageHash: "g79843f38425b193", alt: "A glass pitcher and a glass of milk on a colorful tablecloth outdoors" },
+  { lang: "en", slug: "protein-myths-busted-muscle-gain", imageHash: "g22f5be99196a217", alt: "Cooked salmon fillets garnished with scallions and sesame seeds on a white plate" },
+  { lang: "en", slug: "train-after-40-metabolic-health-muscle-retention", imageHash: "ge694879ba83daf3", alt: "A raw marbled beef steak lying on a metal surface" },
+];
+
+let altResyncApplied = 0;
+let altResyncSkipped = 0;
+
+async function phaseAltResync(): Promise<void> {
+  log(`PHASE D — cover-alt resync ${DRY_RUN ? "(DRY RUN)" : "(APPLY)"} (${ALT_PATCHES.length} measured rows)`);
+  const { data: posts, error } = await supabase
+    .from("blog_posts")
+    .select("id, slug, language, featured_image, cover_alt")
+    .eq("is_published", true)
+    .limit(500);
+  if (error || !posts) {
+    warn(`blog_posts read failed: ${error?.message ?? "no data"}`);
+    failures += 1;
+    return;
+  }
+  const rows = posts as Array<{
+    id: string; slug: string; language: string;
+    featured_image: string | null; cover_alt: string | null;
+  }>;
+  for (const p of ALT_PATCHES) {
+    const r = rows.find((x) => x.slug === p.slug && x.language === p.lang);
+    if (!r) {
+      altResyncSkipped += 1;
+      warn(`alt-resync: ${p.lang}/${p.slug} not found among published rows — skipped`);
+      continue;
+    }
+    if (!r.featured_image || !r.featured_image.includes(p.imageHash)) {
+      // the row moved on (e.g. re-repaired this same run — the repair arms
+      // carry their own alt now) — honest skip, never a blind overwrite.
+      altResyncSkipped += 1;
+      log(`  ${p.lang}/${p.slug}: cover no longer matches the audited image — skipped`);
+      continue;
+    }
+    if ((r.cover_alt ?? "") === p.alt) {
+      altResyncSkipped += 1; // idempotent: already synced
+      continue;
+    }
+    if (DRY_RUN) {
+      log(`  ${p.lang}/${p.slug}: alt resync planned ("${(r.cover_alt ?? "").slice(0, 40)}…" → "${p.alt.slice(0, 50)}…")`);
+      continue;
+    }
+    const { error: updErr } = await supabase
+      .from("blog_posts")
+      .update({ cover_alt: p.alt, updated_at: new Date().toISOString() })
+      .eq("id", r.id)
+      .eq("featured_image", r.featured_image); // exact-value guard
+    if (updErr) {
+      failures += 1;
+      warn(`alt-resync APPLY failed ${p.lang}/${p.slug}: ${updErr.message}`);
+      continue;
+    }
+    altResyncApplied += 1;
+    await registerSighting(r.featured_image, "blog", p.alt, null);
+    await flushCache(r.slug, r.language);
+    log(`  ${p.lang}/${p.slug}: alt resynced to the audited description`);
+  }
+  log(`alt resync applied=${altResyncApplied} skipped=${altResyncSkipped}`);
+}
 
 /* ── main ── */
 (async () => {
@@ -1017,6 +1176,9 @@ async function phaseVisualFamilyRepair(
     const globalMemory = await buildGlobalVisualMemory();
     await phaseDedupRepair(globalMemory);
     await phaseVisualFamilyRepair(globalMemory);
+    // 603-POST-AUDIT: alt truth pass AFTER the repair arms (rows re-sourced
+    // this run carry their pick's alt; Phase D only catches what they left).
+    await phaseAltResync();
     const rc = failures > 0 ? 1 : 0;
     log(
       `DONE rc=${rc} — backfill(blog=${backfilledBlog} recipes=${backfilledRecipes}) ` +
@@ -1024,6 +1186,7 @@ async function phaseVisualFamilyRepair(
         `groups=${groupsDetected} planned=${repairPlanned} applied=${repairApplied} ` +
         `visualFamilies=${visualFamiliesDetected} visualPlanned=${visualRepairPlanned} ` +
         `visualApplied=${visualRepairApplied} visualSkipped=${visualRepairSkipped} ` +
+        `altResync=${altResyncApplied} altResyncSkipped=${altResyncSkipped} ` +
         `skippedNoCandidate=${repairSkippedNoCandidate} failures=${failures}`,
     );
     process.exit(rc);

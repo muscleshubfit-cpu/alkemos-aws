@@ -183,6 +183,18 @@ describe("imageAltRelevance + the cover floor", () => {
     expect(passesCoverRelevanceFloor("protein supplements comparison", "protein powder containers compared side by side")).toBe(true);
     expect(passesCoverRelevanceFloor("kettlebell home workout", "kettlebell training in a home living room")).toBe(true);
   });
+
+  it("603-post-audit: light plural stemming — calories-tagged stock satisfies a calorie query", () => {
+    // The measured miss: token equality was plural-blind in BOTH
+    // directions, so "calorie" queries never matched "calories" tags.
+    expect(imageAltRelevance("calorie cycling diet", "calories food diary with calculator")).toBeGreaterThan(0);
+    expect(passesCoverRelevanceFloor("calorie cycling diet", "calories food diary with calculator")).toBe(true);
+    // The measured frog case stays documented: ONE generic shared word
+    // ("overload" in "work overload") still scores the floor's 0.5 — the
+    // token floor alone cannot close that class; the 603-post-audit
+    // DOMAIN ANCHOR (image-safety hasFitnessDomainSignal) is what does.
+    expect(imageAltRelevance("progressive overload", "work overload stack of paperwork")).toBe(0.5);
+  });
 });
 
 /* ─── 1) DEDUP — the GLOBAL registry memory ─── */

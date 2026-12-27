@@ -218,6 +218,29 @@ function phraseTokens(phrase: string): Set<string> {
 }
 
 /**
+ * 603-POST-AUDIT light plural matching (shared arithmetic): English
+ * pluralization is irregular (-s after e: calorie→calories; -es after
+ * sibilants: class→classes; -ies→-y: baby→babies), so a single strip
+ * rule cannot map both sides onto one canonical stem. Instead each
+ * token expands to its small variant set {w, w±s, w±es} and a HIT is any
+ * set intersection — "calorie" queries now satisfy "calories" tags (the
+ * measured miss), "class" satisfies "classes", with no irregular-stem
+ * table needed.
+ */
+export function tokenVariants(w: string): Set<string> {
+  const out = new Set<string>([w]);
+  if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) {
+    out.add(w.slice(0, -1)); // calories → calorie, tables → table
+    if (w.endsWith("es") && w.length > 4) out.add(w.slice(0, -2)); // classes → class
+  } else {
+    out.add(w + "s"); // calorie → calories
+    if (!w.endsWith("s") && !w.endsWith("x") && !w.endsWith("z") &&
+        !w.endsWith("ch") && !w.endsWith("sh")) out.add(w + "es");
+  }
+  return out;
+}
+
+/**
  * Relevance score (0..1+) of a candidate alt-text against the search
  * query: the fraction of the query's meaningful tokens present in the
  * alt text, PLUS a substring bonus when the whole query (or its
@@ -231,9 +254,16 @@ export function imageAltRelevance(query: string, alt: string): number {
   const qs = phraseTokens(query);
   if (qs.size === 0 || !alt) return 0;
   const as = (alt || "").toLowerCase();
-  const altTokens = new Set(as.replace(/[^a-z0-9\s-]/g, " ").split(/[\s-]+/));
+  const altVariantSets = as
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/[\s-]+/)
+    .filter((w) => w.length > 2)
+    .map((w) => tokenVariants(w));
   let hit = 0;
-  for (const w of qs) if (altTokens.has(w)) hit += 1;
+  for (const w of qs) {
+    const qv = tokenVariants(w);
+    if (altVariantSets.some((av) => [...qv].some((v) => av.has(v)))) hit += 1;
+  }
   const overlap = hit / qs.size;
   const qNorm = query.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   const substringBonus = qNorm && qNorm.length >= 6 && as.includes(qNorm) ? 0.25 : 0;

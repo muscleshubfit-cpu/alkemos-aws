@@ -60,14 +60,54 @@ const AR_NSFW_RE =
  * in query generation, in the generation prompts (P1 IMAGE LAW,
  * image_queries contract, image_prompt tool) and in this selection-time
  * screen. Published legacy images are untouched.
+ *
+ * 603-POST-AUDIT (2026-12-27) measured extensions — same couple/couples
+ * precedent (a stock photo of this class carries a woman in virtually
+ * every case):
+ *   • massage/masseuse — the live sauna-article pick tagged "massage,
+ *     shoulder, back, therapy, wellness, spa" showed a woman giving a
+ *     back massage (VLM-verified). "massage gun" is lookahead-exempted
+ *     (the recovery device, no person class).
+ *   • group/team/class — the live zone-2 pick tagged "workout, man,
+ *     training, sports, fitness, crossfit, cardio…" was an outdoor
+ *     GROUP drill with a woman clearly visible (VLM-verified): mixed
+ *     group workout stock virtually always includes women.
  */
 const FEMALE_TOKENS_LATIN =
-  /\b(?:women|woman|girls?|females?|lad(?:y|ies)|girlfriends?|mothers?|wife|wives|feminine|sportswom[ae]n|businesswom[ae]n|womens|couple|couple's|couples|couplehood)\b/gi;
+  /\b(?:women|woman|girls?|females?|lad(?:y|ies)|girlfriends?|mothers?|wife|wives|feminine|sportswom[ae]n|businesswom[ae]n|womens|couple|couple's|couples|couplehood|massage(?!\s*-?\s*gun)|massages|masseuse|group|groups|team|teams|class(?:es)?)\b/gi;
 
 /** Arabic female-subject words (prefix/suffix tolerant; المرأة/امرأة/
- * مراه variants cover the definite article forms). */
+ * مراه variants cover the definite article forms). 603-post-audit: مساج
+ * joins the female screens with the same massage rationale. */
 const AR_FEMALE_RE =
-  /\S*(?:امرأة|امرا[هة]|مرأ[ةه]|مرا[هة]|نساء|نسايا|نسائي[ةه]?|نسوان|فتا[ةه]|فتيات|بنات|بنت|سيد[ةه]|ستات|أنثى|انثى)\S*/g;
+  /\S*(?:امرأة|امرا[هة]|مرأ[ةه]|مرا[هة]|نساء|نسايا|نسائي[ةه]?|نسوان|فتا[ةه]|فتيات|بنات|بنت|سيد[ةه]|ستات|أنثى|انثى|مساج|جماعي|فريق)\S*/g;
+
+/**
+ * 603-POST-AUDIT FAITH-IMAGERY SCREEN (2026-12-27): stock searches for
+ * non-religious topics surfaced Lent/communion/cross photos whose tags
+ * share ONE generic word with the query — the measured live failures:
+ * a "fasting, lent, easter, religion, christianity, cross, bread" photo
+ * on an intermittent-fasting article (query "intermittent fasting" →
+ * token hit "fasting" = the 0.5 floor) and a "cross, three-cross,
+ * silhouette, sunset" photo on a deload/rest article. Faith imagery is
+ * never on-topic for THIS corpus — with the owner's Ramadan/nutrition
+ * vocabulary (ramadan, iftar, suhoor, lantern, dates, crescent, mosque,
+ * صيام، رمضان، فطور، سحور) deliberately NOT screened so Ramadan food
+ * imagery stays legal. "cross" is exempted when it starts a compound
+ * (crossfit is one word — never matched; cross-training/cross-country
+ * keep their fitness meaning via lookahead).
+ */
+const RELIGIOUS_TOKENS_LATIN =
+  /\b(?:crucifix\w*|church\w*|cathedral\w*|basilica\w*|bibles?|jesus|christ(?!mas)|christian\w*|communion|lent|easter|monks?|nuns?|priests?|pastors?|rabbi|imams?|monaster\w*|hajj|kaaba|quran|koran|torah|synagogue\w*|buddh\w+|shrine|altar|chapels?|orthodox|catholic\w*|protestant\w*|baptism|baptist|cross(?:es)?(?!\s*-?\s*(?:fit|training|train|country)))\b/gi;
+
+/** Arabic faith-imagery words (same 603-post-audit screen). مسجد is
+ * deliberately NOT screened — the owner's Ramadan/nutrition articles may
+ * legitimately use mosque-skyline imagery (a content call, not a stock
+ * false friend). صلاة/prayer IS screened: a prayer photo on a fitness
+ * article is the same measured false-friend class (owner may override
+ * via the editor flow). */
+const AR_RELIGIOUS_RE =
+  /\S*(?:كنيس[ةه]|كنائس|صليب|صلبان|صلب|يسوع|المسيح|مسيح|بوذا|بوذيه|دير|راهب|راهبه|قسيس|كاهن|انجيل|كتاب مقدس|توراه|حاخام|صلاه|صلاته)\S*/g;
 
 /** Latin negation constructions — stripped (poison keyword search). */
 const NEGATION_LATIN = [
@@ -122,6 +162,12 @@ export function sanitizeImageQuery(raw: string): SanitizeQueryResult {
     // so no search biases toward women photos (men/non-human stay).
     decoded = decoded.replace(FEMALE_TOKENS_LATIN, " ");
     decoded = decoded.replace(AR_FEMALE_RE, " ");
+    // 603-POST-AUDIT FAITH-IMAGERY SCREEN: same strip-from-the-source law
+    // — a query like "cross silhouette sunset" never asks for faith
+    // imagery in the first place (cross-training compounds survive the
+    // lookahead).
+    decoded = decoded.replace(RELIGIOUS_TOKENS_LATIN, " ");
+    decoded = decoded.replace(AR_RELIGIOUS_RE, " ");
     if (decoded !== before) nsfwRemoved = true;
   }
 
@@ -172,6 +218,76 @@ export function hasFemaleSubjectSignal(s: string): boolean {
   if (new RegExp(FEMALE_TOKENS_LATIN.source, "i").test(s)) return true;
   if (new RegExp(AR_FEMALE_RE.source, "i").test(s)) return true;
   return false;
+}
+
+/**
+ * 603-POST-AUDIT FAITH-IMAGERY SCREEN: true when a text (query or result
+ * alt-text) carries faith/religious symbolism — the Lent/cross/communion
+ * false-friend class measured live on the 2026-12-26 APPLY runs. Fresh
+ * NON-global regexes — /g lastIndex state is mutable.
+ */
+export function hasReligiousSymbolSignal(s: string): boolean {
+  if (!s) return false;
+  if (new RegExp(RELIGIOUS_TOKENS_LATIN.source, "i").test(s)) return true;
+  if (new RegExp(AR_RELIGIOUS_RE.source, "i").test(s)) return true;
+  return false;
+}
+
+/**
+ * 603-POST-AUDIT DOMAIN-ANCHOR SIGNAL: does a candidate alt-text carry
+ * at least ONE fitness/nutrition domain token? The measured false-friend
+ * picks (skiing children, seagulls, Giza pyramids, a toy frog with
+ * paperwork, a Hulk figurine, a motivational lightbox) all shared the
+ * same root cause — their tags matched ONE generic query word ("beginner",
+ * "better", "overload") while carrying ZERO domain content. Used by the
+ * remediation channel's REPLACEMENT picks: a swap that lands outside
+ * the domain is a regression, not a repair. Light plural stemming on
+ * both sides (calories→calorie, classes→class) so plurals still anchor.
+ */
+const FITNESS_DOMAIN_TOKENS = new Set(
+  [
+    "gym", "fitness", "workout", "workouts", "train", "training", "trainer",
+    "exercise", "exercises", "athlete", "athletic", "athletes", "sport",
+    "sports", "sportsman", "runner", "runners", "running", "jogging",
+    "cyclist", "cycling", "spin", "cardio", "crossfit", "hiit", "stretching",
+    "stretch", "yoga", "pilates", "muscle", "muscles", "bodybuilding",
+    "weightlifting", "lifting", "weights", "weight", "dumbbell",
+    "dumbbells", "barbell", "kettlebell", "squat", "squats", "deadlift",
+    "bench", "press", "pushup", "pushups", "plank", "lunges", "strength",
+    "powerlifting", "calisthenics", "treadmill", "rowing", "boxing",
+    "swimming", "hydration", "water", "protein", "whey", "creatine",
+    "bcaa", "amino", "supplement", "supplements", "vitamin", "vitamins",
+    "capsule", "capsules", "pill", "pills", "tablet", "tablets", "powder",
+    "nutrition", "nutrient", "nutrients", "healthy", "health", "diet",
+    "dieting", "macro", "carbohydrate", "carbs", "sugar", "calorie",
+    "calories", "fat", "fats", "keto", "meal", "meals", "food", "foods",
+    "eating", "recipe", "recipes", "cooking", "cook", "kitchen",
+    "breakfast", "lunch", "dinner", "snack", "fruit", "vegetables",
+    "salad", "chicken", "beef", "steak", "fish", "seafood", "eggs",
+    "oats", "rice", "pasta", "bread", "milk", "dairy", "yogurt",
+    "smoothie", "shake", "juice", "caffeine", "coffee", "sleep",
+    "sleeping", "rest", "recovery", "sauna", "steam", "spa", "scale",
+    "measuring", "tape", "wellness", "bmi", "metabolism", "fatloss",
+  ].map((w) => domainStem(w)),
+);
+
+/** Light plural stem used by BOTH the domain lexicon and candidate
+ * tokens (classes→class, calories→calorie; ss-words like "fitness" are
+ * stable under the same rule applied to both sides). */
+function domainStem(w: string): string {
+  if (w.length > 3 && w.endsWith("es")) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+
+/** See FITNESS_DOMAIN_TOKENS — the domain-anchor screen. */
+export function hasFitnessDomainSignal(s: string): boolean {
+  if (!s) return false;
+  const tokens = String(s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/[\s-]+/);
+  return tokens.some((t) => FITNESS_DOMAIN_TOKENS.has(domainStem(t)));
 }
 
 /** Deterministic string hash (djb2) → non-negative int. */
