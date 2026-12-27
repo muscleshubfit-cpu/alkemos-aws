@@ -20,10 +20,8 @@
 import { supabaseAdmin } from "../../src/lib/supabase/admin";
 import { fetchFeaturedImage } from "../../src/lib/blog-images";
 import { hasNsfwVocabulary, hasImmodestSignal } from "../../src/lib/image-safety";
-import {
-  isValidCoverAlt,
-  localizedCoverAlt,
-} from "../../src/lib/blog-cover-alt";
+import { isValidCoverAlt } from "../../src/lib/blog-cover-alt";
+import { localizedCoverAlt } from "../../src/lib/blog-cover-alt-ai";
 
 type SourcedImage = { url: string; alt?: string; credit?: string };
 

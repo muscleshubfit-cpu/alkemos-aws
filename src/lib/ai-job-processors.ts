@@ -81,7 +81,7 @@ import {
   type SourcedImage,
 } from "@/lib/blog-images";
 import { sanitizeImageQuery } from "@/lib/image-safety";
-import { localizedCoverAlt } from "@/lib/blog-cover-alt";
+import { localizedCoverAlt } from "@/lib/blog-cover-alt-ai";
 import { loadEvoNutritionKnowledge } from "@/lib/evo-nutrition-knowledge.server";
 // SWAP-DURABILITY 2026-10-25: the runner materializes gated meal/item swaps
 // into the owning plans row — the same pure totals math the coach editor

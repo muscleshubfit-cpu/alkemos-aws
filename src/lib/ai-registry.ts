@@ -1121,7 +1121,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
       since: "IMAGE-ALT-INTEGRITY 2026-12-27",
       rationale:
         "One-{{\"alt\"}} JSON with an ≤300-char source description (est <1k tokens ⇒ groq-eligible); the mirrors-latin-tokens light ladder — same payload class as the measured scout role.",
-      evidence: "src/lib/blog-cover-alt.ts translateCoverAltToArabic + the 2026-12-27 live measured 20-row EN/mixed alt class it closes",
+      evidence: "src/lib/blog-cover-alt-ai.ts translateCoverAltToArabic (the server twin of the pure blog-cover-alt.ts leaf — the parse-json client-bundle precedent) + the 2026-12-27 live measured 20-row EN/mixed alt class it closes",
     },
   },
 

@@ -111,10 +111,8 @@ import {
   tokenVariants,
   MIN_COVER_RELEVANCE,
 } from "../../src/lib/image-asset-system";
-import {
-  altPatchDecision,
-  localizedCoverAlt,
-} from "../../src/lib/blog-cover-alt";
+import { altPatchDecision } from "../../src/lib/blog-cover-alt";
+import { localizedCoverAlt } from "../../src/lib/blog-cover-alt-ai";
 
 const DRY_RUN = process.env.DRY_RUN !== "0";
 const SUPABASE_URL =

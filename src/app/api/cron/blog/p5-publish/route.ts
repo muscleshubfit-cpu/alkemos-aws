@@ -32,7 +32,7 @@ import {
 import { verifyCronAuth } from "@/lib/cron-auth";
 import { cronBlogQueueQuerySchema } from "@/lib/validation/schemas";
 import { mapP5FailureToRerunTarget } from "@/lib/blog-repair-target";
-import { localizedCoverAlt } from "@/lib/blog-cover-alt";
+import { localizedCoverAlt } from "@/lib/blog-cover-alt-ai";
 // CONTENT-QUALITY-PIPELINE-REDESIGN (owner order 2026-12-25): the S2
 // science review + the S4 post-edit gates + the pair-parity helper —
 // the P5 defense-in-depth re-run (see the battery extension below).

@@ -43,12 +43,14 @@ import {
   altPatchDecision,
   coverAltUnsafe,
   isValidCoverAlt,
-  localizedCoverAlt,
   resolveCoverAlt,
   sanitizeCoverAlt,
-  translateCoverAltToArabic,
   COVER_ALT_MAX,
 } from "@/lib/blog-cover-alt";
+import {
+  localizedCoverAlt,
+  translateCoverAltToArabic,
+} from "@/lib/blog-cover-alt-ai";
 
 const chain = vi.mocked(callFreeAIFallbackChain);
 
