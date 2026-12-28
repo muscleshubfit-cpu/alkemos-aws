@@ -17,7 +17,7 @@ Work Log:
 Stage Summary:
 - سياسة النشر الجديدة منفذة بكل مساراتها الفعلية ومختبرة (منع التكرار/التداخل/الإعادة/التراكم) — الجدول النهائي الشامل بكل بنود الخطة وحالاتها: docs/archive/SEO-GEO-FINAL-CLOSURE-2026-12-28.md (مصفوفة الخلايا بديل 0 + 4 أزواج إقران + إصلاح /TOOLS + إثراء 3 صفحات تجارية + إطار محتوى الضيف docs/archive/GUEST-ARABIC-OPPORTUNITIES-2026-12-28.md).
 - المتبقي الموثق بقيوده: 44 خلية (سلم محتوى) · 78 صفحة تمارين (فريم محتوى + إشارة تعافٍ) · GEO يدوي وصوت مؤلف (فعل مالك) · جسم 404 لon-demand (proxy §7) · النقاط المستقبلية بمواعيدها.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 6e6ecd5 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 6e6ecd5 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: SEO-GEO-PHASE3-POSTAUDIT-2026-12-28
