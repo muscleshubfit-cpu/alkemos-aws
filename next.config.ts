@@ -107,19 +107,25 @@ const nextConfig: NextConfig = {
       // legacy redirect now follows the same law — one legacy GET
       // navigation, method-preservation is irrelevant.
       // ─────────────────────────────────────────────────────────────
-      // P3-18 (SEO_GEO_AUDIT_2026-12 — case sensitivity, closed
-      // 2026-12-28 by owner order «مراجعة /TOOLS وتنفيذ ما يمكن دون كسر
-      // المسارات أو التوجيه»): `/TOOLS` = 404 while `/tools` works (the
-      // uppercase link class — likely from markdown autolinking or
-      // pasted URLs). The audit's original proposal was exactly this
-      // next.config rule; the middleware alternative stays untouched
-      // (§7-protected). Two literal sources only — Next matches
-      // redirect sources case-SENSITIVELY, so the lowercase paths are
-      // unaffected; statusCode 301 per this file's documented
-      // preference. AR twin included (the same defect class, bilingual
-      // parity law).
-      { source: "/TOOLS", destination: "/tools", statusCode: 301 },
-      { source: "/ar/TOOLS", destination: "/ar/tools", statusCode: 301 },
+      // P3-18 (SEO_GEO_AUDIT_2026-12 — `/TOOLS` 404 while `/tools`
+      // renders) — HOTFIX REVERT 2026-12-28 (SEO-GEO-CLOSURE-VERIFY):
+      // the two literal rules `{ source: "/TOOLS", destination:
+      // "/tools" }` + the AR twin shipped in 6e6ecd5 on the FALSE
+      // premise that Next matches redirect sources case-sensitively.
+      // It does not: Next compiles every source with path-to-regexp's
+      // default `i` flag (node_modules/next/dist/compiled/path-to-regexp
+      // `flags()` → "i" unless `sensitive` is set, which Next never
+      // sets for redirects; `experimental.caseSensitiveRoutes` would
+      // flip EVERY route — never for two paths). Measured live on
+      // production after that deploy: `/tools` → 301 → `/tools` → …
+      // (curl stopped at 50 redirects; same for `/ar/tools`) — the
+      // tools hub was unreachable. The rules are removed; `/tools`
+      // and `/ar/tools` render 200 again and `/TOOLS` returns to its
+      // pre-6e6ecd5 404. P3-18's real fix needs a case-sensitive edge
+      // (a Cloudflare single redirect — owner infra) or the §7-
+      // protected proxy.ts — both owner decisions. Guard:
+      // src/lib/__tests__/next-config-redirects.test.ts (a redirect
+      // source may never equal its destination case-insensitively). ──
       // ─────────────────────────────────────────────────────────────
       // PHASE 178 (§12.42) — keyword-cannibalization consolidation
       // (owner-approved 2026-09-12). The AR blog published 7 sleep
