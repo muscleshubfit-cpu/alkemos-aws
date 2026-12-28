@@ -17,7 +17,7 @@ Work Log:
 
 Stage Summary:
 - مهمة SEO/GEO مغلقة فعليًا: لا بند قابل للتنفيذ بلا تنفيذ أو مبرر موثق؛ المتبقي 🔗 قيود خارجية و⏳ مواعيد مجدولة بآليات فعلية و🟡 جسم 404 لon-demand (منصّي) وLCP الجوال (قياس حقل) و`/authors` (شكلي).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 5c32f00 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 5c32f00 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: SEO-GEO-CLOSURE-VERIFY-2026-12-28
