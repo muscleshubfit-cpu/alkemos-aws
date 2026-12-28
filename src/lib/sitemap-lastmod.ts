@@ -52,7 +52,12 @@
  *     data-credits 229→300) — the later ship date carries the anchor.
  *     Earlier: SEO-RECOVERY (2026-11-11) internal-linking + the commercial
  *     split; HEALTHY-RECIPES-PLATFORM static surfaces joined 2026-11-10.
- *   commercial 2026-11-11 — born at the SEO-RECOVERY split ship date (its
+ *   commercial 2026-12-28 — SEO-GEO-CLOSURE-VERIFY (2026-12-28 Cairo — §3.9):
+ *     the diet-plan matrix's 48 cells (a commercial-family sitemap child —
+ *     sitemap-commercial.xml) gained their unique editorial layer across
+ *     batches 0-4 (6e6ecd5 + the ladder-completion frame) — a material
+ *     served-HTML content change on every cell page. Earlier: 2026-11-11 —
+ *     born at the SEO-RECOVERY split ship date (its
  *     URLs moved containers; their last content/link change is this date).
  *   exercises 2026-12-28 — CONTENT-EDIT-POLISH (2026-12-28 Cairo — §3.9): the
  *     barbell-squat page's AR enrichment polished for natural MSA (the
@@ -79,7 +84,7 @@
  */
 const FAMILY_BASE = {
   pages: "2026-12-10",
-  commercial: "2026-11-11",
+  commercial: "2026-12-28",
   exercises: "2026-12-28",
   foods: "2026-12-28",
   collections: "2026-12-28",

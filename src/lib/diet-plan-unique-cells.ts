@@ -1,39 +1,39 @@
 /**
- * DIET-PLAN UNIQUE CELLS — the D-1/P0-A uniqueness substitution layer
- * (batch 0 — owner order 2026-12-28 «نفّذ مصفوفة خلايا الخطط… بما فيها
- * الصفحات المصنفة CNI», executing the P0-A experiment's rollout ladder
- * rung 0: docs/diet-plan-uniqueness-p0a/05-ROLLOUT-PLAN-AND-RISKS.md §ب).
+ * DIET-PLAN UNIQUE CELLS — the D-1/P0-A uniqueness substitution layer.
  *
- * WHAT THIS IS: the four owner-reviewed drafts (03-CONTENT-DRAFTS.md,
- * corrections logged in 06-REPRODUCIBILITY.md §هـ — the 2026-11-11 owner
- * review: keto salt/fluid FAQ edit, rest-day carb-reduction edit removed,
- * un-sourced weight-gain rates removed) replacing the FIVE shared blocks
- * that made the 48-cell matrix 70–79% textually identical (the measured
- * CNI root cause — docs/archive/SEO-CNI-SELECTION-ANATOMY-2026-11-10.md
- * §5): level guide (both signatures) · system guide (both signatures) ·
- * the numbers paragraph · the 5 FAQs · the customization card text. The
- * measured effect (the experiment, 4/4 cells): in-family 5-gram
- * containment drops 0.70–0.77 → 0.171–0.209, adjacent to the site's
- * internal ceiling for genuinely unique pages (blog control 0.145–0.152).
+ * THE LADDER IS COMPLETE (SEO-GEO-CLOSURE-VERIFY 2026-12-28, owner order
+ * 2026-12-28 «نفّذ مصفوفة خلايا الخطط… الـ44 بندًا المتبقية على دفعات مع
+ * اختبارات جودة فعلية»): all 48 cells of the matrix (6 levels × 4 systems
+ * × 2 languages) now carry unique editorial content. Batch 0 (the four
+ * owner-reviewed drafts of 03-CONTENT-DRAFTS.md) stays inline below; batches
+ * 1-4 (the remaining 44 cells) live in the four per-system modules imported
+ * and spread at the bottom of each map:
+ *   diet-plan-unique-cells-balanced.ts      (EN 5 + AR 4 — batch 0 holds the rest)
+ *   diet-plan-unique-cells-high-protein.ts  (EN 6 + AR 6)
+ *   diet-plan-unique-cells-keto.ts          (EN 5 + AR 6)
+ *   diet-plan-unique-cells-vegetarian.ts    (EN 6 + AR 6)
  *
- * LAWS:
- *   - Keys are `${level}/${system-slug}` per language surface; a cell
- *     absent from the map renders the LEGACY shared blocks verbatim (the
- *     rollout ladder adds batches in later frames — the map grows, the
- *     fallback shrinks).
+ * WHAT THIS IS: the five shared blocks that made the matrix 70–79%
+ * textually identical (the measured CNI root cause — docs/archive/
+ * SEO-CNI-SELECTION-ANATOMY-2026-11-10.md §5) replaced per cell: level
+ * guide (both signatures) · system guide (both signatures) · the numbers
+ * paragraph · the 5 FAQs · the customization card text. Measured on the
+ * cell body text (the P0-A 5-gram containment method, no site chrome):
+ * worst pair 0.033 EN / 0.032 AR against the ladder's 0.21 cap — the
+ * legacy matrix measured 0.27–0.42 on the same metric.
+ *
+ * LAWS (guarded by src/lib/__tests__/diet-plan-unique-cells.test.ts):
+ *   - Keys are `${level}/${system-slug}` per language surface; the legacy
+ *     fallback in uniqueCellFor stays as armor only — no cell reaches it.
  *   - The links and their anchors inside the customization card and the
  *     macros label are STRUCTURAL (rendered by the page templates —
  *     never duplicated here); this module carries only the surrounding
  *     prose, split around the injection points.
  *   - MSA Arabic on the AR surface / natural English on the EN surface —
- *     the drafts are origin-language prose, NOT translations (the
- *     §12.19 «لا ترجمة مباشرة» law).
- *   - Every number in these texts is the ENGINE's printed solve for the
- *     cell (the reference table in 03-CONTENT-DRAFTS.md §الأرقام
- *     المرجعية) — no new numbers were invented (the owner-review
- *     corrections removed the un-sourced ones).
- *
- * Guarded by src/lib/__tests__/diet-plan-unique-cells.test.ts.
+ *     the cells are origin-language prose, NOT translations (the
+ *     §12.19 «لا ترجمة مباشرة» law); zero bare Latin letters on the AR side.
+ *   - Every number is the ENGINE's printed solve or macro target for the
+ *     cell (solveDayPlan / macroTargets) — no invented numbers.
  */
 
 export interface UniqueCellFaq {
@@ -72,6 +72,11 @@ export interface UniqueCellContent {
 // ═════════════════════════════════════════════════════════════════
 // EN — batch 0: 2500/balanced + 2500/keto
 // ═════════════════════════════════════════════════════════════════
+
+import { CELLS_EN as BALANCED_EN, CELLS_AR as BALANCED_AR } from "@/lib/diet-plan-unique-cells-balanced";
+import { CELLS_EN as HIGH_PROTEIN_EN, CELLS_AR as HIGH_PROTEIN_AR } from "@/lib/diet-plan-unique-cells-high-protein";
+import { CELLS_EN as KETO_EN, CELLS_AR as KETO_AR } from "@/lib/diet-plan-unique-cells-keto";
+import { CELLS_EN as VEGETARIAN_EN, CELLS_AR as VEGETARIAN_AR } from "@/lib/diet-plan-unique-cells-vegetarian";
 
 export const UNIQUE_CELLS_EN: Record<string, UniqueCellContent> = {
   "2500/balanced": {
@@ -164,6 +169,12 @@ export const UNIQUE_CELLS_EN: Record<string, UniqueCellContent> = {
     closingNote:
       "Weights are cooked or ready-to-eat; the salmon and spinach reach the plate cooked and the butter is weighed cold — a 5-gram miss on butter is about 36 kcal, so the scale does the real work here.",
   },
+
+  // ── batches 1-4 (the remaining 44 cells) ──────────────────────────
+  ...BALANCED_EN,
+  ...HIGH_PROTEIN_EN,
+  ...KETO_EN,
+  ...VEGETARIAN_EN,
 };
 
 // ═════════════════════════════════════════════════════════════════
@@ -260,6 +271,11 @@ export const UNIQUE_CELLS_AR: Record<string, UniqueCellContent> = {
     closingNote:
       "الأوزان مطبوخة أو جاهزة للأكل؛ وحين تكون الحصص كبيرة كهذه فإن تقريب 5 جم على الأرز يهز الإجمالي بنحو 7 سعرات فقط — وزن الحصص الكبيرة أسهل تقريبًا من الصغيرة.",
   },
+  // ── batches 1-4 (the remaining 44 cells) ──────────────────────────
+  ...BALANCED_AR,
+  ...HIGH_PROTEIN_AR,
+  ...KETO_AR,
+  ...VEGETARIAN_AR,
 };
 
 /** The unique-cell content for a surface, or null when the cell is not
