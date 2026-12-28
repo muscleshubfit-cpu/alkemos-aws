@@ -9,7 +9,9 @@
 # auto-commits: identity law §10, only owner-email commits land on main).
 #
 # Cadence: monthly (1st of the month, 07:00 UTC) + manual dispatch any
-# time. The owner's manual ChatGPT/Perplexity/AI-Overviews spot-check
+# time. Exit 3 = INCOMPLETE reading (a query got no answer after paced
+# retries) — the step reads red so a partial run is never mistaken for a
+# baseline (SEO-GEO-CLOSURE-VERIFY 2026-12-28). The owner's manual ChatGPT/Perplexity/AI-Overviews spot-check
 # rides the same query set (5 minutes) — see the plan's §GEO-M protocol.
 name: GEO answer-visibility probe (audit Phase 2 item 4 — monthly)
 
@@ -62,6 +64,15 @@ jobs:
           # decides its fate. Remove with the secret's replacement.
           GROQ_DISABLED_KEY_SLOTS: "2"
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          # SEO-GEO-CLOSURE-VERIFY 2026-12-28: the chain's gemini TAIL
+          # (AGENTS §8 — an ordinary tail entry, skipped keyless) now
+          # reaches the probe like it already reaches the 13 sibling
+          # workflows that pass this secret (blog-post-ar/en,
+          # process-ai-jobs, recipe-post …). The 2026-12-28 baseline
+          # run had TWO live entries (both groq) and lost 24/36 to the
+          # free per-minute windows; pacing (probe-pacing.ts) is the
+          # primary fix, this tail is the failover behind it.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Summary
         if: always()

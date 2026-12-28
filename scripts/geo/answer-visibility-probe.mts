@@ -9,7 +9,9 @@
  *   • A FIXED, committed sample of real user questions (18 EN + 18 AR —
  *     the 36-QUERY GEO SET: the original 24 content-intent queries +
  *     the 12 tool/service-intent queries of GSC-A1-PHASE3 §7, added by
- *     the owner order 2026-12-28/29)
+ *     the owner order 2026-12-28 — Cairo date per AGENTS §3.9; the
+ *     earlier «2026-12-28/29» was a device-clock slip, corrected
+ *     2026-12-28 in SEO-GEO-CLOSURE-VERIFY)
  *     covering the site's core intents (calories, protein, home
  *     workouts, sleep/recovery, supplements).
  *   • Each query is asked to the site's OWN free AI chain
@@ -27,11 +29,27 @@
  * ChatGPT + Perplexity + Google AI Overviews) rides the same query
  * set and is the owner's half — see docs/SEO-GEO-MASTER-PLAN.md.
  *
- * EXIT: 0 = probe ran (visibility is DATA, not a pass/fail) · 2 = misconfig.
+ * PACING (SEO-GEO-CLOSURE-VERIFY 2026-12-28 — run 52348841729 measured
+ * 24/36 chain failures: the run out-paced groq's free per-minute windows
+ * — RPM 10 on gpt-oss-120b, OTPM 1000 on qwen3.8-27b): every query waits
+ * GEO_PROBE_PACE_MS (default 7 s) after the previous one, and a quota-class
+ * failure is retried up to GEO_PROBE_RETRIES times honoring the provider's
+ * own «try again in Xs» hint (src/lib/geo-probe-pacing.ts — pure, tested).
+ *
+ * EXIT: 0 = probe ran AND every query answered (a complete reading) ·
+ *       3 = INCOMPLETE — one or more queries got no answer (the run is
+ *           NOT a baseline; the summary says so and the step reads red) ·
+ *       2 = misconfig.
  * Never auto-commits results (identity law §10 — only owner-email
  * commits land on main).
  */
 import { callFreeAIFallbackChain } from "../../src/lib/ai-provider";
+import {
+  isQuotaClassError,
+  resolvePacingConfig,
+  retryWaitMs,
+  sleep,
+} from "../../src/lib/geo-probe-pacing";
 
 /** The fixed monthly sample — the same set every month so the trend is
  * comparable. Queries are phrased EXACTLY as real users ask them. */
@@ -60,7 +78,7 @@ const SAMPLE_QUERIES: { lang: "en" | "ar"; q: string }[] = [
   { lang: "ar", q: "أفضل مكملات لزيادة الكتلة العضلية للمبتدئين" },
   { lang: "ar", q: "فوائد النوم العميق للاستشفاء بعد التمرين" },
   { lang: "ar", q: "خطة تمرين 4 أيام لبناء العضلات وحرق الدهون" },
-  // ── GEO 36-QUERY SET (owner order 2026-12-28/29 — GSC-A1-PHASE3 §7):
+  // ── GEO 36-QUERY SET (owner order 2026-12-28 — GSC-A1-PHASE3 §7):
   //    the 12 tool/service-intent queries added to the original 24
   //    content-intent queries, making the probe carry the FULL fixed
   //    measurement set (36 = 18 EN + 18 AR). Same set every reading. ──
@@ -122,27 +140,49 @@ async function main(): Promise<number> {
   lines.push("| # | Lang | Query | Mentioned? | Cited URL |");
   lines.push("|---|------|-------|------------|-----------|");
 
+  const pacing = resolvePacingConfig();
+  console.log(
+    `pacing: ${pacing.paceMs}ms between queries · ${pacing.retries} quota retry(ies) · ` +
+      `retry wait ${pacing.retryWaitMs}ms default (hint-honoring)`,
+  );
   for (let i = 0; i < SAMPLE_QUERIES.length; i += 1) {
     const { lang, q } = SAMPLE_QUERIES[i];
     perLang[lang].asked += 1;
+    // Pacing: stay under the free tier's per-minute windows (run 52348841729).
+    if (i > 0 && pacing.paceMs > 0) await sleep(pacing.paceMs);
     let answer = "";
     let source = "chain-failure";
-    try {
-      const res = await callFreeAIFallbackChain(
-        `${q}\n\n(Answer this search question as a helpful fitness assistant. You may cite sources you are confident exist.)`,
-        {
-          tag: `geo-probe:${lang}`,
-          temperature: 0.4,
-          maxTokens: 700,
-          timeoutMs: 45_000,
-          maxModels: 3,
-        },
-      );
-      answer = res.text;
-      source = `${res.provider}:${res.model}`;
-    } catch (e) {
-      failures += 1;
-      console.warn(`  probe chain failure on "${q}": ${e instanceof Error ? e.message : e}`);
+    let lastError = "";
+    // Bounded retry on quota-class failures (RPM/OTPM/TPD windows); a
+    // non-quota failure is final — never hammer a real outage.
+    for (let attempt = 0; attempt <= pacing.retries; attempt += 1) {
+      if (attempt > 0) {
+        const wait = retryWaitMs(lastError, pacing.retryWaitMs);
+        console.warn(`  retry ${attempt}/${pacing.retries} on "${q.slice(0, 40)}" after ${wait}ms (quota window)`);
+        await sleep(wait);
+      }
+      try {
+        const res = await callFreeAIFallbackChain(
+          `${q}\n\n(Answer this search question as a helpful fitness assistant. You may cite sources you are confident exist.)`,
+          {
+            tag: `geo-probe:${lang}`,
+            temperature: 0.4,
+            maxTokens: 700,
+            timeoutMs: 45_000,
+            maxModels: 3,
+          },
+        );
+        answer = res.text;
+        source = `${res.provider}:${res.model}`;
+        break;
+      } catch (e) {
+        lastError = e instanceof Error ? e.message : String(e);
+        if (!isQuotaClassError(lastError) || attempt === pacing.retries) {
+          failures += 1;
+          console.warn(`  probe chain failure on "${q}": ${lastError}`);
+          break;
+        }
+      }
     }
     if (!answer) {
       lines.push(`| ${i + 1} | ${lang} | ${q.slice(0, 40)} | ⚠ no answer | — |`);
@@ -164,13 +204,19 @@ async function main(): Promise<number> {
   }
 
   const pct = answered > 0 ? Math.round((hits / answered) * 100) : 0;
+  const complete = answered === SAMPLE_QUERIES.length && failures === 0;
+  const verdict = complete
+    ? `GEO BASELINE COMPLETE: ${answered}/${SAMPLE_QUERIES.length} answered`
+    : `GEO BASELINE INCOMPLETE: ${answered}/${SAMPLE_QUERIES.length} answered (${failures} failure(s)) — NOT a baseline; rerun`;
   const summary = [
     "",
     `**Result: ${hits}/${answered} answered queries mentioned Alkemos (${pct}%)** · ${failures} chain failure(s) · EN ${perLang.en.hit}/${perLang.en.asked} · AR ${perLang.ar.hit}/${perLang.ar.asked}`,
     "",
-    `Record this row into docs/SEO-GEO-MASTER-PLAN.md §GEO-M (monthly log):`,
+    `**${verdict}**`,
     "",
-    `| ${date} | ${hits}/${answered} (${pct}%) | EN ${perLang.en.hit}/${perLang.en.asked} · AR ${perLang.ar.hit}/${perLang.ar.asked} | proxy=free-chain · fails=${failures} |`,
+    `Record this row into docs/SEO-GEO-MASTER-PLAN.md §GEO-M (monthly log) ONLY when the verdict above reads COMPLETE:`,
+    "",
+    `| ${date} | ${hits}/${answered} (${pct}%) | EN ${perLang.en.hit}/${perLang.en.asked} · AR ${perLang.ar.hit}/${perLang.ar.asked} | proxy=free-chain · answered=${answered}/${SAMPLE_QUERIES.length} · fails=${failures} |`,
   ].join("\n");
   lines.push(summary);
 
@@ -181,7 +227,7 @@ async function main(): Promise<number> {
     fs.appendFileSync(summaryPath, lines.join("\n") + "\n", "utf-8");
     console.log(`(written to $GITHUB_STEP_SUMMARY)`);
   }
-  return 0;
+  return complete ? 0 : 3;
 }
 
 main()
