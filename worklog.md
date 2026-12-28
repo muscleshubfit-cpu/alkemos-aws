@@ -15,7 +15,7 @@ Work Log:
 
 Stage Summary:
 - كل بند أصلي من الـ72 بحالة ودليل: `/authors` وP1-7 أُغلقتا · جسم 404 🟡 بانتظار قرار مالك (وكيل §7 أو حافة) · LCP 🟡 مختبريًا و🔗 ميدانيًا · L8 🟡 بقرار مالك · الباقي 🔗/🔒/⏳ كما هو.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 3000ad1 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 3000ad1 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-29 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SEO-GEO-FINAL-CLOSURE-2-2026-12-28
 Agent: Main (Z User) + وكيلان قراءة-فقط (تحقق الإنتاج · مطابقة البنود)
