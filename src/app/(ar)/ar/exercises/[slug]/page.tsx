@@ -9,7 +9,7 @@ import {
   getEquipmentHubByEquipment,
   type HubLinkMini,
 } from "@/lib/hub-collections";
-import { getHowToSchema, getBreadcrumbSchema, getReviewedWebPageSchema, jsonLd } from "@/lib/seo";
+import { getHowToSchema, getExerciseSchema, getBreadcrumbSchema, getReviewedWebPageSchema, jsonLd } from "@/lib/seo";
 import ExerciseDetailClient from "@/app/(en)/exercises/[slug]/ExerciseDetailClient";
 
 const SITE_URL = "https://alkemos.com";
@@ -176,6 +176,20 @@ export default async function Page({
       ])
     : null;
 
+  // SEO-GEO closure 2026-12-28: the Exercise entity itself (plan §2.1) —
+  // Arabic name, target muscles and equipment as an ExerciseAction node;
+  // steps live only in the HowTo node above (EN mirror for the rationale).
+  const exerciseEntitySchema = exercise
+    ? getExerciseSchema({
+        name: exercise.nameAr,
+        description: `تمرين للعضلات ${exercise.primaryMuscles.map((m) => MUSCLE_LABELS[m]?.ar ?? m).join("، ")} باستخدام ${EQUIPMENT_LABELS[exercise.equipment]?.ar ?? exercise.equipment}`,
+        muscles: exercise.primaryMuscles.map((m) => MUSCLE_LABELS[m]?.ar ?? m),
+        equipment: EQUIPMENT_LABELS[exercise.equipment]?.ar ?? exercise.equipment,
+        instructions: [],
+        includeSteps: false,
+      })
+    : null;
+
   // Phase SEO-GEO-4.5 (§7.1 #6+#7): YMYL E-E-A-T — same review node as the
   // EN mirror, with the ARABIC page URL so the AR page earns its own signal.
   const reviewSchema = exercise
@@ -213,6 +227,12 @@ export default async function Page({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(exerciseSchema) }}
+        />
+      )}
+      {exerciseEntitySchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(exerciseEntitySchema) }}
         />
       )}
       {breadcrumbSchema && (

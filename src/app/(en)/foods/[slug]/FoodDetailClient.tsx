@@ -17,6 +17,7 @@ import { ArrowLeft, Calculator, Target, Utensils, Pizza } from "lucide-react";
 // every food surface uses (the unify law).
 import { InPlaceAddPanel } from "@/components/foods/InPlaceAddPanel";
 import { curatedFoodToAddRow } from "@/lib/foods-add-shared";
+import { defaultServingPhrase } from "@/lib/foods-shared";
 import type { HubLinkMini } from "@/lib/hub-collections";
 // GROWTH-PLAN batch 11 (owner order «حسّن الروابط الداخلية»): lightweight
 // link shape for the reciprocal rankings/comparisons section — rows are
@@ -174,7 +175,9 @@ export default function FoodDetailClient({
                 {isAr ? "الحصة الافتراضية" : "Default serving"}
               </p>
               <p className="mt-0.5 text-sm font-semibold">
-                {isAr ? `${food.defaultServingAr} (${food.defaultGrams} جم)` : `${food.defaultServingEn} (${food.defaultGrams}g)`}
+                {isAr
+                  ? defaultServingPhrase(food.defaultServingAr, food.defaultGrams, "جم")
+                  : defaultServingPhrase(food.defaultServingEn, food.defaultGrams, "g")}
               </p>
             </div>
 

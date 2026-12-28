@@ -648,6 +648,16 @@ export function getExerciseSchema(params: {
   muscles: string[];
   equipment: string;
   instructions: string[];
+  /**
+   * SEO-GEO closure 2026-12-28 (structured-data integrity, measured live):
+   * the exercise detail pages emitted HowTo + BreadcrumbList + WebPage
+   * only — the plan's stated Exercise entity (docs/SEO-GEO-MASTER-PLAN.md
+   * §2.1) was never on the page. The pages now add this node WITHOUT the
+   * step list (the sibling HowTo node already carries every HowToStep —
+   * one copy, not two). Default true keeps the legacy shape for any
+   * future standalone caller.
+   */
+  includeSteps?: boolean;
 }) {
   return {
     "@context": "https://schema.org",
@@ -657,11 +667,15 @@ export function getExerciseSchema(params: {
     exerciseType: "https://schema.org/ExerciseAction",
     equipment: params.equipment,
     muscleAction: params.muscles.join(", "),
-    step: params.instructions.map((step, index) => ({
-      "@type": "HowToStep",
-      position: index + 1,
-      text: step,
-    })),
+    ...(params.includeSteps === false
+      ? {}
+      : {
+          step: params.instructions.map((step, index) => ({
+            "@type": "HowToStep",
+            position: index + 1,
+            text: step,
+          })),
+        }),
   };
 }
 

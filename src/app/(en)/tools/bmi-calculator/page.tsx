@@ -16,6 +16,7 @@ import { SaveResultButton } from "@/components/SaveResultButton";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ReviewInviteCard } from "@/components/ReviewInviteCard";
 import { ToolReferenceContent } from "@/components/ToolReferenceContent";
+import { ToolQuickAnswer } from "@/components/ToolQuickAnswer";
 import { BMI_CALCULATOR_CONTENT } from "@/lib/content/bmi-calculator";
 // ORGANIC-GROWTH-P1-D (roadmap «جسور السلسلة»): the result→next-tool
 // chain bridge — renders inside the FIRST result container, after the
@@ -123,6 +124,8 @@ export default function BMICalculatorPage() {
               ? "احسب مؤشر كتلة الجسم (BMI) واعرف إن كان وزنك ضمن المعدل الصحي."
               : "Calculate your Body Mass Index (BMI) and check if your weight is healthy."}
           </p>
+          {/* SEO_GEO_AUDIT_2026-12 §4-3 — answer-first: the key number before the form */}
+          <ToolQuickAnswer tool="bmi-calculator" />
         </div>
 
         {/* Calculator */}

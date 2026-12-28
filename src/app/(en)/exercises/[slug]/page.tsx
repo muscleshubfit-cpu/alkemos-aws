@@ -8,7 +8,7 @@ import {
   getEquipmentHubByEquipment,
   type HubLinkMini,
 } from "@/lib/hub-collections";
-import { getHowToSchema, getBreadcrumbSchema, getReviewedWebPageSchema, jsonLd } from "@/lib/seo";
+import { getHowToSchema, getExerciseSchema, getBreadcrumbSchema, getReviewedWebPageSchema, jsonLd } from "@/lib/seo";
 import { CATEGORY_LABELS, EQUIPMENT_LABELS, LEVEL_LABELS } from "@/lib/exercises";
 import ExerciseDetailClient from "./ExerciseDetailClient";
 // 529: the smart-linking rail (equipment-bound products for THIS exercise).
@@ -181,6 +181,20 @@ export default async function Page({
       ])
     : null;
 
+  // SEO-GEO closure 2026-12-28: the Exercise entity itself (plan §2.1) —
+  // name, target muscles and equipment as an ExerciseAction node; steps
+  // live only in the HowTo node above.
+  const exerciseEntitySchema = exercise
+    ? getExerciseSchema({
+        name: exercise.nameEn,
+        description: `Exercise for ${exercise.primaryMuscles.join(", ")} with ${exercise.equipment}`,
+        muscles: exercise.primaryMuscles,
+        equipment: exercise.equipment,
+        instructions: [],
+        includeSteps: false,
+      })
+    : null;
+
   // Phase SEO-GEO-4.5 (§7.1 #6+#7): YMYL E-E-A-T — reviewedBy Person +
   // lastReviewed date on the 868-page instruction library. Additive WebPage
   // node; the HowTo node stays untouched (Google retired its rich results
@@ -221,6 +235,12 @@ export default async function Page({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(exerciseSchema) }}
+        />
+      )}
+      {exerciseEntitySchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(exerciseEntitySchema) }}
         />
       )}
       {breadcrumbSchema && (

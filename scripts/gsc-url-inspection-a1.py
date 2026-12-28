@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""GSC URL Inspection — A1 commercial surface (read-only, dispatch only).
+"""GSC URL Inspection — A1 commercial surface (read-only; dispatch + dated re-check crons).
 
 SEO-GEO-PHASE3-PREP (owner order 2026-12-28 «استخدم URL Inspection API إن
 كان متاحًا» — the A1 item of report 13 §8, pending since 2026-11-11):
@@ -25,7 +25,7 @@ READ-ONLY LAW (the gsc-connection-test v2 discipline, followed verbatim):
   - stdlib + openssl only (repo install discipline — zero drift).
 
 Quota honesty: URL Inspection API allows 2,000 calls/day and
-600 calls/min/property — this list is 60 sequential calls at 0.4s
+600 calls/min/property — this list is 68 sequential calls at 0.4s
 intervals, far inside both.
 
 Output:
@@ -125,6 +125,19 @@ A1_LIST = [
     # context — the phase-2 enriched surface, 2
     ("context-phase2", "/workout-planner"),
     ("context-phase2", "/ar/workout-planner"),
+    # context — the diet-plan uniqueness matrix (48/48 unique since
+    # 2026-12-28, 05-ROLLOUT §ب-4 asked for its post-publish inspection at
+    # +7/+14): the four owner-approved batch-0 cells + four ladder cells
+    # (one per system), both languages. A SEPARATE group so the commercial
+    # headline (P0/P1 groups) stays comparable with the 60-URL baseline.
+    ("context-diet-plan-cells", "/diet-plan/2500/balanced"),
+    ("context-diet-plan-cells", "/ar/diet-plan/2500/balanced"),
+    ("context-diet-plan-cells", "/diet-plan/2500/keto"),
+    ("context-diet-plan-cells", "/ar/diet-plan/3000/balanced"),
+    ("context-diet-plan-cells", "/diet-plan/1200/vegetarian"),
+    ("context-diet-plan-cells", "/ar/diet-plan/1800/high-protein"),
+    ("context-diet-plan-cells", "/diet-plan/2000/keto"),
+    ("context-diet-plan-cells", "/ar/diet-plan/3000/vegetarian"),
     # controls — non-commercial URLs WITH measured GSC impressions
     # (method validation: these should come back INDEXED)
     ("control-noncommercial", "/exercises/barbell-squat"),

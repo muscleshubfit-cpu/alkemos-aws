@@ -125,7 +125,17 @@ const nextConfig: NextConfig = {
       // (a Cloudflare single redirect — owner infra) or the §7-
       // protected proxy.ts — both owner decisions. Guard:
       // src/lib/__tests__/next-config-redirects.test.ts (a redirect
-      // source may never equal its destination case-insensitively). ──
+      // source may never equal its destination case-insensitively).
+      // RESOLVED 2026-12-28 (SEO-GEO closure, owner order): the fix
+      // lives at the Cloudflare edge — a `http_request_dynamic_redirect`
+      // ruleset on the zone with two CASE-SENSITIVE exact-match rules
+      // (`http.request.uri.path in {"/TOOLS" "/Tools"}` → 301 /tools,
+      // and the /ar twin). The canonical lowercase paths never match,
+      // so no loop is possible; nothing in this file redirects a case
+      // variant (the free-plan zone rejects the `matches` regex
+      // operator, hence the explicit variant list). Measured live after
+      // the rule: /TOOLS → 301 → /tools = 200, /tools = 200 with zero
+      // redirects. Rule record: docs/TECH_REFERENCE.md. ──
       // ─────────────────────────────────────────────────────────────
       // PHASE 178 (§12.42) — keyword-cannibalization consolidation
       // (owner-approved 2026-09-12). The AR blog published 7 sleep

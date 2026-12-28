@@ -18,16 +18,32 @@ import { BannerPreloads } from "@/components/hub-head-resources";
  *
  * Route group means the URL stays "/" — no redirect, no path change.
  */
-export const metadata: Metadata = {
-  alternates: {
-    canonical: "https://alkemos.com",
-    languages: {
-      en: "https://alkemos.com",
-      ar: "https://alkemos.com/ar",
-      "x-default": "https://alkemos.com",
+export async function generateMetadata(
+  _props: { children: React.ReactNode },
+  parent: Promise<Metadata>,
+): Promise<Metadata> {
+  // SEO-GEO closure 2026-12-28 (P3-19, measured live): the homepage pair
+  // declared full hreflang + og:locale on both sides but NO
+  // og:locale:alternate — Next emits that tag ONLY from
+  // openGraph.alternateLocale (never from alternates.languages). The root
+  // openGraph (src/app/metadata.ts) is inherited via `parent` and extended
+  // in place, so the branded home card/title stay single-sourced.
+  const previous = await parent;
+  return {
+    alternates: {
+      canonical: "https://alkemos.com",
+      languages: {
+        en: "https://alkemos.com",
+        ar: "https://alkemos.com/ar",
+        "x-default": "https://alkemos.com",
+      },
     },
-  },
-};
+    openGraph: {
+      ...(previous.openGraph ?? {}),
+      alternateLocale: ["ar_EG"],
+    },
+  };
+}
 
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   return (

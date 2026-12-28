@@ -1,4 +1,4 @@
-name: GSC URL Inspection A1 (read-only — dispatch only)
+name: GSC URL Inspection A1 (read-only — dispatch + dated re-checks)
 
 # =====================================================================
 # SEO-GEO-PHASE3-PREP (owner order 2026-12-28 — «استخدم URL Inspection
@@ -7,11 +7,12 @@ name: GSC URL Inspection A1 (read-only — dispatch only)
 #
 # Report 18 documented the automation as eligible from 2026-11-30 with
 # the EXISTING scope (webmasters.readonly) and the existing secret
-# (GOOGLE_SEARCH_CONSOLE_CREDENTIALS) — quota 2,000/day ≫ this run's 60
+# (GOOGLE_SEARCH_CONSOLE_CREDENTIALS) — quota 2,000/day ≫ this run's 68
 # calls. This workflow is that documented automation, following the
 # gsc-connection-test v2 discipline verbatim:
 #
-#   - workflow_dispatch ONLY — can never fire on schedule/push/PR.
+#   - workflow_dispatch + the three dated re-check crons below — never on
+#     push/PR; every fire is the identical read-only job.
 #   - READ-ONLY: scope webmasters.readonly; the only API calls are
 #     sites.list (discovery) and urlInspection.index.inspect per URL.
 #     "Request Indexing" does not exist in the API — there is no write
@@ -45,6 +46,9 @@ on:
     - cron: "0 8 4 1 *"   # Jan 4  — +7
     - cron: "0 8 11 1 *"  # Jan 11 — +14
     - cron: "0 8 25 1 *"  # Jan 25 — +28
+    # SEO-GEO closure 2026-12-28: the same three readings also cover the
+    # diet-plan matrix cells (a separate context group inside the same
+    # read-only run — 05-ROLLOUT §ب-4's post-publish inspection).
 
 concurrency:
   group: gsc-url-inspection-a1

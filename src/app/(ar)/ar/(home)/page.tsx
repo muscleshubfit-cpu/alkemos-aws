@@ -74,6 +74,9 @@ export const metadata: Metadata = {
       "تدرّب بذكاء، وتغذَّ بدقة، وتقدّم والأرقام في صفك — منصة واحدة تجمع التدريب والتغذية والتخطيط الذكي: 868+ تمرينًا، و8,162+ صنفًا غذائيًا، و8 أدوات مجانية، ومدرّب ذكاء اصطناعي.",
     siteName: "Alkemos",
     locale: "ar_EG",
+    // SEO-GEO closure 2026-12-28 (P3-19): the EN twin of the homepage —
+    // Next emits og:locale:alternate only from this field.
+    alternateLocale: ["en_US"],
     type: "website",
     url: `${SITE_URL}/ar`,
     images: [

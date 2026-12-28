@@ -11,6 +11,7 @@ import {
 } from "@/lib/authors";
 import { getArticleSchema, getOrganizationSchema } from "@/lib/seo";
 import { defaultServingPhrase } from "@/lib/foods-shared";
+import { getExerciseSchema } from "@/lib/seo";
 
 /**
  * SEO_GEO_AUDIT_2026-12 — PHASE 1 REGRESSION GATES (owner order
@@ -284,6 +285,79 @@ describe("P3 quick fixes (phase-1 scope)", () => {
     // every other serving keeps the clarifying «label (grams)» shape
     expect(defaultServingPhrase("1 medium breast", 150, "g")).toBe("1 medium breast (150g)");
     expect(defaultServingPhrase("صدر متوسط", 150, "جم")).toBe("صدر متوسط (150جم)");
+    // SEO-GEO closure 2026-12-28 (measured live on the USDA tail rows):
+    // a Latin gram label on an AR surface renders the Arabic unit —
+    // never "100g (100 جم)" and never the duplicated "100g (100g)".
+    expect(defaultServingPhrase("100g", 100, "جم")).toBe("100 جم");
+    expect(defaultServingPhrase("100 g", 100, "جم")).toBe("100 جم");
+  });
+
+  it("P3-17: the food detail serving card renders through the deduplicating helper", () => {
+    // The phase-1 fix covered the meta description and the collections
+    // grid but NOT the visible card on /foods/[slug] — the live page
+    // still printed "100g (100g)". The card must call the helper.
+    const src = readFileSync(
+      resolve(REPO, "src/app/(en)/foods/[slug]/FoodDetailClient.tsx"),
+      "utf8",
+    );
+    expect(src).toMatch(/defaultServingPhrase\(food\.defaultServingAr, food\.defaultGrams, "جم"\)/);
+    expect(src).toMatch(/defaultServingPhrase\(food\.defaultServingEn, food\.defaultGrams, "g"\)/);
+    expect(src).not.toMatch(/\$\{food\.defaultServing(En|Ar)\} \(\$\{food\.defaultGrams\}/);
+  });
+
+  it("structured data: the AR article WebPage @id is the page's own canonical URL", () => {
+    // Measured live 2026-12-28: /ar/blog/<slug> emitted
+    // mainEntityOfPage.@id = https://alkemos.com/blog/<slug> (a 404 for an
+    // AR-only article). The AR blog mirror must pass pageUrl explicitly.
+    const src = readFileSync(
+      resolve(REPO, "src/app/(ar)/ar/blog/[slug]/page.tsx"),
+      "utf8",
+    );
+    const call = src.slice(src.indexOf("getArticleSchema({"));
+    const body = call.slice(0, call.indexOf("})"));
+    expect(body).toMatch(/pageUrl:\s*og\.articleUrl/);
+  });
+
+  it("structured data: exercise pages emit the Exercise entity (plan §2.1) without duplicating steps", () => {
+    // Measured live 2026-12-28: exercise pages carried HowTo + Breadcrumb
+    // + WebPage only — the plan's Exercise entity was absent. Both mirrors
+    // now add an ExerciseAction node; the step list lives in the HowTo only.
+    const en = readFileSync(resolve(REPO, "src/app/(en)/exercises/[slug]/page.tsx"), "utf8");
+    const ar = readFileSync(resolve(REPO, "src/app/(ar)/ar/exercises/[slug]/page.tsx"), "utf8");
+    for (const src of [en, ar]) {
+      expect(src).toMatch(/getExerciseSchema\(\{/);
+      expect(src).toMatch(/includeSteps: false/);
+      expect(src).toMatch(/jsonLd\(exerciseEntitySchema\)/);
+    }
+    const node = getExerciseSchema({
+      name: "Squat",
+      description: "d",
+      muscles: ["Quads"],
+      equipment: "Barbell",
+      instructions: ["a", "b"],
+      includeSteps: false,
+    });
+    expect(node["@type"]).toBe("ExerciseAction");
+    expect(node).not.toHaveProperty("step");
+    expect(node.muscleAction).toBe("Quads");
+  });
+
+  it("structured data: the recipes index carries BreadcrumbList + ItemList like every other hub", () => {
+    const src = readFileSync(
+      resolve(REPO, "src/components/recipes/RecipesExplorer.tsx"),
+      "utf8",
+    );
+    expect(src).toMatch(/getBreadcrumbSchema\(\[/);
+    expect(src).toMatch(/getItemListSchema\(\{/);
+    // one canonical list entity: only the unfiltered first page
+    expect(src).toMatch(/!hasFilters && page === 1/);
+  });
+
+  it("structured data: both homepages declare og:locale:alternate (P3-19)", () => {
+    const en = readFileSync(resolve(REPO, "src/app/(en)/(home)/layout.tsx"), "utf8");
+    const ar = readFileSync(resolve(REPO, "src/app/(ar)/ar/(home)/page.tsx"), "utf8");
+    expect(en).toMatch(/alternateLocale: \["ar_EG"\]/);
+    expect(ar).toMatch(/alternateLocale: \["en_US"\]/);
   });
 
   it("P3-21: /.well-known/security.txt exists with a contact + expiry", () => {

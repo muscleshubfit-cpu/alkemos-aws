@@ -21,6 +21,7 @@ import { SaveResultButton } from "@/components/SaveResultButton";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ReviewInviteCard } from "@/components/ReviewInviteCard";
 import { ToolReferenceContent } from "@/components/ToolReferenceContent";
+import { ToolQuickAnswer } from "@/components/ToolQuickAnswer";
 import { MACRO_CALCULATOR_CONTENT } from "@/lib/content/macro-calculator";
 import { fireOncePerSession, trackGa4Event } from "@/lib/analytics";
 import { AffiliateStoreSuggestStrip } from "@/components/affiliate-store/AffiliateStoreSuggestStrip";
@@ -86,6 +87,8 @@ export default function MacroCalculatorPage() {
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr ? "وزّع سعراتك على بروتين وكربوهيدرات ودهون حسب نظامك الغذائي." : "Split your calories into protein, carbs, and fat."}
           </p>
+          {/* SEO_GEO_AUDIT_2026-12 §4-3 — answer-first: the key number before the form */}
+          <ToolQuickAnswer tool="macro-calculator" />
         </div>
 
         <div className="mt-10 rounded-3xl bg-[var(--tint)] p-6 md:p-8">

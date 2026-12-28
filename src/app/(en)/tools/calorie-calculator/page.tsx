@@ -22,6 +22,7 @@ import { SaveResultButton } from "@/components/SaveResultButton";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ReviewInviteCard } from "@/components/ReviewInviteCard";
 import { ToolReferenceContent } from "@/components/ToolReferenceContent";
+import { ToolQuickAnswer } from "@/components/ToolQuickAnswer";
 import { CALORIE_CALCULATOR_CONTENT } from "@/lib/content/calorie-calculator";
 import { fireOncePerSession, trackGa4Event } from "@/lib/analytics";
 import {
@@ -126,6 +127,8 @@ export default function CalorieCalculatorPage() {
               ? "احسب احتياجك اليومي من السعرات الحرارية والماكروز انطلاقًا من وزنك وطولك وعمرك ونشاطك."
               : "Calculate your daily calorie needs and macros based on your stats."}
           </p>
+          {/* SEO_GEO_AUDIT_2026-12 §4-3 — answer-first: the key number before the form */}
+          <ToolQuickAnswer tool="calorie-calculator" />
         </div>
 
         {/* Calculator */}

@@ -541,6 +541,20 @@ RULES, not the zone setting, are the source):
   dashboard change first, with this section + `docs/TECH_REFERENCE.md`
   updated in the same commit (§3.8) — a code-only cache change that
   contradicts this rule is a documentation defect.
+- **Edge redirect ruleset — case variants of the tools hub** (SEO-GEO
+  closure 2026-12-28, audit P3-18; phase `http_request_dynamic_redirect`,
+  ruleset `6fea2b18392d434f876b4391b980cdfd` v1): two CASE-SENSITIVE
+  exact-match rules — `http.request.uri.path in {"/TOOLS" "/Tools"}`
+  → 301 `https://alkemos.com/tools`, and
+  `http.request.uri.path in {"/ar/TOOLS" "/ar/Tools"}` → 301
+  `https://alkemos.com/ar/tools` (query string preserved). The canonical
+  lowercase paths never match, so a redirect loop is impossible by
+  construction (the 6e6ecd5 `next.config.ts` loop is the incident this
+  replaces). The zone's Free plan rejects the `matches` regex operator,
+  so the variants are listed explicitly; adding a variant = add it to
+  the `in` list. Not a cache rule — it runs before the cache phase and
+  touches nothing else. Rollback: delete the two rules (the paths
+  return to the origin's 404). Record: `docs/TECH_REFERENCE.md` §5.5.
 
 ### Origin lockdown — Cloudflare-only ingress (Phase 576 final closure, 2026-12-11 — date corrected 2026-12-12: git stamps are the single reference; the applying commits are 107c069d 22:34:25 and e5cf189f 23:16:35 Cairo)
 

@@ -136,6 +136,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         // from the schema entirely (honest E-E-A-T); a timestamp is
         // emitted only when a human actually reviewed. See EN mirror.
         lastReviewed: og.lastReviewedAt,
+        // SEO-GEO closure 2026-12-28 (structured-data integrity, measured
+        // live): mainEntityOfPage.@id defaulted to `${SITE_URL}/blog/${slug}`
+        // — an EN URL that 404s for an AR-only article. The WebPage node
+        // must carry the page's own canonical URL (every other AR caller
+        // already passes pageUrl; the blog mirror was the one that didn't).
+        pageUrl: og.articleUrl,
       })
     : null;
 

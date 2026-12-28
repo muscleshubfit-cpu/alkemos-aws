@@ -13,6 +13,7 @@ import {
   type RecipesQuery,
 } from "@/components/recipes/url";
 import { listRecipeSummaries } from "@/lib/recipes-server";
+import { getBreadcrumbSchema, getItemListSchema, jsonLd } from "@/lib/seo";
 import {
   CUISINE_LABELS,
   DIET_LABELS,
@@ -76,8 +77,39 @@ export async function RecipesExplorer({
         : "bg-[var(--tint)] text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--text)]"
     }`;
 
+  // SEO-GEO closure 2026-12-28 (structured-data parity, measured live):
+  // /recipes and /ar/recipes were the only listing hubs without
+  // BreadcrumbList + ItemList (the taxonomy hubs and /compare already
+  // carry both). The ItemList mirrors the VISIBLE first page of the
+  // unfiltered index only — filtered or paginated URLs never emit a
+  // list schema of their own (one canonical list page, one list entity).
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: isAr ? "الرئيسية" : "Home", url: isAr ? "/ar" : "/" },
+    { name: isAr ? "الوصفات الصحية" : "Healthy Recipes", url: base },
+  ]);
+  const isCanonicalListPage = !hasFilters && page === 1;
+  const itemListSchema = isCanonicalListPage
+    ? getItemListSchema({
+        name: isAr ? "الوصفات الصحية — Alkemos" : "Healthy Recipes — Alkemos",
+        description: isAr
+          ? "وصفات صحية بمكونات موزونة بالجرام وقيم غذائية لكل حصة."
+          : "Healthy recipes with ingredients weighed in grams and per-serving nutrition.",
+        items: items.map((r) => ({ name: r.title, url: `${base}/${r.slug}` })),
+      })
+    : null;
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
+      />
+      {itemListSchema && items.length > 0 ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(itemListSchema) }}
+        />
+      ) : null}
       <SiteHeader variant="landing" />
 
       <main className="mx-auto max-w-6xl px-4 py-12 md:py-16">

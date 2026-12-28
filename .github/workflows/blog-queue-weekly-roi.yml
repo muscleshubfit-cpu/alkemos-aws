@@ -56,6 +56,11 @@ name: Blog queue weekly ROI reading (M2-5)
 on:
   schedule:
     - cron: "10 7 * * 6" # Saturdays 07:10 UTC — after the Monday EN 17:00 UTC slot, before the next Monday AR 05:00 UTC (BIWEEKLY CADENCE 2026-12-28)
+    # SEO-GEO closure 2026-12-28 (owner date 2027-01-15 — the M2-5 window
+    # close): a dated fire at 07:10 UTC on Jan 15 so the criterion verdict
+    # is read ON its closing day, not only at the next Saturday slot. The
+    # date-specific cron repeats annually (a harmless extra census).
+    - cron: "10 7 15 1 *" # Jan 15 — the 4-week window-close reading
   workflow_dispatch:
 
 concurrency:

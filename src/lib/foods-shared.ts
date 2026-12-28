@@ -101,12 +101,16 @@ export function defaultServingPhrase(
   grams: number,
   unit: "g" | "جم",
 ): string {
-  const same =
-    servingLabel === `${grams}g` ||
-    servingLabel === `${grams} g` ||
-    servingLabel === `${grams} جم` ||
-    servingLabel === `${grams} جرام`;
-  if (same) return servingLabel;
+  const latinGramOnly =
+    servingLabel === `${grams}g` || servingLabel === `${grams} g`;
+  const arabicGramOnly =
+    servingLabel === `${grams} جم` || servingLabel === `${grams} جرام`;
+  if (arabicGramOnly) return servingLabel;
+  // SEO-GEO closure 2026-12-28 (P3-17, measured live): the EN label is
+  // returned verbatim; an AR surface whose stored label is the Latin
+  // gram form ("100g" — the USDA tail rows) gets the Arabic unit so no
+  // Latin "g" leaks onto an Arabic page.
+  if (latinGramOnly) return unit === "جم" ? `${grams} ${unit}` : servingLabel;
   return `${servingLabel} (${grams}${unit})`;
 }
 

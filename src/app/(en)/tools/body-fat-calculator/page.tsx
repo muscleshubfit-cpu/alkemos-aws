@@ -16,6 +16,7 @@ import { SaveResultButton } from "@/components/SaveResultButton";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ReviewInviteCard } from "@/components/ReviewInviteCard";
 import { ToolReferenceContent } from "@/components/ToolReferenceContent";
+import { ToolQuickAnswer } from "@/components/ToolQuickAnswer";
 import { BODY_FAT_CALCULATOR_CONTENT } from "@/lib/content/body-fat-calculator";
 // ORGANIC-GROWTH-P1-D (roadmap «جسور السلسلة»): the result→macro/coaching
 // chain bridge — renders inside the FIRST result container, after the
@@ -132,6 +133,8 @@ export default function BodyFatCalculatorPage() {
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr ? "احسب نسبة الدهون في جسمك بطريقة البحرية الأمريكية." : "Calculate your body fat percentage using the Navy Method."}
           </p>
+          {/* SEO_GEO_AUDIT_2026-12 §4-3 — answer-first: the key number before the form */}
+          <ToolQuickAnswer tool="body-fat-calculator" />
         </div>
 
         <div className="mt-10 rounded-3xl bg-[var(--tint)] p-6 md:p-8">

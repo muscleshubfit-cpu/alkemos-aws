@@ -16,6 +16,7 @@ import { ToolArticleLinks } from "@/components/ToolArticleLinks";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ReviewInviteCard } from "@/components/ReviewInviteCard";
 import { ToolReferenceContent } from "@/components/ToolReferenceContent";
+import { ToolQuickAnswer } from "@/components/ToolQuickAnswer";
 import { WATER_TRACKER_CONTENT } from "@/lib/content/water-tracker";
 import { LeadCaptureCard } from "@/components/LeadCaptureCard";
 import { fireOncePerSession, trackGa4Event } from "@/lib/analytics";
@@ -296,6 +297,8 @@ export default function WaterTrackerPage() {
               ? "حدّد هدفك اليومي وسجّل أكوابك — يُحفظ سجلك محليًا على جهازك."
               : "Set your daily goal and log your cups. Your log is stored locally on your device."}
           </p>
+          {/* SEO_GEO_AUDIT_2026-12 §4-3 — answer-first: the key number before the form */}
+          <ToolQuickAnswer tool="water-tracker" />
         </div>
 
         {/* Progress ring */}

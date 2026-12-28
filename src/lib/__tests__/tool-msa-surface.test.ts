@@ -53,6 +53,9 @@ const TOOL_SURFACE_FILES = [
   "src/components/SaveResultButton.tsx",
   "src/components/ShareButtons.tsx",
   "src/components/ToolReferenceContent.tsx",
+  // SEO-GEO closure 2026-12-28 (audit §4-3 answer-first): the quick-answer
+  // line prints on every calculator page — same surface, same MSA law.
+  "src/lib/tool-quick-answer.ts",
   // Report 15 §5-B1 (owner order 2026-11-12): the guide strip + its pair
   // data render on every tool page — same surface, same MSA law.
   "src/components/ToolArticleLinks.tsx",
