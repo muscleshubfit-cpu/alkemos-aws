@@ -19,7 +19,7 @@ Stage Summary:
 - أُغلقت فجوتا توثيق (§6 التقرير المؤرشف) وحارس (llms-official-profiles.test.ts ‏15/15).
 - أرقام A1 مطابقة 100% للخام؛ تناقض الأجهزة بGSC وُثّق ولم يُغيّر رقم (الخام غير ملتزم).
 - توصية الوقفة جاهزة بآلية محددة (تعطيل الخطتين من الواجهة) بانتظار موافقة المالك — النشر لم يتوقف ولم يتغير جدوله.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة ad32c4e على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = ad32c4e مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: SEO-GEO-LINKEDIN-COMPANY-2026-12-28
