@@ -12,7 +12,7 @@ Work Log:
 
 Stage Summary:
 - صفحة شركة LinkedIn حية وموثقة بالإنتاج عبر sameAs + llms بكل الأسطح الأربعة مع تثبيت الاختبار — أول بند من D-5 منفذ — البطارية كاملة والبناء مثبت على المخرجات.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة fdb9106 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = fdb9106 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SEO-GEO-PHASE3-PREP-2026-12-28
 Agent: Main (Z User)
