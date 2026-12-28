@@ -315,7 +315,9 @@ async function treatInsert(e: Entry) {
     is_published: true,
     published_at: new Date().toISOString(),
     reading_time: Math.max(1, Math.ceil(words / 200)),
-    author: r.author || "Ahmed Zake",
+    // SEO_GEO_AUDIT_2026-12 (owner order 2026-12-28): the institutional
+    // identity is the default stamp — never the founder by name.
+    author: r.author || "Alkemos Team",
     // 0097 law: agent-created articles publish in the HONEST pending-review
     // state; the owner approves from Admin▸Blog (D-6) — never automatic.
     review_status: "pending",

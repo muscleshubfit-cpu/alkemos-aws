@@ -1203,9 +1203,13 @@ async function materializeArticleDraft(r: {
     featured_image: r.featured_image || "",
     cover_alt: r.cover_alt || "",
     reading_time: Math.max(1, Math.round(words / 200)),
-    // Phase SEO-GEO-4.1 (2026-09-08): author = Ahmed Zake (human founder),
-    // not the brand "Alkemos". See p5-publish route for the full rationale.
-    author: "Ahmed Zake",
+    // SEO_GEO_AUDIT_2026-12 + owner order 2026-12-28 (the editorial
+    // identity change): new articles are stamped with the INSTITUTIONAL
+    // "Alkemos Team" identity — the auto-attribution of every article to
+    // the founder by name (Phase SEO-GEO-4.1's "Ahmed Zake" stamp, the
+    // single-voice auto-published pattern) is RETIRED. The founder keeps
+    // his identity on his profile page, About, and Organization.founder.
+    author: "Alkemos Team",
     is_published: false, // NEVER auto-publish — coach reviews first
     published_at: null,
     created_at: now,

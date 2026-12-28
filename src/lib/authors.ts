@@ -217,22 +217,27 @@ export function getAuthorBySlug(slug: string): AuthorProfile | null {
 export function resolveAuthor(dbAuthor: string | null | undefined): AuthorProfile {
   if (!dbAuthor) return ALKEMOS_TEAM;
   const normalized = dbAuthor.trim().toLowerCase();
-  // The founder is attributed ONLY by his explicit slug/name.
-  if (
-    normalized === "ahmed-zake" ||
-    normalized === "ahmed zake"
-  ) {
+  // The founder is attributed ONLY by his explicit SLUG ('ahmed-zake') —
+  // the deliberate marker for genuinely founder-written content. The
+  // prose form 'Ahmed Zake' is NOT that marker: it is the value the
+  // automated pipeline stamped on every article from 2026-09-08 to
+  // 2026-12-28 (Phase SEO-GEO-4.1 — all 165 published rows carry it),
+  // i.e. the exact auto-attribution class the owner order retired; it
+  // resolves to the institutional team like every other stamped value.
+  if (normalized === "ahmed-zake") {
     return AHMED_ZAKE;
   }
   // Institutional identity — explicit or as the default for every other
-  // historical value ('alkemos', 'musclehub', 'musclehubeg', empty…).
+  // value ('alkemos', 'musclehub', 'musclehubeg', 'Ahmed Zake' auto-stamp…).
   if (normalized === "alkemos-team" || normalized === "alkemos team") {
     return ALKEMOS_TEAM;
   }
-  // Try a direct slug match (case-insensitive)
-  const direct = AUTHORS.find(
-    (a) => a.slug.toLowerCase() === normalized.replace(/\s+/g, "-"),
-  );
+  // Try a direct slug match (case-insensitive) — only for actual slug
+  // inputs (no spaces): converting the prose "Ahmed Zake" to a slug and
+  // matching him would resurrect the retired auto-stamp class.
+  const direct = normalized.includes(" ")
+    ? undefined
+    : AUTHORS.find((a) => a.slug.toLowerCase() === normalized);
   return direct ?? ALKEMOS_TEAM;
 }
 

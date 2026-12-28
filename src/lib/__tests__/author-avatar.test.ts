@@ -93,18 +93,21 @@ describe("Owner follow-up item 3 — founder photo on every author card", () => 
     expect(src).toContain("bylineName.charAt(0)");
   });
 
-  it("every historical DB author value resolves to a profile that carries an avatar (founder photo or team logo — never the letter)", () => {
-    // explicit founder values → HIS profile (real photo)
-    for (const founderValue of ["Ahmed Zake", "ahmed-zake"]) {
-      expect(resolveAuthor(founderValue).avatarUrl).toBe(AVATAR_URL);
-    }
-    // every other historical value (incl. null/undefined/unknown) → the
-    // institutional team profile — owner order 2026-12-28
+  it("every historical DB author value resolves to a profile that carries an avatar (team logo for stamps, founder photo for the explicit slug)", () => {
+    // the founder's explicit SLUG is the ONLY founder-attribution marker
+    // (genuinely founder-written content) — real photo
+    expect(resolveAuthor("ahmed-zake").avatarUrl).toBe(AVATAR_URL);
+    // every stamped value — INCLUDING the prose 'Ahmed Zake' (the
+    // pipeline's 2026-09-08→12-28 auto-stamp on all 165 published rows,
+    // the exact auto-attribution class the owner order retired) —
+    // resolves to the institutional team profile
     for (const teamValue of [
+      "Alkemos Team",
       "Alkemos",
       "alkemos",
       "MuscleHub",
       "MuscleHubEG",
+      "Ahmed Zake",
       "alkemos-team",
       null,
       undefined,

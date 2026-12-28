@@ -269,8 +269,9 @@ describe("article-treatment batches — the permanent editorial battery", () => 
               }
               expect(r.language).toBe(e.language);
               expect(r.slug).toBe(e.slug);
-              // author law: real human name (SEO-GEO-4.1)
-              expect(r.author).toBe("Ahmed Zake");
+              // author law (owner order 2026-12-28): the institutional
+              // identity is the stamp — the founder name is retired
+              expect(r.author).toBe("Alkemos Team");
               // featured image: a real vetted pool photo (pexels)
               expect(String(r.featured_image)).toMatch(
                 /^https:\/\/images\.pexels\.com\/photos\/\d+\//,

@@ -171,12 +171,31 @@ describe("THE EDITORIAL IDENTITY — Alkemos Team (owner order 2026-12-28)", () 
     expect(AUTHORS).toContain(AHMED_ZAKE);
   });
 
-  it("historical DB values resolve to the TEAM — the founder is attributed ONLY by his explicit name/slug", () => {
-    for (const v of ["Alkemos", "alkemos", "MuscleHub", "MuscleHubEG", "", null, undefined]) {
+  it("historical DB values resolve to the TEAM — including the pipeline's 'Ahmed Zake' auto-stamp (all 165 published rows); the founder is attributed ONLY by his explicit slug", () => {
+    for (const v of [
+      "Alkemos",
+      "alkemos",
+      "MuscleHub",
+      "MuscleHubEG",
+      "Ahmed Zake", // the 2026-09-08→12-28 pipeline auto-stamp class
+      "Alkemos Team",
+      "",
+      null,
+      undefined,
+    ]) {
       expect(resolveAuthor(v as string | null | undefined).slug).toBe("alkemos-team");
     }
-    expect(resolveAuthor("Ahmed Zake").slug).toBe("ahmed-zake");
+    // the ONLY founder-attribution marker: the explicit slug
     expect(resolveAuthor("ahmed-zake").slug).toBe("ahmed-zake");
+  });
+
+  it("the article pipeline stamps the INSTITUTIONAL identity on new drafts (the founder stamp is retired)", () => {
+    const processors = read("src/lib/ai-job-processors.ts");
+    expect(processors).toContain('author: "Alkemos Team",');
+    expect(processors).not.toContain('author: "Ahmed Zake",');
+    const treatment = read("scripts/blog-runner/article-treatment.mts");
+    expect(treatment).toContain('r.author || "Alkemos Team"');
+    expect(treatment).not.toContain('r.author || "Ahmed Zake"');
   });
 
   it("the team renders an Organization schema node — never a fabricated Person", () => {
