@@ -50,7 +50,23 @@ export async function generateMetadata({
   // (transliterated movements per law 176 — سكوات/كيرل/بنش برس… — plus
   // translated equipment/positions) and muscles render through
   // MUSCLE_LABELS — zero Latin inside the Arabic meta description.
-  const title = `${exercise.nameAr} — طريقة الأداء الصحيحة والخطوات`;
+  // SEO_GEO_AUDIT_2026-12 §P1-4 (owner order 2026-12-28): the AR display
+  // budget is ~50 rendered chars (the audit measured SERP cutting Arabic
+  // shorter than English) and the /ar layout appends " — Alkemos" (10
+  // chars), so the page-level title must keep name+descriptor ≤40. The
+  // old descriptor " — طريقة الأداء الصحيحة والخطوات" (32 chars) alone
+  // blew the budget on every page; it is now " — الأداء الصحيح"
+  // (16 chars), and names that still do not fit fall back to the bare
+  // name (the query-relevant part). Measured on the real 868-name
+  // library: rendered titles over 50 drop 847/868 → 24/868 (570 keep
+  // the descriptor, 298 bare-name fallback, 0 exceed 75) — the honest
+  // residual is bare names that are themselves +brand longer than 50
+  // and cannot be shortened without editing the exercise's own Arabic
+  // name.
+  const title =
+    `${exercise.nameAr} — الأداء الصحيح`.length + 10 <= 50
+      ? `${exercise.nameAr} — الأداء الصحيح`
+      : exercise.nameAr;
   const description = `تعلّم كيف تؤدي تمرين ${exercise.nameAr} بأداء صحيح. العضلات المستهدفة: ${exercise.primaryMuscles.map((m) => MUSCLE_LABELS[m]?.ar ?? m).join("، ")}. المعدات: ${EQUIPMENT_LABELS[exercise.equipment].ar}. المستوى: ${LEVEL_LABELS[exercise.level].ar}.`;
   const url = `${SITE_URL}/ar/exercises/${exercise.slug}`;
 
@@ -116,6 +132,14 @@ export async function generateStaticParams() {
   // SSG parity with /exercises/[slug]: pre-build all 868 Arabic pages.
   return EXERCISES.map((ex) => ({ slug: ex.slug }));
 }
+
+// SEO_GEO_AUDIT_2026-12 §P0-2 (vercel/next.js#97000 — the full law
+// comment lives on the (en)/exercises/[slug] route): this route's full
+// slug set is compile-time data enumerated by generateStaticParams, so
+// the dynamicParams fallback is CLOSED — an unknown slug now gets the
+// prerendered full-HTML 404 instead of the empty RSC-only shell (zero
+// valid slug is lost).
+export const dynamicParams = false;
 
 export default async function Page({
   params,

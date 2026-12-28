@@ -65,7 +65,7 @@ export default async function AppGroupRootLayout({
   // (the documented default — no browser-language sniffing anywhere).
   const lang = normalizeLang((await cookies()).get(LANG_COOKIE)?.value);
   return (
-    <RootShell lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} showAds={false}>
+    <RootShell lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       {children}
     </RootShell>
   );

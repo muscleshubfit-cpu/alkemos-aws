@@ -20,7 +20,9 @@ const SITE_URL = "https://alkemos.com";
  * removed — it leaked the homepage signals onto every /ar/* child).
  */
 export const metadata: Metadata = {
-  title: "مكتبة التمارين",
+  // SEO_GEO_AUDIT_2026-12 §P3-16: العنوان المعروض كان 24 حرفًا (أدنى من
+  // أرضية 25) — أُضيف الواصف المفتاحي (بالصور والشرح) بلا رقم يتقادم.
+  title: "مكتبة التمارين بالصور والشرح",
   description:
     "مكتبة 868+ تمرين بالصور والشرح ثنائي اللغة ومستويات الصعوبة — عضلات، أجهزة، وتمارين منزلية على Alkemos.",
   alternates: {
@@ -38,7 +40,7 @@ export const metadata: Metadata = {
   // gap documented on the memberships/coaching layouts. Pins the AR
   // exercises card (og-exercises-ar.png) — the mirror of the EN block.
   openGraph: {
-    title: "مكتبة التمارين | Alkemos",
+    title: "مكتبة التمارين بالصور والشرح | Alkemos",
     description:
       "مكتبة 868+ تمرين بالصور والشرح ومستويات الصعوبة — عضلات، أجهزة، وتمارين منزلية.",
     type: "website",

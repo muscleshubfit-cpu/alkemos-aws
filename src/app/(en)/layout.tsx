@@ -21,7 +21,7 @@ export { metadata, viewport };
  */
 export default function EnglishRootLayout({ children }: { children: ReactNode }) {
   return (
-    <RootShell lang="en" dir="ltr" showAds>
+    <RootShell lang="en" dir="ltr">
       {children}
     </RootShell>
   );

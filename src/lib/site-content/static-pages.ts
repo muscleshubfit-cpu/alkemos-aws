@@ -73,10 +73,10 @@ export const STATIC_PAGE_DEFAULTS: Record<
           ],
         },
         {
-          heading: "المؤسس: أحمد زكي",
+          heading: "المؤسس: أحمد زكي وفريق Alkemos",
           paragraphs: [
             "أحمد زكي مؤسس Alkemos، ومدرب لياقة وتغذية بخبرة تدريبية تناهز عشرين عامًا، نحو عشر سنوات منها في تدريب العملاء أونلاين. بنى المنصة ليقرّب المسافة بين دقة الخطط المحسوبة وإشراف المدرب الحقيقي، ويسدّ الفجوة بين تطبيقات اللياقة العامة والمدرب الشخصي مرتفع التكلفة.",
-            "يشرف أحمد شخصيًا على المحتوى المنشور: من مكتبة الـ{exercises} تمرينًا، إلى قاعدة الـ{foods} صنف غذائي بالقيم الغذائية، إلى مقالات المدونة — يمرّ كل محتوى على مراجعة للدقة قبل النشر. هكذا تعمل المنصة: قدرات الذكاء الاصطناعي، مع إشراف بشري، ومحتوى مبني على الأدلة.",
+            "يشرف أحمد على توجه المنصة ومعايير المحتوى، ويقوم على إنتاج المحتوى المنشور والمحافظة عليه فريق تحرير Alkemos: المكتبات المرجعية (مكتبة التمارين، قاعدة الأطعمة، الوصفات) تُحرّر تحريريًا ويُعاد التحقق منها دوريًا، ومقالات المدونة تُنشأ بمساعدة الذكاء الاصطناعي وتُنشر مباشرة ثم تخضع لمراجعة وتصحيح مستمرين — وكل مقال يعرض حالة مراجعته وتواريخها بصراحة على صفحته. هكذا تعمل المنصة: قدرات الذكاء الاصطناعي، مع إشراف بشري، ومحتوى مبني على الأدلة.",
           ],
         },
         {
@@ -128,10 +128,10 @@ export const STATIC_PAGE_DEFAULTS: Record<
           ],
         },
         {
-          heading: "Founder: Ahmed Zake",
+          heading: "Founder: Ahmed Zake & the Alkemos Team",
           paragraphs: [
             "Ahmed Zake is the founder of Alkemos and a fitness and nutrition coach with about twenty years of training experience, around ten of them coaching clients online. He built the platform to close the gap between generic fitness apps and expensive 1-on-1 coaching — combining computed precision with real accountability.",
-            "Ahmed personally oversees the published content: from the {exercises}-exercise library, to the {foods}-food nutrition database, to the blog — every piece goes through his review for accuracy before publication. That is how the platform works: AI capabilities, human oversight, evidence-based content.",
+            "Ahmed sets the platform's editorial direction and content standards; the Alkemos Team produces and maintains the published content: the reference libraries (the exercise library, the food database, the recipes) are editorially curated and periodically re-verified, and blog articles are AI-assisted, published immediately, then continuously reviewed and corrected — every article displays its own review status and dates on its page. That is how the platform works: AI capabilities, human oversight, evidence-based content.",
           ],
         },
         {

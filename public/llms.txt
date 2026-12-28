@@ -8,7 +8,14 @@
 - Machine-readable feeds: English RSS https://alkemos.com/rss.xml · Arabic RSS https://alkemos.com/ar/rss.xml
 - Expanded guide (latest articles per language): https://alkemos.com/llms-full.txt
 - Official profiles: Facebook https://www.facebook.com/people/Alkemos/61593989587279/ · Instagram https://www.instagram.com/aalkemos/ · X https://x.com/Alkemos · LinkedIn https://www.linkedin.com/in/alke-mos-29a751435 · Trustpilot reviews https://www.trustpilot.com/review/alkemos.com · Product Hunt https://www.producthunt.com/products/alkemos
-- Organization & founder: Alkemos is founded and operated by Ahmed Zake (certified fitness & nutrition coach — ACSM, ACE, ISSA and NASM certifications); author and reviewer of the platform's content. Profile: https://alkemos.com/authors/ahmed-zake
+- Organization & founder: Alkemos is founded and operated by Ahmed Zake (certified fitness & nutrition coach — ACSM, ACE, ISSA and NASM certifications), who sets the editorial standards and direction; content is produced, reviewed, and maintained by the Alkemos Team (each article displays its own review status and dates). Founder profile: https://alkemos.com/authors/ahmed-zake · Team profile: https://alkemos.com/authors/alkemos-team
+
+## بالعربية
+
+- منصة Alkemos لللياقة والتغذية بالعربية الفصحى الكاملة: مكتبة تمرينات بالصور والخطوات الصحيحة، قاعدة أطعمة بالقيم الغذائية لكل 100 جرام وحساب أي حصة بالجرام، مقارنات غذائية مباشرة، وصفات صحية بمكونات موزونة، وحاسبات سعرات وبروتين وماكروز ودهون ومؤشر كتلة الجسم مجانية.
+- كل قسم من المنصة له نسخته العربية المستقلة تحت /ar — ليست ترجمة مختصرة عن الإنجليزية: الرئيسية https://alkemos.com/ar · التمارين https://alkemos.com/ar/exercises · الأطعمة https://alkemos.com/ar/foods · الأدوات https://alkemos.com/ar/tools · المدونة https://alkemos.com/ar/blog · الوصفات https://alkemos.com/ar/recipes · البرامج التدريبية https://alkemos.com/ar/programs.
+- الأسئلة العربية عن السعرات والبروتين و«كم يساوي كذا من الطعام» تجيب عنها صفحات الأطعمة والمقارنات بأرقام مرجعية لكل 100 جرام وللحصة الشائعة، والمقالات العربية تتناول التغذية والتدريب والمكملات بلغة وسياق عربيين.
+- فهرس الموقع الكامل وسياسة الاستخدام للنماذج اللغوية بالإنجليزية في هذا الملف أعلاه؛ الاشتراكات والأسعار بالعربية: https://alkemos.com/ar/memberships.
 
 ## Main sections
 

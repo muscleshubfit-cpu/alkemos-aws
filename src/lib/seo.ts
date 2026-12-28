@@ -12,7 +12,9 @@
  *   - FAQPage (⚠️ DEPRECATED — Google retired rich results May 2026)
  *   - BreadcrumbList (for navigation)
  *   - HowTo (⚠️ DEPRECATED — Google retired rich results Sept 2023)
- *   - Article (for blog posts — with author Person + reviewedBy)
+ *   - Article (for blog posts — with author + reviewedBy schema nodes:
+ *     the institutional Alkemos Team Organization by default, owner
+ *     order 2026-12-28; founder Person only when explicitly authored)
  *   - SoftwareApplication (for EVO AI coach)
  *   - ExerciseAction (for exercise detail pages)
  *   - ItemList (for list pages)
@@ -22,7 +24,7 @@
  * Reference: docs/SEO-GEO-MASTER-PLAN.md §6 (content strategy)
  */
 
-import { AHMED_ZAKE, getPersonSchema, type AuthorProfile } from "./authors";
+import { AHMED_ZAKE, ALKEMOS_TEAM, getPersonSchema, getAuthorSchemaNode, type AuthorProfile } from "./authors";
 import { SOCIAL_PROFILE_URLS } from "./social";
 
 const SITE_URL = "https://alkemos.com";
@@ -411,17 +413,24 @@ export function getHowToSchema(params: {
  * Article schema — for blog posts.
  *
  * Phase SEO-GEO-2 (2026-09-08): added `author` as a Person (was Organization
- * before — a weaker E-E-A-T signal). Added `reviewedBy` Person (Ahmed Zake)
- * to satisfy Google's Quality Rater Guidelines for YMYL-adjacent health &
- * fitness content. The author + reviewer Persons both carry `@id` URLs so
- * multiple references on the same page collapse into one Knowledge Graph
- * entity.
+ * before — a weaker E-E-A-T signal). Added `reviewedBy` to satisfy
+ * Google's Quality Rater Guidelines for YMYL-adjacent health & fitness
+ * content. The author + reviewer nodes both carry `@id` URLs so multiple
+ * references on the same page collapse into one Knowledge Graph entity.
+ *
+ * SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28 (the editorial identity
+ * change): the DEFAULT author and reviewer are now the INSTITUTIONAL
+ * "Alkemos Team" — an Organization node (getAuthorSchemaNode), the
+ * unified identity articles publish under; the founder (Ahmed Zake) is
+ * schema-attached ONLY when a caller explicitly passes his profile
+ * (genuinely founder-authored content), and he remains
+ * Organization.founder everywhere (his real identity preserved).
  *
  * The `authorProfile` parameter is optional for backward compatibility —
- * if not passed, the schema falls back to the Ahmed Zake Person (the
- * platform's canonical author). Pages should pass the resolved author
- * (from `resolveAuthor(post.author)`) so the schema matches the byline
- * shown in the UI.
+ * if not passed, the schema falls back to the Alkemos Team Organization
+ * (the platform's canonical institutional author). Pages should pass the
+ * resolved author (from `resolveAuthor(post.author)`) so the schema
+ * matches the byline shown in the UI.
  *
  * Phase SEO-GEO-4 (2026-09-08): added `lastReviewed` field — Google's QRG
  * (Sept 2025) treats this as a strong E-E-A-T signal for YMYL-adjacent
@@ -480,9 +489,16 @@ export function getArticleSchema(params: {
    */
   pageUrl?: string;
 }) {
-  const profile = params.authorProfile ?? AHMED_ZAKE;
-  const authorPerson = getPersonSchema(profile);
-  const reviewerPerson = getPersonSchema(AHMED_ZAKE);
+  // SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28 (the editorial
+  // identity change): the unified author/reviewer identity is the
+  // INSTITUTIONAL Alkemos Team — schema-honest Organization nodes, not
+  // auto-attribution to the founder by name. Callers that explicitly
+  // pass a founder-authored profile keep it; `reviewedBy` follows the
+  // same institutional identity, and the HONEST REVIEW LAW (0097)
+  // gating below is untouched: no real review record → no review claim.
+  const profile = params.authorProfile ?? ALKEMOS_TEAM;
+  const authorPerson = getAuthorSchemaNode(profile);
+  const reviewerPerson = getAuthorSchemaNode(ALKEMOS_TEAM);
   const dateModified = params.dateModified || params.datePublished;
   const realReview = params.lastReviewed === undefined ? dateModified : params.lastReviewed;
   return {
@@ -587,9 +603,10 @@ export const CONTENT_LAST_REVIEWED = "2026-09-28";
  * every property strictly schema.org-valid (no validator warnings) with
  * zero risk to the existing nutrition / HowTo nodes on ~19K pages.
  *
- * `reviewedBy` resolves to the shared Ahmed Zake Person (@id-stable, so it
- * collapses into the same Knowledge Graph entity already referenced by
- * Article.author / Organization.founder).
+ * `reviewedBy` resolves to the shared Alkemos Team Organization (@id-stable,
+ * so it collapses into the same Knowledge Graph entity Article.author
+ * references; the founder keeps Organization.founder — owner order
+ * 2026-12-28).
  */
 export function getReviewedWebPageSchema(params: {
   url: string;
@@ -612,7 +629,12 @@ export function getReviewedWebPageSchema(params: {
     // the exact previous output.
     ...(params.inLanguage ? { inLanguage: params.inLanguage } : {}),
     lastReviewed: params.lastReviewed ?? CONTENT_LAST_REVIEWED,
-    reviewedBy: getPersonSchema(AHMED_ZAKE),
+    // SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28: the reviewer on
+    // these YMYL surfaces is the institutional Alkemos Team
+    // (Organization node) — the same unified identity Article schema
+    // uses; the founder keeps his real identity on the About page and
+    // as Organization.founder, not auto-attached to every surface.
+    reviewedBy: getAuthorSchemaNode(ALKEMOS_TEAM),
   };
 }
 

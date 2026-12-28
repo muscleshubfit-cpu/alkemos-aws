@@ -12,7 +12,15 @@ import { WebMcpTools } from "@/components/webmcp-tools";
 import { getOrganizationSchema, getWebSiteSchema, jsonLd } from "@/lib/seo";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "";
-const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "";
+/* SEO_GEO_AUDIT_2026-12 §P0-3 (owner order 2026-12-28 — the AdSense
+ * settlement): the adsbygoogle.js loader NO LONGER ships from this shell.
+ * It used to load on every (en)/(ar) public page (~211KB uncompressed
+ * measured live — a third of the page's JS) while the only legitimate ad
+ * surface is the blog article. The loader now renders ONLY from the blog
+ * article template — src/components/AdSenseArticleLoader.tsx (which
+ * carries its own ADSENSE_CLIENT env read) — which by construction also
+ * excludes every commercial landing / checkout / membership surface from
+ * ads. */
 
 /* Phase 136 (PSI variance fix, 2026-09-07) — next/font migration.
  * BEFORE: 13 @fontsource weight CSS imports (Inter 400-800, Cairo 400-800,
@@ -139,12 +147,10 @@ const cairo = Cairo({
 export default function RootShell({
   lang,
   dir,
-  showAds,
   children,
 }: Readonly<{
   lang: "en" | "ar";
   dir: "ltr" | "rtl";
-  showAds: boolean;
   children: React.ReactNode;
 }>) {
   // §12.40 (P2-14): locale-aware entity schemas — see the note above the
@@ -366,79 +372,15 @@ export default function RootShell({
             @vercel/analytics + re-mount <Analytics /> — only meaningful if
             hosting ever returns to Vercel. */}
 
-        {/* Google AdSense — only loaded when NEXT_PUBLIC_ADSENSE_CLIENT env
-            var is set. Avoids loading AdSense on local dev or when the
-            publisher hasn't been approved yet.
-            Phase 136: moved from <head> to BODY-END. The loader is async so
-            it never blocks parsing either way, but at body-end its ~240KB
-            download (+~510ms of third-party main-thread work observed in
-            Lighthouse while ads are under review and not even serving)
-            starts AFTER the critical path — CSS, fonts, LCP image and the
-            hydration chunks — instead of competing with them during the
-            LCP window on slow mobile networks. The tag is still
-            server-rendered in the initial HTML (the AdSense site review
-            sees the code — do NOT make this client-side-only), and the
-            AdSenseAd components queue their pushes in
-            window.adsbygoogle, which the loader drains when it arrives.
-            PHASE 139 (deep speed audit): route-scoped via the SHARED
-            ad-free law (src/lib/ads-routes.ts) — the loader no longer
-            ships ~220KB of third-party JS to /admin, /coach, /dashboard,
-            /checkout, /auth and the other authenticated surfaces where
-            ads are policy-forbidden anyway (AdSenseAd slots there render
-            null). Public content pages keep the tag for the site review. */}
-        {showAds && ADSENSE_CLIENT && (
-          <>
-            {/* PHASE 180 (CWV) — AdSense loader fetch DEFERRED to first
-             * user interaction or browser idle (2.5s cap), whichever comes
-             * first. WHY: adsbygoogle.js (56KB) + show_ads_impl (~163KB,
-             * loaded by it) + gtag.js (171KB) ≈ 390KB of third-party JS
-             * was fetched during the LCP window on every public page —
-             * a third of the page's total weight — and show_ads_impl
-             * produced 130-190ms long tasks 7-10s into the load (Lighthouse
-             * long-tasks audit), hurting BOTH LCP (bandwidth contention on
-             * 3G/4G) and INP. HOW: the script tag stays SERVER-RENDERED in
-             * the initial HTML (site-review crawler still pattern-matches
-             * the full adsbygoogle.js URL) but carries data-src instead of
-             * src; the tiny activator below swaps in the real src on
-             * pointerdown/keydown/scroll or requestIdleCallback. The
-             * AdSenseAd components keep queueing their pushes in
-             * window.adsbygoogle exactly as before — the queue is drained
-             * whenever the loader arrives. AdSense below-fold slots lose
-             * at most ~1-2s of unfilled time (they only count as viewable
-             * when scrolled into view anyway). Absolute 6s safety net so
-             * ads NEVER starve on browsers without rIC / background tabs. */}
-            <script
-              async
-              data-src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-              crossOrigin="anonymous"
-              id="adsense-loader"
-            />
-            <script
-              id="adsense-activator"
-              dangerouslySetInnerHTML={{
-                __html: `(function(){
-  var el = document.getElementById('adsense-loader');
-  if (!el) return;
-  var done = false;
-  function activate(){
-    if (done) return; done = true;
-    var s = el.getAttribute('data-src');
-    if (s) { el.setAttribute('src', s); el.removeAttribute('data-src'); }
-  }
-  ['pointerdown','keydown','touchstart','wheel','scroll'].forEach(function(ev){
-    window.addEventListener(ev, activate, {once:true, passive:true});
-  });
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(activate, {timeout: 2500});
-  } else {
-    setTimeout(activate, 2500);
-  }
-  setTimeout(activate, 6000);
-})();`,
-              }}
-            />
-          </>
-        )}
+        {/* SEO_GEO_AUDIT_2026-12 §P0-3: the Google AdSense loader block
+            used to live here (every public page — ~211KB measured live on
+            the audit's full sweep). It moved to the blog article template
+            ONLY: src/components/AdSenseArticleLoader.tsx (server-rendered
+            there, PHASE 136/180 laws preserved verbatim: SSR tag for the
+            AdSense site review + data-src deferral to first interaction).
+            The slot component (AdSenseAd) keeps the Phase-139 ad-free
+            route law and additionally refuses to render any unit without
+            a real slot ID. */}
       </body>
     </html>
   );

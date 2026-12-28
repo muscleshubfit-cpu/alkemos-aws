@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { COMPARISONS } from "@/lib/comparisons";
+import { FOOD_COMPARISONS } from "@/lib/food-comparisons";
 import { getBreadcrumbSchema, getItemListSchema, jsonLd } from "@/lib/seo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -68,10 +69,18 @@ export default function CompareIndexPage() {
     name: "Alkemos Platform Comparisons — Alkemos",
     description:
       "Every Alkemos vs competitor comparison: features, pricing, content depth, AI coach, and language support.",
-    items: COMPARISONS.map((c) => ({
-      name: c.titleEn,
-      url: `/compare/${c.slug}`,
-    })),
+    items: [
+      ...COMPARISONS.map((c) => ({
+        name: c.titleEn,
+        url: `/compare/${c.slug}`,
+      })),
+      // SEO_GEO_AUDIT_2026-12 §P2-11: the hub now also lists the food
+      // comparisons family (mirrors the visible section below).
+      ...FOOD_COMPARISONS.map((c) => ({
+        name: c.titleEn,
+        url: `/foods/compare/${c.slug}`,
+      })),
+    ],
   });
 
   return (
@@ -128,6 +137,35 @@ export default function CompareIndexPage() {
             </Link>
           ))}
         </div>
+
+        {/* SEO_GEO_AUDIT_2026-12 §P2-11 (owner order 2026-12-28): the
+            ten head-to-head FOOD comparisons were discoverable only from
+            two links inside single food pages — the hub now lists them
+            (the reciprocal links already exist on each food page). */}
+        <section className="mt-12">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Food vs Food — head-to-head comparisons
+          </h2>
+          <p className="mt-1.5 text-sm font-normal text-[var(--muted-foreground)]">
+            Per-100g and per-serving tables with a verdict per goal (cutting, building, everyday use) — e.g. tuna vs chicken breast, dates vs banana, white rice vs brown rice.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {FOOD_COMPARISONS.map((c) => (
+              <Link
+                key={`food-${c.slug}`}
+                href={`/foods/compare/${c.slug}`}
+                className="marble-card group flex items-center justify-between gap-3 p-4 transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                <span className="truncate text-sm font-medium text-[var(--text)] group-hover:underline">
+                  {c.h1En}
+                </span>
+                <span className="chrome-text shrink-0 text-lg font-semibold" aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <p className="mt-8 text-center text-sm text-[var(--muted-foreground)]">
           النسخة العربية:{" "}

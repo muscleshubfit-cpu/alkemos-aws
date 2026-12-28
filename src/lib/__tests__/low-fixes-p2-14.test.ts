@@ -24,8 +24,10 @@ import type { BlogPostCard } from "@/lib/blog";
  *       (logo.png fallback on comparisons). Fix: the JSON-LD image is now
  *       the SAME branded og-image URL the metadata declares.
  *       SOCIAL-OG (2026-09-22, owner order «اجعل النشر يستخدم صورة
- *       المقال»): article mirrors now single-source `og.shareImage` —
- *       the real featured photo, cover-first (the generator's cold
+ *       المقال»): article mirrors single-sourced `og.shareImage`
+ *       cover-first — REVERSED to generator-first by the SEO_GEO
+ *       audit P2-14 owner order 2026-12-28 (the single-source
+ *       law itself is untouched); the old
  *       1.7–5.2s render exceeded crawler budgets → blue-box share
  *       cards); compare mirrors keep the branded generator (no photo
  *       exists for comparisons).

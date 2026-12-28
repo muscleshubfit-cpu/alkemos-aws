@@ -55,13 +55,17 @@ describe("getArticleSchema — the honest review law (0097)", () => {
   it("emits BOTH from a REAL review timestamp", () => {
     const schema = getArticleSchema({ ...BASE, lastReviewed: "2026-09-20" });
     expect(schema.lastReviewed).toBe("2026-09-20");
-    expect(schema.reviewedBy).toHaveProperty("@type", "Person");
+    // SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28: the reviewer is the
+    // institutional Alkemos Team (Organization node), not the founder's
+    // Person auto-attached to every article.
+    expect(schema.reviewedBy).toHaveProperty("@type", "Organization");
+    expect(schema.reviewedBy).toHaveProperty("name", "Alkemos Team");
   });
 
   it("keeps the legacy behavior when lastReviewed is not passed (owner-curated surfaces)", () => {
     const schema = getArticleSchema({ ...BASE });
     expect(schema.lastReviewed).toBe("2026-09-10"); // = dateModified (legacy law)
-    expect(schema.reviewedBy).toHaveProperty("@type", "Person");
+    expect(schema.reviewedBy).toHaveProperty("@type", "Organization");
   });
 });
 

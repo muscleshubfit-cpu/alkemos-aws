@@ -21,8 +21,18 @@
  *   2. Reference the slug from any content's `author` field
  *   3. The schema builder (getArticleSchema) resolves it automatically
  *
- * The owner (Ahmed Zake) is the canonical author of all platform content
- * until additional coaches are added.
+ * SEO_GEO_AUDIT_2026-12 §P1-7 + owner order 2026-12-28 (the editorial
+ * identity change): the INSTITUTIONAL "Alkemos Team" is the unified
+ * author/reviewer identity for platform content — articles are no
+ * longer auto-attributed to the founder by name (the single-voice
+ * auto-published pattern was one of the index-collapse investigation's
+ * documented factors). The founder (Ahmed Zake) keeps his real identity,
+ * expertise, and role: Organization schema founder + his own author
+ * page + the About page — but a DB row is only attributed to HIM when it
+ * explicitly names him ('ahmed-zake'); every other stored value resolves
+ * to the team. Review claims stay gated on REAL review records
+ * (0097 review_status/last_reviewed_at — dates preserved, never
+ * fabricated).
  *
  * NOTE: This module is intentionally NOT marked `server-only`. It only
  * contains public author metadata (name, bio, credentials, profile URLs)
@@ -67,7 +77,36 @@ export type AuthorProfile = {
 };
 
 // ============================================================================
-// Ahmed Zake — Founder, head author, head reviewer
+// Alkemos Team — the institutional author/reviewer identity
+// (SEO_GEO_AUDIT_2026-12 §P1-7 + owner order 2026-12-28)
+// ============================================================================
+
+export const ALKEMOS_TEAM: AuthorProfile = {
+  slug: "alkemos-team",
+  nameEn: "Alkemos Team",
+  nameAr: "فريق Alkemos",
+  jobTitleEn: "Alkemos Editorial Team",
+  jobTitleAr: "فريق تحرير Alkemos",
+  // HONEST REVIEW WORDING (the About/0097 law — no fabricated E-E-A-T):
+  // reference libraries are editorially curated; blog articles are
+  // AI-assisted, publish immediately, and are reviewed/corrected after
+  // publication — every article displays its own review status and
+  // dates. The team operates under the founder's editorial standards.
+  bioEn:
+    "The Alkemos Team is the platform's in-house editorial identity: it produces and maintains the published content — the exercise library, the food database, the recipes, and the blog — working under the editorial standards set by the founder, Ahmed Zake. Reference libraries are editorially curated and periodically re-verified; blog articles are AI-assisted and published immediately, then continuously reviewed and corrected, with each article displaying its own review status and dates on its page.",
+  bioAr:
+    "فريق Alkemos هو الهوية التحريرية المؤسسية للمنصة: ينتج المحتوى المنشور ويحافظ عليه — مكتبة التمارين وقاعدة الأطعمة والوصفات والمدونة — ويعمل وفق المعايير التحريرية التي وضعها المؤسس أحمد زكي. المكتبات المرجعية تُحرَّر تحريريًا ويُعاد التحقق منها دوريًا، ومقالات المدونة تُنشأ بمساعدة الذكاء الاصطناعي وتُنشر مباشرة ثم تخضع لمراجعة وتصحيح مستمرين، ويعرض كل مقال حالة مراجعته وتواريخها على صفحته.",
+  // NO invented credentials for an institutional identity: the founder's
+  // real certifications stay on HIS profile; the team carries none (an
+  // empty list is honest — a fabricated credential set is not).
+  credentials: [],
+  sameAs: [],
+  avatarUrl: "https://alkemos.com/logo.png",
+  profileUrl: "https://alkemos.com/authors/alkemos-team",
+};
+
+// ============================================================================
+// Ahmed Zake — Founder (real identity, expertise, and role preserved)
 // ============================================================================
 
 export const AHMED_ZAKE: AuthorProfile = {
@@ -79,10 +118,17 @@ export const AHMED_ZAKE: AuthorProfile = {
   // Owner correction (2026-09-28): ~20 years total training experience,
   // ~10 of them coaching ONLINE. Approximation kept honest — no invented
   // precision (no exact counts, no start years).
+  // SEO_GEO_AUDIT_2026-12 §P1-7 (owner order 2026-12-28 — honest review
+  // wording): the old bio claimed a pre-publication review of every
+  // article — the documented pipeline publishes articles immediately and
+  // the owner's review happens AFTER publication (0097).
+  // The bio now states his real role: standards + editorial direction +
+  // oversight, with the Alkemos Team producing and maintaining content and
+  // every article carrying its own visible review status and dates.
   bioEn:
-    "Ahmed Zake is the founder of Alkemos and a certified fitness and nutrition coach with about twenty years of training experience, around ten of them coaching clients online. He built Alkemos to combine the precision of AI-driven plan generation with the accountability of personal coaching — closing the gap between generic fitness apps and expensive 1-on-1 trainers. Ahmed oversees every piece of content published on the platform, from the 868+ exercise library to the automated blog pipeline, and reviews each article for accuracy before publication.",
+    "Ahmed Zake is the founder of Alkemos and a certified fitness and nutrition coach with about twenty years of training experience, around ten of them coaching clients online. He built Alkemos to combine the precision of AI-driven plan generation with the accountability of personal coaching — closing the gap between generic fitness apps and expensive 1-on-1 trainers. Ahmed sets the platform's editorial standards and oversees its content direction; the Alkemos Team produces and maintains the published content, and every article displays its own review status and dates.",
   bioAr:
-    "أحمد زكي مؤسس Alkemos ومدرب لياقة وتغذية معتمد بخبرة تدريبية تناهز عشرين عامًا، نحو عشر سنوات منها في تدريب العملاء أونلاين. بنى Alkemos ليجمع بين دقة توليد الخطط بالذكاء الاصطناعي ومساءلة التدريب الخاص — ليسدّ الفجوة بين تطبيقات اللياقة العامة والمدربين الشخصيين المكلفين. يشرف أحمد على كل محتوى يُنشر على المنصة، من مكتبة الـ868+ تمرينًا إلى خط المدوّنة الآلي، ويراجع كل مقال للدقّة قبل النشر.",
+    "أحمد زكي مؤسس Alkemos ومدرب لياقة وتغذية معتمد بخبرة تدريبية تناهز عشرين عامًا، نحو عشر سنوات منها في تدريب العملاء أونلاين. بنى Alkemos ليجمع بين دقة توليد الخطط بالذكاء الاصطناعي ومساءلة التدريب الخاص — ليسدّ الفجوة بين تطبيقات اللياقة العامة والمدربين الشخصيين المكلفين. يضع أحمد المعايير التحريرية للمنصة ويشرف على توجه المحتوى؛ وفريق Alkemos ينتج المحتوى المنشور ويحافظ عليه، ويعرض كل مقال حالة مراجعته وتواريخه.",
   credentials: [
     // P2-11 (2026-09-28): the eight credentials below are transcribed
     // EXACTLY as named on the founder's certificates (owner-supplied
@@ -148,7 +194,7 @@ export const AHMED_ZAKE: AuthorProfile = {
 // Registry — every author the platform knows about
 // ============================================================================
 
-export const AUTHORS: AuthorProfile[] = [AHMED_ZAKE];
+export const AUTHORS: AuthorProfile[] = [ALKEMOS_TEAM, AHMED_ZAKE];
 
 /** Resolve an author by slug → AuthorProfile. Throws on unknown slug. */
 export function getAuthorBySlug(slug: string): AuthorProfile | null {
@@ -158,31 +204,36 @@ export function getAuthorBySlug(slug: string): AuthorProfile | null {
 /**
  * Resolve an author from a free-text `author` string (as stored in the
  * `blog_posts.author` column). The DB historically stored 'MuscleHub',
- * 'Alkemos', or 'Ahmed Zake' — we normalize all of those to the canonical
- * Ahmed Zake Person, since he is the de-facto author of every post on
- * the platform today.
+ * 'Alkemos', or 'Ahmed Zake'.
  *
- * When additional coaches are onboarded, expand the matching map below
- * or store author_slug directly on blog_posts and prefer that column.
+ * SEO_GEO_AUDIT_2026-12 + owner order 2026-12-28 (the editorial identity
+ * change): the unified DEFAULT is the institutional ALKEMOS_TEAM — the
+ * historical aliases are no longer auto-attributed to the founder by
+ * name. A row is attributed to Ahmed Zake only when it EXPLICITLY names
+ * him ('ahmed-zake' — a direct slug match), so genuinely founder-written
+ * content keeps his identity while the auto-published corpus resolves to
+ * the team.
  */
 export function resolveAuthor(dbAuthor: string | null | undefined): AuthorProfile {
-  if (!dbAuthor) return AHMED_ZAKE;
+  if (!dbAuthor) return ALKEMOS_TEAM;
   const normalized = dbAuthor.trim().toLowerCase();
-  // Historical aliases — all point to Ahmed Zake (the founder) until the
-  // platform adds a second human author.
+  // The founder is attributed ONLY by his explicit slug/name.
   if (
-    normalized === "ahmed zake" ||
-    normalized === "alkemos" ||
-    normalized === "musclehub" ||
-    normalized === "musclehubeg"
+    normalized === "ahmed-zake" ||
+    normalized === "ahmed zake"
   ) {
     return AHMED_ZAKE;
+  }
+  // Institutional identity — explicit or as the default for every other
+  // historical value ('alkemos', 'musclehub', 'musclehubeg', empty…).
+  if (normalized === "alkemos-team" || normalized === "alkemos team") {
+    return ALKEMOS_TEAM;
   }
   // Try a direct slug match (case-insensitive)
   const direct = AUTHORS.find(
     (a) => a.slug.toLowerCase() === normalized.replace(/\s+/g, "-"),
   );
-  return direct ?? AHMED_ZAKE;
+  return direct ?? ALKEMOS_TEAM;
 }
 
 // ============================================================================
@@ -245,6 +296,43 @@ export function getPersonSchema(author: AuthorProfile) {
 }
 
 /**
+ * Build the schema.org node for an author as used by Article.author /
+ * WebPage.reviewedBy — a Person for humans, an ORGANIZATION for the
+ * institutional "Alkemos Team" identity (SEO_GEO_AUDIT-2026-12 + owner
+ * order 2026-12-28): a team is honestly an Organization entity in
+ * schema.org, never a fake Person. The @id is the same profileUrl both
+ * paths use, so author + reviewer references collapse into ONE entity
+ * in Google's Knowledge Graph exactly as the Person @id did before.
+ */
+export function getAuthorSchemaNode(author: AuthorProfile): Record<string, unknown> {
+  if (author.slug === ALKEMOS_TEAM.slug) {
+    const org: Record<string, unknown> = {
+      "@type": "Organization",
+      "@id": author.profileUrl,
+      name: author.nameEn,
+      alternateName: author.nameAr,
+      description: author.bioEn,
+      url: author.profileUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: author.avatarUrl,
+      },
+      knowsAbout: [
+        "Fitness coaching",
+        "Nutrition",
+        "Strength training",
+        "Exercise library",
+        "Food nutrition data",
+        "Healthy recipes",
+        "Workout programming",
+      ],
+    };
+    return org;
+  }
+  return getPersonSchema(author);
+}
+
+/**
  * Build a ProfilePage JSON-LD object for an author's profile page.
  * Used on /authors/[slug] to mark the page as an entity-about-a-Person.
  */
@@ -252,7 +340,10 @@ export function getProfilePageSchema(author: AuthorProfile) {
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    mainEntity: getPersonSchema(author),
+    // SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28: the institutional
+    // team profile page describes an Organization mainEntity (the same
+    // node Article.author references); human profiles keep the Person.
+    mainEntity: getAuthorSchemaNode(author),
     name: `${author.nameEn} — Author at Alkemos`,
     url: author.profileUrl,
     description: author.bioEn,

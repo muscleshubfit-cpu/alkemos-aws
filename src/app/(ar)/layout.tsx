@@ -20,7 +20,7 @@ export { metadata, viewport };
  */
 export default function ArabicRootLayout({ children }: { children: ReactNode }) {
   return (
-    <RootShell lang="ar" dir="rtl" showAds>
+    <RootShell lang="ar" dir="rtl">
       {children}
     </RootShell>
   );

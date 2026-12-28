@@ -177,9 +177,19 @@ export function BlogArticlePage({
 
   // Owner follow-up item 3 (2026-09-28): resolve the DB author string to
   // the registry profile (the SAME resolver the Article schema uses) so the
-  // byline avatar and the JSON-LD Person.image can never diverge. Undefined
+  // byline avatar and the JSON-LD image can never diverge. Undefined
   // avatarUrl falls back to the letter circle below.
-  const bylineAvatarUrl = resolveAuthor(post.author).avatarUrl;
+  // SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28 (the editorial identity
+  // change): the unified byline identity is the registry profile the DB
+  // value resolves to — the institutional Alkemos Team by default (logo
+  // avatar), the founder only when the row explicitly names him. Byline
+  // name, avatar, link, and schema node all come from the SAME profile.
+  const bylineAuthor = resolveAuthor(post.author);
+  const bylineAvatarUrl = bylineAuthor.avatarUrl;
+  const bylineName = isAr ? bylineAuthor.nameAr : bylineAuthor.nameEn;
+  const bylineHref = isAr
+    ? `/ar/authors/${bylineAuthor.slug}`
+    : `/authors/${bylineAuthor.slug}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]" dir={isAr ? "rtl" : "ltr"}>
@@ -287,27 +297,23 @@ export function BlogArticlePage({
                 )}
               </div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-                {/* Phase SEO-GEO-2 (2026-09-08): author byline now links to
-                    the Ahmed Zake author profile page. E-E-A-T signal: human
-                    name + job title + link to credentials = strongest trust
-                    signal possible. The `Reviewed by Ahmed Zake` second line
-                    matches the reviewedBy Person in the Article schema. */}
-                {/* Owner follow-up item 3 (2026-09-28): the byline circle now
-                    shows the founder's REAL photo — the registry avatarUrl
-                    (square face crop of the site's studio portrait), resolved
-                    from the DB author string by the same resolver the Article
-                    schema uses, so byline + JSON-LD Person.image always match.
-                    The letter circle stays as the graceful fallback for any
-                    future author without an avatar. */}
+                {/* SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28 (the
+                    editorial identity change): the byline links to the
+                    registry profile the DB author value resolves to — the
+                    institutional Alkemos Team by default (its profile page
+                    carries the honest editorial model), the founder only
+                    for explicitly founder-authored rows. The avatar, name,
+                    link, and the Article schema node all come from the SAME
+                    resolved profile (byline ↔ JSON-LD never diverge). */}
                 <Link
-                  href={isAr ? "/ar/authors/ahmed-zake" : "/authors/ahmed-zake"}
+                  href={bylineHref}
                   className="group flex items-center gap-3"
                 >
                   {bylineAvatarUrl ? (
                     <span className="relative block h-10 w-10 overflow-hidden rounded-full border border-[var(--edge)] bg-[var(--tint)] transition-opacity group-hover:opacity-80">
                       <Image
                         src={bylineAvatarUrl}
-                        alt={post.author}
+                        alt={bylineName}
                         fill
                         sizes="40px"
                         className="object-cover"
@@ -315,32 +321,37 @@ export function BlogArticlePage({
                     </span>
                   ) : (
                     <span className="grid h-10 w-10 place-items-center rounded-full border border-[var(--edge)] bg-[var(--tint)] text-sm font-semibold text-[var(--text)] transition-opacity group-hover:opacity-80">
-                      {post.author.charAt(0)}
+                      {bylineName.charAt(0)}
                     </span>
                   )}
                   <span className="flex flex-col">
                     <span className="text-sm font-medium text-[var(--text)] group-hover:underline">
-                      {post.author}
+                      {bylineName}
                     </span>
                     <span className="text-xs font-normal text-[var(--muted-foreground)]">
                       {/* AUDIT_REPORT §9-المرحلة 2, item 1 (0097 — 2026-09-29):
                           the "Reviewed by Ahmed Zake" line was previously
                           printed on EVERY article while P5 publishes with
                           ZERO human review (audit C2/F2 — a fabricated
-                          E-E-A-T signal on YMYL health content). It now
-                          appears ONLY after the owner actually reviewed the
-                          article (review_status='reviewed'); the pending
-                          state gets the audit's honest minimum wording:
-                          «AI-generated · medical review pending». The
-                          Article schema follows the same law (reviewedBy/
-                          lastReviewed omitted until a real review exists). */}
+                          E-E-A-T signal on YMYL health content). The review
+                          line appears ONLY after a REAL review record exists
+                          (review_status='reviewed' + last_reviewed_at);
+                          the pending state gets the audit's honest minimum
+                          wording: «AI-generated · medical review pending».
+                          The Article schema follows the same law (reviewedBy/
+                          lastReviewed omitted until a real review exists).
+                          SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28: the
+                          byline role line now names the INSTITUTIONAL
+                          editorial identity (Alkemos Team) — matching the
+                          Article schema's author/reviewer Organization —
+                          instead of auto-crediting the founder personally. */}
                       {lastReviewedAt
                         ? isAr
-                          ? "المؤسس والمدرب الرئيسي · راجعه Ahmed Zake"
-                          : "Founder & Head Coach · Reviewed by Ahmed Zake"
+                          ? "فريق تحرير Alkemos · تمت المراجعة"
+                          : "Alkemos Editorial Team · Reviewed"
                         : isAr
-                          ? "المؤسس والمدرب الرئيسي · مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية"
-                          : "Founder & Head Coach · AI-generated · medical review pending"}
+                          ? "فريق تحرير Alkemos · مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية"
+                          : "Alkemos Editorial Team · AI-generated · medical review pending"}
                     </span>
                   </span>
                 </Link>

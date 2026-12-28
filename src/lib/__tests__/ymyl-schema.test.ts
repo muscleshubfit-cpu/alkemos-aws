@@ -10,13 +10,14 @@ import { AHMED_ZAKE } from "@/lib/authors";
  * Phase SEO-GEO-4.5 (§7.1 #6+#7) — YMYL E-E-A-T schema canaries.
  *
  * The food (8,162) + exercise (868) detail pages × 2 language mirrors now
- * carry a WebPage JSON-LD node with `lastReviewed` + `reviewedBy` (Person).
+ * carry a WebPage JSON-LD node with `lastReviewed` + `reviewedBy`.
  * These tests pin the invariants:
  *   - the node is strictly schema.org-valid (WebPage carries lastReviewed;
  *     reviewedBy is legal via CreativeWork ancestry — NOT stamped on the
  *     NutritionInformation/HowTo nodes, which sit under Intangible)
- *   - the reviewer is the canonical Ahmed Zake Person (@id-stable, same
- *     entity Article.author and Organization.founder reference)
+ *   - the reviewer is the institutional Alkemos Team Organization
+ *     (@id-stable, the same unified identity Article.author references —
+ *     owner order 2026-12-28; the founder keeps Organization.founder)
  *   - the review date is a real ISO calendar date (single source, not
  *     per-page drift)
  *   - jsonLd() serialization stays script-safe for Arabic names (contains
@@ -49,13 +50,14 @@ describe("YMYL reviewed-WebPage schema (SEO-GEO-4.5)", () => {
     expect(custom.lastReviewed).toBe("2026-10-01");
   });
 
-  it("reviewedBy resolves to the canonical Ahmed Zake Person entity", () => {
+  it("reviewedBy resolves to the institutional Alkemos Team Organization (owner order 2026-12-28)", () => {
     const reviewer = schema.reviewedBy as Record<string, unknown>;
-    expect(reviewer["@type"]).toBe("Person");
-    expect(reviewer["@id"]).toBe(AHMED_ZAKE.profileUrl);
-    expect(reviewer.name).toBe(AHMED_ZAKE.nameEn);
-    expect(reviewer.alternateName).toBe(AHMED_ZAKE.nameAr);
-    expect(Array.isArray(reviewer.hasCredential)).toBe(true);
+    expect(reviewer["@type"]).toBe("Organization");
+    expect(reviewer["name"]).toBe("Alkemos Team");
+    expect(reviewer["@id"]).toBe("https://alkemos.com/authors/alkemos-team");
+    expect(reviewer.alternateName).toBe("فريق Alkemos");
+    // an institutional reviewer carries NO invented personal credentials
+    expect(reviewer.hasCredential).toBeUndefined();
   });
 
   it("AR mirror node keeps the Arabic page URL and Arabic name", () => {

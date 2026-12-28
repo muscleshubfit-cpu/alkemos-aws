@@ -15,7 +15,8 @@ import {
   listAffiliateStoreSitemapEntries,
 } from "@/lib/affiliate-store-server";
 import { resolveAmazonBuyLink, AFFILIATE_STORE_BUY_CTA_LABEL } from "@/lib/affiliate-store-link";
-import { getBreadcrumbSchema, jsonLd } from "@/lib/seo";
+import { getBreadcrumbSchema, getItemListSchema, jsonLd } from "@/lib/seo";
+import { composeAffiliateProductTitle } from "@/lib/affiliate-store-title";
 
 /**
  * /affiliate-store/[category]/[slug] — the product page (EN only; the
@@ -63,14 +64,22 @@ export async function generateMetadata({
     };
   }
   const url = `https://alkemos.com/affiliate-store/${product.categorySlug}/${product.slug}`;
+  // SEO_GEO_AUDIT_2026-12 §P1-4 (owner order 2026-12-28): the SERP
+  // display ceiling is ~60 chars; the store suffix alone is 26 and the
+  // audit measured 89/170 product pages over it (worst 127 — full name +
+  // parenthetical specs + suffix). The composed <title> (and og/twitter
+  // mirrors) shorten by stripping the spec parentheses, never by
+  // editing the stored product.title — the visible page keeps the full
+  // name everywhere. Single source: affiliate-store-title.ts.
+  const pageTitle = composeAffiliateProductTitle(product.title);
   return {
-    title: `${product.title} — Alkemos Affiliate Store`,
+    title: pageTitle,
     description: product.summary,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       url,
-      title: `${product.title} — Alkemos Affiliate Store`,
+      title: pageTitle,
       description: product.summary,
       siteName: "Alkemos",
       locale: "en_US",
@@ -80,7 +89,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.title} — Alkemos Affiliate Store`,
+      title: pageTitle,
       description: product.summary,
       images: product.imageUrl ? [product.imageUrl] : ["/images/og/og-home-en.png?v=4"],
     },
@@ -105,6 +114,20 @@ export default async function AffiliateStoreProductPage({
     { name: product.title, url: `https://alkemos.com/affiliate-store/${product.categorySlug}/${product.slug}` },
   ]);
 
+  // SEO_GEO_AUDIT_2026-12 §P3-22 (owner order 2026-12-28): schema
+  // consistency across the affiliate family — the category pages ship
+  // ItemList while the product pages shipped none. The product page now
+  // lists its related picks (the same cards the page renders) in an
+  // ItemList, matching the category template.
+  const itemList = getItemListSchema({
+    name: `${product.title} — related picks`,
+    description: `Editorially reviewed products related to ${product.title}.`,
+    items: related.map((p) => ({
+      name: p.title,
+      url: `https://alkemos.com/affiliate-store/${p.categorySlug}/${p.slug}`,
+    })),
+  });
+
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
       <SiteHeader variant="landing" />
@@ -113,6 +136,7 @@ export default async function AffiliateStoreProductPage({
       <AffiliateStoreImpressionBeacon productIds={[product.id]} surfaceType="product" surfaceKey={product.slug} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumb) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(itemList) }} />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 md:py-14">
         <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]" aria-label="Breadcrumb">

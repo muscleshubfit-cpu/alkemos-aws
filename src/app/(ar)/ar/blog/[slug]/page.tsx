@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { BlogArticlePage } from "@/components/blog/BlogArticlePage";
+import AdSenseArticleLoader from "@/components/AdSenseArticleLoader";
 import { fetchBlogForOG, fetchBlogPostFull, fetchPublishedBlogSlugPools, buildBlogHreflang } from "@/lib/blog-server";
 import { sanitizeBlogContent } from "@/lib/blog-content-sanitize";
 import { insertToolLinks } from "@/lib/blog-tool-links";
@@ -220,6 +221,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           dangerouslySetInnerHTML={{ __html: jsonLd(faqPageSchema) }}
         />
       )}
+      {/* SEO_GEO_AUDIT_2026-12 §P3-19 (أمر المالك 2026-12-28):
+          og:locale:alternate — يُرفع هذا الوسم إلى <head> بواسطة React 19.
+          يُعلن فقط عند وجود توأم لغوي حقيقي (زوج linked_post_id منشور) —
+          نفس قانون C1 الذي يتبعه hreflang. */}
+      {og.twinSlug && (
+        <meta property="og:locale:alternate" content={og.twinLang === "ar" ? "ar_EG" : "en_US"} />
+      )}
+      <AdSenseArticleLoader />
       <BlogArticlePage lang="ar" slug={slug} initialPost={fullPost} publishedAt={publishedAt} updatedAt={updatedAt} lastReviewedAt={og.lastReviewedAt ?? undefined} mirrorHref={mirrorHref} toolCta={toolCta} />
     </>
   );

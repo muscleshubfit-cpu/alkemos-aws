@@ -6,7 +6,9 @@ import { Resources } from "@/components/hub-head-resources";
  * Arabic mirrors (/ar/foods) have their own layout with Arabic metadata.
  */
 export const metadata: Metadata = {
-  title: "Food Database | Alkemos",
+  // SEO_GEO_AUDIT_2026-12 §P3-16: 23 rendered chars was under the audit's
+  // 25-char floor — added the key descriptor (nutrition facts per 100g).
+    title: "Food Database — Nutrition Facts per 100g | Alkemos",
   // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit; refreshed by
   // FOODS-LIBRARY-VISIBILITY 2026-12-10 — the three libraries each get
   // their count inside the ~155-char window: 8,162 curated · 303
@@ -33,7 +35,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Food Database | Alkemos",
+    // SEO_GEO_AUDIT_2026-12 §P3-16: 23 rendered chars was under the audit's
+  // 25-char floor — added the key descriptor (nutrition facts per 100g).
+    title: "Food Database — Nutrition Facts per 100g | Alkemos",
     description: "Complete food database with calories and macros. Search, filter, and calculate grams.",
     type: "website",
     locale: "en_US",

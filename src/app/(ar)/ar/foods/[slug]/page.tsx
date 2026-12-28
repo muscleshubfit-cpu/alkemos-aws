@@ -9,6 +9,7 @@ import { getCollectionsForFoodTags, type HubLinkMini } from "@/lib/hub-collectio
 import { getComparisonsFeaturingFood } from "@/lib/food-comparisons";
 import { getListsContainingFood } from "@/lib/food-nutrient-lists";
 import type { FeaturedLinkMini } from "@/app/(en)/foods/[slug]/FoodDetailClient";
+import { defaultServingPhrase } from "@/lib/foods-shared";
 import { getBreadcrumbSchema, getReviewedWebPageSchema, jsonLd } from "@/lib/seo";
 import FoodDetailClient from "@/app/(en)/foods/[slug]/FoodDetailClient";
 
@@ -70,7 +71,7 @@ export async function generateMetadata({
   // NOTE: no "| Alkemos" suffix — the /ar layout title template appends
   // the brand automatically (avoids "— Alkemos — Alkemos").
   const title = `${food.nameAr} — السعرات والماكروز لكل 100 جرام`;
-  const description = `القيمة الغذائية لـ ${food.nameAr}: ${food.per100g.calories} سعرة، ${food.per100g.protein} جرام بروتين، ${food.per100g.carbs} جرام كربوهيدرات، ${food.per100g.fat} جرام دهون لكل 100 جرام. الحصة الافتراضية: ${food.defaultServingAr} (${food.defaultGrams} جرام).`;
+  const description = `القيمة الغذائية لـ ${food.nameAr}: ${food.per100g.calories} سعرة، ${food.per100g.protein} جرام بروتين، ${food.per100g.carbs} جرام كربوهيدرات، ${food.per100g.fat} جرام دهون لكل 100 جرام. الحصة الافتراضية: ${defaultServingPhrase(food.defaultServingAr, food.defaultGrams, "جم")}.`;
   const url = `${SITE_URL}/ar/foods/${food.slug}`;
 
   // P2-12 (§12.37 — owner directive «… ثم ابدأ p2», plan item 12): the

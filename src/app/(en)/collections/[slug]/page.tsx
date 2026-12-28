@@ -7,7 +7,7 @@ import {
   getFoodsForCollection,
 } from "@/lib/hub-collections";
 import { listsForCollection } from "@/lib/food-nutrient-lists";
-import { CATEGORY_LABELS, TAG_LABELS } from "@/lib/foods-shared";
+import { CATEGORY_LABELS, TAG_LABELS, defaultServingPhrase } from "@/lib/foods-shared";
 import { calculateNutrition } from "@/lib/foods-shared";
 import { getHubDepth } from "@/lib/hub-depth";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -30,7 +30,13 @@ import { getItemListSchema, getBreadcrumbSchema, jsonLd } from "@/lib/seo";
  * Bilingual mirror at /ar/collections/[slug].
  */
 
-export const dynamicParams = true;
+// SEO_GEO_AUDIT_2026-12 §P0-2 (vercel/next.js#97000 — the full law
+// comment lives on the (en)/exercises/[slug] route): this route's full
+// slug set is compile-time data enumerated by generateStaticParams, so
+// the dynamicParams fallback is CLOSED — an unknown slug now gets the
+// prerendered full-HTML 404 instead of the empty RSC-only shell (zero
+// valid slug is lost).
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return FOOD_COLLECTIONS.map((c) => ({ slug: c.slug }));
@@ -168,7 +174,7 @@ export default async function FoodCollectionPage({
                 >
                   <div className="font-semibold text-foreground">{food.nameEn}</div>
                   <div className="mt-1 text-xs text-muted-foreground">
-                    {catLabel.emoji} {catLabel.en} · Default serving: {food.defaultServingEn} ({food.defaultGrams}g)
+                    {catLabel.emoji} {catLabel.en} · Default serving: {defaultServingPhrase(food.defaultServingEn, food.defaultGrams, "g")}
                   </div>
                   <div className="mt-2 grid grid-cols-4 gap-1 text-xs">
                     <div className="text-center">

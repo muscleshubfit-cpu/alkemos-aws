@@ -22,7 +22,9 @@ export interface BlogCategoryContent {
 export const BLOG_CATEGORY_CONTENT: Record<string, BlogCategoryContent> = {
   nutrition: {
     titleEn: "Nutrition Articles",
-    titleAr: "مقالات التغذية",
+    // SEO_GEO_AUDIT_2026-12 §P3-16: واصف مفتاحي لعناوين الفئات العربية
+      // الخمسة القصيرة (أدنى من أرضية 25 حرفًا معروضة).
+    titleAr: "مقالات التغذية والنظام الغذائي",
     introEn:
       "What you eat decides most of what your training produces: energy for the session, material for recovery, and the calorie balance that moves your weight in whichever direction you choose. This section gathers our Arabic-and-English nutrition writing — macronutrients explained with numbers, food choices compared on real per-100g data, and meal structures that fit an ordinary kitchen rather than a laboratory. Every article cites its reasoning, and every number can be re-checked with our free calculators, from the calorie calculator to the macro calculator.",
     introAr:
@@ -62,15 +64,18 @@ export const BLOG_CATEGORY_CONTENT: Record<string, BlogCategoryContent> = {
   },
   health: {
     titleEn: "Health Articles",
-    titleAr: "مقالات الصحة",
+    titleAr: "مقالات الصحة العامة",
     introEn:
       "Fitness sits inside a larger health envelope: sleep, stress, blood markers, joints, and the medical realities that decide how hard you can safely train. These articles handle that boundary honestly — what training does for metabolic health, when a symptom means stop and see a professional, and how chronic conditions change exercise choices rather than cancel them. Where the evidence is genuinely contested, we say so instead of picking the louder side.",
     introAr:
       "اللياقة تقع داخل غلاف صحي أكبر: النوم والضغط ومؤشرات الدم والمفاصل والحقائق الطبية التي تحدد كم يمكنك التدرب بأمان. تعالج هذه المقالات تلك الحدود بصدق — ما يفعله التدريب للصحة الأيضية، ومتى يعني العَرَض التوقفَ ومراجعة مختص، وكيف تغيّر الأمراض المزمنة خيارات التمرين بدل أن تلغيها. وحيثما كان الدليل مختلفًا فيه فعلًا نقول ذلك بدل أن نختار الجانب الأعلى صوتًا.",
   },
   recipes: {
-    titleEn: "Healthy Recipes",
-    titleAr: "وصفات صحية",
+    // SEO_GEO_AUDIT_2026-12 §P3-15: the category page rendered "Healthy
+      // Recipes | Alkemos Blog" — the same lead as /recipes ("Healthy
+      // Recipes | Alkemos"). Renamed to the articles identity.
+    titleEn: "Recipe Articles & Cooking Guides",
+    titleAr: "مقالات الوصفات والطبخ الصحي",
     introEn:
       "A recipe is a macro target wearing an apron: same calories, same protein, but cooked into something you would actually make twice. This section builds meals around ordinary supermarket ingredients across Arabic and Western kitchens, with per-serving calories and macros stated the way our calculators count them. We keep the equipment list short and the substitutions explicit, because the difference between a recipe used and a recipe scrolled past is usually one missing ingredient.",
     introAr:
@@ -86,7 +91,7 @@ export const BLOG_CATEGORY_CONTENT: Record<string, BlogCategoryContent> = {
   },
   fitness: {
     titleEn: "Fitness Articles",
-    titleAr: "مقالات اللياقة",
+    titleAr: "مقالات اللياقة والتدريب",
     introEn:
       "General fitness is the broad middle of the map: conditioning, mobility, habit design, and the practical questions that sit between sedentary and sport. These articles cover building a first routine from nothing, choosing between cardio styles when time is short, and keeping training alive through travel, exams, and ramadan schedules. The through-line is sustainability — a modest plan you keep beats a perfect plan you quit in week three.",
     introAr:
@@ -94,7 +99,7 @@ export const BLOG_CATEGORY_CONTENT: Record<string, BlogCategoryContent> = {
   },
   wellness: {
     titleEn: "Wellness Articles",
-    titleAr: "مقالات العافية",
+    titleAr: "مقالات العافية ونمط الحياة",
     introEn:
       "Wellness, done honestly, is the maintenance schedule of a training body: sleep architecture, recovery days, stress load, and the unglamorous routines that keep the machine serviceable for decades. This section writes about those without miracle language — what recovery tools have measurable effects, how to read tiredness versus under-recovery, and why the boring fundamentals keep outperforming exotic protocols. It pairs with our tools: the water tracker and the body-fat calculator bookend the daily habits covered here.",
     introAr:

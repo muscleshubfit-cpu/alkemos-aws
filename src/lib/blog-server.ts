@@ -5,7 +5,6 @@ import { unstable_cache } from "next/cache";
 // module never imports the AI provider chain (see that file's header).
 import { clampMetaTitle } from "./blog-meta-title";
 import type { BlogPost, BlogPostCard, BlogFaq } from "./blog";
-import { sizedRemoteImage } from "./remote-image-size";
 
 /**
  * Server-side blog helpers — for route handlers and server components.
@@ -34,24 +33,25 @@ export type BlogOGData = {
   description: string;
   image: string;
   /**
-   * SOCIAL-OG (2026-09-22, owner order «اجعل النشر يستخدم صورة المقال»):
-   * the single share-image source for og:image / twitter:image / Article
-   * JSON-LD on both mirrors — the article's REAL featured photo, Pexels-
-   * cropped to the 1200×630 social ratio with fm=jpeg (WebP og:image is a
-   * blank/blue-box risk on strict crawlers). The branded /api/og-image
-   * generator is the fallback ONLY for photo-less articles: its cold
-   * render (1.7–5.2s live) exceeds WhatsApp/Facebook fetch budgets —
-   * that latency is what produced the blue-box share cards. `image`
-   * stays the raw featured_image (page-body hero source).
+   * SEO_GEO_AUDIT_2026-12 §P2-14 (owner order 2026-12-28): the share
+   * image for og:image / twitter:image / Article JSON-LD on both
+   * mirrors is the LOCAL branded generator `/api/og-image/[slug]` —
+   * title + brand on every share card, no third-party dependency
+   * (the audit found articles sharing raw Pexels URLs with no title
+   * and no brand).
    *
-   * AUDIT_REPORT §9-0.5 (2026-09-29) — DEFERRED BY OWNER-ORDER CONFLICT,
-   * not overlooked: the audit's Phase 0.5 proposes og:image → /api/og-image
-   * (brand identity + CTR), but that reverses the live-verified
-   * SOCIAL-OG/SOCIAL-OG-2 cover-first fix (owner order 2026-09-22;
-   * 11/11 green verification 2026-09-28) whose root-cause evidence is the
-   * generator cold-render timeout above. Re-enabling generator-first
-   * requires an explicit owner decision accepting the blue-box risk —
-   * see the PHASE0-QUALITY-2026-09-29 worklog entry.
+   * HISTORY — the reversal is an explicit owner decision, recorded
+   * honestly: SOCIAL-OG (2026-09-22, owner order «اجعل النشر يستخدم
+   * صورة المقال») was cover-first precisely because the generator's
+   * cold render (1.7–5.2s live) exceeded WhatsApp/Facebook fetch
+   * budgets and produced blue-box cards. The 2026-12-28 phase-1 order
+   * accepts that measured trade-off (mitigated, not eliminated, by the
+   * generator route's CDN caching: Cache-Control s-maxage=86400 +
+   * stale-while-revalidate=604800 — a cold render happens at most once
+   * per URL per day per edge). If blue-box shares recur, the owner can
+   * revert this single composition back to cover-first.
+   *
+   * `image` stays the raw featured_image (page-body hero source).
    */
   shareImage: string;
   articleUrl: string;
@@ -176,16 +176,11 @@ const fetchBlogForOGUncached = async (
 
     const baseUrl = "https://alkemos.com";
     const articleUrl = `${baseUrl}${lang === "ar" ? "/ar/blog" : "/blog"}/${data.slug}`;
-    // SOCIAL-OG (2026-09-22): cover-first share image — see the
-    // shareImage field doc above. Pexels' CDN serves the 1200×630 jpeg
-    // crop in <100ms globally: no cold function on the crawler path.
-    const featured = (data.featured_image || "").trim();
-    const featuredAbsolute = featured.startsWith("/")
-      ? `${baseUrl}${featured}`
-      : featured;
-    const shareImage =
-      sizedRemoteImage(featuredAbsolute, 1200, 1200 / 630, "jpeg") ||
-      `${baseUrl}/api/og-image/${data.slug}?lang=${lang}`;
+    // SEO_GEO_AUDIT_2026-12 §P2-14 (owner order 2026-12-28): generator-
+    // FIRST share image — the local branded card (title + Alkemos mark,
+    // s-maxage=86400 at the edge). See the shareImage field doc above for
+    // the recorded trade-off this reversal accepts.
+    const shareImage = `${baseUrl}/api/og-image/${data.slug}?lang=${lang}`;
     // PHASE 189 (SEO-GEO-10, deep-audit P1-1): RENDER-TIME title clamp —
     // the durable guarantee that a stored meta_title can never leak an
     // over-budget <title> to SERP. Live audit 2026-09-13: 5 legacy AR rows

@@ -8,6 +8,7 @@ import { getCollectionsForFoodTags, type HubLinkMini } from "@/lib/hub-collectio
 // that feature it, derived from the two source modules (zero drift).
 import { getComparisonsFeaturingFood } from "@/lib/food-comparisons";
 import { getListsContainingFood } from "@/lib/food-nutrient-lists";
+import { defaultServingPhrase } from "@/lib/foods-shared";
 import type { FeaturedLinkMini } from "./FoodDetailClient";
 import { getBreadcrumbSchema, getReviewedWebPageSchema, jsonLd } from "@/lib/seo";
 import FoodDetailClient from "./FoodDetailClient";
@@ -65,7 +66,7 @@ export async function generateMetadata({
   }
 
   const title = `${food.nameEn} — Calories, Macros & Nutrition per 100g | Alkemos`;
-  const description = `${food.nameEn} nutrition facts: ${food.per100g.calories} kcal, ${food.per100g.protein}g protein, ${food.per100g.carbs}g carbs, ${food.per100g.fat}g fat per 100g. Default serving: ${food.defaultServingEn} (${food.defaultGrams}g).`;
+  const description = `${food.nameEn} nutrition facts: ${food.per100g.calories} kcal, ${food.per100g.protein}g protein, ${food.per100g.carbs}g carbs, ${food.per100g.fat}g fat per 100g. Default serving: ${defaultServingPhrase(food.defaultServingEn, food.defaultGrams, "g")}.`;
   const url = `https://alkemos.com/foods/${food.slug}`;
 
   return {

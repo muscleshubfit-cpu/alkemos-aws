@@ -87,6 +87,29 @@ export const TAG_LABELS: Record<string, { ar: string; en: string; color: string 
  * measured constants below (test-enforced by catalog-constants.test.ts
  * + foods-count-consistency.test.ts).
  */
+/**
+ * SEO_GEO_AUDIT_2026-12 §P3-17 (owner order 2026-12-28): gram-weighted
+ * default servings render their label verbatim — the audit's live finding
+ * «Default serving: 100g (100g)» printed the same number twice because
+ * the label IS the gram amount. When the serving text already equals the
+ * gram weight (e.g. "100g" / "100 جم" / "100 جرام" for defaultGrams 100)
+ * the parenthetical is dropped; every other serving keeps the clarifying
+ * «label (grams)» shape.
+ */
+export function defaultServingPhrase(
+  servingLabel: string,
+  grams: number,
+  unit: "g" | "جم",
+): string {
+  const same =
+    servingLabel === `${grams}g` ||
+    servingLabel === `${grams} g` ||
+    servingLabel === `${grams} جم` ||
+    servingLabel === `${grams} جرام`;
+  if (same) return servingLabel;
+  return `${servingLabel} (${grams}${unit})`;
+}
+
 export const FOODS_COUNT = 8162;
 
 // ─────────────────────────────────────────────────────────────────────────────

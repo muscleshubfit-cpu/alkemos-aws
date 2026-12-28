@@ -14,7 +14,9 @@ const SITE_URL = "https://alkemos.com";
  * tagged Content-Language: ar-EG by the middleware for crawlers.
  */
 export const metadata: Metadata = {
-  title: "برامج التدريب",
+  // SEO_GEO_AUDIT_2026-12 §P3-16: العنوان المعروض كان 23 حرفًا — أُضيف
+  // الواصف المفتاحي (الجاهزة).
+  title: "برامج التدريب الجاهزة",
   description:
     "برامج تدريب جاهزة لكل المستويات والأهداف — برامج منزلية بدون معدات، برامج دمبل، وبرامج كاملة للنادي الرياضي بالجدول الأسبوعي وشرح كل تمرين على Alkemos.",
   alternates: {
@@ -34,7 +36,7 @@ export const metadata: Metadata = {
   // og:title/og:description on /ar/programs. Pins the AR home card — the
   // mirror of the EN block.
   openGraph: {
-    title: "برامج التدريب | Alkemos",
+    title: "برامج التدريب الجاهزة | Alkemos",
     description:
       "برامج تدريب جاهزة لكل المستويات والأهداف — منزلية، دمبل، ونادي رياضي.",
     type: "website",

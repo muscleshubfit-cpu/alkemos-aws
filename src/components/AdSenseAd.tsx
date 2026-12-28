@@ -18,11 +18,20 @@ import { isAdFreePath } from "@/lib/ads-routes";
  * policies (no ads on pages behind login walls) and to keep the
  * authenticated UX clean.
  *
+ * SEO_GEO_AUDIT_2026-12 §P0-3 (owner order 2026-12-28 — the AdSense
+ * settlement): a unit with NO slot ID renders NOTHING — the audit
+ * measured `data-ad-slot=""` on all ten surfaces (articles + 9 tools,
+ * ADSENSE-READINESS 2026-12-24): an empty drawn unit is dead space + a
+ * behavioral-evaluation risk + zero revenue. Until the owner creates
+ * real units in the AdSense panel and passes their IDs, NO empty ins
+ * tag may ever reach the DOM. The loader itself now ships only with the
+ * blog article template (AdSenseArticleLoader) — see root-shell.
+ *
  * Usage:
  *   <AdSenseAd slot="1234567890" format="auto" />
  *
  * Props:
- *   slot: The ad slot ID from your AdSense dashboard
+ *   slot: The ad slot ID from your AdSense dashboard (REQUIRED to render)
  *   format: "auto" (default), "horizontal", "vertical", "rectangle"
  *   className: Additional CSS classes
  *   responsive: true (default) — makes the ad responsive
@@ -82,11 +91,15 @@ export function AdSenseAd({
   const limits = getLimits(tier);
   // Phase 71 — owner decree «الادمن بلا حدود»: the admin NEVER sees ads,
   // even on public pages (adsEnabled for his coaching tier is ignored).
+  // SEO_GEO_AUDIT_2026-12 §P0-3: a unit WITHOUT a real slot ID renders
+  // null — the empty-slot `data-ad-slot=""` ins tag is gone from the DOM
+  // on every surface (the loader is article-template-only now).
   const shouldRenderAd =
     !isAdFreeRoute &&
     !isAdmin &&
     limits.adsEnabled &&
-    Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT);
+    Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT) &&
+    Boolean(slot && slot.trim());
 
   useEffect(() => {
     if (!shouldRenderAd) return;
@@ -134,7 +147,7 @@ export function AdSenseAd({
         className="adsbygoogle"
         style={{ display: "block" }}
         data-ad-client={adClient}
-        data-ad-slot={slot || ""}
+        data-ad-slot={slot}
         data-ad-format={format}
         data-full-width-responsive={responsive ? "true" : "false"}
       />

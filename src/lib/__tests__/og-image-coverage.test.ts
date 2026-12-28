@@ -243,15 +243,16 @@ describe("og:image coverage (SOCIAL-OG-4 — first-own-image + homepage fallback
     }
   });
 
-  it("SOCIAL-OG-248 + SOCIAL-OG-4: article shares use the real featured photo — cover-first, generator fallback only", () => {
+  it("SEO_GEO_AUDIT_2026-12 §P2-14 (owner order 2026-12-28): article shares use the LOCAL branded generator — og.shareImage is generator-FIRST", () => {
     const server = readFileSync(repoRootPath("src/lib/blog-server.ts"), "utf8");
     // shareImage is built at the single choke point (blog-server): the
-    // featured photo Pexels-cropped to 1200×630 fm=jpeg, with the branded
-    // generator ONLY when the article carries no photo.
-    expect(server).toMatch(
-      /sizedRemoteImage\(featuredAbsolute,\s*1200,\s*1200 \/ 630,\s*"jpeg"\)/,
-    );
-    expect(server).toContain("${baseUrl}/api/og-image/${data.slug}?lang=${lang}");
+    // LOCAL branded generator card (title + Alkemos mark — s-maxage=86400
+    // at the edge), no third-party dependency on the share path. The
+    // owner order accepts the documented cold-render trade-off of the
+    // 2026-09-22 cover-first era (see the shareImage field doc in
+    // blog-server.ts for the recorded history).
+    expect(server).not.toMatch(/sizedRemoteImage\(/);
+    expect(server).toContain("const shareImage = `${baseUrl}/api/og-image/${data.slug}?lang=${lang}`;");
     for (const rel of [
       "src/app/(en)/blog/[slug]/page.tsx",
       "src/app/(ar)/ar/blog/[slug]/page.tsx",
