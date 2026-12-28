@@ -370,11 +370,11 @@ Cloudflare يُضيف تلقائيًا كتلة `"BEGIN Cloudflare Managed conte
 
 | المؤشر | الهدف | الوضع الحالي المتوقع |
 |---|---|---|
-| LCP | ≤2.5s | ~1.5–2.0s (TTFB 0.31–0.44s) |
-| INP | ≤200ms | غير مقيس مباشرة (Vercel Speed Insights يلتقطه) |
-| CLS | ≤0.1 | ~0.0–0.05 (بعد Phase 136/137 fixes) |
+| LCP | ≤2.5s | **مختبريًا 2.77–2.95ث** (Lighthouse 13.9.1، جوال بمحاكاة slow-4G، تشغيلتان على الصفحة الرئيسية للإنتاج، 2026-12-29)؛ عنصر LCP = صورة البطل و`fetchpriority=high` مطبق · **ميدانيًا (CrUX): غير مقيس** — يحتاج قراءة PageSpeed Insights أو مفتاح CrUX بحوزة المالك |
+| INP | ≤200ms | غير مقيس (يُقرأ من بيانات CrUX الميدانية عند توفرها) |
+| CLS | ≤0.1 | مختبريًا 0.00–0.03 (Lighthouse، 2026-12-29) |
 
-> **ملاحظة:** Vercel Speed Insights مُفعّل ويجمع بيانات CrUX الحقيقية. راجع لوحة Vercel أسبوعيًا.
+> **ملاحظة (مصححة 2026-12-29):** مراقبة Vercel تقاعدت مع الانتقال إلى AWS (2026-10-10)، والتقدير القديم «~1.5–2.0ث» كان متوقعًا بلا قياس. مصدر القياس الآن: PageSpeed Insights (Lighthouse مختبريًا + CrUX ميدانيًا) — التفصيل: `docs/archive/SEO-GEO-FINAL-CLOSURE-2026-12-28.md` §9-د.
 
 ---
 
@@ -475,7 +475,7 @@ Cloudflare يُضيف تلقائيًا كتلة `"BEGIN Cloudflare Managed conte
 | L5 | **توسيع المقارنات الغذائية** (§4-5) | ⏳ المقيد نفسه (محتوى مسلسل ثنائي اللغة بقالب `food-comparisons.ts`) | أزواج منشورة (10 حاليًا) | sitemap-comparisons | بعد 2027-01-25 |
 | L6 | **الإشارات الخارجية** (§4-4): محتوى ضيف عربي · Reddit/Quora · YouTube Shorts · توحيد جملة الوصف عبر الملفات | 🔗/🔒 فعل مالك — Trustpilot مغلق بأمر المالك (لا دعوات جديدة) | نطاقات مُحيلة | تصدير GSC (مالك) | شهريًا |
 | L7 | **القياس الشهري الصادق** | ✅ آلي · 🔒 اليدوي (مالك، 5 دقائق) | ذكر/36 | `geo-answer-visibility.yml` (يوم 1، 07:00Z) | شهريًا — أول قراءة 2027-01-01 |
-| L8 | **حضور الاسترجاع** (أداة قياس جديدة مقترحة): هل يظهر alkemos.com في أفضل 10 نتائج مجانية للاستعلام نفسه عبر ذراعَي البحث القائمين (Tavily/Exa — مفاتيح موجودة، حصص مجانية) | ⏳ لم يُنفذ: يحتاج تشغيلًا حيًا بالمفاتيح (غير متاحة محليًا) — يُنفذ بتشغيل `workflow_dispatch` تجريبي واحد | استعلامات/36 بها حضور | سير قراءة-فقط جديد | شهريًا |
+| L8 | **حضور الاسترجاع** (أداة قياس جديدة مقترحة): هل يظهر alkemos.com في أفضل 10 نتائج مجانية للاستعلام نفسه عبر ذراعَي البحث القائمين (Tavily/Exa — مفاتيح موجودة، حصص مجانية) | 🟡 لم يُنفذ (تحديث 2026-12-29): لا يوجد سير عمل له بعد — `scripts/geo/` تحوي المسبار اللفظي فقط؛ يحتاج سير قراءة-فقط جديدًا يستعمل مفتاحَي Tavily/Exa وحصتهما المجانية، وقرار مالك قبل أي حرق حصة | استعلامات/36 بها حضور | سير قراءة-فقط جديد | شهريًا |
 
 **قانون القراءة:** لا تُسجل قراءة إلا مكتملة (36/36)؛ والهدف لا يُدّعى قبل أفقه؛ وأي رافعة تُفتح بقرار مالك تُسجل بصف هنا بتاريخها.
 
@@ -681,7 +681,7 @@ Cloudflare يُضيف تلقائيًا كتلة `"BEGIN Cloudflare Managed conte
 | impressionات + نقرات + CTR + متوسط الترتيب | Google Search Console | أسبوعي |
 | عدد الكلمات المفتاحية في Top 10 | Search Console + Ahrefs | شهري |
 | عدد الصفحات المفهرسة | Search Console + Bing WMT | شهري |
-| Core Web Vitals (LCP, INP, CLS) | Vercel Speed Insights + CrUX | شهري |
+| Core Web Vitals (LCP, INP, CLS) | PageSpeed Insights (Lighthouse مختبريًا + CrUX ميدانيًا) | شهري |
 | Backlinks + Referring Domains | Ahrefs / Semrush / Moz | شهري |
 | Domain Rating / Authority | Ahrefs / Moz | شهري |
 | AI citations | Manual testing + Profound (عند التوفّر) | أسبوعي |
@@ -705,7 +705,7 @@ Cloudflare يُضيف تلقائيًا كتلة `"BEGIN Cloudflare Managed conte
 |---|---|
 | انخفاض زيارات عضوية > 20% أسبوعيًا | تحقق من Search Console Manual Actions + Core Update |
 | انخفاض Domain Rating > 5 نقاط | راجع جودة الـ backlinks الجديدة |
-| ارتفاع LCP > 2.5s | راجع Vercel deployment logs + Cloudflare cache |
+| ارتفاع LCP > 2.5s | راجع سجلات الأصل (deploy-aws / ops cron verify) + كاش Cloudflare |
 | ظهور صفحة في Search Console بـ "soft 404" | أضف `notFound()` أو محتوى حقيقي |
 | زيادة Crawl Errors > 10% | راجع robots.txt + sitemap + server logs |
 
@@ -715,7 +715,7 @@ Cloudflare يُضيف تلقائيًا كتلة `"BEGIN Cloudflare Managed conte
 
 > **انتقل حرفيًا إلى `docs/archive/SEO-GEO-EXECUTION-LOG.md` (المرحلة 291 — ARCH-REMEDIATION):** سجل التنفيذ الكامل (§12.1→§12.53 وخطة التدقيق الخارجي وتنفيذ P0) أُخرج من ملف الخطة إلى ملف السجل المؤرشف — الخطة هنا والتنفيذ هناك؛ الإدخالات الجديدة تُلحق بملف السجل.
 >
-> **إغلاق المهمة (2026-12-28):** المصفوفة النهائية لكل بند أصلي (التدقيق `SEO_GEO_AUDIT_2026-12` + تقارير المرحلة الثالثة + بنود سجل التنفيذ المفتوحة) بحالاتها الخمسة في `docs/archive/SEO-GEO-FINAL-CLOSURE-2026-12-28.md` §8-د؛ الأهداف والروافع الجارية في §8.5 أعلاه.
+> **إغلاق المهمة (2026-12-28):** المصفوفة النهائية لكل بند أصلي (التدقيق `SEO_GEO_AUDIT_2026-12` + تقارير المرحلة الثالثة + بنود سجل التنفيذ المفتوحة) بحالاتها الخمسة في `docs/archive/SEO-GEO-FINAL-CLOSURE-2026-12-28.md` §8-د؛ الأهداف والروافع الجارية في §8.5 أعلاه. **الإغلاق التكميلي (2026-12-29):** §9 من التقرير نفسه — `/authors` أُغلقت ✅ · تعديلات حالة المصفوفة (§9-هـ) · جسم 404 وقياس LCP موثقان بدقة من المصدر والقياس (§9-ج · §9-د).
 
 ## 13. الملاحق (Appendices)
 
@@ -751,7 +751,7 @@ Cloudflare يُضيف تلقائيًا كتلة `"BEGIN Cloudflare Managed conte
 
 - [ ] مراجعة Google Search Console: Coverage + Performance + Core Web Vitals
 - [ ] مراجعة Bing Webmaster Tools: نفس الفحوصات
-- [ ] مراجعة Vercel Speed Insights: LCP, INP, CLS
+- [ ] مراجعة PageSpeed Insights: LCP, INP, CLS (مختبريًا وميدانيًا)
 - [ ] مراجعة Ahrefs: backlinks جديدة + lost + Domain Rating
 - [ ] اختبار يدوي للعلامة في ChatGPT, Perplexity, Gemini, Claude
 - [ ] فحص `site:alkemos.com` في Google + Bing (عدد الصفحات المفهرسة)

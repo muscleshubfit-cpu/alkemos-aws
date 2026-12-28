@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ShareButtons } from "@/components/ShareButtons";
 import { AUTHORS } from "@/lib/authors";
-import { getBreadcrumbSchema, jsonLd } from "@/lib/seo";
+import { getBreadcrumbSchema, getItemListSchema, jsonLd } from "@/lib/seo";
+import { applySiteTokens } from "@/lib/site-content/core";
 
 /**
  * /ar/authors — Arabic mirror of /authors (author index).
@@ -14,6 +15,13 @@ import { getBreadcrumbSchema, jsonLd } from "@/lib/seo";
  * profile pages' breadcrumb («الكُتّاب») needed a real hub instead of a
  * self-link/404, and the hreflang pair needs both sides to exist.
  * Data-driven from src/lib/authors.ts (AUTHORS registry).
+ *
+ * SEO-GEO-FINAL-CLOSURE-3 (أمر المالك 2026-12-28 — «معالجة صفحة /authors»):
+ * مرآة عربية للنسخة الإنجليزية بأربع فقرات جديدة (الإنتاج والمراجعة ·
+ * معنى التوقيع · المعايير · التصحيح) — كل جملة لها مصدر واحد في المستودع
+ * (static-pages.ts لصياغة «من نحن» · BlogArticlePage لنصوص التوقيع ·
+ * blog-editorial-law.ts للمعايير). العربية فصحى بلا لاتيني (قانون 176) —
+ * حتى عنوان البريد لم يُكتب هنا وعُوّض برابط صفحة التواصل.
  */
 
 const SITE_URL = "https://alkemos.com";
@@ -22,7 +30,10 @@ export const metadata: Metadata = {
   // The /ar layout template appends «— Alkemos» exactly once.
   title: "الكُتّاب والمراجعون",
   description:
-    "الكُتّاب والمراجعون خلف محتوى Alkemos: مدربون وأخصائيو تغذية معتمدون يكتبون ويراجعون كل تمرين وصفحة طعام ومقال على المنصة.",
+    // SEO-GEO-FINAL-CLOSURE-3: صيغة «مدربون وأخصائيو تغذية معتمدون يكتبون
+    // ويراجعون كل صفحة» ادعاء لا تحمله الهوية المؤسسية (الفريق بلا شهادات
+    // شخصية) — الصياغة الصادقة للهويتين داخل سقف الـ160 حرفًا.
+    "من يكتب محتوى Alkemos ويراجعه: فريق Alkemos والمؤسس أحمد زكي، وكيف تُراجع المقالات، وكيف تبلغ عن خطأ.",
   alternates: {
     canonical: `${SITE_URL}/ar/authors`,
     languages: {
@@ -34,7 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "الكُتّاب والمراجعون | Alkemos",
     description:
-      "مدربون وأخصائيو تغذية معتمدون يكتبون ويراجعون كل تمرين وصفحة طعام ومقال على Alkemos.",
+      "فريق Alkemos والمؤسس أحمد زكي: من ينتج المحتوى ويراجعه، وماذا تعني حالة المراجعة على المقال، والمعايير التي يُحاسب عليها.",
     url: `${SITE_URL}/ar/authors`,
     type: "website",
     siteName: "Alkemos",
@@ -60,6 +71,16 @@ export default function ArabicAuthorsIndexPage() {
     { name: "الرئيسية", url: "/ar" },
     { name: "الكُتّاب", url: "/ar/authors" },
   ]);
+  // SEO-GEO-FINAL-CLOSURE-3: قائمة الكيانات ItemList كما في المرآة الإنجليزية.
+  const profilesSchema = getItemListSchema({
+    name: "الكُتّاب والمراجعون — Alkemos",
+    description:
+      "فريق Alkemos والمؤسس أحمد زكي: من ينتج المحتوى المنشور على Alkemos ويراجعه.",
+    items: AUTHORS.map((author) => ({
+      name: author.nameAr,
+      url: `/ar/authors/${author.slug}`,
+    })),
+  });
 
   return (
     <div
@@ -71,6 +92,10 @@ export default function ArabicAuthorsIndexPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(profilesSchema) }}
       />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-16 sm:px-6 md:py-24">
@@ -87,12 +112,13 @@ export default function ArabicAuthorsIndexPage() {
           الكُتّاب والمراجعون
         </h1>
         <p className="mt-4 max-w-2xl text-base font-normal leading-relaxed text-[var(--muted-2)] md:text-lg">
-          {/* CONTENT-AUDIT P1-3 (2026-09-28, audit §1.5): «يكتبه» ادعاء غير
-              قابل للدفاع — المكتبة مستوردة ومنسّقة والمدونة آلية بمراجعة
-              تحريرية. الادعاء الأصدق: المراجعة والإشراف. */}
-          كل تمرين وصفحة طعام وبرنامج ومقال على Alkemos يراجعه ويشرف عليه
-          متخصصون حقيقيون. تعرّف على الأشخاص خلف المحتوى — خبرتهم وشهاداتهم
-          والمعايير التي يراجعون عليها.
+          {/* SEO-GEO-FINAL-CLOSURE-3: صيغة «يراجعه ويشرف عليه متخصصون
+              حقيقيون» ادعاء أوسع من الهوية المؤسسية — عبارة الهويتين الصادقة
+              (صياغة «من نحن»، أمر المالك 2026-12-28). */}
+          يظهر على محتوى Alkemos اسمان. فريق Alkemos ينتج المحتوى المنشور
+          ويحافظ عليه: مكتبة التمارين وقاعدة الأطعمة والوصفات والمدونة. وأحمد
+          زكي، المؤسس، وضع المعايير التحريرية التي يعمل بها الفريق ويشرف على
+          ما يُنشر.
         </p>
 
         <div className="mt-6">
@@ -135,6 +161,158 @@ export default function ArabicAuthorsIndexPage() {
             </li>
           ))}
         </ul>
+
+        {/* SEO-GEO-FINAL-CLOSURE-3: الأقسام التي كانت المقدمة تعد بها
+            («المعايير التي يراجعون عليها») — كل جملة لها مصدر واحد. */}
+        <section className="mt-16">
+          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            كيف يُنتج المحتوى ويُراجع
+          </h2>
+          {/* static-pages.ts («من نحن») — صياغة العملية الصادقة. */}
+          <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            المكتبات المرجعية، وهي مكتبة التمارين ({applySiteTokens("{exercises}")}{" "}
+            حركة بخطواتها وصورها) وقاعدة الأطعمة والوصفات، يحررها الفريق
+            تحريريًا ويعيد التحقق منها دوريًا. أما بيانات الأطعمة فمصادرها
+            موثقة:{" "}
+            <Link
+              href="/ar/foods/methodology"
+              className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+            >
+              صفحة المنهجية
+            </Link>{" "}
+            تذكرها وتشرح الأعراف المتبعة في كل قيمة لكل 100 جرام وتبين كيفية
+            الاستشهاد بها.
+          </p>
+          <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            تصاغ مقالات المدونة بمساعدة الذكاء الاصطناعي، ثم تمر بفحوص جودة
+            آلية وتُنشر مباشرة. وبعد النشر تخضع لمراجعة بشرية مستمرة يصحح خلالها
+            ما تكشف عنه المراجعة. ويعرض كل مقال حالة مراجعته وتواريخها على
+            صفحته، فيعرف القارئ قبل أن يواصل القراءة هل سُجلت مراجعة أم لا.
+          </p>
+        </section>
+
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            ماذا يعني توقيع المقال
+          </h2>
+          {/* BlogArticlePage.tsx — نصوص التوقيع نفسها + قانون 0097 (تاريخ
+              المراجعة يُكتب بسجل مراجعة حقيقي فقط). */}
+          <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            يحمل توقيع المقال على Alkemos اسم فريق تحرير Alkemos وحالة المراجعة
+            في سطر واحد:
+          </p>
+          <ul className="mt-4 space-y-3 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">تمت المراجعة</strong>:
+                سُجلت مراجعة بشرية، ويظهر تاريخها تحت «آخر مراجعة».
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">
+                  مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية
+                </strong>
+                : المقال منشور ولم تُسجل مراجعته بعد.
+              </span>
+            </li>
+          </ul>
+          <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            ولا يظهر تاريخ «آخر مراجعة» إلا بعد حدوث المراجعة فعلًا، ولا يُملأ
+            تلقائيًا.
+          </p>
+        </section>
+
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            المعايير التي يُحاسب عليها المحتوى
+          </h2>
+          {/* blog-editorial-law.ts (الإجابة أولًا · حارس الحقائق · جهات
+              الاستشهاد · هدف الطول · نطاق الأسئلة · الفصحى) +
+              blog-link-verify.ts (كل رابط خارجي يُفحص قبل النشر). */}
+          <ul className="mt-4 space-y-3 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">الإجابة أولًا.</strong>{" "}
+                تجيب الفقرات الافتتاحية عن سؤال العنوان مباشرة وبالأرقام قبل أي
+                خلفية.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">كل ادعاء له مصدر.</strong>{" "}
+                تحمل الادعاءات الصحية والتدريبية روابط إلى جهات معترف بها، مثل
+                منظمة الصحة العالمية، ومراكز مكافحة الأمراض والوقاية منها
+                الأمريكية، والمعاهد الوطنية للصحة الأمريكية، وعيادة مايو،
+                والكلية الأمريكية للطب الرياضي، والجمعية الدولية للتغذية
+                الرياضية، والرابطة الوطنية للقوة والتكييف.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">لا اختراع للأدلة.</strong>{" "}
+                لا تُختلق دراسات ولا إحصاءات ولا اقتباسات ولا قصص عملاء، ويُفحص
+                كل رابط خارجي قبل نشر المقال.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">الطول تابع للموضوع.</strong>{" "}
+                يهدف المقال إلى ما بين 1,500 و2,500 كلمة، ويبلغها بأمثلة محلولة
+                وأرقام محددة وجداول حيث تفيد.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">العربية فصحى.</strong>{" "}
+                لا يظهر الإنجليزية في المحتوى العربي إلا في اسم علامة تجارية أو
+                شرح موجز بين قوسين.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+              <span>
+                <strong className="font-medium text-[var(--text)]">لكل مقال أسئلته.</strong>{" "}
+                يجيب المقال على الصفحة عن أربعة إلى سبعة أسئلة تخص موضوعه نفسه.
+              </span>
+            </li>
+          </ul>
+        </section>
+
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            وجدت خطأ؟
+          </h2>
+          {/* ContactView.tsx — قسم «تصحيح محتوى أو اقتراح موضوع» (رابط
+              الصفحة والجملة المقصودة → التصحيح الموثق يُنشر بتحديث مرئي). */}
+          <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            أرسل رابط الصفحة والجملة المقصودة تحديدًا عبر{" "}
+            <Link
+              href="/ar/contact"
+              className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+            >
+              صفحة التواصل
+            </Link>
+            . التصحيحات الموثقة بمصدر تُنشر بتحديث مرئي على الصفحة نفسها.
+          </p>
+          <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+            ولمعرفة المزيد عن المنصة ومؤسسها، راجع{" "}
+            <Link
+              href="/ar/about"
+              className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+            >
+              صفحة من نحن
+            </Link>
+            .
+          </p>
+        </section>
       </main>
 
       <SiteFooter />

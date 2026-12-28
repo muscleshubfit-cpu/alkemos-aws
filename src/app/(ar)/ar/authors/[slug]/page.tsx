@@ -150,37 +150,58 @@ export default async function ArabicAuthorProfilePage({
 
         <section className="mb-10">
           <h2 className="text-xl font-semibold tracking-tight md:text-2xl">الشهادات والخبرات</h2>
-          <ul className="mt-4 space-y-2">
-            {author.credentials.map((cred, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-3 text-base font-normal leading-relaxed text-[var(--muted-2)]"
-              >
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
-                <span>
-                  {cred.ar}
-                  <span className="block text-xs text-[var(--muted-foreground)]" dir="ltr">{cred.en}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          {/* SEO-GEO-FINAL-CLOSURE-3 (صدق الهوية): قائمة الشهادات وصورة شهادات
+              المؤسس تخصان ملفًا يحملها فعلًا. فريق Alkemos الهوية المؤسسية لا
+              يحمل شهادات شخصية (authors.ts — القائمة الفارغة هي الصدق)، وكانت
+              صفحته تطبع شهادات المؤسس تحت عنوان «الشهادات والخبرات» الخاص بها.
+              الآن تنص على ذلك وتحيل إلى ملف المؤسس. */}
+          {author.credentials.length > 0 ? (
+            <>
+              <ul className="mt-4 space-y-2">
+                {author.credentials.map((cred, i) => (
+                  <li
+                    key={i}
+                    className="flex items-start gap-3 text-base font-normal leading-relaxed text-[var(--muted-2)]"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+                    <span>
+                      {cred.ar}
+                      <span className="block text-xs text-[var(--muted-foreground)]" dir="ltr">{cred.en}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
-          {/* P2-11 (2026-09-28): شهادات المؤسس الثماني كما صدرت (ACSM وACE وISSA وNASM)
-              — معزولة من المونتاج الأصلي على خلفية نظيفة. قصّ بكسلي دقيق؛
-              لم يُعَد إنشاء أو تعديل أي محتوى. */}
-          <figure className="mt-8 overflow-hidden rounded-xl border border-[var(--edge)] bg-[var(--tint)] p-2 sm:p-3">
-            <Image
-              src="/images/founder-certificates.webp"
-              alt="الشهادات المهنية الثماني لأحمد زكي — شهادات ACSM و ACE و ISSA و NASM كما صدرت"
-              width={1252}
-              height={1884}
-              sizes="(max-width: 768px) 100vw, 700px"
-              className="h-auto w-full rounded-lg"
-            />
-            <figcaption className="mt-2 pb-1 text-center text-xs font-normal text-[var(--muted-foreground)]">
-              شهادات أحمد زكي المهنية — ACSM · ACE · ISSA · NASM
-            </figcaption>
-          </figure>
+              {/* P2-11 (2026-09-28): شهادات المؤسس الثماني كما صدرت (ACSM وACE وISSA وNASM)
+                  — معزولة من المونتاج الأصلي على خلفية نظيفة. قصّ بكسلي دقيق؛
+                  لم يُعَد إنشاء أو تعديل أي محتوى. */}
+              <figure className="mt-8 overflow-hidden rounded-xl border border-[var(--edge)] bg-[var(--tint)] p-2 sm:p-3">
+                <Image
+                  src="/images/founder-certificates.webp"
+                  alt="الشهادات المهنية الثماني لأحمد زكي — شهادات ACSM و ACE و ISSA و NASM كما صدرت"
+                  width={1252}
+                  height={1884}
+                  sizes="(max-width: 768px) 100vw, 700px"
+                  className="h-auto w-full rounded-lg"
+                />
+                <figcaption className="mt-2 pb-1 text-center text-xs font-normal text-[var(--muted-foreground)]">
+                  شهادات أحمد زكي المهنية — ACSM · ACE · ISSA · NASM
+                </figcaption>
+              </figure>
+            </>
+          ) : (
+            <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+              فريق Alkemos هوية تحريرية ولا يحمل شهادات شخصية. شهادات المؤسس
+              مذكورة في{" "}
+              <Link
+                href="/ar/authors/ahmed-zake"
+                className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+              >
+                ملفه الشخصي
+              </Link>
+              ، ويعمل الفريق وفق المعايير التحريرية التي وضعها.
+            </p>
+          )}
         </section>
 
         {author.sameAs.length > 0 && (
@@ -220,11 +241,16 @@ export default async function ArabicAuthorProfilePage({
         )}
 
         <section className="marble-card mt-12 p-8 text-center">
+          {/* SEO-GEO-FINAL-CLOSURE-3 (قانون المراجعة الصادق P1-7): صيغة
+              «كلها راجعها {الاسم}» نسبت كل مراجعة لصاحب الملف — وسجل 0097
+              يسجل المراجعة لكل مقال على حدة والفريق المؤسسي هو المراجع
+              الموحد (أمر المالك 2026-12-28). البطاقة الآن تذكر ما يتحقق منه
+              القارئ على كل مقال. */}
           <h2 className="text-xl font-semibold tracking-tight">
-            تصفّح محتوى {author.nameAr}
+            استعرض محتوى Alkemos
           </h2>
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)]">
-            تصفّح مكتبة التمارين، قاعدة الأطعمة، برامج التدريب، والمدوّنة الرياضية — كلها راجعها {author.nameAr}.
+            تصفّح مكتبة التمارين وقاعدة الأطعمة وبرامج التدريب والمدوّنة الرياضية. كل مقال يعرض مؤلفه وحالة مراجعته على صفحته.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link href="/ar/exercises" className="btn-outline px-4 py-2 text-sm">التمارين</Link>

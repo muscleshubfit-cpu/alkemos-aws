@@ -169,38 +169,61 @@ export default async function AuthorProfilePage({
 
         <section className="mb-10">
           <h2 className="text-xl font-semibold tracking-tight md:text-2xl">Credentials</h2>
-          <ul className="mt-4 space-y-2">
-            {author.credentials.map((cred, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-3 text-base font-normal leading-relaxed text-[var(--muted-2)]"
-              >
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
-                <span>
-                  {cred.en}
-                  <span className="block text-xs text-[var(--muted-foreground)]">{cred.ar}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          {/* SEO-GEO-FINAL-CLOSURE-3 (identity honesty): the credentials list and
+              the founder's certificate scan belong to a profile that actually
+              holds them. The institutional Alkemos Team carries NO personal
+              credentials (authors.ts — an empty list is honest), so its page
+              used to print the founder's certificates under its own
+              «Credentials» heading. The team now says so and points at the
+              founder's profile instead. */}
+          {author.credentials.length > 0 ? (
+            <>
+              <ul className="mt-4 space-y-2">
+                {author.credentials.map((cred, i) => (
+                  <li
+                    key={i}
+                    className="flex items-start gap-3 text-base font-normal leading-relaxed text-[var(--muted-2)]"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
+                    <span>
+                      {cred.en}
+                      <span className="block text-xs text-[var(--muted-foreground)]">{cred.ar}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
-          {/* P2-11 (2026-09-28): the founder's eight certifications as issued
-              (ACSM, ACE, ISSA, NASM) — isolated from the original collage onto
-              a clean background. Pixel-exact document scans; no content was
-              recreated or altered. */}
-          <figure className="mt-8 overflow-hidden rounded-xl border border-[var(--edge)] bg-[var(--tint)] p-2 sm:p-3">
-            <Image
-              src="/images/founder-certificates.webp"
-              alt="The eight professional certifications of Ahmed Zake — ACSM, ACE, ISSA and NASM certificates, shown as issued"
-              width={1252}
-              height={1884}
-              sizes="(max-width: 768px) 100vw, 700px"
-              className="h-auto w-full rounded-lg"
-            />
-            <figcaption className="mt-2 pb-1 text-center text-xs font-normal text-[var(--muted-foreground)]">
-              Ahmed Zake&apos;s professional certifications — ACSM · ACE · ISSA · NASM
-            </figcaption>
-          </figure>
+              {/* P2-11 (2026-09-28): the founder's eight certifications as issued
+                  (ACSM, ACE, ISSA, NASM) — isolated from the original collage onto
+                  a clean background. Pixel-exact document scans; no content was
+                  recreated or altered. */}
+              <figure className="mt-8 overflow-hidden rounded-xl border border-[var(--edge)] bg-[var(--tint)] p-2 sm:p-3">
+                <Image
+                  src="/images/founder-certificates.webp"
+                  alt="The eight professional certifications of Ahmed Zake — ACSM, ACE, ISSA and NASM certificates, shown as issued"
+                  width={1252}
+                  height={1884}
+                  sizes="(max-width: 768px) 100vw, 700px"
+                  className="h-auto w-full rounded-lg"
+                />
+                <figcaption className="mt-2 pb-1 text-center text-xs font-normal text-[var(--muted-foreground)]">
+                  Ahmed Zake&apos;s professional certifications — ACSM · ACE · ISSA · NASM
+                </figcaption>
+              </figure>
+            </>
+          ) : (
+            <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
+              The Alkemos Team is an editorial identity and holds no personal
+              certifications. The founder&apos;s certifications are listed on{" "}
+              <Link
+                href="/authors/ahmed-zake"
+                className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+              >
+                his profile
+              </Link>
+              , and the team works to the editorial standards he set.
+            </p>
+          )}
         </section>
 
         {author.sameAs.length > 0 && (
@@ -242,11 +265,17 @@ export default async function AuthorProfilePage({
         )}
 
         <section className="marble-card mt-12 p-8 text-center">
+          {/* SEO-GEO-FINAL-CLOSURE-3 (P1-7 honest-review law): the old
+              «all reviewed by {name}» credited the person shown on the
+              profile with every review — the 0097 workflow records reviews
+              per article and the institutional team is the unified
+              reviewer (owner order 2026-12-28). The card now states what a
+              reader can verify on each article. */}
           <h2 className="text-xl font-semibold tracking-tight">
-            Explore content by {author.nameEn}
+            Explore Alkemos content
           </h2>
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)]">
-            Browse the exercise library, food database, training programs, and the fitness blog — all reviewed by {author.nameEn}.
+            Browse the exercise library, food database, training programs, and the fitness blog. Each article shows its author and review status on its page.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link href="/exercises" className="btn-outline px-4 py-2 text-sm">Exercises</Link>
