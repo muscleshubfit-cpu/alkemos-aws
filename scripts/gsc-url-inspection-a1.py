@@ -314,12 +314,16 @@ def main():
         try:
             res = http_json(req)
             ins = (res.get("inspectionResult") or {})
-            idx = (ins.get("indexStatus") or {})
+            # RUN 52305038660 measured the real response shape: the
+            # index-status object rides under "indexStatusResult" (the
+            # URL Inspection API's actual field — NOT "indexStatus").
+            idx = (ins.get("indexStatusResult")
+                   or ins.get("indexStatus") or {})
             row["coverageState"] = idx.get("coverageState", "")
             row["indexingState"] = idx.get("indexingState", "")
             row["lastCrawlTime"] = idx.get("lastCrawlTime", "")
             row["pageFetchState"] = idx.get("pageFetchState", "")
-            row["verdict"] = ins.get("verdict", "")
+            row["verdict"] = idx.get("verdict", "") or ins.get("verdict", "")
             row["verdictClass"] = classify(row["coverageState"])
             # DEBUG (SEO-GEO-PHASE3-PREP run 52303323499 returned empty
             # inspectionResult on every URL with HTTP 200): keep the raw
