@@ -15,7 +15,7 @@ Work Log:
 
 Stage Summary:
 - لا يُدّعى إغلاق كامل: البنود 🔒 (جسم 404 لon-demand · /TOOLS · المقال المعلّق · صوت مؤلف ثانٍ · Wikidata · Trustpilot) قيود مالك موثقة، و⏳ (A1 +7/+14/+28 · ROI) مواعيد مستقبلية؛ كل ما كان قابلًا للتنفيذ تقنيًا نُفذ وقيس.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة ebb9fde على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: D-1-P0A-LADDER-COMPLETE-2026-12-28
@@ -31,7 +31,7 @@ Work Log:
 
 Stage Summary:
 - D-1/P0-A مغلق تنفيذيًا: المصفوفة 48/48 فريدة بلا أي خلية على النص القديم المشترك.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 556f927 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: P2-9-EXERCISES-TAIL-BATCH3-2026-12-28
@@ -48,7 +48,7 @@ Work Log:
 
 Stage Summary:
 - P2-9 مغلق تنفيذيًا: كل تمرين نحيف في المكتبة (48) يحمل الآن طبقة تحريرية أصلية باللغتين؛ صفر صفحة نحيفة متبقية من قائمة المسح.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 6f1d5bb على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: TOOLS-REDIRECT-LOOP-EDGE-PURGE-2026-12-28
@@ -62,7 +62,7 @@ Work Log:
 
 Stage Summary:
 - الإصلاح على الأصل مثبت؛ إبطال الحافة يُنفذ بسير التطهير ويُتحقق منه حيًا (يُسجل بالمدخل الموافق).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 5e3f9f7 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: GEO-PROBE-PACING-2026-12-28
@@ -79,7 +79,7 @@ Work Log:
 
 Stage Summary:
 - خط أساس GEO المعلن «12/36» لم يكن قياسًا كاملًا ولن يُعتمد؛ إعادة القياس بالمسبار المُصلَح تُسجل بمدخلها عند اكتمال 36/36 فعلية.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 8068d09 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: TOOLS-REDIRECT-LOOP-HOTFIX-2026-12-28
