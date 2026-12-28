@@ -309,6 +309,7 @@ def main():
             "pageFetchState": "",
             "verdict": "",
             "error": "",
+            "raw": "",
         }
         try:
             res = http_json(req)
@@ -320,6 +321,14 @@ def main():
             row["pageFetchState"] = idx.get("pageFetchState", "")
             row["verdict"] = ins.get("verdict", "")
             row["verdictClass"] = classify(row["coverageState"])
+            # DEBUG (SEO-GEO-PHASE3-PREP run 52303323499 returned empty
+            # inspectionResult on every URL with HTTP 200): keep the raw
+            # response (first 300 chars) whenever the parse yields no
+            # coverageState — braces substituted so GitHub's secret
+            # masking (the SA JSON's braces) cannot corrupt the log.
+            # A real inspection response contains NO secret material.
+            if not row["coverageState"]:
+                row["raw"] = json.dumps(res, ensure_ascii=False)[:300].replace("{", "⟨").replace("}", "⟩")
         except urllib.error.HTTPError as e:
             errors += 1
             row["error"] = f"HTTP {e.code}: " + e.read().decode(
