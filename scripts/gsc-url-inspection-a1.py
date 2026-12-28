@@ -142,6 +142,7 @@ CLASS_DNI = "DNI"              # Discovered - currently not indexed
 CLASS_NOINDEX = "NOINDEX"      # excluded by noindex (intentional surfaces)
 CLASS_REDIRECT = "REDIRECT"    # page with redirect
 CLASS_NOT_FOUND = "NOT_FOUND"  # 404/5xx
+CLASS_UNKNOWN = "UNKNOWN"      # "URL is unknown to Google" — never crawled
 CLASS_UNVERIFIED = "UNVERIFIED"  # API error / unmapped state — never guessed
 
 
@@ -159,8 +160,14 @@ def classify(coverage_state):
         return CLASS_REDIRECT
     if "Not found" in s or "404" in s or "5xx" in s:
         return CLASS_NOT_FOUND
-    if s.startswith("URL is on Google") or s.startswith("Indexed"):
+    # Run 52306497842 measured the real indexed phrasings: the homepage
+    # returned "Submitted and indexed" (sitemap-submitted + indexed) —
+    # an INDEXED state, not an error.
+    if (s.startswith("URL is on Google") or s.startswith("Indexed")
+            or "Submitted and indexed" == s or "indexed" == s.lower()):
         return CLASS_INDEXED
+    if s.startswith("URL is unknown to Google"):
+        return CLASS_UNKNOWN
     return CLASS_UNVERIFIED
 
 
