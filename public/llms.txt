@@ -7,7 +7,7 @@
 - Language model: Arabic and English are two independent, complete versions of the site — Arabic pages are NOT translations of stripped-down English pages, and neither language canonicalizes to the other. Every URL is self-canonical; paired Arabic/English pages declare hreflang (en · ar · x-default→EN), and each language targets its own audience and search intent.
 - Machine-readable feeds: English RSS https://alkemos.com/rss.xml · Arabic RSS https://alkemos.com/ar/rss.xml
 - Expanded guide (latest articles per language): https://alkemos.com/llms-full.txt
-- Official profiles: Facebook https://www.facebook.com/people/Alkemos/61593989587279/ · Instagram https://www.instagram.com/aalkemos/ · X https://x.com/Alkemos · LinkedIn https://www.linkedin.com/in/alke-mos-29a751435 · Trustpilot reviews https://www.trustpilot.com/review/alkemos.com · Product Hunt https://www.producthunt.com/products/alkemos
+- Official profiles: Facebook https://www.facebook.com/people/Alkemos/61593989587279/ · Instagram https://www.instagram.com/aalkemos/ · X https://x.com/Alkemos · LinkedIn https://www.linkedin.com/company/alkemos/ · Trustpilot reviews https://www.trustpilot.com/review/alkemos.com · Product Hunt https://www.producthunt.com/products/alkemos
 - Organization & founder: Alkemos is founded and operated by Ahmed Zake (certified fitness & nutrition coach — ACSM, ACE, ISSA and NASM certifications), who sets the editorial standards and direction; content is produced, reviewed, and maintained by the Alkemos Team (each article displays its own review status and dates). Founder profile: https://alkemos.com/authors/ahmed-zake · Team profile: https://alkemos.com/authors/alkemos-team
 
 ## بالعربية

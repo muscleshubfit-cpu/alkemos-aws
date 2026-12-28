@@ -44,10 +44,12 @@ describe("social profiles (SEO-GEO-4.6 entity attribution)", () => {
     );
   });
 
-  it("LinkedIn URL is the canonical /in/ form with utm share params stripped", () => {
+  it("LinkedIn URL is the canonical /company/ page (owner action 2026-12-28, SEO-GEO-PHASE3 §6)", () => {
     const li = SOCIAL_PROFILES.find((p) => p.name === "linkedin");
+    // The Company Page replaced the personal /in/ profile (the D-5
+    // entity-authority move) — verified live: HTTP 200, "Alkemos | LinkedIn".
     expect(li?.url).toBe(
-      "https://www.linkedin.com/in/alke-mos-29a751435",
+      "https://www.linkedin.com/company/alkemos/",
     );
   });
 

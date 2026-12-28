@@ -17,6 +17,16 @@
  * (§12.21, one of the three optional entity accounts from §12.13). URL
  * is canonicalized (utm share params stripped).
  *
+ * SEO-GEO-PHASE3 (2026-12-28, owner action): the LinkedIn entry is now
+ * the COMPANY PAGE https://www.linkedin.com/company/alkemos/ — the
+ * owner created it following the SEO-GEO-GSC-A1-PHASE3 report §6
+ * recommendation (D-5 entity authority, item P2-10 of the SEO/GEO
+ * audit), replacing the personal /in/ profile that carried the link
+ * until now. A Company Page is the organizational entity signal
+ * Knowledge Graph expects (Organization → company page, not person);
+ * the personal profile stays the owner's own, unlisted here. Verified
+ * live 2026-12-28: HTTP 200, title "Alkemos | LinkedIn".
+ *
  * Verification (2026-09-09, headless browser):
  *   - Trustpilot: live — page title "Alkemos Reviews | Be the first to
  *     review alkemos.com" (0 reviews yet — first-10-reviews task pending).
@@ -64,7 +74,7 @@ export const SOCIAL_PROFILES: readonly SocialProfile[] = [
   },
   {
     name: "linkedin",
-    url: "https://www.linkedin.com/in/alke-mos-29a751435",
+    url: "https://www.linkedin.com/company/alkemos/",
     labelEn: "Alkemos on LinkedIn",
     labelAr: "Alkemos على LinkedIn",
   },

@@ -55,7 +55,7 @@ export async function GET(): Promise<Response> {
 - Language model: Arabic and English are two independent, complete versions of the site — every URL is self-canonical and neither language canonicalizes to the other; paired pages declare hreflang (en · ar · x-default→EN)
 - English blog feed (RSS): ${SITE}/rss.xml
 - Arabic blog feed (RSS): ${SITE}/ar/rss.xml
-- Official profiles: Facebook https://www.facebook.com/people/Alkemos/61593989587279/ · Instagram https://www.instagram.com/aalkemos/ · X https://x.com/Alkemos · LinkedIn https://www.linkedin.com/in/alke-mos-29a751435 · Trustpilot reviews https://www.trustpilot.com/review/alkemos.com · Product Hunt https://www.producthunt.com/products/alkemos
+- Official profiles: Facebook https://www.facebook.com/people/Alkemos/61593989587279/ · Instagram https://www.instagram.com/aalkemos/ · X https://x.com/Alkemos · LinkedIn https://www.linkedin.com/company/alkemos/ · Trustpilot reviews https://www.trustpilot.com/review/alkemos.com · Product Hunt https://www.producthunt.com/products/alkemos
 
 ## Main sections
 
