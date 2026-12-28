@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ok: true, step: "r6", queueId, skipped: true, reason: "circuit_breaker_tripped", streak });
     }
 
-    // Layer 2 — RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة
+    // Layer 2 — RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة
     // واحدة أسبوعيًا إجمالًا»): a published pair within the last 7 CAIRO
     // days = honest skip (was the daily law — a published pair today).
     // Measured in Cairo calendar days («جميع المواعيد بتوقيت

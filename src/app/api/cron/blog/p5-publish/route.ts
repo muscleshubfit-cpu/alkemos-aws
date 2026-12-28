@@ -250,7 +250,7 @@ export async function GET(request: NextRequest) {
 
     // PHASE 171 (proposal ج) — DAILY QUOTA GUARD (publish-layer law):
     // automated rows refuse to publish a SECOND article of the same CAIRO
-    // day (BIWEEKLY CADENCE 2026-12-29: «جميع المواعيد بتوقيت
+    // day (BIWEEKLY CADENCE 2026-12-28: «جميع المواعيد بتوقيت
     // Africa/Cairo»; was the UTC day before) for their language.
     // Attribution = queue-row CREATION day (the run's day), so a
     // late-night top-up publishing just after midnight does not eat the
@@ -265,7 +265,7 @@ export async function GET(request: NextRequest) {
         );
         return quotaSkip(qi.id, lang, publishedAutomated);
       }
-      // BIWEEKLY CADENCE (owner order 2026-12-29 «مقال عربي واحد كل 14
+      // BIWEEKLY CADENCE (owner order 2026-12-28 «مقال عربي واحد كل 14
       // يومًا ومقال إنجليزي واحد كل 14 يومًا بفاصل 12 ساعة»): automated
       // rows also refuse to publish when the language's latest automated
       // published row was created fewer than 14 CAIRO days ago — the hard
@@ -992,7 +992,7 @@ function buildRepairDiagnostics(
 async function quotaSkip(queueId: string, lang: "en" | "ar", alreadyPublished: number) {
   const err = await updateQueueItem(queueId, {
     status: "skipped_daily_quota",
-    error_message: `p5: daily-quota-${lang} — ${alreadyPublished} automated article(s) created this Cairo day already published (Phase 119 law, enforced 171; Cairo-day window since 2026-12-29)`,
+    error_message: `p5: daily-quota-${lang} — ${alreadyPublished} automated article(s) created this Cairo day already published (Phase 119 law, enforced 171; Cairo-day window since 2026-12-28)`,
   });
   if (err) console.error(`[blog/p5-publish] Failed to mark skipped_daily_quota: ${err}`);
   return NextResponse.json({
@@ -1006,7 +1006,7 @@ async function quotaSkip(queueId: string, lang: "en" | "ar", alreadyPublished: n
   });
 }
 
-/** BIWEEKLY CADENCE (owner order 2026-12-29): automated row refused —
+/** BIWEEKLY CADENCE (owner order 2026-12-28): automated row refused —
  *  the language's 14-Cairo-day cadence window has not elapsed. Same
  *  honest-skip shape as the daily guard (Phase 171): the row is marked
  *  skipped so the queue stays inspectable; a coach-triggered run (exempt
@@ -1018,7 +1018,7 @@ async function quotaSkipCadence(
 ) {
   const err = await updateQueueItem(queueId, {
     status: "skipped_cadence_quota",
-    error_message: `p5: cadence-quota-${lang} — only ${daysSinceLastPublish} Cairo day(s) since the last automated publish (BIWEEKLY CADENCE law 2026-12-29: one article per language per ${BLOG_CADENCE_DAYS_PER_LANG} Cairo days)`,
+    error_message: `p5: cadence-quota-${lang} — only ${daysSinceLastPublish} Cairo day(s) since the last automated publish (BIWEEKLY CADENCE law 2026-12-28: one article per language per ${BLOG_CADENCE_DAYS_PER_LANG} Cairo days)`,
   });
   if (err) console.error(`[blog/p5-publish] Failed to mark skipped_cadence_quota: ${err}`);
   return NextResponse.json({

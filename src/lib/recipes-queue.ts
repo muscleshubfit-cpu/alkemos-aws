@@ -201,7 +201,7 @@ export async function findResumableRecipeRow(): Promise<RecipeQueueItem | null> 
 }
 
 /**
- * RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة واحدة أسبوعيًا
+ * RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة واحدة أسبوعيًا
  * إجمالًا» — was one pair per day, the layer-2 guard above): the
  * published_at of the LATEST published pair — the weekly anchor.
  * Same honest-degradation union as the blog cadence anchor:

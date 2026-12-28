@@ -30,7 +30,7 @@ name: Recipes — daily bilingual pair (atomic publish)
 
 on:
   schedule:
-    # RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة واحدة
+    # RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة واحدة
     # أسبوعيًا إجمالًا» — was ONE PAIR PER DAY since the 2026-11-10
     # launch): the THURSDAY slot keeps the historical 06:30 UTC time
     # (08:30 Cairo winter) verbatim; the r6-publish weekly guard and

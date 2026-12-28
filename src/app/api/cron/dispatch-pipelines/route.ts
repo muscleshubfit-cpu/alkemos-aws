@@ -26,7 +26,7 @@ export const maxDuration = 60;
  * did NOT restore firing within 90 min across 9+ cron slots. This endpoint
  * makes blog production independent of GitHub's scheduler:
  *
- * BIWEEKLY CADENCE (owner order 2026-12-29 «مقال عربي واحد كل 14 يومًا ·
+ * BIWEEKLY CADENCE (owner order 2026-12-28 «مقال عربي واحد كل 14 يومًا ·
  * مقال إنجليزي واحد كل 14 يومًا بفاصل 12 ساعة · وصفة واحدة أسبوعيًا ·
  * جميع المواعيد بتوقيت Africa/Cairo»): the GitHub crons are the WEEKLY
  * MONDAY HEARTBEAT (AR 05:00 UTC = 07:00 Cairo winter · EN 17:00 UTC =
@@ -78,12 +78,12 @@ const REPO = "muscleshubfit-cpu/alkemos-aws"; // OPS-TRANSITION 2026-10-10: coac
 const EN_WORKFLOW = "blog-post-en.yml";
 const AR_WORKFLOW = "blog-post-ar.yml";
 const AI_JOBS_WORKFLOW = "process-ai-jobs.yml";
-// RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة واحدة أسبوعيًا
+// RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة واحدة أسبوعيًا
 // إجمالًا»): the pair's backstop — was ONE PAIR PER DAY since the
 // 2026-11-10 launch; the Thursday 06:30 UTC slot time is the historical
 // anchor kept verbatim, only the cadence became weekly.
 const RECIPES_WORKFLOW = "recipe-post.yml";
-// BIWEEKLY CADENCE (owner order 2026-12-29): the two article heartbeats.
+// BIWEEKLY CADENCE (owner order 2026-12-28): the two article heartbeats.
 const BLOG_CADENCE_PLANS: Array<{
   workflow: string;
   lang: "en" | "ar";
@@ -164,7 +164,7 @@ export async function GET(request: NextRequest) {
   const results: DispatchCheck[] = [];
 
   // ── Blog language pipelines: cadence top-up (14 Cairo days/lang) ────
-  // BIWEEKLY CADENCE (owner order 2026-12-29): the weekly Monday
+  // BIWEEKLY CADENCE (owner order 2026-12-28): the weekly Monday
   // heartbeat owns its slot day (slotPendingToday); this daily fire
   // only tops up a cycle that is DUE (≥14 Cairo days since the
   // language's last automated publish) AND not already being served
@@ -209,7 +209,7 @@ export async function GET(request: NextRequest) {
   }
 
   // ── Recipes pair: cadence top-up (ONE pair per WEEK) ────────────────
-  // RECIPES WEEKLY CADENCE (owner order 2026-12-29): the Thursday
+  // RECIPES WEEKLY CADENCE (owner order 2026-12-28): the Thursday
   // 06:30 UTC heartbeat owns its slot day; this daily fire tops up a
   // missed week when the last published pair is ≥7 Cairo days old.
   // The r6-publish route's weekly guard + the recipes_one_per_day_uidx

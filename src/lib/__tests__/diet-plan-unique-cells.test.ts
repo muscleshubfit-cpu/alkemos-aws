@@ -10,7 +10,7 @@ import { solveDayPlan, getDietSystem, macroTargets, LEVEL_GUIDANCE_EN, SYSTEM_GU
 
 /**
  * DIET-PLAN UNIQUE CELLS — the D-1/P0-A batch 0 canary (owner order
- * 2026-12-29): the four owner-reviewed drafts (03-CONTENT-DRAFTS.md)
+ * 2026-12-28): the four owner-reviewed drafts (03-CONTENT-DRAFTS.md)
  * replacing the five shared blocks that made the matrix 70–79%
  * textually identical (the measured CNI root cause). Pinned here:
  *

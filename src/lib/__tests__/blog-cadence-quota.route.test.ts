@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { NextRequest } from "next/server";
 
 /**
- * BIWEEKLY CADENCE (owner order 2026-12-29 «مقال عربي واحد كل 14 يومًا
+ * BIWEEKLY CADENCE (owner order 2026-12-28 «مقال عربي واحد كل 14 يومًا
  * ومقال إنجليزي واحد كل 14 يومًا بفاصل 12 ساعة») — the p5-publish
  * CADENCE GUARD, route-level proof (the Phase-171 daily-quota suite's
  * mock pattern, extended from the retired weekly-quota suite).

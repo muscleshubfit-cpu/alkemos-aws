@@ -444,7 +444,7 @@ export async function GET(request: NextRequest) {
       console.warn(`[blog/p0-research] join degraded: ${e instanceof Error ? e.message : e}`);
     }
 
-    // ── 2-ب) BIWEEKLY CADENCE PREFLIGHT (owner order 2026-12-29 «مقال
+    // ── 2-ب) BIWEEKLY CADENCE PREFLIGHT (owner order 2026-12-28 «مقال
     // عربي واحد كل 14 يومًا ومقال إنجليزي واحد كل 14 يومًا بفاصل 12
     // ساعة»): an AUTOMATIC run (no coach topic, no ai_jobs receipt —
     // coach rows stay exempt per Phase 162) refuses to OPEN a new row

@@ -33,7 +33,7 @@
  * processes it as the fallback, so generation never silently dies.
  */
 
-// BIWEEKLY CADENCE (2026-12-29): the pure Cairo-day attribution helpers
+// BIWEEKLY CADENCE (2026-12-28): the pure Cairo-day attribution helpers
 // (cairoDayNumber/cairoDaysBetween) live in blog-queue.ts next to the
 // cadence anchor query that shares them — single source, no cycle
 // (queue never imports this module).
@@ -75,7 +75,7 @@ export const SLOT_GRACE_MINUTES = 90;
 export type PipelineDispatchLang = "ar" | "en";
 
 // ═════════════════════════════════════════════════════════════════
-// BIWEEKLY CADENCE (owner order 2026-12-29 «سياسة النشر الجديدة»):
+// BIWEEKLY CADENCE (owner order 2026-12-28 «سياسة النشر الجديدة»):
 // ONE Arabic article every 14 days + ONE English article every 14
 // days with a 12-HOUR gap after the Arabic one + ONE recipe per WEEK —
 // every anchor in Africa/Cairo:
@@ -275,7 +275,7 @@ export async function dispatchBlogPipeline(opts: {
 }
 
 /**
- * RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة واحدة أسبوعيًا
+ * RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة واحدة أسبوعيًا
  * إجمالًا» — was ONE PAIR PER DAY since 2026-11-10): the pair slot
  * moved to THURSDAY 06:30 UTC (08:30 Cairo winter — the slot time is
  * the historical anchor kept verbatim; only the days were reduced).

@@ -60,14 +60,14 @@ export function isoWeekStartUTC(now: Date = new Date()): Date {
   return new Date(dayStart.getTime() - isoDayOfWeek(now) * 86_400_000);
 }
 
-/** BIWEEKLY CADENCE law (owner order 2026-12-29 «مقال عربي واحد كل 14
+/** BIWEEKLY CADENCE law (owner order 2026-12-28 «مقال عربي واحد كل 14
  *  يومًا ومقال إنجليزي واحد كل 14 يومًا بفاصل 12 ساعة»): max ONE
  *  automated published article per language per rolling 14-day window
  *  measured in Cairo calendar days. */
 export const BLOG_CADENCE_DAYS_PER_LANG = 14;
 
 // ═══════════════════════════════════════════════════════════════
-// CAIRO DAY MATH (BIWEEKLY CADENCE 2026-12-29 — «جميع المواعيد بتوقيت
+// CAIRO DAY MATH (BIWEEKLY CADENCE 2026-12-28 — «جميع المواعيد بتوقيت
 // Africa/Cairo»): every cadence boundary in the publishing policy is a
 // CALENDAR DAY in Africa/Cairo (not UTC, not rolling 24h windows), so
 // «one article every 14 days» reads exactly as a human in Cairo reads
@@ -896,7 +896,7 @@ export async function markQueueRowCoachRequested(queueId: string): Promise<void>
 
 /**
  * How many AUTOMATIC (non-coach) queue rows for this language were
- * created this CAIRO day (BIWEEKLY CADENCE 2026-12-29 — «جميع
+ * created this CAIRO day (BIWEEKLY CADENCE 2026-12-28 — «جميع
  * المواعيد بتوقيت Africa/Cairo»; was the UTC day before) and reached
  * status "published" — i.e. today's automated daily quota already
  * consumed. Attribution is by the row's CREATION day (the run's day),

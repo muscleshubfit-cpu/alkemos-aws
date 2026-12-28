@@ -23,7 +23,7 @@ export const maxDuration = 60;
  *
  * Protocols (the blog P0 RESUME/ADOPT/JOIN/CREATE law, adapted):
  *   RESUME  — an open row (≤36h, mid-pipeline) is THE row of the day.
- *   GUARD   — RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة
+ *   GUARD   — RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة
  *             واحدة أسبوعيًا إجمالًا»): a published pair within the
  *             last 7 Cairo days → honest skip (was the daily law).
  *   BREAKER — 3 consecutive failed days → held-only mode + admin
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ok: true, step: "r0", queueId: resumable.id, resumed: true });
     }
 
-    // GUARD — RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة
+    // GUARD — RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة
     // واحدة أسبوعيًا إجمالًا» — was one pair per day): a published pair
     // within the last 7 CAIRO days = honest skip, BEFORE any idea
     // generation burns AI. The RESUME path above stays untouched (an

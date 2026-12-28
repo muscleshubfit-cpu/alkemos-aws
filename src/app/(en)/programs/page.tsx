@@ -118,7 +118,7 @@ export default function ProgramsPage({ lang: langProp }: { lang?: Lang } = {}) {
               : "Ready-to-use training programs for all levels and goals — home, gym, or minimal equipment."}
           </p>
 
-          {/* THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order 2026-12-29 —
+          {/* THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order 2026-12-28 —
               audit P1-6: /programs measured 866 words): the selection
               methodology the hub was missing (the same class of intro the
               tools hub gained in PRIORITY-PAGES Improvement 5) — how to

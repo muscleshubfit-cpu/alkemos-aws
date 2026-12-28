@@ -55,7 +55,7 @@ name: Blog queue weekly ROI reading (M2-5)
 
 on:
   schedule:
-    - cron: "10 7 * * 6" # Saturdays 07:10 UTC — after the Friday EN 22:00 UTC slot, before Monday AR 05:00 UTC
+    - cron: "10 7 * * 6" # Saturdays 07:10 UTC — after the Monday EN 17:00 UTC slot, before the next Monday AR 05:00 UTC (BIWEEKLY CADENCE 2026-12-28)
   workflow_dispatch:
 
 concurrency:

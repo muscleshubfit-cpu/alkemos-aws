@@ -28,7 +28,7 @@ name: GSC URL Inspection A1 (read-only — dispatch only)
 
 on:
   workflow_dispatch: {}
-  # ── A1 RECOVERY RE-CHECKS (owner order 2026-12-29 «إعداد إعادة فحص A1
+  # ── A1 RECOVERY RE-CHECKS (owner order 2026-12-28 «إعداد إعادة فحص A1
   #    عند +7 و+14 و+28 يومًا، بأتمتة قراءة فقط»): the baseline reading is
   #    2026-12-28 (run #52306497842, 60/60 — raw committed at
   #    docs/archive/SEO-GEO-A1-inspection-results-2026-12-28.json). The

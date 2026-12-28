@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 
 /**
  * SITE-REVIEW M2-5 canaries (owner order 2026-12-18), RE-ANCHORED to the
- * BIWEEKLY CADENCE (owner order 2026-12-29 «مقال عربي واحد كل 14 يومًا ·
+ * BIWEEKLY CADENCE (owner order 2026-12-28 «مقال عربي واحد كل 14 يومًا ·
  * مقال إنجليزي واحد كل 14 يومًا بفاصل 12 ساعة · جميع المواعيد بتوقيت
  * Africa/Cairo»): the weekly 2+2/week cadence judgment (and its four
  * review-gap canaries) retired WITH the weekly cadence law it pinned —
@@ -113,10 +113,10 @@ describe("M2-5 laws — the pinned constants (imported from the shipped script)"
     expect(TARGET_SUCCESS_PCT).toBe(80);
   });
 
-  it("the BIWEEKLY CADENCE law (owner order 2026-12-29): 14 Cairo days per language + the 2-day overdue grace", () => {
+  it("the BIWEEKLY CADENCE law (owner order 2026-12-28): 14 Cairo days per language + the 2-day overdue grace", () => {
     expect(BLOG_CADENCE_DAYS).toBe(14);
     expect(CADENCE_OVERDUE_GRACE_DAYS).toBe(2);
-    expect(BIWEEKLY_POLICY_WALL_ISO).toBe("2026-12-29T00:00:00Z");
+    expect(BIWEEKLY_POLICY_WALL_ISO).toBe("2026-12-27T22:00:00Z");
   });
 
   it("baseline window = the review's own 40-row shape; retention = 8 readings", () => {
@@ -152,7 +152,7 @@ describe("M2-5 failure taxonomy — the live error_message shapes", () => {
   });
 });
 
-describe("BIWEEKLY CADENCE tracker — the Cairo-day anchor laws (owner order 2026-12-29)", () => {
+describe("BIWEEKLY CADENCE tracker — the Cairo-day anchor laws (owner order 2026-12-28)", () => {
   it("Cairo day math: midnight at 22:00 UTC winter / 21:00 UTC summer (DST via Intl)", () => {
     expect(cairoDaysBetween("2026-01-04T21:59:00Z", "2026-01-04T22:01:00Z")).toBe(1);
     expect(cairoDaysBetween("2026-07-04T20:59:00Z", "2026-07-04T21:01:00Z")).toBe(1);
@@ -270,7 +270,7 @@ describe("M2-5 computeReading — the honest instrument (pure, real law)", () =>
     expect(r.verdict).toBe("PENDING");
   });
 
-  it("PASS at window close: ≥80% success alone (the cadence clause superseded by the owner's 2026-12-29 policy)", () => {
+  it("PASS at window close: ≥80% success alone (the cadence clause superseded by the owner's 2026-12-28 policy)", () => {
     const rows = Array.from({ length: 6 }, (_, i) =>
       row({ created: `2026-12-2${i + 1}T12:00:00Z`, status: "published", lang: i % 2 ? "en" : "ar" }),
     );
@@ -321,14 +321,14 @@ describe("M2-5 render + retention contract", () => {
     expect(md).toContain("done 1 · failed 1");
   });
 
-  it("renders the BIWEEKLY tracker table + verdict (the 2026-12-29 policy law)", () => {
+  it("renders the BIWEEKLY tracker table + verdict (the 2026-12-28 policy law)", () => {
     const rows = [
       row({ created: "2026-12-28T05:30:00Z", status: "published", lang: "ar" }),
       row({ created: "2026-12-26T22:00:00Z", status: "published", lang: "en" }),
     ];
     const r = computeReading({ rows, baselineRows: [], aiJobs: [], nowIso: "2026-12-28T12:00:00Z" });
     const md = renderReadingSection(r);
-    expect(md).toContain("إيقاع النشر (قانون 2026-12-29)");
+    expect(md).toContain("إيقاع النشر (قانون 2026-12-28)");
     expect(md).toContain("مقال عربي واحد كل 14 يومًا قاهريًا");
     expect(md).toContain("**ON-TRACK**");
     expect(md).toContain("العربية");
@@ -427,7 +427,7 @@ describe("M2-5 workflow contract — schedule, posture, commit discipline", () =
 });
 
 describe("M2-5 log contract — the archived report + registry rows", () => {
-  it("the report header carries the SUPERSEDED criterion block (owner order 2026-12-29)", () => {
+  it("the report header carries the SUPERSEDED criterion block (owner order 2026-12-28)", () => {
     expect(script).toContain("تقاعد بأمر المالك");
     expect(script).toContain("سياسة النشر الجديدة: مقال واحد لكل لغة كل ${BLOG_CADENCE_DAYS} يومًا قاهريًا");
   });

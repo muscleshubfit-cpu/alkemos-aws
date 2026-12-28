@@ -1,7 +1,7 @@
 /**
  * blog-daily-quota.test.ts — Phase 171 double-publish race closure laws
  * (blog-audit proposal ج, owner order «نفذ المقترحات كلها»), re-anchored
- * to the BIWEEKLY CADENCE engine (owner order 2026-12-29).
+ * to the BIWEEKLY CADENCE engine (owner order 2026-12-28).
  *
  * Pure cores under test (no DB, no network — the codebase's testing law):
  *   • The publish-layer coach-exemption marker (bundleMarksCoachRequest —

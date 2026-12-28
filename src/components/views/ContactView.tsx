@@ -180,7 +180,7 @@ export function ContactView() {
         </div>
 
         {/* ── THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order
-            2026-12-29 — audit P1-6: /contact measured 306 words): a
+            2026-12-28 — audit P1-6: /contact measured 306 words): a
             self-service routing section that answers the four real
             contact intents with the right surface — real utility, not
             padding; every route exists on both language trees. ── */}

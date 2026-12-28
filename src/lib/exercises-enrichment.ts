@@ -92,6 +92,28 @@
  *                cable-chest-press (5)
  *   batch 14 — chest tail II: flat-bench-cable-flyes · butterfly · neutral-
  *                grip dumbbell press · bent-arm pullover · around-the-worlds (5)
+ * TAIL BATCH 3 (2026-12-28 — SEO-GEO-CLOSURE-VERIFY, owner order 2026-12-28 «تابع
+ * إغلاق مهمة SEO/GEO بالكامل… إثراء الصفحات الـ78 المتبقية»): batches 17-24 close
+ * the audit's P2-9 thin tail — the 48 exercises whose pages measured under 350
+ * words (78 language-pages: 36 EN + 42 AR in SEO_GEO_AUDIT_2026-12-sweep-data).
+ * Every one enriched bilingually (AR/EN parity by construction). Same laws, same
+ * canary, same gates; per-batch gate = the verifier that mirrors this canary.
+ *   batch 17 — legs stretch I (calf wall · soleus/achilles · peroneals · posterior
+ *                tibialis · straddle · toe-touches)
+ *   batch 18 — legs stretch II (groin ×2 · knee circles · ankle-on-knee · ceiling ·
+ *                downward balance)
+ *   batch 19 — legs dynamic I (bicycling · backward drag · balance board · front leg
+ *                raises · groiners · banded hip flexion)
+ *   batch 20 — legs dynamic II + SMR (monster walk · rocket jump · sled push ·
+ *                leverage deadlift · anterior tibialis SMR · elbow circles)
+ *   batch 21 — back I (cat · chair lower-back · dynamic back · middle-back · one-arm
+ *                wall · standing pelvic tilt)
+ *   batch 22 — back II + core + chest (upper-back · chin-to-chest · lower-back curl ·
+ *                side-neck · torso rotation · elbows-back)
+ *   batch 23 — shoulders I (chair upper-body · KB seated press · KB seesaw press ·
+ *                shoulder circles · shoulder raise · shoulder stretch)
+ *   batch 24 — shoulders II + arms (upward stretch · brachialis SMR · kneeling forearm ·
+ *                standing biceps · tricep side · triceps stretch)
  */
 
 import { BATCH_1 } from "@/lib/exercises-enrichment-batch1";
@@ -110,6 +132,14 @@ import { BATCH_13 } from "@/lib/exercises-enrichment-batch13";
 import { BATCH_14 } from "@/lib/exercises-enrichment-batch14";
 import { BATCH_15 } from "@/lib/exercises-enrichment-batch15";
 import { BATCH_16 } from "@/lib/exercises-enrichment-batch16";
+import { BATCH_17 } from "@/lib/exercises-enrichment-batch17";
+import { BATCH_18 } from "@/lib/exercises-enrichment-batch18";
+import { BATCH_19 } from "@/lib/exercises-enrichment-batch19";
+import { BATCH_20 } from "@/lib/exercises-enrichment-batch20";
+import { BATCH_21 } from "@/lib/exercises-enrichment-batch21";
+import { BATCH_22 } from "@/lib/exercises-enrichment-batch22";
+import { BATCH_23 } from "@/lib/exercises-enrichment-batch23";
+import { BATCH_24 } from "@/lib/exercises-enrichment-batch24";
 
 export type EnrichedFaq = { q: string; a: string };
 
@@ -166,6 +196,14 @@ export const EXERCISES_ENRICHMENT: Record<string, ExerciseEnrichment> = {
   ...BATCH_14,
   ...BATCH_15,
   ...BATCH_16,
+  ...BATCH_17,
+  ...BATCH_18,
+  ...BATCH_19,
+  ...BATCH_20,
+  ...BATCH_21,
+  ...BATCH_22,
+  ...BATCH_23,
+  ...BATCH_24,
 };
 
 /** Resolve the enrichment layer for an exercise slug (undefined = none). */

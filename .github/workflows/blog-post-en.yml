@@ -60,7 +60,7 @@ name: Auto-publish EN article (pipeline v3 — language-split)
 
 on:
   schedule:
-    # BIWEEKLY CADENCE (owner order 2026-12-29 «مقال إنجليزي واحد كل 14
+    # BIWEEKLY CADENCE (owner order 2026-12-28 «مقال إنجليزي واحد كل 14
     # يومًا بفاصل 12 ساعة عن المقال العربي»): the WEEKLY MONDAY HEARTBEAT,
     # 12 HOURS AFTER the AR slot (AR 05:00 UTC → EN 17:00 UTC — same Cairo
     # day: 19:00 Cairo winter / 20:00 summer DST). The cadence itself

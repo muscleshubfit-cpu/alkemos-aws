@@ -16,7 +16,21 @@ Exit:  0 = within caps (no-op) or rotated · 1 = parse error
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
+try:
+    from zoneinfo import ZoneInfo
+    _CAIRO = ZoneInfo("Africa/Cairo")
+except Exception:  # tzdata absent — fixed UTC+2 is the winter offset (the honest fallback)
+    _CAIRO = timezone(timedelta(hours=2))
+
+
+def cairo_today() -> date:
+    """AGENTS §3.9 (Cairo Time Law): documentation dates are written in
+    Africa/Cairo time — NEVER the device-local date. The 2026-12-28
+    SEO-GEO-FINAL-CLOSURE session ran on a UTC+8 device and stamped its
+    rotation markers «2026-12-29» while Cairo was still 2026-12-28; this
+    helper closes that class (SEO-GEO-CLOSURE-VERIFY 2026-12-28)."""
+    return datetime.now(_CAIRO).date()
 from pathlib import Path
 
 REPO = Path(os.environ.get(
@@ -96,7 +110,7 @@ if not new_live.endswith("\n"):
     new_live += "\n"
 live_bytes = len(new_live.encode("utf-8"))
 
-marker = (f"<!-- rotated {date.today().isoformat()} by "
+marker = (f"<!-- rotated {cairo_today().isoformat()} by "
           f"scripts/worklog_rotate.py (Phase 288, ARCH-REMEDIATION): "
           f"{moved} entries moved verbatim from worklog.md -->\n")
 with ARCHIVE.open("a", encoding="utf-8") as ar:

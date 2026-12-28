@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 
 /**
  * RECIPES WEEKLY CADENCE — the «وصفة واحدة أسبوعيًا إجمالًا» canary
- * (owner order 2026-12-29; was the «one pair per day» canary of
+ * (owner order 2026-12-28; was the «one pair per day» canary of
  * HEALTHY-RECIPES-PLATFORM plan §12.1 item 6 / §11-2): three layers
  * prevent a double publish — the STRUCTURAL unique partial index
  * (unchanged: a weekly cadence is strictly stricter than a daily one,

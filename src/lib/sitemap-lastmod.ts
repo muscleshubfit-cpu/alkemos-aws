@@ -138,7 +138,8 @@ export interface EnrichmentBatch {
  *     SEO-GROWTH tail batch 1 (batches 11-14: core + chest tails,
  *     owner order 2026-11-06 «استكمل تنفيذ خطة استعادة النمو…»)
  *     shipped 20; tail batch 2 (batches 15-16) shipped 10 more the
- *     same day — honest same-ship dates. Total live: 80.
+ *     same day — honest same-ship dates. Total live: 80. Tail batch 3
+ *     (17-24) shipped 48 more on 2026-12-28 — the P2-9 thin tail. Total 128.
  */
 const ENRICHMENT_BATCHES = {
   foods: [
@@ -149,6 +150,9 @@ const ENRICHMENT_BATCHES = {
     { shipped: "2026-11-04", entries: 50 },
     { shipped: "2026-11-06", entries: 20 },
     { shipped: "2026-11-06", entries: 10 },
+    // tail batch 3 (batches 17-24) — SEO-GEO-CLOSURE-VERIFY 2026-12-28 Cairo:
+    // the P2-9 thin tail (48 exercises, bilingual). Total live: 128.
+    { shipped: "2026-12-28", entries: 48 },
   ],
 } as const satisfies Record<EnrichmentLedgerFamily, readonly EnrichmentBatch[]>;
 

@@ -1428,7 +1428,7 @@ the fresh Groq daily-token window right after the 00:00 UTC quota reset
 (SITE-REVIEW M2-1, defect E-05: the retired 23:40 fire landed at
 ~199,958/200,000 tokens burned and degraded the chain to free openrouter
 models), while the recipes pair keeps its weekly rescue through the same
-fire (owner order 2026-12-29: ONE pair per WEEK — the Thursday 06:30 UTC
+fire (owner order 2026-12-28: ONE pair per WEEK — the Thursday 06:30 UTC
 slot, with the 7-Cairo-day cadence guards in r0-idea/r6-publish).
 The pipeline's publish-success recovery is measured weekly (SITE-REVIEW
 M2-5, the E-02 follow-up): a read-only Saturday 07:10 UTC workflow
@@ -1442,12 +1442,12 @@ Each reading measures the post-fix publish-success rate against the
 frozen 20% baseline (the review's last 40 pre-fix rows: 32 failed / 8
 published), the live failure-category census — including the three fixed
 M2-2/M2-3/M2-4 classes over their 14-day windows — and the per-language
-BIWEEKLY CADENCE tracker (owner order 2026-12-29: one article per
+BIWEEKLY CADENCE tracker (owner order 2026-12-28: one article per
 language per 14 Cairo days — DUE at ≥14 days since the language's last
 automated publish, OVERDUE past 14+2; ON-TRACK/OVERDUE health, never
 gating the verdict); the 4-week criterion (≥80%
 publish success across 2026-12-18 → 2027-01-15 — the old 4/week cadence
-clause superseded by the 2026-12-29 owner order) is
+clause superseded by the 2026-12-28 owner order) is
 judged only when its window closes, never claimed early; the retired
 weekly 2+2 judgment (and its four review-gap guards) is preserved in git
 history, and every

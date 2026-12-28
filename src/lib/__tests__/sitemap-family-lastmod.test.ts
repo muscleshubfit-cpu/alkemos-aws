@@ -184,11 +184,13 @@ describe("M1-5 — the enrichment ledger is bound to its data (the 2026-12-17 ha
       { shipped: "2026-11-04", entries: 58 },
     ]);
     // exercises: P1-2 top-50 (50 @ 2026-11-04) + tail batch 1 (20) +
-    // tail batch 2 (10), both 2026-11-06.
+    // tail batch 2 (10), both 2026-11-06 + tail batch 3 (48 @ 2026-12-28 —
+    // SEO-GEO-CLOSURE-VERIFY, the P2-9 thin tail; bilingual).
     expect(ENRICHMENT_BATCHES.exercises).toEqual([
       { shipped: "2026-11-04", entries: 50 },
       { shipped: "2026-11-06", entries: 20 },
       { shipped: "2026-11-06", entries: 10 },
+      { shipped: "2026-12-28", entries: 48 },
     ]);
     // A future batch updates BOTH records' pins CONSCIOUSLY: a count
     // change cannot pass through this pin without the record — date

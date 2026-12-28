@@ -36,9 +36,11 @@ import { SITEMAP_LASTMOD, ENRICHMENT_SHIPPED, ENRICHMENT_BATCHES, enrichmentLedg
  * Batch protocol coverage — 50 for the P1-2 batches (1-10), 70 with the
  * SEO-GROWTH tail batch 1 (batches 11-14: core + chest tails, owner order
  * 2026-11-06 «استكمل تنفيذ خطة استعادة النمو… نفّذ جميع التحسينات
- * الممكنة للتمارين» — audit 05 §ج priority: abs/chest hubs first).
+ * الممكنة للتمارين» — audit 05 §ج priority: abs/chest hubs first), 80 with
+ * tail batch 2 (15-16), 128 with tail batch 3 (17-24 — SEO-GEO-CLOSURE-VERIFY
+ * 2026-12-28: the audit's P2-9 thin tail, 48 exercises × 2 languages).
  */
-const EXPECTED_COVERED = 80;
+const EXPECTED_COVERED = 128;
 
 const words = (s: string) =>
   s.replace(/[\u200f\u200e]/g, "").split(/\s+/).filter(Boolean).length;
@@ -290,14 +292,15 @@ describe("exercises-enrichment batches (P1-2 canaries)", () => {
       enrichmentLedgerViolation("exercises", ENRICHMENT_BATCHES.exercises, enrichedSlugs.length),
     ).toBeNull();
     // Current truth: P1-2 batches 1-10 (50 @ 2026-11-04) + tail batch 1
-    // (20 @ 2026-11-06) + tail batch 2 (10 @ 2026-11-06) = 80 live; the
-    // ledger date derives from the LAST batch (2026-11-06); the anchor
-    // derives latest(base, 2026-11-06) and can never fall behind the
+    // (20 @ 2026-11-06) + tail batch 2 (10 @ 2026-11-06) + tail batch 3
+    // (48 @ 2026-12-28, SEO-GEO-CLOSURE-VERIFY — the P2-9 thin tail) = 128
+    // live; the ledger date derives from the LAST batch (2026-12-28); the
+    // anchor derives latest(base, 2026-12-28) and can never fall behind the
     // ledger. CONTENT-DATA-DRIFT (2026-12-27 Cairo §3.9): the barbell-squat
     // instructions + enrichment re-edited in both languages — a served-HTML
     // content change that rides FAMILY_BASE.exercises (no entries moved,
     // so no ledger record: the binding law is about entry counts).
-    expect(ENRICHMENT_SHIPPED.exercises).toBe("2026-11-06");
+    expect(ENRICHMENT_SHIPPED.exercises).toBe("2026-12-28");
     expect(SITEMAP_LASTMOD.exercises).toBe("2026-12-28");
     expect(SITEMAP_LASTMOD.exercises >= ENRICHMENT_SHIPPED.exercises).toBe(true);
   });

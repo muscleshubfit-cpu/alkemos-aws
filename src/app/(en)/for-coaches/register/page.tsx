@@ -121,7 +121,7 @@ export default function CoachRegisterPage() {
           </p>
         </div>
 
-        {/* THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order 2026-12-29 —
+        {/* THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order 2026-12-28 —
             audit P1-6: /for-coaches/register measured 317 words): the
             honest three-step onboarding strip + the free-tier facts a
             coach decides on — real information, not padding. */}

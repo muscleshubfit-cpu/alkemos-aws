@@ -104,7 +104,7 @@ export default async function DietPlanCellPage({ params }: Params) {
 
   const targets = macroTargets(lv, sys);
   const day = solveDayPlan(lv, sys);
-  // D-1/P0-A BATCH 0 (owner order 2026-12-29): the uniqueness-substituted
+  // D-1/P0-A BATCH 0 (owner order 2026-12-28): the uniqueness-substituted
   // cells carry their owner-reviewed unique blocks; every other cell
   // renders the legacy shared blocks verbatim (the rollout ladder adds
   // batches in later frames).

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
- * BIWEEKLY CADENCE laws (owner order 2026-12-29 «سياسة النشر الجديدة:
+ * BIWEEKLY CADENCE laws (owner order 2026-12-28 «سياسة النشر الجديدة:
  * مقال عربي واحد كل 14 يومًا · مقال إنجليزي واحد كل 14 يومًا بفاصل 12
  * ساعة · وصفة واحدة أسبوعيًا إجمالًا · جميع المواعيد بتوقيت
  * Africa/Cairo»).
