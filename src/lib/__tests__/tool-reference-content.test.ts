@@ -12,6 +12,8 @@ import {
 } from "@/lib/content/body-fat-calculator";
 import { WATER_TRACKER_CONTENT } from "@/lib/content/water-tracker";
 import { MEAL_PLANNER_CONTENT } from "@/lib/content/meal-planner";
+// SEO-GEO-PHASE2 (P1-6): the seventh deep-content tool.
+import { WORKOUT_PLANNER_CONTENT } from "@/lib/content/workout-planner";
 import {
   flattenReferenceText,
   referenceWordCount,
@@ -58,6 +60,9 @@ const TOOLS: Array<[string, ToolReference]> = [
   ["body-fat-calculator", BODY_FAT_CALCULATOR_CONTENT],
   ["water-tracker", WATER_TRACKER_CONTENT],
   ["meal-planner", MEAL_PLANNER_CONTENT],
+  // SEO-GEO-PHASE2 (P1-6, 2026-12-28): the manual workout planner
+  // joins the deep-content set — same depth/MSA/FAQ laws.
+  ["workout-planner", WORKOUT_PLANNER_CONTENT],
 ];
 
 const LAYOUT_FILES = [
@@ -73,6 +78,11 @@ const LAYOUT_FILES = [
   ]),
   "src/app/(en)/meal-planner/layout.tsx",
   "src/app/(ar)/ar/meal-planner/layout.tsx",
+  // SEO-GEO-PHASE2 (P1-6): the workout-planner pair renders the same
+  // layered schema (WebApplication + Offer($0) + BreadcrumbList +
+  // HowTo).
+  "src/app/(en)/workout-planner/layout.tsx",
+  "src/app/(ar)/ar/workout-planner/layout.tsx",
   // §12.28: the AI meal-planner trial pair renders the same layered
   // schema (WebApplication + Offer($0) + BreadcrumbList + HowTo).
   "src/app/(en)/ai-meal-planner/layout.tsx",
@@ -137,8 +147,8 @@ function collectBiPairs(ref: ToolReference): Array<[string, string]> {
 }
 
 describe("tool reference content (SEO-GEO-6.5 §12.19 P1-6)", () => {
-  it("six standalone tool modules exist with matching slugs", () => {
-    expect(TOOLS).toHaveLength(6);
+  it("seven standalone tool modules exist with matching slugs", () => {
+    expect(TOOLS).toHaveLength(7);
     for (const [slug, ref] of TOOLS) expect(ref.slug).toBe(slug);
     // §12.28 + §12.32: the six reference-content tools PLUS the two AI
     // trial pages (schema-only entries — no deep-content modules).
@@ -215,6 +225,22 @@ describe("tool reference content (SEO-GEO-6.5 §12.19 P1-6)", () => {
         expect(en.toLowerCase()).toContain("per-100");
         expect(ar).toContain("100");
         break;
+      case "workout-planner": // 868 library · 3×8-12 start · tier caps
+        // 3 days/1 save · 6 days/10 · 8 days/50 · JSON export paid
+        expect(en).toContain("868");
+        expect(en).toContain("3×8-12");
+        expect(en).toContain("three days");
+        expect(en).toContain("six days");
+        expect(en).toContain("eight days");
+        expect(en).toContain("fifty");
+        expect(en).toContain("JSON");
+        expect(ar).toContain("868");
+        expect(ar).toContain("3×8-12");
+        expect(ar).toContain("ثلاثة أيام");
+        expect(ar).toContain("ستة أيام");
+        expect(ar).toContain("ثمانية أيام");
+        expect(ar).toContain("JSON");
+        break;
     }
   });
 
@@ -281,7 +307,7 @@ describe("tool schema layer (SEO-GEO-6.5 §12.19 P1-6)", () => {
     }
   });
 
-  it("all 14 layouts render ToolSchemaScripts with the right tool+lang", () => {
+  it("all 16 layouts render ToolSchemaScripts with the right tool+lang", () => {
     for (const file of LAYOUT_FILES) {
       const src = readFileSync(file, "utf8");
       expect(src, `${file} must import ToolSchemaScripts`).toContain(

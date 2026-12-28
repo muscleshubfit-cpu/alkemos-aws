@@ -41,6 +41,11 @@ is **proprietary and confidential** (see [License](#-license)).
      Curated foods also carry an editorial enrichment layer (unique intro,
      usage context, FAQ per food, bilingual, server-rendered
      — `src/lib/foods-enrichment.ts`).
+     Every food detail page (`/foods/[slug]` + the `/ar` mirror) also
+     carries same-category **discovery links** (a deterministic
+     slug-keyed rotation that spreads inbound links across the whole
+     category instead of the first array rows — the P1-5 law of
+     `SEO_GEO_AUDIT_2026-12`; sitemap policy is unchanged).
   2. the **Egyptian & Arabic foods** tab (`?tab=egypt`): the
      platform-authored CC0 pack (303 documented foods — dishes, pantry
      staples, sweets, beverages; the ledger:
@@ -143,7 +148,12 @@ is **proprietary and confidential** (see [License](#-license)).
   in `mhe:workout-planner-draft` (`src/lib/workout-inplace-add.ts`);
   saves land in the `workout_plans` table (migration 0146) through
   `POST /api/tools/save-workout-plan` and are reviewable in the profile's
-  Saved Workout Plans section. **Save caps are verified, never guessed
+  Saved Workout Plans section. The page also carries the §12.19 deep
+  reference layer (bilingual, standalone per-tool, visible FAQs, no
+  FAQPage schema — `src/lib/content/workout-planner.ts`) plus the tool
+  schema layer (WebApplication + Offer($0) + BreadcrumbList + HowTo in
+  both languages) — the seventh deep-content tool of the tools family.
+  **Save caps are verified, never guessed
   (the 2026-12-11 corrective review):** if the saved-plan count query
   itself fails, the save is refused with 503 "Could not verify limit"
   instead of silently treating the unknown as zero — the same law on both

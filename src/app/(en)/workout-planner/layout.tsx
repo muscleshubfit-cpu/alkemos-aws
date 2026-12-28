@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+// SEO-GEO-PHASE2 (P1-6): the workout planner joins the §12.19 schema
+// layer — WebApplication + Offer($0) + BreadcrumbList + HowTo, own
+// language on each side of the hreflang pair.
+import { ToolSchemaScripts } from "@/components/ToolSchemaScripts";
 
 /**
  * /workout-planner — SEO layout (server component under a client page).
@@ -21,7 +25,9 @@ import type { Metadata } from "next";
  *
  * No ToolSchemaScripts: "workout-planner" is not a tool-schema.ts
  * entry (adding one would be a separate feature decision, not part
- * of this metadata fix).
+ * of this metadata fix). [SUPERSEDED 2026-12-28, SEO-GEO-PHASE2: it
+ * now IS a tool-schema.ts entry with the full layered schema — see
+ * the ToolSchemaScripts render below.]
  */
 export const metadata: Metadata = {
   title: "Workout Planner — Build Custom Workout Plans Free | Alkemos",
@@ -79,5 +85,10 @@ export default function WorkoutPlannerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchemaScripts tool="workout-planner" lang="en" />
+      {children}
+    </>
+  );
 }

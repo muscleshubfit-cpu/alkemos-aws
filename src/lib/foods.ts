@@ -89797,10 +89797,45 @@ export function findFoodsForMacroTarget(
   return results;
 }
 
-export function getRelatedFoods(food: Food, limit = 3): Food[] {
-  return FOODS.filter(
-    (f) =>
-      f.slug !== food.slug &&
-      (f.category === food.category || f.tags.some((t) => food.tags.includes(t))),
-  ).slice(0, limit);
+/**
+ * RELATED-FOODS law (SEO-GEO-PHASE2 — SEO_GEO_AUDIT_2026-12 P1-5,
+ * 2026-12-28): every food page carries 6-8 same-category discovery
+ * links instead of the first 3 array-order rows. Two tiers: same
+ * category first, shared-tag mates only as fill when a category pool
+ * is smaller than the limit. Selection is a deterministic
+ * slug-keyed rotation (djb2 hash → offset) so inbound links
+ * distribute across the whole category over the corpus instead of
+ * piling onto the first rows — the measured pre-fix state was every
+ * tail page linking only the curated front rows (4 links total, all
+ * to tagged foods). No sitemap policy change rides this (the D-2
+ * decision stands — the band stays out of sitemap-foods; this is
+ * discovery-path depth only).
+ */
+export function getRelatedFoods(food: Food, limit = 8): Food[] {
+  const sameCategory = FOODS.filter(
+    (f) => f.slug !== food.slug && f.category === food.category,
+  );
+  const pool =
+    sameCategory.length >= limit
+      ? sameCategory
+      : [
+          ...sameCategory,
+          ...FOODS.filter(
+            (f) =>
+              f.slug !== food.slug &&
+              f.category !== food.category &&
+              f.tags.some((t) => food.tags.includes(t)),
+          ),
+        ];
+  if (pool.length === 0) return [];
+  // djb2 — stable across builds, no Math.random (ISR-safe).
+  let h = 5381;
+  for (let i = 0; i < food.slug.length; i++) {
+    h = ((h << 5) + h + food.slug.charCodeAt(i)) >>> 0;
+  }
+  const offset = h % pool.length;
+  return Array.from(
+    { length: Math.min(limit, pool.length) },
+    (_, i) => pool[(offset + i) % pool.length],
+  );
 }

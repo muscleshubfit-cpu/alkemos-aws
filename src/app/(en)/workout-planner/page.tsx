@@ -41,6 +41,12 @@ import { OtherTools } from "@/components/OtherTools";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ReviewInviteCard } from "@/components/ReviewInviteCard";
 import { SessionBasketBar } from "@/components/foods/SessionBasketBar";
+// SEO-GEO-PHASE2 (SEO_GEO_AUDIT_2026-12 P1-6): the deep reference layer
+// every standalone tool page carries (§12.19 P1-6) — this page shipped
+// as a bare interactive tool (513 visible words, zero H2) and now gains
+// the calculator.net-standard reference below it.
+import { ToolReferenceContent } from "@/components/ToolReferenceContent";
+import { WORKOUT_PLANNER_CONTENT } from "@/lib/content/workout-planner";
 import {
   Plus,
   Trash2,
@@ -585,6 +591,11 @@ export default function WorkoutPlannerPage() {
             </a>
           </div>
         </div>
+
+        {/* Deep reference content — SEO-GEO-PHASE2 (P1-6): the §12.19
+            calculator.net-standard layer, bilingual, standalone for this
+            tool (owner law «كل أداة صفحة مستقلة»). */}
+        <ToolReferenceContent content={WORKOUT_PLANNER_CONTENT} />
 
         {/* Share */}
         <div className="marble-card mt-6 p-4">

@@ -488,6 +488,69 @@ export const TOOL_SCHEMA_DATA: Record<string, ToolSchemaData> = {
       },
     },
   },
+  // SEO-GEO-PHASE2 (SEO_GEO_AUDIT_2026-12 P1-6, 2026-12-28): the manual
+  // workout planner joins the schema layer as the seventh deep-content
+  // tool — WebApplication + Offer($0) + BreadcrumbList + HowTo in both
+  // languages, same laws (no FAQPage, no aggregateRating).
+  "workout-planner": {
+    url: {
+      en: `${SITE}/workout-planner`,
+      ar: `${SITE}/ar/workout-planner`,
+    },
+    name: { en: "Workout Planner", ar: "مخطط التمارين" },
+    description: {
+      en: "Free workout plan builder: assemble your training week day by day from a searchable 868-exercise library, set your own sets and reps per exercise, watch per-day and weekly totals build live, and save named plans to your profile.",
+      ar: "منشئ خطط التمارين المجاني: ركّب أسبوع تدريبك يومًا بيوم من مكتبة قابلة للبحث من 868 تمرينًا، وحدد مجموعاتك وتكراراتك لكل تمرين، وشاهد إجماليات اليوم والأسبوع تتجمع حيًّا، واحفظ خططًا مسماة في ملفك.",
+    },
+    features: {
+      en: [
+        "Searchable 868-exercise library",
+        "Push/pull/legs day presets",
+        "Editable sets × reps per exercise",
+        "Live per-day and weekly totals",
+        "Free planning, no account needed",
+        "Named saved plans on your profile",
+      ],
+      ar: [
+        "مكتبة تمارين قابلة للبحث (868)",
+        "تسميات أيام دفع/سحب/أرجل",
+        "مجموعات × تكرارات قابلة للتحرير لكل تمرين",
+        "إجماليات حية لليوم والأسبوع",
+        "تخطيط مجاني بلا حساب",
+        "خطط مسماة محفوظة في ملفك",
+      ],
+    },
+    crumbs: {
+      en: [{ name: "Workout Planner", url: "/workout-planner" }],
+      ar: [{ name: "مخطط التمارين", url: "/ar/workout-planner" }],
+    },
+    howTo: {
+      name: {
+        en: "How to build your workout plan day by day",
+        ar: "كيف تبني خطة تمارينك يومًا بيوم",
+      },
+      description: {
+        en: "Assemble a complete training week in minutes with the free Alkemos workout planner.",
+        ar: "ركّب أسبوع تدريب كاملًا في دقائق بمخطط التمارين المجاني من Alkemos.",
+      },
+      steps: {
+        en: [
+          "Add a day card for each training day of your week.",
+          "Search the exercise library and add your movements.",
+          "Set sets and reps per exercise — every add starts editable at 3×8-12.",
+          "Review the per-day and weekly set totals.",
+          "Save the plan to your profile, or export it on paid tiers.",
+        ],
+        ar: [
+          "أضف بطاقة يوم لكل يوم تدريبي في أسبوعك.",
+          "ابحث في مكتبة التمارين وأضف حركاتك.",
+          "حدد المجموعات والتكرارات لكل تمرين — كل إضافة تبدأ قابلة للتحرير عند 3×8-12.",
+          "راجع إجماليات المجموعات لليوم والأسبوع.",
+          "احفظ الخطة في ملفك، أو صدّرها مع الباقات المدفوعة.",
+        ],
+      },
+    },
+  },
 };
 
 /** Build the three schema objects for one tool in one language. */

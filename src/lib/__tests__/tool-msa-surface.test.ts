@@ -42,6 +42,10 @@ const TOOL_SURFACE_FILES = [
   "src/app/(en)/meal-planner/page.tsx",
   "src/app/(en)/ai-meal-planner/page.tsx",
   "src/app/(en)/ai-workout-planner/page.tsx",
+  // SEO-GEO-PHASE2 (P1-6): the manual workout planner page + AR
+  // metadata joined the MSA/Latin tool-surface law.
+  "src/app/(en)/workout-planner/page.tsx",
+  "src/app/(ar)/ar/workout-planner/layout.tsx",
   // — tool-page chrome (renders on the tool pages) —
   "src/components/OtherTools.tsx",
   "src/components/ShoppingListCard.tsx",

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+// SEO-GEO-PHASE2 (P1-6): AR mirror of the §12.19 schema layer.
+import { ToolSchemaScripts } from "@/components/ToolSchemaScripts";
 
 /**
  * SEO-META-WP (2026-12-17): AR metadata for /ar/workout-planner — the
@@ -59,5 +61,10 @@ export default function ArWorkoutPlannerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchemaScripts tool="workout-planner" lang="ar" />
+      {children}
+    </>
+  );
 }
