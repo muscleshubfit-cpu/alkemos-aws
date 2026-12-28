@@ -17,7 +17,7 @@ Work Log:
 
 Stage Summary:
 - المرحلة الأولى منفذة ومختبرة محليًا: 404 كامل الHTML للمسارات القابلة للإغلاق الثلاثين + تسوية AdSense (وحدات فارغة صفر وسكربت بالقالب فقط) + عناوين ≤60/50 + llms عربي + og:image محلي + هوية Alkemos Team موحدة بلا إسناد تلقائي للمؤسس + 7 إصلاحات سريعة — والمتبقي الصادق: عائلات on-demand على عيب منصة Next (#97000) بمسارين بقرار مالك (proxy.ts بعد موافقة §7 أو ترقية Next).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة da6196b على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = da6196b مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: CONTENT-EDIT-POLISH-2026-12-28
 Agent: Main (Z User)
