@@ -13,7 +13,7 @@ Work Log:
 
 Stage Summary:
 - P1-6 وP1-5 (بنود المرحلة الثانية القابلة للتنفيذ بالكود) منفذة ومختبرة: /workout-planner صار أداة مرجعية عميقة بالمقيس (4,907/4,014 كلمة و12 H2 بلغتيه) مع مخطط الأدوات الكامل، وكل صفحة طعام تحمل 8 روابط اكتشاف بنفس التصنيف — والبطارية كاملة والبناء صفر أخطاء — والمتبقي الموثق أعلاه بقرارات المالك أو بأوامر إطارات مستقلة.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 68f7a36 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 68f7a36 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SEO-GEO-PHASE1-2026-12-28
 Agent: Main (Z User)
