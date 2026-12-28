@@ -42,17 +42,15 @@
  *     fixed code can create (the first post-fix slot is EN Fri 22:00 UTC).
  *   CRITERION_WINDOW_WEEKS = 4 → the window runs 2026-12-18 → 2027-01-15.
  *   TARGET_SUCCESS_PCT = 80 (≥80%, versus the measured 20% baseline).
- *   TARGET_ARTICLES_PER_WEEK = 4 total = 2 per language per week (the
- *     WEEKLY CADENCE law 2026-11-13: TWO slots per language per week,
- *     AR Mon+Thu · EN Tue+Fri). A complete week is MET only when EACH
- *     language reaches its 2 — the 4 total alone NEVER satisfies the law
- *     (a 4-EN+0-AR week is a broken week — SITE-REVIEW-M2-5-REVIEW gap 1).
- *   Cadence is judged ONLY on complete ISO weeks that fall ENTIRELY inside
- *     the window; partial weeks are reported but never judged (an honest
- *     instrument never grades a week that has not finished). And at window
- *     close the criterion verdict is NEVER PASS when ZERO complete weeks
- *     were judged — a cadence that was never measured cannot be claimed
- *     met (the vacuous-truth guard — SITE-REVIEW-M2-5-REVIEW gap 2).
+ *   BIWEEKLY CADENCE (owner order 2026-12-29): the retired weekly
+ *     targets (4 articles/week = 2/lang/week, WEEKLY CADENCE 2026-11-13)
+ *     no longer govern — the cadence is now the per-language TRACKER
+ *     (one article per language per 14 CAIRO days, measured from the
+ *     latest published row's created_at — the same anchor the p0/p5
+ *     publish guards read). The weekly-judgment laws (complete-week
+ *     2+2, zero-publication materialization, slot-cycle timing) were
+ *     retired WITH that cadence — git history preserves the era and
+ *     its four review-gap canaries verbatim.
  *   EVERY complete ISO week inside the window APPEARS in the evaluation,
  *     even with ZERO published articles — the week is materialized from its
  *     Monday (once it has begun) with 0 EN + 0 AR and judged FAILED. Weeks
@@ -95,28 +93,50 @@ import { realpathSync } from "node:fs";
 export const FIXES_WALL_ISO = "2026-12-18T00:00:00Z";
 export const CRITERION_WINDOW_WEEKS = 4;
 export const TARGET_SUCCESS_PCT = 80;
-export const TARGET_ARTICLES_PER_WEEK = 4;
-export const TARGET_PER_LANG_PER_WEEK = 2;
 export const BASELINE_WINDOW_ROWS = 40; // the review's own window shape
 export const RETENTION_SECTIONS = 8;
 export const REPORT_PATH = "docs/ai/blog-queue-weekly-roi.md";
 export const MARKER_START = "<!-- AUTO-WEEKLY-START -->";
 export const MARKER_END = "<!-- AUTO-WEEKLY-END -->";
 
-// ── The judgment-timing laws (M2-5-REVIEW3 2026-12-18 — the manual
-//    mid-week dispatch guard). The slot calendar is the pinned weekly
-//    cadence law 2026-11-13 (blog-post-ar.yml `0 5 * * 1,4` ·
-//    blog-post-en.yml `0 22 * * 2,5`), and the 90-min grace is the
-//    SCHEDULE HEALTH law's own slot expectation (Phase-171: "the latest
-//    is EN Fri 23:30 UTC"). ──
-/** The ISO week's LAST publication slot: EN Friday 22:00 UTC — this many
- * ms after the week's Monday 00:00Z (AR Mon+Thu 05:00Z · EN Tue+Fri
- * 22:00Z — the Friday EN slot is the week's last fire). */
-export const WEEK_LAST_SLOT_OFFSET_MS = 4 * 86400000 + 22 * 3600000;
-/** A slot's article is expected ≤90 min after its hour (the SCHEDULE
- * HEALTH law) — a week's four-slot cycle counts as CLOSED only past this
- * grace (the last close: EN Friday 22:00Z + 90 min = Friday 23:30 UTC). */
-export const SLOT_COMPLETION_GRACE_MS = 90 * 60 * 1000;
+// ── BIWEEKLY CADENCE (owner order 2026-12-29 «مقال عربي واحد كل 14 يومًا
+//    ومقال إنجليزي واحد كل 14 يومًا بفاصل 12 ساعة»): the OLD weekly
+//    cadence targets (4 articles/week = 2/lang/week, pinned since
+//    2026-11-13) are SUPERSEDED — the M2-5 criterion at window close
+//    (2027-01-15) now judges the SUCCESS RATE alone (≥80%), and the
+//    cadence judgment became the per-language BIWEEKLY TRACKER below
+//    (the same Cairo-day anchor law the publish layer enforces:
+//    src/lib/blog-queue.ts BLOG_CADENCE_DAYS_PER_LANG / cairoDaysBetween
+//    — mirrored here in plain JS, the script is .mjs and imports no TS). ──
+/** The owner order instant that made the biweekly cadence the law. */
+export const BIWEEKLY_POLICY_WALL_ISO = "2026-12-29T00:00:00Z";
+/** One automated article per language per 14 CAIRO days (the policy). */
+export const BLOG_CADENCE_DAYS = 14;
+/** A language is OVERDUE when its last automated publish is older than
+ *  the cadence + this grace (the heartbeat/backstop may legally land
+ *  a day or two after the due day: the weekly Monday heartbeat + the
+ *  daily 00:20 UTC backstop top-up). */
+export const CADENCE_OVERDUE_GRACE_DAYS = 2;
+/** Cairo calendar-day arithmetic (UTC+2 winter / UTC+3 summer, DST via
+ *  Intl) — the policy timezone law «جميع المواعيد بتوقيت Africa/Cairo».
+ *  Mirrors src/lib/blog-queue.ts cairoDayNumber (pure; no imports — the
+ *  script is .mjs). */
+export function cairoDayNumber(dateLike) {
+  const d = dateLike instanceof Date ? dateLike : new Date(dateLike);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+  const [y, m, day] = parts.split("-").map(Number);
+  return Math.floor(Date.UTC(y, m - 1, day) / 86400000);
+}
+/** Whole Cairo days between two instants (positive when later is on a
+ *  later Cairo day). */
+export function cairoDaysBetween(earlier, later) {
+  return cairoDayNumber(later) - cairoDayNumber(earlier);
+}
 
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -236,12 +256,51 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
     m2Classes[label] = cats.reduce((a, c) => a + (categories[c] || 0), 0);
   }
 
-  // ── Weekly cadence: published rows per ISO week per language, over the
-  //    weeks present in the fetched window (pre-fix weeks included as
-  //    context). A week is JUDGED only when it is COMPLETE inside the
-  //    criterion window. A judged week is MET only when EACH language
-  //    reaches its per-language target (2 AR AND 2 EN — the 4 total
-  //    alone never satisfies the cadence law: M2-5-REVIEW gap 1). ──
+  // ── BIWEEKLY CADENCE TRACKER (owner order 2026-12-29): the per-language
+  //    Cairo-day distance from the latest published row — the same
+  //    anchor law the publish layer enforces (p0/p5 guards read
+  //    lastAutomatedPublishedCreatedAt; this reading reports the health
+  //    of that cadence). Coach-marked rows are EXCLUDED from the anchor
+  //    (the guard exempts them; the tracker must measure the same thing).
+  //    A language is DUE at ≥14 Cairo days (eligible for its next
+  //    article) and OVERDUE past cadence+grace (the heartbeat/backstop
+  //    may legally land a day or two after the due day). ──
+  const langAnchor = { en: null, ar: null };
+  for (const r of rows) {
+    if (r.status !== "published") continue;
+    const lang = r.language === "en" ? "en" : "ar";
+    const createdMs = Date.parse(r.created_at);
+    if (Number.isNaN(createdMs)) continue;
+    if (langAnchor[lang] === null || createdMs > langAnchor[lang]) {
+      langAnchor[lang] = createdMs;
+    }
+  }
+  const cadenceTracker = {};
+  for (const lang of ["en", "ar"]) {
+    const anchorMs = langAnchor[lang];
+    const days =
+      anchorMs === null
+        ? null
+        : cairoDaysBetween(new Date(anchorMs), new Date(nowMs));
+    cadenceTracker[lang] = {
+      lastPublishedAt: anchorMs === null ? null : new Date(anchorMs).toISOString(),
+      daysSinceLastPublish: days,
+      due: days === null ? true : days >= BLOG_CADENCE_DAYS,
+      overdue: days !== null && days > BLOG_CADENCE_DAYS + CADENCE_OVERDUE_GRACE_DAYS,
+    };
+  }
+  const cadenceMet =
+    cadenceTracker.en.overdue !== true && cadenceTracker.ar.overdue !== true;
+  const cadenceVerdict = cadenceMet
+    ? "ON-TRACK"
+    : `OVERDUE(${["en", "ar"].filter((l) => cadenceTracker[l].overdue).join("+")})`;
+
+  // ── Weekly publication table — CONTEXT ONLY now (the per-ISO-week
+  //    counts per language, over the weeks present in the fetched
+  //    window; pre-policy weeks included as history). The 2+2/week MET
+  //    judgment retired WITH the weekly cadence it pinned (owner order
+  //    2026-12-29; the gaps 1–4 regression canaries retired with it —
+  //    git history preserves the whole era). ──
   const cadenceMap = new Map(); // weekKey → {en, ar}
   for (const r of rows) {
     if (r.status !== "published") continue;
@@ -251,87 +310,29 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
     slot[lang] += 1;
     cadenceMap.set(wk, slot);
   }
-  // ── Zero-publication-week materialization (M2-5-REVIEW2 gap 3): weeks
-  //    built from published rows ONLY let a whole publication-less week
-  //    VANISH from the evaluation — other weeks met the law and the
-  //    criterion rendered a wrong PASS at close. Every COMPLETE ISO week
-  //    inside the window now appears in the evaluation even with ZERO
-  //    publications — materialized from its Monday (once begun: monday ≤
-  //    now, the same honesty calendar the with-rows weeks already follow)
-  //    with 0 EN + 0 AR, judged FAILED (0 < the 2+2 law). A week that
-  //    published nothing is a failed week, never an absent week. ──
-  const wallDow = new Date(wallMs).getUTCDay() || 7; // 1..7 = Mon..Sun
-  const firstWindowMondayMs = wallMs + ((8 - wallDow) % 7) * 86400000;
-  for (let m = firstWindowMondayMs; m + 7 * 86400000 <= windowEndMs; m += 7 * 86400000) {
-    if (m <= nowMs) {
-      const wk = isoWeekKey(new Date(m).toISOString());
-      if (!cadenceMap.has(wk)) cadenceMap.set(wk, { en: 0, ar: 0 });
-    }
-  }
   const cadence = [...cadenceMap.entries()]
-    .map(([week, slot]) => {
-      const mondayMs = isoWeekMondayMs(week);
-      const complete =
-        mondayMs !== null &&
-        mondayMs >= wallMs &&
-        mondayMs + 7 * 86400000 <= windowEndMs;
-      // ── The judgment-timing gate (M2-5-REVIEW3): a week is graded only
-      //    once its four publication slots have ALL completed by reading
-      //    time — the last fire is EN Friday 22:00Z + the 90-min slot
-      //    grace, so the cycle closes Friday 23:30Z. A manual mid-week
-      //    dispatch reads the running week mid-cycle: it is REPORTED
-      //    (counts as read, in-progress context) but NEVER graded — an
-      //    incomplete reading never renders an early failure verdict for
-      //    a week whose Thursday/Friday slots have not fired. The
-      //    scheduled Saturday 07:10Z reading sits past the cycle close by
-      //    design and still grades the week it closes. ──
-      const slotsClosed =
-        mondayMs !== null &&
-        mondayMs + WEEK_LAST_SLOT_OFFSET_MS + SLOT_COMPLETION_GRACE_MS <= nowMs;
-      const judged = complete && slotsClosed;
-      const total = slot.en + slot.ar;
-      return {
-        week,
-        ...slot,
-        total,
-        complete,
-        slotsClosed,
-        judged,
-        // MET = both languages reach their 2 — never the 4 total alone
-        // (M2-5-REVIEW gap 1) — and ONLY a judged week is ever graded
-        // (the M2-5-REVIEW3 judgment-timing gate).
-        met: judged
-          ? slot.en >= TARGET_PER_LANG_PER_WEEK && slot.ar >= TARGET_PER_LANG_PER_WEEK
-          : null,
-      };
-    })
+    .map(([week, slot]) => ({
+      week,
+      ...slot,
+      total: slot.en + slot.ar,
+      // Context rows are never judged under the biweekly policy.
+      judged: false,
+      met: null,
+    }))
     .sort((a, b) => (a.week < b.week ? -1 : 1));
 
   // ── Criterion verdict — NEVER claimed early (§12.2): the verdict is
   //    PENDING until the window closes, even at 100% success. At close,
-  //    PASS additionally requires ≥1 complete week judged inside the
-  //    window: zero judged weeks means the cadence was never measured,
-  //    and an unmeasured cadence can NEVER be claimed met — the vacuous
-  //    truth of [].every(...) is a bug, not a pass (M2-5-REVIEW gap 2;
-  //    with gap 3 the materialization makes a judged-weeks-empty close
-  //    structurally impossible, the guard stays as defense in depth —
-  //    and with M2-5-REVIEW3 a mid-week manual reading judges zero
-  //    weeks but never issues an early verdict: PENDING, honestly). ──
-  const judgedWeeks = cadence.filter((w) => w.judged);
-  const cadenceMet = judgedWeeks.length > 0 && judgedWeeks.every((w) => w.met);
+  //    PASS requires the SUCCESS RATE alone (≥80%): the old 4/week
+  //    cadence clause was SUPERSEDED by the owner's biweekly policy
+  //    (2026-12-29) mid-window — the cadence health is reported by the
+  //    tracker above instead of gating this verdict. ──
   const successPct = pct(published.length, terminal);
   const windowClosed = nowMs >= windowEndMs;
   let verdict = "PENDING";
   if (windowClosed) {
-    verdict = successPct !== null && successPct >= TARGET_SUCCESS_PCT && cadenceMet ? "PASS" : "FAIL";
+    verdict = successPct !== null && successPct >= TARGET_SUCCESS_PCT ? "PASS" : "FAIL";
   }
-  const cadenceVerdict = !windowClosed
-    ? "PENDING"
-    : judgedWeeks.length === 0
-      ? "NO-COMPLETE-WEEKS"
-      : cadenceMet
-        ? "MET"
-        : "NOT-MET";
 
   // ── ai_jobs census (the queue-health panel's own probe shape). ──
   const aiJobsCounts = {};
@@ -358,7 +359,7 @@ export function computeReading({ rows, baselineRows, aiJobs, nowIso }) {
     categories,
     m2Classes,
     cadence,
-    judgedWeeks: judgedWeeks.length,
+    cadenceTracker,
     cadenceVerdict,
     verdict,
     aiJobsCounts,
@@ -406,6 +407,19 @@ export function renderReadingSection(r) {
     `**نافذة المعيار:** ${iso(r.wallMs)} → ${iso(r.windowEndMs)} (${CRITERION_WINDOW_WEEKS} أسابيع) — الحكم: **${r.verdict}** (لا يُدّعى اجتياز قبل انقضاء النافذة — قانون الصدق §12.2)`,
   );
   lines.push("");
+  lines.push(
+    `**إيقاع النشر (قانون 2026-12-29):** مقال عربي واحد كل ${BLOG_CADENCE_DAYS} يومًا قاهريًا + مقال إنجليزي واحد كل ${BLOG_CADENCE_DAYS} يومًا بفاصل 12 ساعة — الحالة: **${r.cadenceVerdict}**`,
+  );
+  lines.push("");
+  lines.push(`| اللغة | آخر نشر آلي | أيام قاهرة منذ النشر | مستحقة (≥${BLOG_CADENCE_DAYS}) | متأخرة (> ${BLOG_CADENCE_DAYS + CADENCE_OVERDUE_GRACE_DAYS}) |`);
+  lines.push(`|---|---|---|---|---|`);
+  for (const lang of ["ar", "en"]) {
+    const t = r.cadenceTracker[lang];
+    lines.push(
+      `| ${lang === "ar" ? "العربية" : "الإنجليزية"} | ${t.lastPublishedAt === null ? "—" : t.lastPublishedAt.slice(0, 10)} | ${t.daysSinceLastPublish === null ? "—" : t.daysSinceLastPublish} | ${t.due ? "نعم" : "لا"} | ${t.overdue ? "نعم" : "لا"} |`,
+    );
+  }
+  lines.push("");
   lines.push(`**خط الأساس (آخر ${BASELINE_WINDOW_ROWS} صفًا قبل الجدار):** ${r.baseline.failed} فاشلًا / ${r.baseline.published} منشورة = **${r.baseline.successPct === null ? "—" : r.baseline.successPct}%** — المجموعة المجمدة المقيسة بالمراجعة E-02، تُعاد قراءتها من نفس الشكل كل أسبوع.`);
   lines.push("");
   lines.push(`| مجتمع الصفوف الجديدة (≥ الجدار ${iso(r.wallMs)}) | العدد |`);
@@ -434,28 +448,15 @@ export function renderReadingSection(r) {
   if (r.cadence.length === 0) {
     lines.push(`**الوتيرة الأسبوعية:** لا صفوف منشورة داخل نطاق الجلب.`);
   } else {
-    lines.push(`**الوتيرة الأسبوعية (منشور لكل أسبوع ISO · الهدف ${TARGET_ARTICLES_PER_WEEK} = ${TARGET_PER_LANG_PER_WEEK}/لغة):**`);
+    lines.push(`**المنشورات أسبوعيًا (سياق تاريخي فقط — لا حكم أسبوعيًا بعد قانون 2026-12-29):**`);
     lines.push("");
-    lines.push(`| أسبوع ISO | EN | AR | إجمالي | داخل النافذة | حكم |`);
-    lines.push(`|---|---|---|---|---|---|`);
+    lines.push(`| أسبوع ISO | EN | AR | إجمالي |`);
+    lines.push(`|---|---|---|---|`);
     for (const w of r.cadence) {
-      // M2-5-REVIEW3: an unjudged complete-in-window week is mid-cycle —
-      // the deferred judgment is named, never a silent ✗ from an
-      // incomplete reading.
-      const verdictCell =
-        w.met === null
-          ? w.complete
-            ? "— (فتحات الأسبوع جارية)"
-            : "—"
-          : w.met
-            ? "✓"
-            : "✗";
-      lines.push(
-        `| ${w.week} | ${w.en} | ${w.ar} | ${w.total} | ${w.complete ? "كامل" : "جزئي/سياق"} | ${verdictCell} |`,
-      );
+      lines.push(`| ${w.week} | ${w.en} | ${w.ar} | ${w.total} |`);
     }
     lines.push("");
-    lines.push(`حكم الوتيرة: **${r.cadenceVerdict}** (${r.judgedWeeks} أسبوع كامل داخل النافذة حُكم عليها) — أسبوع واحد = فتحات AR الاثنين+الخميس وEN الثلاثاء+الجمعة (قانون الوتيرة 2026-11-13)، والأسبوع موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (لا الإجمالي وحده)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات (أسبوع بلا منشورات أسبوع فاشل — لا يختفي من التقييم)، ولا يُحكم على أسبوع قبل اكتمال فتحات نشره الأربع (آخرها EN الجمعة 22:00Z + مهلة 90 دقيقة) — فالتشغيل اليدوي workflow_dispatch وسط الأسبوع يعرض الأسبوع الجاري بفتحاته الجارية بلا أي حكم، ولا يصدر حكم فشل مبكرًا عن قراءة غير مكتملة، والقراءة السبتية 07:10Z تغلق الأسبوع بتصميمها (إصلاح مراجعة M2-5 الرابعة).`);
+    lines.push(`حكم الإيقاع: **${r.cadenceVerdict}** — المتتبع أعلاه (متتبع الإيقاع نصف الشهري بقانون 2026-12-29)؛ جدول الأسابيع أدناه سياق تاريخي فقط (عدد المنشورات أسبوعيًا)، وشرط الوفاء الأسبوعي 2+2 تقاعد مع قانون الوتيرة الأسبوعية 2026-11-13.`);
   }
   lines.push("");
   lines.push(
@@ -500,7 +501,7 @@ const REPORT_HEADER = `# قراءة عائد طابور المدونة الأس�
 
 > **المنشأ:** أمر المالك 2026-12-18 «نفّذ البند التالي غير المنفّذ» — بند M2-5 من خطة \`docs/archive/SITE-REVIEW-IMPLEMENTATION-PLAN-2026-12-15.md\`: «قياس العائد بعد الإصلاحات: قراءة \`/api/ai/queue-health\` أسبوعيًا».
 > **القناة:** سير عمل \`blog-queue-weekly-roi.yml\` (كل سبت 07:10 UTC بعد فتحة EN الجمعة 22:00Z وقبل AR الاثنين 05:00Z + \`workflow_dispatch\`) يشغّل \`scripts/blog-queue-weekly-roi.mjs\` — قراءة-فقط عبر PostgREST من \`blog_generation_queue\` و\`ai_jobs\` (نفس قناة \`db-blog-state-inspect\` ونفس بيانات لوحة \`/api/ai/queue-health\` — صفر أفعال كتابة).
-> **المعيار الأسمى (M2-5):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) + ${TARGET_ARTICLES_PER_WEEK} مقالات/أسبوع فعلًا — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. الأسبوع الكامل موفى فقط إذا بلغت كل لغة ${TARGET_PER_LANG_PER_WEEK} عربية + ${TARGET_PER_LANG_PER_WEEK} إنجليزية (الإجمالي وحده لا يكفي — إصلاح مراجعة M2-5)، ولا يصدر PASS أبدًا دون أسابيع كاملة خضعت للتقييم داخل النافذة، وكل أسبوع ISO كامل داخل النافذة يظهر في التقييم ولو بصفر منشورات — أسبوع بلا منشورات أسبوع فاشل لا يختفي من التقييم (إصلاح مراجعة M2-5 — الثغرة الثالثة)، ولا يُحكم على أسبوع قبل اكتمال فتحات نشره الأربع (آخرها EN الجمعة 22:00Z + مهلة 90 دقيقة — إصلاح مراجعة M2-5 الرابعة: التشغيل اليدوي وسط الأسبوع لا يصدر حكم فشل مبكرًا عن قراءة غير مكتملة). **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
+> **المعيار الأسمى (M2-5 بعد أمر المالك 2026-12-29):** ≥${TARGET_SUCCESS_PCT}% نجاح نشر للصفوف الجديدة (عكس الـ20% المقيس) — عبر ${CRITERION_WINDOW_WEEKS} أسابيع من 2026-12-18 → 2027-01-15. بند الوتيرة الأسبوعية (4 مقالات/أسبوع = 2+2) **تقاعد بأمر المالك** (سياسة النشر الجديدة: مقال واحد لكل لغة كل ${BLOG_CADENCE_DAYS} يومًا قاهريًا) وصحته الآن يقيسها متتبع الإيقاع أعلاه (ON-TRACK/OVERDUE لكل لغة) بمعزل عن حكم النجاح. **الحكم معلق PENDING حتى انقضاء النافذة (قانون الصدق §12.2) ولا يُدّعى اجتياز قبل انقضائها.**
 > **جدار الإصلاحات:** ${FIXES_WALL_ISO} — إصلاحات M2-2/M2-3/M2-4 (+مراجعتها) نُشرت كلها على الإنتاج 2026-12-18 وآخر صف قبلها 2026-12-17T23:47:10Z، وأول فتحة بعدها EN الجمعة 22:00Z.
 > **خط الأساس المرجعي:** آخر 40 صفًا قبل الجدار = 32 فاشلًا / 8 منشورة = 20% (مراجعة E-02، أعيد قياسها حيًّا بالقراءة الأولى 2026-12-18) — يُعاد احتسابه من نفس التجمع المجمد كل أسبوع.
 > **الاحتفاظ:** أحدث قراءة أولًا، 8 أقراء (القراءات الأقدم بتاريخ git).

@@ -60,11 +60,17 @@ name: Auto-publish EN article (pipeline v3 — language-split)
 
 on:
   schedule:
-    # WEEKLY CADENCE (owner order 2026-11-13): Tuesday + Friday 22:00
-    # UTC — the two weekly EN slots (Phase-119 evening time untouched;
-    # was `0 22 * * *` daily). Kept in sync with EN_WEEKLY_SLOTS in
-    # src/lib/blog-pipeline-dispatch.ts (pinned by blog-weekly-cadence.test.ts).
-    - cron: "0 22 * * 2,5"  # Tue+Fri 22:00 UTC — the two weekly EN slots (17:00 ET winter / 18:00 summer DST)
+    # BIWEEKLY CADENCE (owner order 2026-12-29 «مقال إنجليزي واحد كل 14
+    # يومًا بفاصل 12 ساعة عن المقال العربي»): the WEEKLY MONDAY HEARTBEAT,
+    # 12 HOURS AFTER the AR slot (AR 05:00 UTC → EN 17:00 UTC — same Cairo
+    # day: 19:00 Cairo winter / 20:00 summer DST). The cadence itself
+    # lives in the publish layer (p0-research refuses to open a row and
+    # p5-publish refuses to publish when fewer than 14 Cairo days have
+    # elapsed since the language's last automated publish — a clean
+    # zero-AI-burn skip on off weeks, BLOG_SKIPPED gates the later
+    # stages). Kept in sync with EN_CADENCE_SLOT in
+    # src/lib/blog-pipeline-dispatch.ts (pinned by blog-biweekly-cadence.test.ts).
+    - cron: "0 17 * * 1"   # Monday 17:00 UTC = 19:00 Cairo (winter) / 20:00 (summer DST) — the EN heartbeat (AR + 12h)
   workflow_dispatch:
     inputs:
       topic:
@@ -266,18 +272,23 @@ jobs:
         run: bash scripts/blog-runner/run-step.sh p0-research 3
 
       - name: P1 — Topic choice + outline EN (retry ×3)
+        if: env.BLOG_SKIPPED != '1'
         run: bash scripts/blog-runner/run-step.sh p1-outline 3
 
       - name: P2 — Full content EN, 1500–2500 words (retry ×3)
+        if: env.BLOG_SKIPPED != '1'
         run: bash scripts/blog-runner/run-step.sh p2-content 3
 
       - name: P3 — Modesty-guarded images EN, 3–5 (retry ×3)
+        if: env.BLOG_SKIPPED != '1'
         run: bash scripts/blog-runner/run-step.sh p3-images 3
 
       - name: P4 — Quality review & links & CTA EN (retry ×3)
+        if: env.BLOG_SKIPPED != '1'
         run: bash scripts/blog-runner/run-step.sh p4-review 3
 
       - name: P5 — Publish to blog_posts + auto-sitemap (retry ×3)
+        if: env.BLOG_SKIPPED != '1'
         run: bash scripts/blog-runner/run-step.sh p5-publish 3
 
       - name: Summary

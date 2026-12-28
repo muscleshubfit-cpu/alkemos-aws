@@ -205,7 +205,7 @@ describe("the untouched safety net (nothing was bent to make the pipeline green)
     expect(R5).toContain("verification_status: report.passed ? \"passed\" : \"failed\"");
   });
 
-  it("R6 still owns the atomic publish + daily quota + breaker + kill switch", () => {
+  it("R6 still owns the atomic publish + weekly cadence guard + breaker + kill switch", () => {
     const R6 = readFileSync(
       resolve(process.cwd(), "src/app/api/cron/recipes/r6-publish/route.ts"),
       "utf-8",
@@ -213,6 +213,7 @@ describe("the untouched safety net (nothing was bent to make the pipeline green)
     expect(R6).toContain('supabaseAdmin.rpc("publish_recipe_pair"');
     expect(R6).toContain("recipesPublishEnabled()");
     expect(R6).toContain("consecutiveRecipeFailureDays()");
-    expect(R6).toContain("countPublishedPairsOnDay(today)");
+    expect(R6).toContain("lastPublishedPairPublishedAt()");
+    expect(R6).toContain("weekly_cadence_not_due");
   });
 });

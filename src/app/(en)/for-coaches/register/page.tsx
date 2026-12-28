@@ -121,6 +121,47 @@ export default function CoachRegisterPage() {
           </p>
         </div>
 
+        {/* THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order 2026-12-29 —
+            audit P1-6: /for-coaches/register measured 317 words): the
+            honest three-step onboarding strip + the free-tier facts a
+            coach decides on — real information, not padding. */}
+        <section className="mt-8 rounded-3xl bg-white p-6 ring-1 ring-[#e5e5ea]">
+          <h2 className="text-sm font-bold text-[#1d1d1f]">
+            {isAr ? "ماذا يحدث بعد التسجيل؟" : "What happens after you register?"}
+          </h2>
+          <ol className="mt-3 space-y-3 text-sm leading-relaxed text-[#6e6e73]">
+            <li className="flex gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0071e3]/10 text-xs font-bold text-[#0071e3]">1</span>
+              <span>
+                {isAr
+                  ? "ينشأ حسابك فورًا بلا انتظار بريد — وتنزل مباشرة على محرر صفحتك العامة: اسمك، تخصصك، وسيرتك أمام العملاء."
+                  : "Your account is created instantly — no email round trip — and you land straight in your public-page editor: your name, specialty, and story in front of clients."}
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0071e3]/10 text-xs font-bold text-[#0071e3]">2</span>
+              <span>
+                {isAr
+                  ? "تدعو عملاءك بالبريد من لوحة المدرب — كل عميل يظهر لك وحده: خططه، تقدمه، وملاحظاته، بالعربية أو الإنجليزية كما يريده هو."
+                  : "You invite your clients by email from the coach dashboard — each client shows to you alone: their plans, progress, and notes, in Arabic or English as they choose."}
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0071e3]/10 text-xs font-bold text-[#0071e3]">3</span>
+              <span>
+                {isAr
+                  ? "تحصّل رسومك بنفسك: تعبّئ محفظتك مسبقًا ثم تفعّل اشتراك العميل وتحدد مدته — والمنصة تسجل كل حركة لأطرافها الثلاثة."
+                  : "You collect your fees yourself: top up your wallet, then activate the client's subscription and set its length — the platform records every move for all three parties."}
+              </span>
+            </li>
+          </ol>
+          <p className="mt-4 border-t border-[#e5e5ea] pt-3 text-xs leading-relaxed text-[#6e6e73]">
+            {isAr
+              ? "التسجيل مجاني ولا يلزمك بأي دفعة: تبقى مجانيًا حتى تفعّل أول اشتراك عميل. تفاصيل الرسوم والحدود في صفحة مميزات المدربين."
+              : "Registration is free and commits you to nothing: you stay free until you activate a client's first subscription. Fees and limits live on the coach landing page."}
+          </p>
+        </section>
+
         {done ? (
           <div className="mt-8 rounded-3xl bg-white p-8 text-center ring-1 ring-[#e5e5ea]">
             <h2 className="text-lg font-bold">

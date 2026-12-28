@@ -33,11 +33,11 @@
  * processes it as the fallback, so generation never silently dies.
  */
 
-// WEEKLY CADENCE (2026-11-13): the pure ISO-week attribution helpers
-// (isoWeekStartUTC) live in blog-queue.ts next to the weekly quota
-// counter that shares them — single source, no cycle (queue never
-// imports this module).
-import { isoWeekStartUTC } from "./blog-queue";
+// BIWEEKLY CADENCE (2026-12-29): the pure Cairo-day attribution helpers
+// (cairoDayNumber/cairoDaysBetween) live in blog-queue.ts next to the
+// cadence anchor query that shares them — single source, no cycle
+// (queue never imports this module).
+import { cairoDaysBetween } from "./blog-queue";
 
 const REPO = "muscleshubfit-cpu/alkemos-aws"; // OPS-TRANSITION 2026-10-10: coach pipeline dispatch targets the new repo
 const DISPATCH_TIMEOUT_MS = 8_000;
@@ -53,204 +53,163 @@ const MIN_TOPIC_CHARS = 10;
 // and 09-04; AR two on 09-04 — violating the Phase-119 one-article/day
 // law. Root cause: the 23:00 UTC backstop counted RUNS and saw GitHub's
 // documented 30–90 min cron delay as a "missed slot" → extra dispatch →
-// the delayed scheduled run then fired too → both published. Three
-// deterministic layers now close it:
-//   (1) GRACE: a slot only counts as "expected" once slot+90 min has
-//       passed (GitHub's documented worst-case scheduler delay), so a
-//       merely-late scheduled run is never mistaken for a missed one.
-//   (2) POST-COUNT COVERAGE: the backstop now counts ACTUAL published
-//       posts today (blog_posts) alongside runs — coverage is the max of
-//       the two. A post that already landed (any path) means the daily
-//       quota is met; no top-up is dispatched for it.
-//   (3) P5 publish-layer guard (blog-queue.ts countAutomatedPublishedToday
-//       + p5-publish route): even if two runs DO race through, the second
-//       AUTOMATIC publish of the same UTC day is refused
-//       (skipped_daily_quota) — coach-requested rows are exempt (owner
-//       override, Phase 162). The Vercel cron moved 23:00 → 23:40 UTC so
-//       the grace window has fully elapsed when the backstop fires.
+// the delayed scheduled run then fired too → both published. The race
+// laws SURVIVE the BIWEEKLY CADENCE rework verbatim, carried by the
+// cadence engine below (the old daily/weekly slot helpers were retired
+// with the weekly cadence itself — git history preserves them):
+//   (1) GRACE: SLOT_GRACE_MINUTES — a scheduled slot owns its day until
+//       slot+90 min (slotPendingToday in computeCadenceTopUp), so a
+//       merely-late scheduled run is never preempted by the backstop.
+//   (2) IN-FLIGHT PROTECTION: a run created inside CADENCE_RECENT_RUN_MS
+//       blocks a new dispatch — a started run owns the attempt.
+//   (3) PUBLISH-LAYER GUARDS (blog-queue.ts + the p0/p5 routes): even
+//       if two runs DO race through, the second AUTOMATIC publish is
+//       refused (the 1-per-Cairo-day guard AND the 14-Cairo-day cadence
+//       guard) — coach-requested rows are exempt (owner override,
+//       Phase 162).
 // ═════════════════════════════════════════════════════════════════
 
 /** GitHub's documented worst-case scheduled-run delay (high load). */
 export const SLOT_GRACE_MINUTES = 90;
 
-/**
- * How many of the given UTC-hour slots count as "expected" through the
- * given time. A slot enters the expectation only AFTER its grace window
- * (slot + SLOT_GRACE_MINUTES) elapsed — before that, a missing run means
- * "the scheduler is probably just late", NOT "the slot was missed".
- * Pure: injected clock values, unit-testable.
- */
-export function expectedSlotsThrough(
-  slots: readonly number[],
-  utcHour: number,
-  utcMinute: number,
-  graceMinutes: number = SLOT_GRACE_MINUTES,
-): number {
-  const nowMin = utcHour * 60 + utcMinute;
-  return slots.filter((s) => nowMin - s * 60 >= graceMinutes).length;
-}
-
-export type TopUpDecision = {
-  /** Slots whose grace window elapsed through the given time. */
-  expected: number;
-  /** Coverage = max(run-count, post-count) — either means "slot served". */
-  covered: number;
-  /** How many top-up dispatches are warranted (never negative). */
-  missing: number;
-  /** True when the post count was unavailable and runs alone decided. */
-  postsCountUnknown: boolean;
-};
-
-/**
- * The backstop's dispatch decision (pure). Coverage semantics:
- *   - runsToday: non-failed workflow runs created today (IN-FLIGHT runs
- *     count — conclusion null — because a started run owns the slot).
- *   - postsToday: blog_posts published today for the language (nullable —
- *     DB unavailable → fall back to run-counting, the pre-171 behavior).
- */
-export function computeTopUp(opts: {
-  slots: readonly number[];
-  utcHour: number;
-  utcMinute: number;
-  runsToday: number;
-  postsToday: number | null;
-  graceMinutes?: number;
-}): TopUpDecision {
-  const expected = expectedSlotsThrough(
-    opts.slots,
-    opts.utcHour,
-    opts.utcMinute,
-    opts.graceMinutes,
-  );
-  const covered = Math.max(
-    opts.runsToday,
-    opts.postsToday ?? opts.runsToday,
-  );
-  return {
-    expected,
-    covered,
-    missing: Math.max(0, expected - covered),
-    postsCountUnknown: opts.postsToday === null,
-  };
-}
-
 export type PipelineDispatchLang = "ar" | "en";
 
 // ═════════════════════════════════════════════════════════════════
-// WEEKLY CADENCE (owner order 2026-11-13 «خفض النشر من مقالين يوميًا
-// إلى 4 مقالات إجمالًا أسبوعيًا فقط»): the blog pipelines moved from
-// ONE slot per language PER DAY (Phase 119) to TWO slots per language
-// PER WEEK on FOUR distinct days — no day carries more than one
-// article:
+// BIWEEKLY CADENCE (owner order 2026-12-29 «سياسة النشر الجديدة»):
+// ONE Arabic article every 14 days + ONE English article every 14
+// days with a 12-HOUR gap after the Arabic one + ONE recipe per WEEK —
+// every anchor in Africa/Cairo:
 //
-//   AR   Monday + Thursday  05:00 UTC  (07:00 Cairo winter / 08:00
-//        summer DST — morning window; the UTC slot is the anchor)
-//   EN   Tuesday + Friday   22:00 UTC  (17:00 US Eastern winter /
-//        18:00 summer DST — evening peak; the UTC slot is the anchor)
+//   AR   Monday 05:00 UTC  = 07:00 Cairo (winter) / 08:00 (summer)
+//   EN   Monday 17:00 UTC  = 19:00 Cairo (winter) / 20:00 (summer)
+//        — exactly 12 hours after the AR slot, same Cairo day.
+//   Pair completion keeps its direction: the AR slot CREATEs the pair
+//   and its EN twin row; the EN slot 12h later ADOPTs/resumes the twin
+//   (well inside the 144h pairing windows in blog-pairing.ts).
 //
-// The Phase-119 geography-anchored TIMES and timezone anchors are
-// UNTOUCHED (owner law: no publishing-time change without a documented
-// technical necessity) — only the DAYS were reduced. Pair completion
-// keeps today's direction: the AR slot CREATEs the pair and its EN
-// twin row; the EN slot on the NEXT day ADOPTs/resumes the twin
-// (41h apart, well inside the 144h pairing windows widened for the
-// weekly cadence in blog-pairing.ts).
+// The cadence is enforced by CALENDAR-DAY math in Africa/Cairo (the
+// policy timezone — cairoDayNumber/cairoDaysBetween in blog-queue.ts,
+// single source): the p5-publish guard refuses a new automated
+// article for a language whose last automated published row was
+// created fewer than BLOG_CADENCE_DAYS_PER_LANG (14) Cairo days ago,
+// and the p0-research CREATE path refuses to open a new row for the
+// same reason (a clean skip BEFORE any AI burn — resume/adopt/join of
+// an existing cycle's rows stay untouched, and coach rows stay exempt
+// per Phase 162).
 //
-// The backstop model below follows the same weekly law: a language's
-// slot is "expected" only on its scheduled weekday after the 90-minute
-// grace, and coverage is counted over the ISO WEEK (Monday 00:00 UTC)
-// as max(non-failed runs this week, posts published this week) — so a
-// genuinely missed slot can be topped up on a LATER day of the SAME
-// week (pair-completion first: the twin row is consumed before a new
-// pair is created), while the week's dispatches can never exceed the
-// two scheduled slots (expected ≤ 2) and the publish-layer weekly
-// guard (p5-publish + countAutomatedPublishedThisWeek) refuses any
-// THIRD automated article per language per creation-week regardless
-// of path — retries, manual re-runs and backstop dispatches alike.
+// The GitHub cron schedule is the WEEKLY MONDAY HEARTBEAT (GitHub
+// cron cannot express a true 14-day interval): on off weeks the P0
+// cadence guard skips cleanly (zero AI burn) and the publish layer
+// never sees a row; on due weeks the same heartbeat publishes. The
+// daily 00:20 UTC server-side backstop (dispatch-pipelines) tops a
+// genuinely missed cycle up on the first fire AFTER the 14th Cairo
+// day, subject to the same guards — so the two channels can never
+// double-publish (the publish-layer guards refuse) nor double-burn
+// (the backstop checks the slot-imminence and recent-run windows
+// below before dispatching).
 // ═════════════════════════════════════════════════════════════════
 
-/** One weekly publishing slot. `day`: 0 = Monday … 6 = Sunday (ISO). */
-export type WeeklySlot = { day: number; hour: number };
+/** One scheduled heartbeat slot. `day`: 0 = Monday … 6 = Sunday (ISO
+ *  weekday of the UTC clock). */
+export type CadenceSlot = { day: number; hourUTC: number };
 
-/** AR weekly slots — Mon + Thu 05:00 UTC (cron `0 5 * * 1,4`). */
-export const AR_WEEKLY_SLOTS: readonly WeeklySlot[] = [
-  { day: 0, hour: 5 },
-  { day: 3, hour: 5 },
-];
+/** AR heartbeat slot — Monday 05:00 UTC (cron `0 5 * * 1`), the
+ *  Phase-119 morning anchor kept verbatim = 07:00 Cairo winter. */
+export const AR_CADENCE_SLOT: CadenceSlot = { day: 0, hourUTC: 5 };
 
-/** EN weekly slots — Tue + Fri 22:00 UTC (cron `0 22 * * 2,5`). */
-export const EN_WEEKLY_SLOTS: readonly WeeklySlot[] = [
-  { day: 1, hour: 22 },
-  { day: 4, hour: 22 },
-];
+/** EN heartbeat slot — Monday 17:00 UTC (cron `0 17 * * 1`), exactly
+ *  12 hours after AR_CADENCE_SLOT = 19:00 Cairo winter. */
+export const EN_CADENCE_SLOT: CadenceSlot = { day: 0, hourUTC: 17 };
 
-/**
- * How many of the language's weekly slots count as "expected" through
- * the given instant: a slot enters the expectation only AFTER its
- * slot-time + grace window elapsed (GitHub's documented worst-case
- * scheduler delay — the Phase-171 grace law, now applied per weekday
- * inside the ISO week that starts Monday 00:00 UTC). Pure: injected
- * clock, unit-testable.
- */
-export function expectedWeeklySlotsThrough(
-  slots: readonly WeeklySlot[],
-  now: Date,
-  graceMinutes: number = SLOT_GRACE_MINUTES,
-): number {
-  const weekStart = isoWeekStartUTC(now).getTime();
-  const nowMs = now.getTime();
-  let expected = 0;
-  for (const slot of slots) {
-    const slotAt = weekStart + slot.day * 86_400_000 + slot.hour * 3_600_000;
-    if (nowMs - slotAt >= graceMinutes * 60_000) expected += 1;
-  }
-  return expected;
-}
+/** The AR→EN separation the policy mandates (hours). */
+export const AR_EN_GAP_HOURS = 12;
 
-export type WeeklyTopUpDecision = TopUpDecision & {
-  /** How many top-up dispatches this backstop fire may issue (≤1 — see
-   *  computeWeeklyTopUp; a second missed slot waits for the next fire). */
-  topUpNow: number;
+export type CadenceTopUpDecision = {
+  /** Cairo-day distance from the last automated publish to now. */
+  daysSinceLastPublish: number | null;
+  /** True when a new automated article for the cadence is allowed by
+   *  the calendar (null last-publish = never published = due). */
+  due: boolean;
+  /** True when today is the slot weekday and the slot+grace has NOT
+   *  elapsed yet — the scheduled heartbeat owns the day, so the
+   *  backstay must not preempt it. */
+  slotPendingToday: boolean;
+  /** True when a run was created inside the recent-run window (an
+   *  in-flight or just-finished attempt — never double-dispatch). */
+  recentRun: boolean;
+  /** How many top-up dispatches this backstop fire may issue (0 or 1). */
+  dispatchNow: number;
+  /** Human-readable verdict for the route's status line. */
+  reason: string;
 };
 
+/** Default in-flight protection window: a workflow run created within
+ *  the last 3 hours counts as "an attempt is already in play" — the
+ *  pipeline (P0→P5) completes in well under 2h, so a run inside this
+ *  window is either still running or just finished; the next daily
+ *  fire retries if it failed honestly. */
+export const CADENCE_RECENT_RUN_MS = 3 * 3_600_000;
+
 /**
- * The weekly backstop's dispatch decision (pure). Coverage semantics
- * mirror the Phase-171 daily law, week-scoped:
- *   - runsThisWeek: non-failed workflow runs created since Monday
- *     00:00 UTC (IN-FLIGHT runs count — a started run owns its slot).
- *   - postsThisWeek: blog_posts published since Monday 00:00 UTC for
- *     the language (nullable — DB unavailable → run-counting fallback).
- * `topUpNow` is clamped to ONE dispatch per language per backstop fire:
- * the publish-layer 1-automated-article/day/language guard would
- * refuse a same-day second publish anyway, so a second simultaneous
- * dispatch would only burn a full generation run to end
- * skipped_daily_quota. A still-missing slot is served by the next
- * daily 00:20 UTC fire (the M2-1 quota window — see recipesJudgingDay
- * below).
+ * The cadence backstop's dispatch decision (pure — injected clock,
+ * unit-testable). Inputs:
+ *   - lastPublishedAt: created_at of the language's latest AUTOMATED
+ *     published queue row (null = never / DB unknown — the caller
+ *     decides; the route treats null as "never published" only when
+ *     the DB answered, see postsCountUnknown handling there).
+ *   - lastRunAt: the workflow's latest run creation (null = never).
+ *   - slot: the heartbeat slot ({ day, hourUTC }).
+ *   - cadenceDays: the per-language cadence (14 blog · 7 recipes).
+ *   - postsCountUnknown: DB-unavailable flag — the route then does
+ *     NOT dispatch (conservative; the heartbeat channel still fires).
  */
-export function computeWeeklyTopUp(opts: {
-  slots: readonly WeeklySlot[];
+export function computeCadenceTopUp(opts: {
   now: Date;
-  runsThisWeek: number;
-  postsThisWeek: number | null;
+  lastPublishedAt: Date | null;
+  lastRunAt: Date | null;
+  slot: CadenceSlot;
+  cadenceDays: number;
   graceMinutes?: number;
-}): WeeklyTopUpDecision {
-  const expected = expectedWeeklySlotsThrough(
-    opts.slots,
-    opts.now,
-    opts.graceMinutes,
-  );
-  const covered = Math.max(
-    opts.runsThisWeek,
-    opts.postsThisWeek ?? opts.runsThisWeek,
-  );
-  const missing = Math.max(0, expected - covered);
+  recentRunMs?: number;
+  postsCountUnknown?: boolean;
+}): CadenceTopUpDecision {
+  const grace = opts.graceMinutes ?? SLOT_GRACE_MINUTES;
+  const days =
+    opts.lastPublishedAt === null
+      ? null
+      : cairoDaysBetween(opts.lastPublishedAt, opts.now);
+  const due = days === null || days >= opts.cadenceDays;
+  const nowMin = opts.now.getUTCHours() * 60 + opts.now.getUTCMinutes();
+  const isoToday = (opts.now.getUTCDay() + 6) % 7; // 0 = Monday
+  const slotPendingToday =
+    isoToday === opts.slot.day &&
+    nowMin < opts.slot.hourUTC * 60 + grace;
+  const recentRun =
+    opts.lastRunAt !== null &&
+    opts.now.getTime() - opts.lastRunAt.getTime() <
+      (opts.recentRunMs ?? CADENCE_RECENT_RUN_MS);
+  const blocked =
+    !due ||
+    slotPendingToday ||
+    recentRun ||
+    (opts.postsCountUnknown ?? false);
   return {
-    expected,
-    covered,
-    missing,
-    postsCountUnknown: opts.postsThisWeek === null,
-    topUpNow: Math.min(missing, 1),
+    daysSinceLastPublish: days,
+    due,
+    slotPendingToday,
+    recentRun,
+    dispatchNow: blocked ? 0 : 1,
+    reason: opts.postsCountUnknown
+      ? "posts count unavailable — cadence decision needs the DB (conservative skip)"
+      : !due
+        ? `cadence not due (${days} < ${opts.cadenceDays} Cairo days since last automated publish)`
+        : slotPendingToday
+          ? "slot pending today — the scheduled heartbeat owns this day"
+          : recentRun
+            ? "recent run inside the in-flight window — no double dispatch"
+            : days === null
+              ? "never published — due"
+              : `due (${days} >= ${opts.cadenceDays} Cairo days)`,
   };
 }
 
@@ -316,69 +275,16 @@ export async function dispatchBlogPipeline(opts: {
 }
 
 /**
- * M2-1 (SITE-REVIEW 2026-12-17 — E-05, the Groq quota window): the
- * dispatch-pipelines backstop fire moved from 23:40 UTC to 00:20 UTC —
- * the fresh Groq TPD window right after the 00:00 UTC daily-quota
- * reset. The measured defect (review E-05, 2026-12-14 23:49Z): the
- * evening top-up dispatches fired at ~199,958/200,000 TPD burned, so
- * the generation chain degraded to free openrouter models (the E-02
- * failure driver) instead of failing honestly. Moving the FIRE keeps
- * the channel (the server-side /etc/cron.d/alkemos — the sole fire
- * channel, the 2026-08-27 scheduler-independence law) and only changes
- * WHEN it runs.
- *
- * The recipes backstop keeps its own coverage truth through the move:
- * at 00:20 UTC TODAY's 06:30 slot has not even arrived yet, so the
- * fire judges the MOST RECENT day whose slot grace has fully elapsed —
- * at 00:20 that is YESTERDAY, evaluated at its 23:59 (the whole day
- * elapsed). Fired at/after today's grace end (07:30 UTC) it judges
- * TODAY exactly as before — manual fires keep their same-day rescue.
- * The judged day's counting window is [dayStart, windowEnd):
- * yesterday's rescue dispatch publishes its pair in TODAY's
- * published_at day, so tomorrow's fire sees it covering today — the
- * recipes_one_per_day_uidx structural guard stays the backstop of
- * record either way. Pure: injected clock, unit-testable.
+ * RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة واحدة أسبوعيًا
+ * إجمالًا» — was ONE PAIR PER DAY since 2026-11-10): the pair slot
+ * moved to THURSDAY 06:30 UTC (08:30 Cairo winter — the slot time is
+ * the historical anchor kept verbatim; only the days were reduced).
+ * The backstop decision rides the SAME pure cadence engine as the
+ * blog (computeCadenceTopUp) with cadenceDays = 7 and the Thursday
+ * slot — due = no published pair within the last 7 Cairo days; the
+ * r6-publish route and the recipes_one_per_day_uidx structural index
+ * stay as the publish-layer defenses (a weekly cadence is stricter
+ * than a daily one, so the index is pure defense-in-depth now).
  */
-export type RecipesJudgingDay = {
-  /** The judged UTC day's 00:00 boundary. */
-  dayStart: Date;
-  /** Runs/posts counting window END (exclusive): the judged day's end
-   *  when judging a previous day, or `now` when judging today. */
-  windowEnd: Date;
-  /** The clock the pure slot expectation reads — a judged previous day
-   *  is evaluated at 23:59 (fully elapsed), never at the raw fire time
-   *  (00:20 would read "before today's slot" and expect nothing). */
-  utcHour: number;
-  utcMinute: number;
-  /** True when the judged day is a PREVIOUS UTC day. */
-  isPreviousDay: boolean;
-};
-
-export function recipesJudgingDay(
-  now: Date,
-  slotHour: number = 6,
-  graceMinutes: number = SLOT_GRACE_MINUTES,
-): RecipesJudgingDay {
-  const nowMin = now.getUTCHours() * 60 + now.getUTCMinutes();
-  const graceEndMin = slotHour * 60 + graceMinutes;
-  const todayStart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
-  if (nowMin >= graceEndMin) {
-    return {
-      dayStart: todayStart,
-      windowEnd: now,
-      utcHour: now.getUTCHours(),
-      utcMinute: now.getUTCMinutes(),
-      isPreviousDay: false,
-    };
-  }
-  const dayStart = new Date(todayStart.getTime() - 86_400_000);
-  return {
-    dayStart,
-    windowEnd: new Date(dayStart.getTime() + 86_400_000),
-    utcHour: 23,
-    utcMinute: 59,
-    isPreviousDay: true,
-  };
-}
+export const RECIPES_CADENCE_SLOT: CadenceSlot = { day: 3, hourUTC: 6 };
+export const RECIPES_CADENCE_DAYS = 7;

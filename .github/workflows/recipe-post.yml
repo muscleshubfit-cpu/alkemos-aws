@@ -30,7 +30,14 @@ name: Recipes — daily bilingual pair (atomic publish)
 
 on:
   schedule:
-    - cron: "30 6 * * *" # 08:30 Cairo (winter) — the daily pair slot
+    # RECIPES WEEKLY CADENCE (owner order 2026-12-29 «وصفة واحدة
+    # أسبوعيًا إجمالًا» — was ONE PAIR PER DAY since the 2026-11-10
+    # launch): the THURSDAY slot keeps the historical 06:30 UTC time
+    # (08:30 Cairo winter) verbatim; the r6-publish weekly guard and
+    # this weekly cron enforce the cadence together. Kept in sync with
+    # RECIPES_CADENCE_SLOT in src/lib/blog-pipeline-dispatch.ts (pinned
+    # by blog-biweekly-cadence.test.ts).
+    - cron: "30 6 * * 4" # Thursday 06:30 UTC = 08:30 Cairo (winter) / 09:30 (summer DST) — the weekly recipe pair slot
   workflow_dispatch:
     inputs:
       queue_id:

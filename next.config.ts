@@ -107,6 +107,20 @@ const nextConfig: NextConfig = {
       // legacy redirect now follows the same law — one legacy GET
       // navigation, method-preservation is irrelevant.
       // ─────────────────────────────────────────────────────────────
+      // P3-18 (SEO_GEO_AUDIT_2026-12 — case sensitivity, closed
+      // 2026-12-28 by owner order «مراجعة /TOOLS وتنفيذ ما يمكن دون كسر
+      // المسارات أو التوجيه»): `/TOOLS` = 404 while `/tools` works (the
+      // uppercase link class — likely from markdown autolinking or
+      // pasted URLs). The audit's original proposal was exactly this
+      // next.config rule; the middleware alternative stays untouched
+      // (§7-protected). Two literal sources only — Next matches
+      // redirect sources case-SENSITIVELY, so the lowercase paths are
+      // unaffected; statusCode 301 per this file's documented
+      // preference. AR twin included (the same defect class, bilingual
+      // parity law).
+      { source: "/TOOLS", destination: "/tools", statusCode: 301 },
+      { source: "/ar/TOOLS", destination: "/ar/tools", statusCode: 301 },
+      // ─────────────────────────────────────────────────────────────
       // PHASE 178 (§12.42) — keyword-cannibalization consolidation
       // (owner-approved 2026-09-12). The AR blog published 7 sleep
       // articles — FOUR answering literally «كم ساعة نوم أحتاجها لبناء

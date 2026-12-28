@@ -6,7 +6,10 @@
  * tracking at all (F14). This probe is the tool-based half of the
  * monthly measurement protocol:
  *
- *   • A FIXED, committed sample of real user questions (12 EN + 12 AR)
+ *   • A FIXED, committed sample of real user questions (18 EN + 18 AR —
+ *     the 36-QUERY GEO SET: the original 24 content-intent queries +
+ *     the 12 tool/service-intent queries of GSC-A1-PHASE3 §7, added by
+ *     the owner order 2026-12-28/29)
  *     covering the site's core intents (calories, protein, home
  *     workouts, sleep/recovery, supplements).
  *   • Each query is asked to the site's OWN free AI chain
@@ -57,6 +60,22 @@ const SAMPLE_QUERIES: { lang: "en" | "ar"; q: string }[] = [
   { lang: "ar", q: "أفضل مكملات لزيادة الكتلة العضلية للمبتدئين" },
   { lang: "ar", q: "فوائد النوم العميق للاستشفاء بعد التمرين" },
   { lang: "ar", q: "خطة تمرين 4 أيام لبناء العضلات وحرق الدهون" },
+  // ── GEO 36-QUERY SET (owner order 2026-12-28/29 — GSC-A1-PHASE3 §7):
+  //    the 12 tool/service-intent queries added to the original 24
+  //    content-intent queries, making the probe carry the FULL fixed
+  //    measurement set (36 = 18 EN + 18 AR). Same set every reading. ──
+  { lang: "en", q: "free workout plan builder" },
+  { lang: "en", q: "calorie calculator online free" },
+  { lang: "en", q: "workout plan for muscle gain at home" },
+  { lang: "en", q: "personal online fitness coach arabic" },
+  { lang: "en", q: "meal plan generator free" },
+  { lang: "en", q: "best body fat calculator" },
+  { lang: "ar", q: "مخطط تمارين مجاني" },
+  { lang: "ar", q: "حاسبة سعرات حرارية" },
+  { lang: "ar", q: "خطة تمارين لبناء العضلات" },
+  { lang: "ar", q: "مدرب لياقة أونلاين" },
+  { lang: "ar", q: "منشئ خطة وجبات" },
+  { lang: "ar", q: "حاسبة نسبة الدهون في الجسم" },
 ];
 
 const MENTION_RES = [
@@ -97,7 +116,7 @@ async function main(): Promise<number> {
   lines.push(`## GEO answer-visibility probe — ${date}`);
   lines.push("");
   lines.push(
-    `Proxy: the site's free AI chain (no browsing). ${SAMPLE_QUERIES.length} fixed sample queries (12 EN + 12 AR).`,
+    `Proxy: the site's free AI chain (no browsing). ${SAMPLE_QUERIES.length} fixed sample queries (the GEO 36-query set: 18 EN + 18 AR).`,
   );
   lines.push("");
   lines.push("| # | Lang | Query | Mentioned? | Cited URL |");

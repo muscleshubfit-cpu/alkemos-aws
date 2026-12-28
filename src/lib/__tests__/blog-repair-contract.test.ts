@@ -39,8 +39,9 @@ vi.mock("@/lib/blog-queue", () => ({
   markQueueItemFailed: vi.fn(async () => null),
   findRecentPairRows: vi.fn(async () => []),
   countAutomatedPublishedToday: vi.fn(async () => 0),
-  countAutomatedPublishedThisWeek: vi.fn(async () => 0),
-  BLOG_WEEKLY_QUOTA_PER_LANG: 2,
+  lastAutomatedPublishedCreatedAt: vi.fn(async () => ({ ok: true, at: null }) as { ok: true; at: string | null }),
+  BLOG_CADENCE_DAYS_PER_LANG: 14,
+  cairoDaysBetween: (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 86_400_000),
   bundleMarksCoachRequest: vi.fn(() => false),
   stampQueueRowRepairDirective: vi.fn(async () => undefined),
 }));

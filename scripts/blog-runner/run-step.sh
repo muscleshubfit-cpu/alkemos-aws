@@ -120,6 +120,18 @@ while :; do
         echo "[$STEP] captured QUEUE_ID=$QID"
       fi
     fi
+    # BIWEEKLY CADENCE (owner order 2026-12-29): a step answering
+    # ok:true + skipped:true (the P0 cadence-not-due clean skip, the P5
+    # quota guards) exports BLOG_SKIPPED=1 so the workflow's later
+    # stages (if: env.BLOG_SKIPPED != '1') stop gracefully instead of
+    # failing on a missing queueId — the recipes-runner RECIPES_SKIPPED
+    # pattern, now on the blog runner too.
+    if grep -q '"skipped":true' /tmp/"$STEP".out; then
+      if [ -n "${GITHUB_ENV:-}" ]; then
+        echo "BLOG_SKIPPED=1" >> "$GITHUB_ENV"
+      fi
+      echo "⏭ $STEP skipped honestly (skipped:true in response) — later stages gated off"
+    fi
     echo "✓ $STEP succeeded"
     exit 0
   fi

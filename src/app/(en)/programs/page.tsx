@@ -117,6 +117,18 @@ export default function ProgramsPage({ lang: langProp }: { lang?: Lang } = {}) {
               ? "برامج تدريبية جاهزة لكل المستويات والأهداف — في المنزل أو النادي الرياضي أو بمعدات بسيطة."
               : "Ready-to-use training programs for all levels and goals — home, gym, or minimal equipment."}
           </p>
+
+          {/* THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order 2026-12-29 —
+              audit P1-6: /programs measured 866 words): the selection
+              methodology the hub was missing (the same class of intro the
+              tools hub gained in PRIORITY-PAGES Improvement 5) — how to
+              pick by equipment, level, and days/week, plus what every
+              program below actually contains. Real guidance, not padding. */}
+          <p className="mx-auto mt-4 max-w-2xl text-sm font-normal leading-relaxed text-[var(--muted-foreground)] md:text-base">
+            {isAr
+              ? "اختر برنامجك بثلاثة قرارات بالترتيب: المعدات المتاحة لديك فعلًا (لا وزنًا إطلاقًا، دمبلان، أو نادٍ كامل) — ثم مستواك الصادق لا المأمول (مبتدئ يعني أنك تتعلم الحركات الآن، لا أنها صارت سهلة) — ثم عدد الأيام التي تلتزم بها أسبوعيًا (برنامج ثلاثي أيام يُنفَّذ أفضل من خماسي يُكسر). كل برنامج أدناه يفتح على جدوله الأسبوعي كاملًا: كل تمرين فيه ينفتح على صفحته المستقلة بالشرح والفيديو والأداء الصحيح، وكل يوم قابل للزرع في مخطط تمارينك أنت — فابدأ جاهزًا ثم عدّل على مقاسك."
+              : "Pick your program with three decisions in order: the equipment you actually have (none, a pair of dumbbells, or a full gym) — then your honest level, not the hoped-for one (beginner means you are learning the movements now, not that they have become easy) — then the days per week you will truly keep (a three-day program executed beats a five-day one broken). Every program below opens on its full weekly schedule: each exercise inside links to its standalone page with the setup, the video, and the honest cues, and every day can be planted into your own workout planner — start ready-made, then adjust to your measure."}
+          </p>
           {/* FINAL-CORRECTIVE-REVIEW (2026-12-11, owner order §3): the
               programs hub carries a direct entry to the manual workout
               planner — every program detail page already plants its days

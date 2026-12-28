@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runBilingualResearchPair, runPhase0Research, researchUsedFallback } from "@/lib/blog-research";
 import { supabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
-import { getLangParam, findAdoptablePairRow, findRecentPairRows, findResumableRow, findResumePairCandidate, attachPairToQueueRow, markQueueRowCoachRequested, type PipelineLang, type QueueItem } from "@/lib/blog-queue";
+import { getLangParam, findAdoptablePairRow, findRecentPairRows, findResumableRow, findResumePairCandidate, attachPairToQueueRow, markQueueRowCoachRequested, lastAutomatedPublishedCreatedAt, BLOG_CADENCE_DAYS_PER_LANG, cairoDaysBetween, type PipelineLang, type QueueItem } from "@/lib/blog-queue";
 import {
   extractSharedBrief,
   isAdoptablePairRow,
@@ -442,6 +442,41 @@ export async function GET(request: NextRequest) {
       }
     } catch (e) {
       console.warn(`[blog/p0-research] join degraded: ${e instanceof Error ? e.message : e}`);
+    }
+
+    // ── 2-ب) BIWEEKLY CADENCE PREFLIGHT (owner order 2026-12-29 «مقال
+    // عربي واحد كل 14 يومًا ومقال إنجليزي واحد كل 14 يومًا بفاصل 12
+    // ساعة»): an AUTOMATIC run (no coach topic, no ai_jobs receipt —
+    // coach rows stay exempt per Phase 162) refuses to OPEN a new row
+    // when the language's latest automated published row was created
+    // fewer than 14 CAIRO days ago — the weekly Monday heartbeat fires
+    // 52 times a year but only ~26 of those runs are cadence-eligible,
+    // and this guard is what makes the ineligible ones a ZERO-AI-BURN
+    // clean skip (P1–P5 are gated off by the BLOG_SKIPPED flag the
+    // runner exports from this response). RESUME/ADOPT/JOIN above are
+    // deliberately untouched: they continue an EXISTING cycle's rows
+    // (created on an eligible day), and the p5-publish cadence guard
+    // remains the hard cap on every path. DB unavailable → degrades
+    // OPEN (the publish layer still enforces the cadence).
+    if (!coachRun) {
+      const anchor = await lastAutomatedPublishedCreatedAt(lang);
+      if (anchor.ok && anchor.at) {
+        const days = cairoDaysBetween(new Date(anchor.at), new Date());
+        if (days < BLOG_CADENCE_DAYS_PER_LANG) {
+          console.log(
+            `[blog/p0-research] cadence not due for ${lang} (${days} Cairo days since the last automated publish, need ${BLOG_CADENCE_DAYS_PER_LANG}) — clean skip, no queue row created`,
+          );
+          return NextResponse.json({
+            ok: true,
+            step: "p0",
+            lang,
+            skipped: true,
+            reason: "cadence_not_due",
+            daysSinceLastPublish: days,
+            cadenceDays: BLOG_CADENCE_DAYS_PER_LANG,
+          });
+        }
+      }
     }
 
     // ── 3) CREATE — full bilingual protocol.

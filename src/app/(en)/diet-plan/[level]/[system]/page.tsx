@@ -19,6 +19,7 @@ import {
   solveDayPlan,
 } from "@/lib/diet-plan-matrix";
 import { DietPlanDayActions } from "@/components/diet-plan/DietPlanDayActions";
+import { uniqueCellFor, type UniqueCellContent } from "@/lib/diet-plan-unique-cells";
 
 const SITE_URL = "https://alkemos.com";
 
@@ -105,7 +106,14 @@ export default async function DietPlanCellPageEn({ params }: Params) {
 
   const targets = macroTargets(lv, sys);
   const day = solveDayPlan(lv, sys);
-  const intro = buildCellIntroEn(lv, sys, targets);
+  // D-1/P0-A BATCH 0 (owner order 2026-12-29): the uniqueness-substituted
+  // cells carry their owner-reviewed unique blocks; every other cell
+  // renders the legacy shared blocks verbatim (the rollout ladder adds
+  // batches in later frames).
+  const unique: UniqueCellContent | null = uniqueCellFor("en", lv, sys.slug);
+  const intro = unique
+    ? [unique.levelGuide, unique.systemGuide, unique.numbersPara]
+    : buildCellIntroEn(lv, sys, targets);
   const url = `${SITE_URL}/diet-plan/${lv}/${sys.slug}`;
 
   // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the merge island's own
@@ -234,10 +242,9 @@ export default async function DietPlanCellPageEn({ params }: Params) {
           </div>
           <p className="mt-3 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
             Day total: {day.kcal} calories · protein {day.protein} g · carbs{" "}
-            {day.carbs} g · fat {day.fat} g. Weights are cooked or
-            ready-to-eat and values are rounded to the nearest calorie — the
-            natural spread of real-food digestion is far wider than these
-            decimal places.
+            {day.carbs} g · fat {day.fat} g.{" "}
+            {unique?.closingNote ??
+              `Weights are cooked or ready-to-eat and values are rounded to the nearest calorie — the natural spread of real-food digestion is far wider than these decimal places.`}
           </p>
 
           {/* ── Macro targets ── */}
@@ -267,14 +274,26 @@ export default async function DietPlanCellPageEn({ params }: Params) {
             </table>
           </div>
           <p className="mt-3 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
-            This split is the same header as the day plan above — the actual
-            food grams land close to it with a natural gap, because the plan
-            is built from real food rather than laboratory powders. If you
-            want the split tuned to the decimal, the{" "}
-            <Link href="/tools/macro-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-              macro calculator
-            </Link>{" "}
-            computes it from your calories in copyable grams.
+            {unique ? (
+              <>
+                {unique.macrosPre}
+                <Link href="/tools/macro-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                  macro calculator
+                </Link>
+                {unique.macrosPost}
+              </>
+            ) : (
+              <>
+                This split is the same header as the day plan above — the actual
+                food grams land close to it with a natural gap, because the plan
+                is built from real food rather than laboratory powders. If you
+                want the split tuned to the decimal, the{" "}
+                <Link href="/tools/macro-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                  macro calculator
+                </Link>{" "}
+                computes it from your calories in copyable grams.
+              </>
+            )}
           </p>
 
           {/* ── Level & system guidance ── */}
@@ -282,54 +301,98 @@ export default async function DietPlanCellPageEn({ params }: Params) {
             Why {lv} calories? And when does it fit you?
           </h2>
           <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-            {LEVEL_GUIDANCE_EN[lv]}
+            {unique?.levelGuide ?? LEVEL_GUIDANCE_EN[lv]}
           </p>
           <h2 className="mt-8 text-xl font-semibold tracking-tight text-[var(--text)]">
             About the {sys.nameEn.toLowerCase()} system
           </h2>
           <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-            {SYSTEM_GUIDANCE_EN[sys.slug]}
+            {unique?.systemGuide ?? SYSTEM_GUIDANCE_EN[sys.slug]}
           </p>
 
-          {/* ── Customization CTA (§12.28: AI generator first, manual planner for exact grams) ── */}
+          {/* ── Customization CTA (§12.28: AI generator first, manual planner
+              for exact grams) — D-1/P0-A batch 0: the uniqueness-substituted
+              cells carry their owner-reviewed card prose (links and anchors
+              unchanged) ── */}
           <div className="mt-10 rounded-3xl border border-[var(--edge)] bg-[var(--tint)] p-6">
             <h2 className="text-lg font-semibold tracking-tight text-[var(--text)]">
               Make it your plan
             </h2>
-            <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-              The plan above is drawn for {lv} calories in general; your own
-              numbers deserve their own measurement. The fastest route:{" "}
-              <Link href="/ai-meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-                plan your meals with AI
-              </Link>{" "}
-              — enter your number, system, and preferences, and a complete day
-              plan in grams is generated for you in seconds (AI generation is
-              a subscriber feature, Premium and above).
-              For exact manual control, open the{" "}
-              <Link href="/meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-                meal planner
-              </Link>{" "}
-              — it works for visitors, free to try — and enter
-              this plan&apos;s items at your grams: the totals build live for
-              each meal and for the day, and you adjust grams until your day
-              lands exactly on target.
-            </p>
-            <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-              And if you are not yet sure {lv} calories is even your number,
-              start at the{" "}
-              <Link href="/tools/calorie-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-                calorie calculator
-              </Link>{" "}
-              — honest age, weight, height, and activity — and walk out with
-              your own figures, not the averages&apos;.
-            </p>
+            {unique ? (
+              <>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  {unique.card1Pre}
+                  <Link href="/ai-meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    plan your meals with AI
+                  </Link>
+                  {unique.card1Mid}
+                  <Link href="/meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    meal planner
+                  </Link>
+                  {unique.card1Post}
+                </p>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  {unique.card2Pre}
+                  <Link href="/tools/calorie-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    calorie calculator
+                  </Link>
+                  {unique.card2Post}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  The plan above is drawn for {lv} calories in general; your own
+                  numbers deserve their own measurement. The fastest route:{" "}
+                  <Link href="/ai-meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    plan your meals with AI
+                  </Link>{" "}
+                  — enter your number, system, and preferences, and a complete day
+                  plan in grams is generated for you in seconds (AI generation is
+                  a subscriber feature, Premium and above).
+                  For exact manual control, open the{" "}
+                  <Link href="/meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    meal planner
+                  </Link>{" "}
+                  — it works for visitors, free to try — and enter
+                  this plan&apos;s items at your grams: the totals build live for
+                  each meal and for the day, and you adjust grams until your day
+                  lands exactly on target.
+                </p>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  And if you are not yet sure {lv} calories is even your number,
+                  start at the{" "}
+                  <Link href="/tools/calorie-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    calorie calculator
+                  </Link>{" "}
+                  — honest age, weight, height, and activity — and walk out with
+                  your own figures, not the averages&apos;.
+                </p>
+              </>
+            )}
           </div>
 
-          {/* ── Visible FAQ (plain text, no FAQPage schema) ── */}
+          {/* ── Visible FAQ (plain text, no FAQPage schema) — D-1/P0-A
+              batch 0: uniqueness-substituted cells carry their five
+              owner-reviewed cell-specific questions ── */}
           <h2 className="mt-10 text-xl font-semibold tracking-tight text-[var(--text)]">
             {lv}-calorie {sys.nameEn.toLowerCase()} plan — common questions
           </h2>
           <div className="mt-3 space-y-4">
+            {unique ? (
+              unique.faqs.map((f) => (
+                <div key={f.q}>
+                  <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
+                    {f.q}
+                  </h3>
+                  <p className="mt-1.5 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                    {f.a}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <>
+
             <div>
               <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
                 Must I follow these grams literally?
@@ -413,6 +476,8 @@ export default async function DietPlanCellPageEn({ params }: Params) {
                 touching the rest of the day.
               </p>
             </div>
+              </>
+            )}
           </div>
 
           {/* ── Internal mesh: same level, other systems + same system, other levels ── */}

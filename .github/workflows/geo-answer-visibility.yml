@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies (frozen bun.lock = production tree)
         run: bun install --frozen-lockfile
 
-      - name: Run the visibility probe (24 fixed sample queries)
+      - name: Run the visibility probe (the GEO 36-query set — 18 EN + 18 AR)
         run: npx --no-install tsx scripts/geo/answer-visibility-probe.mts
         env:
           OPENROUTER_API: ${{ secrets.OPENROUTER_API }}

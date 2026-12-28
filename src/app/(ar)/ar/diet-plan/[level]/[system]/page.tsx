@@ -17,6 +17,7 @@ import {
   solveDayPlan,
 } from "@/lib/diet-plan-matrix";
 import { DietPlanDayActions } from "@/components/diet-plan/DietPlanDayActions";
+import { uniqueCellFor, type UniqueCellContent } from "@/lib/diet-plan-unique-cells";
 
 const SITE_URL = "https://alkemos.com";
 
@@ -103,7 +104,14 @@ export default async function DietPlanCellPage({ params }: Params) {
 
   const targets = macroTargets(lv, sys);
   const day = solveDayPlan(lv, sys);
-  const intro = buildCellIntro(lv, sys, targets);
+  // D-1/P0-A BATCH 0 (owner order 2026-12-29): the uniqueness-substituted
+  // cells carry their owner-reviewed unique blocks; every other cell
+  // renders the legacy shared blocks verbatim (the rollout ladder adds
+  // batches in later frames).
+  const unique: UniqueCellContent | null = uniqueCellFor("ar", lv, sys.slug);
+  const intro = unique
+    ? [unique.levelGuide, unique.systemGuide, unique.numbersPara]
+    : buildCellIntro(lv, sys, targets);
   const url = `${SITE_URL}/ar/diet-plan/${lv}/${sys.slug}`;
 
   // RESOURCES-UNIFY-INPLACE-USE (2026-12-11): the merge island's own
@@ -231,9 +239,9 @@ export default async function DietPlanCellPage({ params }: Params) {
           </div>
           <p className="mt-3 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
             إجمالي اليوم: {day.kcal} سعرة · بروتين {day.protein} جم ·
-            كربوهيدرات {day.carbs} جم · دهون {day.fat} جم. الأوزان مطبوخة أو
-            جاهزة للأكل، والقيم مقربة لأقرب سعرة — فالفارق الطبيعي لهضم طعام
-            حقيقي أوسع من هذه الخانات العشرية.
+            كربوهيدرات {day.carbs} جم · دهون {day.fat} جم.{" "}
+            {unique?.closingNote ??
+              `الأوزان مطبوخة أو جاهزة للأكل، والقيم مقربة لأقرب سعرة — فالفارق الطبيعي لهضم طعام حقيقي أوسع من هذه الخانات العشرية.`}
           </p>
 
           {/* ── Macro targets ── */}
@@ -263,14 +271,26 @@ export default async function DietPlanCellPage({ params }: Params) {
             </table>
           </div>
           <p className="mt-3 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
-            هذا التوزيع هو نفسه ترويسة خطة اليوم — الغرامات الفعلية للطعام
-            أعلاه تقترب منه بفارق طبيعي، لأن الخطة مبنية من أطعمة حقيقية لا
-            من مطحونات مختبرية. إن أردت ضبط التوزيع بدقة متناهية فحاسبة
-            الماكروز{" "}
-            <Link href="/ar/tools/macro-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-              تحسبه لك من سعراتك
-            </Link>{" "}
-            بغرامات قابلة للنسخ.
+            {unique ? (
+              <>
+                {unique.macrosPre}
+                <Link href="/ar/tools/macro-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                  حاسبة الماكروز
+                </Link>
+                {unique.macrosPost}
+              </>
+            ) : (
+              <>
+                هذا التوزيع هو نفسه ترويسة خطة اليوم — الغرامات الفعلية للطعام
+                أعلاه تقترب منه بفارق طبيعي، لأن الخطة مبنية من أطعمة حقيقية لا
+                من مطحونات مختبرية. إن أردت ضبط التوزيع بدقة متناهية فحاسبة
+                الماكروز{" "}
+                <Link href="/ar/tools/macro-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                  تحسبه لك من سعراتك
+                </Link>{" "}
+                بغرامات قابلة للنسخ.
+              </>
+            )}
           </p>
 
           {/* ── Level & system guidance ── */}
@@ -278,13 +298,13 @@ export default async function DietPlanCellPage({ params }: Params) {
             لماذا {lv} سعرة؟ ومتى تلائمك؟
           </h2>
           <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-            {LEVEL_GUIDANCE[lv]}
+            {unique?.levelGuide ?? LEVEL_GUIDANCE[lv]}
           </p>
           <h2 className="mt-8 text-xl font-semibold tracking-tight text-[var(--text)]">
             عن النظام {sys.nameArDef}
           </h2>
           <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-            {SYSTEM_GUIDANCE[sys.slug]}
+            {unique?.systemGuide ?? SYSTEM_GUIDANCE[sys.slug]}
           </p>
 
           {/* ── Customization CTA (the embedded tool path — §12.28: AI generator first, manual planner for exact grams) ── */}
@@ -292,36 +312,77 @@ export default async function DietPlanCellPage({ params }: Params) {
             <h2 className="text-lg font-semibold tracking-tight text-[var(--text)]">
               اجعلها خطتك أنت
             </h2>
-            <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-              الخطة أعلاه مرسومة على مقاس {lv} سعرة عمومًا؛ وأرقامك أنت تستحق
-              قياسًا خاصًا. أسرع طريق:{" "}
-              <Link href="/ar/ai-meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-                خطّط وجباتك بالذكاء الاصطناعي
-              </Link>{" "}
-              — أدخل رقمك ونظامك وملاحظاتك فتُولَّد لك خطة يوم كاملة بالغرامات
-              في ثوانٍ (التوليد بالذكاء الاصطناعي ميزة مشتركي بريميوم وأعلى). وللتحكم اليدوي الدقيق افتح{" "}
-              <Link href="/ar/meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-                مخطط الوجبات
-              </Link>{" "}
-              — يعمل للزوار مجانًا — وأدخل أصناف هذه الخطة
-              بغراماتك، فترى الإجماليات تتجمع لحظيًا لكل وجبة ولكل يوم، وعدّل
-              الغرامات حتى يهبط يومك على هدفك بالضبط.
-            </p>
-            <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-              وإن لم تكن متأكدًا أن {lv} سعرة هي رقمك أصلًا، فابدأ من{" "}
-              <Link href="/ar/tools/calorie-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-                حاسبة السعرات
-              </Link>{" "}
-              — عمر ووزن وطول ونشاط صادق، وستخرج بأرقامك أنت لا بأرقام
-              المتوسطات.
-            </p>
+            {unique ? (
+              <>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  {unique.card1Pre}
+                  <Link href="/ar/ai-meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    خطّط وجباتك بالذكاء الاصطناعي
+                  </Link>
+                  {unique.card1Mid}
+                  <Link href="/ar/meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    مخطط الوجبات
+                  </Link>
+                  {unique.card1Post}
+                </p>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  {unique.card2Pre}
+                  <Link href="/ar/tools/calorie-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    حاسبة السعرات
+                  </Link>
+                  {unique.card2Post}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  الخطة أعلاه مرسومة على مقاس {lv} سعرة عمومًا؛ وأرقامك أنت تستحق
+                  قياسًا خاصًا. أسرع طريق:{" "}
+                  <Link href="/ar/ai-meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    خطّط وجباتك بالذكاء الاصطناعي
+                  </Link>{" "}
+                  — أدخل رقمك ونظامك وملاحظاتك فتُولَّد لك خطة يوم كاملة بالغرامات
+                  في ثوانٍ (التوليد بالذكاء الاصطناعي ميزة مشتركي بريميوم وأعلى). وللتحكم اليدوي الدقيق افتح{" "}
+                  <Link href="/ar/meal-planner" className="font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    مخطط الوجبات
+                  </Link>{" "}
+                  — يعمل للزوار مجانًا — وأدخل أصناف هذه الخطة
+                  بغراماتك، فترى الإجماليات تتجمع لحظيًا لكل وجبة ولكل يوم، وعدّل
+                  الغرامات حتى يهبط يومك على هدفك بالضبط.
+                </p>
+                <p className="mt-2 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                  وإن لم تكن متأكدًا أن {lv} سعرة هي رقمك أصلًا، فابدأ من{" "}
+                  <Link href="/ar/tools/calorie-calculator" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
+                    حاسبة السعرات
+                  </Link>{" "}
+                  — عمر ووزن وطول ونشاط صادق، وستخرج بأرقامك أنت لا بأرقام
+                  المتوسطات.
+                </p>
+              </>
+            )}
           </div>
 
-          {/* ── Visible FAQ (plain text, no FAQPage schema) ── */}
+          {/* ── Visible FAQ (plain text, no FAQPage schema) — D-1/P0-A
+              batch 0: uniqueness-substituted cells carry their five
+              owner-reviewed cell-specific questions ── */}
           <h2 className="mt-10 text-xl font-semibold tracking-tight text-[var(--text)]">
             أسئلة شائعة عن نظام {lv} سعرة {sys.nameAr}
           </h2>
           <div className="mt-3 space-y-4">
+            {unique ? (
+              unique.faqs.map((f) => (
+                <div key={f.q}>
+                  <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
+                    {f.q}
+                  </h3>
+                  <p className="mt-1.5 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+                    {f.a}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <>
+
             <div>
               <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
                 هل ألتزم بهذه الغرامات حرفيًا؟
@@ -396,9 +457,12 @@ export default async function DietPlanCellPage({ params }: Params) {
                 للماكروز دون المساس ببقية اليوم.
               </p>
             </div>
+          
+              </>
+            )}
           </div>
 
-          {/* ── Internal mesh: same level, other systems + same system, other levels ── */}
+                  {/* ── Internal mesh: same level, other systems + same system, other levels ── */}
           <h2 className="mt-10 text-xl font-semibold tracking-tight text-[var(--text)]">
             خطط ذات صلة
           </h2>

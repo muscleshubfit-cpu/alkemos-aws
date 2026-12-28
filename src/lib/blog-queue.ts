@@ -60,9 +60,48 @@ export function isoWeekStartUTC(now: Date = new Date()): Date {
   return new Date(dayStart.getTime() - isoDayOfWeek(now) * 86_400_000);
 }
 
-/** WEEKLY CADENCE law (2026-11-13): max automated published articles
- *  per language per creation-week — 2 Arabic + 2 English = 4 total. */
-export const BLOG_WEEKLY_QUOTA_PER_LANG = 2;
+/** BIWEEKLY CADENCE law (owner order 2026-12-29 «مقال عربي واحد كل 14
+ *  يومًا ومقال إنجليزي واحد كل 14 يومًا بفاصل 12 ساعة»): max ONE
+ *  automated published article per language per rolling 14-day window
+ *  measured in Cairo calendar days. */
+export const BLOG_CADENCE_DAYS_PER_LANG = 14;
+
+// ═══════════════════════════════════════════════════════════════
+// CAIRO DAY MATH (BIWEEKLY CADENCE 2026-12-29 — «جميع المواعيد بتوقيت
+// Africa/Cairo»): every cadence boundary in the publishing policy is a
+// CALENDAR DAY in Africa/Cairo (not UTC, not rolling 24h windows), so
+// «one article every 14 days» reads exactly as a human in Cairo reads
+// it: published on Cairo day D → next automated article allowed on
+// Cairo day D+14, any time that day. DST is absorbed automatically by
+// Intl (Cairo = UTC+2 winter / UTC+3 summer) — a slot at 05:00 UTC is
+// 07:00 Cairo in winter and 08:00 Cairo in summer, always the same
+// Cairo day for our 05:00–17:00 UTC slot grid.
+// ═══════════════════════════════════════════════════════════════
+
+let cairoDayFmt: Intl.DateTimeFormat | null = null;
+
+/** The Cairo calendar day of an instant, as a day number (days since
+ *  Unix epoch on the Cairo wall calendar). Pure: no I/O; deterministic
+ *  for a given instant (Intl with full-icu, Node ≥ 16). */
+export function cairoDayNumber(d: Date): number {
+  if (!cairoDayFmt) {
+    cairoDayFmt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+  }
+  const [y, m, day] = cairoDayFmt.format(d).split("-").map(Number);
+  return Math.floor(Date.UTC(y, m - 1, day) / 86_400_000);
+}
+
+/** Whole Cairo calendar days from `earlier` to `later` (positive when
+ *  later is on a later Cairo day; 0 = same Cairo day; negative allowed —
+ *  callers gate on `>=` thresholds). Pure. */
+export function cairoDaysBetween(earlier: Date, later: Date): number {
+  return cairoDayNumber(later) - cairoDayNumber(earlier);
+}
 
 /** RESUME freshness window (WEEKLY CADENCE 2026-11-13): a MY-language
  *  row stuck mid-pipeline stays resumable for 144h — the worst
@@ -857,12 +896,14 @@ export async function markQueueRowCoachRequested(queueId: string): Promise<void>
 
 /**
  * How many AUTOMATIC (non-coach) queue rows for this language were
- * created today (UTC) and reached status "published" — i.e. today's
- * automated daily quota already consumed. Attribution is by the row's
- * CREATION day (the run's day), NOT the publish timestamp: a late-night
- * top-up run that publishes just after midnight still counts against
- * the day it was dispatched for, so the next day's slot stays clean.
- * Returns null when the DB is unavailable (caller degrades open).
+ * created this CAIRO day (BIWEEKLY CADENCE 2026-12-29 — «جميع
+ * المواعيد بتوقيت Africa/Cairo»; was the UTC day before) and reached
+ * status "published" — i.e. today's automated daily quota already
+ * consumed. Attribution is by the row's CREATION day (the run's day),
+ * NOT the publish timestamp: a late-night top-up run that publishes
+ * just after midnight still counts against the day it was dispatched
+ * for, so the next day's slot stays clean. Returns null when the DB is
+ * unavailable (caller degrades open).
  */
 export async function countAutomatedPublishedToday(
   lang: "en" | "ar",
@@ -870,9 +911,7 @@ export async function countAutomatedPublishedToday(
 ): Promise<number | null> {
   if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
   try {
-    const dayStart = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-    ).toISOString();
+    const dayStart = new Date(cairoDayNumber(now) * 86_400_000).toISOString();
     const { data, error } = await supabaseAdmin
       .from("blog_generation_queue")
       .select("article_bundle")
@@ -895,47 +934,54 @@ export async function countAutomatedPublishedToday(
 }
 
 /**
- * How many AUTOMATIC (non-coach) queue rows for this language were
- * created this ISO WEEK (Monday 00:00 UTC) and reached status
- * "published" — i.e. the week's automated quota already consumed.
- * Attribution mirrors the daily counter's law: the row's CREATION week
- * (the run's week), NOT the publish timestamp — a late-week top-up that
- * publishes just after midnight Monday still counts against the week it
- * was dispatched for, so the new week's slots stay clean. Returns null
- * when the DB is unavailable (caller degrades open — the dispatch layer
- * still bounds the week to its scheduled slots).
- *
- * WEEKLY CADENCE (owner order 2026-11-13): the publish-layer guard
- * refuses a THIRD automated article per language per week
- * (BLOG_WEEKLY_QUOTA_PER_LANG) — the hard cap behind «4 مقالات إجمالًا
- * أسبوعيًا: 2 عربية و2 إنجليزية», holding against retries and manual
- * workflow re-runs alike (coach-marked rows stay exempt, Phase 162).
+ * The cadence anchor lookup result: `ok:true` means the DB ANSWERED
+ * (at = the anchor instant, or null when the language has never
+ * published an automated article — genuinely due); `ok:false` means
+ * the DB was unavailable (the caller degrades — the publish layer
+ * open, the backstop conservative; the two must never be conflated:
+ * "never published" dispatches, "DB down" must not).
  */
-export async function countAutomatedPublishedThisWeek(
+export type CadenceAnchor = { ok: true; at: string | null } | { ok: false };
+
+/**
+ * The created_at of the LATEST AUTOMATIC (non-coach) queue row for
+ * this language that reached status "published" — the BIWEEKLY
+ * CADENCE anchor. Attribution mirrors the daily counter's law: the
+ * row's CREATION day (the run's day), NOT the publish timestamp — a
+ * top-up run that publishes just after a Cairo-midnight boundary still
+ * anchors the cadence to the day it was dispatched for, so the next
+ * cycle stays anchored to a whole number of Cairo days. The p5-publish
+ * cadence guard refuses a new automated article when fewer than
+ * BLOG_CADENCE_DAYS_PER_LANG (14) Cairo days have elapsed since this
+ * instant — the hard cap behind «مقال عربي واحد كل 14 يومًا ومقال
+ * إنجليزي واحد كل 14 يومًا», holding against retries, manual workflow
+ * re-runs and backstop dispatches alike (coach-marked rows stay
+ * exempt, Phase 162).
+ */
+export async function lastAutomatedPublishedCreatedAt(
   lang: "en" | "ar",
-  now: Date = new Date(),
-): Promise<number | null> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
+): Promise<CadenceAnchor> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) return { ok: false };
   try {
-    const weekStart = isoWeekStartUTC(now).toISOString();
     const { data, error } = await supabaseAdmin
       .from("blog_generation_queue")
-      .select("article_bundle")
+      .select("created_at, article_bundle")
       .eq("language", lang)
       .eq("status", "published")
-      .gte("created_at", weekStart)
+      .order("created_at", { ascending: false })
       .limit(50);
     if (error) {
-      console.warn(`[blog-queue] countAutomatedPublishedThisWeek degraded: ${error.message}`);
-      return null;
+      console.warn(`[blog-queue] lastAutomatedPublishedCreatedAt degraded: ${error.message}`);
+      return { ok: false };
     }
-    const rows = (data as Array<{ article_bundle: string | null }> | null) ?? [];
-    return rows.filter((r) => !bundleMarksCoachRequest(r.article_bundle)).length;
+    const rows = (data as Array<{ created_at: string; article_bundle: string | null }> | null) ?? [];
+    const automated = rows.find((r) => !bundleMarksCoachRequest(r.article_bundle));
+    return { ok: true, at: automated?.created_at ?? null };
   } catch (e) {
     console.warn(
-      `[blog-queue] countAutomatedPublishedThisWeek degraded: ${e instanceof Error ? e.message : e}`,
+      `[blog-queue] lastAutomatedPublishedCreatedAt degraded: ${e instanceof Error ? e.message : e}`,
     );
-    return null;
+    return { ok: false };
   }
 }
 

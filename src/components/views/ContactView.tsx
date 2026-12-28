@@ -178,6 +178,111 @@ export function ContactView() {
             </form>
           </div>
         </div>
+
+        {/* ── THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order
+            2026-12-29 — audit P1-6: /contact measured 306 words): a
+            self-service routing section that answers the four real
+            contact intents with the right surface — real utility, not
+            padding; every route exists on both language trees. ── */}
+        <section className="mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            {isAr ? "قبل أن تكتب — الطريق الأسرع لجوابك" : "Before you write — the fastest route to your answer"}
+          </h2>
+          <p className="mt-3 max-w-2xl text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+            {isAr
+              ? "معظم الأسئلة التي تصلنا لها جواب جاهز على الموقع نفسه — هذه الخريطة توصلك إليه في دقيقة بدل انتظار رد."
+              : "Most questions that reach us already have an answer sitting on the site — this map gets you there in a minute instead of a wait."}
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            <div className="marble-card p-6">
+              <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
+                {isAr ? "أسئلة التغذية والتدريب" : "Nutrition & training questions"}
+              </h3>
+              <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
+                {isAr
+                  ? "حاسبة السعرات وحاسبة الماكروز ومخطط الوجبات المجاني تجيب فورًا: ابدأ برقمك الحقيقي ثم انتقل إلى أدوات تخطيط التمرين — ولا تحتاج حسابًا لتجربتها."
+                  : "The calorie calculator, macro calculator, and the free meal planner answer immediately: start with your real number, then move to the workout-planning tools — no account needed to try them."}
+              </p>
+              <a
+                href={isAr ? "/ar/tools" : "/tools"}
+                className="mt-4 inline-block text-sm font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+              >
+                {isAr ? "الأدوات المجانية ←" : "The free tools →"}
+              </a>
+            </div>
+            <div className="marble-card p-6">
+              <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
+                {isAr ? "الحساب والدفع" : "Account & billing"}
+              </h3>
+              <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
+                {isAr
+                  ? "مشكلات الدخول أو الاشتراك أو الفواتير تُدار من لوحة تحكم حسابك — وهناك تفتح تذكرة دعم تصل فريقنا مباشرة ونرد عليها عادةً خلال 24 ساعة."
+                  : "Sign-in, subscription, or invoice issues are handled from your account dashboard — that is where you open a support ticket that reaches our team directly, usually answered within 24 hours."}
+              </p>
+              <a
+                href="/auth"
+                className="mt-4 inline-block text-sm font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+              >
+                {isAr ? "لوحة حسابك ←" : "Your account →"}
+              </a>
+            </div>
+            <div className="marble-card p-6">
+              <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
+                {isAr ? "المدربون المحترفون" : "Professional coaches"}
+              </h3>
+              <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
+                {isAr
+                  ? "إن كنت مدربًا يريد إدارة عملائه وخططهم عبر المنصة فقسم المدربين هو موضعك: تسجيل مباشر، محفظة رسوم، وأدوات خطط كاملة بالعربية والإنجليزية."
+                  : "If you are a coach looking to run your clients and their plans on the platform, the coach system is your place: direct registration, a fee wallet, and full plan tools in Arabic and English."}
+              </p>
+              <a
+                href={isAr ? "/ar/for-coaches" : "/for-coaches"}
+                className="mt-4 inline-block text-sm font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+              >
+                {isAr ? "نظام المدربين ←" : "The coach system →"}
+              </a>
+            </div>
+            <div className="marble-card p-6">
+              <h3 className="text-base font-semibold tracking-tight text-[var(--text)]">
+                {isAr ? "تصحيح محتوى أو اقتراح موضوع" : "Content corrections & topic ideas"}
+              </h3>
+              <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
+                {isAr
+                  ? "وجدت رقمًا أو خطوة تحتاج مراجعة في مقال أو صفحة؟ أرسل لنا رابط الصفحة والجملة المقصودة تحديدًا — التصحيحات الموثقة تنشر بتحديث مرئي على الصفحة نفسها."
+                  : "Found a number or step in an article that needs a second look? Send us the page link and the exact sentence — sourced corrections ship as a visible update on the page itself."}
+              </p>
+              <a
+                href="mailto:contact@alkemos.com"
+                className="mt-4 inline-block text-sm font-medium underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]"
+              >
+                contact@alkemos.com
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            {isAr ? "كيف نجعل رسالتك تُحل بسرعة" : "How to get your message solved fast"}
+          </h2>
+          <ul className="mt-4 max-w-2xl list-disc space-y-2 ps-6 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
+            <li>
+              {isAr
+                ? "اكتب من البريد نفسه المرتبط بحسابك — يختصر خطوة التحقق عند أي سؤال عن الاشتراك."
+                : "Write from the email tied to your account — it saves a verification step on any subscription question."}
+            </li>
+            <li>
+              {isAr
+                ? "أرفق رابط الصفحة أو المقال الذي يتعلق به سؤالك بدل وصفه من الذاكرة."
+                : "Include the link to the page or article your question is about, not a description from memory."}
+            </li>
+            <li>
+              {isAr
+                ? "لمشكلات تقنية: خطوة بخطوة ما فعلته، والنتيجة التي ظهرت، والجهاز والمتصفح — ثلاثة أسطر تكفي."
+                : "For technical trouble: step-by-step what you did, what appeared, and your device and browser — three lines are enough."}
+            </li>
+          </ul>
+        </section>
       </main>
 
       {/* Access-point fix (2026-09-14): shared marble footer replaces the

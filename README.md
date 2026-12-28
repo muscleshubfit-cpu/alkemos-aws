@@ -1427,8 +1427,9 @@ server-side crontab at **00:20 UTC**) tops up a genuinely missed slot inside
 the fresh Groq daily-token window right after the 00:00 UTC quota reset
 (SITE-REVIEW M2-1, defect E-05: the retired 23:40 fire landed at
 ~199,958/200,000 tokens burned and degraded the chain to free openrouter
-models), while the recipes pair keeps its daily rescue through the same
-fire (it judges the most recent slot day whose grace has elapsed).
+models), while the recipes pair keeps its weekly rescue through the same
+fire (owner order 2026-12-29: ONE pair per WEEK — the Thursday 06:30 UTC
+slot, with the 7-Cairo-day cadence guards in r0-idea/r6-publish).
 The pipeline's publish-success recovery is measured weekly (SITE-REVIEW
 M2-5, the E-02 follow-up): a read-only Saturday 07:10 UTC workflow
 (`blog-queue-weekly-roi.yml` + `scripts/blog-queue-weekly-roi.mjs` —
@@ -1440,16 +1441,16 @@ write verbs) and archives every reading in
 Each reading measures the post-fix publish-success rate against the
 frozen 20% baseline (the review's last 40 pre-fix rows: 32 failed / 8
 published), the live failure-category census — including the three fixed
-M2-2/M2-3/M2-4 classes over their 14-day windows — and the
-2-per-language weekly cadence compliance (a complete week is met only when
-EACH language reaches its 2 — the 4 total alone never passes a week: an
-all-English or 3+1 week is a broken week, per the 2026-12-18 M2-5 review
-fix); the 4-week criterion (≥80%
-publish success + 4 articles/week across 2026-12-18 → 2027-01-15) is
-judged only when its window closes, never claimed early, and never renders
-PASS without at least one complete week judged inside the window (zero
-judged weeks ⇒ FAIL — the same review's vacuous-truth guard), and every
-complete ISO week inside the window appears in the evaluation even with
+M2-2/M2-3/M2-4 classes over their 14-day windows — and the per-language
+BIWEEKLY CADENCE tracker (owner order 2026-12-29: one article per
+language per 14 Cairo days — DUE at ≥14 days since the language's last
+automated publish, OVERDUE past 14+2; ON-TRACK/OVERDUE health, never
+gating the verdict); the 4-week criterion (≥80%
+publish success across 2026-12-18 → 2027-01-15 — the old 4/week cadence
+clause superseded by the 2026-12-29 owner order) is
+judged only when its window closes, never claimed early; the retired
+weekly 2+2 judgment (and its four review-gap guards) is preserved in git
+history, and every
 ZERO publications — a publication-less week is materialized at 0/0 and
 judged failed, never vanished (the same review's third gap, closed
 2026-12-18: a week that published nothing is a failed week, not an
