@@ -3,13 +3,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 /**
- * RECIPES WEEKLY CADENCE — the «وصفة واحدة أسبوعيًا إجمالًا» canary
- * (owner order 2026-12-28; was the «one pair per day» canary of
- * HEALTHY-RECIPES-PLATFORM plan §12.1 item 6 / §11-2): three layers
- * prevent a double publish — the STRUCTURAL unique partial index
- * (unchanged: a weekly cadence is strictly stricter than a daily one,
- * so the index is pure defense-in-depth now), the ROUTE layer weekly
- * cadence checks, and the WORKFLOW concurrency group + weekly cron.
+ * RECIPES DAILY QUOTA — the «one pair per day» canary
+ * (HEALTHY-RECIPES-PLATFORM plan §12.1 item 6 / §11-2): three layers
+ * prevent a double publish — the STRUCTURAL unique partial index, the
+ * ROUTE layer check, and the WORKFLOW concurrency group.
  */
 const MIGRATION = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261110100000_0108_healthy_recipes_foundation.sql"),
@@ -28,10 +25,6 @@ const WORKFLOW = readFileSync(
   "utf-8",
 );
 const QUEUE = readFileSync(resolve(process.cwd(), "src/lib/recipes-queue.ts"), "utf-8");
-const DISPATCH = readFileSync(
-  resolve(process.cwd(), "src/app/api/cron/dispatch-pipelines/route.ts"),
-  "utf-8",
-);
 
 describe("layer 0 — the structural guard (unique partial index)", () => {
   it("recipes_one_per_day_uidx: ONE row per scheduled day in the live statuses", () => {
@@ -44,21 +37,19 @@ describe("layer 0 — the structural guard (unique partial index)", () => {
   });
 });
 
-describe("layer 1 — the route weekly-cadence checks (R0 create-guard + R6 publish-guard)", () => {
-  it("R0 skips idea generation when a pair published within the last 7 Cairo days", () => {
-    expect(R0).toContain("lastPublishedPairPublishedAt");
-    expect(R0).toContain("weekly_cadence_not_due");
-    expect(R0).toContain("cairoDaysBetween");
+describe("layer 1 — the route checks (R0 create-guard + R6 publish-guard)", () => {
+  it("R0 skips creation when a pair already published today", () => {
+    expect(R0).toContain("countPublishedPairsOnDay");
+    expect(R0).toContain("already_published_today");
   });
 
-  it("R6 skips publishing when a pair published within the last 7 Cairo days", () => {
-    expect(R6).toContain("lastPublishedPairPublishedAt");
-    expect(R6).toContain("weekly_cadence_not_due");
-    expect(R6).toContain("RECIPES_CADENCE_DAYS");
+  it("R6 skips publishing when a pair already published today", () => {
+    expect(R6).toContain("countPublishedPairsOnDay");
+    expect(R6).toContain("already_published_today");
   });
 
-  it("the queue lib implements the weekly anchor (the shared source)", () => {
-    expect(QUEUE).toContain("export async function lastPublishedPairPublishedAt");
+  it("the queue lib implements the day count (the shared source)", () => {
+    expect(QUEUE).toContain("export async function countPublishedPairsOnDay");
   });
 
   it("R0 is idempotent on re-runs: the open row of the day RESUMES", () => {
@@ -71,23 +62,15 @@ describe("layer 1 — the route weekly-cadence checks (R0 create-guard + R6 publ
   });
 });
 
-describe("layer 2 — the workflow schedule + concurrency group", () => {
+describe("layer 2 — the workflow concurrency group", () => {
   it("recipes-pipeline group with no cancellation (the blog law)", () => {
     expect(WORKFLOW).toContain("group: recipes-pipeline");
     expect(WORKFLOW).toContain("cancel-in-progress: false");
   });
 
-  it("ONE weekly cron slot (THURSDAY 06:30 UTC) + manual dispatch", () => {
-    expect(WORKFLOW).toContain('cron: "30 6 * * 4"');
-    expect(WORKFLOW).not.toContain('cron: "30 6 * * *"');
+  it("one daily cron slot (06:30 UTC) + manual dispatch", () => {
+    expect(WORKFLOW).toContain('cron: "30 6 * * *"');
     expect(WORKFLOW).toContain("workflow_dispatch:");
-  });
-});
-
-describe("layer 3 — the backstop follows the weekly cadence", () => {
-  it("dispatch-pipelines rides computeCadenceTopUp with the 7-day recipes cadence", () => {
-    expect(DISPATCH).toContain("RECIPES_CADENCE_DAYS");
-    expect(DISPATCH).toContain("recipes-weekly");
   });
 });
 

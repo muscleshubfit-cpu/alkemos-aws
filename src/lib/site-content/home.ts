@@ -467,9 +467,9 @@ export const HOME_COPY_GROUPS: HomeCopyGroup[] = [
         labelEn: "Band paragraph",
         labelAr: "فقرة الشريط",
         defaultEn:
-          "A dedicated certified coach builds your training and nutrition plans, reads your numbers every week, and adjusts your course around your real life — travel, kitchen, and schedule — with all Pro features included.",
+          "A dedicated coach builds your training and nutrition plans, reads your numbers every week, and adjusts your course around your real life — travel, kitchen, and schedule — with all Pro features included.",
         defaultAr:
-          "مدرب معتمد مخصص لك وحدك: يبني خطط تدريبك وتغذيتك، ويقرأ أرقامك أسبوعيًا، ويعدّل مسارك حول حياتك الحقيقية — سفرك ومطبخك وجدولك — وتشمل باقتك كل مزايا برو.",
+          "مدرب مخصص لك وحدك: يبني خطط تدريبك وتغذيتك، ويقرأ أرقامك أسبوعيًا، ويعدّل مسارك حول حياتك الحقيقية — سفرك ومطبخك وجدولك — وتشمل باقتك كل مزايا برو.",
       },
       {
         prop: "coachingCta",
@@ -492,7 +492,7 @@ export const HOME_COPY_GROUPS: HomeCopyGroup[] = [
         labelEn: "Section heading",
         labelAr: "عنوان القسم",
         defaultEn: "Featured Coaches on Alkemos",
-        defaultAr: "مدربون معتمدون على Alkemos",
+        defaultAr: "مدربون على Alkemos",
       },
       {
         prop: "coachesBody",
@@ -501,9 +501,9 @@ export const HOME_COPY_GROUPS: HomeCopyGroup[] = [
         labelEn: "Section paragraph",
         labelAr: "فقرة القسم",
         defaultEn:
-          "Certified professional coaches ready to guide you step by step — tap any coach to visit their profile.",
+          "Coaches on Alkemos ready to guide you step by step — tap any coach to visit their profile.",
         defaultAr:
-          "مدربون محترفون معتمدون جاهزون لمرافقتك خطوة بخطوة — اضغط على أي مدرب لتتعرف على ملفه وخبراته.",
+          "مدربون على Alkemos جاهزون لمرافقتك خطوة بخطوة — اضغط على أي مدرب لتتعرف على ملفه وخبراته.",
       },
     ],
   },
@@ -555,7 +555,7 @@ export const HOME_FAQ_DEFAULT: { en: SiteFaqItem[]; ar: SiteFaqItem[] } = {
     },
     {
       q: "What's the difference between a membership and online coaching?",
-      a: "A membership expands your digital toolkit with unlimited EVO chat, more AI plans, and an ad-free workspace. Online coaching pairs you with a dedicated certified coach who personally designs your routine, tracks your weekly progress, and stays in direct touch — with all Pro perks included.",
+      a: "A membership expands your digital toolkit with unlimited EVO chat, more AI plans, and an ad-free workspace. Online coaching pairs you with a dedicated coach who personally designs your routine, tracks your weekly progress, and stays in direct touch — with all Pro perks included.",
     },
   ],
   ar: [

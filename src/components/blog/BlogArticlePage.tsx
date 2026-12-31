@@ -46,7 +46,7 @@ export function BlogArticlePage({
   /** AUDIT_REPORT §9-المرحلة 2, item 1 (0097 — 2026-09-29): the REAL
    *  human-review timestamp (blog_posts.last_reviewed_at). undefined =
    *  null = review pending → the byline shows the honest "AI-generated ·
-   *  medical review pending" line and the "Last reviewed" date row is
+   *  human review pending" line and the "Last reviewed" date row is
    *  omitted (the old code passed the auto updated_at as a review date —
    *  audit C2/F2: a fabricated E-E-A-T claim on every article). */
   lastReviewedAt?: string | null;
@@ -267,7 +267,7 @@ export function BlogArticlePage({
                   (an automated timestamp) as a review date on 97/97
                   articles — the audit's C2 fabricated-E-E-A-T finding.
                   When a review is pending, the honest "AI-generated ·
-                  medical review pending" byline line below carries the
+                  human review pending" byline line below carries the
                   state instead, and updated_at (a content edit, not a
                   review) renders under its own honest "Updated" label. */}
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)]">
@@ -337,7 +337,10 @@ export function BlogArticlePage({
                           line appears ONLY after a REAL review record exists
                           (review_status='reviewed' + last_reviewed_at);
                           the pending state gets the audit's honest minimum
-                          wording: «AI-generated · medical review pending».
+                          wording: «AI-generated · human review pending» (closure 2026-12-31:
+                          «medical» was an unsupported credential — no
+                          reviewer holds a medical credential; the review
+                          is a human editorial review by the Alkemos Team).
                           The Article schema follows the same law (reviewedBy/
                           lastReviewed omitted until a real review exists).
                           SEO_GEO_AUDIT-2026-12 + owner order 2026-12-28: the
@@ -350,8 +353,8 @@ export function BlogArticlePage({
                           ? "فريق تحرير Alkemos · تمت المراجعة"
                           : "Alkemos Editorial Team · Reviewed"
                         : isAr
-                          ? "فريق تحرير Alkemos · مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية"
-                          : "Alkemos Editorial Team · AI-generated · medical review pending"}
+                          ? "فريق تحرير Alkemos · مولّد بالذكاء الاصطناعي · بانتظار المراجعة البشرية"
+                          : "Alkemos Editorial Team · AI-generated · human review pending"}
                     </span>
                   </span>
                 </Link>

@@ -5,13 +5,11 @@ import {
   getRecipeQueueIdParam,
   fetchRecipeQueueItem,
   updateRecipeQueueItem,
-  lastPublishedPairPublishedAt,
+  countPublishedPairsOnDay,
   consecutiveRecipeFailureDays,
   markRecipeQueueFailed,
   recipesPublishEnabled,
 } from "@/lib/recipes-queue";
-import { cairoDaysBetween } from "@/lib/blog-queue";
-import { RECIPES_CADENCE_DAYS } from "@/lib/blog-pipeline-dispatch";
 
 export const maxDuration = 60;
 
@@ -69,28 +67,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ok: true, step: "r6", queueId, skipped: true, reason: "circuit_breaker_tripped", streak });
     }
 
-    // Layer 2 — RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة
-    // واحدة أسبوعيًا إجمالًا»): a published pair within the last 7 CAIRO
-    // days = honest skip (was the daily law — a published pair today).
-    // Measured in Cairo calendar days («جميع المواعيد بتوقيت
-    // Africa/Cairo»): a pair published on Thursday keeps the NEXT
-    // Thursday slot eligible, never slipping a day. DB unavailable →
+    // Layer 2 — the DAILY quota (a published pair today = honest skip).
+    // RECIPES DAILY LAW (owner order 2026-12-31 «لا تغيّر وتيرة الوصفات
+    // اليومية أو توقفها»): recipes are a separate content type — the
+    // blog's biweekly cadence never applies to them. DB unavailable →
     // degrades open (the recipes_one_per_day_uidx structural index
     // below still guards the same-day race).
-    const weeklyAnchor = await lastPublishedPairPublishedAt();
-    if (weeklyAnchor.ok && weeklyAnchor.at) {
-      const daysSince = cairoDaysBetween(new Date(weeklyAnchor.at), new Date());
-      if (daysSince < RECIPES_CADENCE_DAYS) {
-        return NextResponse.json({
-          ok: true,
-          step: "r6",
-          queueId,
-          skipped: true,
-          reason: "weekly_cadence_not_due",
-          daysSinceLastPair: daysSince,
-          cadenceDays: RECIPES_CADENCE_DAYS,
-        });
-      }
+    const today = new Date().toISOString().slice(0, 10);
+    const publishedToday = await countPublishedPairsOnDay(today);
+    if (publishedToday !== null && publishedToday > 0) {
+      return NextResponse.json({ ok: true, step: "r6", queueId, skipped: true, reason: "already_published_today" });
     }
 
     // Layer 3 — the structural guard: the unique partial index

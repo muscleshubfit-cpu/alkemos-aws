@@ -922,7 +922,7 @@ describe("HOME-PLATFORM-284 — copy voice canaries", () => {
   // K-2: the coaches H2 keeps the «featured/certified» meaning.
   it("K-2: the featured-coaches H2 says «معتمدون»", () => {
     const both = readBoth();
-    expect(both).toContain('"مدربون معتمدون على Alkemos"');
+    expect(both).toContain('"مدربون على Alkemos"');
     expect(both).not.toContain("مدربون على المنصة");
   });
 

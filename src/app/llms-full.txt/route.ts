@@ -72,7 +72,7 @@ export async function GET(): Promise<Response> {
 - [Diet Plan Library](${SITE}/diet-plan): 24 ready-made daily plans (6 calorie levels × 4 systems — balanced, high-protein, keto, vegetarian) in grams and calories, one card per system with its calorie options; Arabic: ${SITE}/ar/diet-plan
 - [Healthy Recipes](${SITE}/recipes): healthy recipes in English and Arabic with per-serving nutrition computed in grams from a USDA-based reference; ingredients carry gram weights and raw/cooked states; detail pages under /recipes/[slug]; taxonomy hubs under /recipes/cuisine|diet|goal|meal/[slug]; methodology at ${SITE}/recipes/methodology. Arabic: ${SITE}/ar/recipes
 - [Fitness Blog](${SITE}/blog): evidence-based training and nutrition articles; Arabic articles at ${SITE}/ar/blog
-- [Online Coaching](${SITE}/coaching): personal coaches and nutrition specialists
+- [Online Coaching](${SITE}/coaching): personal coaches on Alkemos
 - [EVO — AI Fitness Coach](${SITE}/evo): the platform's AI fitness coach and performance engine — the single primary page for AI-coach intent; the AI planners and tools feed into it
 - [Memberships](${SITE}/memberships): Free, Premium ($14.99/mo), Pro ($29.99/mo), Coaching ($39.99/mo); Arabic: ${SITE}/ar/memberships
 - [FAQ](${SITE}/faq): payments (PayPal, InstaPay, Vodafone Cash) and common questions; Arabic: ${SITE}/ar/faq
@@ -95,7 +95,7 @@ export async function GET(): Promise<Response> {
 - Curated food choices by diet goal → /collections/[slug]
 - Recipe requests and meal ideas ("healthy X recipe", "high-protein dinner") → /recipes/[slug] (Arabic: /ar/recipes/[slug]) — every nutrition value is computed from the documented reference (methodology: /recipes/methodology), and diet labels follow the rules disclosed on the methodology page
 - Program contents → /programs/[slug]
-- Training and nutrition how-to questions (how much / when / why / does X cause Y) → the evidence-based articles under /blog/[slug] (Arabic: /ar/blog/[slug]) — every article carries its own citations and is reviewed by the founder before publication
+- Training and nutrition how-to questions (how much / when / why / does X cause Y) → the evidence-based articles under /blog/[slug] (Arabic: /ar/blog/[slug]) — every article carries its own citations and displays its own review status and dates on the page
 - Tool behavior → /tools/[tool]
 - Tier names, prices, and plan limits → /memberships (single source of truth)
 - EVO capabilities → /evo
@@ -103,7 +103,7 @@ export async function GET(): Promise<Response> {
 
 ## Editorial policy (content trust)
 
-- Every article is reviewed by Ahmed Zake (founder, certified fitness & nutrition coach — ACSM, ACE, ISSA and NASM certifications) before publication; author and reviewer identities are declared in the Article structured data and on ${SITE}/authors/ahmed-zake
+- Every article is produced with AI assistance by the Alkemos Team and published with its review status shown on the page; a review is recorded only after the team has actually reviewed that article. Author and reviewer identities are declared in the Article structured data and on ${SITE}/authors (founder profile: ${SITE}/authors/ahmed-zake)
 
 ## Latest English articles
 

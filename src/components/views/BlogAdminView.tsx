@@ -308,7 +308,7 @@ export function BlogAdminView() {
 
   /* ── OWNER REVIEW WORKFLOW (0097 · AUDIT_REPORT §9-المرحلة 2, item 1) ──
    * Every pipeline article publishes in the HONEST 'pending' review
-   * state — its page shows «AI-generated · medical review pending» and
+   * state — its page shows «AI-generated · human review pending» and
    * the Article schema omits reviewedBy/lastReviewed until a human
    * actually reviews it. THIS action is that review: the owner reads
    * the article (View button) and approves it → review_status flips to
@@ -322,8 +322,8 @@ export function BlogAdminView() {
     if (
       !confirm(
         isAr
-          ? "اعتماد مراجعة هذا المقال؟ هذا يثبت أنك راجعته فعلًا — سيظهر على المقال «راجعه Ahmed Zake» مع تاريخ المراجعة الحقيقي في الصفحة وفي الـ schema."
-          : "Approve this article's review? This confirms you actually reviewed it — the article then shows «Reviewed by Ahmed Zake» with the real review date on the page and in the schema.",
+          ? "اعتماد مراجعة هذا المقال؟ هذا يثبت أنك راجعته فعلًا — سيظهر على المقال «فريق تحرير Alkemos · تمت المراجعة» مع تاريخ المراجعة الحقيقي في الصفحة وفي الـ schema."
+          : "Approve this article's review? This confirms you actually reviewed it — the article then shows «Alkemos Editorial Team · Reviewed» with the real review date on the page and in the schema.",
       )
     )
       return;
@@ -471,7 +471,7 @@ export function BlogAdminView() {
 
       {/* OWNER REVIEW WORKLIST banner (0097 · audit Phase 2 item 1):
           the honest-E-E-A-T law — pipeline articles publish as
-          «AI-generated · medical review pending» until the owner
+          «AI-generated · human review pending» until the owner
           actually reviews them. This strip keeps the worklist visible. */}
       {(stats?.pendingReview ?? 0) > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-500/25 bg-orange-500/5 p-4">
@@ -485,8 +485,8 @@ export function BlogAdminView() {
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isAr
-                  ? `${stats?.pendingReview} مقالة منشورة تظهر للزوار كـ«مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية». راجعها من زر العرض ثم اضغط «اعتماد» لتصبح علامة المراجعة صادقة.`
-                  : `${stats?.pendingReview} published articles show readers «AI-generated · medical review pending». Review one (View), then press «Approve» to make the review claim true.`}
+                  ? `${stats?.pendingReview} مقالة منشورة تظهر للزوار كـ«مولّد بالذكاء الاصطناعي · بانتظار المراجعة البشرية». راجعها من زر العرض ثم اضغط «اعتماد» لتصبح علامة المراجعة صادقة.`
+                  : `${stats?.pendingReview} published articles show readers «AI-generated · human review pending». Review one (View), then press «Approve» to make the review claim true.`}
               </p>
             </div>
           </div>

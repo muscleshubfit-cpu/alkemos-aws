@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     // budget with the offer intact.
     // SEO-P2-10 (2026-10-01, SEO audit item 10): 162 → 145 chars — the
     // ≤160 SERP-truncation law now holds exactly.
-    "Online coaching with professional coaches and nutrition specialists: personalized meal and workout plans, weekly follow-up, and the EVO AI coach.",
+    "Online coaching with coaches on Alkemos: personalized meal and workout plans, weekly follow-up, and the EVO AI coach.",
   keywords: [
     "online coaching",
     "nutrition coaching",

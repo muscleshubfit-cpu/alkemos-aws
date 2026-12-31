@@ -304,7 +304,7 @@ export const STATIC_PAGE_DEFAULTS: Record<
         {
           heading: "الخطط المخصصة",
           paragraphs: [
-            "الخطط الغذائية والتدريبية مولّدة بالذكاء الاصطناعي ومراجعة من المدرب. النتائج تختلف من شخص لآخر حسب الالتزام والجينات.",
+            "الخطط الغذائية والتدريبية مولّدة بالذكاء الاصطناعي، ولا يراجعها مدرب إلا إذا كان اشتراكك يتضمن تدريبًا خاصًا. النتائج تختلف من شخص لآخر حسب الالتزام والجينات.",
             "Alkemos لا يقدم نصائح طبية. استشر طبيبك قبل بدء أي برنامج غذائي أو رياضي.",
           ],
         },
@@ -361,7 +361,7 @@ export const STATIC_PAGE_DEFAULTS: Record<
         {
           heading: "Personalized Plans",
           paragraphs: [
-            "Nutrition and workout plans are AI-generated and reviewed by the coach. Results vary by individual based on adherence and genetics.",
+            "Nutrition and workout plans are AI-generated and are not reviewed by a coach unless your subscription includes personal coaching. Results vary by individual based on adherence and genetics.",
             "Alkemos does not provide medical advice. Consult your doctor before starting any nutrition or exercise program.",
           ],
         },

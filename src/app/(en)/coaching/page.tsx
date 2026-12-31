@@ -174,9 +174,9 @@ export default function CoachingPage() {
                   specialists." — without it, crawlers/screen readers read
                   the <br/>-split heading as "coaches& nutrition". Visual
                   output (two lines) is unchanged. */}
-              {isAr ? "مدربون محترفون " : "Professional coaches "}
+              {isAr ? "مدربون على Alkemos " : "Coaches on Alkemos "}
               <br />
-              {isAr ? "وأخصائيو تغذية." : "& nutrition specialists."}
+              {isAr ? "." : ""}
             </h1>
             {/* Image 1 — directly under the hero title.
                 P0-4 (PERFORMANCE-AUDIT-2026-11-08, owner order 2026-11-08):
@@ -210,8 +210,8 @@ export default function CoachingPage() {
                   solution (certified personal coach + EVO) answers it.
                   Copy-only, claims unchanged. */}
               {isAr
-                ? "الخطط الجاهزة تناسب الجميع ولا تتابع أحدًا. هنا مدرب خاص معتمد يبني خطتك بنفسه، ويقرأ أرقامك كل أسبوع — ومعه EVO للإجابة والتكييف على مدار الساعة."
-                : "Generic plans fit everyone and follow no one. Here, a certified personal coach builds your plan and checks your numbers weekly — with EVO answering and adapting around the clock."}
+                ? "الخطط الجاهزة تناسب الجميع ولا تتابع أحدًا. هنا مدرب خاص يبني خطتك بنفسه، ويقرأ أرقامك كل أسبوع — ومعه EVO للإجابة والتكييف على مدار الساعة."
+                : "Generic plans fit everyone and follow no one. Here, a personal coach builds your plan and checks your numbers weekly — with EVO answering and adapting around the clock."}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <button
@@ -787,7 +787,7 @@ export default function CoachingPage() {
             <p className="mx-auto mt-8 max-w-xl text-sm text-[var(--muted-foreground)]">
               {isAr ? (
                 <>
-                  أنت مدرب معتمد وتريد الانضمام لمنصة Alkemos؟{" "}
+                  أنت مدرب وتريد الانضمام لمنصة Alkemos؟{" "}
                   <a href="/ar/for-coaches/register" className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                     سجّل كمدرب على المنصة
                   </a>
@@ -799,7 +799,7 @@ export default function CoachingPage() {
                 </>
               ) : (
                 <>
-                  Are you a certified coach?{" "}
+                  Are you a coach?{" "}
                   <a href="/for-coaches/register" className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                     Register as an Alkemos coach
                   </a>{" "}

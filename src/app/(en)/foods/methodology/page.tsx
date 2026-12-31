@@ -163,7 +163,7 @@ export default function FoodsMethodologyPage() {
             {META.h1En}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            Reference documentation · Published {PUBLISHED} · {stats.total.toLocaleString("en-US")} foods · Reviewed by Ahmed Zake
+            Reference documentation · Published {PUBLISHED} · {stats.total.toLocaleString("en-US")} foods
           </p>
           <p className="mt-6 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] md:text-xl">
             {META.introEn}

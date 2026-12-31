@@ -62,7 +62,7 @@ export async function generateMetadata({
 
   const copy = resolveLandingCopy(data, "ar");
   const name = coachDisplayName(data, "ar");
-  const title = `${name} — ${copy.headline || "مدرب معتمد على Alkemos"}`;
+  const title = `${name} — ${copy.headline || "مدرب على Alkemos"}`;
   const description =
     copy.bio.slice(0, 160) || `اشترك في متابعة خاصة مع ${name} على Alkemos`;
 

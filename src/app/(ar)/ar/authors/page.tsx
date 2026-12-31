@@ -213,7 +213,7 @@ export default function ArabicAuthorsIndexPage() {
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
               <span>
                 <strong className="font-medium text-[var(--text)]">
-                  مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية
+                  مولّد بالذكاء الاصطناعي · بانتظار المراجعة البشرية
                 </strong>
                 : المقال منشور ولم تُسجل مراجعته بعد.
               </span>

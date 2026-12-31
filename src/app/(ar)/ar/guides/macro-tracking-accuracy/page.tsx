@@ -102,7 +102,7 @@ export default function MacroAccuracyGuideArPage() {
             {META.h1Ar}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            دليل · نُشر {PUBLISHED} · راجعه أحمد زكي
+            دليل · نُشر {PUBLISHED}
           </p>
           <p className="mt-6 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] md:text-xl">
             {META.introAr}

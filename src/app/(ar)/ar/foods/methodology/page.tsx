@@ -151,7 +151,7 @@ export default function FoodsMethodologyArPage() {
             {META.h1Ar}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            توثيق مرجعي · نُشر {PUBLISHED} · {AR_NUM(stats.total)} صنفًا · راجعه أحمد زكي
+            توثيق مرجعي · نُشر {PUBLISHED} · {AR_NUM(stats.total)} صنفًا
           </p>
           <p className="mt-6 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] md:text-xl">
             {META.introAr}

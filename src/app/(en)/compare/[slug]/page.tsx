@@ -112,7 +112,10 @@ export default async function ComparisonPage({
     // datePublished = the STABLE first-publish date (publishedAt, git
     // d238e96a) · dateModified + explicit lastReviewed = the dataAsOf
     // verification date — the exact claim the visible header already
-    // makes ("Data as of … · Reviewed by Ahmed Zake").
+    // makes ("Data as of …"). The reviewer identity is the institutional
+    // Alkemos Team node in the schema below — never the founder by name
+    // (owner decision 2026-12-28 §8-ا-2; closure 2026-12-31 removed the
+    // unsupported «Reviewed by Ahmed Zake» visible segment).
     datePublished: comparison.publishedAt,
     dateModified: comparison.dataAsOf,
     lastReviewed: comparison.dataAsOf,
@@ -167,7 +170,7 @@ export default async function ComparisonPage({
             {comparison.h1En}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            Data as of {comparison.dataAsOf} · Reviewed by Ahmed Zake
+            Data as of {comparison.dataAsOf}
           </p>
           {/* Competitor official-site citation (2026-09-14 owner directive):
               exactly ONE visible external link per page — the competitor's

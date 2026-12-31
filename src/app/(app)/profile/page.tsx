@@ -442,7 +442,7 @@ export default function ProfilePage() {
                     <ShieldCheck className="h-3 w-3" />
                     {isAdmin
                       ? isAr ? "إدارة المنصة" : "Platform Admin"
-                      : isAr ? "مدرب معتمد" : "Coach"}
+                      : isAr ? "مدرب" : "Coach"}
                   </span>
                 ) : (
                   <>

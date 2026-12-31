@@ -100,7 +100,9 @@ export default async function ArabicComparisonPage({
     // datePublished = the STABLE first-publish date (publishedAt, git
     // d238e96a) · dateModified + explicit lastReviewed = the dataAsOf
     // verification date — the exact claim the visible header already
-    // makes («البيانات حتى … · راجعه أحمد زكي»).
+    // makes («البيانات حتى …»); the reviewer identity is the
+    // institutional Alkemos Team node in the schema — never the founder by
+    // name (closure 2026-12-31 removed the unsupported visible segment).
     datePublished: comparison.publishedAt,
     dateModified: comparison.dataAsOf,
     lastReviewed: comparison.dataAsOf,
@@ -155,7 +157,7 @@ export default async function ArabicComparisonPage({
             {comparison.h1Ar}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            البيانات حتى {comparison.dataAsOf} · راجعه أحمد زكي
+            البيانات حتى {comparison.dataAsOf}
           </p>
           {/* إشارة الموقع الرسمي للمنافس (توجيه المالك 2026-09-14): رابط
               خارجي ظاهر واحد فقط لكل صفحة — الصفحة الرسمية للمنافس بعد

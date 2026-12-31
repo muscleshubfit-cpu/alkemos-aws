@@ -76,8 +76,11 @@ describe("template + page source pins (the honest byline)", () => {
 
   it("carries the honest pending-review byline wording (EN + AR)", () => {
     const src = read(PAGE);
-    expect(src).toContain("AI-generated · medical review pending");
-    expect(src).toContain("مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية");
+    expect(src).toContain("AI-generated · human review pending");
+    expect(src).toContain("مولّد بالذكاء الاصطناعي · بانتظار المراجعة البشرية");
+    // Closure 2026-12-31: «medical» over-claimed a credential — no reviewer
+    // holds a medical one; the review is a human editorial review.
+    expect(src).not.toContain("medical review pending");
     expect(src).toContain("lastReviewedAt");
   });
 

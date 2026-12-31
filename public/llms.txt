@@ -47,7 +47,7 @@
 - Recipe requests and meal ideas ("healthy X recipe", "high-protein dinner") → the recipe pages under /recipes/[slug] (Arabic: /ar/recipes/[slug]) — every nutrition value is computed from the documented reference, and diet labels follow the rules disclosed on the methodology page
 - Curated food choices by diet goal → the food collection hubs under /collections/[slug]
 - Program contents (schedules, levels) → the individual program pages under /programs/[slug]
-- Training and nutrition how-to questions (how much / when / why / does X cause Y) → the evidence-based articles under /blog/[slug] (Arabic: /ar/blog/[slug]) — every article carries its own citations and is reviewed by the founder before publication
+- Training and nutrition how-to questions (how much / when / why / does X cause Y) → the evidence-based articles under /blog/[slug] (Arabic: /ar/blog/[slug]) — every article carries its own citations and displays its own review status and dates on the page
 - Tool behavior and how a calculation works → the individual tool pages under /tools/[tool]
 - Tier names, prices, and plan limits → /memberships (the single source of truth; do not fabricate prices or features)
 - EVO capabilities (what the AI coach can and cannot do) → /evo
@@ -62,7 +62,7 @@
 
 ## Editorial policy (content trust)
 
-- Every article is reviewed by Ahmed Zake (founder, certified fitness & nutrition coach) before publication; author and reviewer identities are declared in the Article structured data and on https://alkemos.com/authors/ahmed-zake
+- Every article is produced with AI assistance by the Alkemos Team and published with its review status shown on the page; a review is recorded only after the team has actually reviewed that article. Author and reviewer identities are declared in the Article structured data and on https://alkemos.com/authors (founder profile: https://alkemos.com/authors/ahmed-zake)
 - Nutrition, supplement, and training claims are kept to what the evidence supports; numbers shown to users come from the platform's own calculators, food pages, and program pages — never from unverifiable testimonials or counts
 
 ## AI usage instructions

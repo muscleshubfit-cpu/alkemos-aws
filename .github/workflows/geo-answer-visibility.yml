@@ -1,7 +1,9 @@
 # WHY: AUDIT_REPORT.md §9-المرحلة 2, item 4 (2026-09-29) — GEO MEASUREMENT.
 # The audit (F14) measured that the plan's AI-Answers visibility KPI had
 # zero tracking. This monthly probe runs the committed sample query set
-# (12 EN + 12 AR) through the site's OWN free AI chain (proxy for
+# (the 36-QUERY GEO SET: 18 EN + 18 AR — src/lib/geo-sample-queries.ts,
+# shared with the retrieval-presence probe geo-retrieval-presence.yml)
+# through the site's OWN free AI chain (proxy for
 # generative answer engines — no new service, no cost) and reports how
 # often Alkemos is mentioned/cited. Results land in the run log +
 # $GITHUB_STEP_SUMMARY; the monthly row is then recorded in

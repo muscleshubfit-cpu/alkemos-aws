@@ -83,6 +83,7 @@
 | `docs/organic-growth-system-2026-11-18/gsc-ar-weekly-monitoring-log.md` | سجل رصد GSC الأسبوعي الموحد (عائلتا AR+EN جنبًا إلى جنب) — يُكتب آليًا من سير العمل `.github/workflows/gsc-ar-weekly-monitor.yml`؛ القراءات من 2026-11-30 | LIVE (أوتوماتيكي — نافذة 2026-11-30) |
 | `docs/seo-collapse-investigation-2026-11-18/` | تحقيق انهيار الفهرسة (آلية مؤكدة؛ قرار A1 أولًا) | ACTIVE (بانتظار مالك) |
 | `docs/diet-plan-uniqueness-p0a/` | تجربة تفرد خلايا الخطط (P0-A) — بانتظار مراجعة المالك | ACTIVE (بانتظار مالك) |
+| `docs/guest-arabic/README.md` | مسودات مقالات الضيف العربي الثلاث الجاهزة للإرسال (MSA، رابط سياقي واحد لكل مقال إلى صفحة عربية قائمة، بلا ادعاءات طبية) + خطوات الإرسال (فعل مالك) — تتمة إطار `docs/archive/GUEST-ARABIC-OPPORTUNITIES-2026-12-28.md` §2 | ACTIVE (الإرسال/النشر فعل مالك) |
 | `docs/seo-growth-audit-2026-11-18/` | تدقيق وصول Google-Agent (صفر حجب/صفر زيارات) | DELIVERED (مغلق) |
 | `docs/seo-indexing-audit-2026-11-11/` | تدقيق الفهرسة: التقارير 13-19 (الإغلاق 18 + القرارات 19) | CLOSED (بنود مالك بـ19) |
 | `docs/seo-growth-audit-2026-11-05/` | تدقيق النمو (المحاور 01-07 + سجل التنفيذ 08 المضغوط) | CLOSED (تصحيح الاتجاه ساري) |

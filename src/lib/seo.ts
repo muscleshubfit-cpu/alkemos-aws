@@ -165,14 +165,14 @@ const COACHING_SERVICE_TEXT: Record<
   { name: string; description: string }
 > = {
   en: {
-    name: "Online Coaching — Professional Coaches & Nutrition Specialists",
+    name: "Online Coaching — Coaches on Alkemos",
     description:
-      "Online coaching with professional coaches and nutrition specialists: personalized meal and workout plans, weekly check-ins, manual swaps by your coach, and the EVO AI assistant available around the clock.",
+      "Online coaching with coaches on Alkemos: personalized meal and workout plans, weekly check-ins, manual swaps by your coach, and the EVO AI assistant available around the clock.",
   },
   ar: {
-    name: "التدريب الأونلاين — مدربون وأخصائيو تغذية",
+    name: "التدريب الأونلاين — مدربون على Alkemos",
     description:
-      "تدريب أونلاين مع مدربين وأخصائيي تغذية محترفين: خطط تغذية وتمارين مخصصة، متابعة أسبوعية، تبديلات يجريها المدرب بنفسه، ومدرّب ذكاء اصطناعي (EVO) متاح على مدار الساعة.",
+      "تدريب أونلاين مع مدربين على Alkemos: خطط تغذية وتمارين مخصصة، متابعة أسبوعية، تبديلات يجريها المدرب بنفسه، ومدرّب ذكاء اصطناعي (EVO) متاح على مدار الساعة.",
   },
 };
 
@@ -437,8 +437,10 @@ export function getHowToSchema(params: {
  * health/fitness content. It tells raters "a human expert reviewed this
  * article for accuracy on this date" — distinct from dateModified which
  * only signals a content edit (could be a typo fix, not a review). We
- * set lastReviewed = dateModified by default (every edit goes through
- * Ahmed Zake's review per the platform policy documented in /about).
+ * set lastReviewed = dateModified by default for the LEGACY (human-written)
+ * surfaces that did not opt into the honest-review state — "a human who
+ * wrote the content IS the review" (the AGENTS §8 manual-content law).
+ * Pipeline articles pass the REAL 0097 review record (null while pending).
  *
  * Callers should pass real DB dates (published_at + updated_at), NOT
  * new Date().toISOString() at request time — otherwise Google sees every
@@ -579,9 +581,9 @@ export function getSpeakableSchema(params: {
  * static YMYL detail pages (foods + exercises, EN + AR mirrors). The date
  * advances whenever a human review pass over these libraries completes —
  * it is a REVIEW date, not a content-change date, so it must not be
- * confused with `dateModified`. Platform policy (per /about, same policy
- * behind the Article schema's reviewedBy): every published piece is
- * reviewed by Ahmed Zake before it ships.
+ * confused with `dateModified`. Last advanced by the library editorial
+ * pass of 2026-09-28 (commit 06e188c7); the reviewer identity is the
+ * institutional Alkemos Team (owner decision 2026-12-28 §8-ا-2).
  */
 export const CONTENT_LAST_REVIEWED = "2026-09-28";
 

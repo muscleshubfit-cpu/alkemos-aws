@@ -103,9 +103,9 @@ describe("SEO-GEO-FINAL-CLOSURE-3 — the /authors hub is honest, sourced and co
     const byline = read(BYLINE);
     // The four literal byline strings (reviewed / pending × EN / AR).
     const enReviewed = "Alkemos Editorial Team · Reviewed";
-    const enPending = /"Alkemos Editorial Team · (AI-generated · medical review pending)"/.exec(byline);
+    const enPending = /"Alkemos Editorial Team · (AI-generated · human review pending)"/.exec(byline);
     const arReviewed = /"فريق تحرير Alkemos · (تمت المراجعة)"/.exec(byline);
-    const arPending = /"فريق تحرير Alkemos · (مولّد بالذكاء الاصطناعي · بانتظار المراجعة الطبية)"/.exec(byline);
+    const arPending = /"فريق تحرير Alkemos · (مولّد بالذكاء الاصطناعي · بانتظار المراجعة البشرية)"/.exec(byline);
     expect(byline).toContain(`"${enReviewed}"`);
     expect(enPending?.[1]).toBeTypeOf("string");
     expect(arReviewed?.[1]).toBeTypeOf("string");

@@ -51,8 +51,8 @@ export function BlogMembershipCard({ lang }: { lang: "en" | "ar" }) {
  </h3>
  <p className="mx-auto mt-2 max-w-md text-sm font-normal text-[var(--muted-foreground)]">
  {isAr
- ? "خطة مخصصة من مدرب معتمد — تغذية + تمارين + متابعة أسبوعية — ضمن عضوية تدريب أونلاين شهرية مرنة تبدأ متى شئت."
- : "A personalized plan from a certified coach — nutrition + training + weekly tracking — as a flexible monthly coaching membership."}
+ ? "خطة مخصصة من مدرب — تغذية + تمارين + متابعة أسبوعية — ضمن عضوية تدريب أونلاين شهرية مرنة تبدأ متى شئت."
+ : "A personalized plan from a coach — nutrition + training + weekly tracking — as a flexible monthly coaching membership."}
  </p>
  <a
  href={isAr ? "/ar/coaching" : "/coaching"}

@@ -504,7 +504,7 @@ export default function MembershipsPage({ lang: langProp }: { lang?: Lang } = {}
                 tierEn: "Coaching",
                 fitAr: "تريد مدربًا خاصًا يبني خططك ويتابعك أسبوعيًا",
                 fitEn: "You want a personal coach building your plan and following up",
-                bodyAr: "مدرب معتمد يبني خطط تغذيتك وتمارينك ويجري التبديلات بنفسه، مع متابعة أسبوعية بتذكير تلقائي وتواصل مباشر — وتشمل باقتك كل مزايا برو.",
+                bodyAr: "مدرب شخصي يبني خطط تغذيتك وتمارينك ويجري التبديلات بنفسه، مع متابعة أسبوعية بتذكير تلقائي وتواصل مباشر — وتشمل باقتك كل مزايا برو.",
                 bodyEn: "A personal coach builds your nutrition and workout plans and makes the swaps personally, with weekly check-ins and automatic reminders — and it includes every Pro feature.",
               },
             ].map((card) => (
@@ -560,8 +560,8 @@ export default function MembershipsPage({ lang: langProp }: { lang?: Lang } = {}
                 </div>
                 <p className="mt-3 text-sm font-normal text-[#9BA0A6]">
                   {isAr
-                    ? "التدريب الأونلاين مع مدربين محترفين وأخصائيي تغذية: خطط تُبنى لك وحدك، متابعة أسبوعية، وتبديلات يجريها المدرب بيده."
-                    : "Personal coaching with professional coaches and nutrition specialists: personalized plans, weekly check-ins, and swaps made by your coach."}
+                    ? "التدريب أونلاين مع مدربين على Alkemos: خطط تُبنى لك وحدك، متابعة أسبوعية، وتبديلات يجريها المدرب بيده."
+                    : "Personal coaching with coaches on Alkemos: personalized plans, weekly check-ins, and swaps made by your coach."}
                 </p>
                 <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {(isAr ? coaching.features : coaching.featuresEn).map((f, j) => (

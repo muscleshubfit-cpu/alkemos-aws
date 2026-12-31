@@ -23,7 +23,7 @@ export const COACHING_FAQ: Record<"en" | "ar", CoachingFaqItem[]> = {
   en: [
     {
       q: "What is Alkemos coaching?",
-      a: "Online coaching with professional coaches and nutrition specialists. Personalized plans + EVO AI + personal follow-up.",
+      a: "Online coaching with coaches on Alkemos. Personalized plans + EVO AI + personal follow-up.",
     },
     {
       q: "What is EVO?",
@@ -62,7 +62,7 @@ export const COACHING_FAQ: Record<"en" | "ar", CoachingFaqItem[]> = {
   ar: [
     {
       q: "ما هو التدريب الأونلاين في Alkemos؟",
-      a: "تدريب أونلاين مع مدربين وأخصائيي تغذية محترفين — خطط تُبنى لك وحدك، ومتابعة شخصية أسبوعية، و EVO بجانبك على مدار الساعة.",
+      a: "تدريب أونلاين مع مدربين على Alkemos — خطط تُبنى لك وحدك، ومتابعة شخصية أسبوعية، و EVO بجانبك على مدار الساعة.",
     },
     {
       q: "ما هو EVO؟",

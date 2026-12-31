@@ -111,7 +111,7 @@ export default function MacroAccuracyGuidePage() {
             {META.h1En}
           </h1>
           <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-            Guide · Published {PUBLISHED} · Reviewed by Ahmed Zake
+            Guide · Published {PUBLISHED}
           </p>
           <p className="mt-6 text-lg font-normal leading-relaxed text-[var(--muted-foreground)] md:text-xl">
             {META.introEn}

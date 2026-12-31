@@ -229,7 +229,7 @@ export default function AuthorsIndexPage() {
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
               <span>
                 <strong className="font-medium text-[var(--text)]">
-                  AI-generated · medical review pending
+                  AI-generated · human review pending
                 </strong>{" "}
                 means the article is live and its review has not been recorded
                 yet.

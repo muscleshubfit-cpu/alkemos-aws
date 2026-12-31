@@ -77,8 +77,13 @@ export type PipelineDispatchLang = "ar" | "en";
 // ═════════════════════════════════════════════════════════════════
 // BIWEEKLY CADENCE (owner order 2026-12-28 «سياسة النشر الجديدة»):
 // ONE Arabic article every 14 days + ONE English article every 14
-// days with a 12-HOUR gap after the Arabic one + ONE recipe per WEEK —
-// every anchor in Africa/Cairo:
+// days with a 12-HOUR gap after the Arabic one — every anchor in
+// Africa/Cairo. RECIPES ARE NOT PART OF THIS POLICY (owner order
+// 2026-12-31 «لا تغيّر وتيرة الوصفات اليومية أو توقفها… لا تخلط
+// سياسة المقالات بسياسة الوصفات»): the recipe pair keeps its own
+// DAILY law below (one AR+EN pair per day, the 2026-11-10
+// HEALTHY-RECIPES-PLATFORM law restored verbatim after the 2026-12-28
+// closure had folded it into the weekly slowdown).
 //
 //   AR   Monday 05:00 UTC  = 07:00 Cairo (winter) / 08:00 (summer)
 //   EN   Monday 17:00 UTC  = 19:00 Cairo (winter) / 20:00 (summer)
@@ -274,17 +279,123 @@ export async function dispatchBlogPipeline(opts: {
   }
 }
 
+// ═════════════════════════════════════════════════════════════════
+// RECIPES DAILY LAW (HEALTHY-RECIPES-PLATFORM 2026-11-10, plan §6.3 —
+// restored 2026-12-31 by owner order «لا تغيّر وتيرة الوصفات اليومية
+// أو توقفها… لا تخلط سياسة المقالات بسياسة الوصفات»): ONE AR+EN
+// pair per DAY at 06:30 UTC (cron `30 6 * * *`), a SEPARATE content
+// type with its own daily backstop law — never part of the blog's
+// biweekly cadence. The helpers below are the pre-2026-12-28 daily
+// engine restored verbatim (git history: the 6e6ecd5^ versions).
+// ═════════════════════════════════════════════════════════════════
+
+/** The recipes pair's daily slot hour (UTC) — cron `30 6 * * *`. */
+export const RECIPES_SLOT_HOUR_UTC = 6;
+
+/** How many of `slots` (UTC hours) have fully elapsed their grace
+ *  window at the given clock (pure). */
+export function expectedSlotsThrough(
+  slots: readonly number[],
+  utcHour: number,
+  utcMinute: number,
+  graceMinutes: number = SLOT_GRACE_MINUTES,
+): number {
+  const nowMin = utcHour * 60 + utcMinute;
+  return slots.filter((s) => nowMin - s * 60 >= graceMinutes).length;
+}
+
+export type TopUpDecision = {
+  /** Slots whose grace window elapsed through the given time. */
+  expected: number;
+  /** Coverage = max(run-count, post-count) — either means "slot served". */
+  covered: number;
+  /** How many top-up dispatches are warranted (never negative). */
+  missing: number;
+  /** True when the post count was unavailable and runs alone decided. */
+  postsCountUnknown: boolean;
+};
+
 /**
- * RECIPES WEEKLY CADENCE (owner order 2026-12-28 «وصفة واحدة أسبوعيًا
- * إجمالًا» — was ONE PAIR PER DAY since 2026-11-10): the pair slot
- * moved to THURSDAY 06:30 UTC (08:30 Cairo winter — the slot time is
- * the historical anchor kept verbatim; only the days were reduced).
- * The backstop decision rides the SAME pure cadence engine as the
- * blog (computeCadenceTopUp) with cadenceDays = 7 and the Thursday
- * slot — due = no published pair within the last 7 Cairo days; the
- * r6-publish route and the recipes_one_per_day_uidx structural index
- * stay as the publish-layer defenses (a weekly cadence is stricter
- * than a daily one, so the index is pure defense-in-depth now).
+ * The backstop's dispatch decision (pure). Coverage semantics:
+ *   - runsToday: non-failed workflow runs created in the judged window
+ *     (IN-FLIGHT runs count — conclusion null — because a started run
+ *     owns the slot).
+ *   - postsToday: pairs published in the judged window (nullable — DB
+ *     unavailable → fall back to run-counting, the pre-171 behavior).
  */
-export const RECIPES_CADENCE_SLOT: CadenceSlot = { day: 3, hourUTC: 6 };
-export const RECIPES_CADENCE_DAYS = 7;
+export function computeTopUp(opts: {
+  slots: readonly number[];
+  utcHour: number;
+  utcMinute: number;
+  runsToday: number;
+  postsToday: number | null;
+  graceMinutes?: number;
+}): TopUpDecision {
+  const expected = expectedSlotsThrough(
+    opts.slots,
+    opts.utcHour,
+    opts.utcMinute,
+    opts.graceMinutes,
+  );
+  const covered = Math.max(
+    opts.runsToday,
+    opts.postsToday ?? opts.runsToday,
+  );
+  return {
+    expected,
+    covered,
+    missing: Math.max(0, expected - covered),
+    postsCountUnknown: opts.postsToday === null,
+  };
+}
+
+export type RecipesJudgingDay = {
+  /** The judged UTC day's 00:00 boundary. */
+  dayStart: Date;
+  /** Runs/posts counting window END (exclusive): the judged day's end
+   *  when judging a previous day, or `now` when judging today. */
+  windowEnd: Date;
+  /** The clock the pure slot expectation reads — a judged previous day
+   *  is evaluated at 23:59 (fully elapsed), never at the raw fire time
+   *  (00:20 would read "before today's slot" and expect nothing). */
+  utcHour: number;
+  utcMinute: number;
+  /** True when the judged day is a PREVIOUS UTC day. */
+  isPreviousDay: boolean;
+};
+
+/**
+ * M2-1 (2026-12-17): the 00:20 UTC backstop fire happens BEFORE today's
+ * 06:30 slot, so the judged day is the most recent day whose slot grace
+ * fully elapsed — at 00:20 that is YESTERDAY (evaluated at its 23:59,
+ * its full counting window). A fire at/after 07:30 UTC judges TODAY.
+ * Pure: injected clock, unit-testable.
+ */
+export function recipesJudgingDay(
+  now: Date,
+  slotHour: number = RECIPES_SLOT_HOUR_UTC,
+  graceMinutes: number = SLOT_GRACE_MINUTES,
+): RecipesJudgingDay {
+  const nowMin = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const graceEndMin = slotHour * 60 + graceMinutes;
+  const todayStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  if (nowMin >= graceEndMin) {
+    return {
+      dayStart: todayStart,
+      windowEnd: now,
+      utcHour: now.getUTCHours(),
+      utcMinute: now.getUTCMinutes(),
+      isPreviousDay: false,
+    };
+  }
+  const dayStart = new Date(todayStart.getTime() - 86_400_000);
+  return {
+    dayStart,
+    windowEnd: new Date(dayStart.getTime() + 86_400_000),
+    utcHour: 23,
+    utcMinute: 59,
+    isPreviousDay: true,
+  };
+}
