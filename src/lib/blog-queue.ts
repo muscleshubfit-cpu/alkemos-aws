@@ -937,11 +937,51 @@ export async function countAutomatedPublishedToday(
  * The cadence anchor lookup result: `ok:true` means the DB ANSWERED
  * (at = the anchor instant, or null when the language has never
  * published an automated article — genuinely due); `ok:false` means
- * the DB was unavailable (the caller degrades — the publish layer
- * open, the backstop conservative; the two must never be conflated:
- * "never published" dispatches, "DB down" must not).
+ * the DB was unavailable. Since the FAIL-CLOSED law (owner order
+ * 2026-12-31 «فشل قراءة قاعدة البيانات يجب أن يمنع الإنشاء والنشر»)
+ * an unreadable anchor is `unverified` for EVERY caller: p0-research
+ * and p5-publish refuse (503 `cadence_unverified`, nothing created or
+ * published), r0/r6 of the recipes refuse the same way, and the daily
+ * backstop skips conservatively — "never published" dispatches, "DB
+ * down" must not (the two must never be conflated).
  */
 export type CadenceAnchor = { ok: true; at: string | null } | { ok: false };
+
+/** The single cadence decision every guard consumes (pure, injected clock).
+ *  `unverified` = the anchor could not be read → the caller MUST refuse. */
+export type CadenceVerdict =
+  /** A publish inside the window → create/publish refused. */
+  | { verdict: "not_due"; daysSince: number }
+  /** Never published, or the window elapsed → create/publish allowed. */
+  | { verdict: "due"; daysSince: number | null }
+  /** The anchor could NOT be read → create/publish refused (FAIL-CLOSED). */
+  | { verdict: "unverified" };
+
+/**
+ * CADENCE VERDICT — the ONE law behind the article (p0/p5) and recipe
+ * (r0/r6) cadence guards. Owner review 2026-12-31 (recipes) and owner
+ * order 2026-12-31 (articles): a guard that skipped itself when the
+ * anchor read failed («degrades open») let a DB hiccup create or publish
+ * with NO cadence check at all. The law now: unreadable → `unverified`,
+ * and every guard refuses. Cairo calendar days via cairoDaysBetween.
+ */
+export function cadenceVerdict(
+  anchor: CadenceAnchor,
+  now: Date,
+  cadenceDays: number,
+): CadenceVerdict {
+  if (!anchor.ok) return { verdict: "unverified" };
+  if (anchor.at === null) return { verdict: "due", daysSince: null };
+  const daysSince = cairoDaysBetween(new Date(anchor.at), now);
+  return daysSince < cadenceDays
+    ? { verdict: "not_due", daysSince }
+    : { verdict: "due", daysSince };
+}
+
+/** The article cadence decision (14 Cairo days per language). */
+export function blogCadenceVerdict(anchor: CadenceAnchor, now: Date): CadenceVerdict {
+  return cadenceVerdict(anchor, now, BLOG_CADENCE_DAYS_PER_LANG);
+}
 
 /**
  * The created_at of the LATEST AUTOMATIC (non-coach) queue row for

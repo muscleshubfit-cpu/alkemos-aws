@@ -37,7 +37,7 @@
 // (cairoDayNumber/cairoDaysBetween) live in blog-queue.ts next to the
 // cadence anchor query that shares them — single source, no cycle
 // (queue never imports this module).
-import { cairoDaysBetween } from "./blog-queue";
+import { cadenceVerdict, cairoDaysBetween, type CadenceAnchor, type CadenceVerdict } from "./blog-queue";
 
 const REPO = "muscleshubfit-cpu/alkemos-aws"; // OPS-TRANSITION 2026-10-10: coach pipeline dispatch targets the new repo
 const DISPATCH_TIMEOUT_MS = 8_000;
@@ -293,18 +293,10 @@ export async function dispatchBlogPipeline(opts: {
 export const RECIPES_CADENCE_SLOT: CadenceSlot = { day: 3, hourUTC: 6 };
 export const RECIPES_CADENCE_DAYS = 14;
 
-/** The cadence anchor as the queue layer reports it: ok:true + at = the
- *  latest published pair's instant (null = never published) · ok:false =
- *  the DB could not answer. */
-export type CadenceAnchor = { ok: true; at: string | null } | { ok: false };
-
-export type RecipeCadenceVerdict =
-  /** A published pair inside the window → create/publish refused. */
-  | { verdict: "not_due"; daysSince: number }
-  /** Never published, or the window elapsed → create/publish allowed. */
-  | { verdict: "due"; daysSince: number | null }
-  /** The anchor could NOT be read → create/publish refused (FAIL-CLOSED). */
-  | { verdict: "unverified" };
+/** The recipe decision is the shared CadenceVerdict (one law for articles
+ *  and recipes — the pure function lives in blog-queue.ts next to the
+ *  Cairo-day helpers and the anchor reader). */
+export type RecipeCadenceVerdict = CadenceVerdict;
 
 /**
  * RECIPES BIWEEKLY CADENCE — the single cadence decision (pure; injected
@@ -323,10 +315,5 @@ export function recipeCadenceVerdict(
   now: Date,
   cadenceDays: number = RECIPES_CADENCE_DAYS,
 ): RecipeCadenceVerdict {
-  if (!anchor.ok) return { verdict: "unverified" };
-  if (anchor.at === null) return { verdict: "due", daysSince: null };
-  const daysSince = cairoDaysBetween(new Date(anchor.at), now);
-  return daysSince < cadenceDays
-    ? { verdict: "not_due", daysSince }
-    : { verdict: "due", daysSince };
+  return cadenceVerdict(anchor, now, cadenceDays);
 }

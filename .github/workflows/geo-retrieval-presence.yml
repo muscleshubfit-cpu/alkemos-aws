@@ -24,6 +24,12 @@ name: GEO retrieval-presence probe (plan §8.5 L8 — monthly)
 on:
   schedule:
     - cron: "30 7 1 * *"
+    # GEO-90 horizons (plan §8.5 L8 — the dated targets 2027-01-28 · 02-28 ·
+    # 03-28, measured ON their day, 09:30 Cairo winter; the L7 probe above
+    # runs at 09:00 — SEO/GEO closure 4, 2026-12-31).
+    - cron: "30 7 28 1 *"
+    - cron: "30 7 28 2 *"
+    - cron: "30 7 28 3 *"
   workflow_dispatch:
 
 concurrency:

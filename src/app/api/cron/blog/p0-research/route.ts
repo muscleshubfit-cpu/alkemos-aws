@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runBilingualResearchPair, runPhase0Research, researchUsedFallback } from "@/lib/blog-research";
 import { supabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
-import { getLangParam, findAdoptablePairRow, findRecentPairRows, findResumableRow, findResumePairCandidate, attachPairToQueueRow, markQueueRowCoachRequested, lastAutomatedPublishedCreatedAt, BLOG_CADENCE_DAYS_PER_LANG, cairoDaysBetween, type PipelineLang, type QueueItem } from "@/lib/blog-queue";
+import { getLangParam, findAdoptablePairRow, findRecentPairRows, findResumableRow, findResumePairCandidate, attachPairToQueueRow, markQueueRowCoachRequested, lastAutomatedPublishedCreatedAt, blogCadenceVerdict, BLOG_CADENCE_DAYS_PER_LANG, type PipelineLang, type QueueItem } from "@/lib/blog-queue";
 import {
   extractSharedBrief,
   isAdoptablePairRow,
@@ -456,26 +456,34 @@ export async function GET(request: NextRequest) {
     // runner exports from this response). RESUME/ADOPT/JOIN above are
     // deliberately untouched: they continue an EXISTING cycle's rows
     // (created on an eligible day), and the p5-publish cadence guard
-    // remains the hard cap on every path. DB unavailable → degrades
-    // OPEN (the publish layer still enforces the cadence).
+    // remains the hard cap on every path. DB unavailable → FAIL CLOSED
+    // (owner order 2026-12-31 «فشل قراءة قاعدة البيانات يجب أن يمنع
+    // الإنشاء والنشر», the recipes §10-ح law applied to articles): an
+    // unreadable anchor is `unverified` → 503 `cadence_unverified`, NO
+    // queue row created, the runner's ×3 retry re-asks — never an
+    // unchecked create (the old «degrades open» path is retired).
     if (!coachRun) {
-      const anchor = await lastAutomatedPublishedCreatedAt(lang);
-      if (anchor.ok && anchor.at) {
-        const days = cairoDaysBetween(new Date(anchor.at), new Date());
-        if (days < BLOG_CADENCE_DAYS_PER_LANG) {
-          console.log(
-            `[blog/p0-research] cadence not due for ${lang} (${days} Cairo days since the last automated publish, need ${BLOG_CADENCE_DAYS_PER_LANG}) — clean skip, no queue row created`,
-          );
-          return NextResponse.json({
-            ok: true,
-            step: "p0",
-            lang,
-            skipped: true,
-            reason: "cadence_not_due",
-            daysSinceLastPublish: days,
-            cadenceDays: BLOG_CADENCE_DAYS_PER_LANG,
-          });
-        }
+      const cadence = blogCadenceVerdict(await lastAutomatedPublishedCreatedAt(lang), new Date());
+      if (cadence.verdict === "unverified") {
+        console.warn(`[blog/p0-research] cadence anchor unreadable for ${lang} — FAIL-CLOSED, no queue row created`);
+        return NextResponse.json(
+          { ok: false, step: "p0", lang, error: "cadence_unverified", cadenceDays: BLOG_CADENCE_DAYS_PER_LANG },
+          { status: 503 },
+        );
+      }
+      if (cadence.verdict === "not_due") {
+        console.log(
+          `[blog/p0-research] cadence not due for ${lang} (${cadence.daysSince} Cairo days since the last automated publish, need ${BLOG_CADENCE_DAYS_PER_LANG}) — clean skip, no queue row created`,
+        );
+        return NextResponse.json({
+          ok: true,
+          step: "p0",
+          lang,
+          skipped: true,
+          reason: "cadence_not_due",
+          daysSinceLastPublish: cadence.daysSince,
+          cadenceDays: BLOG_CADENCE_DAYS_PER_LANG,
+        });
       }
     }
 

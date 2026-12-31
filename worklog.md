@@ -1,4 +1,26 @@
 ---
+Task ID: SEO-GEO-FINAL-CLOSURE-5-2026-12-31
+Agent: Main (Z User)
+Task: أمر المالك «استكمل مهمة SEO-GEO-FINAL-CLOSURE-4… إغلاق شامل قائم على التنفيذ والتحقق وليس مجرد تقرير» (عشرة بنود)
+
+Work Log:
+- (فتح الجلسة · تحقق مستقل) origin/main = c64dfda7 (بوت فوق كود e7cb97a5) نظيف · build-info = e7cb97a مطابق · check-runs e7cb97a5: 10 خضراء + rollback drill متخطط بتصميمه · آخر 15 تشغيلًا success · الكوميتان المذكوران يطابقان وصفهما (r0/r6 يحملان recipeCadenceVerdict و503) · خط الأساس 394 ملفًا/9,270 اختبارًا · توقيت القاهرة 2026-12-31 19:35
+- (بند 2 · حرّاسا إيقاع المقالات) `cadenceVerdict()` نقية واحدة في blog-queue.ts (recipeCadenceVerdict يفوّض إليها) · p0-research: مرساة غير مقروءة ⇒ 503 cadence_unverified بلا صف ولا حرق AI · p5-publish: 503 cadence_unverified (الصف بلا مساس) والعداد اليومي null ⇒ 503 daily_quota_unverified · 503 = مخرج 1 في المشغّل فلا BLOG_SKIPPED (مثبت) · القرار 2/14 + 12س + وصفة 14 محفوظ (الثوابت مثبتة)
+- (اختبارات بند 2) blog-p0-cadence-fail-closed.route.test.ts 16 (الفشل · التعافي · التخطي النظيف · never-published · الكوتش · القانون النقية · تثبيتات المصدر للحراس الأربعة والمشغّل والباكستوب) · blog-cadence-quota.route.test.ts 11 (اختبار «تعذر DB يفتح» أُعيد للقانون الجديد + التعافي + العداد + الكوتش + تثبيت) · 4 ملفات تحاكي blog-queue صارت تنشر الدوال النقية الحقيقية
+- (بند 3 · Cloudflare) الصلاحيات دون كشف: المفتاح الأول نشط (Workers قراءة+كتابة أُثبتت بالرفع، إعدادات، قواعد) · الثاني WAF/قواعد · الثالث «Invalid API Token» · الحساب: صفر Workers قبل الجلسة · عامل `deploy/cloudflare/not-found-body.worker.js` يعيد كتابة 404+text/html الحامل `__next_error__` فقط إلى صفحة 404 الكاملة ثنائية اللغة (الحالة 404 وnoindex محفوظان · RSC يمرّ · HEAD · 502 صادق · رؤوس الجسم تُحذف) · 9 مسارات fail-open لعائلات on-demand · workers.dev معطّل · `scripts/cf/deploy-not-found-body-worker.sh` (deploy/status/verify/rollback)
+- (تحقق حي بند 3) verify 18/18: ستة 404 on-demand باللغتين = 404 + رأس + h1 + صفر قذيفة · الثابتة بلا تدخل · الصالحة 200 وHIT · صفر توجيهات على 8 عائلات · العربية lang=ar dir=rtl 1,195B صفر سكربتات · القذيفة من كاش الحافة (HIT) ⇒ صفر طلبات أصل إضافية · RSC يمرّ · كاناري cf-not-found-body-worker 21
+- (بند 4 · LCP) Lighthouse 13.9.1 جوال ×5 على الإنتاج: `/` LCP 1.97/1.62/1.63ث (الوسيط 1.63ث «جيد») · /ar 1.79ث · مقال عربي 1.12ث · CLS 0 · عنصر LCP صورة البطل fetchpriority=high · الفرص: CSS ≈120ms · صور ≈420KiB · أطراف ثالثة 0ms · الميداني: PSI 429 وCrUX 403 وWPT بلا مفتاح ⇒ غير متاح (موثق) · أُضيفت الآلية `scripts/geo/crux-field-reading.mjs` + `cwv-crux-field.yml` (exit 2 بلا مفتاح / 3 عند الرفض / NO_FIELD_DATA عند 404) + كاناري 8 + صف CI_GATES + CRUX_API_KEY فارغ بـ.env.example
+- (بند 5 · GSC) التصدير 11-18 خامّه ملتزم ومحلّل · 12-27 محلّل بـPREP §4 · A1 الخام 60 = 1 مفهرس/51 CNI/6 مجهول/2 DNI · المونيتور 4/4 وA1 dispatch success — لا طلب تصدير جديد
+- (بند 6 · الخارجي) Wikidata: بحث الكيانات صفر + مصدر مستقل واحد (SaaSHub) ⇒ أهلية منصة · فحص بقعة بحث المساعد: alkemos.com غائب (يطابق L8) · محتوى الضيف: 3 مسودات جاهزة، الإرسال يحتاج قناة تواصل · AdSense/Reddit/Quora/YouTube/الكيانات: حسابات المالك · Bluesky مالك موجود
+- (بند 7 · المواعيد) أُضيفت cron مؤرخة لأهداف GEO-90 الثلاثة في المسبارين (كان النبض يوم 1 فقط) + permissions contents: read لمسبار L7 · كاناري geo90-horizon-crons 5 · A1/ROI مؤكدة بلا إعادة
+- (بند 8 · المعدات) قياس المكتبة 868: الأدوات العرضية كلها bodyweight (كرة 10/10 · طبية 9/9 · لوح 1/1 · زحافة 10/10) · bicycling الشاذ ← machine (أخواه machine وتعليماته تشترط دراجة) · البقية bodyweight (الأدق ضمن الثمانية؛ قيم جديدة = hub جديد = قرار مالك) · 7 تصحيحات ترجمة: «ابدل التمرين»×5 ← «ابدأ» · «اربط جذعك» ← «دوّر» · «لو التوازن» ← «لوح» · مدّرجلك/مدِّ · كاناري exercise-equipment-truth 9
+- (بند 9) القرارات المغلقة دون تغيير · (بند 10) التقرير §11 (ا–ك) · STATE 615 (98 سطرًا/~30.9KB) · AGENTS قانونان · TECH_REFERENCE §5.5-ب · SECURITY §10 · README · الخطة §7.2/§8.5 · CI_GATES
+
+Stage Summary:
+- كل بند قابل للتنفيذ من الوكيل نُفّذ: الحرّاس مغلقون عند الفشل · جسم 404 محلول على الحافة (بدون مساس middleware ولا قرار §7 إضافي) · المعدات والترجمة · مواعيد GEO-90 · آلية CrUX
+- المتبقي: ⏳ مواعيد مجدولة · 🔗 السر CRUX_API_KEY (الآلية جاهزة) · 🔗 حسابات المالك (ChatGPT/Perplexity مباشرة · إرسال محتوى الضيف · AdSense · Reddit/Quora/YouTube · كيانات المنصات · Wikidata أهلية) · 🔒 قرارات مغلقة + قيم معدات جديدة (hub)
+- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+---
 Task ID: SEO-GEO-FINAL-CLOSURE-4-2026-12-31
 Agent: Main (Z User)
 Task: أمر المالك «نفّذ الإغلاق الكامل لمهمة SEO/GEO… افحص أحدث origin/main وGitHub والإنتاج ولا تعتمد على تقريرك السابق… لا تعتبر وجود توثيق أو اختبار بديلًا عن تنفيذ البند»
@@ -202,18 +224,3 @@ Stage Summary:
 - توصية الوقفة جاهزة بآلية محددة (تعطيل الخطتين من الواجهة) بانتظار موافقة المالك — النشر لم يتوقف ولم يتغير جدوله.
 - Push status: pushed — كوميت المهمة ad32c4e على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = ad32c4e مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
----
-Task ID: SEO-GEO-LINKEDIN-COMPANY-2026-12-28
-Agent: Main (Z User)
-Task: فعل المالك 2026-12-28: أنشأ صفحة الشركة على LinkedIn وأرسل رابطها (https://www.linkedin.com/company/alkemos/) — تنفيذ الالتزام الموثق بتقرير SEO-GEO-GSC-A1-PHASE3 §6: تحديث social.ts + sameAs بفريم كود مستقل.
-
-Work Log:
-- (تحقق حي قبل أي تعديل) الصفحة حية مقيسة: HTTP ‏200 والعنوان «Alkemos | LinkedIn» (28-12) — صفحة شركة فعلية لا مجرد مسار.
-- (الاستبدال بأربعة أسطح — صفر بقايا) src/lib/social.ts (المصدر الموحد — الرابط الشخصي /in/alke-mos-29a751435 يُستبدل بصفحة الشركة + توثيق التعليق بأمر المالك وحيثية D-5/P2-10: صفحة الشركة هي إشارة الكيان التنظيمي التي يتوقعها Knowledge Graph) · src/lib/__tests__/social-profiles.test.ts (تثبيت الرابط الجديد) · src/app/llms-full.txt/route.ts (سطر Official profiles) · public/llms.txt (نفس السطر) — grep على الكود والبناء: صفر بقايا للرابط الشخصي.
-- (الأثر) Organization.sameAs يحمل الآن صفحة الشركة في كل صفحات الموقع (مقيس بالرئيسيتين المبنييتين EN/AR) وllms-full.txt المبني يحملها — أول إشارة كيان خارجية منظمة من توصية D-5 (السلطة الخارجية) منفذة.
-- (البطارية الكاملة — التغيير يلمس src/) tsc=0 · eslint=0 خطأ (التحذيران الموثقان فقط) · vitest ‏9,219/9,219 (387 ملفًا) · next build اكتمل (ملاحظة تشغيلية صادقة: قُتل مرتين بضغط ذاكرة sandbox المؤقت — SIGKILL من النظام بعد نجاح الترجمة — وأنجز بالمحاولة الثالثة بعد تحرر الذاكرة، وليس عيب كود) — والتحقق على المخرجات: sameAs بالرئيسيتين + llms-full يحملان الرابط الجديد وصفر بقايا.
-- (الحوكمة) STATE حُدّث: بند D-5 بالبانتظار — LinkedIn منفذ والباقي Trustpilot ومحتوى الضيف — والتقرير المؤرشف يبقى وثيقة نقطية زمنية (توصيته نُفذت وهذا المدخل هو السجل).
-
-Stage Summary:
-- صفحة شركة LinkedIn حية وموثقة بالإنتاج عبر sameAs + llms بكل الأسطح الأربعة مع تثبيت الاختبار — أول بند من D-5 منفذ — البطارية كاملة والبناء مثبت على المخرجات.
-- Push status: pushed — كوميت المهمة fdb9106 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = fdb9106 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)

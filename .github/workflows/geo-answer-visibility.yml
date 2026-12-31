@@ -20,12 +20,23 @@ name: GEO answer-visibility probe (audit Phase 2 item 4 — monthly)
 on:
   schedule:
     - cron: "0 7 1 * *"
+    # GEO-90 horizons (plan §8.5 — the dated targets 2027-01-28 · 02-28 · 03-28,
+    # measured ON their day, 09:00 Cairo winter): the day-1 monthly pulse alone
+    # would read 3-4 days AFTER each horizon (SEO/GEO closure 4, 2026-12-31).
+    - cron: "0 7 28 1 *"
+    - cron: "0 7 28 2 *"
+    - cron: "0 7 28 3 *"
   workflow_dispatch:
 
 # SCHEDULE-RE-REGISTRATION 2026-10-10 (alkemos-aws cutover): 0 schedule-event
 # runs since repo creation — same repo-wide scheduler de-registration as the
 # 2026-08-27 incident (AGENTS.md §8 SCHEDULE HEALTH LAW). Remedy:
 # API enable + this touching commit.
+
+# Least privilege (SEO/GEO closure 4, 2026-12-31 — the L8 twin's law): the
+# probe only READS; a reading is recorded by a human-law commit, never here.
+permissions:
+  contents: read
 
 concurrency:
   group: geo-answer-visibility

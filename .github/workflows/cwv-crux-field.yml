@@ -1,0 +1,49 @@
+# CWV FIELD READING — Chrome UX Report (real-user Core Web Vitals) for alkemos.com.
+# WHY: every LCP figure in the repo is LAB (Lighthouse); the anonymous PSI API
+# mirrors CrUX only until its shared daily quota is gone (HTTP 429 measured
+# 2026-12-28 and 2026-12-31) and the CrUX API answers 403 without a key. This is
+# the repo's read-only field mechanism (SEO/GEO closure 4 · §12.66): with the
+# FREE secret CRUX_API_KEY (Google Cloud API key, "Chrome UX Report API"
+# enabled) it reads the origin record for PHONE + DESKTOP and prints p75
+# LCP / FCP / CLS / INP + the "good" share — or an explicit NO_FIELD_DATA.
+# Zero cost · zero writes · no AI · no auto-commit (a reading is recorded by a
+# human-law commit). Exit 2 = key absent (nothing attempted); exit 3 = the API
+# refused (never recorded as a reading). Field and lab numbers are never mixed.
+name: CWV field reading (CrUX — §12.66 LCP mobile, field truth)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 2 * *" # day 2 of each month, 10:00 Cairo winter — after the day-1 GEO probes
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cwv-crux-field
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit (pre-enable hardening)
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 — pinned 2026-10-10 audit (pre-enable hardening)
+        with:
+          node-version: 22
+
+      - name: Read the CrUX origin record (PHONE + DESKTOP)
+        run: node scripts/geo/crux-field-reading.mjs
+        env:
+          CRUX_API_KEY: ${{ secrets.CRUX_API_KEY }}
+
+      - name: Upload the evidence artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 — pinned 2026-10-10 audit
+        with:
+          name: crux-field
+          path: crux-field.json
+          if-no-files-found: warn

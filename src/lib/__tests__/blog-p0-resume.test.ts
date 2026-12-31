@@ -36,7 +36,10 @@ const queueState = {
   rows: new Map<string, Record<string, unknown>>(),
 };
 
-vi.mock("@/lib/blog-queue", () => ({
+vi.mock("@/lib/blog-queue", async (importOriginal) => ({
+  // The PURE helpers stay REAL (cairo-day math, the shared cadenceVerdict /
+  // blogCadenceVerdict the guards consume) — only the DB surface is mocked.
+  ...(await importOriginal<typeof import("@/lib/blog-queue")>()),
   getLangParam: vi.fn(),
   getQueueIdParam: vi.fn(),
   fetchQueueItem: vi.fn(),

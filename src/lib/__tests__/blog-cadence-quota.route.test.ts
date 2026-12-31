@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { NextRequest } from "next/server";
 
 /**
@@ -17,8 +19,13 @@ import type { NextRequest } from "next/server";
  *   • A row created ≥14 Cairo days after the last publish goes
  *     through normally (the healthy cycle).
  *   • COACH-marked rows (Phase 162 owner-override law) are EXEMPT.
- *   • DB unavailable (anchor ok:false) → the guard degrades OPEN
- *     (never blocks publishing on an infra hiccup).
+ *   • DB unavailable (anchor ok:false) → FAIL-CLOSED (owner order
+ *     2026-12-31 «فشل قراءة قاعدة البيانات يجب أن يمنع الإنشاء والنشر»):
+ *     503 `cadence_unverified`, the row UNTOUCHED (not skipped, not
+ *     failed), nothing inserted — the runner's ×3 retry re-asks; the
+ *     same row publishes once the anchor reads again (recovery). The
+ *     daily-quota counter is under the same law (null → 503
+ *     `daily_quota_unverified`).
  */
 vi.mock("@/lib/cron-auth", () => ({ verifyCronAuth: vi.fn(() => true) }));
 vi.mock("@/lib/blog-server", () => ({ normalizeCategory: vi.fn((c: string) => c || "training") }));
@@ -276,15 +283,77 @@ describe("BIWEEKLY CADENCE · P5 cadence guard (one automated article / language
     expect(body.postId).toBe("post-123");
   });
 
-  it("DB UNAVAILABLE (anchor ok:false) → the cadence guard degrades OPEN (never blocks on an infra hiccup)", async () => {
+  it("DB UNAVAILABLE (anchor ok:false) → FAIL-CLOSED: 503 cadence_unverified, the row untouched, nothing inserted", async () => {
     (blogQueue.lastAutomatedPublishedCreatedAt as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: false,
     });
+    const res = await p5Publish(makeRequest());
+    expect(res.status).toBe(503);
+    const body = (await res.json()) as { ok?: boolean; error?: string; queueId?: string; skipped?: boolean };
+    expect(body.ok).toBe(false);
+    expect(body.error).toBe("cadence_unverified");
+    expect(body.queueId).toBe(QUEUE_ID);
+    // A transient refusal is NOT a clean skip (no BLOG_SKIPPED semantics).
+    expect(body.skipped).toBeUndefined();
+    // The row is neither marked skipped_cadence_quota nor failed, and no
+    // publish insert happened — the guard fired BEFORE the CAS claim.
+    expect(blogQueue.updateQueueItem).not.toHaveBeenCalled();
+    expect(blogQueue.markQueueItemFailed).not.toHaveBeenCalled();
+    const admin = await import("@/lib/supabase/admin");
+    expect(admin.supabaseAdmin?.from).not.toHaveBeenCalled();
+  });
+
+  it("RECOVERY: once the anchor reads again the SAME row publishes (a transient DB hiccup costs a retry, never the slot)", async () => {
+    const anchor = blogQueue.lastAutomatedPublishedCreatedAt as ReturnType<typeof vi.fn>;
+    anchor.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true, at: daysAgoISO(14) });
+    const first = await p5Publish(makeRequest());
+    expect(first.status).toBe(503);
+    const second = await p5Publish(makeRequest());
+    expect(second.status).toBe(200);
+    const body = (await second.json()) as { ok?: boolean; postId?: string };
+    expect(body.ok).toBe(true);
+    expect(body.postId).toBe("post-123");
+    expect(anchor).toHaveBeenCalledTimes(2);
+  });
+
+  it("DAILY COUNTER UNREADABLE (null) → FAIL-CLOSED: 503 daily_quota_unverified, the row untouched (the daily guard is under the same law)", async () => {
+    (blogQueue.countAutomatedPublishedToday as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    const res = await p5Publish(makeRequest());
+    expect(res.status).toBe(503);
+    const body = (await res.json()) as { ok?: boolean; error?: string };
+    expect(body.ok).toBe(false);
+    expect(body.error).toBe("daily_quota_unverified");
+    expect(blogQueue.updateQueueItem).not.toHaveBeenCalled();
+    expect(blogQueue.markQueueItemFailed).not.toHaveBeenCalled();
+    // The cadence anchor is not even consulted behind an unreadable daily counter.
+    expect(blogQueue.lastAutomatedPublishedCreatedAt).not.toHaveBeenCalled();
+  });
+
+  it("COACH ROWS SKIP BOTH UNVERIFIED REFUSALS (Phase 162 owner-override law — an unreadable anchor never blocks an owner request)", async () => {
+    (blogQueue.bundleMarksCoachRequest as ReturnType<typeof vi.fn>).mockReturnValue(true);
+    (blogQueue.lastAutomatedPublishedCreatedAt as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: false });
+    (blogQueue.countAutomatedPublishedToday as ReturnType<typeof vi.fn>).mockResolvedValue(null);
     const res = await p5Publish(makeRequest());
     expect(res.status).toBe(200);
     const body = (await res.json()) as { ok?: boolean; postId?: string };
     expect(body.ok).toBe(true);
     expect(body.postId).toBe("post-123");
+  });
+
+  it("SOURCE PIN: the fail-open shape is gone from p5 — the verdict drives the guard, ahead of the CAS claim", async () => {
+    const src = readFileSync(resolve(process.cwd(), "src/app/api/cron/blog/p5-publish/route.ts"), "utf8");
+    expect(src).not.toMatch(/anchor\.ok\s*&&/);
+    expect(src).not.toContain("degrades OPEN (the");
+    expect(src).toContain("blogCadenceVerdict(");
+    expect(src).toContain('"cadence_unverified"');
+    expect(src).toContain('"daily_quota_unverified"');
+    // Both refusals sit before the publish claim (status → "publishing").
+    const guardAt = src.indexOf("daily_quota_unverified");
+    const cadenceAt = src.indexOf("cadence_unverified");
+    const claimAt = src.indexOf('status: "publishing"');
+    expect(guardAt).toBeGreaterThan(-1);
+    expect(cadenceAt).toBeGreaterThan(guardAt);
+    expect(claimAt).toBeGreaterThan(cadenceAt);
   });
 
   it("NEVER PUBLISHED (anchor at:null) → the first article publishes (bootstrap)", async () => {

@@ -555,6 +555,31 @@ RULES, not the zone setting, are the source):
   the `in` list. Not a cache rule — it runs before the cache phase and
   touches nothing else. Rollback: delete the two rules (the paths
   return to the origin's 404). Record: `docs/TECH_REFERENCE.md` §5.5.
+- **Edge Worker — on-demand 404 bodies** (`alkemos-not-found-body`,
+  SEO-GEO closure 5 2026-12-31; source
+  `deploy/cloudflare/not-found-body.worker.js`, operated ONLY through
+  `scripts/cf/deploy-not-found-body-worker.sh`): a zone-route Worker on
+  exactly the nine on-demand families (`/blog/*`, `/recipes/*`,
+  `/foods/*`, `/coaches/*`, `/affiliate-store/*` and the four `/ar/`
+  twins), every route `request_limit_fail_open=true` (a Free-plan daily
+  limit breach bypasses the Worker — never an error page). It forwards
+  every request to the origin untouched and rewrites ONLY a `404 +
+  text/html` body carrying the Next.js `__next_error__` shell signature
+  into a static, script-free bilingual 404 page; the 404 status and
+  `noindex` (meta + `x-robots-tag`) are preserved — a missing path can
+  never become a 200, and nothing that is not a shell 404 is altered
+  (200s, redirects, the static families' full 404 pages, RSC
+  navigations, non-GET/HEAD pass through byte-for-byte). No loop is
+  possible (zone-route `fetch` resolves to the origin; a pass-through
+  marker header is honoured); body-describing origin headers are
+  dropped from any re-emitted body; `workers.dev` is explicitly
+  disabled (no second origin); the Worker holds no secret and emits no
+  data about the request. `src/middleware.ts` (§7) is untouched. The
+  deploy token `CLOUDFLARE_WORKERS_TOKEN` (Workers Scripts: Edit +
+  Workers Routes: Edit) lives in env only — never committed or logged.
+  Rollback: `… deploy-not-found-body-worker.sh rollback` (routes, then
+  the script — no origin deploy; the zone reverts to the origin's own
+  404 instantly). Record: `docs/TECH_REFERENCE.md` §5.5-ب.
 
 ### Origin lockdown — Cloudflare-only ingress (Phase 576 final closure, 2026-12-11 — date corrected 2026-12-12: git stamps are the single reference; the applying commits are 107c069d 22:34:25 and e5cf189f 23:16:35 Cairo)
 

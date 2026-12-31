@@ -24,8 +24,8 @@ import {
   findRecentPairRows,
   countAutomatedPublishedToday,
   lastAutomatedPublishedCreatedAt,
+  blogCadenceVerdict,
   BLOG_CADENCE_DAYS_PER_LANG,
-  cairoDaysBetween,
   bundleMarksCoachRequest,
   stampQueueRowRepairDirective,
   type QueueItem,
@@ -254,12 +254,21 @@ export async function GET(request: NextRequest) {
     // Africa/Cairo»; was the UTC day before) for their language.
     // Attribution = queue-row CREATION day (the run's day), so a
     // late-night top-up publishing just after midnight does not eat the
-    // next day's slot. Coach rows are exempt. DB unavailable → guard
-    // degrades OPEN (never blocks publishing on an infra hiccup — the
-    // dispatch layer still prevents the race).
+    // next day's slot. Coach rows are exempt. DB unavailable → FAIL
+    // CLOSED (owner order 2026-12-31 «فشل قراءة قاعدة البيانات يجب أن
+    // يمنع الإنشاء والنشر»): an unreadable counter is 503
+    // `daily_quota_unverified`, the row is left untouched and the
+    // runner's ×3 retry re-asks — never a publish past an unchecked guard.
     if (!bundleMarksCoachRequest(qi.article_bundle)) {
       const publishedAutomated = await countAutomatedPublishedToday(lang);
-      if (publishedAutomated !== null && publishedAutomated >= 1) {
+      if (publishedAutomated === null) {
+        console.warn(`[blog/p5-publish] daily-quota counter unreadable for ${lang} — FAIL-CLOSED, ${qi.id} not published`);
+        return NextResponse.json(
+          { ok: false, step: "p5", queueId: qi.id, lang, error: "daily_quota_unverified" },
+          { status: 503 },
+        );
+      }
+      if (publishedAutomated >= 1) {
         console.warn(
           `[blog/p5-publish] daily quota already met for ${lang} (${publishedAutomated} automated row(s) created today published) — skipping ${qi.id}`,
         );
@@ -275,17 +284,25 @@ export async function GET(request: NextRequest) {
       // repair loops and stray dispatches). Attribution = queue-row
       // CREATION day (mirroring the daily guard's law), measured in Cairo
       // calendar days («جميع المواعيد بتوقيت Africa/Cairo»). Coach rows
-      // are exempt (Phase 162). DB unavailable → degrades OPEN (the
-      // dispatch layer still bounds the cadence to its scheduled slots).
-      const anchor = await lastAutomatedPublishedCreatedAt(lang);
-      if (anchor.ok && anchor.at) {
-        const days = cairoDaysBetween(new Date(anchor.at), new Date());
-        if (days < BLOG_CADENCE_DAYS_PER_LANG) {
-          console.warn(
-            `[blog/p5-publish] biweekly cadence not due for ${lang} (${days} Cairo days since the last automated publish, need ${BLOG_CADENCE_DAYS_PER_LANG}) — skipping ${qi.id}`,
-          );
-          return quotaSkipCadence(qi.id, lang, days);
-        }
+      // are exempt (Phase 162). DB unavailable → FAIL CLOSED (owner
+      // order 2026-12-31, the recipes §10-ح law applied to articles): an
+      // unreadable anchor is `unverified` → 503 `cadence_unverified`,
+      // the row untouched (NOT skipped_cadence_quota — that is the
+      // honest verdict for a READABLE anchor inside the window), the
+      // runner retries; nothing is published past an unchecked guard.
+      const cadence = blogCadenceVerdict(await lastAutomatedPublishedCreatedAt(lang), new Date());
+      if (cadence.verdict === "unverified") {
+        console.warn(`[blog/p5-publish] cadence anchor unreadable for ${lang} — FAIL-CLOSED, ${qi.id} not published`);
+        return NextResponse.json(
+          { ok: false, step: "p5", queueId: qi.id, lang, error: "cadence_unverified", cadenceDays: BLOG_CADENCE_DAYS_PER_LANG },
+          { status: 503 },
+        );
+      }
+      if (cadence.verdict === "not_due") {
+        console.warn(
+          `[blog/p5-publish] biweekly cadence not due for ${lang} (${cadence.daysSince} Cairo days since the last automated publish, need ${BLOG_CADENCE_DAYS_PER_LANG}) — skipping ${qi.id}`,
+        );
+        return quotaSkipCadence(qi.id, lang, cadence.daysSince);
       }
     }
 

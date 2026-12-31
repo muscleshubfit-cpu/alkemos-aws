@@ -42,7 +42,10 @@ vi.mock("@/lib/blog-link-verify", () => ({
   }),
 }));
 
-vi.mock("@/lib/blog-queue", () => ({
+vi.mock("@/lib/blog-queue", async (importOriginal) => ({
+  // The PURE helpers stay REAL (cairo-day math, the shared cadenceVerdict /
+  // blogCadenceVerdict the guards consume) — only the DB surface is mocked.
+  ...(await importOriginal<typeof import("@/lib/blog-queue")>()),
   getQueueIdParam: vi.fn(),
   fetchQueueItem: vi.fn(),
   validateQueueStatus: vi.fn(),

@@ -1433,6 +1433,38 @@ AND recipes — one recipe every two weeks): the weekly Thursday 06:30 UTC
 heartbeat (cron `30 6 * * 4`) carries `RECIPES_CADENCE_DAYS = 14` in the
 publish layer through the `cadence_not_due` guards in r0-idea/r6-publish
 and the same cadence backstop.
+**Every cadence guard FAILS CLOSED** (SEO-GEO closure 5, owner order
+2026-12-31): the article guards (p0-research CREATE, p5-publish PUBLISH)
+and the recipe guards (r0-idea, r6-publish) all consume ONE pure verdict
+— `cadenceVerdict()` in `src/lib/blog-queue.ts` — and an UNREADABLE
+anchor (the database could not answer) is `unverified` ⇒ the guard
+REFUSES: p0 answers 503 `cadence_unverified` with no queue row and zero
+AI burn, p5 answers 503 `cadence_unverified` (14-day window) or 503
+`daily_quota_unverified` (daily counter) with the row untouched; the
+runner's ×3 retry re-asks, and a 503 is never read as the clean
+`BLOG_SKIPPED` skip. The old «DB unavailable → degrades open» shape is
+banned (source-pinned on all four guards). Canaries:
+`src/lib/__tests__/blog-p0-cadence-fail-closed.route.test.ts`, `src/lib/__tests__/blog-cadence-quota.route.test.ts`.
+**Edge 404 bodies** (SEO/GEO closure P0-2, 2026-12-31): Next 16.3.8
+serves a runtime `notFound()` on the ISR families (`/blog/*`,
+`/recipes/*`, `/foods/*`, `/coaches/*`, `/affiliate-store/*` + the `/ar/`
+twins) as an empty `<html id="__next_error__">` shell that only renders
+after hydration. The Cloudflare Worker
+`deploy/cloudflare/not-found-body.worker.js` (operated only through
+`scripts/cf/deploy-not-found-body-worker.sh deploy|status|verify|rollback`
+with `CLOUDFLARE_WORKERS_TOKEN` from env) rewrites ONLY that shell into
+the site's complete static bilingual 404 page — status 404 and `noindex`
+preserved, every other response untouched, nine routes all
+fail-open, `workers.dev` disabled. `src/middleware.ts` is not involved.
+Records: `docs/TECH_REFERENCE.md` §5.5-ب · `SECURITY.md` §10 · canary
+`src/lib/__tests__/cf-not-found-body-worker.test.ts`.
+**Field Core Web Vitals** (plan §12.66): the monthly read-only workflow
+`.github/workflows/cwv-crux-field.yml` + `scripts/geo/crux-field-reading.mjs` read the
+Chrome UX Report origin record (p75 LCP/FCP/CLS/INP + the "good" share,
+PHONE + DESKTOP) with the free `CRUX_API_KEY` repo secret; absent key =
+exit 2 (reading not attempted), API refusal = exit 3 (never recorded),
+a 404 from CrUX = an honest NO_FIELD_DATA. Lab (Lighthouse) and field
+(CrUX) numbers are never mixed.
 The pipeline's publish-success recovery is measured weekly (SITE-REVIEW
 M2-5, the E-02 follow-up): a read-only Saturday 07:10 UTC workflow
 (`blog-queue-weekly-roi.yml` + `scripts/blog-queue-weekly-roi.mjs` —
