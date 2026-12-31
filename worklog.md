@@ -18,7 +18,7 @@ Work Log:
 Stage Summary:
 - الوصفات يومية بقرار المالك؛ سياسة المقالات 2/14 يومًا بلا تغيير؛ 6 ادعاءات غير مدعومة أُزيلت EN+AR؛ صفحات التمارين أُصلحت سلامةً (تمزق→تمدد) وصدقًا (ادعاءات البرامج)؛ L8 منفذة ومختبرة؛ GEO 0/36 قراءة مكتملة؛ 404 وLCP موثقان بدقة المصدر والقياس
 - المتبقي: 404 on-demand (قرار مالك: §7 أو صلاحية Workers) · LCP ميداني (CrUX) · الذراع اليدوية لGEO · القيود الخارجية والمواعيد المجدولة كما في التقرير §10-ز
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة cc64fea على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = cc64fea مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-31 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: SEO-GEO-FINAL-CLOSURE-3-2026-12-29
 Agent: Main (Z User)
