@@ -77,13 +77,9 @@ export type PipelineDispatchLang = "ar" | "en";
 // ═════════════════════════════════════════════════════════════════
 // BIWEEKLY CADENCE (owner order 2026-12-28 «سياسة النشر الجديدة»):
 // ONE Arabic article every 14 days + ONE English article every 14
-// days with a 12-HOUR gap after the Arabic one — every anchor in
-// Africa/Cairo. RECIPES ARE NOT PART OF THIS POLICY (owner order
-// 2026-12-31 «لا تغيّر وتيرة الوصفات اليومية أو توقفها… لا تخلط
-// سياسة المقالات بسياسة الوصفات»): the recipe pair keeps its own
-// DAILY law below (one AR+EN pair per day, the 2026-11-10
-// HEALTHY-RECIPES-PLATFORM law restored verbatim after the 2026-12-28
-// closure had folded it into the weekly slowdown).
+// days with a 12-HOUR gap after the Arabic one + ONE recipe every 14
+// days (owner clarification 2026-12-31: the approved publishing decision
+// covers ARTICLES AND RECIPES alike) — every anchor in Africa/Cairo:
 //
 //   AR   Monday 05:00 UTC  = 07:00 Cairo (winter) / 08:00 (summer)
 //   EN   Monday 17:00 UTC  = 19:00 Cairo (winter) / 20:00 (summer)
@@ -164,7 +160,7 @@ export const CADENCE_RECENT_RUN_MS = 3 * 3_600_000;
  *     the DB answered, see postsCountUnknown handling there).
  *   - lastRunAt: the workflow's latest run creation (null = never).
  *   - slot: the heartbeat slot ({ day, hourUTC }).
- *   - cadenceDays: the per-language cadence (14 blog · 7 recipes).
+ *   - cadenceDays: the cadence (14 for each blog language AND the recipe pair).
  *   - postsCountUnknown: DB-unavailable flag — the route then does
  *     NOT dispatch (conservative; the heartbeat channel still fires).
  */
@@ -279,123 +275,20 @@ export async function dispatchBlogPipeline(opts: {
   }
 }
 
-// ═════════════════════════════════════════════════════════════════
-// RECIPES DAILY LAW (HEALTHY-RECIPES-PLATFORM 2026-11-10, plan §6.3 —
-// restored 2026-12-31 by owner order «لا تغيّر وتيرة الوصفات اليومية
-// أو توقفها… لا تخلط سياسة المقالات بسياسة الوصفات»): ONE AR+EN
-// pair per DAY at 06:30 UTC (cron `30 6 * * *`), a SEPARATE content
-// type with its own daily backstop law — never part of the blog's
-// biweekly cadence. The helpers below are the pre-2026-12-28 daily
-// engine restored verbatim (git history: the 6e6ecd5^ versions).
-// ═════════════════════════════════════════════════════════════════
-
-/** The recipes pair's daily slot hour (UTC) — cron `30 6 * * *`. */
-export const RECIPES_SLOT_HOUR_UTC = 6;
-
-/** How many of `slots` (UTC hours) have fully elapsed their grace
- *  window at the given clock (pure). */
-export function expectedSlotsThrough(
-  slots: readonly number[],
-  utcHour: number,
-  utcMinute: number,
-  graceMinutes: number = SLOT_GRACE_MINUTES,
-): number {
-  const nowMin = utcHour * 60 + utcMinute;
-  return slots.filter((s) => nowMin - s * 60 >= graceMinutes).length;
-}
-
-export type TopUpDecision = {
-  /** Slots whose grace window elapsed through the given time. */
-  expected: number;
-  /** Coverage = max(run-count, post-count) — either means "slot served". */
-  covered: number;
-  /** How many top-up dispatches are warranted (never negative). */
-  missing: number;
-  /** True when the post count was unavailable and runs alone decided. */
-  postsCountUnknown: boolean;
-};
-
 /**
- * The backstop's dispatch decision (pure). Coverage semantics:
- *   - runsToday: non-failed workflow runs created in the judged window
- *     (IN-FLIGHT runs count — conclusion null — because a started run
- *     owns the slot).
- *   - postsToday: pairs published in the judged window (nullable — DB
- *     unavailable → fall back to run-counting, the pre-171 behavior).
+ * RECIPES BIWEEKLY CADENCE (owner order 2026-12-28 + the owner's
+ * clarification 2026-12-31 «قرار النشر المعتمد يشمل المقالات والوصفات
+ * معًا… خفض نشر الوصفات إلى وصفة واحدة كل أسبوعين»): ONE AR+EN pair
+ * every 14 DAYS. The GitHub cron is the WEEKLY THURSDAY 06:30 UTC
+ * HEARTBEAT (cron cannot express a 14-day interval — the historical slot
+ * time kept verbatim = 08:30 Cairo winter); the CADENCE itself lives in
+ * the publish layer: the backstop decision rides the SAME pure cadence
+ * engine as the blog (computeCadenceTopUp) with cadenceDays = 14 and
+ * the Thursday slot — due = no published pair within the last 14 Cairo
+ * days; the r0-idea and r6-publish routes enforce the same 14-day law
+ * (`cadence_not_due`) and the recipes_one_per_day_uidx structural index
+ * stays as defense-in-depth. The 2026-12-28 weekly value (7) and the
+ * brief 2026-12-31 daily restoration (cc64fea4) are both retired.
  */
-export function computeTopUp(opts: {
-  slots: readonly number[];
-  utcHour: number;
-  utcMinute: number;
-  runsToday: number;
-  postsToday: number | null;
-  graceMinutes?: number;
-}): TopUpDecision {
-  const expected = expectedSlotsThrough(
-    opts.slots,
-    opts.utcHour,
-    opts.utcMinute,
-    opts.graceMinutes,
-  );
-  const covered = Math.max(
-    opts.runsToday,
-    opts.postsToday ?? opts.runsToday,
-  );
-  return {
-    expected,
-    covered,
-    missing: Math.max(0, expected - covered),
-    postsCountUnknown: opts.postsToday === null,
-  };
-}
-
-export type RecipesJudgingDay = {
-  /** The judged UTC day's 00:00 boundary. */
-  dayStart: Date;
-  /** Runs/posts counting window END (exclusive): the judged day's end
-   *  when judging a previous day, or `now` when judging today. */
-  windowEnd: Date;
-  /** The clock the pure slot expectation reads — a judged previous day
-   *  is evaluated at 23:59 (fully elapsed), never at the raw fire time
-   *  (00:20 would read "before today's slot" and expect nothing). */
-  utcHour: number;
-  utcMinute: number;
-  /** True when the judged day is a PREVIOUS UTC day. */
-  isPreviousDay: boolean;
-};
-
-/**
- * M2-1 (2026-12-17): the 00:20 UTC backstop fire happens BEFORE today's
- * 06:30 slot, so the judged day is the most recent day whose slot grace
- * fully elapsed — at 00:20 that is YESTERDAY (evaluated at its 23:59,
- * its full counting window). A fire at/after 07:30 UTC judges TODAY.
- * Pure: injected clock, unit-testable.
- */
-export function recipesJudgingDay(
-  now: Date,
-  slotHour: number = RECIPES_SLOT_HOUR_UTC,
-  graceMinutes: number = SLOT_GRACE_MINUTES,
-): RecipesJudgingDay {
-  const nowMin = now.getUTCHours() * 60 + now.getUTCMinutes();
-  const graceEndMin = slotHour * 60 + graceMinutes;
-  const todayStart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
-  if (nowMin >= graceEndMin) {
-    return {
-      dayStart: todayStart,
-      windowEnd: now,
-      utcHour: now.getUTCHours(),
-      utcMinute: now.getUTCMinutes(),
-      isPreviousDay: false,
-    };
-  }
-  const dayStart = new Date(todayStart.getTime() - 86_400_000);
-  return {
-    dayStart,
-    windowEnd: new Date(dayStart.getTime() + 86_400_000),
-    utcHour: 23,
-    utcMinute: 59,
-    isPreviousDay: true,
-  };
-}
+export const RECIPES_CADENCE_SLOT: CadenceSlot = { day: 3, hourUTC: 6 };
+export const RECIPES_CADENCE_DAYS = 14;

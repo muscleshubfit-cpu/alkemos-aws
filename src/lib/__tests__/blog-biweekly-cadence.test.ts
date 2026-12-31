@@ -5,37 +5,34 @@ import { resolve } from "node:path";
 /**
  * BIWEEKLY CADENCE laws (owner order 2026-12-28 «سياسة النشر الجديدة:
  * مقال عربي واحد كل 14 يومًا · مقال إنجليزي واحد كل 14 يومًا بفاصل 12
- * ساعة · جميع المواعيد بتوقيت Africa/Cairo» — ARTICLES ONLY; owner
- * order 2026-12-31 «لا تغيّر وتيرة الوصفات اليومية أو توقفها… لا تخلط
- * سياسة المقالات بسياسة الوصفات»: the recipe pair keeps its own DAILY
- * law, pinned here as a SEPARATION canary).
+ * ساعة · وصفة واحدة كل أسبوعين · جميع المواعيد بتوقيت
+ * Africa/Cairo»).
  *
  * The law, proven here from the single sources of truth (the exported
  * cadence constants + the workflow cron lines they pin + the runner
  * skip-gating):
  *   1. SCHEDULE — AR Monday 05:00 UTC heartbeat + EN Monday 17:00 UTC
- *      heartbeat (EXACTLY 12h later, same Cairo day); GitHub cron cannot
- *      express 14-day intervals, so the heartbeat is weekly and the
- *      CADENCE lives in the publish layer (p0 refuses to open a row, p5
- *      refuses to publish) measured in CAIRO CALENDAR DAYS. The recipe
- *      pair is DAILY (cron `30 6 * * *`) — never folded into this policy.
+ *      heartbeat (EXACTLY 12h later, same Cairo day) + recipes THURSDAY
+ *      06:30 UTC heartbeat carrying a 14-DAY cadence (owner clarification
+ *      2026-12-31: the publishing decision covers articles AND recipes); GitHub cron cannot express 14-day intervals, so the
+ *      heartbeat is weekly and the CADENCE lives in the publish layer
+ *      (p0 refuses to open a row, p5 refuses to publish) measured in
+ *      CAIRO CALENDAR DAYS.
  *   2. CAIRO DAY MATH — midnight boundaries and DST transitions are
  *      absorbed by Intl (UTC+2 winter / UTC+3 summer): a slot at
  *      05:00–17:00 UTC is always 07:00–19:00+ Cairo on the SAME Cairo
  *      day; a publish on Cairo day D leaves the next automated
  *      article eligible on day D+14 exactly.
  *   3. BACKSTOP — computeCadenceTopUp: due = ≥14 Cairo days since the
- *      language's last automated publish (null = never published = due);
- *      the dispatch is blocked when the slot weekday's scheduled
- *      heartbeat has not elapsed its grace yet (slotPendingToday — never
- *      preempt the scheduler) or a run is inside the 3h in-flight window
- *      (never double-dispatch) or the DB is unavailable
- *      (postsCountUnknown — conservative skip; the heartbeat still fires).
+ *      language's last automated publish (recipes too: 14; null =
+ *      never published = due); the dispatch is blocked when the slot
+ *      weekday's scheduled heartbeat has not elapsed its grace yet
+ *      (slotPendingToday — never preempt the scheduler) or a run is
+ *      inside the 3h in-flight window (never double-dispatch) or the
+ *      DB is unavailable (postsCountUnknown — conservative skip; the
+ *      heartbeat still fires).
  *   4. HARD CAP — BLOG_CADENCE_DAYS_PER_LANG = 14 (the p5-publish
- *      cadence guard's threshold).
- *   5. SEPARATION — the recipes pair rides its OWN daily backstop law
- *      (recipesJudgingDay + computeTopUp + RECIPES_SLOT_HOUR_UTC = 6)
- *      and the blog cadence engine is never instantiated for it.
+ *      cadence guard's threshold) and RECIPES_CADENCE_DAYS = 14.
  *
  * The route-level enforcement (skipped_cadence_quota /
  * cadence_not_due) is proven in blog-cadence-quota.route.test.ts.
@@ -43,13 +40,12 @@ import { resolve } from "node:path";
 import {
   AR_CADENCE_SLOT,
   EN_CADENCE_SLOT,
+  RECIPES_CADENCE_SLOT,
+  RECIPES_CADENCE_DAYS,
   AR_EN_GAP_HOURS,
   SLOT_GRACE_MINUTES,
   CADENCE_RECENT_RUN_MS,
-  RECIPES_SLOT_HOUR_UTC,
   computeCadenceTopUp,
-  computeTopUp,
-  recipesJudgingDay,
 } from "@/lib/blog-pipeline-dispatch";
 import {
   BLOG_CADENCE_DAYS_PER_LANG,
@@ -65,7 +61,7 @@ const RUNNER = readFileSync(resolve(process.cwd(), "scripts/blog-runner/run-step
 /** Monday 2026-01-05T05:00:00Z — a canonical AR heartbeat instant. */
 const MON_05Z = new Date("2026-01-05T05:00:00Z");
 
-describe("§1 SCHEDULE — the weekly Monday heartbeats + the DAILY recipe slot", () => {
+describe("§1 SCHEDULE — the weekly Monday heartbeats + the Thursday recipe slot", () => {
   it("AR workflow carries the Monday 05:00 UTC heartbeat cron (07:00 Cairo winter)", () => {
     expect(AR_YML).toContain('cron: "0 5 * * 1"');
   });
@@ -74,11 +70,10 @@ describe("§1 SCHEDULE — the weekly Monday heartbeats + the DAILY recipe slot"
     expect(EN_YML).toContain('cron: "0 17 * * 1"');
   });
 
-  it("recipes workflow carries the DAILY 06:30 UTC slot (08:30 Cairo winter) — NOT the weekly one", () => {
-    // SEPARATION canary (owner order 2026-12-31): recipes stay daily;
-    // the 2026-12-28 weekly Thursday slot must never come back.
-    expect(RECIPES_YML).toContain('cron: "30 6 * * *"');
-    expect(RECIPES_YML).not.toContain('cron: "30 6 * * 4"');
+  it("recipes workflow carries the THURSDAY 06:30 UTC weekly heartbeat (08:30 Cairo winter) — never a daily cron", () => {
+    expect(RECIPES_YML).toContain('cron: "30 6 * * 4"');
+    // The old DAILY slot is gone — one pair per WEEK, not per day.
+    expect(RECIPES_YML).not.toContain('cron: "30 6 * * *"');
   });
 
   it("the AR→EN separation is EXACTLY 12 hours on the same weekday (policy literal)", () => {
@@ -244,38 +239,44 @@ describe("§3 BACKSTOP — computeCadenceTopUp (the daily 00:20 UTC fire's decis
     expect(d.dispatchNow).toBe(1);
   });
 
-  it("RECIPES SEPARATION: the pair rides its OWN daily backstop law, never the blog cadence", () => {
-    // (owner order 2026-12-31 «لا تغيّر وتيرة الوصفات اليومية أو توقفها»)
-    expect(RECIPES_SLOT_HOUR_UTC).toBe(6);
-    // The 00:20 UTC backstop fire judges YESTERDAY (today's 06:30 slot
-    // has not elapsed its grace yet) at its full counting window.
-    const early = recipesJudgingDay(new Date("2026-01-15T00:20:00Z"));
-    expect(early.isPreviousDay).toBe(true);
-    expect(early.dayStart.toISOString()).toBe("2026-01-14T00:00:00.000Z");
-    expect(early.windowEnd.toISOString()).toBe("2026-01-15T00:00:00.000Z");
-    expect(early.utcHour).toBe(23);
-    expect(early.utcMinute).toBe(59);
-    // A fire at/after 07:30 UTC judges TODAY with the live clock.
-    const late = recipesJudgingDay(new Date("2026-01-15T07:30:00Z"));
-    expect(late.isPreviousDay).toBe(false);
-    expect(late.dayStart.toISOString()).toBe("2026-01-15T00:00:00.000Z");
-    // Exactly one slot is expected once its grace elapsed; a published
-    // pair OR a started run covers it (no top-up), neither → one dispatch.
-    const base = { slots: [RECIPES_SLOT_HOUR_UTC] as const, utcHour: 23, utcMinute: 59 };
-    expect(computeTopUp({ ...base, runsToday: 0, postsToday: 1 }).missing).toBe(0);
-    expect(computeTopUp({ ...base, runsToday: 1, postsToday: null }).missing).toBe(0);
-    expect(computeTopUp({ ...base, runsToday: 0, postsToday: 0 }).missing).toBe(1);
-    // Before the slot's grace nothing is expected yet.
-    expect(computeTopUp({ slots: [RECIPES_SLOT_HOUR_UTC], utcHour: 6, utcMinute: 20, runsToday: 0, postsToday: 0 }).missing).toBe(0);
+  it("RECIPES: the 14-Cairo-day cadence (one pair every two weeks) + the THURSDAY slot protection", () => {
+    expect(RECIPES_CADENCE_DAYS).toBe(14);
+    expect(RECIPES_CADENCE_SLOT).toEqual({ day: 3, hourUTC: 6 });
+    // Published Thursday 2026-01-08 → the NEXT Thursday (15th) is NOT due…
+    const nextThu = new Date("2026-01-15T08:30:00Z");
+    const early = computeCadenceTopUp({
+      now: nextThu, lastPublishedAt: new Date("2026-01-08T07:00:00Z"), lastRunAt: null,
+      slot: RECIPES_CADENCE_SLOT, cadenceDays: RECIPES_CADENCE_DAYS,
+    });
+    expect(early.due).toBe(false);
+    expect(early.dispatchNow).toBe(0);
+    // …and the Thursday fourteen days later (22nd) is due exactly.
+    const dueThu = new Date("2026-01-22T08:30:00Z");
+    const d = computeCadenceTopUp({
+      now: dueThu, lastPublishedAt: new Date("2026-01-08T07:00:00Z"), lastRunAt: null,
+      slot: RECIPES_CADENCE_SLOT, cadenceDays: RECIPES_CADENCE_DAYS,
+    });
+    expect(d.due).toBe(true);
+    expect(d.dispatchNow).toBe(1);
+    // The Thursday 06:20 UTC backstop fire does not preempt the 06:30 heartbeat
+    const beforeSlot = new Date("2026-01-22T06:20:00Z");
+    const db = computeCadenceTopUp({
+      now: beforeSlot, lastPublishedAt: new Date("2026-01-08T07:00:00Z"), lastRunAt: null,
+      slot: RECIPES_CADENCE_SLOT, cadenceDays: RECIPES_CADENCE_DAYS,
+    });
+    expect(db.slotPendingToday).toBe(true);
+    expect(db.dispatchNow).toBe(0);
+    // Thirteen Cairo days since the last pair → still not due
+    const notYet = computeCadenceTopUp({
+      now: new Date("2026-01-21T06:20:00Z"), lastPublishedAt: new Date("2026-01-08T07:00:00Z"),
+      lastRunAt: null, slot: RECIPES_CADENCE_SLOT, cadenceDays: RECIPES_CADENCE_DAYS,
+    });
+    expect(notYet.due).toBe(false);
   });
 
-  it("the blog cadence engine carries NO recipe constants (separation, structural)", () => {
-    const mod = readFileSync(resolve(process.cwd(), "src/lib/blog-pipeline-dispatch.ts"), "utf-8");
-    expect(mod).not.toContain("RECIPES_CADENCE_SLOT");
-    expect(mod).not.toContain("RECIPES_CADENCE_DAYS");
-    const route = readFileSync(resolve(process.cwd(), "src/app/api/cron/dispatch-pipelines/route.ts"), "utf-8");
-    expect(route).not.toContain("recipes-weekly");
-    expect(route).toContain('scope: "utc-day"');
+  it("the blog cadence engine carries the SAME cadence for articles and recipes (one policy)", () => {
+    expect(RECIPES_CADENCE_DAYS).toBe(BLOG_CADENCE_DAYS_PER_LANG);
+    expect(RECIPES_CADENCE_DAYS).toBe(14);
   });
 
   it("grace + in-flight constants stay the documented values", () => {

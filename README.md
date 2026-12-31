@@ -1427,11 +1427,12 @@ server-side crontab at **00:20 UTC**) tops up a genuinely missed slot inside
 the fresh Groq daily-token window right after the 00:00 UTC quota reset
 (SITE-REVIEW M2-1, defect E-05: the retired 23:40 fire landed at
 ~199,958/200,000 tokens burned and degraded the chain to free openrouter
-models), while the recipes pair keeps its own DAILY rescue through the same
-fire (owner order 2026-12-31: the recipe pair is a separate content type
-with its one-pair-per-day law — cron `30 6 * * *`, the
-`already_published_today` guards in r0-idea/r6-publish, and the judged-day
-backstop; the 2026-12-28 weekly recipe slot is retired).
+models), while the recipes pair rides the SAME 14-day cadence as the articles
+(owner clarification 2026-12-31: the publishing decision covers articles
+AND recipes — one recipe every two weeks): the weekly Thursday 06:30 UTC
+heartbeat (cron `30 6 * * 4`) carries `RECIPES_CADENCE_DAYS = 14` in the
+publish layer through the `cadence_not_due` guards in r0-idea/r6-publish
+and the same cadence backstop.
 The pipeline's publish-success recovery is measured weekly (SITE-REVIEW
 M2-5, the E-02 follow-up): a read-only Saturday 07:10 UTC workflow
 (`blog-queue-weekly-roi.yml` + `scripts/blog-queue-weekly-roi.mjs` —

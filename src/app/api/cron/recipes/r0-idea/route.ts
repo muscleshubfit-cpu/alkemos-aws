@@ -8,9 +8,11 @@ import {
 } from "@/lib/recipes-pipeline";
 import {
   findResumableRecipeRow, reapStaleRecipeRows,
-  countPublishedPairsOnDay,
+  lastPublishedPairPublishedAt,
   consecutiveRecipeFailureDays,
 } from "@/lib/recipes-queue";
+import { cairoDaysBetween } from "@/lib/blog-queue";
+import { RECIPES_CADENCE_DAYS } from "@/lib/blog-pipeline-dispatch";
 
 export const maxDuration = 60;
 
@@ -21,10 +23,9 @@ export const maxDuration = 60;
  *
  * Protocols (the blog P0 RESUME/ADOPT/JOIN/CREATE law, adapted):
  *   RESUME  — an open row (≤36h, mid-pipeline) is THE row of the day.
- *   GUARD   — a pair already PUBLISHED today → honest skip (the DAILY
- *             law — owner order 2026-12-31 «لا تغيّر وتيرة الوصفات
- *             اليومية أو توقفها»; recipes are NOT part of the blog's
- *             biweekly cadence).
+ *   GUARD   — RECIPES BIWEEKLY CADENCE (owner clarification 2026-12-31
+ *             «وصفة واحدة كل أسبوعين»): a published pair within the
+ *             last 14 Cairo days → honest skip, before any AI burn.
  *   BREAKER — 3 consecutive failed days → held-only mode + admin
  *             notification (plan §6.3-8 «إيقاف النشر عند خلل متكرر»).
  *   CREATE  — fresh idea through the Q-GATE-4/5 guards, ≤2 fallback
@@ -55,16 +56,26 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ok: true, step: "r0", queueId: resumable.id, resumed: true });
     }
 
-    // GUARD — one published pair per day (layer 2 of the daily law).
-    const publishedToday = await countPublishedPairsOnDay(today);
-    if (publishedToday !== null && publishedToday > 0) {
-      return NextResponse.json({
-        ok: true,
-        step: "r0",
-        skipped: true,
-        reason: "already_published_today",
-        publishedToday,
-      });
+    // GUARD — RECIPES BIWEEKLY CADENCE (owner clarification 2026-12-31
+    // «وصفة واحدة كل أسبوعين»): a published pair within the last 14
+    // CAIRO days = honest skip, BEFORE any idea generation burns AI. The
+    // RESUME path above stays untouched (an open row is the current
+    // cycle's row — its r6-publish guard enforces the same 14-day law at
+    // publish time). DB unavailable → degrades open (the r6 guard still
+    // enforces it).
+    const cadenceAnchor = await lastPublishedPairPublishedAt();
+    if (cadenceAnchor.ok && cadenceAnchor.at) {
+      const daysSince = cairoDaysBetween(new Date(cadenceAnchor.at), new Date());
+      if (daysSince < RECIPES_CADENCE_DAYS) {
+        return NextResponse.json({
+          ok: true,
+          step: "r0",
+          skipped: true,
+          reason: "cadence_not_due",
+          daysSinceLastPair: daysSince,
+          cadenceDays: RECIPES_CADENCE_DAYS,
+        });
+      }
     }
 
     // BREAKER — 3 consecutive failed days trip the circuit.

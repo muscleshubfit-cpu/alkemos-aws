@@ -201,22 +201,37 @@ export async function findResumableRecipeRow(): Promise<RecipeQueueItem | null> 
 }
 
 /**
- * RECIPES DAILY LAW (HEALTHY-RECIPES-PLATFORM 2026-11-10; owner order
- * 2026-12-31 «لا تغيّر وتيرة الوصفات اليومية أو توقفها»): how many
- * pairs were PUBLISHED on a given UTC day — the layer-2 daily guard
- * (one pair per day). The 2026-12-28 weekly anchor query was retired
- * with the weekly cadence (git history preserves it).
+ * RECIPES BIWEEKLY CADENCE (owner clarification 2026-12-31 «وصفة واحدة
+ * كل أسبوعين»): the published_at of the LATEST published pair — the
+ * cadence anchor of the layer-2 guard.
+ * Same honest-degradation union as the blog cadence anchor:
+ *   - ok:true + at:null → never published → DUE (create/publish allowed)
+ *   - ok:true + at:<instant> → due iff ≥14 Cairo days elapsed
+ *   - ok:false → DB unavailable (guards degrade open, backstop skips)
  */
-export async function countPublishedPairsOnDay(dateISO: string): Promise<number | null> {
-  if (!isSupabaseAdminConfigured || !supabaseAdmin) return null;
-  const { count, error } = await supabaseAdmin
-    .from("recipes")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "published")
-    .gte("published_at", `${dateISO}T00:00:00.000Z`)
-    .lte("published_at", `${dateISO}T23:59:59.999Z`);
-  if (error) return null;
-  return count ?? 0;
+export async function lastPublishedPairPublishedAt(): Promise<
+  { ok: true; at: string | null } | { ok: false }
+> {
+  if (!isSupabaseAdminConfigured || !supabaseAdmin) return { ok: false };
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("recipes")
+      .select("published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(1);
+    if (error) {
+      console.warn(`[recipes-queue] lastPublishedPairPublishedAt degraded: ${error.message}`);
+      return { ok: false };
+    }
+    const at = (data as Array<{ published_at: string | null }> | null)?.[0]?.published_at ?? null;
+    return { ok: true, at };
+  } catch (e) {
+    console.warn(
+      `[recipes-queue] lastPublishedPairPublishedAt degraded: ${e instanceof Error ? e.message : e}`,
+    );
+    return { ok: false };
+  }
 }
 
 /**

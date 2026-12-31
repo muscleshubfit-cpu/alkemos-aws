@@ -5,11 +5,13 @@ import {
   getRecipeQueueIdParam,
   fetchRecipeQueueItem,
   updateRecipeQueueItem,
-  countPublishedPairsOnDay,
+  lastPublishedPairPublishedAt,
   consecutiveRecipeFailureDays,
   markRecipeQueueFailed,
   recipesPublishEnabled,
 } from "@/lib/recipes-queue";
+import { cairoDaysBetween } from "@/lib/blog-queue";
+import { RECIPES_CADENCE_DAYS } from "@/lib/blog-pipeline-dispatch";
 
 export const maxDuration = 60;
 
@@ -67,16 +69,27 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ok: true, step: "r6", queueId, skipped: true, reason: "circuit_breaker_tripped", streak });
     }
 
-    // Layer 2 — the DAILY quota (a published pair today = honest skip).
-    // RECIPES DAILY LAW (owner order 2026-12-31 «لا تغيّر وتيرة الوصفات
-    // اليومية أو توقفها»): recipes are a separate content type — the
-    // blog's biweekly cadence never applies to them. DB unavailable →
-    // degrades open (the recipes_one_per_day_uidx structural index
-    // below still guards the same-day race).
-    const today = new Date().toISOString().slice(0, 10);
-    const publishedToday = await countPublishedPairsOnDay(today);
-    if (publishedToday !== null && publishedToday > 0) {
-      return NextResponse.json({ ok: true, step: "r6", queueId, skipped: true, reason: "already_published_today" });
+    // Layer 2 — RECIPES BIWEEKLY CADENCE (owner clarification 2026-12-31
+    // «وصفة واحدة كل أسبوعين»): a published pair within the last 14 CAIRO
+    // days = honest skip. Measured in Cairo calendar days («جميع المواعيد
+    // بتوقيت Africa/Cairo»): a pair published on a Thursday keeps the
+    // Thursday fourteen days later eligible, never slipping a day. DB
+    // unavailable → degrades open (the recipes_one_per_day_uidx structural
+    // index below still guards the same-day race).
+    const cadenceAnchor = await lastPublishedPairPublishedAt();
+    if (cadenceAnchor.ok && cadenceAnchor.at) {
+      const daysSince = cairoDaysBetween(new Date(cadenceAnchor.at), new Date());
+      if (daysSince < RECIPES_CADENCE_DAYS) {
+        return NextResponse.json({
+          ok: true,
+          step: "r6",
+          queueId,
+          skipped: true,
+          reason: "cadence_not_due",
+          daysSinceLastPair: daysSince,
+          cadenceDays: RECIPES_CADENCE_DAYS,
+        });
+      }
     }
 
     // Layer 3 — the structural guard: the unique partial index

@@ -30,15 +30,17 @@ name: Recipes — daily bilingual pair (atomic publish)
 
 on:
   schedule:
-    # RECIPES DAILY LAW (HEALTHY-RECIPES-PLATFORM 2026-11-10; owner order
-    # 2026-12-31 «لا تغيّر وتيرة الوصفات اليومية أو توقفها… لا تخلط
-    # سياسة المقالات بسياسة الوصفات»): ONE AR+EN pair PER DAY at the
-    # historical 06:30 UTC slot. Recipes are a separate content type —
-    # the blog's biweekly article cadence (2026-12-28) never applies to
-    # them; the 2026-12-28 weekly slot is retired. Kept in sync with
-    # RECIPES_SLOT_HOUR_UTC in src/lib/blog-pipeline-dispatch.ts (pinned
-    # by blog-biweekly-cadence.test.ts + recipes-daily-quota.test.ts).
-    - cron: "30 6 * * *" # Daily 06:30 UTC = 08:30 Cairo (winter) / 09:30 (summer DST) — the daily recipe pair slot
+    # RECIPES BIWEEKLY CADENCE (owner order 2026-12-28 + clarification
+    # 2026-12-31 «خفض نشر الوصفات إلى وصفة واحدة كل أسبوعين» — the approved
+    # publishing decision covers articles AND recipes alike). GitHub cron
+    # cannot express a 14-day interval, so this is the WEEKLY THURSDAY
+    # HEARTBEAT at the historical 06:30 UTC time (08:30 Cairo winter); the
+    # 14-day cadence itself lives in the publish layer (RECIPES_CADENCE_DAYS
+    # = 14 — the r0-idea/r6-publish `cadence_not_due` guards + the daily
+    # backstop), exactly like the blog's Monday heartbeat. Kept in sync
+    # with RECIPES_CADENCE_SLOT in src/lib/blog-pipeline-dispatch.ts
+    # (pinned by blog-biweekly-cadence.test.ts + recipes-daily-quota.test.ts).
+    - cron: "30 6 * * 4" # Thursday 06:30 UTC = 08:30 Cairo (winter) / 09:30 (summer DST) — the weekly heartbeat of the 14-day recipe cadence
   workflow_dispatch:
     inputs:
       queue_id:
