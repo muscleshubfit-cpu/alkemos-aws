@@ -29,7 +29,7 @@ import { getBreadcrumbSchema, getItemListSchema, jsonLd } from "@/lib/seo";
  *
  * DIET hubs explain the RULE behind the listing (dietHubCopy — real
  * value, not auto-list fluff — plan §9.1). Every hub renders the same
- * verified RecipeCard grid + honest empty state until the daily pair
+ * verified RecipeCard grid + honest empty state until the cadence pair
  * fills the family.
  *
  * SCHEMA: BreadcrumbList + ItemList (the foods-lists precedent — plain

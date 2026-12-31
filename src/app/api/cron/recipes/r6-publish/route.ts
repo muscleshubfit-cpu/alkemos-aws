@@ -10,8 +10,7 @@ import {
   markRecipeQueueFailed,
   recipesPublishEnabled,
 } from "@/lib/recipes-queue";
-import { cairoDaysBetween } from "@/lib/blog-queue";
-import { RECIPES_CADENCE_DAYS } from "@/lib/blog-pipeline-dispatch";
+import { RECIPES_CADENCE_DAYS, recipeCadenceVerdict } from "@/lib/blog-pipeline-dispatch";
 
 export const maxDuration = 60;
 
@@ -70,26 +69,31 @@ export async function GET(request: NextRequest) {
     }
 
     // Layer 2 — RECIPES BIWEEKLY CADENCE (owner clarification 2026-12-31
-    // «وصفة واحدة كل أسبوعين»): a published pair within the last 14 CAIRO
-    // days = honest skip. Measured in Cairo calendar days («جميع المواعيد
-    // بتوقيت Africa/Cairo»): a pair published on a Thursday keeps the
-    // Thursday fourteen days later eligible, never slipping a day. DB
-    // unavailable → degrades open (the recipes_one_per_day_uidx structural
-    // index below still guards the same-day race).
-    const cadenceAnchor = await lastPublishedPairPublishedAt();
-    if (cadenceAnchor.ok && cadenceAnchor.at) {
-      const daysSince = cairoDaysBetween(new Date(cadenceAnchor.at), new Date());
-      if (daysSince < RECIPES_CADENCE_DAYS) {
-        return NextResponse.json({
-          ok: true,
-          step: "r6",
-          queueId,
-          skipped: true,
-          reason: "cadence_not_due",
-          daysSinceLastPair: daysSince,
-          cadenceDays: RECIPES_CADENCE_DAYS,
-        });
-      }
+    // «وصفة واحدة كل أسبوعين»): the single pure decision
+    // (recipeCadenceVerdict), measured in Cairo calendar days
+    // («جميع المواعيد بتوقيت Africa/Cairo»). not_due = honest skip;
+    // UNVERIFIED (the anchor could not be read) = FAIL-CLOSED 503 — the
+    // pair is NOT published and the row stays `gates_passed` for the next
+    // RESUME (owner review 2026-12-31: the old «degrades open» could
+    // publish with no cadence check; the recipes_one_per_day_uidx index
+    // only guards the same-day race, not the 14-day window).
+    const cadence = recipeCadenceVerdict(await lastPublishedPairPublishedAt(), new Date());
+    if (cadence.verdict === "unverified") {
+      return NextResponse.json(
+        { ok: false, step: "r6", queueId, skipped: true, reason: "cadence_unverified", cadenceDays: RECIPES_CADENCE_DAYS },
+        { status: 503 },
+      );
+    }
+    if (cadence.verdict === "not_due") {
+      return NextResponse.json({
+        ok: true,
+        step: "r6",
+        queueId,
+        skipped: true,
+        reason: "cadence_not_due",
+        daysSinceLastPair: cadence.daysSince,
+        cadenceDays: RECIPES_CADENCE_DAYS,
+      });
     }
 
     // Layer 3 — the structural guard: the unique partial index

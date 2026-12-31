@@ -1,5 +1,6 @@
 /**
- * RECIPES-PIPELINE — the generation logic of the daily recipe pair
+ * RECIPES-PIPELINE — the generation logic of the recipe pair (one pair
+ * every 14 days — RECIPES_CADENCE_DAYS, owner decision 2026-12-31)
  * (HEALTHY-RECIPES-PLATFORM plan §6 — R0 idea / R1 structure / R3 authoring).
  *
  * LAWS:

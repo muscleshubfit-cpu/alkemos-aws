@@ -11,13 +11,12 @@ import {
   lastPublishedPairPublishedAt,
   consecutiveRecipeFailureDays,
 } from "@/lib/recipes-queue";
-import { cairoDaysBetween } from "@/lib/blog-queue";
-import { RECIPES_CADENCE_DAYS } from "@/lib/blog-pipeline-dispatch";
+import { RECIPES_CADENCE_DAYS, recipeCadenceVerdict } from "@/lib/blog-pipeline-dispatch";
 
 export const maxDuration = 60;
 
 /**
- * RECIPES PIPELINE · R0 — the daily idea (HEALTHY-RECIPES-PLATFORM plan
+ * RECIPES PIPELINE · R0 — the cycle's idea, one pair every 14 days (HEALTHY-RECIPES-PLATFORM plan
  * §6.2). One queue row per day carrying the sealed idea (the sharedBrief
  * equivalent: themeAr/En + cuisine + goal + mealType + brief).
  *
@@ -57,25 +56,30 @@ export async function GET(request: NextRequest) {
     }
 
     // GUARD — RECIPES BIWEEKLY CADENCE (owner clarification 2026-12-31
-    // «وصفة واحدة كل أسبوعين»): a published pair within the last 14
-    // CAIRO days = honest skip, BEFORE any idea generation burns AI. The
-    // RESUME path above stays untouched (an open row is the current
-    // cycle's row — its r6-publish guard enforces the same 14-day law at
-    // publish time). DB unavailable → degrades open (the r6 guard still
-    // enforces it).
-    const cadenceAnchor = await lastPublishedPairPublishedAt();
-    if (cadenceAnchor.ok && cadenceAnchor.at) {
-      const daysSince = cairoDaysBetween(new Date(cadenceAnchor.at), new Date());
-      if (daysSince < RECIPES_CADENCE_DAYS) {
-        return NextResponse.json({
-          ok: true,
-          step: "r0",
-          skipped: true,
-          reason: "cadence_not_due",
-          daysSinceLastPair: daysSince,
-          cadenceDays: RECIPES_CADENCE_DAYS,
-        });
-      }
+    // «وصفة واحدة كل أسبوعين»): the single pure decision
+    // (recipeCadenceVerdict) — not_due = honest skip BEFORE any idea
+    // generation burns AI; UNVERIFIED (the anchor could not be read) =
+    // FAIL-CLOSED 503 (owner review 2026-12-31: the old «degrades open»
+    // let a DB hiccup open a cycle with no cadence check at all — the
+    // runner retries, nothing is created). The RESUME path above stays
+    // ahead of this guard (an open row is a cycle already opened when
+    // due; its r6-publish guard re-checks the cadence at publish time).
+    const cadence = recipeCadenceVerdict(await lastPublishedPairPublishedAt(), new Date());
+    if (cadence.verdict === "unverified") {
+      return NextResponse.json(
+        { ok: false, step: "r0", skipped: true, reason: "cadence_unverified", cadenceDays: RECIPES_CADENCE_DAYS },
+        { status: 503 },
+      );
+    }
+    if (cadence.verdict === "not_due") {
+      return NextResponse.json({
+        ok: true,
+        step: "r0",
+        skipped: true,
+        reason: "cadence_not_due",
+        daysSinceLastPair: cadence.daysSince,
+        cadenceDays: RECIPES_CADENCE_DAYS,
+      });
     }
 
     // BREAKER — 3 consecutive failed days trip the circuit.

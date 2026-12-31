@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import {
+  RECIPES_CADENCE_DAYS,
+  recipeCadenceVerdict,
+} from "@/lib/blog-pipeline-dispatch";
 
 /**
  * RECIPES BIWEEKLY CADENCE — the «وصفة واحدة كل أسبوعين» canary (owner
@@ -44,19 +48,73 @@ describe("layer 0 — the structural guard (unique partial index)", () => {
   });
 });
 
+describe("the pure cadence decision — recipeCadenceVerdict (owner review 2026-12-31)", () => {
+  const now = new Date("2027-01-12T00:20:00Z"); // Tuesday 00:20 UTC backstop fire
+
+  it("UNREADABLE anchor (ok:false) → unverified — NEVER due (fail-closed, no publish)", () => {
+    expect(recipeCadenceVerdict({ ok: false }, now)).toEqual({ verdict: "unverified" });
+  });
+
+  it("never published (ok:true, at:null) → due (the bootstrap case)", () => {
+    expect(recipeCadenceVerdict({ ok: true, at: null }, now)).toEqual({ verdict: "due", daysSince: null });
+  });
+
+  it("a pair 13 Cairo days old → not_due; 14 Cairo days old → due (the 14-day law)", () => {
+    const last = new Date("2026-12-28T17:03:52Z"); // the measured last pair (19:03 Cairo)
+    // 23:00 Cairo on Jan 10 = 13 Cairo days since Dec 28 → not_due
+    expect(recipeCadenceVerdict({ ok: true, at: last.toISOString() }, new Date("2027-01-10T21:00:00Z")).verdict).toBe("not_due");
+    // 00:20 Cairo on Jan 11 (the backstop's first fire inside day 14) → due
+    expect(recipeCadenceVerdict({ ok: true, at: last.toISOString() }, new Date("2027-01-10T22:20:00Z")).verdict).toBe("due");
+  });
+
+  it("the window is measured in CAIRO days (22:00Z in winter is the next Cairo day)", () => {
+    const last = new Date("2027-01-10T12:00:00Z").toISOString(); // 14:00 Cairo Jan 10
+    // 23:00Z Jan 23 = 01:00 Cairo Jan 24 → 14 Cairo days → due …
+    expect(recipeCadenceVerdict({ ok: true, at: last }, new Date("2027-01-23T23:00:00Z")).verdict).toBe("due");
+    // … while 21:00Z Jan 23 (23:00 Cairo Jan 23) is still 13 Cairo days → not_due
+    expect(recipeCadenceVerdict({ ok: true, at: last }, new Date("2027-01-23T21:00:00Z")).verdict).toBe("not_due");
+  });
+
+  it("the default window is the single constant RECIPES_CADENCE_DAYS = 14", () => {
+    expect(RECIPES_CADENCE_DAYS).toBe(14);
+    const last = new Date("2026-12-28T17:03:52Z");
+    expect(recipeCadenceVerdict({ ok: true, at: last.toISOString() }, new Date("2027-01-11T00:20:00Z")).verdict).toBe("due");
+  });
+});
+
 describe("layer 1 — the route biweekly-cadence checks (R0 create-guard + R6 publish-guard)", () => {
   it("R0 skips idea generation when a pair published within the last 14 Cairo days", () => {
     expect(R0).toContain("lastPublishedPairPublishedAt");
+    expect(R0).toContain("recipeCadenceVerdict(");
     expect(R0).toContain("cadence_not_due");
     expect(R0).not.toContain("weekly_cadence_not_due");
-    expect(R0).toContain("cairoDaysBetween");
+  });
+
+  it("R0 FAILS CLOSED when the cadence anchor cannot be read (503 cadence_unverified, nothing created)", () => {
+    expect(R0).toContain('reason: "cadence_unverified"');
+    expect(R0).toContain("{ status: 503 }");
+    // The retired «degrades open» pattern must never come back: the
+    // guard decided only when `ok && at`, so an unreadable anchor fell
+    // through to CREATE.
+    expect(R0).not.toMatch(/cadenceAnchor\.ok\s*&&\s*cadenceAnchor\.at/);
+    // The RESUME path stays AHEAD of the guard (an open cycle resumes).
+    expect(R0.indexOf("findResumableRecipeRow()")).toBeLessThan(R0.indexOf("recipeCadenceVerdict("));
   });
 
   it("R6 skips publishing when a pair published within the last 14 Cairo days", () => {
     expect(R6).toContain("lastPublishedPairPublishedAt");
+    expect(R6).toContain("recipeCadenceVerdict(");
     expect(R6).toContain("cadence_not_due");
     expect(R6).not.toContain("weekly_cadence_not_due");
     expect(R6).toContain("RECIPES_CADENCE_DAYS");
+  });
+
+  it("R6 FAILS CLOSED when the cadence anchor cannot be read (503 cadence_unverified, nothing published)", () => {
+    expect(R6).toContain('reason: "cadence_unverified"');
+    expect(R6).toContain("{ status: 503 }");
+    expect(R6).not.toMatch(/cadenceAnchor\.ok\s*&&\s*cadenceAnchor\.at/);
+    // The guard sits BEFORE the atomic publish RPC.
+    expect(R6.indexOf("recipeCadenceVerdict(")).toBeLessThan(R6.indexOf('rpc("publish_recipe_pair"'));
   });
 
   it("the queue lib implements the cadence anchor (the shared source)", () => {
@@ -91,6 +149,10 @@ describe("layer 3 — the backstop follows the 14-day cadence", () => {
     expect(DISPATCH).toContain("RECIPES_CADENCE_DAYS");
     expect(DISPATCH).toContain("recipes-biweekly");
     expect(DISPATCH).not.toContain("recipes-weekly");
+  });
+
+  it("an unreadable anchor is a CONSERVATIVE SKIP for the backstop (never a blind dispatch)", () => {
+    expect(DISPATCH).toContain("postsCountUnknown: !pair.ok");
   });
 });
 

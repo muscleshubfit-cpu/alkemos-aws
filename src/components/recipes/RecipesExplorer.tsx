@@ -33,7 +33,7 @@ import {
  *
  * An ASYNC server component: the published pairs come from the
  * ISR-cached Supabase query (recipes-server.listRecipeSummaries) —
- * the corpus is one pair/day so the in-memory filter is exact and
+ * the corpus grows one pair per 14-day cadence so the in-memory filter is exact and
  * cheap. The empty state is honest: until the first publish the page
  * says so in plain words (never fake placeholder cards).
  */

@@ -1748,7 +1748,7 @@ export const AI_FUNCTION_REGISTRY: Record<string, AIFunctionSpec> = {
     doc: {
       since: "HEALTHY-RECIPES-PLATFORM P3 (2026-11-10)",
       rationale:
-        "Daily recipe concept choice (theme + cuisine + goal + meal) inside the closed taxonomy. Light JSON (~300 tokens).",
+        "Recipe concept choice for the 14-day cadence pair (theme + cuisine + goal + meal) inside the closed taxonomy. Light JSON (~300 tokens).",
       evidence: "plan §6.1 table row 1 — rides the standard rotated ladder like blog:topics.",
     },
   },

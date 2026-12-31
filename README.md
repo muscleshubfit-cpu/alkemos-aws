@@ -1260,7 +1260,7 @@ model:
   that tries to override the system instructions, the output contract, or
   the safety gates — the deterministic validators stay the hard
   enforcement either way (P2-4 of the generation-engines audit).
-- **The daily recipes pipeline verifies its images by DISH FAMILY, not by
+- **The recipes pipeline (one pair every 14 days) verifies its images by DISH FAMILY, not by
   meal slot** — the recipe pair's cover image is searched and matched
   against a family keyword derived from the dish's own bilingual theme
   (`src/lib/recipes-images.ts`: soup/salad/curry/… via a fixed

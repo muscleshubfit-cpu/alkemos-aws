@@ -292,3 +292,41 @@ export async function dispatchBlogPipeline(opts: {
  */
 export const RECIPES_CADENCE_SLOT: CadenceSlot = { day: 3, hourUTC: 6 };
 export const RECIPES_CADENCE_DAYS = 14;
+
+/** The cadence anchor as the queue layer reports it: ok:true + at = the
+ *  latest published pair's instant (null = never published) · ok:false =
+ *  the DB could not answer. */
+export type CadenceAnchor = { ok: true; at: string | null } | { ok: false };
+
+export type RecipeCadenceVerdict =
+  /** A published pair inside the window → create/publish refused. */
+  | { verdict: "not_due"; daysSince: number }
+  /** Never published, or the window elapsed → create/publish allowed. */
+  | { verdict: "due"; daysSince: number | null }
+  /** The anchor could NOT be read → create/publish refused (FAIL-CLOSED). */
+  | { verdict: "unverified" };
+
+/**
+ * RECIPES BIWEEKLY CADENCE — the single cadence decision (pure; injected
+ * clock; unit-tested). Owner review 2026-12-31: the guards used to skip
+ * themselves when the anchor read failed («degrades open»), which let a
+ * DB hiccup create or publish a pair with NO cadence check at all. The
+ * law now: an unreadable anchor is `unverified`, and r0-idea (CREATE) and
+ * r6-publish (PUBLISH) both refuse — an honest 503 `cadence_unverified`
+ * the runner retries, never a publish. The RESUME path in r0 stays ahead
+ * of this decision (an open row is a cycle already opened when due); the
+ * daily backstop already treats an unreadable anchor as a conservative
+ * skip (postsCountUnknown).
+ */
+export function recipeCadenceVerdict(
+  anchor: CadenceAnchor,
+  now: Date,
+  cadenceDays: number = RECIPES_CADENCE_DAYS,
+): RecipeCadenceVerdict {
+  if (!anchor.ok) return { verdict: "unverified" };
+  if (anchor.at === null) return { verdict: "due", daysSince: null };
+  const daysSince = cairoDaysBetween(new Date(anchor.at), now);
+  return daysSince < cadenceDays
+    ? { verdict: "not_due", daysSince }
+    : { verdict: "due", daysSince };
+}

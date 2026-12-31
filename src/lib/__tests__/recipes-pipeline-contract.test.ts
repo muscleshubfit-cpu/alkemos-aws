@@ -158,7 +158,7 @@ describe("3) the runner pair exists and carries the repair contract", () => {
     }
   });
 
-  it("later stages stop gracefully on an honest skip (daily quota / breaker / kill switch)", () => {
+  it("later stages stop gracefully on an honest skip (cadence not due / breaker / kill switch)", () => {
     // RECIPES_SKIPPED=1 must gate every post-R0 stage.
     const gated = WORKFLOW.match(/if: env\.RECIPES_SKIPPED != '1'/g) ?? [];
     expect(gated.length).toBe(7);

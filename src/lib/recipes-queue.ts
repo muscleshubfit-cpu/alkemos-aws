@@ -204,10 +204,11 @@ export async function findResumableRecipeRow(): Promise<RecipeQueueItem | null> 
  * RECIPES BIWEEKLY CADENCE (owner clarification 2026-12-31 «وصفة واحدة
  * كل أسبوعين»): the published_at of the LATEST published pair — the
  * cadence anchor of the layer-2 guard.
- * Same honest-degradation union as the blog cadence anchor:
+ * The union recipeCadenceVerdict (blog-pipeline-dispatch.ts) decides on:
  *   - ok:true + at:null → never published → DUE (create/publish allowed)
  *   - ok:true + at:<instant> → due iff ≥14 Cairo days elapsed
- *   - ok:false → DB unavailable (guards degrade open, backstop skips)
+ *   - ok:false → DB unavailable → UNVERIFIED: r0/r6 refuse FAIL-CLOSED
+ *     (owner review 2026-12-31) and the backstop skips conservatively
  */
 export async function lastPublishedPairPublishedAt(): Promise<
   { ok: true; at: string | null } | { ok: false }

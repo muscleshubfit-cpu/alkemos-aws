@@ -345,7 +345,7 @@ const listRecipeCardsCached = unstable_cache(
 );
 
 /** Published cards with the URL-state filters applied (in memory — the
- *  corpus is one pair/day; the listPublishedPostsByCategory precedent). */
+ *  corpus grows by one pair per 14-day cadence; the listPublishedPostsByCategory precedent). */
 export async function listRecipeSummaries(
   lang: RecipeLanguage,
   filters: RecipeListFilters = {},

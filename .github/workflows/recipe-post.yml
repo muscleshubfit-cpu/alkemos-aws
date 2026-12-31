@@ -39,7 +39,7 @@ on:
     # = 14 — the r0-idea/r6-publish `cadence_not_due` guards + the daily
     # backstop), exactly like the blog's Monday heartbeat. Kept in sync
     # with RECIPES_CADENCE_SLOT in src/lib/blog-pipeline-dispatch.ts
-    # (pinned by blog-biweekly-cadence.test.ts + recipes-daily-quota.test.ts).
+    # (pinned by blog-biweekly-cadence.test.ts + recipes-biweekly-cadence.test.ts).
     - cron: "30 6 * * 4" # Thursday 06:30 UTC = 08:30 Cairo (winter) / 09:30 (summer DST) — the weekly heartbeat of the 14-day recipe cadence
   workflow_dispatch:
     inputs:
@@ -188,7 +188,7 @@ jobs:
         run: |
           echo "=== recipes pipeline run summary ==="
           echo "QUEUE_ID processed: ${QUEUE_ID:-<none>}"
-          echo "Honest skip this run: ${RECIPES_SKIPPED:-0} (1 = daily quota/circuit-breaker/kill-switch — nothing to do)"
+          echo "Honest skip this run: ${RECIPES_SKIPPED:-0} (1 = cadence not due/circuit-breaker/kill-switch — nothing to do)"
           echo "Kill switch (RECIPES_PUBLISH_ENABLED): ${RECIPES_PUBLISH_ENABLED:-true}"
           echo "Repair-loop cycles this run: ${REPAIRS_USED:-0}"
           echo "Full logs above — green ✓ = one pair published (AR + EN together) or an honest skip, red ❌ = copy last lines and report."
