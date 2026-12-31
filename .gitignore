@@ -190,6 +190,8 @@ scripts/live-verify/**/__pycache__/
 #   /scripts/* blanket trap as repro/ — exception added in the same frame.
 !/scripts/seo-recovery/
 !/scripts/geo/
+#   scripts/cf/ → the edge 404-body Worker operator (deploy/status/verify/rollback of deploy/cloudflare/not-found-body.worker.js — SEO-GEO-FINAL-CLOSURE-5 2026-12-31; hit the same /scripts/* blanket trap as geo/ — the first push batch went red on the file-reading canary; exception added in the fixup frame)
+!/scripts/cf/
 !/scripts/external-mirror/
 !/scripts/gdrive/
 !/scripts/vercel/

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import worker, {
   PASS_HEADER,
@@ -242,6 +243,12 @@ describe("EDGE 404 BODY WORKER · pure helpers", () => {
 });
 
 describe("EDGE 404 BODY WORKER · deploy surface (scripts/cf/deploy-not-found-body-worker.sh)", () => {
+  it("the operator script is git-TRACKED — the repo's /scripts/* blanket-ignore trap (a file present on disk but absent from the commit) is caught locally, not in CI", () => {
+    const rel = "scripts/cf/deploy-not-found-body-worker.sh";
+    expect(() => execFileSync("git", ["ls-files", "--error-unmatch", rel], { stdio: "pipe" })).not.toThrow();
+    expect(readFileSync(resolve(process.cwd(), ".gitignore"), "utf8")).toContain("!/scripts/cf/");
+  });
+
   const script = readFileSync(
     resolve(__dirname, "../../../scripts/cf/deploy-not-found-body-worker.sh"),
     "utf8",
