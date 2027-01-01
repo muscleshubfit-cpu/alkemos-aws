@@ -38,8 +38,8 @@ export function RecipeAddActions({
           aria-expanded={adding === "diary"}
           title={
             isAr
-              ? "سجّل حصة من هذه الوصفة في يوميتك هنا — دون مغادرة الصفحة"
-              : "Log a serving of this recipe to your diary right here — without leaving the page"
+              ? "سجّل حصة من هذه الوصفة في يوميتك هنا دون مغادرة الصفحة"
+              : "Log a serving of this recipe to your diary right here without leaving the page"
           }
           className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
         >
@@ -52,8 +52,8 @@ export function RecipeAddActions({
           aria-expanded={adding === "meal"}
           title={
             isAr
-              ? "أضِف حصة من هذه الوصفة إلى بناء الوجبة هنا — دون مغادرة الصفحة"
-              : "Add a serving of this recipe to your meal build right here — without leaving the page"
+              ? "أضِف حصة من هذه الوصفة إلى بناء الوجبة هنا دون مغادرة الصفحة"
+              : "Add a serving of this recipe to your meal build right here without leaving the page"
           }
           className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
         >

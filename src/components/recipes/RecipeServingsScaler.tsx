@@ -206,8 +206,8 @@ export function RecipeServingsScaler({
       </div>
       <p className="mt-2 text-xs text-[var(--muted-foreground)]">
         {isAr
-          ? "القيم المحسوبة من بيانات المكونات أعلاه — تقريبًا لأقرب 0.1 جم."
-          : "Computed from the ingredient data above — rounded to the nearest 0.1 g."}
+          ? "القيم المحسوبة من بيانات المكونات أعلاه، بتقريب لأقرب 0.1 جم."
+          : "Computed from the ingredient data above, rounded to the nearest 0.1 g."}
       </p>
       {baseServings !== servings ? (
         <p className="mt-1 text-xs text-[var(--muted-foreground)] print:hidden">

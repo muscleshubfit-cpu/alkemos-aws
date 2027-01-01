@@ -185,8 +185,8 @@ export function RecipeCard({
             disabled={loadingMode !== null}
             title={
               isAr
-                ? "سجّل حصة من هذه الوصفة في يوميتك هنا — دون مغادرة القائمة"
-                : "Log a serving of this recipe to your diary right here — without leaving the list"
+                ? "سجّل حصة من هذه الوصفة في يوميتك هنا دون مغادرة القائمة"
+                : "Log a serving of this recipe to your diary right here without leaving the list"
             }
             className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)] disabled:opacity-60"
           >
@@ -204,8 +204,8 @@ export function RecipeCard({
             disabled={loadingMode !== null}
             title={
               isAr
-                ? "أضِف حصة من هذه الوصفة إلى بناء الوجبة هنا — دون مغادرة القائمة"
-                : "Add a serving of this recipe to your meal build right here — without leaving the list"
+                ? "أضِف حصة من هذه الوصفة إلى بناء الوجبة هنا دون مغادرة القائمة"
+                : "Add a serving of this recipe to your meal build right here without leaving the list"
             }
             className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)] disabled:opacity-60"
           >

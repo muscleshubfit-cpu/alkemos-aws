@@ -13,9 +13,10 @@ import { Resources } from "@/components/hub-head-resources";
 export const metadata: Metadata = {
   title: "Healthy Recipes | Alkemos",
   // SEO-DESC-BUDGET (2026-12-08 GEO/AEO audit): trimmed 202 → 156
-  // chars — every filter axis and the daily-cadence fact preserved.
+  // chars — every filter axis preserved; the daily-cadence claim was
+  // removed 2027-01-01 (approved publishing policy 2026-12-28 is biweekly).
   description:
-    "Healthy recipes with gram-weighted ingredients and per-serving nutrition — filter by cuisine, diet, goal, meal, calories, or protein. A new recipe every day.",
+    "Healthy recipes with gram-weighted ingredients and per-serving nutrition — filter by cuisine, diet, goal, meal, calories, or protein.",
   keywords: [
     "healthy recipes",
     "high protein recipes",

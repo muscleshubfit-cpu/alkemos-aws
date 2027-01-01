@@ -12886,3 +12886,19 @@ Stage Summary:
 - خط أساس GEO المعلن «12/36» لم يكن قياسًا كاملًا ولن يُعتمد؛ إعادة القياس بالمسبار المُصلَح تُسجل بمدخلها عند اكتمال 36/36 فعلية.
 - Push status: pushed — كوميت المهمة 8068d09 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
+
+<!-- rotated 2027-01-01 by scripts/worklog_rotate.py (Phase 288, ARCH-REMEDIATION): 1 entries moved verbatim from worklog.md -->
+---
+Task ID: TOOLS-REDIRECT-LOOP-EDGE-PURGE-2026-12-28
+Agent: Main (Z User)
+Task: متابعة إصلاح حلقة /tools: تطهير كاش حافة Cloudflare للروابط الأربعة المتأثرة (نمط سير التطهير القائم).
+
+Work Log:
+- (القياس بعد النشر) الإنتاج = 464559e (build-info) والأصل يعيد 200 لـ/tools باستعلام كاسر للكاش — لكن الحافة ما زالت تخدم 301 → /tools المخزّن (cf-cache-status HIT · age 1277ث لـ/tools و3527ث لـ/TOOLS) لأن قاعدة alkemos-public-html-cache بحافة 43200ث تتغلب على max-age=300 — الحلقة ظاهرة للزائر حتى يُبطَل الكاش.
+- (القناة) سير dispatch-only جديد cf-tools-redirect-loop-purge.yml بنمط cf-recipes-cache-purge: probe قراءة-فقط ثم apply بطلب purge_cache واحد لأربعة روابط فقط (/tools · /ar/tools · /TOOLS · /ar/TOOLS) وتحقق بعدي عبر الحافة (200 بلا location للأولين · 404 للأخيرين) — لا قواعد تُمس والتوكن لا يغادر الأصل (SSH + /srv/alkemos/shared/.env).
+- (التوثيق) سطر السير بdocs/CI_GATES.md (بوابة ci-gates-coverage) — بوابات التوثيق خضراء.
+
+Stage Summary:
+- الإصلاح على الأصل مثبت؛ إبطال الحافة يُنفذ بسير التطهير ويُتحقق منه حيًا (يُسجل بالمدخل الموافق).
+- Push status: pushed — كوميت المهمة 5e3f9f7 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
+

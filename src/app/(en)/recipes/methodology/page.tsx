@@ -114,7 +114,7 @@ export default function RecipesMethodologyPage() {
         </nav>
 
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-          Recipe nutrition methodology — sources, calculation, and licensing
+          Recipe nutrition methodology: sources, calculation, and licensing
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--muted-foreground)]">
           Every Alkemos recipe is built from ingredients weighed in grams, with per-serving

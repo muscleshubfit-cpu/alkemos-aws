@@ -120,8 +120,8 @@ export async function RecipesExplorer({
           </h1>
           <p className="mx-auto mt-3 max-w-lg text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "وصفات صحية بمكونات موزونة بالجرام وقيم غذائية واضحة لكل حصة — صفِّها حسب مطبخك ونظامك الغذائي وهدفك ووقتك المتاح."
-              : "Healthy recipes with ingredients weighed in grams and clear per-serving nutrition — filter by cuisine, diet, goal, and the time you have."}
+              ? "وصفات صحية بمكونات موزونة بالجرام وقيم غذائية واضحة لكل حصة. صفِّها حسب مطبخك ونظامك الغذائي وهدفك ووقتك المتاح."
+              : "Healthy recipes with ingredients weighed in grams and clear per-serving nutrition. Filter by cuisine, diet, goal, and the time you have."}
           </p>
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)] opacity-80">
             {total.toLocaleString("en-US")}{" "}
@@ -222,8 +222,8 @@ export async function RecipesExplorer({
                   ? "جرّب تغيير الفلاتر أو إزالتها"
                   : "Try adjusting or removing the filters"
                 : isAr
-                  ? "تُضاف وصفات جديدة إلى المكتبة باستمرار — عُد قريبًا لتصفح الجديد."
-                  : "New recipes join the library regularly — check back soon to browse the latest."}
+                  ? "تُضاف وصفات جديدة إلى المكتبة بانتظام. عُد قريبًا لتصفح الجديد."
+                  : "New recipes join the library regularly. Check back soon to browse the latest."}
             </p>
             {hasFilters && (
               <Link
@@ -263,8 +263,8 @@ export async function RecipesExplorer({
             className="text-[var(--muted-foreground)] underline underline-offset-4 transition-opacity hover:opacity-80"
           >
             {isAr
-              ? "منهجية القيم الغذائية — المصادر وطريقة الحساب وحقوق الصور"
-              : "Nutrition methodology — sources, calculation, and image licenses"}
+              ? "منهجية القيم الغذائية: المصادر وطريقة الحساب وحقوق الصور"
+              : "Nutrition methodology: sources, calculation, and image licenses"}
           </Link>
         </div>
       </main>

@@ -116,7 +116,7 @@ export default function RecipesMethodologyPageAr() {
         </nav>
 
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-          منهجية القيم الغذائية — المصادر والحساب وحقوق الصور
+          منهجية القيم الغذائية: المصادر والحساب وحقوق الصور
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--muted-foreground)]">
           كل وصفة على Alkemos مبنية على مكونات موزونة بالجرام وقيم غذائية لكل حصة من

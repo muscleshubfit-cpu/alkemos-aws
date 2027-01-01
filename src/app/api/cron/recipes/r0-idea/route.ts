@@ -182,8 +182,8 @@ async function notifyBreakerTripped(streak: number, admin: NonNullable<typeof su
   try {
     await admin.from("admin_notifications").insert({
       type: "recipes_circuit_breaker",
-      title: "توقف نشر الوصفات اليومي ⚠️",
-      body: `قاطع الدارة: ${streak} أيام فشل متتالية في خط إنتاج الوصفات — النشر اليومي موقوف حتى الفحص. راجع لوحة /admin/recipes.`,
+      title: "توقف نشر الوصفات المجدول ⚠️",
+      body: `قاطع الدارة: ${streak} أيام فشل متتالية في خط إنتاج الوصفات، فالنشر المجدول موقوف حتى الفحص. راجع لوحة /admin/recipes.`,
       link: "/admin/recipes",
       target_role: "admin",
       payload: { streak, component: "recipes-pipeline" },

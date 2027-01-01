@@ -177,8 +177,8 @@ export async function RecipeDetailView({
             </div>
             <figcaption className="bg-[var(--tint)] px-4 py-2 text-xs text-[var(--muted-foreground)] print:hidden">
               {isAr
-                ? "تقديم الوصفة كما هي مصممة — عدّل عدد الحصص من الأعلى لتتناسب مع حاجتك."
-                : "The recipe as designed — scale the servings above to fit your needs."}
+                ? "القيم أعلاه لتقديم الوصفة كما هي مصممة. عدّل عدد الحصص من الأعلى لتتناسب مع حاجتك."
+                : "Values are for the recipe as designed. Scale the servings above to fit your needs."}
             </figcaption>
           </figure>
         ) : null}
@@ -216,8 +216,8 @@ export async function RecipeDetailView({
                 <span className="font-semibold">
                   {" — "}
                   {isAr
-                    ? "بيانات جزئية (ليست كل المكونات تحمل هذا العنصر بالمرجع) — القيمة مبدئية لا إجمالية."
-                    : "partial data (not every ingredient carries this nutrient in the reference) — an indicative value, not a total."}
+                    ? "بيانات جزئية (ليست كل المكونات تحمل هذا العنصر بالمرجع)، فالقيمة مبدئية لا إجمالية."
+                    : "partial data (not every ingredient carries this nutrient in the reference), so the value is indicative, not a total."}
                 </span>
               )}
               {detail.satFatCoverage !== "partial" && detail.sodiumCoverage !== "partial" && (

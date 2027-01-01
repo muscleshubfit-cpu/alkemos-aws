@@ -13,7 +13,7 @@ export async function GET(): Promise<Response> {
     title: "وصفات Alkemos الصحية",
     link: `${RECIPES_RSS_SITE_URL}/ar/recipes`,
     description:
-      "وصفات صحية بمكونات موزونة بالجرام وقيم غذائية لكل حصة من مراجع موثوقة — وصفة جديدة كل يوم.",
+      "وصفات صحية بمكونات موزونة بالجرام وقيم غذائية لكل حصة من مراجع موثوقة.",
     language: "ar",
     selfUrl: `${RECIPES_RSS_SITE_URL}/ar/recipes/rss.xml`,
   });
