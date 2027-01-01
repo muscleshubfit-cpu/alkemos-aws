@@ -51,8 +51,8 @@ export function BlogMembershipCard({ lang }: { lang: "en" | "ar" }) {
  </h3>
  <p className="mx-auto mt-2 max-w-md text-sm font-normal text-[var(--muted-foreground)]">
  {isAr
- ? "خطة مخصصة من مدرب — تغذية + تمارين + متابعة أسبوعية — ضمن عضوية تدريب أونلاين شهرية مرنة تبدأ متى شئت."
- : "A personalized plan from a coach — nutrition + training + weekly tracking — as a flexible monthly coaching membership."}
+ ? "خطة مخصصة من مدرب: تغذية وتمارين ومتابعة أسبوعية، ضمن عضوية تدريب أونلاين شهرية مرنة تبدأ متى شئت."
+ : "A personalized plan from a coach: nutrition, training and weekly tracking, as part of a flexible monthly coaching membership."}
  </p>
  <a
  href={isAr ? "/ar/coaching" : "/coaching"}
@@ -72,8 +72,8 @@ export function BlogMembershipCard({ lang }: { lang: "en" | "ar" }) {
  </h3>
  <p className="mx-auto mt-2 max-w-md text-sm font-normal text-[var(--muted-foreground)]">
  {isAr
- ? "EVO ذكاء اصطناعي، خطط تغذية وتمارين مخصصة، ومتابعة أسبوعية — كله في مكان واحد."
- : "EVO AI coach, personalized nutrition + workout plans, weekly tracking — all in one place."}
+ ? "EVO مدرب ذكاء اصطناعي: خطط تغذية وتمارين مخصصة ومتابعة أسبوعية، كلها في مكان واحد."
+ : "EVO AI coach with personalized nutrition and workout plans and weekly tracking, all in one place."}
  </p>
  </div>
 
@@ -133,12 +133,12 @@ export function BlogMembershipCard({ lang }: { lang: "en" | "ar" }) {
  <Gift className="h-6 w-6" />
  </span>
  <h3 className="mt-4 text-xl font-semibold tracking-tight md:text-2xl">
- {isAr ? "حوّل تأثيرك إلى دخل مع برنامج الأفلييت (الشركاء)" : "Turn Your Influence Into Income — Affiliate Program"}
+ {isAr ? "حوّل تأثيرك إلى دخل مع برنامج الأفلييت (الشركاء)" : "Turn Your Influence Into Income with the Affiliate Program"}
  </h3>
  <p className="mx-auto mt-2 max-w-md text-sm font-normal text-[var(--muted-foreground)]">
  {isAr
  ? "شارك Alkemos مع جمهورك واكسب 20% عمولة من كل اشتراك مؤهل، مع تتبع بالكوكيز لمدة 30 يومًا."
- : "Share Alkemos with your audience and earn 20% commission on every eligible subscription. 30-day cookie."}
+ : "Share Alkemos with your audience and earn 20% commission on every eligible subscription, tracked with a 30-day cookie."}
  </p>
  <a
  href={isAr ? "/ar/affiliate" : "/affiliate"}

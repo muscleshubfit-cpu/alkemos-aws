@@ -207,7 +207,7 @@ export default async function AuthorProfilePage({
                   className="h-auto w-full rounded-lg"
                 />
                 <figcaption className="mt-2 pb-1 text-center text-xs font-normal text-[var(--muted-foreground)]">
-                  Ahmed Zake&apos;s professional certifications — ACSM · ACE · ISSA · NASM
+                  Ahmed Zake&apos;s professional certifications: ACSM · ACE · ISSA · NASM
                 </figcaption>
               </figure>
             </>

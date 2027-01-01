@@ -272,7 +272,7 @@ export default function ArabicAuthorsIndexPage() {
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-2)]" />
               <span>
                 <strong className="font-medium text-[var(--text)]">العربية فصحى.</strong>{" "}
-                لا يظهر الإنجليزية في المحتوى العربي إلا في اسم علامة تجارية أو
+                لا تظهر الإنجليزية في المحتوى العربي إلا في اسم علامة تجارية أو
                 شرح موجز بين قوسين.
               </span>
             </li>

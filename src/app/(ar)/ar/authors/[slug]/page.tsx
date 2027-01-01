@@ -185,7 +185,7 @@ export default async function ArabicAuthorProfilePage({
                   className="h-auto w-full rounded-lg"
                 />
                 <figcaption className="mt-2 pb-1 text-center text-xs font-normal text-[var(--muted-foreground)]">
-                  شهادات أحمد زكي المهنية — ACSM · ACE · ISSA · NASM
+                  شهادات أحمد زكي المهنية: ACSM · ACE · ISSA · NASM
                 </figcaption>
               </figure>
             </>

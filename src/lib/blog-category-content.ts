@@ -66,9 +66,9 @@ export const BLOG_CATEGORY_CONTENT: Record<string, BlogCategoryContent> = {
     titleEn: "Health Articles",
     titleAr: "مقالات الصحة العامة",
     introEn:
-      "Fitness sits inside a larger health envelope: sleep, stress, blood markers, joints, and the medical realities that decide how hard you can safely train. These articles handle that boundary honestly — what training does for metabolic health, when a symptom means stop and see a professional, and how chronic conditions change exercise choices rather than cancel them. Where the evidence is genuinely contested, we say so instead of picking the louder side.",
+      "Fitness sits inside a larger health envelope: sleep, stress, blood markers, joints, and the medical realities that decide how hard you can safely train. These articles handle that boundary honestly — what training does for metabolic health, when a symptom means stop and see a professional, and how chronic conditions change exercise choices rather than cancel them. Where the evidence is contested, we say so instead of picking the louder side.",
     introAr:
-      "اللياقة تقع داخل غلاف صحي أكبر: النوم والضغط ومؤشرات الدم والمفاصل والحقائق الطبية التي تحدد كم يمكنك التدرب بأمان. تعالج هذه المقالات تلك الحدود بصدق — ما يفعله التدريب للصحة الأيضية، ومتى يعني العَرَض التوقفَ ومراجعة مختص، وكيف تغيّر الأمراض المزمنة خيارات التمرين بدل أن تلغيها. وحيثما كان الدليل مختلفًا فيه فعلًا نقول ذلك بدل أن نختار الجانب الأعلى صوتًا.",
+      "اللياقة تقع داخل غلاف صحي أكبر: النوم والضغط ومؤشرات الدم والمفاصل والحقائق الطبية التي تحدد كم يمكنك التدرب بأمان. تعالج هذه المقالات تلك الحدود بصدق — ما يفعله التدريب للصحة الأيضية، ومتى يعني العَرَض التوقفَ ومراجعة مختص، وكيف تغيّر الأمراض المزمنة خيارات التمرين بدل أن تلغيها. وحيثما كان الدليل مختلفًا فيه، نقول ذلك بدل أن نختار الجانب الأعلى صوتًا.",
   },
   recipes: {
     // SEO_GEO_AUDIT_2026-12 §P3-15: the category page rendered "Healthy
@@ -93,7 +93,7 @@ export const BLOG_CATEGORY_CONTENT: Record<string, BlogCategoryContent> = {
     titleEn: "Fitness Articles",
     titleAr: "مقالات اللياقة والتدريب",
     introEn:
-      "General fitness is the broad middle of the map: conditioning, mobility, habit design, and the practical questions that sit between sedentary and sport. These articles cover building a first routine from nothing, choosing between cardio styles when time is short, and keeping training alive through travel, exams, and ramadan schedules. The through-line is sustainability — a modest plan you keep beats a perfect plan you quit in week three.",
+      "General fitness is the broad middle of the map: conditioning, mobility, habit design, and the practical questions that sit between sedentary and sport. These articles cover building a first routine from nothing, choosing between cardio styles when time is short, and keeping training alive through travel, exams, and Ramadan schedules. The through-line is sustainability — a modest plan you keep beats a perfect plan you quit in week three.",
     introAr:
       "اللياقة العامة هي القسم الأوسع من الخريطة: الإعداد الحركي والمرونة وتصميم العادات والأسئلة العملية الواقعة بين الخمول والرياضة. تغطي هذه المقالات بناء أول روتين من الصفر، والاختيار بين أنماط الكارديو حين يقصر الوقت، وإبقاء التدريب حيًا عبر السفر والامتحانات وجداول رمضان. والخيط الناظم هو الاستدامة — خطة متواضعة تواصلها أفضل من خطة مثالية تتركها في الأسبوع الثالث.",
   },

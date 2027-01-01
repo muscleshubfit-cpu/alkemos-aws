@@ -1,0 +1,186 @@
+# WHY: BLOG-AND-AUTHORS EDITORIAL PHASE (owner order 2027-01-01 — the four
+# remaining independent editorial phases of the content-review project; this
+# channel serves phase 1, /blog/* and /authors/*). The repo-owned remediation
+# channel for the PUBLISHED BLOG PROSE, on the published-quality-repair /
+# published-quality-correction channel law (same engine, same guards):
+# dispatch-only, DRY_RUN=1 by default (plan + validation report, zero
+# writes), the service key never leaves GitHub secrets, a row that does not
+# match is refused individually, idempotent re-runs, writes touch only
+# content/reading_time/updated_at.
+#
+# WHAT: the patches file carries only measured violations of the four
+# installed skills (empty AI-tell intensifiers, EN negation lists, an AR
+# self-answered question, two AR exclamations); every patched row passed the
+# official style-audit 8-guard compare locally before the file was committed.
+#
+# Post-APPLY this workflow does what the channel law requires: the ORIGIN-side
+# 3-layer flush for EVERY patched row (Bearer CRON_SECRET — the same repo
+# secret the cron workflows use; the slug list is read from the patches file
+# itself so it can never drift) + a direct content read through the public
+# edge (the only accepted evidence the page updated — never the purge/flush
+# status alone).
+name: Published editorial repair 2027-01-01 (dispatch-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = plan + validation only (zero writes) · 0 = apply + 3-layer flush + live edge verification"
+        required: false
+        default: "1"
+      flush:
+        description: "1 (default) = run the 3-layer origin flush after APPLY · 0 = skip (edge/ISR self-heal only)"
+        required: false
+        default: "1"
+
+concurrency:
+  group: published-editorial-repair-2027-01-01
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 — pinned 2026-10-10 audit (pre-enable hardening)
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2 — pinned 2026-10-10 audit (pre-enable hardening)
+        with:
+          bun-version: 1.3.14
+
+      - name: Install dependencies (frozen bun.lock = production tree)
+        run: bun install --frozen-lockfile
+
+      - name: Published editorial repair (validated before any write)
+        run: bun scripts/blog-runner/published-editorial-repair-2027-01-01.mts
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '1' }}
+
+      # ── The 3-layer origin flush for every patched row ──────────────
+      # Runs ONLY in apply mode (dry_run=0) and only when flush=1. The slug
+      # list comes from the patches file, so a row can never be patched
+      # without being flushed. /api/* is never edge-cached, so the runner's
+      # call reaches the live origin directly.
+      - name: Flush the 3 cache layers for every patched row (origin-side)
+        if: github.event.inputs.dry_run == '0' && github.event.inputs.flush != '0'
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE: https://alkemos.com
+        run: |
+          set -euo pipefail
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::CRON_SECRET repo secret is not configured — the flush was NOT sent (the endpoint would 401)."
+            exit 1
+          fi
+          pairs="$(python3 -c 'import json
+          seen=[]
+          for p in json.load(open("scripts/blog-runner/published-editorial-repair-patches-2027-01-01.json")):
+              k=p["slug"]+":"+p["lang"]
+              if k not in seen: seen.append(k)
+          print(" ".join(seen))')"
+          for pair in $pairs; do
+            slug="${pair%%:*}"; lang="${pair##*:}"
+            echo "→ flush $slug [$lang] (Bearer via env; the value is never logged)"
+            # -f: any 4xx/5xx fails the run loudly — a failed flush must
+            # never be mistaken for a completed one.
+            curl -sS -f --max-time 30 \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "$SITE/api/cron/blog/flush-cache?slug=$slug&language=$lang" \
+              | python3 -c 'import json,sys; d=json.load(sys.stdin); print("   flushed:", d.get("ok"), "· tags:", d.get("refreshed",{}).get("invalidated",{}).get("tags"), "· edge:", d.get("refreshed",{}).get("edge"))'
+            sleep 1
+          done
+
+      # ── The only accepted evidence: the PUBLISHED PROSE itself ───────
+      # A direct content read through the public edge, prose-scoped
+      # (prose div → adsbygoogle boundary). Two fetches per page: the first
+      # warms any regeneration the flush armed; the second is the one
+      # measured. Stations cover every structural (non-mechanical) patch.
+      - name: Verify the corrected prose through the public edge
+        if: github.event.inputs.dry_run == '0'
+        env:
+          SITE: https://alkemos.com
+        run: |
+          set -euo pipefail
+          sleep 8
+          FAIL=0
+          check() {
+            p="$1"; want="$2"; notwant="$3"; keep="$4"; label="$5"
+            curl -sS --max-time 30 -o /dev/null "$SITE$p" || true   # warm fetch
+            sleep 2
+            html="$(curl -sS --max-time 30 "$SITE$p")"
+            body="$(printf '%s' "$html" | python3 -c 'import sys
+          h = sys.stdin.read()
+          i = h.find(chr(34) + "prose")
+          j = h.find("adsbygoogle", i) if i >= 0 else -1
+          print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
+            if [ -z "$body" ]; then
+              echo "  FAIL $label — prose region not found in the response"
+              FAIL=1; return
+            fi
+            if printf '%s' "$body" | grep -q "$want" \
+               && ! printf '%s' "$body" | grep -q "$notwant" \
+               && printf '%s' "$body" | grep -q "$keep"; then
+              echo "  OK   $label"
+            else
+              echo "  FAIL $label — want:「$want」 keep:「$keep」 notwant:「$notwant」"
+              FAIL=1
+            fi
+          }
+          check "/blog/12-week-progressive-overload-home-workout" \
+            "You need no gym and no barbell for this plan" \
+            "No gym, no barbells, no excuses" \
+            "progressive tension" \
+            "EN progressive-overload: negation list rewritten, body kept"
+          check "/blog/hiit-home-fat-burning-workout" \
+            "Your bodyweight moving at speed is the resistance" \
+            "No weights, no bands, no excuses" \
+            "2×2 m patch" \
+            "EN HIIT home: negation list rewritten, numbers kept"
+          check "/blog/home-muscle-building-no-equipment-guide" \
+            "Sessions run 30-45 minutes at home" \
+            "no commute, no queue" \
+            "30-45 minutes" \
+            "EN home muscle: negation list rewritten, numbers kept"
+          check "/blog/best-plant-based-protein-powder-muscle-gain-2026" \
+            "close that gap with no dairy in it" \
+            "without dairy, without breaking the bank" \
+            "whey" \
+            "EN plant protein: negation list rewritten"
+          check "/blog/4-week-beginner-muscle-building-plan" \
+            "You will need no supplements and only basic equipment" \
+            "No supplements required, no equipment beyond basics" \
+            "spelled out" \
+            "EN 4-week beginner: negation list rewritten"
+          check "/blog/best-time-to-take-creatine-guide" \
+            "the only wrong timing" \
+            "the only truly wrong" \
+            "Pre-workout remains fully acceptable" \
+            "EN creatine timing: empty «truly» removed"
+          check "/ar/blog/hiit-home-workout-guide" \
+            "الحقيقة أن معظمنا لا يحتاج" \
+            "الحقيقة؟" \
+            "خطة واضحة" \
+            "AR HIIT: self-answered question rewritten as a statement"
+          check "/ar/blog/hiit-home-workout-guide" \
+            "لاحظ الفرق في أول أسبوع." \
+            "أول أسبوع!" \
+            "جربهما الآن" \
+            "AR HIIT: closing exclamation removed"
+          check "/ar/blog/4-week-beginner-muscle-building-plan-guide" \
+            "أقل من النطاق." \
+            "أقل من النطاق!" \
+            "المجموع" \
+            "AR 4-week beginner: body exclamation removed"
+          [ "$FAIL" = "0" ] || { echo "FATAL: live content verification failed"; exit 1; }
+          echo
+          echo "REPAIR APPLIED, FLUSHED AND VERIFIED — the corrected prose is what the public edge serves"
+
+      - name: Summary
+        if: always()
+        run: echo "Published editorial repair finished — see the per-slug report above."

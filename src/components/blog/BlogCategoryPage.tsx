@@ -107,8 +107,8 @@ export function BlogCategoryPage({
         {posts.length === 0 ? (
           <div className="py-20 text-center text-base font-normal text-[var(--muted-foreground)]">
             {isAr
-              ? "لا توجد مقالات منشورة في هذا التصنيف بعد — ستظهر هنا فور نشرها."
-              : "No published articles in this category yet — they will appear here as soon as they publish."}
+              ? "لا توجد مقالات منشورة في هذا التصنيف بعد، وستظهر هنا فور نشرها."
+              : "No published articles in this category yet. They will appear here as soon as they publish."}
             <div className="mt-6">
               <Link
                 href={prefix}
