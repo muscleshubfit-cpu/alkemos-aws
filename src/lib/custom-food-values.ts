@@ -62,7 +62,7 @@ export type CustomFoodValueViolation = {
 export const CUSTOM_FOOD_FIELD_LABELS: Record<CustomFoodValueField, { ar: string; en: string }> = {
   calories: { ar: "السعرات", en: "Calories" },
   protein: { ar: "البروتين", en: "Protein" },
-  carbs: { ar: "الكارب", en: "Carbs" },
+  carbs: { ar: "الكربوهيدرات", en: "Carbs" },
   fat: { ar: "الدهون", en: "Fat" },
   fiber: { ar: "الألياف", en: "Fiber" },
 };

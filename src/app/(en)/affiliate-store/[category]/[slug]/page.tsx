@@ -196,7 +196,7 @@ export default async function AffiliateStoreProductPage({
               <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                 {product.priceUsd !== null
                   ? "Price as last served by our product data source."
-                  : "We never guess a price — open Amazon for the live one."}
+                  : "We never guess a price; open Amazon for the live one."}
               </p>
 
               {/* THE PURCHASE UNIT — the link built from ASIN + env tag at

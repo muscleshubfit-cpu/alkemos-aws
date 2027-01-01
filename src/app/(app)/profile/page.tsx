@@ -287,7 +287,7 @@ export default function ProfilePage() {
         await updateProfile({ avatar_url: url });
       }
 
-      toast.success(isAr ? "تم رفع الصورة!" : "Avatar updated!");
+      toast.success(isAr ? "تم رفع الصورة" : "Avatar updated!");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : (isAr ? "فشل رفع الصورة" : "Upload failed"));
     } finally {
@@ -548,7 +548,7 @@ export default function ProfilePage() {
                     )}
                     {refundStatus === "pending" && (
                       <p className="mt-2 inline-flex rounded-full bg-[#ff9500]/10 px-3 py-1.5 text-xs font-medium text-[#ff9500]">
-                        {isAr ? "طلب الاسترداد قيد المراجعة — هنرد عليك قريب" : "Refund request under review"}
+                        {isAr ? "طلب الاسترداد قيد المراجعة — سنرد عليك قريبًا" : "Refund request under review"}
                       </p>
                     )}
                     {refundStatus === "approved" && (

@@ -229,9 +229,9 @@ export const HOME_COPY_GROUPS: HomeCopyGroup[] = [
         labelEn: "Section paragraph",
         labelAr: "فقرة القسم",
         defaultEn:
-          "You don't just count numbers — AI builds your complete plan: a weekly workout split with its exercises and sets, or a full day of meals with quantities in grams — and EVO stays with you to answer and adjust anytime.",
+          "AI builds your complete plan from your numbers: a weekly workout split with its exercises and sets, or a full day of meals with quantities in grams — and EVO stays with you to answer and adjust anytime.",
         defaultAr:
-          "الأرقام وحدها لا تكفي — الذكاء الاصطناعي يبني لك الخطة كاملة: نظامًا تدريبيًا أسبوعيًا بتمارينه ومجموعاته، أو خطة وجبات ليوم كامل بكمياتها بالغرامات — ويبقى EVO معك للإجابة والتعديل في أي وقت.",
+          "يبني الذكاء الاصطناعي خطتك كاملة من أرقامك: نظامًا تدريبيًا أسبوعيًا بتمارينه ومجموعاته، أو خطة وجبات ليوم كامل بكمياتها بالغرامات — ويبقى EVO معك للإجابة والتعديل في أي وقت.",
       },
       {
         prop: "planAllowance",
@@ -547,11 +547,11 @@ export const HOME_FAQ_DEFAULT: { en: SiteFaqItem[]; ar: SiteFaqItem[] } = {
     },
     {
       q: "Do I need a subscription?",
-      a: "No subscription is required to enjoy the core platform. Memberships are completely optional, unlocking higher AI plan limits, unlimited EVO coaching conversations, full exports, and an ad-free experience.",
+      a: "No subscription is required to enjoy the core platform. Memberships are completely optional; they add higher AI plan limits, unlimited EVO coaching conversations, full exports, and an ad-free experience.",
     },
     {
       q: "Does Alkemos suit beginners?",
-      a: "Absolutely. Every movement is paired with clear visual form cues to help you train safely and reduce injury risk, while our structured programs start from zero-equipment home basics and progress alongside you.",
+      a: "Yes. Every movement is paired with clear visual form cues to help you train safely and reduce injury risk, while our structured programs start from zero-equipment home basics and progress alongside you.",
     },
     {
       q: "What's the difference between a membership and online coaching?",
@@ -561,7 +561,7 @@ export const HOME_FAQ_DEFAULT: { en: SiteFaqItem[]; ar: SiteFaqItem[] } = {
   ar: [
     {
       q: "هل يمكنني استخدام Alkemos مجانًا؟",
-      a: "نعم. التصفح مجاني بالكامل: التمارين والأطعمة والبرامج والأدوات تعمل مباشرة دون أي تسجيل، مع 10 رسائل يوميًا مع EVO. وتوليد خطط التغذية والتمارين ميزة لمشتركي بريميوم وأعلى بحصص شهرية. وأنشئ حسابًا مجانيًا لتحفظ خططك للأبد وتجدها على جميع أجهزتك.",
+      a: "نعم. التصفح مجاني بالكامل: التمارين والأطعمة والبرامج والأدوات تعمل مباشرة دون أي تسجيل، مع 10 رسائل يوميًا مع EVO. وتوليد خطط التغذية والتمارين ميزة لمشتركي بريميوم وأعلى بحصص شهرية. وأنشئ حسابًا مجانيًا لتحفظ خططك وتجدها على جميع أجهزتك.",
     },
     {
       q: "كيف يعمل EVO؟",
@@ -573,7 +573,7 @@ export const HOME_FAQ_DEFAULT: { en: SiteFaqItem[]; ar: SiteFaqItem[] } = {
     },
     {
       q: "هل يناسبني Alkemos إذا كنت مبتدئًا؟",
-      a: "نعم بالتأكيد. كل تمرين مصحوب بصور توضيحية وتعليمات للأداء الصحيح، لتتدرب بأمان وتقلل خطر الإصابة. والبرامج التدريبية تبدأ من مستوى المبتدئين وتمارين المنزل، ثم تتدرج معك خطوة بخطوة.",
+      a: "نعم. كل تمرين مصحوب بصور توضيحية وتعليمات للأداء الصحيح، لتتدرب بأمان وتقلل خطر الإصابة. والبرامج التدريبية تبدأ من مستوى المبتدئين وتمارين المنزل، ثم تتدرج معك خطوة بخطوة.",
     },
     {
       q: "ما الفرق بين العضوية والتدريب الأونلاين؟",

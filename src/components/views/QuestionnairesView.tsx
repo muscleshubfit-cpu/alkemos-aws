@@ -207,7 +207,7 @@ export function QuestionnairesView() {
         ...prev,
         photos: [...((prev.photos as Json[] | undefined) || []), url],
       }));
-      toast.success(isAr ? "تم رفع الصورة!" : "Photo uploaded!");
+      toast.success(isAr ? "تم رفع الصورة" : "Photo uploaded!");
     } catch (e) {
       toast.error((e instanceof Error ? e.message : "") || (isAr ? "فشل رفع الصورة" : "Upload failed"));
     } finally {

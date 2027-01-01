@@ -153,7 +153,7 @@ export function AdminReferralsView() {
           {isAr ? "إدارة الإحالات والعمولات" : "Referral & Commission Admin"}
         </h1>
         <p className="mt-2 text-base font-normal text-[#6e6e73] md:text-lg">
-          {isAr ? "مراجعة الاحالات وطلبات الصرف" : "Review referrals and payout requests"}
+          {isAr ? "مراجعة الإحالات وطلبات الصرف" : "Review referrals and payout requests"}
         </p>
       </div>
 
@@ -162,7 +162,7 @@ export function AdminReferralsView() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-2xl bg-[#f5f5f7] p-6">
             <p className="text-3xl font-semibold tracking-tight">{overview.totalReferrals}</p>
-            <p className="mt-1 text-xs font-normal text-[#6e6e73]">{isAr ? "إجمالي الاحالات" : "Total Referrals"}</p>
+            <p className="mt-1 text-xs font-normal text-[#6e6e73]">{isAr ? "إجمالي الإحالات" : "Total Referrals"}</p>
           </div>
           <div className="rounded-2xl bg-[#f5f5f7] p-6">
             <p className="text-3xl font-semibold tracking-tight text-[#0071e3]">{overview.completedReferrals}</p>
@@ -188,7 +188,7 @@ export function AdminReferralsView() {
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-white px-4 py-3">
               <p className="text-xl font-semibold tracking-tight">{coachTotals.referredCoaches}</p>
-              <p className="text-xs font-normal text-[#6e6e73]">{isAr ? "مدربين مدعوين" : "Referred coaches"}</p>
+              <p className="text-xs font-normal text-[#6e6e73]">{isAr ? "مدربون مدعوون" : "Referred coaches"}</p>
             </div>
             <div className="rounded-2xl bg-white px-4 py-3">
               <p className="text-xl font-semibold tracking-tight">{coachTotals.count}</p>
@@ -204,7 +204,7 @@ export function AdminReferralsView() {
         </div>
         <p className="mt-3 text-xs font-normal text-[#6e6e73]">
           {isAr
-            ? "المدرب اللي سجل برابط أفيليت وبيفعّل عملائه بيولد 20% عمولة للي دعاه من كل تفعيل (6$ → 1.20$ / 16$ → 3.20$)."
+            ? "المدرب الذي سجّل برابط أفلييت وفعّل عملائه يولّد عمولة 20% لمَن دعاه من كل تفعيل (6$ → 1.20$ / 16$ → 3.20$)."
             : "A coach who signed up via an affiliate link earns his inviter 20% of every client activation fee ($6 → $1.20 / $16 → $3.20)."}
         </p>
         {coachActivations.length > 0 && (

@@ -113,7 +113,7 @@ export function CoachLandingContent({
         >
           {isAr
             ? `ابدأ متابعتك مع ${name.split(" ")[0]} الآن`
-            : `Start your journey with ${name.split(" ")[0]} now`}
+            : `Start training with ${name.split(" ")[0]} now`}
         </a>
 
         {/* 0037 — social profile pills (text-first, site style) */}
@@ -159,8 +159,8 @@ export function CoachLandingContent({
             </h2>
             <p className="text-sm font-normal text-[var(--muted-foreground)]">
               {isAr
-                ? "صور حقيقية شاركها المدرب لنتائج عملائه — النتائج تختلف من شخص لآخر."
-                : "Real photos shared by the coach of his clients' results — results vary from person to person."}
+                ? "صور حقيقية شاركها المدرب لنتائج عملائه. النتائج تختلف من شخص لآخر."
+                : "Real photos shared by the coach of his clients' results. Results vary from person to person."}
             </p>
             <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
               {data.results_photos.map((photo, i) => (
@@ -229,7 +229,7 @@ export function CoachLandingContent({
               وضع المعاينة —{' '}
               {data.is_published
                 ? (data.review_status ?? "approved") === "pending"
-                  ? "التعديلات الجديدة في انتظار موافقة الأدمن والصفحة القديمة هي المعروضة للعامة"
+                  ? "التعديلات الجديدة في انتظار موافقة الإدارة والصفحة القديمة هي المعروضة للعامة"
                   : (data.review_status ?? "approved") === "rejected"
                     ? "الصفحة مرفوضة وغير ظاهرة للعامة"
                     : "الصفحة معتمدة لكن غير منشورة للعامة"

@@ -10,7 +10,7 @@ import { join } from "node:path";
  * The repo audit found exactly ONE enforcement point of the old mandate:
  * the `required` attribute on the member-signup phone input (AuthView).
  * Everything else was already optional — coach self-register
- * («رقم الموبايل (اختياري)» / z.unknown().optional()), invite-adopt
+ * («رقم الهاتف (اختياري)» / z.unknown().optional()), invite-adopt
  * (`...(phone ? { phone } : {})`), Google OAuth (no phone at all), and
  * the DB (profiles.phone is nullable text; the 0001 handle_new_user
  * trigger reads raw_user_meta_data->>'phone' which is NULL when absent).
@@ -86,7 +86,7 @@ describe("ORGANIC-GROWTH-D-C — phone is NOT mandatory at registration (owner d
     // coach self-register UI: the (optional) label, no required attr
     const coach = src("src/app/(en)/for-coaches/register/page.tsx");
     expect(coach).toContain("Phone (optional)");
-    expect(coach).toContain("رقم الموبايل (اختياري)");
+    expect(coach).toContain("رقم الهاتف (اختياري)");
     expect((coach.match(/required/g) ?? []).length).toBe(3); // name + email + password only
     // invite adoption: the phone is optional in the request body contract
     const adopt = src("src/lib/auth-invite-adopt.ts");

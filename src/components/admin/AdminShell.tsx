@@ -271,7 +271,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <ShieldCheck className="h-5 w-5" />
             <div className="leading-tight">
               <p className="text-sm font-bold">
-                {isAr ? "لوحة الأدمن 2.0" : "Admin Console 2.0"}
+                {isAr ? "لوحة الإدارة 2.0" : "Admin Console 2.0"}
               </p>
               <p className="text-[11px] text-white/70">
                 {isAr ? "إدارة كاملة للموقع" : "Full site management"}

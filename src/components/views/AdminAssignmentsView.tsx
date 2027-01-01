@@ -399,7 +399,7 @@ export function AdminAssignmentsView() {
             ))}
           {staff.filter((s) => s.role === "coach").length === 0 && (
             <p className="text-sm font-normal text-[#6e6e73]">
-              {isAr ? "لا يوجد مدربو B2B بعد — أضف أول مدرب من فوق." : "No B2B coaches yet — add the first one above."}
+              {isAr ? "لا يوجد مدربو B2B بعد — أضف أول مدرب من الأعلى." : "No B2B coaches yet — add the first one above."}
             </p>
           )}
         </div>
@@ -416,7 +416,7 @@ export function AdminAssignmentsView() {
           </h2>
           <p className="mt-1 text-sm font-normal text-[#6e6e73]">
             {isAr
-              ? `سعر موحد على مستوى الموقع يدفعه كل مدرب عن كل عميل: ${FIXED_MONTHLY_USD}$ شهريًا — وباقة ٣ شهور ${FIXED_QUARTER_USD}$ (المصدر الوحيد coach-limits.ts — نفس ما يخصمه الخادم عند التفعيل). الإجمالي بيتحدث تلقائيًا مع عدد عملائه الحالي.`
+              ? `سعر موحد على مستوى الموقع يدفعه كل مدرب عن كل عميل: ${FIXED_MONTHLY_USD}$ شهريًا — وباقة ٣ أشهر ${FIXED_QUARTER_USD}$ (المصدر الوحيد coach-limits.ts — نفس ما يخصمه الخادم عند التفعيل). يُحدَّث الإجمالي تلقائيًا مع عدد عملائه الحالي.`
               : `One site-wide price every coach pays per client: ${FIXED_MONTHLY_USD}$/month — and a ${FIXED_QUARTER_USD}$ 3-month package (single source: coach-limits.ts — exactly what the server debits at activation). The monthly total updates automatically with each coach's current client count.`}
           </p>
           <div className="mt-5 overflow-x-auto">
@@ -467,7 +467,7 @@ export function AdminAssignmentsView() {
           </h2>
           <p className="mt-1 text-sm font-normal text-[#6e6e73]">
             {isAr
-              ? "كل اشتراك فعّله المدرب لأحد عملائه بعد تحصيل المبلغ بره الموقع (كاش / فودافون كاش / انستاباي / تحويل بنكي)."
+              ? "كل اشتراك فعّله المدرب لأحد عملائه بعد تحصيل المبلغ خارج الموقع (كاش / فودافون كاش / انستاباي / تحويل بنكي)."
               : "Every subscription a coach activated after collecting payment outside the site (cash / wallets / InstaPay / bank)."}
           </p>
           <div className="mt-5 overflow-x-auto">
@@ -575,7 +575,7 @@ export function AdminAssignmentsView() {
                         </span>
                       ) : (
                         <span className="rounded-full bg-[#34c759]/10 px-3 py-1 text-xs font-medium text-[#248a3d]">
-                          {isAr ? `عميل جابه المدرب ${c.coachName}` : `Brought by ${c.coachName}`}
+                          {isAr ? `أحضره المدرب ${c.coachName}` : `Brought by ${c.coachName}`}
                         </span>
                       )
                     ) : (

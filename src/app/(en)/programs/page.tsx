@@ -115,7 +115,7 @@ export default function ProgramsPage({ lang: langProp }: { lang?: Lang } = {}) {
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
               ? "برامج تدريبية جاهزة لكل المستويات والأهداف — في المنزل أو النادي الرياضي أو بمعدات بسيطة."
-              : "Ready-to-use training programs for all levels and goals — home, gym, or minimal equipment."}
+              : "Ready-to-use training programs for all levels and goals: home, gym, or minimal equipment."}
           </p>
 
           {/* THIN-PAGE ENRICHMENT (SEO/GEO Phase 3, owner order 2026-12-28 —
@@ -142,8 +142,8 @@ export default function ProgramsPage({ lang: langProp }: { lang?: Lang } = {}) {
               className="inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--card)] px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--chrome-edge)]"
             >
               {isAr
-                ? "ابدأ أيًا منها في خطة تمرينك — افتح مخطط التمارين"
-                : "Start any of them in your own plan — open the Workout Planner"}
+                ? "ابدأ أيًا منها في خطة تمرينك: افتح مخطط التمارين"
+                : "Start any of them in your own plan: open the Workout Planner"}
             </Link>
           </p>
         </div>

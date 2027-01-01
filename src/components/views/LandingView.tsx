@@ -995,8 +995,8 @@ export function LandingView({
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-base font-normal md:text-lg" style={{ color: PALETTE.textSec }}>
                 {isAr
-                  ? "أطباق صحية بمكونات موزونة بالجرام وقيم غذائية واضحة لكل حصة — تُضاف وصفة جديدة إلى المكتبة كل يوم."
-                  : "Wholesome dishes with ingredients weighed in grams and clear per-serving nutrition — a new recipe joins the library every day."}
+                  ? "أطباق صحية بمكونات موزونة بالجرام وقيم غذائية واضحة لكل حصة."
+                  : "Wholesome dishes with ingredients weighed in grams and clear per-serving nutrition."}
               </p>
             </Reveal>
             <div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-3">
@@ -1274,8 +1274,8 @@ export function LandingView({
                 title={isAr ? "مخطط الوجبات بالذكاء الاصطناعي" : "AI Meal Planner"}
                 body={
                   isAr
-                    ? "خطة يوم كاملة منظمة، وليست مجرد اقتراحات وجبات: كل وجبة بأصنافها المحددة وكمياتها بالغرامات وسعراتها المحسوبة — وفق هدفك ونظامك الغذائي، في ثوانٍ."
-                    : "A structured full-day plan, not just meal suggestions: every meal with its specific foods, portions in grams, and calculated calories — generated in seconds around your goal and diet system."
+                    ? "خطة يوم كاملة منظمة: كل وجبة بأصنافها المحددة وكمياتها بالغرامات وسعراتها المحسوبة — وفق هدفك ونظامك الغذائي، في ثوانٍ."
+                    : "A structured full-day plan: every meal with its specific foods, portions in grams, and calculated calories — generated in seconds around your goal and diet system."
                 }
                 cta={isAr ? "أنشئ خطتي" : "Create My Plan"}
               />

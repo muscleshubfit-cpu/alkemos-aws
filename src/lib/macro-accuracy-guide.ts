@@ -49,8 +49,8 @@ export const MACRO_ACCURACY_GUIDE_META = {
   titleAr: "دقة تتبع الماكروز — لماذا تختلف الأرقام بين التطبيقات وكيف تضبطها",
   descriptionAr:
     "لماذا يعرض كل تطبيق ماكروز مختلفة لنفس الصنف؟ وكيف تُحني أوزان النيّئ والمطبوخ وتقديرات الحصص مجاميعك اليومية؟ مع طريقة تدقيق أسبوعية تحفظ صدق التتبع.",
-  h1En: "Macro Tracking Accuracy — Why the Numbers Differ and How to Make Them Trustworthy",
-  h1Ar: "دقة تتبع الماكروز — لماذا تختلف الأرقام وكيف تجعلها موثوقة",
+  h1En: "Macro Tracking Accuracy: Why the Numbers Differ and How to Make Them Trustworthy",
+  h1Ar: "دقة تتبع الماكروز: لماذا تختلف الأرقام وكيف تجعلها موثوقة",
   introEn:
     "You weighed your food, logged it honestly, and still the daily total moves when you switch apps. This guide explains where every gram of that difference comes from — reference databases, raw versus cooked states, serving estimates, label rounding — and gives you the weekly audit loop that keeps tracking accurate even when the underlying numbers are only approximations.",
   introAr:
@@ -99,11 +99,11 @@ export const MACRO_ACCURACY_GUIDE_SECTIONS: readonly GuideSection[] = [
     headingEn: "Raw vs cooked: the biggest single source of error",
     headingAr: "النيّئ مقابل المطبوخ: أكبر مصدر منفرد للخطأ",
     paragraphsEn: [
-      `Cooking changes weight, not nutrition. Water evaporates and fat renders, so 100g of cooked chicken started life as roughly 130–150g raw — the protein did not grow by a third, the portion shrank. Rice and pasta can double or triple in weight from absorbed water alone. Log a cooked weight against a raw entry and you silently inflate your protein; do the reverse and you quietly under-eat.`,
+      `Cooking changes weight, not nutrition. Water evaporates and fat renders, so 100g of cooked chicken started life as roughly 130–150g raw — the protein did not grow by a third, the portion shrank. Rice and pasta can double or triple in weight from absorbed water alone. Log a cooked weight against a raw entry and you silently inflate your protein; do the reverse and you under-eat.`,
       `The rule that removes the error: pick one state and match it to the entry. Weigh raw and log raw, or weigh cooked and log cooked. Per-100g entries make the arithmetic trivial — the Alkemos database states its convention openly and takes any gram figure you enter, so the database and your scale can never disagree about which state you weighed.`,
     ],
     paragraphsAr: [
-      `الطبخ يغيّر الوزن لا القيمة الغذائية. الماء يتبخر والدهون تذوب، فكل 100 جرام من الدجاج المطبوخ كانت في الأصل نحو 130–150 جرامًا نيئة — البروتين لم ينمُ بالثلث، بل انكمشت الكتلة. الأرز والمكرونة قد يتضاعف وزنها أو يتثالث بماء الامتصاص وحده. تسجيل وزن مطبوخ مقابل مدخل نيّئ يضخّم بروتينك بصمت، والعكس يجعلك تأكل أقل مما تظن بهدوء.`,
+      `الطبخ يغيّر الوزن لا القيمة الغذائية. الماء يتبخر والدهون تذوب، فكل 100 جرام من الدجاج المطبوخ كانت في الأصل نحو 130–150 جرامًا نيئة — البروتين لم ينمُ بالثلث، بل انكمشت الكتلة. الأرز والمكرونة قد يتضاعف وزنها أو يتثالث بماء الامتصاص وحده. تسجيل وزن مطبوخ مقابل مدخل نيّئ يضخّم بروتينك بصمت، والعكس يجعلك تأكل أقل مما تظن.`,
       `القاعدة التي تلغي هذا الخطأ: اختر حالة واحدة وطابقها مع المدخل. زن نيئًا وسجّل نيئًا، أو زن مطبوخًا وسجّل مطبوخًا. المدخلات المبنية على كل 100 جرام تجعل الحساب بسيطًا — قاعدة أطعمة Alkemos تعلن أعرافها صراحة وتقبل أي رقم بالجرام تدخله، فلا يمكن لقاعدة البيانات وميزانك أن يختلفا حول الحالة التي وزنتها.`,
     ],
   },
@@ -130,7 +130,7 @@ export const MACRO_ACCURACY_GUIDE_SECTIONS: readonly GuideSection[] = [
     ],
     paragraphsAr: [
       `الغذاء المعلب يحمل هامش سماح نظاميًا: الجهات الرقابية تقبل القيم المعلنة داخل انحراف معقول عن المحتوى الحقيقي، والتقريب يقع على مستوى الملصق (لكل حصة) بينما تقريب قواعد البيانات على مستوى كل 100 جرام. كل واحد منها وحده خطأ تقريب صغير، لكنها تتراكم عبر يوم من خمس وجبات فتنحرف بمجموعك مئة سعرة تقريبًا قبل أي خطأ عدّ حقيقي.`,
-      `للمنتجات المعلبة سجّل الملصق لا قاعدة البيانات — الملصق هو وصفة المصنّع الفعلية. وللأطعمة الكاملة سجّل مدخل قاعدة البيانات والتزم بالمدخل نفسه كل مرة. الخطأ الذي لا يمكنك إلغاؤه تستطيع على الأقل إبقاءه ثابتًا — وهذا الثبات هو بالضبط الخاصية التي تعتمد عليها حلقة التدقيق الأسبوعية في القسم التالي.`,
+      `للمنتجات المعلبة سجّل الملصق لا قاعدة البيانات — الملصق هو وصفة المصنّع الفعلية. وللأطعمة الكاملة سجّل مدخل قاعدة البيانات والتزم بالمدخل نفسه كل مرة. الخطأ الذي لا يمكنك إلغاؤه تستطيع على الأقل إبقاءه ثابتًا — وهذا الثبات هو بالضبط ما تعتمد عليه حلقة التدقيق الأسبوعية في القسم التالي.`,
     ],
   },
   {
@@ -143,7 +143,7 @@ export const MACRO_ACCURACY_GUIDE_SECTIONS: readonly GuideSection[] = [
       `Alkemos builds the loop in: weekly check-ins capture weight, five body measurements, energy, and plan adherence on a 1–10 scale, with progress photos and an interactive weight chart — the outcome evidence that sits next to the planned macros in the same free account.`,
     ],
     paragraphsAr: [
-      `هذه هي الطريقة التي تجعل خطأ قواعد البيانات قابلًا للنجاة. ميزان الحمام لا يقرأ الملصقات الغذائية — بل يقرأ النتائج. زن نفسك بالظروف نفسها ثلاث إلى أربع صباحات أسبوعيًا واقرأ متوسط الأسبوع. إن سجّلت عجزًا يوميًا قدره 500 سعرة لأسبوعين كاملين وظل المتوسط الأسبوعي ثابتًا، فاستهلاكك الحقيقي عند حد التوازن — مهما قال التطبيق. الخطأ قيس ولم يُخمَّن.`,
+      `هذه هي الطريقة التي تجعل خطأ قواعد البيانات قابلًا للنجاة. ميزان الحمام لا يقرأ الملصقات الغذائية — بل يقرأ النتائج. زن نفسك بالظروف نفسها ثلاث إلى أربع صباحات أسبوعيًا واقرأ متوسط الأسبوع. إن سجّلت عجزًا يوميًا قدره 500 سعرة لأسبوعين كاملين وظل المتوسط الأسبوعي ثابتًا، فاستهلاكك الحقيقي عند مستوى التثبيت — مهما قال التطبيق. الخطأ قيس ولم يُخمَّن.`,
       `ثم صحّح برقم حقيقي: ثبات الميزان مقابل عجز مسجّل بـ500 سعرة يعني أنك تأكل نحو 500 أكثر مما تسجّل، أو تحرق 500 أقل مما خططت. طبّق هذا التصحيح على أهدافك بدل إعادة محاكمة كل مدخل غذائي، وأعد التدقيق كل أسبوعين. هذه الحلقة هي سبب تفوق الثبات على الدقة — الانحياز الثابت يصحَّح مرة واحدة ويبقى مصححًا.`,
       `Alkemos تبني هذه الحلقة داخليًا: التسجيلات الأسبوعية تلتقط الوزن وخمسة قياسات للجسم والطاقة والالتزام بالخطة على مقياس 1–10، مع صور تقدّم ومخطط وزن تفاعلي — دليل النتائج الذي يجلس بجانب الماكروز المخططة في الحساب المجاني نفسه.`,
     ],
@@ -213,11 +213,11 @@ export const MACRO_ACCURACY_GUIDE_FAQ_AR: ReadonlyArray<{ q: string; a: string }
   },
   {
     q: "هل أرقام الملصقات الغذائية دقيقة؟",
-    a: "لا. الجهات الرقابية تسمح للقيم المعلنة بانحراف معقول عن المحتوى الحقيقي، والملصقات تقرّب لكل حصة بينما قواعد البيانات تقرّب لكل 100 جرام. للمعلبات سجّل الملصق — فهو وصفة المصنّع الفعلية؛ وللأطعمة الكلية سجّل مدخل قاعدة البيانات نفسه كل مرة حتى يبقى الخطأ ثابتًا.",
+    a: "لا. الجهات الرقابية تسمح للقيم المعلنة بانحراف معقول عن المحتوى الحقيقي، والملصقات تقرّب لكل حصة بينما قواعد البيانات تقرّب لكل 100 جرام. للمعلبات سجّل الملصق — فهو وصفة المصنّع الفعلية؛ وللأطعمة الكاملة سجّل مدخل قاعدة البيانات نفسه كل مرة حتى يبقى الخطأ ثابتًا.",
   },
   {
     q: "كيف أعرف أن تتبعي منحرف؟",
-    a: "قارن النتائج بالمدخلات: زن نفسك ثلاث إلى أربع صباحات أسبوعيًا واقرأ متوسط الأسبوع. عجز مسجّل بـ500 سعرة مع متوسط أسبوعي ثابت لأسبوعين كاملين يعني أن استهلاكك الحقيقي عند حد التوازن — فطبّق تصحيحًا حقيقيًا على أهدافك وأعد التدقيق كل أسبوعين.",
+    a: "قارن النتائج بالمدخلات: زن نفسك ثلاث إلى أربع صباحات أسبوعيًا واقرأ متوسط الأسبوع. عجز مسجّل بـ500 سعرة مع متوسط أسبوعي ثابت لأسبوعين كاملين يعني أن استهلاكك الحقيقي عند مستوى التثبيت — فطبّق تصحيحًا حقيقيًا على أهدافك وأعد التدقيق كل أسبوعين.",
   },
   {
     q: "هل يجب أن أزن كل شيء للأبد؟",

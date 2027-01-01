@@ -111,8 +111,8 @@ export function DietPlanDayActions({
             </p>
             <p className="mt-1 text-xs font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
-                ? "أضِف وجبات هذا اليوم بأصنافها وغراماتها وقيمها إلى مخطط الوجبات — دون مغادرة الصفحة ودون فقدان ما بنيته سابقًا — ثم عدّل الكميات كما تشاء."
-                : "Add this day's meals with their items, grams and values to the meal planner — without leaving the page and without losing anything you already built — then adjust the amounts as you like."}
+                ? "أضِف وجبات هذا اليوم بأصنافها وغراماتها وقيمها إلى مخطط الوجبات. تبقى في هذه الصفحة ويبقى ما بنيته سابقًا، ثم عدّل الكميات كما تشاء."
+                : "Add this day's meals with their items, grams and values to the meal planner. You stay on this page and keep everything you already built, then adjust the amounts as you like."}
             </p>
           </div>
           {error && (

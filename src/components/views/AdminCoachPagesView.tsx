@@ -124,7 +124,7 @@ export function AdminCoachPagesView() {
       toast.success(
         action === "approve"
           ? isAr ? "تمت الموافقة — الصفحة ظاهرة للعامة الآن" : "Approved — page is now public"
-          : isAr ? "تم الرفض — السبب هيوصله المدرب في محرر صفحته" : "Rejected — the coach sees your reason in his editor",
+          : isAr ? "تم الرفض — سيرى المدرب السبب في محرر صفحته" : "Rejected — the coach sees your reason in his editor",
       );
       setRejectId(null);
       setRejectNote("");
@@ -148,7 +148,7 @@ export function AdminCoachPagesView() {
       if (!res.ok) throw new Error(data.message || data.error || "failed");
       toast.success(
         isAr
-          ? `تم إرسال التذكير إلى ${row.coach_name} — هيوصله في جرس إشعاراته`
+          ? `تم إرسال التذكير إلى ${row.coach_name} — سيصل إليه في جرس إشعاراته`
           : `Reminder sent to ${row.coach_name} — lands in his bell`,
       );
     } catch (e) {
@@ -202,7 +202,7 @@ export function AdminCoachPagesView() {
           <button
             onClick={() => sendReminder(row)}
             disabled={busy}
-            title={isAr ? "إرسال تنبيه «أكمل إعداد صفحتك العامة» للمدرب" : "Send the complete-your-page bell"}
+            title={isAr ? "إرسال تنبيه «أكمل إعداد صفحتك العامة» للمدرب" : "Send the «Complete your page» reminder"}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3]/10 px-3 py-1.5 text-xs font-medium text-[#0071e3] transition-colors hover:bg-[#0071e3]/20 disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BellRing className="h-3.5 w-3.5" />}
@@ -224,7 +224,7 @@ export function AdminCoachPagesView() {
             maxLength={500}
             placeholder={
               isAr
-                ? "اكتب سبب الرفض — المدرب هيشوفه في محرر صفحته (مطلوب)"
+                ? "اكتب سبب الرفض — سيراه المدرب في محرر صفحته (مطلوب)"
                 : "Write the rejection reason — the coach sees it in his editor (required)"
             }
             className="w-full rounded-xl border border-[#ff3b30]/30 bg-white p-3 text-sm outline-none focus:border-[#ff3b30]"
@@ -287,7 +287,7 @@ export function AdminCoachPagesView() {
           <button
             onClick={() => sendReminder(row)}
             disabled={busy}
-            title={isAr ? "إرسال تنبيه «أكمل إعداد صفحتك» للمدرب" : "Send the complete-your-page bell"}
+            title={isAr ? "إرسال تنبيه «أكمل إعداد صفحتك» للمدرب" : "Send the «Complete your page» reminder"}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3]/10 px-3 py-1.5 text-xs font-medium text-[#0071e3] transition-colors hover:bg-[#0071e3]/20 disabled:opacity-50"
           >
             <BellRing className="h-3.5 w-3.5" />
@@ -472,7 +472,7 @@ export function AdminCoachPagesView() {
 
       <p className="text-xs text-[#6e6e73]">
         {isAr
-          ? "ملاحظة: الموافقة بتنشر المحتوى للعامة فورًا، والرفض بيخفي الصفحة لحد ما المدرب يعدّل — وكل تعديل جديد بيرجع الصفحة للانتظار تلقائيًا."
+          ? "ملاحظة: الموافقة تنشر المحتوى للعامة فورًا، والرفض يخفي الصفحة حتى يعدّل المدرب — وكل تعديل جديد يعيد الصفحة إلى الانتظار تلقائيًا."
           : "Note: approving publishes the content instantly; rejecting hides the page until the coach edits — every new edit re-enters the queue automatically."}
       </p>
     </div>

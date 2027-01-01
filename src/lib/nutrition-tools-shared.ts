@@ -90,9 +90,9 @@ export function nutritionToolBadge(
 export const NUTRITION_SECTION_TITLE_AR = "أدوات التغذية والمتابعة";
 export const NUTRITION_SECTION_TITLE_EN = "Nutrition & Food Tracking Tools";
 export const NUTRITION_SECTION_INTRO_AR =
-  "كل ما تحتاجه لتنظيم أكلك ومتابعة تقدمك: ابحث عن الأطعمة، خطط وجباتك، سجّل ما تتناوله، وتابع بياناتك الغذائية من مكان واحد.";
+  "نظّم أكلك وتابع تقدمك: ابحث عن الأطعمة، خطط وجباتك، سجّل ما تتناوله، وتابع بياناتك الغذائية من مكان واحد.";
 export const NUTRITION_SECTION_INTRO_EN =
-  "Everything you need to organize your nutrition and track your progress: discover foods, plan meals, log what you eat, and understand your nutrition data in one place.";
+  "Organize your nutrition and track your progress: discover foods, plan meals, log what you eat, and understand your nutrition data in one place.";
 
 /**
  * The nutrition-tools cluster — NINE independent cards (the owner's

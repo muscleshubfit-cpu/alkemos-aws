@@ -100,7 +100,7 @@ export default function ArabicCompareIndexPage() {
             Alkemos مقابل المنافسين
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
-            مقارنات صادقة بندًا بند — الأسعار، عمق المحتوى، التدريب بالذكاء
+            مقارنات صادقة بندًا بند: الأسعار، عمق المحتوى، التدريب بالذكاء
             الاصطناعي، ودعم اللغات. البيانات موثقة من الصفحات العلنية
             للمنافسين.
           </p>
@@ -138,10 +138,10 @@ export default function ArabicCompareIndexPage() {
             المقابلة موجودة أصلًا بكل صفحة طعام). */}
         <section className="mt-12">
           <h2 className="text-xl font-semibold tracking-tight">
-            مقارنات الأطعمة — وجهاً لوجه
+            مقارنات الأطعمة: وجهاً لوجه
           </h2>
           <p className="mt-1.5 text-sm font-normal text-[var(--muted-foreground)]">
-            جداول لكل 100 جرام وللحصة الشائعة مع حكم لكل هدف (تنشيف، تضخيم، استخدام يومي) — مثل التونة مقابل صدور الدجاج، والتمر مقابل الموز، والأرز الأبيض مقابل البني.
+            جداول لكل 100 جرام وللحصة الشائعة مع حكم لكل هدف (خفض الدهون، بناء العضلات، الاستخدام اليومي) — مثل التونة مقابل صدور الدجاج، والتمر مقابل الموز، والأرز الأبيض مقابل البني.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {FOOD_COMPARISONS.map((c) => (

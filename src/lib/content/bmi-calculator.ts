@@ -117,8 +117,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Weigh yourself under consistent conditions — morning, after the bathroom, before eating or drinking, with minimal clothing, always on the same scale — and average three mornings rather than trusting any single day, since body water alone can swing daily weight by 1–2 kg. Measure height once, properly: standing straight against a wall, heels together, looking forward with the Frankfort plane (lower eye socket edge aligned with the ear canal) horizontal, marked at the top of the head. Shoes, thick hair buns, and a shrugging \"about 175\" posture quietly bias the result.",
-            ar: "زِن نفسك بظروف متسقة — صباحًا، بعد قضاء الحاجة، قبل الأكل والشرب، بملابس خفيفة، وعلى الميزان نفسه دائمًا — وخذ متوسط ثلاثة صباحات بدل الوثوق بيوم مفرد، فماء الجسم وحده يستطيع تحريك الوزن اليومي 1–2 كجم. وقس الطول مرة واحدة كما ينبغي: واقفًا مستقيمًا عند جدار، الكعبان ملتصقان، النظر إلى الأمام والمستوى الفرنكفورتي (الحافة السفلية لمحجر العين محاذية لقناة الأذن) أفقيًا، والعلامة عند قمة الرأس. فالحذاء والكعكة السميكة ووقفة «نحو 175» المتهاوية تنحرف بالنتيجة بهدوء.",
+            en: "Weigh yourself under consistent conditions — morning, after the bathroom, before eating or drinking, with minimal clothing, always on the same scale — and average three mornings rather than trusting any single day, since body water alone can swing daily weight by 1–2 kg. Measure height once, properly: standing straight against a wall, heels together, looking forward with the Frankfort plane (lower eye socket edge aligned with the ear canal) horizontal, marked at the top of the head. Shoes, thick hair buns, and a shrugging \"about 175\" posture bias the result.",
+            ar: "زِن نفسك بظروف متسقة — صباحًا، بعد قضاء الحاجة، قبل الأكل والشرب، بملابس خفيفة، وعلى الميزان نفسه دائمًا — وخذ متوسط ثلاثة صباحات بدل الوثوق بيوم مفرد، فماء الجسم وحده يستطيع تحريك الوزن اليومي 1–2 كجم. وقس الطول مرة واحدة كما ينبغي: واقفًا مستقيمًا عند جدار، الكعبان ملتصقان، النظر إلى الأمام والمستوى الفرنكفورتي (الحافة السفلية لمحجر العين محاذية لقناة الأذن) أفقيًا، والعلامة عند قمة الرأس. فالحذاء والكعكة السميكة ووقفة «نحو 175» المتهاوية تنحرف بالنتيجة.",
           },
         },
         {
@@ -133,15 +133,15 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
     {
       id: "ideal-weight",
       heading: {
-        en: "Your ideal weight range — and the classic formulas",
-        ar: "نطاق وزنك المثالي — والمعادلات الكلاسيكية",
+        en: "Your ideal weight range and the classic formulas",
+        ar: "نطاق وزنك المثالي والمعادلات الكلاسيكية",
       },
       blocks: [
         {
           kind: "p",
           text: {
-            en: "This calculator defines your ideal weight as a range, not a single number: the weights at which your height's BMI sits between 18.5 and 24.9 — the healthy band's floor and ceiling multiplied by your height squared. At 1.75 m that range spans roughly 56.7–76.3 kg, a 20-kilogram window. The range approach is honest because \"ideal weight\" is genuinely a band: where you feel energetic, train well, and hold healthy bloodwork inside that band is a personal matter no formula can locate.",
-            ar: "تُعرّف هذه الحاسبة وزنك المثالي نطاقًا لا رقمًا واحدًا: الأوزان التي يقف عندها مؤشر طولك بين 18.5 و24.9 — أرضية نطاق الصحة وسقفه مضروبين في مربع طولك. عند طول 1.75 متر يمتد النطاق تقريبًا من 56.7 إلى 76.3 كجم — نافذة بعشرين كيلوغرامًا. وطريقة النطاق صادقة لأن «الوزن المثالي» حزامٌ حقًا: أين تشعر بالطاقة وتتدرب جيدًا وتحمل تحاليل صحية داخل هذا الحزام شأنٌ شخصي لا تحدده أي معادلة.",
+            en: "This calculator defines your ideal weight as a range, not a single number: the weights at which your height's BMI sits between 18.5 and 24.9 — the healthy band's floor and ceiling multiplied by your height squared. At 1.75 m that range spans roughly 56.7–76.3 kg, a 20-kilogram window. The range approach is honest because \"ideal weight\" is a band: where you feel energetic, train well, and hold healthy bloodwork inside that band is a personal matter no formula can locate.",
+            ar: "تُعرّف هذه الحاسبة وزنك المثالي نطاقًا لا رقمًا واحدًا: الأوزان التي يقف عندها مؤشر طولك بين 18.5 و24.9 — أرضية نطاق الصحة وسقفه مضروبين في مربع طولك. عند طول 1.75 متر يمتد النطاق تقريبًا من 56.7 إلى 76.3 كجم — نافذة بعشرين كيلوغرامًا. وطريقة النطاق صادقة لأن «الوزن المثالي» حزامٌ: أين تشعر بالطاقة وتتدرب جيدًا وتحمل تحاليل صحية داخل هذا الحزام شأنٌ شخصي لا تحدده أي معادلة.",
           },
         },
         {
@@ -154,8 +154,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "A practical way to use the range: pick your current BMI, and if it sits outside 18.5–24.9, the nearest band edge is your first milestone — not the middle. Moving from a BMI of 32 to 28 delivers most of the measurable health benefit of the entire journey to 24; the final kilometers inside the healthy band are polish, not medicine.",
-            ar: "طريقة عملية للنطاق: خُذ مؤشرك الحالي، وإن كان خارج 18.5–24.9 فحافة النطاق الأقرب هي محطتك الأولى — لا منتصفه. فالانتقال من مؤشر 32 إلى 28 يحقق معظم الفائدة الصحية القابلة للقياس في الرحلة كلها إلى 24؛ والكيلومترات الأخيرة داخل حزام الصحة صقلٌ لا دواء.",
+            en: "A practical way to use the range: pick your current BMI, and if it sits outside 18.5–24.9, the nearest band edge is your first milestone — not the middle. Moving from a BMI of 32 to 28 delivers most of the measurable health benefit of the entire distance to 24; the final kilometers inside the healthy band are polish, not medicine.",
+            ar: "طريقة عملية للنطاق: خُذ مؤشرك الحالي، وإن كان خارج 18.5–24.9 فحافة النطاق الأقرب هي محطتك الأولى — لا منتصفه. فالانتقال من مؤشر 32 إلى 28 يحقق معظم الفائدة الصحية القابلة للقياس في المسافة كلها إلى 24؛ والكيلومترات الأخيرة داخل حزام الصحة صقلٌ لا دواء.",
           },
         },
       ],
@@ -163,8 +163,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
     {
       id: "limitations",
       heading: {
-        en: "Where BMI fails — and who should ignore it",
-        ar: "حيث يفشل المؤشر — ومن ينبغي أن يتجاهله",
+        en: "Where BMI fails, and who should ignore it",
+        ar: "حيث يفشل المؤشر ومن ينبغي أن يتجاهله",
       },
       blocks: [
         {
@@ -193,8 +193,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
     {
       id: "health-context",
       heading: {
-        en: "What the bands mean for health — without panic",
-        ar: "ما تعنيه النطاقات للصحة — بلا هلع",
+        en: "What the bands mean for health, without panic",
+        ar: "ما تعنيه النطاقات للصحة بلا هلع",
       },
       blocks: [
         {
@@ -239,8 +239,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
     {
       id: "height-weight-table",
       heading: {
-        en: "Healthy weight range for every height — the reference table",
-        ar: "نطاق الوزن الصحي لكل طول — الجدول المرجعي",
+        en: "Healthy weight range for every height: the reference table",
+        ar: "نطاق الوزن الصحي لكل طول: الجدول المرجعي",
       },
       blocks: [
         {
@@ -296,14 +296,14 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "BMI survives in every clinic and every national health survey for one unglamorous reason: at the population scale, nothing cheaper collects more signal. A scale and a stadiometer in sixty seconds produce an index that, across millions of people, correlates with disease burden, healthcare costs, and mortality well enough to steer screening programs, set public-health priorities, and define obesity prevalence maps that guide national policy. The index that is too blunt for one athlete is sharp enough for a country.",
-            ar: "ينجو المؤشر في كل عيادة وكل مسح صحي وطني لسببٍ غير براق: فعلى مقياس المجتمعات لا يجمع شيءٌ أرخص إشارةً أكثر. فميزان ومقياس طول في ستين ثانية ينتجان فهرسًا يرتبط، عبر ملايين البشر، بعبء المرض وكلفة الرعاية والوفيات ارتباطًا كافيًا لتوجيه برامج الفحص وضبط أولويات الصحة العامة ورسم خرائط انتشار السمنة التي تقود السياسات الوطنية. الفهرس الأبلط من أن يصف رياضيًا واحدًا حادٌّ بما يكفي لبلد كامل.",
+            ar: "يبقى المؤشر في كل عيادة وكل مسح صحي وطني لسببٍ غير براق: فعلى مقياس المجتمعات لا يجمع شيءٌ أرخص إشارةً أكثر. فميزان ومقياس طول في ستين ثانية ينتجان فهرسًا يرتبط، عبر ملايين البشر، بعبء المرض وكلفة الرعاية والوفيات ارتباطًا كافيًا لتوجيه برامج الفحص وضبط أولويات الصحة العامة ورسم خرائط انتشار السمنة التي تقود السياسات الوطنية. الفهرس الأبلط من أن يصف رياضيًا واحدًا حادٌّ بما يكفي لبلد كامل.",
           },
         },
         {
           kind: "p",
           text: {
             en: "Inside individual care, modern practice uses BMI exactly as this page teaches: a first-line triage number that triggers better measurements, never a diagnosis that ends them. A reading outside the band invites the second question — waist circumference, body composition, bloodwork, family history — and the individual verdict comes from those. Knowing this division of labor keeps you using the tool correctly: track your BMI as the coarse trend it was built to be, and read the fine print with the companion measurements described above.",
-            ar: "داخل الرعاية الفردية، تستخدم الممارسة الحديثة المؤشر تمامًا كما تعلّمه هذه الصفحة: رقمَ فرزٍ خطٍّ أول يستدعي قياسات أفضل، لا تشخيصًا يُنهيها. فالقراءة خارج الحزام تستدعي السؤال الثاني — محيط الخصر، وتكوين الجسم، والتحاليل، والتاريخ العائلي — ويأتي الحكم الفردي من هذه. معرفة هذا التقسيم في العمل تحفظك تستخدم الأداة صحيحةً: تتبّع مؤشرك كالاتجاه الخشن الذي بُني ليكونه، واقرأ التفاصيل الدقيقة بقياسات الرفيق الموصوفة أعلاه.",
+            ar: "داخل الرعاية الفردية، تستخدم الممارسة الحديثة المؤشر تمامًا كما تعلّمه هذه الصفحة: رقمَ فرزٍ خطٍّ أول يستدعي قياسات أفضل، لا تشخيصًا يُنهيها. فالقراءة خارج الحزام تستدعي السؤال الثاني — محيط الخصر، وتكوين الجسم، والتحاليل، والتاريخ العائلي — ويأتي الحكم الفردي من هذه. معرفة هذا التقسيم في العمل تجعلك تستخدم الأداة استخدامًا صحيحًا: تتبّع مؤشرك كالاتجاه الخشن الذي بُني ليكونه، واقرأ التفاصيل الدقيقة بقياسات الرفيق الموصوفة أعلاه.",
           },
         },
       ],
@@ -322,8 +322,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
     },
     {
       q: {
-        en: "My BMI says overweight but I look fit — am I?",
-        ar: "مؤشري يقول زيادة وزن لكن مظهري رياضي — هل أنا كذلك؟",
+        en: "My BMI says overweight but I look fit. Am I?",
+        ar: "مؤشري يقول زيادة وزن لكن مظهري رياضي. هل أنا كذلك؟",
       },
       a: {
         en: "If you resistance-train seriously, quite possibly not. BMI cannot distinguish 85 kg of mostly muscle from 85 kg of mostly fat at the same height. The tie-breakers are waist circumference (near or above 94 cm for men, 80 cm for women suggests the weight is not all muscle), body fat percentage from the tape method, and basic bloodwork. If those are clean, treat the BMI label as a known artifact of muscularity rather than a health verdict.",
@@ -401,8 +401,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
         ar: "مؤشر 40 يعني ماذا؟",
       },
       a: {
-        en: "A BMI of 40 is the class III (severe) obesity threshold — about 122.5 kg at 1.75 m — and this is the band where the honest first step is professional: a physician, ideally with a dietitian, because joint load, blood pressure, blood glucose, and sleep-apnea risk all climb steeply here, and supervised programs outperform solo attempts at this level. The mathematics of improvement stays the same and stays encouraging: the 5–10% milestone for a 122.5 kg person is 6–12 kg — often enough to improve blood sugar and blood pressure before the mirror registers any change. This site's calorie calculator and meal planner support the journey; medical supervision should lead it at this level.",
-        ar: "مؤشر 40 هو عتبة السمنة المفرطة (الصنف الثالث) — نحو 122.5 كجم عند طول 1.75 متر — وهذا هو النطاق الذي تكون فيه الخطوة الأولى الصادقة مهنية: طبيب، ويُفضّل معه أخصائي تغذية، لأن حمل المفاصل وضغط الدم والغلوكوز وخطر انقطاع النفس النومي تصعد كلها بحدّة هنا، والبرامج الخاضعة لإشراف تتفوق على المحاولات الفردية عند هذا المستوى. وتبقى رياضيات التحسن نفسها مشجعة: محطة الـ5–10% لشخص بوزن 122.5 كجم تعادل 6–12 كجم — وغالبًا ما تكفي لتحسين غلوكوز الدم وضغطه قبل أن يسجل المرآة أي تغيير. حاسبة السعرات ومخطط الوجبات في هذا الموقع يدعمان الرحلة؛ والإشراف الطبي ينبغي أن يقودها عند هذا المستوى.",
+        en: "A BMI of 40 is the class III (severe) obesity threshold — about 122.5 kg at 1.75 m — and this is the band where the honest first step is professional: a physician, ideally with a dietitian, because joint load, blood pressure, blood glucose, and sleep-apnea risk all climb steeply here, and supervised programs outperform solo attempts at this level. The mathematics of improvement stays the same and stays encouraging: the 5–10% milestone for a 122.5 kg person is 6–12 kg — often enough to improve blood sugar and blood pressure before the mirror registers any change. This site's calorie calculator and meal planner support the effort; medical supervision should lead it at this level.",
+        ar: "مؤشر 40 هو عتبة السمنة المفرطة (الصنف الثالث) — نحو 122.5 كجم عند طول 1.75 متر — وهذا هو النطاق الذي تكون فيه الخطوة الأولى الصادقة مهنية: طبيب، ويُفضّل معه أخصائي تغذية، لأن حمل المفاصل وضغط الدم والغلوكوز وخطر انقطاع النفس النومي تصعد كلها بحدّة هنا، والبرامج الخاضعة لإشراف تتفوق على المحاولات الفردية عند هذا المستوى. وتبقى رياضيات التحسن نفسها مشجعة: محطة الـ5–10% لشخص بوزن 122.5 كجم تعادل 6–12 كجم — وغالبًا ما تكفي لتحسين غلوكوز الدم وضغطه قبل أن يسجل المرآة أي تغيير. حاسبة السعرات ومخطط الوجبات في هذا الموقع يدعمان الجهد؛ والإشراف الطبي ينبغي أن يقودها عند هذا المستوى.",
       },
     },
     {
@@ -447,8 +447,8 @@ export const BMI_CALCULATOR_CONTENT: ToolReference = {
     },
     {
       q: {
-        en: "I am underweight — should I just eat everything?",
-        ar: "أنا ناقص الوزن — هل آكل كل شيء ببساطة؟",
+        en: "I am underweight. Should I just eat everything?",
+        ar: "أنا ناقص الوزن. هل آكل كل شيء ببساطة؟",
       },
       a: {
         en: "Quantity matters, but quality and causes matter more. First rule out medical causes — thyroid overactivity, digestive absorption problems, eating disorders, chronic illness — with a physician if the underweight is new, unexplained, or accompanied by symptoms. Then gain deliberately: a 300–500 kcal surplus with resistance training directs most of the gain toward muscle; junk-food flooding gains fat, indigestion, and nothing durable. Aim for roughly 0.25–0.5 kg per week.",

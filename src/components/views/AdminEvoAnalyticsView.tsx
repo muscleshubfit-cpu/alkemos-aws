@@ -171,9 +171,9 @@ export function AdminEvoAnalyticsView() {
               color="#0071e3"
             />
             <Card
-              label={isAr ? "نسبة إصابة الكاش" : "Cache hit rate"}
+              label={isAr ? "نسبة إصابة ذاكرة التخزين المؤقت" : "Cache hit rate"}
               value={`${data.calls.cacheHitRate}%`}
-              sub={isAr ? `${data.calls.cacheHits} رد من الكاش` : `${data.calls.cacheHits} served from cache`}
+              sub={isAr ? `${data.calls.cacheHits} رد من ذاكرة التخزين المؤقت` : `${data.calls.cacheHits} served from cache`}
               icon={<Zap className="h-4 w-4" />}
               color="#34c759"
             />
@@ -310,11 +310,11 @@ export function AdminEvoAnalyticsView() {
           {/* 6. Top cached questions */}
           <section>
             <h2 className="mb-2 text-sm font-bold text-[#1d1d1f]">
-              {isAr ? "أكثر الأسئلة تكرارًا (الكاش)" : "Top cached questions"}
+              {isAr ? "أكثر الأسئلة تكرارًا (ذاكرة التخزين المؤقت)" : "Top cached questions"}
             </h2>
             {data.cache.top.length === 0 ? (
               <p className="text-xs text-[#6e6e73]">
-                {isAr ? "الكاش فاضي بعد — بيتعبأ تلقائيًا من الأسئلة الشائعة." : "Cache is empty — it fills automatically from repeat questions."}
+                {isAr ? "لا تزال ذاكرة التخزين المؤقت فارغة — تُملأ تلقائيًا من الأسئلة الشائعة." : "Cache is empty — it fills automatically from repeat questions."}
               </p>
             ) : (
               <ul className="divide-y divide-[#f2f2f7] overflow-hidden rounded-2xl border border-[#e8e8ed]">

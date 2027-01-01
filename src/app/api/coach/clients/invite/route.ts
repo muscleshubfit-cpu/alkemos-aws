@@ -189,8 +189,8 @@ export async function POST(request: NextRequest) {
         error: existing.role === "client" ? "already_registered_client" : "already_registered_staff",
         message:
           existing.role === "client"
-            ? "هذا الإيميل عميل مسجل بالفعل — الأدمن فقط يمكنه تعيينه لك"
-            : "هذا الإيميل من فريق العمل بالفعل",
+            ? "هذا البريد الإلكتروني يخص عميلًا مسجلًا بالفعل — الأدمن فقط يمكنه تعيينه لك"
+            : "هذا البريد الإلكتروني يخص فريق العمل بالفعل",
       },
       { status: 409 },
     );

@@ -128,9 +128,9 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     nameAr: "برنامج المنزل للمبتدئين — كامل الجسم",
     nameEn: "Home Beginner Full Body",
     descriptionAr:
-      "برنامج 3 أيام في الأسبوع بوزن الجسم دون أي معدات. مثالي للمبتدئين الذين يبدأون رحلتهم من المنزل.",
+      "برنامج 3 أيام في الأسبوع بوزن الجسم دون أي معدات. مثالي للمبتدئين الذين يبدأون تدريبهم من المنزل.",
     descriptionEn:
-      "3-day-per-week bodyweight program with zero equipment. Perfect for beginners starting their fitness journey at home.",
+      "3-day-per-week bodyweight program with zero equipment. Suited to beginners who are starting out at home.",
     methodologyAr:
       "برنامج كامل الجسم للمبتدئين يدرّب كل مجموعات العضلات الكبرى في كل جلسة، عادة ثلاث مرات أسبوعيًا. التقدم بإضافة التكرارات أولًا ثم الوزن: عندما تبلغ الحد الأعلى لنطاق التكرارات في كل المجموعات بشكل سليم، أضف أصغر زيادة متاحة (أو تنويعًا أصعب) وابدأ البناء من جديد. ارتح يومًا على الأقل بين الجلسات — العضلة تنمو في الاستشفاء لا في التمرين.",
     methodologyEn:
@@ -172,7 +172,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
           en: "Do I need an account or any equipment to follow it?",
         },
         a: {
-          ar: "لا معدات إطلاقًا — وزن جسمك هو المعدات. والصفحة نفسها تعمل لكل زائر بلا حساب؛ الحساب المجاني يضيف حفظ الخطط التي تولّدها ومتابعتها من أي جهازك.",
+          ar: "لا معدات إطلاقًا — وزن جسمك هو المعدات. والصفحة نفسها تعمل لكل زائر بلا حساب؛ الحساب المجاني يضيف حفظ الخطط التي تولّدها ومتابعتها من أي جهاز لديك.",
           en: "No equipment at all — your body weight is the equipment. The page itself works for every visitor without an account; a free account adds saving the plans you generate and reaching them from any device.",
         },
       },
@@ -391,9 +391,9 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     methodologyEn:
       "A core specialization program builds trunk strength with direct abdominal work at higher weekly frequency. Slow, braced repetitions beat fast ones here — quality of contraction is the stimulus — and progression means harder variations and longer time under tension, not endless reps. Keep your lower back safe by pressing it into the floor on supine movements.",
     progressionAr:
-      "أرقام التدرج: البلانك ابدأه 20 إلى 30 ثانية وأضف 5 ثوانٍ كل أسبوع تكتمل فيه كل المجموعات بوضع سليم؛ عند 60 ثانية انتقل إلى تنويع أصعب (رجل مرفوعة ثم ذراع واحدة) وارجع إلى 30 ثانية. في التمارين التكرارية: نزول مضبوط 3 ثوانٍ لكل تكرار، وعند إتمام الحد الأعلى بهذا البطء انتقل إلى تنويع أصعب لا إلى تكرارات أكثر. التواتر: 3 إلى 4 جلسات أسبوعيًا سقفًا — عضلات الجذع تستشف بين الجلسات كأي عضلة.",
+      "أرقام التدرج: البلانك ابدأه 20 إلى 30 ثانية وأضف 5 ثوانٍ كل أسبوع تكتمل فيه كل المجموعات بوضع سليم؛ عند 60 ثانية انتقل إلى تنويع أصعب (رجل مرفوعة ثم ذراع واحدة) وارجع إلى 30 ثانية. في التمارين التكرارية: نزول مضبوط 3 ثوانٍ لكل تكرار، وعند إتمام الحد الأعلى بهذا البطء انتقل إلى تنويع أصعب لا إلى تكرارات أكثر. التواتر: 3 إلى 4 جلسات أسبوعيًا سقفًا — عضلات الجذع تستشفى بين الجلسات كأي عضلة.",
     progressionEn:
-      "Progression numbers: start the plank at 20-30 seconds and add 5 seconds each week all sets complete with clean position; at 60 seconds move to a harder variation (one leg raised, then one arm) and drop back to 30. On rep-based movements: a controlled 3-second lowering on every rep, and once you own the top of the range at that tempo, graduate to a harder variation instead of more reps. Frequency: 3-4 sessions a week is the ceiling — the core recovers between sessions like any muscle.",
+      "Progression numbers: start the plank at 20-30 seconds and add 5 seconds each week in which every set completes with clean position; at 60 seconds move to a harder variation (one leg raised, then one arm) and drop back to 30. On rep-based movements: a controlled 3-second lowering on every rep, and once you own the top of the range at that tempo, graduate to a harder variation instead of more reps. Frequency: 3-4 sessions a week is the ceiling — the core recovers between sessions like any muscle.",
     forWhomAr:
       "لك إذا كان جذعك نقطة الضعف في رفعاتك أو جلوسك، أو كنت تطلب استقرارًا وقوامًا أفضل لساعات العمل الطويلة. ليس لك إذا كان الهدف ظهور عضلات البطن — الظهور تقوده نسبة دهون الجسم لا حجم تمرين البطن، فحاسبة دهون الجسم ثم خطة غذائية متوازنة هما طريق الظهور، وهذا البرنامج يقوي ما تحتها.",
     forWhomEn:
@@ -654,7 +654,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
     methodologyEn:
       "A gym-based full-body beginner program teaches the fundamental barbell and machine patterns with light, learnable loads. Progress linearly: small weight jumps whenever every prescribed set reaches the top of the rep range, and repeat a weight when form breaks down. Record every session — the log IS the program.",
     progressionAr:
-      "التقدم الخطي بالأرقام: في أول جلسة لكل تمرين اختر وزنًا تُتم به كل المجموعات عند الحد الأدنى للنطاق بأسلوب سليم ويبقى فيه تكرار أو اثنان بالاحتياط — وسجّله. كل جلسة تكتمل بها المجموعات: زد 2.5 كجم على تمارين البار أو أقرب زيادة دمبل أو ماكينة. وإذا فشلت في الزيادة جلستين متتاليتين فثبّت الوزن وابنِ التكرارات داخل النطاق. هذا الخطي يعمل عند المبتدئ الحقيقي 8 إلى 12 أسبوعًا — وسجّل كل جلسة؛ السجل هو البرنامج نفسه.",
+      "التقدم الخطي بالأرقام: في أول جلسة لكل تمرين اختر وزنًا تُتم به كل المجموعات عند الحد الأدنى للنطاق بأسلوب سليم ويبقى فيه تكرار أو اثنان بالاحتياط — وسجّله. كل جلسة تكتمل بها المجموعات: زد 2.5 كجم على تمارين البار أو أقرب زيادة دمبل أو ماكينة. وإذا فشلت في الزيادة جلستين متتاليتين فثبّت الوزن وابنِ التكرارات داخل النطاق. هذا التدرج الخطي يعمل عند المبتدئ الحقيقي 8 إلى 12 أسبوعًا — وسجّل كل جلسة؛ السجل هو البرنامج نفسه.",
     progressionEn:
       "Linear progression in numbers: in your first session per exercise, pick a weight you can lift for every set at the bottom of the range with clean form and a rep or two left in the tank — and write it down. Every session the sets complete: add 2.5 kg on barbell lifts or the nearest dumbbell or machine increment. If you miss the add twice in a row, hold the weight and build reps inside the range. This linearity runs 8-12 weeks in a true beginner — and log every session; the log IS the program.",
     forWhomAr:
@@ -808,11 +808,11 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
       },
       {
         q: {
-          ar: "هل أضيف تمارين لنواقص مثل السمانة وعضلات الجذع؟",
+          ar: "هل أضيف تمارين لنواقص مثل عضلات الساق والجذع؟",
           en: "Can I add work for lagging parts like calves and core?",
         },
         a: {
-          ar: "نعم بضابط واحد: إضافاتك تُحسب داخل نطاق الـ10 إلى 20 مجموعة الأسبوعية لكل عضلة، وتوضع نهاية الجلسة ذات الصلة لا بدلًا من تمارينها المركّبة. أربع مجموعات سمانة نهاية يوم الأرجل وثلاث مجموعات جذع نهاية يومي الدفع والسحب نمط شائع ناجح — بشرط ألا يطول التمرين عن ساعة ونصف.",
+          ar: "نعم بضابط واحد: إضافاتك تُحسب داخل نطاق الـ10 إلى 20 مجموعة الأسبوعية لكل عضلة، وتوضع نهاية الجلسة ذات الصلة لا بدلًا من تمارينها المركّبة. أربع مجموعات لعضلات الساق نهاية يوم الأرجل وثلاث مجموعات جذع نهاية يومي الدفع والسحب نمط شائع ناجح — بشرط ألا يطول التمرين عن ساعة ونصف.",
           en: "Yes, with one guardrail: your additions count inside the 10-20 weekly sets per muscle range, and they go at the end of the related session, not in place of its compounds. Four calf sets to close leg day and three core sets to close push and pull days is a common, working pattern — as long as the session stays under ninety minutes.",
         },
       },
@@ -948,7 +948,7 @@ export const WORKOUT_PROGRAMS: WorkoutProgram[] = [
         },
         a: {
           ar: "حين تصبح زيادة الـ2.5 كجم متعثرة مرتين في رفعتين مختلفتين بعد إنزال 10 بالمئة وبناء جديد كامل — عندها استُهلك التقدم الخطي وأنت في مستوى قوة حقيقي. التالي الطبيعي برمجة أسبوعية بموجات، وتقسيم الدفع والسحب والأرجل هنا يجمع بين استمرار الحجم والمحافظة على القوة المكتسبة.",
-          en: "When the 2.5 kg add stalls twice across two different lifts after a full 10-percent drop and rebuild — at that point the linear run is spent and you are at a genuinely strong place. The natural next step is weekly undulating programming, and the push/pull/legs split here combines continued volume with holding onto the strength you built.",
+          en: "When the 2.5 kg add stalls twice across two different lifts after a full 10-percent drop and rebuild — at that point the linear run is spent and you are at a strong place. The natural next step is weekly undulating programming, and the push/pull/legs split here combines continued volume with holding onto the strength you built.",
         },
       },
     ],

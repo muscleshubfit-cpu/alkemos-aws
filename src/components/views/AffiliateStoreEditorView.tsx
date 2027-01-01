@@ -523,7 +523,7 @@ export function AffiliateStoreEditorView({ mode, productId }: { mode: "new" | "e
             keeps the two-column layout on stacked (below-xl) widths. */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
           <label className="grid gap-1 text-sm">
-            <span>{isAr ? "الفئة الفرعية (ورقة الرابط)" : "Leaf category (URL segment)"}</span>
+            <span>{isAr ? "الفئة الفرعية (جزء من الرابط)" : "Leaf category (URL segment)"}</span>
             <select
               className="rounded-md border bg-background px-3 py-2"
               value={form.category_id}

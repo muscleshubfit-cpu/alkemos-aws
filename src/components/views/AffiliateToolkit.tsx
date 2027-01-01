@@ -123,7 +123,7 @@ export function AffiliateToolkit() {
               {isAr ? "تعذر تحميل رابط الأفلييت" : "Couldn't load your affiliate link"}
             </p>
             <p className="mt-1 text-sm font-normal text-[var(--muted-foreground)]">
-              {error || (isAr ? "حاول مرة تانية أو تواصل مع الدعم." : "Please try again or contact support.")}
+              {error || (isAr ? "حاول مرة أخرى أو تواصل مع الدعم." : "Please try again or contact support.")}
             </p>
           </div>
         </div>

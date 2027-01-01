@@ -62,7 +62,7 @@ export const REVIEW_INVITE_COPY = {
     },
     producthunt: {
       title: "We're on Product Hunt",
-      line: "Our launch page lives there — a neutral place to discover the product and follow its journey.",
+      line: "Our launch page lives there — a neutral place to discover the product and follow its launch.",
       cta: "Visit the launch page",
     },
   },
@@ -74,7 +74,7 @@ export const REVIEW_INVITE_COPY = {
     },
     producthunt: {
       title: "تجدنا على Product Hunt",
-      line: "صفحة إطلاقنا موجودة هناك — مكان محايد لاكتشاف المنتج ومتابعة رحلته.",
+      line: "صفحة إطلاقنا موجودة هناك — مكان محايد لاكتشاف المنتج ومتابعة إطلاقه.",
       cta: "زر صفحة الإطلاق",
     },
   },

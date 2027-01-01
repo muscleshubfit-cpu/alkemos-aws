@@ -74,7 +74,7 @@ export default function ForCoachesPage() {
               </>
             ) : (
               <>
-                {"Train your clients at your prices — "}
+                {"Train your clients at your prices, "}
                 <br />
                 {"and keep your money"}
               </>
@@ -101,7 +101,7 @@ export default function ForCoachesPage() {
           </div>
           <p className="mt-5 text-xs font-medium text-[var(--muted-foreground)]">
             {isAr
-              ? "تفعيل فوري بلا انتظار • بلا بطاقة ائتمان • عملاؤك على المنصة عملاؤك أنت"
+              ? "تفعيل فوري • بلا بطاقة ائتمان • عملاؤك على المنصة عملاؤك أنت"
               : "Instant activation • No credit card • Your clients stay yours"}
           </p>
         </div>
@@ -141,8 +141,8 @@ export default function ForCoachesPage() {
               // beside it (business model unchanged).
               n: "100%",
               t: isAr
-                ? "من ما تحصّله تبقى لك — بلا عمولة، ورسم منصة ثابت لكل عميل نشط"
-                : "of what you charge stays yours — 0% revenue commission, fixed platform fee per active client",
+                ? "من ما تحصّله تبقى لك: بلا عمولة، ورسم منصة ثابت لكل عميل نشط"
+                : "of what you charge stays yours: 0% revenue commission, fixed platform fee per active client",
             },
           ].map((s) => (
             <div key={s.t}>
@@ -159,7 +159,7 @@ export default function ForCoachesPage() {
       <section id="money" className="mx-auto max-w-6xl px-4 py-16 md:py-20">
         <div className="text-center">
           <h2 className="text-2xl font-semibold tracking-tight md:text-4xl">
-            {isAr ? "سعر عميلك... قرارك وحدك" : "Your client's price — your call alone"}
+            {isAr ? "سعر عميلك: قرارك وحدك" : "Your client's price: your call alone"}
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted-foreground)]">
             {isAr
@@ -178,7 +178,7 @@ export default function ForCoachesPage() {
             {
               title: isAr ? "احصل على أموالك بنفسك" : "Collect yourself",
               body: isAr
-                ? "كاش أو فودافون كاش أو InstaPay أو PayPal — العميل يدفع لك مباشرة خارج المنصة، وأموالك معك من اللحظة الأولى بلا أي وسيط."
+                ? "نقدًا أو فودافون كاش أو InstaPay أو PayPal — العميل يدفع لك مباشرة خارج المنصة، وأموالك معك من اللحظة الأولى بلا أي وسيط."
                 : "Cash, Vodafone Cash, InstaPay, or PayPal — clients pay you directly, outside the platform. Your money reaches you first, no middleman in between.",
             },
             {
@@ -237,7 +237,7 @@ export default function ForCoachesPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2">
           <div className="order-2 md:order-1">
             <h2 className="text-2xl font-semibold tracking-tight md:text-4xl">
-              {isAr ? "عملاؤك أنت... وصلاحياتك معهم" : "Your clients — and your authority over them"}
+              {isAr ? "عملاؤك أنت، وصلاحياتك معهم" : "Your clients, and your authority over them"}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[var(--muted-foreground)]">
               {isAr
@@ -259,11 +259,11 @@ export default function ForCoachesPage() {
             </ul>
             <div className="marble-card mt-6 p-6">
               <h3 className="text-sm font-bold">
-                {isAr ? "خطط الذكاء الاصطناعي — حصة شهرية موحدة" : "AI plans — one unified monthly quota"}
+                {isAr ? "خطط الذكاء الاصطناعي: حصة شهرية موحدة" : "AI plans: one unified monthly quota"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
                 {isAr
-                  ? "توليد الخطط لعميلك يسحب من حصته الموحدة حسب باقته — حصة واحدة شهرية تجمع التغذية والتمارين معًا: بريميوم 4 توليدات شهريًا · برو 8 · التدريب الأونلاين 8 (ويورّث كل مزايا برو). وهي الحصة نفسها التي يستخدمها عميلك من EVO وصفحات المخططات؛ تتجدد مع دورة اشتراكه، ولا يُحتسب إلا التوليد الناجح — الفاشل لا يحرق حصة. وتبديلات الوجبات والتمارين تسحب من حصة التبديلات الشهرية الموحدة للعميل (بريميوم 8 · برو والتدريب الأونلاين 16). أما التعديل بيدك ورفع الخطط اليدوية وأدوات التحرير التحريرية (إعادة توليد صنف غذائي أو يوم كامل) — فكلها غير محدودة تمامًا ولا تخصم من حصة العميل."
+                  ? "توليد الخطط لعميلك يسحب من حصته الموحدة حسب باقته — حصة واحدة شهرية تجمع التغذية والتمارين معًا: بريميوم 4 توليدات شهريًا · برو 8 · التدريب الأونلاين 8 (ويورّث كل مزايا برو). وهي الحصة نفسها التي يستخدمها عميلك من EVO وصفحات المخططات؛ تتجدد مع دورة اشتراكه، ولا يُحتسب إلا التوليد الناجح — الفاشل لا يحرق حصة. وتبديلات الوجبات والتمارين تسحب من حصة التبديلات الشهرية الموحدة للعميل (بريميوم 8 · برو والتدريب الأونلاين 16). أما التعديل بيدك ورفع الخطط اليدوية وأدوات التحرير الخاصة بالفريق (إعادة توليد صنف غذائي أو يوم كامل) — فكلها غير محدودة تمامًا ولا تخصم من حصة العميل."
                   : "Generating a client's plans draws from their own tier's unified monthly quota — ONE quota for nutrition AND workouts combined: Premium 4 generations/month · Pro 8 · Coaching 8 (inherits every Pro benefit). It is the same quota they spend through EVO and the planner pages; it renews with their subscription cycle, and only successful generations count — failed ones never burn quota. Meal and exercise swaps draw from the client's ONE unified monthly swap quota (Premium 8 · Pro and Coaching 16). Hand-editing, manual uploads, and the staff editorial regeneration tools (food item / whole day) are all unlimited and never burn the client's quota."}
               </p>
             </div>
@@ -301,8 +301,8 @@ export default function ForCoachesPage() {
           </h2>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#9BA0A6]">
             {isAr
-              ? "مثل أي عضو على المنصة، يمكنك الاشتراك في عضوية Premium أو Pro والحصول على كل مميزات الموقع لنفسك: محادثة EVO بلا حدود، ومخطط الوجبات الذكي، وحفظ نتائج الحاسبات وتصديرها — إلى جانب عملك مع عملائك."
-              : "Like anyone on the platform, you can subscribe to Premium or Pro and unlock the full site for yourself: unlimited EVO chat, the smart meal planner, and saved, exportable calculator results — all alongside your work with your own clients."}
+              ? "مثل أي عضو على المنصة، يمكنك الاشتراك في عضوية بريميوم أو برو والحصول على كل مميزات الموقع لنفسك: محادثة EVO بلا حدود، ومخطط الوجبات الذكي، وحفظ نتائج الحاسبات وتصديرها — إلى جانب عملك مع عملائك."
+              : "Like anyone on the platform, you can subscribe to Premium or Pro and get every site feature for yourself: unlimited EVO chat, the smart meal planner, and saved, exportable calculator results — all alongside your work with your own clients."}
           </p>
           <div className="mt-6">
             <Link
@@ -328,8 +328,8 @@ export default function ForCoachesPage() {
               n: "1",
               t: isAr ? "سجّل مجانًا" : "Register free",
               b: isAr
-                ? "دقيقة واحدة وتفعيل فوري — بلا انتظار مراجعة ولا أوراق."
-                : "One minute, instant activation — no review queue, no paperwork.",
+                ? "دقيقة واحدة وتفعيل فوري: يصبح حسابك جاهزًا بمجرد إرسال النموذج."
+                : "One minute, instant activation: your account is live as soon as you submit the form.",
             },
             {
               n: "2",
@@ -343,7 +343,7 @@ export default function ForCoachesPage() {
               t: isAr ? "جهّز الخطط" : "Build the plans",
               b: isAr
                 ? "ولّد خططًا بالذكاء الاصطناعي أو ارفع خططك اليدوية — كلاهما متاح."
-                : "Generate plans with AI or upload your own — both work, always.",
+                : "Generate plans with AI or upload your own; both are available.",
             },
             {
               n: "4",
@@ -375,7 +375,7 @@ export default function ForCoachesPage() {
             t: isAr ? "خطط تغذية بالذكاء الاصطناعي" : "AI nutrition plans",
             b: isAr
               ? "يولّد محرك EVO لكل عميل خطة تغذية تناسب هدفه واحتياجاته بالسعرات والماكروز — عدّل كل وجبة بيدك، أو أعد توليد أي وجبة أو صنف غذائي بالذكاء الاصطناعي بضغطة زر حتى تناسب ذوق عميلك."
-              : "The EVO engine builds each client a nutrition plan around his goal, with full calorie and macro targets — hand-tune every meal, or AI-regenerate any meal or food item with one tap until it fits your client perfectly.",
+              : "The EVO engine builds each client a nutrition plan around his goal, with full calorie and macro targets — hand-tune every meal, or AI-regenerate any meal or food item with one tap until it fits your client.",
           },
           {
             img: "/images/dumbbell-gym.jpg",
@@ -435,8 +435,8 @@ export default function ForCoachesPage() {
           </h2>
           <p className="mt-2 text-sm text-[var(--muted-foreground)]">
             {isAr
-              ? "شاركه هذه الصفحة — عمل كامل بأسعاره وفلوسه في يده."
-              : "Send him this page — a full business at his own prices, in his own hands."}
+              ? "شاركه هذه الصفحة: عمل كامل بأسعاره وأمواله في يده."
+              : "Send him this page: a full business at his own prices, in his own hands."}
           </p>
           <div className="mt-6">
             <CoachShareButtons

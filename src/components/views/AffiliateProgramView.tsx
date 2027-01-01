@@ -120,7 +120,7 @@ export function AffiliateProgramView() {
       // Copy the personal affiliate link to clipboard
       try {
         await navigator.clipboard.writeText(affiliateUrl);
-        toast.success(isAr ? "تم نسخ رابطك! 🎉" : "Your link is copied! 🎉");
+        toast.success(isAr ? "تم نسخ رابطك 🎉" : "Your link is copied 🎉");
       } catch {
         // Fallback: navigate to dashboard where they can copy manually
         navigate("referral");
@@ -520,11 +520,11 @@ export function AffiliateProgramView() {
                 <p className="text-lg font-semibold tracking-tight">
                   {isAr
                     ? "سجّل حسابك لتفتح أدواتك الترويجية"
-                    : "Create an account to unlock your promo toolkit"}
+                    : "Create an account to access your promo toolkit"}
                 </p>
                 <p className="mx-auto mt-2 max-w-md text-sm font-normal text-[var(--muted-foreground)]">
                   {isAr
-                    ? "القوالب والبانرات والرابط الشخصي كلها جاهزة ليك بعد التسجيل — خلال دقايق."
+                    ? "القوالب والبانرات والرابط الشخصي كلها جاهزة لك بعد التسجيل — خلال دقائق."
                     : "Templates, banners and your personal link are all ready minutes after you sign up."}
                 </p>
                 <Link
@@ -834,7 +834,7 @@ function getCopy(isAr: boolean): Copy {
       hero: {
         headline: "حوّل تأثيرك إلى دخل.",
         supporting:
-          "شارك Alkemos مع الأشخاص الذين يثقون بتوصياتك، وساعدهم على التدرّب بذكاء وأكلٍ أفضل وتقدّم حقيقي — واكسب عمولة على كل عملية شراء مؤهلة تتم عبر رابط الأفلييت الخاص بك.",
+          "شارك Alkemos مع الأشخاص الذين يثقون بتوصياتك، وساعدهم على التدرّب بذكاء وأكلٍ أفضل وتقدّم حقيقي، واكسب عمولة على كل عملية شراء مؤهلة تتم عبر رابط الأفلييت الخاص بك.",
         ctaPrimary: "احصل على رابط الأفلييت الخاص بك",
         ctaSecondary: "ابدأ المشاركة",
       },
@@ -847,19 +847,19 @@ function getCopy(isAr: boolean): Copy {
       why: {
         title: "لماذا تصبح مسوّقًا بالعمولة لـ Alkemos؟",
         subtitle:
-          "ركّز على ما تجيده فقط: التوصية بمنصة تثق بها — ونتولّى الباقي.",
+          "ركّز على ما تجيده فقط: التوصية بمنصة تثق بها. ونتولّى الباقي.",
         cards: [
           {
             title: "لا بناءً للمنتج",
-            body: "نحن بنينا المنصة وكل تحديثاتها — لا يتوجب عليك أي عمل تطويري.",
+            body: "نحن بنينا المنصة وكل تحديثاتها. لا يتوجب عليك أي عمل تطويري.",
           },
           {
             title: "لا مخزونًا",
-            body: "كل المنتجات رقمية — لا شحن ولا مخازن ولا مرتجعات مادية.",
+            body: "كل المنتجات رقمية، فلا تتعامل مع شحن أو تخزين أو مرتجعات مادية.",
           },
           {
             title: "لا معالجةً للمدفوعات",
-            body: "يتولّى الموقع كل المدفوعات والاشتراكات — مهمتك أن تشارك الرابط فقط.",
+            body: "يتولّى الموقع كل المدفوعات والاشتراكات. مهمتك أن تشارك الرابط فقط.",
           },
           {
             title: "لا دعمًا للعملاء",
@@ -867,9 +867,9 @@ function getCopy(isAr: boolean): Copy {
           },
         ],
         pitch:
-          "أنت تشارك Alkemos، و Alkemos يتولّى تجربة المنتج والعميل — وأنت تربح العمولات المؤهلة.",
+          "أنت تشارك Alkemos، و Alkemos يتولّى تجربة المنتج والعميل. وأنت تربح العمولات المؤهلة.",
         disclosure:
-          "لا وعود بأرقام دخل محددة — الأرباح تعتمد على حجم جمهورك وجودته ونوع التحويلات.",
+          "لا وعود بأرقام دخل محددة. الأرباح تعتمد على حجم جمهورك وجودته ونوع التحويلات.",
       },
       who: {
         title: "لمن يناسب هذا البرنامج؟",
@@ -885,7 +885,7 @@ function getCopy(isAr: boolean): Copy {
           "عشاق اللياقة ذوو جمهور نشط",
         ],
         note:
-          "نشجّع التوصية لجمهور حقيقي مهتم باللياقة والتغذية — وأي ممارسات سبام أو إرسال جماعي غير مرغوب فيه يعرّض الحساب للإيقاف.",
+          "نشجّع التوصية لجمهور حقيقي مهتم باللياقة والتغذية . وأي ممارسات سبام أو إرسال جماعي غير مرغوب فيه يعرّض الحساب للإيقاف.",
       },
       commission: {
         title: "العمولات",
@@ -911,9 +911,9 @@ function getCopy(isAr: boolean): Copy {
           title: "منتجات وخدمات لمرة واحدة",
           cookieSuffix: "آلية تتبع للكوكيز",
           body:
-            "أي منتج أو خدمة مدفوعة مؤهلة مستقبلًا يمكن أن تنضم إلى برنامج الأفلييت (الشركاء) — وتستخدم عمليات الشراء لمرة واحدة آلية تتبع الكوكيز لمدة 30 يومًا القائمة حاليًا.",
+            "أي منتج أو خدمة مدفوعة مؤهلة مستقبلًا يمكن أن تنضم إلى برنامج الأفلييت (الشركاء)، وتستخدم عمليات الشراء لمرة واحدة آلية تتبع الكوكيز لمدة 30 يومًا القائمة حاليًا.",
           futureNote:
-            "نرحّب بإضافة أي منتجات مؤهلة مستقبلًا — لا توجد قاعدة دائمة بأن منتجات اليوم هي حدود البرنامج.",
+            "نرحّب بإضافة أي منتجات مؤهلة مستقبلًا. لا توجد قاعدة دائمة بأن منتجات اليوم هي حدود البرنامج.",
         },
       },
       how: {
@@ -921,7 +921,7 @@ function getCopy(isAr: boolean): Copy {
         steps: [
           {
             title: "احصل على رابطك",
-            body: "أنشئ حسابك في Alkemos وستجد رابط الأفلييت الشخصي جاهزًا في لوحتك — انسخه أو حمّل رمز QR.",
+            body: "أنشئ حسابك في Alkemos وستجد رابط الأفلييت الشخصي جاهزًا في لوحتك. انسخه أو حمّل رمز QR.",
           },
           {
             title: "شارك رابطك",
@@ -931,12 +931,12 @@ function getCopy(isAr: boolean): Copy {
           {
             title: "يفتح الزائر رابطك",
             body:
-              "يُتتبَّع كل زائر يفتح رابطك تلقائيًا لمدة 30 يومًا — حتى لو غادر الموقع وعاد لاحقًا يبقى التتبع محتسبًا لك.",
+              "يُتتبَّع كل زائر يفتح رابطك تلقائيًا لمدة 30 يومًا؛ حتى لو غادر الموقع وعاد لاحقًا يبقى التتبع محتسبًا لك.",
           },
           {
             title: "يسجّل الزائر حسابًا",
             body:
-              "عندما يسجّل الزائر حسابًا دون أي دفع، يُربط حسابه بإحالتك — والربط دائم (النقرة الأولى تحسم الإحالة).",
+              "عندما يسجّل الزائر حسابًا دون أي دفع، يُربط حسابه بإحالتك، والربط دائم (النقرة الأولى تحسم الإحالة).",
           },
           {
             title: "يدفع الزائر اشتراكًا مؤهلًا",
@@ -946,7 +946,7 @@ function getCopy(isAr: boolean): Copy {
           {
             title: "تكسب 20% فورًا",
             body:
-              "تكسب 3.00$ من عضوية بريميوم (14.99$)، و6.00$ من عضوية برو (29.99$)، و8.00$ من اشتراك التدريب الأونلاين (39.99$) — وتظهر كل عمولة في لوحة أرباحك لحظة بلحظة.",
+              "تكسب 3.00$ من عضوية بريميوم (14.99$)، و6.00$ من عضوية برو (29.99$)، و8.00$ من اشتراك التدريب الأونلاين (39.99$). وتظهر كل عمولة في لوحة أرباحك لحظة بلحظة.",
           },
           {
             title: "اطلب صرف أرباحك",
@@ -1014,7 +1014,7 @@ function getCopy(isAr: boolean): Copy {
         },
         {
           title: "No inventory",
-          body: "Everything is digital. No shipping, no warehousing, no physical returns.",
+          body: "Everything is digital, so you never ship, store or handle a physical return.",
         },
         {
           title: "No payment processing",
@@ -1062,7 +1062,7 @@ function getCopy(isAr: boolean): Copy {
           // near-unintelligible legalese and implied a renewal system that
           // does not exist. Plain-English rewrite: what happens today, and
           // what would happen IF renewals ever ship.
-          "Today every qualifying subscription pays its commission once, when payment is confirmed. If recurring renewals are ever introduced, qualifying referrals are already tracked server-side, so renewals could earn additional commissions automatically — automatic renewals do not exist today.",
+          "Today every qualifying subscription pays its commission once, when payment is confirmed. If recurring renewals are ever introduced, qualifying referrals are already tracked server-side, so renewals could earn additional commissions automatically . Automatic renewals do not exist today.",
         examplesTitle: "What your commission looks like:",
         examples: [
           { label: "Premium membership", price: "$14.99/mo", earn: "$3.00" },
@@ -1086,22 +1086,22 @@ function getCopy(isAr: boolean): Copy {
         {
           title: "Get your link",
           body:
-            "Sign up on Alkemos and your personal Affiliate link is ready in your dashboard — copy it or download its QR code.",
+            "Sign up on Alkemos and your personal Affiliate link is ready in your dashboard. Copy it or download its QR code.",
         },
         {
           title: "Share your link",
           body:
-            "Post it on social media, inside your content, in communities, messages, or on your website — whatever suits you.",
+            "Post it on social media, inside your content, in communities, messages, or on your website, whatever suits you.",
         },
         {
           title: "A visitor opens your link",
           body:
-            "Anyone opening your link is tracked automatically for 30 days — even if they leave and come back later, the credit stays yours.",
+            "Anyone opening your link is tracked automatically for 30 days; even if they leave and come back later, the credit stays yours.",
         },
         {
           title: "The visitor signs up",
           body:
-            "When they create a free account, their signup is recorded under your referral — the bond is permanent (first click wins).",
+            "When they create a free account, their signup is recorded under your referral, and the bond is permanent (first click wins).",
         },
         {
           title: "The visitor pays an eligible subscription",
@@ -1111,7 +1111,7 @@ function getCopy(isAr: boolean): Copy {
         {
           title: "You earn 20% instantly",
           body:
-            "That's $3.00 from a $14.99 Premium membership, $6.00 from a $29.99 Pro membership, and $8.00 from a $39.99 Personal Coaching subscription — every commission appears in your dashboard in real time.",
+            "That's $3.00 from a $14.99 Premium membership, $6.00 from a $29.99 Pro membership, and $8.00 from a $39.99 Personal Coaching subscription. Every commission appears in your dashboard in real time.",
         },
         {
           title: "Request your payout",

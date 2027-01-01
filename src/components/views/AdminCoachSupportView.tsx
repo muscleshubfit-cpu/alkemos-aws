@@ -131,14 +131,14 @@ export function AdminCoachSupportView() {
         </h1>
         <p className="mt-2 text-base font-normal text-[#6e6e73] md:text-lg">
           {isAr
-            ? "رسايل المدربين عن المنصة (المحفظة / التفعيل / الإعلانات / صفحاتهم) — ردك بيوصلكم إشعار فوري للطرفين."
+            ? "رسائل المدربين عن المنصة (المحفظة / التفعيل / الإعلانات / صفحاتهم) — ردك يرسل إشعارًا فوريًا للطرفين."
             : "Coach messages about the platform (wallet / activation / ads / their pages) — replies notify both sides instantly."}
         </p>
       </div>
 
       {threads.length === 0 ? (
         <div className="rounded-2xl bg-[#f5f5f7] p-12 text-center text-base font-normal text-[#6e6e73]">
-          {isAr ? "لا توجد رسايل بعد" : "No messages yet"}
+          {isAr ? "لا توجد رسائل بعد" : "No messages yet"}
         </div>
       ) : (
         <div className="space-y-4">

@@ -899,8 +899,8 @@ export function EvoFloatingWidget() {
                         ? "وصلت الحد المجاني"
                         : "Limit reached"
                       : isAr
-                        ? "اكتب سؤالك..."
-                        : "Type your question..."
+                        ? "اكتب سؤالك…"
+                        : "Type your question…"
                   }
                   disabled={isTyping || (dailyLimitReached && !isSubscriber)}
                   className="flex-1 rounded-full border border-[var(--edge)] bg-[var(--tint)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--ai)] disabled:opacity-50"

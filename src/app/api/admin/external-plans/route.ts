@@ -120,7 +120,7 @@ async function generateExternalPlanAI(
 > {
   const planType = String(body.plan_type ?? "").trim();
   if (planType !== "workout" && planType !== "meal") {
-    return { ok: false, message: "نوع الخطة لازم يكون workout أو meal" };
+    return { ok: false, message: "يجب أن يكون نوع الخطة workout أو meal" };
   }
 
   const details = String(body.details ?? "").trim().slice(0, 4000);
@@ -723,10 +723,10 @@ export async function POST(request: NextRequest) {
     const rawName = String(rawBody.person_name ?? "").trim();
     const rawPlanType = String(rawBody.plan_type ?? "").trim();
     if (rawName.length < 2 || rawName.length > MAX_SHORT) {
-      return bad("اسم الشخص مطلوب (من حرفين لحد 200 حرف)");
+      return bad("اسم الشخص مطلوب (من حرفين إلى 200 حرف)");
     }
     if (rawPlanType !== "workout" && rawPlanType !== "meal") {
-      return bad("نوع الخطة لازم يكون workout أو meal");
+      return bad("يجب أن يكون نوع الخطة workout أو meal");
     }
     return bad(parsed.error.issues[0]?.message ?? "Invalid request");
   }
@@ -738,10 +738,10 @@ export async function POST(request: NextRequest) {
   const status = String(body.status ?? "final").trim() === "draft" ? "draft" : "final";
 
   if (personName.length < 2 || personName.length > MAX_SHORT) {
-    return bad("اسم الشخص مطلوب (من حرفين لحد 200 حرف)");
+    return bad("اسم الشخص مطلوب (من حرفين إلى 200 حرف)");
   }
   if (planType !== "workout" && planType !== "meal") {
-    return bad("نوع الخطة لازم يكون workout أو meal");
+    return bad("يجب أن يكون نوع الخطة workout أو meal");
   }
 
   /* ── AI GENERATION (owner Phase 78) — same engine as client plans ── */

@@ -716,7 +716,7 @@ export function AdminSiteContentView() {
         sub={
           isAr
             ? "عدِّل نصوص الصفحة الرئيسية والصفحات الثابتة بالعربية والإنجليزية — يظهر التعديل على الموقع خلال ~5 دقائق دون أي نشر أو كود. أفراغ الحقل يعيده للنص المدمج."
-            : "Edit the homepage and static-page copy in Arabic and English — changes go live within ~5 minutes, no deploy and no code. Clearing a field restores the built-in text."
+            : "Edit the homepage and static-page copy in Arabic and English — changes go live within ~5 minutes without a deploy or code changes. Clearing a field restores the built-in text."
         }
         actions={
           <div className="flex items-center gap-2">

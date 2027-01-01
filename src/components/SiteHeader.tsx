@@ -353,7 +353,7 @@ const DRAWER_GROUP_DEFS: MenuGroupDef[] = [
       { labelAr: "صفحتي العامة", labelEn: "My Public Page", icon: Globe, nav: "coach-landing" },
       // 0035 wallet — the B2B partner's money rail (was drawer-missing).
       { labelAr: "محفظتي", labelEn: "My Wallet", icon: Wallet, nav: "coach-wallet" },
-      { labelAr: "أفيليت المدربين", labelEn: "Coach Affiliate", icon: Gift, nav: "coach-affiliate" },
+      { labelAr: "أفلييت المدربين", labelEn: "Coach Affiliate", icon: Gift, nav: "coach-affiliate" },
       // 0043 TERMINOLOGY: site-membership payment requests are admin-only;
       // the coach's B2B money surface is his client page + wallet.
       { labelAr: "دعم العملاء", labelEn: "Client Support", icon: LifeBuoy, nav: "coach-support" },

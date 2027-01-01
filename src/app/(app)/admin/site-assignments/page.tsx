@@ -145,7 +145,7 @@ export default function SiteAssignmentsPage() {
 
   const assign = async (member: MemberLite) => {
     if (!coachId) {
-      toast.error(isAr ? "اختار مدرب الموقع الأول من فوق" : "Pick a site coach first");
+      toast.error(isAr ? "اختر مدرب الموقع الأول من الأعلى" : "Pick a site coach first");
       return;
     }
     setBusyMember(member.client_id);
@@ -159,7 +159,7 @@ export default function SiteAssignmentsPage() {
       if (!res.ok) throw new Error(data.message || data.error || "failed");
       toast.success(
         isAr
-          ? `اتعين ${member.client_full_name || member.client_email} للمتابعة`
+          ? `تم تعيين ${member.client_full_name || member.client_email} للمتابعة`
           : "Member assigned for follow-up",
       );
       setQuery("");
@@ -182,7 +182,7 @@ export default function SiteAssignmentsPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || data.error || "failed");
-      toast.success(isAr ? "اتشال التعيين" : "Assignment removed");
+      toast.success(isAr ? "تم إزالة التعيين" : "Assignment removed");
       loadRoster();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : (isAr ? "خطأ في الإزالة" : "Remove failed"));
@@ -207,10 +207,10 @@ export default function SiteAssignmentsPage() {
 
       {/* Step 1 — pick the site coach */}
       <SectionCard
-        title={isAr ? "١ — اختار مدرب الموقع" : "1 — Pick the site coach"}
+        title={isAr ? "١ — اختر مدرب الموقع" : "1 — Pick the site coach"}
         sub={
           isAr
-            ? "اللي مفيهوش مدربين موقع؟ افتح صفحة المدربين واضغط «تعيينه مدرب موقع» جنب أي مدرب."
+            ? "لا يوجد مدربو موقع بعد؟ افتح صفحة المدربين واضغط «تعيينه مدرب موقع» بجانب أي مدرب."
             : "No site coaches yet? Open the coaches page and press «Make site coach» next to any coach."
         }
       >
@@ -218,7 +218,7 @@ export default function SiteAssignmentsPage() {
           <EmptyState
             text={
               isAr
-                ? "تعذر التحميل — خدمة العملاء الموحدة (مايجريشن 0067) لم تُطبَّق بعد."
+                ? "تعذر التحميل — خدمة العملاء الموحدة (هجرة 0067) لم تُطبَّق بعد."
                 : "Could not load — the unified service (migration 0067) is not applied yet."
             }
           />
@@ -255,7 +255,7 @@ export default function SiteAssignmentsPage() {
         sub={
           isAr
             ? coachId
-              ? `العضو هيتعين لـ: ${coachName(coachId)}`
+              ? `سيُعيَّن العضو مع: ${coachName(coachId)}`
               : "ابدأ باختيار مدرب الموقع من الخطوة الأولى"
             : coachId
               ? `Assigning to: ${coachName(coachId)}`
@@ -293,7 +293,7 @@ export default function SiteAssignmentsPage() {
                   </p>
                   {m.site_coach_name && (
                     <p className="text-xs text-[#ff9500]">
-                      {isAr ? `حاليًا متابع لـ: ${m.site_coach_name} — التعيين هينقله` : `Currently with: ${m.site_coach_name} — will be moved`}
+                      {isAr ? `حاليًا متابع لدى: ${m.site_coach_name} — التعيين سينقله` : `Currently with: ${m.site_coach_name} — will be moved`}
                     </p>
                   )}
                 </div>
@@ -332,7 +332,7 @@ export default function SiteAssignmentsPage() {
           <EmptyState
             text={
               isAr
-                ? "لا توجد تعيينات بعد — اختر مدرب موقع وابحث عن عضو وعيّنه من أعلى."
+                ? "لا توجد تعيينات بعد — اختر مدرب موقع وابحث عن عضو وعيّنه من الأعلى."
                 : "No assignments yet — pick a site coach, search a member and assign him above."
             }
           />

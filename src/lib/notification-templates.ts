@@ -34,7 +34,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     titleAr: "تم تحديث خطتك",
     titleEn: "Your plan has been updated",
     bodyAr:
-      "تم تحديث خطتك التدريبية/الغذائية. تفضل بمراجعتها من قسم الخطط.",
+      "تم تحديث خطتك التدريبية/الغذائية. راجعها من قسم الخطط.",
     bodyEn:
       "Your workout/nutrition plan has been updated. Check it in the Plans section.",
     link: "/plans",
@@ -55,9 +55,9 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     icon: "💪",
     titleAr: "تذكير بالتمارين",
     titleEn: "Workout reminder",
-    bodyAr: "لا تنسَ تمارينك اليوم! الالتزام بالبرنامج هو مفتاح النتائج.",
+    bodyAr: "لا تنسَ تمارينك اليوم. الالتزام بالبرنامج هو مفتاح النتائج.",
     bodyEn:
-      "Don't forget your workout today! Consistency is key to results.",
+      "Don't forget your workout today. Consistency is key to results.",
     link: "/plans",
   },
   {
@@ -66,7 +66,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     titleAr: "تذكير بالتغذية",
     titleEn: "Nutrition reminder",
     bodyAr:
-      "تذكر متابعة نظامك الغذائي وتسجيل وجباتك في متتبع الوجبات.",
+      "تذكّر متابعة نظامك الغذائي وتسجيل وجباتك في متتبع الوجبات.",
     bodyEn:
       "Remember to follow your nutrition plan and log your meals in the meal planner.",
     link: "/meal-planner",
@@ -77,7 +77,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
     titleAr: "تذكير بالتجديد",
     titleEn: "Renewal reminder",
     bodyAr:
-      "اشتراكك على وشك الانتهاء. تجدد الآن للحفاظ على وصولك لكل الميزات.",
+      "اشتراكك على وشك الانتهاء. جدّد الآن للحفاظ على وصولك إلى كل الميزات.",
     bodyEn:
       "Your subscription is ending soon. Renew now to keep access to all features.",
     link: "/memberships",

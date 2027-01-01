@@ -106,7 +106,7 @@ export default function CompareIndexPage() {
             Alkemos vs Competitors
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
-            Honest, feature-by-feature comparisons — pricing, content depth,
+            Honest, feature-by-feature comparisons: pricing, content depth,
             AI coaching, and language support. Data verified against the
             competitors&apos; public pages.
           </p>
@@ -144,7 +144,7 @@ export default function CompareIndexPage() {
             (the reciprocal links already exist on each food page). */}
         <section className="mt-12">
           <h2 className="text-xl font-semibold tracking-tight">
-            Food vs Food — head-to-head comparisons
+            Food vs Food: head-to-head comparisons
           </h2>
           <p className="mt-1.5 text-sm font-normal text-[var(--muted-foreground)]">
             Per-100g and per-serving tables with a verdict per goal (cutting, building, everyday use) — e.g. tuna vs chicken breast, dates vs banana, white rice vs brown rice.

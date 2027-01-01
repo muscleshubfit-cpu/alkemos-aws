@@ -228,10 +228,10 @@ describe("A2. nutrition-tools cluster — the discovery single source (9 cards)"
     expect(NUTRITION_SECTION_TITLE_AR).toBe("أدوات التغذية والمتابعة");
     expect(NUTRITION_SECTION_TITLE_EN).toBe("Nutrition & Food Tracking Tools");
     expect(NUTRITION_SECTION_INTRO_AR).toBe(
-      "كل ما تحتاجه لتنظيم أكلك ومتابعة تقدمك: ابحث عن الأطعمة، خطط وجباتك، سجّل ما تتناوله، وتابع بياناتك الغذائية من مكان واحد.",
+      "نظّم أكلك وتابع تقدمك: ابحث عن الأطعمة، خطط وجباتك، سجّل ما تتناوله، وتابع بياناتك الغذائية من مكان واحد.",
     );
     expect(NUTRITION_SECTION_INTRO_EN).toBe(
-      "Everything you need to organize your nutrition and track your progress: discover foods, plan meals, log what you eat, and understand your nutrition data in one place.",
+      "Organize your nutrition and track your progress: discover foods, plan meals, log what you eat, and understand your nutrition data in one place.",
     );
   });
 

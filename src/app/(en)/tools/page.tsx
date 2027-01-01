@@ -76,8 +76,8 @@ export default function ToolsPage() {
               item of its family that never got a remediation row. */}
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "أدوات لياقة وتغذية مجانية — جرّبها فورًا."
-              : "Free fitness and nutrition tools — free to try."}
+              ? "أدوات لياقة وتغذية مجانية يمكنك تجربتها فورًا."
+              : "Free fitness and nutrition tools you can try right away."}
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm font-normal leading-relaxed text-[var(--muted-foreground)] md:max-w-3xl md:text-base">
             {isAr

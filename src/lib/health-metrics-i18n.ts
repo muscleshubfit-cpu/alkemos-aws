@@ -77,7 +77,7 @@ export const HMS_STRINGS = {
     arm: "الذراع",
     neck: "الرقبة",
     waterTarget: "هدف الماء اليومي: ",
-    baselineTitle: "نقطة البداية vs الحالي",
+    baselineTitle: "نقطة البداية مقابل الحالي",
     baseline: "البداية",
     current: "الحالي",
     totalChange: "إجمالي التغير",

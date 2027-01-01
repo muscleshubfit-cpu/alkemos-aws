@@ -109,7 +109,7 @@ export default function CoachRegisterPage() {
       <main className="mx-auto max-w-md px-4 py-12 md:py-16">
         <div className="text-center">
           <span className="inline-block rounded-full bg-[#0071e3]/10 px-4 py-1.5 text-xs font-bold text-[#0071e3]">
-            {isAr ? "تسجيل المدربين — تفعيل فوري" : "Coach registration — instant activation"}
+            {isAr ? "تسجيل المدربين: تفعيل فوري" : "Coach registration: instant activation"}
           </span>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">
             {isAr ? "أنشئ حسابك كمدرب" : "Create your coach account"}
@@ -165,7 +165,7 @@ export default function CoachRegisterPage() {
         {done ? (
           <div className="mt-8 rounded-3xl bg-white p-8 text-center ring-1 ring-[#e5e5ea]">
             <h2 className="text-lg font-bold">
-              {isAr ? "تم إنشاء حسابك!" : "Your account is ready!"}
+              {isAr ? "تم إنشاء حسابك." : "Your account is ready."}
             </h2>
             <p className="mt-2 text-sm text-[#6e6e73]">
               {isAr
@@ -231,7 +231,7 @@ export default function CoachRegisterPage() {
             </label>
 
             <label className="mt-4 block text-sm font-medium">
-              {isAr ? "رقم الموبايل (اختياري)" : "Phone (optional)"}
+              {isAr ? "رقم الهاتف (اختياري)" : "Phone (optional)"}
               <input
                 type="tel"
                 value={phone}
@@ -302,7 +302,7 @@ export default function CoachRegisterPage() {
         </p>
         <p className="mt-2 text-center text-sm text-[#6e6e73]">
           <Link href={isAr ? "/ar/for-coaches" : "/for-coaches"} className="text-[#0071e3] hover:underline">
-            {isAr ? "ارجع لصفحة مميزات المدربين" : "Back to the coach landing page"}
+            {isAr ? "ارجع إلى صفحة مميزات المدربين" : "Back to the coach landing page"}
           </Link>
         </p>
       </main>

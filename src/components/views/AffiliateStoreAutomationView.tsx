@@ -419,7 +419,7 @@ export function AffiliateStoreAutomationView() {
               </Button>
               <Button
                 variant="outline"
-                onClick={() => act({ action: "linking-scan" }, "scan", isAr ? "انتهت مسح الربط" : "Linking scan finished")}
+                onClick={() => act({ action: "linking-scan" }, "scan", isAr ? "انتهى مسح الربط" : "Linking scan finished")}
                 disabled={busy === "scan"}
               >
                 <ScanSearch className={cn("me-1.5 size-4", busy === "scan" && "animate-pulse")} />

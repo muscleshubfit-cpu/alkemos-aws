@@ -269,7 +269,7 @@ export function CoachLandingEditor() {
       setMessage({
         kind: "err",
         text: isAr
-          ? `تعذر رفع الصورة — لو الخطأ تكرر شغّل هجرة 0037 (${e instanceof Error ? e.message : "upload failed"})`
+          ? `تعذر رفع الصورة — إذا تكرر الخطأ شغّل هجرة 0037 (${e instanceof Error ? e.message : "upload failed"})`
           : `Upload failed — if it repeats, run migration 0037 (${e instanceof Error ? e.message : "upload failed"})`,
       });
     } finally {
@@ -305,7 +305,7 @@ export function CoachLandingEditor() {
       setMessage({
         kind: "err",
         text: isAr
-          ? `تعذر رفع الصور — لو الخطأ تكرر شغّل هجرة 0037 (${e instanceof Error ? e.message : "upload failed"})`
+          ? `تعذر رفع الصور — إذا تكرر الخطأ شغّل هجرة 0037 (${e instanceof Error ? e.message : "upload failed"})`
           : `Upload failed — if it repeats, run migration 0037 (${e instanceof Error ? e.message : "upload failed"})`,
       });
     } finally {
@@ -342,7 +342,7 @@ export function CoachLandingEditor() {
       setMessage({
         kind: "err",
         text: isAr
-          ? `تعذر رفع الشهادات — لو الخطأ تكرر شغّل هجرات 0037 و 0049 (${e instanceof Error ? e.message : "upload failed"})`
+          ? `تعذر رفع الشهادات — إذا تكرر الخطأ شغّل هجرات 0037 و 0049 (${e instanceof Error ? e.message : "upload failed"})`
           : `Upload failed — if it repeats, run migrations 0037 & 0049 (${e instanceof Error ? e.message : "upload failed"})`,
       });
     } finally {
@@ -456,7 +456,7 @@ export function CoachLandingEditor() {
           {reviewStatus === "pending"
             ? isAr ? "في انتظار موافقة الإدارة — غير ظاهرة للعامة" : "Pending admin approval — not public"
             : reviewStatus === "rejected"
-              ? isAr ? "مرفوضة — محتاجة تعديل" : "Rejected — needs edits"
+              ? isAr ? "مرفوضة — تحتاج إلى تعديل" : "Rejected — needs edits"
               : published
                 ? isAr ? "معتمدة ومنشورة للعامة" : "Approved & published"
                 : isAr ? "غير منشورة (مسودة)" : "Draft (unpublished)"}

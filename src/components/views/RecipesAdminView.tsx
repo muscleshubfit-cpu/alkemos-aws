@@ -164,7 +164,7 @@ export function RecipesAdminView() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isAr
-              ? "خط الإنتاج اليومي الثنائي — المتابعة والإصلاح وإلغاء النشر الذري"
+              ? "خط الإنتاج اليومي ثنائي اللغة — المتابعة والإصلاح وإلغاء النشر الذري"
               : "The daily bilingual pipeline — monitoring, repair, and atomic unpublish"}
           </p>
         </div>

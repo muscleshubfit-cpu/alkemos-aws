@@ -1553,6 +1553,16 @@ enforced by the eight deterministic guards with the precedence layer →
 AGENTS.md → skill text. Its consistency with the P4 block and its
 engine-isolation are pinned by
 `src/lib/__tests__/alkemos-content-layer.test.ts`.
+The same protocol applied to UI COPY inside TS/TSX source (SITE-PAGES-REWRITING-PLAN,
+owner order 2027-01-01) is measured by the READ-ONLY instrument
+`scripts/content/site-copy-audit.mts`: it extracts every reader-facing
+string (literals, template heads, JSX text) with the TypeScript API, runs
+the four skills' lens lists plus the platform MSA scanners, and compares a
+before/after extraction with content-constant guards (number multiset,
+path multiset, string count, JSX tag multiset, i18n key multiset — any
+violation exits non-zero). It is a review harness, never a publish gate.
+The inventory, per-page status and the full before/after log live in
+`docs/SITE-PAGES-REWRITING-PLAN.md`.
 Decision D-2 (owner order 2026-12-20, plan §19) adds the summarized
 POINT-EDITING block — `EDITORIAL_POINT_EDITING` (EN/AR, 353/260 tokens
 on the chars/4 basis) in `src/lib/blog-editorial-law.ts` — composed as

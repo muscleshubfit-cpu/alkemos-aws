@@ -133,8 +133,8 @@ export const MEMBERSHIPS: MembershipInfo[] = [
     nameEn: "Free",
     priceMonthly: 0,
     priceYearly: 0,
-    taglineAr: "مجاني للأبد — مجموعة كاملة من الأدوات الأساسية",
-    taglineEn: "Free forever — a full set of essential tools",
+    taglineAr: "مجاني للأبد: مجموعة كاملة من الأدوات الأساسية",
+    taglineEn: "Free forever: a full set of essential tools",
     limits: {
       evoChatDailyLimit: 10,
       // Monthly generation quota (2026-11-14 corrective order): free = 0 —

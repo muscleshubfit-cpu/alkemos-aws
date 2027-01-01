@@ -69,7 +69,7 @@ export const AFFILIATE_FAQ: Record<"en" | "ar", AffiliateFaqItem[]> = {
   en: [
     {
       q: "How much does it cost to join the program?",
-      a: "Nothing — a free Alkemos account is all you need: your personal tracking link is generated automatically in your dashboard, with no sign-up fee and no subscription. Commissions are earned on eligible purchases only; the program itself carries no monthly obligations for partners.",
+      a: "Nothing — a free Alkemos account is all you need: your personal tracking link is generated automatically in your dashboard, with no sign-up fee or subscription. Commissions are earned on eligible purchases only; the program itself carries no monthly obligations for partners.",
     },
     {
       // P0-E addition — the commission-rate question (roadmap field 4
@@ -92,7 +92,7 @@ export const AFFILIATE_FAQ: Record<"en" | "ar", AffiliateFaqItem[]> = {
     },
     {
       q: "Do I need to be a coach or have a big audience?",
-      a: "No — the program is open to any user who reaches a genuinely interested fitness and nutrition audience: content creators, coaches, community admins, bloggers, and website owners. The one binding rule: recommend to a real, interested audience — spam practices or unsolicited mass-messaging put the account at risk of suspension.",
+      a: "No — the program is open to any user who reaches an audience already interested in fitness and nutrition: content creators, coaches, community admins, bloggers, and website owners. The one binding rule: recommend to a real, interested audience — spam practices or unsolicited mass-messaging put the account at risk of suspension.",
     },
   ],
 };

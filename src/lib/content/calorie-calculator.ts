@@ -62,7 +62,7 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Energy balance is the master variable of body weight. If you consistently eat fewer calories than you burn, your body draws the difference mainly from stored fat and you lose weight; if you consistently eat more, you store the surplus and gain weight. Everything else — meal timing, carb cycling, exotic foods — modifies the margins of that equation, not the equation itself. Getting your personal numbers right is therefore the single highest-leverage step in any nutrition plan, which is exactly what this calculator does.",
+            en: "Energy balance is the master variable of body weight. If you consistently eat fewer calories than you burn, your body draws the difference mainly from stored fat and you lose weight; if you consistently eat more, you store the surplus and gain weight. Everything else — meal timing, carb cycling, exotic foods — modifies the margins of that equation, not the equation itself. Getting your personal numbers right is therefore the most effective step in any nutrition plan, which is exactly what this calculator does.",
             ar: "توازن الطاقة هو المتغير الحاكم لوزن الجسم. إذا تناولت باستمرار سعرات أقل مما تحرق، سحب جسمك الفارق أساسًا من الدهون المخزنة فخسرت وزنًا؛ وإذا تناولت أكثر، خزّن الفائض فزاد وزنك. كل ما عدا ذلك — توقيت الوجبات، تناوب الكربوهيدرات، الأطعمة الاستثنائية — يعدّل هوامش هذه المعادلة لا المعادلة نفسها. لذا فإن معرفة أرقامك الشخصية بدقة هي الخطوة الأعلى أثرًا في أي خطة تغذية، وهذا بالضبط ما تقوم به هذه الحاسبة.",
           },
         },
@@ -102,7 +102,7 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
       id: "bmr-equations",
       heading: {
         en: "The BMR equations: Mifflin-St Jeor vs Harris-Benedict vs Katch-McArdle",
-        ar: "معادلات معدل الأيض الأساسي: Mifflin-St Jeor مقابل Harris-Benedict مقابل Katch-McArdle",
+        ar: "معادلات معدل الأيض الأساسي: مقارنة بين Mifflin-St Jeor و Harris-Benedict و Katch-McArdle",
       },
       blocks: [
         {
@@ -115,43 +115,43 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "h3",
           text: {
-            en: "1. Mifflin-St Jeor (1990) — used by this calculator",
-            ar: "1. معادلة Mifflin-St Jeor (1990) — التي تستخدمها هذه الحاسبة",
+            en: "1. Mifflin-St Jeor (1990), used by this calculator",
+            ar: "1. معادلة Mifflin-St Jeor (1990)، التي تستخدمها هذه الحاسبة",
           },
         },
         {
           kind: "p",
           text: {
             en: "For men: BMR = 10 × weight(kg) + 6.25 × height(cm) − 5 × age + 5. For women: BMR = 10 × weight(kg) + 6.25 × height(cm) − 5 × age − 161. In validation studies against indirect calorimetry (the laboratory gold standard that measures breath gases), Mifflin-St Jeor predicts resting metabolism within roughly 10% for most adults — the best accuracy of any equation that needs nothing more than a scale and a tape measure. That is why it became the default recommendation in clinical nutrition reviews, and why this site uses it.",
-            ar: "للذكور: BMR = 10 × الوزن(كجم) + 6.25 × الطول(سم) − 5 × العمر + 5. للإناث: BMR = 10 × الوزن(كجم) + 6.25 × الطول(سم) − 5 × العمر − 161. في دراسات التحقق مقابل القياس الحراري غير المباشر (المعيار المختبري الذهبي الذي يقيس غازات النفس)، تنبأت Mifflin-St Jeor بأيض الراحة في حدود 10% تقريبًا لمعظم البالغين — وهي أدق دقة بين المعادلات التي لا تحتاج أكثر من ميزان وشريط قياس. لهذا غدت التوصية الافتراضية في مراجعات التغذية الإكلينيكية، ولهذا يستخدمها هذا الموقع.",
+            ar: "للذكور: BMR = 10 × الوزن(كجم) + 6.25 × الطول(سم) − 5 × العمر + 5. للإناث: BMR = 10 × الوزن(كجم) + 6.25 × الطول(سم) − 5 × العمر − 161. في دراسات التحقق مقابل القياس الحراري غير المباشر (المعيار المختبري الذهبي الذي يقيس غازات النفس)، تنبأت Mifflin-St Jeor بأيض الراحة في حدود 10% تقريبًا لمعظم البالغين — وهي الأدق بين المعادلات التي لا تحتاج أكثر من ميزان وشريط قياس. لهذا غدت التوصية الافتراضية في مراجعات التغذية الإكلينيكية، ولهذا يستخدمها هذا الموقع.",
           },
         },
         {
           kind: "h3",
           text: {
-            en: "2. Harris-Benedict (1919, revised 1984) — the historic classic",
-            ar: "2. معادلة Harris-Benedict (1919، المنقحة 1984) — الكلاسيكية التاريخية",
+            en: "2. Harris-Benedict (1919, revised 1984): the historic classic",
+            ar: "2. معادلة Harris-Benedict (1919، المنقحة 1984): الكلاسيكية التاريخية",
           },
         },
         {
           kind: "p",
           text: {
             en: "The original Harris-Benedict equations were published in 1919 from laboratory measurements on a few hundred subjects; Roza and Shizgal revised the constants in 1984. The revised version for men reads: BMR = 88.362 + 13.397 × weight(kg) + 4.799 × height(cm) − 5.677 × age; for women: BMR = 447.593 + 9.247 × weight(kg) + 3.098 × height(cm) − 4.330 × age. The problem is drift: the populations measured a century ago were smaller and leaner per kilogram than today's, so Harris-Benedict systematically overestimates energy needs in modern adults — often by 5% or more. Many popular websites still use it, which is one reason their numbers run higher than ours for the same inputs.",
-            ar: "نُشرت معادلتا Harris-Benedict الأصليتان عام 1919 من قياسات مخبرية على بضع مئات من الأشخاص؛ ثم نقّح Roza و Shizgal ثوابتَها عام 1984. النسخة المنقحة للذكور: BMR = 88.362 + 13.397 × الوزن(كجم) + 4.799 × الطول(سم) − 5.677 × العمر؛ وللإناث: BMR = 447.593 + 9.247 × الوزن(كجم) + 3.098 × الطول(سم) − 4.330 × العمر. المشكلة هي الانحراف: فالأشخاص الذين قِيسوا قبل قرن كانوا أنحف لكل كيلوغرام من الناس اليوم، لذا تبالغ Harris-Benedict منهجيًا في تقدير احتياجات الطاقة للبالغين المعاصرين — غالبًا بنسبة 5% أو أكثر. ما تزال مواقع شائعة كثيرة تستخدمها، وهذا أحد أسباب كون أرقامها أعلى من أرقامنا للمدخلات نفسها.",
+            ar: "نُشرت معادلتا Harris-Benedict الأصليتان عام 1919 من قياسات مخبرية على بضع مئات من الأشخاص؛ ثم نقّح Roza و Shizgal ثوابتَها عام 1984. النسخة المنقحة للذكور: BMR = 88.362 + 13.397 × الوزن(كجم) + 4.799 × الطول(سم) − 5.677 × العمر؛ وللإناث: BMR = 447.593 + 9.247 × الوزن(كجم) + 3.098 × الطول(سم) − 4.330 × العمر. المشكلة هي الانحراف: فالأشخاص الذين قِيسوا قبل قرن كانوا أصغر وأنحف لكل كيلوغرام من الناس اليوم، لذا تبالغ Harris-Benedict منهجيًا في تقدير احتياجات الطاقة للبالغين المعاصرين — غالبًا بنسبة 5% أو أكثر. ما تزال مواقع شائعة كثيرة تستخدمها، وهذا أحد أسباب كون أرقامها أعلى من أرقامنا للمدخلات نفسها.",
           },
         },
         {
           kind: "h3",
           text: {
-            en: "3. Katch-McArdle — the lean-mass specialist",
-            ar: "3. معادلة Katch-McArdle — متخصصة الكتلة العضلية",
+            en: "3. Katch-McArdle: the lean-mass specialist",
+            ar: "3. معادلة Katch-McArdle: متخصصة الكتلة الخالية من الدهون",
           },
         },
         {
           kind: "p",
           text: {
             en: "Katch-McArdle computes BMR from lean body mass alone: BMR = 370 + 21.6 × LBM(kg), where LBM = body weight × (1 − body fat percentage). Metabolically, lean mass is what actually burns energy — fat tissue is comparatively inert — so this equation is the most precise of the three for people who know their body fat percentage: muscular athletes, people who have done a DEXA scan or a reliable body-composition measurement. Its weakness is practical: most people do not know their body fat percentage, and a guessed value imports that error straight into the result.",
-            ar: "تحسب Katch-McArdle معدل الأيض من الكتلة العضلية وحدها: BMR = 370 + 21.6 × الكتلة العضلية(كجم)، حيث الكتلة العضلية = وزن الجسم × (1 − نسبة دهون الجسم). فأيضيًا، الكتلة العضلية هي ما يحرق الطاقة فعلًا — إذ نسيج الدهون شبه خامل — لذا تُعد هذه المعادلة الأدق بين الثلاث لمن يعرف نسبة دهونه: الرياضيين العضليين، ومن أجرى مسح DEXA أو قياسًا موثوقًا لتكوين الجسم. ضعفها عملي: فمعظم الناس لا يعرفون نسبة دهونهم، وأي قيمة مُخمَّنة تنقل خطأها مباشرة إلى النتيجة.",
+            ar: "تحسب Katch-McArdle معدل الأيض من الكتلة الخالية من الدهون وحدها: BMR = 370 + 21.6 × الكتلة الخالية من الدهون (كجم)، حيث الكتلة الخالية من الدهون = وزن الجسم × (1 − نسبة دهون الجسم). فأيضيًا، الكتلة الخالية من الدهون هي ما يحرق الطاقة فعلًا — إذ نسيج الدهون شبه خامل — لذا تُعد هذه المعادلة الأدق بين الثلاث لمن يعرف نسبة دهونه: الرياضيين العضليين، ومن أجرى مسح DEXA أو قياسًا موثوقًا لتكوين الجسم. ضعفها عملي: فمعظم الناس لا يعرفون نسبة دهونهم، وأي قيمة مُخمَّنة تنقل خطأها مباشرة إلى النتيجة.",
           },
         },
         {
@@ -216,7 +216,7 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Three honest rules for choosing. First, count only deliberate exercise and genuinely physical work — a 20-minute stroll is real but small, and most people over-credit it. Second, if your week varies (for example three gym days plus a football match on Friday), average it out over seven days rather than classifying by your best day. Third, if you are overweight, run the calculation at your current weight, not your target weight; your current body is the one burning today's calories, and updating the inputs every 4–5 kg of change keeps the estimate honest.",
+            en: "Three honest rules for choosing. First, count only deliberate exercise and real physical work — a 20-minute stroll is real but small, and most people over-credit it. Second, if your week varies (for example three gym days plus a football match on Friday), average it out over seven days rather than classifying by your best day. Third, if you are overweight, run the calculation at your current weight, not your target weight; your current body is the one burning today's calories, and updating the inputs every 4–5 kg of change keeps the estimate honest.",
             ar: "ثلاث قواعد صادقة للاختيار. أولًا، لا تحسب سوى التمارين المقصودة والعمل البدني الحقيقي — فالمشي عشرين دقيقة حقيقي لكنه صغير، وأكثر الناس يمنحونه فضلًا أكبر من استحقاقه. ثانيًا، إن كان أسبوعك متفاوتًا (ثلاثة أيام صالة ومباراة كرة يوم الجمعة مثلًا) فخُذ متوسطه على سبعة أيام بدل التصنيف بأفضل يومك. ثالثًا، إن كان وزنك زائدًا فأجرِ الحساب بوزنك الحالي لا المستهدف؛ فجسمك الحالي هو ما يحرق سعرات اليوم، وتحديث المدخلات كل 4–5 كجم من التغيير يبقي التقدير صادقًا.",
           },
         },
@@ -232,15 +232,15 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Total Daily Energy Expenditure has four components. The largest is your BMR — typically 60–70% of the total — which pays for heartbeat, breathing, brain function, cell repair, and body temperature. The second is NEAT (non-exercise activity thermogenesis): all unconscious movement like walking, posture, gestures, and fidgeting, which can quietly range from 100 to 700 kcal a day between two people of identical size. The third is TEF (thermic effect of food): the energy cost of digesting and processing what you eat, about 10% of intake, with protein costing the most to process. The fourth is deliberate exercise — usually the smallest slice for the average office worker, and the most variable for an athlete in season.",
-            ar: "يتألف الإنفاق اليومي الكلي من الطاقة من أربعة مكونات. الأكبر هو معدل الأيض الأساسي — نحو 60–70% من الإجمالي — الذي يدفع نبض القلب والتنفس ووظائف الدماغ وإصلاح الخلايا وحرارة الجسم. والثاني هو التوليد الحراري للنشاط غير الرياضي (NEAT): كل حركة لاواعية كالمشي والوقفة والإيماءات والتململ، ويمكن أن يتراوح بصمت بين 100 و700 سعرة يوميًا بين شخصين متطابقين في الحجم. والثالث هو TEF (التأثير الحراري للطعام): كلفة هضم ما تأكله ومعالجته، وهي نحو 10% من الاستهلاك، والبروتين أغلاها في المعالجة. والرابع التمارين المقصودة — عادةً أصغر حصة لموظف مكتبي، وأكثرها تقلبًا لرياضي في موسم المنافسة.",
+            en: "Total Daily Energy Expenditure has four components. The largest is your BMR — typically 60–70% of the total — which pays for heartbeat, breathing, brain function, cell repair, and body temperature. The second is NEAT (non-exercise activity thermogenesis): all unconscious movement like walking, posture, gestures, and fidgeting, which can range from 100 to 700 kcal a day between two people of identical size. The third is TEF (thermic effect of food): the energy cost of digesting and processing what you eat, about 10% of intake, with protein costing the most to process. The fourth is deliberate exercise — usually the smallest slice for the average office worker, and the most variable for an athlete in season.",
+            ar: "يتألف الإنفاق اليومي الكلي من الطاقة من أربعة مكونات. الأكبر هو معدل الأيض الأساسي — نحو 60–70% من الإجمالي — الذي يدفع نبض القلب والتنفس ووظائف الدماغ وإصلاح الخلايا وحرارة الجسم. والثاني هو التوليد الحراري للنشاط غير الرياضي (NEAT): كل حركة لاواعية كالمشي والوقفة والإيماءات والتململ، ويمكن أن يتراوح بين 100 و700 سعرة يوميًا بين شخصين متطابقين في الحجم. والثالث هو TEF (التأثير الحراري للطعام): كلفة هضم ما تأكله ومعالجته، وهي نحو 10% من الاستهلاك، والبروتين أغلاها في المعالجة. والرابع التمارين المقصودة — عادةً أصغر حصة لموظف مكتبي، وأكثرها تقلبًا لرياضي في موسم المنافسة.",
           },
         },
         {
           kind: "p",
           text: {
-            en: "The practical consequences of this breakdown are worth remembering. Exercise burns fewer calories than most people assume, which is why adding a workout rarely outruns a poor diet; NEAT differences explain why your friend eats like you but stays leaner; and a high-protein diet quietly spends more calories on digestion than a high-fat one. When your calculator says \"TDEE 2,400\", that single number is the sum of all four components for an ordinary day — not just your gym hour.",
-            ar: "عواقب هذا التفصيل جديرة بالتذكر. التمارين تحرق سعرات أقل مما يفترض معظم الناس، ولهذا نادرًا ما تتفوق جلسةُ تمرين على تغذية سيئة؛ وفروق الـ NEAT تفسّر كيف يأكل صديقك مثلك ويظل أنحف منك؛ والحمية الغنية بالبروتين تنفق بهدوء سعرات أكثر على الهضم من الحمية الغنية بالدهون. عندما تقول الحاسبة «TDEE 2400» فذلك الرقم الواحد هو مجموع المكونات الأربعة ليوم عادي — لا ساعة ناديك وحدها.",
+            en: "The practical consequences of this breakdown are worth remembering. Exercise burns fewer calories than most people assume, which is why adding a workout rarely outruns a poor diet; NEAT differences explain why your friend eats like you but stays leaner; and a high-protein diet spends more calories on digestion than a high-fat one. When your calculator says \"TDEE 2,400\", that single number is the sum of all four components for an ordinary day — not just your gym hour.",
+            ar: "عواقب هذا التفصيل جديرة بالتذكر. التمارين تحرق سعرات أقل مما يفترض معظم الناس، ولهذا نادرًا ما تتفوق جلسةُ تمرين على تغذية سيئة؛ وفروق الـ NEAT تفسّر كيف يأكل صديقك مثلك ويظل أنحف منك؛ والحمية الغنية بالبروتين تنفق سعرات أكثر على الهضم من الحمية الغنية بالدهون. عندما تقول الحاسبة «TDEE 2400» فذلك الرقم الواحد هو مجموع المكونات الأربعة ليوم عادي — لا ساعة ناديك وحدها.",
           },
         },
       ],
@@ -316,7 +316,7 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Three specific limitations to know. First, the equations assume a healthy adult population: pregnancy, thyroid disease, and several medications shift real metabolism away from the prediction. Second, energy tracking has its own noise — nutrition labels are legally allowed to be off by up to 20% in many jurisdictions, restaurant estimates more — so your \"1,800-kcal day\" is really 1,600–2,000. Third, metabolism adapts: after weeks of dieting, NEAT falls unconsciously and the burn you calculated no longer matches the burn you have, which is precisely when a small recalculated deficit or a maintenance break helps.",
-            ar: "ثلاثة حدود محددة يجب معرفتها. أولًا، المعادلات تفترض مجتمعًا من البالغين الأصحاء: فالحمل وأمراض الغدة الدرقية وبعض الأدوية تُبعد الأيض الحقيقي عن التنبؤ. ثانيًا، لتتبع الطاقة ضجيجه الخاص — فملصقات التغذية يسمح القانون في كثير من الدول بخطئها حتى 20%، وتقديرات المطاعم أكثر — فـ«يومك ذو الـ1800 سعرة» هو في الحقيقة بين 1600 و2000. ثالثًا، الأيض يتكيف: بعد أسابيع من الدايت يهبط الـ NEAT بلا وعي ولا يعود الحرق الذي حسبته مطابقًا للحرق الذي تملكه، وهنا بالضبط يجدي عجزٌ أُعيد حسابه قليلًا أو فترة تثبيت.",
+            ar: "ثلاثة حدود محددة يجب معرفتها. أولًا، المعادلات تفترض مجتمعًا من البالغين الأصحاء: فالحمل وأمراض الغدة الدرقية وبعض الأدوية تُبعد الأيض الحقيقي عن التنبؤ. ثانيًا، لتتبع الطاقة ضجيجه الخاص — فملصقات التغذية يسمح القانون في كثير من الدول بخطئها حتى 20%، وتقديرات المطاعم أكثر — فـ«يومك ذو الـ1800 سعرة» هو في الحقيقة بين 1600 و2000. ثالثًا، الأيض يتكيف: بعد أسابيع من الحمية يهبط الـ NEAT بلا وعي ولا يعود الحرق الذي حسبته مطابقًا للحرق الذي تملكه، وهنا بالضبط يجدي عجزٌ أُعيد حسابه قليلًا أو فترة تثبيت.",
           },
         },
         {
@@ -368,7 +368,7 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "A number is a starting point, not a plan — the value appears when you convert it into decisions. First, split it: the macro calculator turns your daily target into protein, carbohydrate, and fat grams (a 40/30/30 starter split the calculator already previews), because \"2,000 calories\" becomes manageable only as food on a plate. Second, give it a schedule: the diet-plan library holds twenty-four ready days — six calorie levels from 1200 to 3000 across four systems (balanced, high-protein, keto, vegetarian) written in grams per item — so your exact number has a ready-made menu you open and follow today, or the AI meal planner generates a complete day from your number, system, and preferences in seconds.",
-            ar: "الرقم نقطة بداية لا خطة — وقيمته تظهر حين تحوّله إلى قرارات. أولًا وزّعه: حاسبة الماكروز تحوّل هدفك اليومي إلى غرامات بروتين وكربوهيدرات ودهون (بتوزيع افتتاحي 40/30/30 تعرضه الحاسبة مسبقًا)، لأن «2000 سعرة» لا تصبح قابلة للإدارة إلا كطعام في طبق. ثانيًا امنحه جدولًا: مكتبة الخطط الغذائية تضم أربعة وعشرين يومًا جاهزًا — ستة مستويات سعرات من 1200 إلى 3000 عبر أربعة أنظمة (المتوازن وعالي البروتين والكيتوني والنباتي) مكتوبة بالغرام لكل صنف — فرقمك بالضبط له قائمة جاهزة تفتحها وتتبعها اليوم، أو يولّد مخطط الوجبات بالذكاء الاصطناعي يومًا كاملًا من رقمك ونظامك وملاحظاتك في ثوانٍ.",
+            ar: "الرقم نقطة بداية لا خطة — وقيمته تظهر حين تحوّله إلى قرارات. أولًا وزّعه: حاسبة الماكروز تحوّل هدفك اليومي إلى غرامات بروتين وكربوهيدرات ودهون (بتوزيع افتتاحي 40/30/30 تعرضه الحاسبة مسبقًا)، لأن «2000 سعرة» لا تصبح قابلة للإدارة إلا كطعام في طبق. ثانيًا امنحه جدولًا: مكتبة الخطط الغذائية تضم أربعة وعشرين يومًا جاهزًا — ستة مستويات سعرات من 1200 إلى 3000 عبر أربعة أنظمة (المتوازن وعالي البروتين والكيتوني والنباتي) مكتوبة بالغرام لكل صنف — فرقمك بالضبط له قائمة جاهزة تفتحها وتتبعها اليوم، أو يولّد مخطط الوجبات بالذكاء الاصطناعي يومًا كاملًا من رقمك ونظامك وتفضيلاتك في ثوانٍ.",
           },
         },
         {
@@ -474,7 +474,7 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Read the table with the right expectations: 30 minutes of casual walking burns about one Medjool date's worth of premium over resting — exercise is superb for health, muscle, and appetite regulation, but it is a poor primary strategy for creating a calorie deficit. Use it to build the body; use the kitchen to build the deficit.",
+            en: "Read the table with the right expectations: 30 minutes of casual walking burns about one Medjool date's worth above what resting burns — exercise is superb for health, muscle, and appetite regulation, but it is a poor primary strategy for creating a calorie deficit. Use it to build the body; use the kitchen to build the deficit.",
             ar: "اقرأ الجدول بتوقعات صحيحة: 30 دقيقة من المشي العادي تحرق قيمة تمرة مجدول واحدة تقريبًا فوق معدل الراحة — فالتمرين رائع للصحة والعضلات وتنظيم الشهية، لكنه استراتيجية فقيرة أساسيةً لخلق عجز سعرات. استخدمه لبناء الجسم؛ واستخدم المطبخ لبناء العجز.",
           },
         },
@@ -518,8 +518,8 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
         ar: "هل آكل ثانية السعرات التي يقول ساعتي إني حرقتها؟",
       },
       a: {
-        en: "Generally no, or only a fraction. Wrist devices and gym machines systematically overestimate exercise energy by a wide margin in validation studies — often 20–90% for common activities. If your target already includes your activity level multiplier, eating back full device estimates double-counts the same workout and quietly erases your deficit. A reasonable compromise is eating back at most half of what the device claims, and only on genuinely hard training days.",
-        ar: "عمومًا لا، أو جزءًا يسيرًا فقط. فالأجهزة المعصمية وأجهزة الصالات تبالغ منهجيًا في طاقة التمرين بهامش واسع في دراسات التحقق — غالبًا 20–90% للأنشطة الشائعة. إن كان هدفك يتضمن أصلًا مضاعف مستوى نشاطك، فإن أكل تقديرات الجهاز كاملة يحسب التمرين نفسه مرتين ويمحو عجزك بهدوء. حل وسط معقول: أكل نصف ما يدّعيه الجهاز على الأكثر، وفي أيام التدريب الشاقة فعلًا فقط.",
+        en: "Generally no, or only a fraction. Wrist devices and gym machines systematically overestimate exercise energy by a wide margin in validation studies — often 20–90% for common activities. If your target already includes your activity level multiplier, eating back full device estimates double-counts the same workout and erases your deficit. A reasonable compromise is eating back at most half of what the device claims, and only on hard training days.",
+        ar: "عمومًا لا، أو جزءًا يسيرًا فقط. فالأجهزة المعصمية وأجهزة الصالات تبالغ منهجيًا في طاقة التمرين بهامش واسع في دراسات التحقق — غالبًا 20–90% للأنشطة الشائعة. إن كان هدفك يتضمن أصلًا مضاعف مستوى نشاطك، فإن أكل تقديرات الجهاز كاملة يحسب التمرين نفسه مرتين ويمحو عجزك. حل وسط معقول: أكل نصف ما يدّعيه الجهاز على الأكثر، وفي أيام التدريب الشاقة فقط.",
       },
     },
     {
@@ -574,8 +574,8 @@ export const CALORIE_CALCULATOR_CONTENT: ToolReference = {
     },
     {
       q: {
-        en: "I hit my target exactly for a month and the scale did not move — is the calculator wrong?",
-        ar: "التزمت بهدفي تمامًا شهرًا كاملًا ولم يتحرك الميزان — هل الحاسبة مخطئة؟",
+        en: "I hit my target exactly for a month and the scale did not move. Is the calculator wrong?",
+        ar: "التزمت بهدفي تمامًا شهرًا كاملًا ولم يتحرك الميزان. هل الحاسبة مخطئة؟",
       },
       a: {
         en: "Possibly — but first audit the two silent saboteurs: weekend intake (a 2,000-kcal Saturday erases four disciplined 500-kcal-deficit days) and measurement conditions (weigh naked, after the bathroom, before breakfast, on the same scale, and compare weekly averages rather than single mornings). If both are clean for three full weeks and the trend is still flat, your true TDEE is simply lower than the prediction — subtract another 150–200 kcal and re-test. The calculator gives you the hypothesis; your data runs the experiment.",

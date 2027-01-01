@@ -294,7 +294,7 @@ export default function WaterTrackerPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "حدّد هدفك اليومي وسجّل أكوابك — يُحفظ سجلك محليًا على جهازك."
+              ? "حدّد هدفك اليومي وسجّل أكوابك. يُحفظ سجلك محليًا على جهازك."
               : "Set your daily goal and log your cups. Your log is stored locally on your device."}
           </p>
           {/* SEO_GEO_AUDIT_2026-12 §4-3 — answer-first: the key number before the form */}
@@ -342,7 +342,7 @@ export default function WaterTrackerPage() {
           {consumedToday >= settings.goalMl ? (
             <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--success)]/10 px-4 py-2 text-sm font-medium text-[var(--success)]">
               <Check className="h-4 w-4" />
-              {isAr ? "بلغت هدفك اليوم!" : "Goal reached today! 🎉"}
+              {isAr ? "بلغت هدفك اليوم" : "Goal reached today"}
             </div>
           ) : (
             <p className="mt-4 text-sm font-normal text-[var(--muted-foreground)]">

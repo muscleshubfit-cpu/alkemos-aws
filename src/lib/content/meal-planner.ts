@@ -41,8 +41,8 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
     {
       id: "how-planner-works",
       heading: {
-        en: "How this planner works — in ninety seconds",
-        ar: "كيف يعمل هذا المخطط — في تسعين ثانية",
+        en: "How this planner works: in ninety seconds",
+        ar: "كيف يعمل هذا المخطط: في تسعين ثانية",
       },
       blocks: [
         {
@@ -55,8 +55,8 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "The draft saves itself as you work — your plan survives a closed tab and is waiting when you return, with the essentials free by design. Members unlock convenience at scale (more saved plans, deeper history), but planning a full day with live macro totals stays free, deliberately: the barrier between a visitor and a working plan should be zero.",
-            ar: "تحفظ المسودة نفسها أثناء عملك — فخطتك تنجو من تبويب مغلق وتنتظر عند عودتك، والأساسيات مجانية دائمًا. ويفتح الأعضاء اليسرَ على نطاق أوسع (خطط محفوظة أكثر، تاريخًا أعمق)، لكن تخطيط يوم كامل بإجماليات ماكروز حية يبقى مجانيًا عمدًا: فالحاجز بين زائر وخطة عاملة ينبغي أن يكون صفرًا.",
+            en: "The draft saves itself as you work — your plan survives a closed tab and is waiting when you return, with the essentials free by design. Members get more convenience (more saved plans, deeper history), but planning a full day with live macro totals stays free, deliberately: the barrier between a visitor and a working plan should be zero.",
+            ar: "تحفظ المسودة نفسها أثناء عملك — فخطتك تنجو من تبويب مغلق وتنتظر عند عودتك، والأساسيات مجانية بحكم التصميم. ويحصل الأعضاء على مزيد من اليسر (خطط محفوظة أكثر، تاريخًا أعمق)، لكن تخطيط يوم كامل بإجماليات ماكروز حية يبقى مجانيًا عمدًا: فالحاجز بين زائر وخطة عاملة ينبغي أن يكون صفرًا.",
           },
         },
       ],
@@ -94,8 +94,8 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
     {
       id: "worked-example",
       heading: {
-        en: "A worked example day — numbers you can copy",
-        ar: "مثال يوم مشروح — أرقام يمكنك نسخها",
+        en: "A worked example day: numbers you can copy",
+        ar: "مثال يوم مشروح: أرقام يمكنك نسخها",
       },
       blocks: [
         {
@@ -131,7 +131,7 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Read the structure, not just the numbers: protein lands in every meal (35 / 60 / 22 / 26), carbohydrate sits at lunch and the evening snack, fat rides in as olive oil three times, and the whole day is built from twelve cheap, familiar items. That is the planner's philosophy in one table — ordinary food, honest grams, totals that add up.",
-            ar: "اقرأ البنية لا الأرقام فحسب: البروتين يهبط في كل وجبة (35 / 60 / 22 / 26)، والكربوهيدرات تجلس عند الغداء وسناك المساء، والدهون تمتطي زيت الزيتون ثلاث مرات، واليوم كله مبني من اثني عشر صنفًا رخيصًا مألوفًا. تلك فلسفة المخطط في جدول واحد — طعام عادي، وغرامات صادقة، وإجماليات تجتمع.",
+            ar: "اقرأ البنية لا الأرقام فحسب: البروتين يهبط في كل وجبة (35 / 60 / 22 / 26)، والكربوهيدرات تجلس عند الغداء وسناك المساء، وتدخل الدهون في صورة زيت زيتون ثلاث مرات، واليوم كله مبني من اثني عشر صنفًا رخيصًا مألوفًا. تلك فلسفة المخطط في جدول واحد — طعام عادي، وغرامات صادقة، وإجماليات تجتمع.",
           },
         },
       ],
@@ -216,7 +216,7 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Shopping for the worked example's structure (two rotating day-templates repeated across a week for one person, plus the 20% buffer) looks like the table below. Quantities are deliberately unimpressive — real planning groceries are staples in bulk plus produce in small fresh batches, and the total basket runs cheaper than a week of delivery.",
-            ar: "التسوق لبنية المثال المشروح (قالبا يوم متناوبان يتكرران عبر أسبوع لشخص واحد، زائد احتياط 20%) يشبه الجدول أدناه. الكميات غير مبهرِة بقصد — فمشتريات التخطيط الحقيقي أساسياتٌ بالجملة زائد منتجاتُ بدفعات صغيرة طازجة، والسلة الإجمالية تجري أرخص من أسبوع توصيل.",
+            ar: "التسوق لبنية المثال المشروح (قالبا يوم متناوبان يتكرران عبر أسبوع لشخص واحد، زائد احتياط 20%) يشبه الجدول أدناه. الكميات غير مبهرِة بقصد — فمشتريات التخطيط الحقيقي أساسياتٌ بالجملة زائد منتجاتُ بدفعات صغيرة طازجة، والسلة الإجمالية تكلّف أقل من أسبوع توصيل.",
           },
         },
         {
@@ -257,8 +257,8 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
     {
       id: "common-mistakes",
       heading: {
-        en: "Ten planning mistakes — and their one-line repairs",
-        ar: "عشرة أخطاء تخطيط — وإصلاحاتها في سطر واحد",
+        en: "Ten planning mistakes and their one-line repairs",
+        ar: "عشرة أخطاء تخطيط وإصلاحاتها في سطر واحد",
       },
       blocks: [
         {
@@ -318,7 +318,7 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "No — weighing is an apprenticeship, not a lifestyle. Six to eight weeks of gram-level logging builds calibrated eyes and hands; after that, spot-check a meal per week to keep the calibration, and rely on the planner for totals on the days that matter. The skill persists long after the scale goes back in the drawer.",
-        ar: "لا — الوزنُ تدريبُ مهنة لا أسلوبُ حياة. فستة إلى ثمانية أسابيع من التسجيل بالغرام تبني عيونًا وأيديًا معايَرة؛ وبعدها افحص وجبةً واحدة في الأسبوع لحفظ المعايرة، واعتمد على المخطط للإجماليات في الأيام المهمة. فالمهارة تبقى طويلًا بعد أن يعود الميزان إلى الدرج.",
+        ar: "لا — وزنُ الطعام مرحلةُ تعلّم لا أسلوبُ حياة. فستة إلى ثمانية أسابيع من التسجيل بالغرام تبني عيونًا وأيديًا معايَرة؛ وبعدها افحص وجبةً واحدة في الأسبوع لحفظ المعايرة، واعتمد على المخطط للإجماليات في الأيام المهمة. فالمهارة تبقى طويلًا بعد أن يعود الميزان إلى الدرج.",
       },
     },
     {
@@ -358,7 +358,7 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "Slightly, at most. Carbohydrate can dip on rest days and rise on training days (calories equal), which mainly helps appetite management and training fueling; the difference that matters — protein and calories — stays nearly flat. If juggling two templates is overhead you do not enjoy, run one template every day and simply move your training-day meal timing around the session.",
-        ar: "بهدوء، على الأكثر. يمكن للكربوهيدرات أن تخفت أيام الراحة وترتفع أيام التدريب (السعرات متساوية)، وهذا يساعد أساسًا إدارة الشهية ووقود التدريب؛ أما الفرق الذي يهم — البروتين والسعرات — فيبقى شبه مستوٍ. وإن كانت إدارة قالبين عبئًا لا تستمتع به فشغّل قالبًا واحدًا كل يوم وانقل فقط توقيت وجبة يوم التدريب حول الجلسة.",
+        ar: "قليلًا، على الأكثر. يمكن للكربوهيدرات أن تخفت أيام الراحة وترتفع أيام التدريب (السعرات متساوية)، وهذا يساعد أساسًا إدارة الشهية ووقود التدريب؛ أما الفرق الذي يهم — البروتين والسعرات — فيبقى شبه مستوٍ. وإن كانت إدارة قالبين عبئًا لا تستمتع به فشغّل قالبًا واحدًا كل يوم وانقل فقط توقيت وجبة يوم التدريب حول الجلسة.",
       },
     },
     {
@@ -368,7 +368,7 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "A diet is a set of restrictions; a meal plan is a schedule of what you will actually eat inside whatever philosophy you follow — balanced, low-carb, vegetarian, or none in particular. The planner is philosophy-agnostic: it computes grams and totals, and the macro calculator's presets tell you which totals to aim for within your chosen philosophy.",
-        ar: "الحمية مجموعة قيود؛ وخطة الوجبات جدولٌ بما ستأكله فعلًا داخل أي فلسفة تتبعها — متوازنة، أو قليلة الكربوهيدرات، أو نباتية، أو لا شيء بذات. المخطط محايد فلسفيًّا: يحسب الغرامات والإجماليات، وأنماط حاسبة الماكروز تخبرك بأي إجماليات تستهدف داخل فلسفتك المختارة.",
+        ar: "الحمية مجموعة قيود؛ وخطة الوجبات جدولٌ بما ستأكله فعلًا داخل أي فلسفة تتبعها — متوازنة، أو قليلة الكربوهيدرات، أو نباتية، أو لا واحدة منها بعينها. المخطط محايد فلسفيًّا: يحسب الغرامات والإجماليات، وأنماط حاسبة الماكروز تخبرك بأي إجماليات تستهدف داخل فلسفتك المختارة.",
       },
     },
     {
@@ -407,8 +407,8 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
         ar: "وماذا عن يوم الغش؟",
       },
       a: {
-        en: "The honest framing is budgeted flexibility, not scheduled collapse. A planned, logged, enjoyed restaurant meal inside your weekly budget is just a meal; an unlogged \"day off\" averaging +2,000 kcal erases four disciplined days and, more importantly, trains the habit that food morality resets weekly. Log everything, budget the pleasures, and the concept of cheating quietly disappears — there is nothing to cheat on a plan that includes what you love.",
-        ar: "التأطير الصادق مرونةٌ مُدرجة في الميزانية لا انهيارٌ مجدول. فوجبة مطعم مخططة مسجلة ممتعة داخل ميزانيتك الأسبوعية مجردُ وجبة؛ أما «يوم الراحة» غير المسجل بمتوسط +2000 سعرة فيمحو أربعة أيام منضبطة، والأهم أنه يدرب عادةَ أن أخلاق الطعام تُصفَّر أسبوعيًا. سجّل كل شيء، وضَع الملذات في الميزانية، فيختفي مفهوم الغش بهدوء — فلا شيء ليغش عليه خطةً تتضمن ما تحب.",
+        en: "The honest framing is budgeted flexibility, not scheduled collapse. A planned, logged, enjoyed restaurant meal inside your weekly budget is just a meal; an unlogged \"day off\" averaging +2,000 kcal erases four disciplined days and, more importantly, trains the habit that food morality resets weekly. Log everything, budget the pleasures, and the concept of cheating disappears — there is nothing to cheat on a plan that includes what you love.",
+        ar: "التأطير الصادق مرونةٌ مُدرجة في الميزانية لا انهيارٌ مجدول. فوجبة مطعم مخططة مسجلة ممتعة داخل ميزانيتك الأسبوعية مجردُ وجبة؛ أما «يوم الراحة» غير المسجل بمتوسط +2000 سعرة فيمحو أربعة أيام منضبطة، والأهم أنه يدرب عادةَ أن أخلاق الطعام تُصفَّر أسبوعيًا. سجّل كل شيء، وضَع الملذات في الميزانية، فيختفي مفهوم الغش — فلا شيء ليغش عليه خطةً تتضمن ما تحب.",
       },
     },
     {
@@ -427,8 +427,8 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
         ar: "أعمل بنظام الورديات — كيف أبني الخطة؟",
       },
       a: {
-        en: "Anchor the plan to your waking window, not to the clock. Your \"breakfast\" is the first meal after your main sleep whatever hour it falls in, and protein anchors should distribute across that waking window exactly as a day-worker's do. Night shifts add two practical notes: keep the heaviest meal at the start of the shift rather than its end (sleep quality repays it), and front-load fluids early because the second half of a night shift is where hydration quietly collapses under coffee and workload.",
-        ar: "اربط الخطة بنافذة يقظتك لا بالساعة. فـ«فطورك» أول وجبة بعد نومك الرئيس أيًّا كانت الساعة، وينبغي لمرتكزات البروتين أن تتوزع عبر نافذة اليقظة توزعَها عند صاحب النهار. وتضيف الورديات الليلية ملاحظتين عمليتين: أبقِ أثقل وجبة في بداية الوردية لا نهايتها (جودة النوم تسدد ثمنها)، وحمّل السوائل مبكرًا لأن النصف الثاني من الوردية الليلية هو المكان الذي ينهار فيه الترطيب بهدوء تحت القهوة وحمل العمل.",
+        en: "Anchor the plan to your waking window, not to the clock. Your \"breakfast\" is the first meal after your main sleep whatever hour it falls in, and protein anchors should distribute across that waking window exactly as a day-worker's do. Night shifts add two practical notes: keep the heaviest meal at the start of the shift rather than its end (sleep quality repays it), and front-load fluids early because the second half of a night shift is where hydration collapses under coffee and workload.",
+        ar: "اربط الخطة بنافذة يقظتك لا بالساعة. فـ«فطورك» أول وجبة بعد نومك الرئيس أيًّا كانت الساعة، وينبغي لمرتكزات البروتين أن تتوزع عبر نافذة اليقظة توزعَها عند صاحب النهار. وتضيف الورديات الليلية ملاحظتين عمليتين: أبقِ أثقل وجبة في بداية الوردية لا نهايتها (جودة النوم تسدد ثمنها)، وحمّل السوائل مبكرًا لأن النصف الثاني من الوردية الليلية هو المكان الذي ينهار فيه الترطيب تحت القهوة وحمل العمل.",
       },
     },
     {

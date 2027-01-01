@@ -242,17 +242,17 @@ export default function DataCreditsArPage() {
           <ul className="mt-3 space-y-1.5 text-sm">
             <li>
               <Link href="/ar/foods/methodology" className="text-[var(--muted-foreground)] underline underline-offset-4 hover:opacity-80">
-                منهجية قاعدة الأطعمة — مصادر المكتبة المنسّقة وأعرافها
+                منهجية قاعدة الأطعمة: مصادر المكتبة المنسّقة وأعرافها
               </Link>
             </li>
             <li>
               <Link href="/ar/foods" className="text-[var(--muted-foreground)] underline underline-offset-4 hover:opacity-80">
-                قاعدة الأطعمة — تصفّح المكتبة المنسّقة
+                قاعدة الأطعمة: تصفّح المكتبة المنسّقة
               </Link>
             </li>
             <li>
               <Link href="/ar/memberships" className="text-[var(--muted-foreground)] underline underline-offset-4 hover:opacity-80">
-                العضويات — الحدود والمميزات لكل باقة
+                العضويات: الحدود والمميزات لكل باقة
               </Link>
             </li>
           </ul>

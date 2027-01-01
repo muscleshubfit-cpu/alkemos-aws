@@ -45,8 +45,8 @@ export default function EvoPage() {
       icon: TrendingUp,
       titleAr: "خطط محفوظة في حسابك",
       titleEn: "Plans Saved To Your Account",
-      descAr: "مع اشتراك فعّال يمكنك حفظ الخطة التي يبنيها EVO لك في حسابك كخطة كاملة في لوحة خططك — لا مجرد نص في محادثة.",
-      descEn: "With an active subscription, plans EVO builds for you can be saved to your account as full plans in your plans dashboard — not just chat text.",
+      descAr: "مع اشتراك فعّال يمكنك حفظ الخطة التي يبنيها EVO لك في حسابك كخطة كاملة في لوحة خططك.",
+      descEn: "With an active subscription, plans EVO builds for you can be saved to your account as full plans in your plans dashboard.",
       color: "#34c759",
     },
     {
@@ -93,14 +93,14 @@ export default function EvoPage() {
       icon: GraduationCap,
       titleAr: "يتعلم من خطط المنصة",
       titleEn: "Learns From Platform Plans",
-      descAr: "يستخلص EVO أسبوعيًا المعرفة الغذائية من كل الخطط الحقيقية على المنصة (مجهولة الهوية بالكامل) — خطط المدربين المعتمدة وخطط المستخدمين وأنماط الاستبدال الفعلية — فتتطور خططك مع سلوك حقيقي لا قوالب ثابتة.",
-      descEn: "EVO weekly distills nutrition knowledge from every real plan on the platform (fully anonymized) — approved coach plans, user plans, and actual swap behavior — so your plans evolve with real behavior, not static templates.",
+      descAr: "يستخلص EVO أسبوعيًا المعرفة الغذائية من كل الخطط الحقيقية على المنصة (مجهولة الهوية بالكامل) — خطط المدربين المعتمدة وخطط المستخدمين وأنماط الاستبدال الفعلية — فتتطور خططك مع سلوك حقيقي.",
+      descEn: "EVO weekly distills nutrition knowledge from every real plan on the platform (fully anonymized) — approved coach plans, user plans, and actual swap behavior — so your plans evolve with real behavior.",
       color: "#af52de",
     },
     {
       icon: Sparkles,
-      titleAr: "متاح للجميع — مجانًا",
-      titleEn: "Available to Everyone — Free",
+      titleAr: "متاح للجميع مجانًا",
+      titleEn: "Free for Everyone",
       descAr: "افتح EVO وابدأ فورًا: 10 رسائل يوميًا مجانًا، والإجابة عن أسئلة التمارين والتغذية وحل الحسابات — وتوليد خطط التغذية والتمارين والتبديلات داخلها متاح لمشتركي بريميوم وأعلى بحصص شهرية تتجدد مع دورة الاشتراك.",
       descEn: "Open EVO and start instantly: 10 messages a day free, exercise & nutrition answers and fitness math — while plan generation and in-plan swaps are available to Premium-and-above subscribers with monthly quotas renewing with the subscription cycle.",
       color: "#ff9500",
@@ -184,8 +184,8 @@ export default function EvoPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-lg font-normal text-[var(--muted-foreground)] md:text-xl">
             {isAr
-              ? "محرك أداء ذكي — ليس مجرد روبوت محادثة."
-              : "An intelligent performance engine — not just a chatbot."}
+              ? "محرك أداء ذكي يجيب بناءً على بياناتك."
+              : "An intelligent performance engine that answers from your own data."}
           </p>
 
           {/* Two CTAs — visually different */}
@@ -261,8 +261,8 @@ export default function EvoPage() {
           </h2>
           <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "EVO هو محرك أداء ذكي مبني على الذكاء الاصطناعي، صُمم خصيصًا لمساعدتك على الوصول إلى أهدافك الرياضية والغذائية بشكل أسرع وأذكى. ليس مجرد روبوت محادثة يجيب على أسئلتك — بل يحلّل EVO بياناتك، ويفهم جسمك، ويتابع تقدّمك ويتذكّر ما تخبره به ليقدّم لك نصائح مخصّصة لك وحدك، ويتعلّم أسبوعيًا من خطط المنصة الحقيقية."
-              : "EVO is an AI-powered performance engine designed specifically to help you reach your fitness and nutrition goals faster and smarter. Not just a chatbot that answers your questions — EVO analyzes your data, understands your body, follows your progress, and remembers what you tell it to give you personalized advice, while learning weekly from real platform plans."}
+              ? "EVO هو محرك أداء ذكي مبني على الذكاء الاصطناعي، صُمم خصيصًا لمساعدتك على الوصول إلى أهدافك الرياضية والغذائية بشكل أسرع وأذكى. يحلّل EVO بياناتك، ويفهم جسمك، ويتابع تقدّمك ويتذكّر ما تخبره به ليقدّم لك نصائح مخصّصة لك وحدك، ويتعلّم أسبوعيًا من خطط المنصة الحقيقية."
+              : "EVO is an AI-powered performance engine designed specifically to help you reach your fitness and nutrition goals faster and smarter. EVO analyzes your data, understands your body, follows your progress, and remembers what you tell it to give you personalized advice, while learning weekly from real platform plans."}
           </p>
           <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)] md:text-lg">
             {isAr
@@ -687,8 +687,8 @@ export default function EvoPage() {
                 href: isAr ? "/ar/memberships" : "/memberships",
                 titleAr: "العضويات والأسعار",
                 titleEn: "Memberships & Pricing",
-                descAr: "قارن الباقات وحدود الاستخدام بشفافية.",
-                descEn: "Compare tiers and limits transparently.",
+                descAr: "قارن الباقات وحدود الاستخدام.",
+                descEn: "Compare tiers and limits.",
               },
             ].map((card) => (
               <a
@@ -776,7 +776,7 @@ export default function EvoPage() {
           <ShareButtons
             path="/evo"
             title={isAr ? "EVO — مدرب ذكاء اصطناعي | Alkemos" : "EVO — AI Coach | Alkemos"}
-            text={isAr ? "محرك أداء ذكي ليس مجرد روبوت محادثة — متاح للجميع" : "An intelligent performance engine, not just a chatbot — available to everyone"}
+            text={isAr ? "محرك أداء ذكي — متاح للجميع" : "An intelligent performance engine — available to everyone"}
           />
         </div>
       </main>

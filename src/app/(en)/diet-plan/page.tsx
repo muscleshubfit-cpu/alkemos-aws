@@ -22,10 +22,10 @@ const SITE_URL = "https://alkemos.com";
 
 /** One honest line per system — the card's subtitle (§12.34). */
 const SYSTEM_LINES: Record<string, string> = {
-  balanced: "A balanced starting point — a 30/40/30 calorie split (protein/carbs/fat).",
-  "high-protein": "Built for fat loss and muscle building — 45/35/20 with protein leading.",
-  keto: "High fat, near-zero carbs — 25/5/70.",
-  vegetarian: "Legumes, grains, dairy, and eggs — 25/50/25 (a library-only preset).",
+  balanced: "A balanced starting point: a 30/40/30 calorie split (protein/carbs/fat).",
+  "high-protein": "Built for fat loss and muscle building: 45/35/20 with protein leading.",
+  keto: "High fat, near-zero carbs: 25/5/70.",
+  vegetarian: "Legumes, grains, dairy, and eggs: 25/50/25 (a library-only preset).",
 };
 
 export const metadata: Metadata = {
@@ -85,17 +85,17 @@ export default function DietPlanHubPageEn() {
         <SiteHeader variant="landing" />
         <main className="mx-auto max-w-3xl px-4 py-12 md:py-16">
           <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-            Diet Plan Library — Ready-Made Plans by Calories
+            Diet Plan Library: Ready-Made Plans by Calories
           </h1>
           <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
-            This library turns your calorie number into an actual day of food:
+            This library turns your calorie number into a real day of food:
             twenty-four ready plans, each built for one calorie level (from
             1200 to 3000) across four diet systems — balanced, high-protein,
             keto, and vegetarian. Every plan is written in grams and calories
             per item, with breakfast, lunch, dinner, and a snack drawn from
             familiar, affordable food: eggs and pita bread, rice and chicken,
-            lentils and yogurt — no powders, no ingredients your local market
-            does not stock.
+            lentils and yogurt. Nothing on the list is a powder, and every ingredient is
+            sold in your local market.
           </p>
           <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
             Start from your number: if you already know your daily calories,
@@ -130,7 +130,7 @@ export default function DietPlanHubPageEn() {
           </div>
 
           <h2 className="mt-10 text-xl font-semibold tracking-tight text-[var(--text)]">
-            The library — one card per system, calorie options below
+            The library: one card per system, calorie options below
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
             {DIET_SYSTEMS.map((s) => (
@@ -175,7 +175,7 @@ export default function DietPlanHubPageEn() {
               searcher (or a crawler) could read. The /diet-plan/2000/
               high-protein page itself measured 17 impressions @ 52.59. */}
           <h2 className="mt-10 text-xl font-semibold tracking-tight text-[var(--text)]">
-            Every plan by name — the full 24
+            Every plan by name: the full 24
           </h2>
           <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
             The whole library, written the way people ask for it — pick your

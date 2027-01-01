@@ -80,7 +80,7 @@ export function AdminPaymentsView() {
     } else if (
       !confirm(
         isAr
-          ? "تأكيد قبول الاسترداد؟ سيتم إيقاف الاشتراك فورًا + عكس عمولات الأفيليت المرتبطة بالدفع."
+          ? "تأكيد قبول الاسترداد؟ سيتم إيقاف الاشتراك فورًا + عكس عمولات الأفلييت المرتبطة بالدفع."
           : "Approve refund? The subscription ends now + linked affiliate commissions are reversed.",
       )
     ) {
@@ -98,7 +98,7 @@ export function AdminPaymentsView() {
       toast.success(
         action === "approve"
           ? isAr
-            ? `تم قبول الاسترداد${body?.reversed ? ` — تم عكس ${body.reversed} عمولة أفيليت` : " — لا توجد عمولات مرتبطة"}`
+            ? `تم قبول الاسترداد${body?.reversed ? ` — تم عكس ${body.reversed} عمولة أفلييت` : " — لا توجد عمولات مرتبطة"}`
             : `Refund approved${body?.reversed ? ` — ${body.reversed} commission(s) reversed` : ""}`
           : isAr
             ? "تم رفض الطلب"
@@ -196,7 +196,7 @@ export function AdminPaymentsView() {
         </h1>
         <p className="mt-2 max-w-3xl text-base font-normal text-[#6e6e73] md:text-lg">
           {isAr
-            ? "طلبات عملاء دفعوا للموقع يدويًا (انستاباي / فودافون كاش) ورفعوا إيصال — مراجعتها للأدمن فقط. مدفوعات المدربين مع عملائهم (نظام المدربين B2B) بتنصرف من محفظة المدرب ومش ظاهرة هنا."
+            ? "طلبات عملاء دفعوا للموقع يدويًا (انستاباي / فودافون كاش) ورفعوا إيصال — مراجعتها للإدارة فقط. مدفوعات المدربين مع عملائهم (نظام المدربين B2B) تُصرف من محفظة المدرب ولا تظهر هنا."
             : "Clients who paid THE SITE manually (InstaPay / Vodafone Cash) and uploaded a receipt — admin reviews them. Coach↔client money (the B2B coach system) flows through the coach wallet and never appears here."}
         </p>
       </div>
@@ -326,7 +326,7 @@ export function AdminPaymentsView() {
         </h2>
         <p className="mt-2 max-w-3xl text-sm font-normal text-[#6e6e73] md:text-base">
           {isAr
-            ? "طلبات استرداد العضويات خلال 7 أيام من التفعيل — النظام يرفض تلقائيًا أي طلب من عضو استخدم مميزة مدفوعة. الموافقة بتوقف الاشتراك فورًا + بتلغي عمولات الأفيليت المرتبطة بالدفع (فترة أمان السحب 7 أيام بتحميك من الصرف قبلها). التحويل الفعلي للفلوس يدوي (انستاباي / فودافون كاش / PayPal)."
+            ? "طلبات استرداد العضويات خلال 7 أيام من التفعيل — النظام يرفض تلقائيًا أي طلب من عضو استخدم مميزة مدفوعة. الموافقة توقف الاشتراك فورًا + تلغي عمولات الأفلييت المرتبطة بالدفع (فترة أمان السحب 7 أيام تحميك من الصرف قبلها). التحويل الفعلي للأموال يدوي (انستاباي / فودافون كاش / PayPal)."
             : "Membership refund requests within 7 days of activation — the system auto-rejects any member who used a paid feature. Approving ends the subscription immediately and reverses the linked affiliate commissions (the 7-day payout hold protects you until then). The actual money transfer stays manual."}
         </p>
       </div>
@@ -391,7 +391,7 @@ export function AdminPaymentsView() {
                   )}
                 </div>
                 {rf.admin_note && (
-                  <p className="mt-3 text-xs font-normal text-[#6e6e73]">{isAr ? "ملاحظة الأدمن: " : "Admin note: "}{rf.admin_note}</p>
+                  <p className="mt-3 text-xs font-normal text-[#6e6e73]">{isAr ? "ملاحظة الإدارة: " : "Admin note: "}{rf.admin_note}</p>
                 )}
 
                 {rf.status === "pending" && (

@@ -79,7 +79,7 @@ export default function MembershipsPage({ lang: langProp }: { lang?: Lang } = {}
                 problem-first ladder (CONVERSION-2026 D1+D2 kept) — EN twin
                 untouched. */}
             {isAr
-              ? "الخطة الجاهزة لا تعرف جسمك ولا جدول أسبوعك — Alkemos يبني خطتك على مقاسك: هدفك، وزنك، معداتك، ومطبخك. ابدأ بالمجاني الدائم، وارتقِ حين يكبر استخدامك: بريميوم لإدارة خططك، وبرو لتكييفها أسبوعيًا، والتدريب الأونلاين حين تريد مدربًا خاصًا يرافقك إلى جانب قوة الذكاء الاصطناعي."
+              ? "الخطة الجاهزة لا تعرف جسمك ولا جدول أسبوعك — Alkemos يبني خطتك على مقاسك: هدفك، وزنك، معداتك، ومطبخك. ابدأ بالمجاني الدائم، وارتقِ حين يكبر استخدامك: بريميوم لإدارة خططك، وبرو لتكييفها وتحسينها، والتدريب الأونلاين حين تريد مدربًا خاصًا يرافقك إلى جانب قوة الذكاء الاصطناعي."
               : "Generic templates don't know your body or your week — that's why Alkemos builds YOUR plan. Start free with a full set of essential tools, then upgrade as your usage grows: Premium to manage your plans, Pro to adapt & optimize them, Coaching when you want a personal coach working with you alongside the full power of AI."}
           </p>
         </div>
@@ -494,7 +494,7 @@ export default function MembershipsPage({ lang: langProp }: { lang?: Lang } = {}
               {
                 tierAr: "برو",
                 tierEn: "Pro",
-                fitAr: "تتدرب بجدية وتريد خطة تتكيف معك شهريًا — بلا إعلانات",
+                fitAr: "تتدرب بجدية وتريد خطة تتكيف معك شهريًا، بلا إعلانات",
                 fitEn: "You train seriously and want monthly adaptation, ad-free",
                 bodyAr: "8 خطط و16 تبديلًا شهريًا (وجبات أو تمارين من الحصة نفسها)، وتحليل لأنماط تقدمك — مع 50 جدول وجبات محفوظًا، و200 نتيجة أدوات، وتجربة خالية من الإعلانات.",
                 bodyEn: "8 generations and 16 swaps a month (meal or exercise, one quota), and progress pattern analysis — 50 saved plans, 200 saved tool results, and no ads.",
@@ -729,8 +729,8 @@ export default function MembershipsPage({ lang: langProp }: { lang?: Lang } = {}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
-                ? "المجاني كامل وبلا حد زمني — ابدأ به وارتقِ حين يكبر استخدامك. لا تجديد تلقائي ولا عقود."
-                : "Free is complete with no time limit — start there and upgrade as your usage grows. No auto-renewal, no contracts."}
+                ? "المجاني كامل وبلا حد زمني — ابدأ به وارتقِ حين يكبر استخدامك. الاشتراكات لا تتجدد تلقائيًا وليست مرتبطة بعقد."
+                : "Free is complete with no time limit — start there and upgrade as your usage grows. Subscriptions never renew automatically, and there is no contract."}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a

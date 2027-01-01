@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: "weak_password",
-          message: "كلمة السر لازم تكون 8 حروف أو أكتر",
+          message: "يجب أن تكون كلمة المرور 8 أحرف أو أكثر",
         },
         { status: 400 },
       );
@@ -155,7 +155,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: "weak_password",
-        message: "كلمة السر لازم تكون 8 حروف أو أكتر",
+        message: "يجب أن تكون كلمة المرور 8 أحرف أو أكثر",
       },
       { status: 400 },
     );

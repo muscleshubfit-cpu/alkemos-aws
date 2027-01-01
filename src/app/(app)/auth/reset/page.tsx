@@ -83,7 +83,7 @@ function RecoveryFailureState({ onEnterCode }: { onEnterCode: () => void }) {
       </h1>
       <p className="mt-2 text-base font-normal text-[var(--muted-foreground)]">
         {isAr
-          ? "لا مشكلة — أعد الطلب يستغرق ثوانٍ. الأسباب المحتملة:"
+          ? "لا مشكلة — أعد طلب الرابط، فالأمر يستغرق ثوانٍ. الأسباب المحتملة:"
           : "No harm done — request a new link, it takes seconds. Likely causes:"}
       </p>
       <ul className="mt-4 list-disc space-y-2 ps-5 text-sm font-normal text-[var(--muted-foreground)]">

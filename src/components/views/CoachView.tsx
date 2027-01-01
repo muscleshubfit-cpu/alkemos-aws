@@ -771,7 +771,7 @@ export function CoachView() {
         {isSiteCoach && (
           <p className="mt-2 inline-block rounded-full bg-[#34c759]/10 px-4 py-1.5 text-xs font-medium text-[#248a3d]">
             {isAr
-              ? "أعضاء الموقع المعيّنون لك للمتابعة (B2C) — الإدارة بتضيفهم لك من لوحة الأدمن"
+              ? "أعضاء الموقع المعيّنون لك للمتابعة (B2C) — تضيفهم الإدارة لك من لوحة الإدارة"
               : "Site members assigned to you for follow-up (B2C) — the admin assigns them from the admin console"}
           </p>
         )}
@@ -1194,7 +1194,7 @@ export function CoachView() {
                 return (
                   <p className="text-base font-normal text-[#6e6e73]">
                     {isAr
-                      ? "لا نتائج مطابقة — جرّب تعديل البحث أو الفلتر."
+                      ? "لا نتائج مطابقة — جرّب تعديل البحث أو التصفية."
                       : "No matches — try adjusting the search or filter."}
                   </p>
                 );
@@ -1202,7 +1202,7 @@ export function CoachView() {
                 return (
                   <p className="text-base font-normal text-[#6e6e73]">
                     {isAr
-                      ? "لا أعضاء معيّنين لك بعد — الإدارة بتضيف أعضاء الموقع من لوحة الأدمن (مدربو الموقع)"
+                      ? "لا أعضاء معيّنين لك بعد — تضيف الإدارة أعضاء الموقع من لوحة الإدارة (مدربو الموقع)"
                       : "No members assigned to you yet — the admin assigns site members from the admin console"}
                   </p>
                 );

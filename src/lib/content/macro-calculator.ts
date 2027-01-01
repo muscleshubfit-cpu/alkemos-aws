@@ -72,8 +72,8 @@ export const MACRO_CALCULATOR_CONTENT: ToolReference = {
     {
       id: "how-it-works",
       heading: {
-        en: "How the macro calculator works — the five presets",
-        ar: "كيف تعمل حاسبة الماكروز — الأنماط الخمسة",
+        en: "How the macro calculator works: the five presets",
+        ar: "كيف تعمل حاسبة الماكروز: الأنماط الخمسة",
       },
       blocks: [
         {
@@ -196,7 +196,7 @@ export const MACRO_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Carbohydrates are stored as glycogen — roughly 300–500 g across muscle and liver in an average adult — and that storage is the tank for intense effort: lifting, sprinting, sparring, interval work. This is why the low-fat preset (55% carbs) exists for high-volume endurance training and why a keto athlete must go through weeks of adaptation before high-intensity performance normalizes. If you train hard most days, the 40% balanced default or higher serves you; if you train lightly or prioritize fat loss appetite control over performance, the low-carb and keto patterns trade some top-end fuel for steadier hunger.",
-            ar: "تُخزَّن الكربوهيدرات جليكوجينًا — نحو 300–500 غرام في العضلات والكبد عند بالغ متوسط — وذلك المخزون هو خزان الجهد الشاق: رفع الأثقال، والعدو، والنزال، والعمل المتقطع. لهذا وُجد نمط «قليل الدهون» (55% كربوهيدرات) لتدريب التحمّل عالي الحجم، ولهذا يحتاج ريااضي الكيتو أسابيع تكيف قبل أن يعود أداؤه عالي الشدة إلى طبيعته. إن كنت تتدرب بقوة معظم الأيام فالافتراضي المتوازن 40% أو أعلى يخدمك؛ وإن كنت تتدرب بخفة أو تقدم ضبط شهية الخسارة على الأداء فنمطا «قليل الكربوهيدرات» و«كيتو» يستبدلان بعض وقود القمة بجوع أكثر استقرارًا.",
+            ar: "تُخزَّن الكربوهيدرات جليكوجينًا — نحو 300–500 غرام في العضلات والكبد عند بالغ متوسط — وذلك المخزون هو خزان الجهد الشاق: رفع الأثقال، والعدو، والنزال، والعمل المتقطع. لهذا وُجد نمط «قليل الدهون» (55% كربوهيدرات) لتدريب التحمّل عالي الحجم، ولهذا يحتاج رياضي الكيتو أسابيع تكيف قبل أن يعود أداؤه عالي الشدة إلى طبيعته. إن كنت تتدرب بقوة معظم الأيام فالافتراضي المتوازن 40% أو أعلى يخدمك؛ وإن كنت تتدرب بخفة أو تقدم ضبط شهية الخسارة على الأداء فنمطا «قليل الكربوهيدرات» و«كيتو» يستبدلان بعض وقود القمة بجوع أكثر استقرارًا.",
           },
         },
         {
@@ -255,8 +255,8 @@ export const MACRO_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "A special word on keto (25/5/70): it is a legitimate, well-studied pattern — for epilepsy management historically, and for people whose appetite and adherence genuinely improve in ketosis — but it is not a faster route to fat loss despite water-scale impressions in week one. That early drop is glycogen and its stored water, not fat. Choose keto because your life works better inside it, not because the internet said it burns fat faster; the research repeatedly shows energy balance still rules.",
-            ar: "كلمة خاصة عن الكيتو (25/5/70): نمط مشروع مدروس جيدًا — لإدارة الصرع تاريخيًا، ولمن تتحسن شهويتهم والتزامهم فعلًا داخل الكيتوزس — لكنه ليس طريقًا أسرع لخسارة الدهون رغم انطباعات ميزان الماء في الأسبوع الأول. فذلك الهبوط المبكر جليكوجين وماؤه المخزون لا دهون. اختر الكيتو لأن حياتك تعمل أفضل داخله، لا لأن الإنترنت قال إنه يحرق الدهون أسرع؛ فالأبحاث تكرر أن توازن الطاقة ما يزال يحكم.",
+            en: "A special word on keto (25/5/70): it is a legitimate, well-studied pattern — for epilepsy management historically, and for people whose appetite and adherence improve in ketosis — but it is not a faster route to fat loss despite water-scale impressions in week one. That early drop is glycogen and its stored water, not fat. Choose keto because your life works better inside it, not because the internet said it burns fat faster; the research repeatedly shows energy balance still rules.",
+            ar: "كلمة خاصة عن الكيتو (25/5/70): نمط مشروع مدروس جيدًا — لإدارة الصرع تاريخيًا، ولمن تتحسن شهويتهم والتزامهم داخل الكيتوزس — لكنه ليس طريقًا أسرع لخسارة الدهون رغم انطباعات ميزان الماء في الأسبوع الأول. فذلك الهبوط المبكر جليكوجين وماؤه المخزون لا دهون. اختر الكيتو لأن حياتك تعمل أفضل داخله، لا لأن الإنترنت قال إنه يحرق الدهون أسرع؛ فالأبحاث تكرر أن توازن الطاقة ما يزال يحكم.",
           },
         },
       ],
@@ -272,14 +272,14 @@ export const MACRO_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Macros for fat loss (the Arabic searcher's «حساب الماكروز للتخسيس») start from the energy side: set the calorie target a few hundred below maintenance — the site's documented working band is roughly 300–500 kcal — then defend muscle from inside the shortage. That means protein parked at the top of the 1.6–2.2 g/kg range or the high-protein preset, fat kept above its health floor, and the cut taken from carbohydrates first, exactly as the split-choosing section prescribes. Track the weekly average of your morning weight, not any single day's reading: the scale swings with water and glycogen, and decisions belong to the trend line.",
-            ar: "ماكروز التخسيس («حساب الماكروز للتخسيس») تبدأ من جهة الطاقة: اضبط هدف السعرات أدنى من الثبات بمقدار مئات قليلة — نطاق العمل الموثق في الموقع يقارب 300–500 سعرة — ثم دافع عن العضلة من داخل العجز. يعني هذا بروتينًا مثبتًا عند أعلى نطاق 1.6–2.2 غرام للكيلوغرام أو إعداد البروتين المرتفع، ودهونًا فوق أرضيتها الصحية، والخفض من الكربوهيدرات أولًا كما يصف قسم اختيار التوزيع بالضبط. وتابع متوسط الأسبوع لوزن صباحك لا قراءة يوم واحد: فالميزان يتأرجح بالماء والجليكوجين، والقرارات ملك خط الاتجاه.",
+            ar: "ماكروز التخسيس («حساب الماكروز للتخسيس») تبدأ من جهة الطاقة: اضبط هدف السعرات أدنى من الثبات بمقدار مئات قليلة — نطاق العمل الموثق في الموقع يقارب 300–500 سعرة — ثم دافع عن العضلة من داخل العجز. يعني هذا بروتينًا مثبتًا عند أعلى نطاق 1.6–2.2 غرام للكيلوغرام أو نمط «عالي البروتين»، ودهونًا فوق أرضيتها الصحية، والخفض من الكربوهيدرات أولًا كما يصف قسم اختيار التوزيع بالضبط. وتابع متوسط الأسبوع لوزن صباحك لا قراءة يوم واحد: فالميزان يتأرجح بالماء والجليكوجين، والقرارات ملك خط الاتجاه.",
           },
         },
         {
           kind: "p",
           text: {
             en: "Macros for muscle gain («كم أحتاج لبناء العضل؟») flip the energy sign without flipping the discipline: a modest surplus — not a feast — rides on top of the balanced preset, protein stays in the same protective range, and carbohydrates earn their share by fueling the training that supplies the stimulus. The honest pace marker is the mirror and the lifts alongside a weight that climbs slowly; when fat arrives faster than muscle, the prescription is trimming the surplus, never the protein. Gaining is a longer project than losing — plan in months and log honestly.",
-            ar: "ماكروز بناء العضل («كم أحتاج لبناء العضل؟») تقلب إشارة الطاقة دون أن تقلب الانضباط: فائض متواضع — لا وليمة — فوق الإعداد المتوازن، وبروتين يظل في النطاق الوقائي نفسه، وكربوهيدرات تكسب حصتها بوقودها للتدريب الذي يمنح التحفيز. ومؤشر الوتيرة الأمين هو المرآة والأوزان المرفوعة مع وزن يصعد ببطء؛ وحين تصل الدهون أسرع من العضل تكون الوصفة تقليم الفائض لا تقليم البروتين أبدًا. البناء مشروع أطول من الخسارة — خطط بالشهرين وسجّل بأمانة.",
+            ar: "ماكروز بناء العضل («كم أحتاج لبناء العضل؟») تقلب إشارة الطاقة دون أن تقلب الانضباط: فائض متواضع — لا وليمة — فوق النمط المتوازن، وبروتين يظل في النطاق الوقائي نفسه، وكربوهيدرات تكسب حصتها بوقودها للتدريب الذي يمنح التحفيز. ومؤشر الوتيرة الأمين هو المرآة والأوزان المرفوعة مع وزن يصعد ببطء؛ وحين تصل الدهون أسرع من العضل تكون الوصفة تقليم الفائض لا تقليم البروتين أبدًا. البناء مشروع أطول من الخسارة — خطط على مدى شهور وسجّل بأمانة.",
           },
         },
         {
@@ -308,8 +308,8 @@ export const MACRO_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Two habits carry most of the value. First, build repeatable meal templates — the same breakfast on weekdays, two rotating lunches — so logging becomes effortless and intake variance collapses; variety lives in dinner and seasonings. Second, think in \"portion units\" you can eyeball: a palm of protein, a fist of carbohydrate, a thumb of fat, unlimited watery vegetables. Eyeballing is less precise than a scale, but a plan you can execute at a restaurant with your eyes is worth more than a perfect plan that only works at home with a food scale. The dedicated meal planner tool turns these templates into a full day with per-item macros and a running total.",
-            ar: "عادتان تحملان معظم القيمة. الأولى: ابنِ قوالب وجبات قابلة للتكرار — الفطور نفسه أيام العمل، غذاءان متناوبان — فيصبح التسجيل بلا جهد وينهار تباين الاستهلاك؛ والتنوع يسكن العشاء والتوابل. الثانية: فكر «بوحدات حصص» تقدّرها بعينك: كفّ بروتين، قبضة كربوهيدرات، إبهام دهون، وخضروات مائية بلا حدود. التقدير البصري أقل دقة من الميزان، لكن الخطة التي تنفذها في مطعم بعينك أفضل من خطة مثالية تعمل في البيت فقط بميزان طعام. أداة مخطط الوجبات المخصصة تحوّل هذه القوالب إلى يوم كامل بماكروز لكل صنف وإجمالي متراكم.",
+            en: "Two habits carry most of the value. First, build repeatable meal templates — the same breakfast on weekdays, two rotating lunches — so logging becomes routine and intake variance collapses; variety lives in dinner and seasonings. Second, think in \"portion units\" you can eyeball: a palm of protein, a fist of carbohydrate, a thumb of fat, unlimited watery vegetables. Eyeballing is less precise than a scale, but a plan you can execute at a restaurant with your eyes is worth more than a perfect plan that only works at home with a food scale. The dedicated meal planner tool turns these templates into a full day with per-item macros and a running total.",
+            ar: "عادتان تحملان معظم القيمة. الأولى: ابنِ قوالب وجبات قابلة للتكرار — الفطور نفسه أيام العمل، غذاءان متناوبان — فيصبح التسجيل أمرًا روتينيًا وينهار تباين الاستهلاك؛ والتنوع يسكن العشاء والتوابل. الثانية: فكر «بوحدات حصص» تقدّرها بعينك: كفّ بروتين، قبضة كربوهيدرات، إبهام دهون، وخضروات مائية بلا حدود. التقدير البصري أقل دقة من الميزان، لكن الخطة التي تنفذها في مطعم بعينك أفضل من خطة مثالية تعمل في البيت فقط بميزان طعام. أداة مخطط الوجبات المخصصة تحوّل هذه القوالب إلى يوم كامل بماكروز لكل صنف وإجمالي متراكم.",
           },
         },
       ],
@@ -348,14 +348,14 @@ export const MACRO_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "A gram target is only as good as the logging habit that feeds it. The professional workflow: read the per-100-gram column on the package (not the per-serving figure, which the manufacturer chooses to flatter), weigh the portion in the state you will actually eat it (cooked weight for rice and pasta, with a one-time calibration of your household cups and spoons against the scale), and enter the grams. For whole foods without labels, a food database or this site's food library covers the per-100 g values. Two weeks of this builds a calibrated eye that stays accurate within about 10% — good enough for every purpose except final-stage cuts.",
-            ar: "هدف الغرامات لا يكون أفضل من عادة التسجيل التي تغذيه. سير العمل الاحترافي: اقرأ عمود «لكل 100 غرام» على العلبة (لا رقم «الحصة» الذي يختاره المصنّع مجاملةً)، وزِن الحصة في الحالة التي ستأكلها فعلًا (وزن مطبوخ للأرز والمكرونة، مع معايرة لمرة واحدة لأكواب وملاعق بيتك مقابل الميزان)، وأدخل الغرامات. وللأطعمة الكاملة بلا ملصقات، قاعدة بيانات أطعمة أو مكتبة الأطعمة في هذا الموقع تغطي قيم كل 100 غرام. أسبوعان من هذا يبنيان عيونًا معايَرة تبقى دقيقة ضمن نحو 10% — كافية لكل غرض عدا الخسارات النهائية.",
+            ar: "هدف الغرامات لا يكون أفضل من عادة التسجيل التي تغذيه. سير العمل الاحترافي: اقرأ عمود «لكل 100 غرام» على العلبة (لا رقم «الحصة» الذي يختاره المصنّع مجاملةً)، وزِن الحصة في الحالة التي ستأكلها فعلًا (وزن مطبوخ للأرز والمكرونة، مع معايرة لمرة واحدة لأكواب وملاعق بيتك مقابل الميزان)، وأدخل الغرامات. وللأطعمة الكاملة بلا ملصقات، قاعدة بيانات أطعمة أو مكتبة الأطعمة في هذا الموقع تغطي قيم كل 100 غرام. أسبوعان من هذا يبنيان عينًا معايَرة تبقى دقيقة ضمن نحو 10% — كافية لكل غرض عدا الخسارات النهائية.",
           },
         },
         {
           kind: "p",
           text: {
-            en: "The three errors that quietly ruin otherwise honest logs: the cooking oil error (a tablespoon of oil added to the pan is 120 kcal that evaporates from memory the moment it leaves the bottle — log it), the weekend amnesia error (two relaxed days per week can carry a third of the week's calories and undo four disciplined days), and the liquid calorie error (juices, lattes, and sugary teas bypass the fullness system almost entirely). Correct those three and most \"my macros do not work\" cases resolve themselves; the macro calculator was never the broken part.",
-            ar: "الأخطاء الثلاثة التي تفسد بهدوء سجلاتٍ صادقة فيما عداها: خطأ زيت الطهي (ملعقة زيت في المقلاة 120 سعرة تتبخر من الذاكرة لحظة مغادرتها الزجاجة — سجّلها)، وخطأ فقدان ذاكرة نهاية الأسبوع (يوما استرخاء أسبوعيًا قد يحملان ثلث سعرات الأسبوع ويمحوان أربعة أيام منضبطة)، وخطأ السعرات السائلة (العصائر واللاتيه والشاي المحلى تتجاوز نظام الشبع كليًا تقريبًا). صحّح هذه الثلاثة فتُحلّ أغلب حالات «ماكروزي لا تعمل» من تلقاء نفسها؛ فحاسبة الماكروز لم تكن الجزء المعطوب قط.",
+            en: "The three errors that ruin otherwise honest logs: the cooking oil error (a tablespoon of oil added to the pan is 120 kcal that evaporates from memory the moment it leaves the bottle — log it), the weekend amnesia error (two relaxed days per week can carry a third of the week's calories and undo four disciplined days), and the liquid calorie error (juices, lattes, and sugary teas bypass the fullness system almost entirely). Correct those three and most \"my macros do not work\" cases resolve themselves; the macro calculator was never the broken part.",
+            ar: "الأخطاء الثلاثة التي تفسد سجلاتٍ صادقة فيما عداها: خطأ زيت الطهي (ملعقة زيت في المقلاة 120 سعرة تتبخر من الذاكرة لحظة مغادرتها الزجاجة — سجّلها)، وخطأ فقدان ذاكرة نهاية الأسبوع (يوما استرخاء أسبوعيًا قد يحملان ثلث سعرات الأسبوع ويمحوان أربعة أيام منضبطة)، وخطأ السعرات السائلة (العصائر واللاتيه والشاي المحلى تتجاوز نظام الشبع كليًا تقريبًا). صحّح هذه الثلاثة فتُحلّ أغلب حالات «ماكروزي لا تعمل» من تلقاء نفسها؛ فحاسبة الماكروز لم تكن الجزء المعطوب قط.",
           },
         },
         {
@@ -509,7 +509,7 @@ export const MACRO_CALCULATOR_CONTENT: ToolReference = {
       },
       a: {
         en: "Read the per-100-gram column, then multiply by weight ÷ 100. The banana entry in this site's food library carries, per 100 g: 89 kcal, 1.1 g protein, 23 g carbohydrate, 0.3 g fat — so a 120 g portion (the library's own default serving of one medium banana) gives 89 × 1.2 ≈ 107 kcal, 1.1 × 1.2 ≈ 1.3 g protein, 23 × 1.2 = 27.6 g carbohydrate, and 0.3 × 1.2 ≈ 0.4 g fat. The same scaling serves every food you will ever log: 200 g of cooked chicken breast at the page's own 31 g per 100 g yields 62 g of protein, and a food's macros at any weight are always its per-100-gram values times weight ÷ 100 — the exact scaling this site's meal planner applies when you build meals from the library.",
-        ar: "اقرأ عمود «لكل 100 غرام» ثم اضرب في الوزن ÷ 100. فمدخل الموزة في مكتبة أطعمة هذا الموقع يحمل لكل 100 غرام: 89 سعرة و1.1 غرام بروتين و23 غرام كربوهيدرات و0.3 غرام دهون — فحصة 120 غرامًا (وهي حصة «موزة متوسطة» الافتراضية في المكتبة نفسها) تعطي 89 × 1.2 ≈ 107 سعرات، و1.1 × 1.2 ≈ 1.3 غرام بروتين، و23 × 1.2 = 27.6 غرام كربوهيدرات، و0.3 × 1.2 ≈ 0.4 غرام دهون. والقياس نفسه يخدم كل طعام ستسجله يومًا: فـ200 غرام من صدر الدجاج المطبوخ عند 31 غرامًا لكل 100 بجدول هذه الصفحة تعطي 62 غرام بروتين، وماكروز أي طعام عند أي وزن هي دائمًا قيم كل 100 غرام مضروبة في الوزن ÷ 100 — وهو القياس نفسه الذي يطبقه مخطط الوجبات في هذا الموقع حين تبني وجباتك من المكتبة.",
+        ar: "اقرأ عمود «لكل 100 غرام» ثم اضرب في الوزن ÷ 100. فمدخل الموزة في مكتبة أطعمة هذا الموقع يحمل لكل 100 غرام: 89 سعرة و1.1 غرام بروتين و23 غرام كربوهيدرات و0.3 غرام دهون — فحصة 120 غرامًا (وهي حصة «موزة متوسطة» الافتراضية في المكتبة نفسها) تعطي 89 × 1.2 ≈ 107 سعرات، و1.1 × 1.2 ≈ 1.3 غرام بروتين، و23 × 1.2 = 27.6 غرام كربوهيدرات، و0.3 × 1.2 ≈ 0.4 غرام دهون. والقياس نفسه يخدم كل طعام ستسجله يومًا: فـ200 غرام من صدر الدجاج المطبوخ عند 31 غرامًا لكل 100 غرام بجدول هذه الصفحة تعطي 62 غرام بروتين، وماكروز أي طعام عند أي وزن هي دائمًا قيم كل 100 غرام مضروبة في الوزن ÷ 100 — وهو القياس نفسه الذي يطبقه مخطط الوجبات في هذا الموقع حين تبني وجباتك من المكتبة.",
       },
     },
     {

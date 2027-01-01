@@ -98,8 +98,8 @@ type SearchRow = {
 const newId = () =>
   Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
 
-const DAY_NAME_PRESETS_AR = ["يوم 1 — دفع", "يوم 2 — سحب", "يوم 3 — أرجل", "يوم 4 — دفع", "يوم 5 — سحب", "يوم 6 — أرجل", "يوم 7 — راحة"];
-const DAY_NAME_PRESETS_EN = ["Day 1 — Push", "Day 2 — Pull", "Day 3 — Legs", "Day 4 — Push", "Day 5 — Pull", "Day 6 — Legs", "Day 7 — Rest"];
+const DAY_NAME_PRESETS_AR = ["يوم 1: دفع", "يوم 2: سحب", "يوم 3: أرجل", "يوم 4: دفع", "يوم 5: سحب", "يوم 6: أرجل", "يوم 7: راحة"];
+const DAY_NAME_PRESETS_EN = ["Day 1: Push", "Day 2: Pull", "Day 3: Legs", "Day 4: Push", "Day 5: Pull", "Day 6: Legs", "Day 7: Rest"];
 
 // ===== Main Component =====
 
@@ -242,7 +242,7 @@ export default function WorkoutPlannerPage() {
         });
         toast.message(
           isAr
-            ? `أُضيف «${isAr ? row.nameAr : row.nameEn}» إلى «${day.name}» بنقطة بداية 3×8-12 — عدّل المجموعات والتكرارات كما تريد (المكتبة لا توصف وصفة)`
+            ? `أُضيف «${isAr ? row.nameAr : row.nameEn}» إلى «${day.name}» بنقطة بداية 3×8-12 — عدّل المجموعات والتكرارات كما تريد (المكتبة لا تفرض جرعات)`
             : `Added "${row.nameEn}" to "${day.name}" at a 3×8-12 starting point — adjust sets/reps as you like (the library documents no prescription)`,
         );
       } catch {
@@ -431,8 +431,8 @@ export default function WorkoutPlannerPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "ابنِ خطة تمارينك يومًا بيوم من مكتبة 868+ تمرينًا، أو ابدأ من برنامج جاهز بضغطة واحدة، وحدّد المجموعات والتكرارات بنفسك — ثم احفظ الخطة وراجعها في ملفك."
-              : "Build your workout plan day by day from the 868+ exercise library, or start from a ready program in one press, set your own sets and reps — then save the plan and review it in your profile."}
+              ? "ابنِ خطة تمارينك يومًا بيوم من مكتبة 868+ تمرينًا، أو ابدأ من برنامج جاهز بضغطة واحدة، وحدّد المجموعات والتكرارات بنفسك. ثم احفظ الخطة وراجعها في ملفك."
+              : "Build your workout plan day by day from the 868+ exercise library, or start from a ready program in one press, set your own sets and reps. Then save the plan and review it in your profile."}
           </p>
           {/* Tier badge (the meal-planner law) */}
           <div className="seal-chip mt-4 inline-flex items-center gap-2">
@@ -559,7 +559,7 @@ export default function WorkoutPlannerPage() {
         {/* The sources (the cross-links law — where the adds come from) */}
         <div className="marble-card mt-6 p-5 md:p-6">
           <h3 className="text-lg font-semibold tracking-tight text-[var(--text)]">
-            {isAr ? "أضِف تمارينك من المصادر" : "Add your exercises from the sources"}
+            {isAr ? "أضِف تمارينك من المكتبة أو البرامج أو صفحات العضلات" : "Add exercises from the library, the programs, or the muscle pages"}
           </h3>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <a
@@ -823,8 +823,8 @@ function DaySearch({ isAr, onAdd }: { isAr: boolean; onAdd: (item: WorkoutItem) 
       )}
       <p className="mt-2 text-[11px] font-normal text-[var(--muted-foreground)]">
         {isAr
-          ? "الإضافات تبدأ 3×8-12 كنقطة بداية — المكتبة لا توصف وصفة؛ عدّل المجموعات والتكرارات لكل تمرين."
-          : "Adds start at 3×8-12 as a starting point — the library documents no prescription; adjust sets/reps per exercise."}
+          ? "الإضافات تبدأ 3×8-12 كنقطة بداية — المكتبة لا تفرض جرعات؛ عدّل المجموعات والتكرارات لكل تمرين."
+          : "New additions start at 3×8-12 — the library documents no prescription; adjust sets/reps per exercise."}
       </p>
     </div>
   );

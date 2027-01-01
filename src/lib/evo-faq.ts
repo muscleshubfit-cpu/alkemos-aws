@@ -48,7 +48,7 @@ export const EVO_FAQ: Record<"en" | "ar", EvoFaqItem[]> = {
     },
     {
       q: "Can it build a full plan from the chat?",
-      a: "Yes — plans EVO builds in the conversation can be saved, with a subscription, to your plans dashboard as full plans you can manage, not just chat text.",
+      a: "Yes — plans EVO builds in the conversation can be saved, with a subscription, to your plans dashboard as full plans you can manage.",
     },
     {
       q: "How do I start?",
@@ -82,7 +82,7 @@ export const EVO_FAQ: Record<"en" | "ar", EvoFaqItem[]> = {
     },
     {
       q: "هل يستطيع بناء خطة كاملة من المحادثة؟",
-      a: "نعم — الخطط التي يبنيها EVO في المحادثة يمكن حفظها مع الاشتراك في لوحة خططك كخطط كاملة قابلة للإدارة، لا مجرد نص في محادثة.",
+      a: "نعم — الخطط التي يبنيها EVO في المحادثة يمكن حفظها مع الاشتراك في لوحة خططك كخطط كاملة قابلة للإدارة.",
     },
     {
       q: "كيف أبدأ؟",

@@ -21,8 +21,8 @@ import type { ToolReference } from "./tool-reference";
 export const WORKOUT_PLANNER_CONTENT: ToolReference = {
   slug: "workout-planner",
   intro: {
-    en: "A workout is an event; a plan is the reason the event works. This planner gives you the structure side of training: build your week day by day, search the 868-exercise library for the movements you will actually perform, set sets and reps per exercise, and see the per-day and weekly totals build as you go — no spreadsheet, no PDF template with someone else's anatomy. Below the tool is the complete method around it: how to pick a split that fits your real schedule, how to read and write the sets-reps prescription, how progression actually drives results, a fully worked example week you can copy, how to choose exercises when the library offers 868 of them, and the honest answers to the questions every planner asks sooner or later.",
-    ar: "التمرين حدثٌ؛ والخطة هي سبب نجاح الحدث. يمنحك هذا المخطط جانب البنية في التدريب: ابنِ أسبوعك يومًا بيوم، وابحث في مكتبة الـ868 تمرينًا عن الحركات التي ستؤديها فعلًا، وحدد المجموعات والتكرارات لكل تمرين، وشاهد إجماليات اليوم والأسبوع تتجمع أمامك — بلا جداول بيانات وبلا قوالب جاهزة مصممة على تشريح شخص آخر. وتحت الأداة المنهجُ الكامل حولها: كيف تختار تقسيمًا يناسب جدولك الحقيقي، وكيف تقرأ وصفة المجموعات والتكرارات وتكتبها، وكيف يقود التدرجُ التقدمَ فعلًا، ومثال أسبوع كامل يمكنك نسخه، وكيف تختار التمارين حين تعرض المكتبة 868 منها، وإجابات صادقة عن الأسئلة التي يطرحها كل مخطط عاجلًا أم آجلًا.",
+    en: "A workout is an event; a plan is the reason the event works. This planner gives you the structure side of training: build your week day by day, search the 868-exercise library for the movements you will actually perform, set sets and reps per exercise, and see the per-day and weekly totals build as you go — no spreadsheet or PDF template built on someone else's anatomy. Below the tool is the complete method around it: how to pick a split that fits your real schedule, how to read and write the sets-reps prescription, how progression actually drives results, a fully worked example week you can copy, how to choose exercises when the library offers 868 of them, and the honest answers to the questions every planner asks sooner or later.",
+    ar: "التمرين حدثٌ؛ والخطة هي سبب نجاح الحدث. يمنحك هذا المخطط جانب البنية في التدريب: ابنِ أسبوعك يومًا بيوم، وابحث في مكتبة الـ868 تمرينًا عن الحركات التي ستؤديها فعلًا، وحدد المجموعات والتكرارات لكل تمرين، وشاهد إجماليات اليوم والأسبوع تتجمع أمامك — بلا جداول بيانات أو قوالب جاهزة مصممة على تشريح شخص آخر. وتحت الأداة المنهجُ الكامل حولها: كيف تختار تقسيمًا يناسب جدولك الحقيقي، وكيف تقرأ وصفة المجموعات والتكرارات وتكتبها، وكيف يقود التدرجُ التقدمَ فعلًا، ومثال أسبوع كامل يمكنك نسخه، وكيف تختار التمارين حين تعرض المكتبة 868 منها، وإجابات صادقة عن الأسئلة التي يطرحها كل مخطط عاجلًا أم آجلًا.",
   },
   // ORGANIC-GROWTH-P1-A pattern (09-§3.1): the mother question of the
   // training-planning surface, answered in 40-60 words.
@@ -52,21 +52,21 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Walk into most gyms and you will see instinct in action: the same chest exercises as last week, in the same order, at the same weight, with a rest length decided by how interesting the conversation is. It is not laziness — it is decision fatigue. Every choice made mid-workout is made by a tired brain that prefers the familiar. Training research keeps landing on the same finding from different directions: results track the program people actually follow, and people actually follow the program that is written down before they arrive.",
-            ar: "ادخل أغلب الصالات وسترى الغريزة في العمل: تمارين الصدر نفسها كالأسبوع الماضي، بالترتيب نفسه، بالوزن نفسه، وبفترة راحة يحددها مدى إمتاع الحديث الدائر. ليس هذا كسلًا — بل إجهاد قرار. كل اختيار يُتخذ في منتصف التمرين يتخذه دماغ متعب يفضل المألوف. وأبحاث التدريب تواصل الهبوط على النتيجة نفسها من اتجاهات مختلفة: النتائج تتبع البرنامج الذي يتبعه الناس فعلًا، والناس يتبعون فعلًا البرنامج المكتوب قبل وصولهم.",
+            ar: "ادخل أغلب الصالات وسترى الغريزة في العمل: تمارين الصدر نفسها كالأسبوع الماضي، بالترتيب نفسه، بالوزن نفسه، وبفترة راحة يحددها مدى إمتاع الحديث الدائر. ليس هذا كسلًا — بل إجهاد قرار. كل اختيار يُتخذ في منتصف التمرين يتخذه دماغ متعب يفضل المألوف. وأبحاث التدريب تتوصل إلى النتيجة نفسها من اتجاهات مختلفة: النتائج تتبع البرنامج الذي يتبعه الناس فعلًا، والناس يتبعون فعلًا البرنامج المكتوب قبل وصولهم.",
           },
         },
         {
           kind: "p",
           text: {
             en: "A written plan buys three measurable things. Balance — the page shows chest at four exercises and hamstrings at zero, and you can fix it before it becomes a posture problem. Progression — a number from last week is the only honest judge of whether this week should be heavier, and only a written number survives until next week. Recovery — spreading hard work across the week, instead of stacking it into the two days you felt motivated, is what lets muscles adapt instead of just ache. The planner below is where those three things become concrete: day cards, per-exercise prescriptions, live totals.",
-            ar: "الخطة المكتوبة تشتري لك ثلاثة أمور قابلة للقياس. التوازن — فالصفحة تُظهر الصدر عند أربعة تمارين والمأبضين عند صفر، ويمكنك إصلاح ذلك قبل أن يصبح مشكلة قوام. والتدرج — رقم الأسبوع الماضي هو القاضي الوحيد الصادق في وجوب أن يكون هذا الأسبوع أثقل، ورقم مكتوب وحده يبقى إلى الأسبوع القادم. والاستشفاء — توزيع العمل الشاق عبر الأسبوع، بدل تكديسه في اليومين اللذين شعرت فيهما بالحماس، هو ما يسمح للعضلات بالتكيف بدل مجرد الألم. المخطط أدناه هو المكان الذي تصبح فيه الأمور الثلاثة ملموسة: بطاقات أيام، ووصفات لكل تمرين، وإجماليات حية.",
+            ar: "الخطة المكتوبة تشتري لك ثلاثة أمور قابلة للقياس. التوازن — فالصفحة تُظهر الصدر عند أربعة تمارين والمأبضين عند صفر، ويمكنك إصلاح ذلك قبل أن يصبح مشكلة قوام. والتدرج — رقم الأسبوع الماضي هو القاضي الوحيد الصادق على ما إذا كان ينبغي لهذا الأسبوع أن يكون أثقل، ورقم مكتوب وحده يبقى إلى الأسبوع القادم. والاستشفاء — توزيع العمل الشاق عبر الأسبوع، بدل تكديسه في اليومين اللذين شعرت فيهما بالحماس، هو ما يسمح للعضلات بالتكيف بدل مجرد الألم. المخطط أدناه هو المكان الذي تصبح فيه الأمور الثلاثة ملموسة: بطاقات أيام، ووصفات لكل تمرين، وإجماليات حية.",
           },
         },
         {
           kind: "p",
           text: {
             en: "One boundary worth stating plainly: a plan does not replace effort, and it does not negotiate with consistency. A mediocre program followed for six months beats a perfect program followed for eleven days, then replaced, then restarted — the documented pattern behind most stalled gym years. The planner's job is to make the six months administratively easy: the plan persists as you build it, the totals update as you edit, and next week's version is a copy with one number changed, not a fresh decision.",
-            ar: "حدٌّ يستحق التصريح: الخطة لا تحل محل الجهد ولا تساوم على المواظبة. برنامج متوسط اتُّبع ستة أشهر يتفوق على برنامج مثالي اتبع أحد عشر يومًا ثم استُبدل ثم أُعيد تشغيله — النمط الموثق وراء أغلب سنوات الصالات المتعثرة. ومهمة المخطط جعلُ الأشهر الستة سهلة إداريًا: الخطة تُحفظ أثناء بنائها، والإجماليات تتحدث أثناء التحرير، ونسخة الأسبوع القادم هي النسخة نفسها برقم واحد معدل، لا قرار جديد من الصفر.",
+            ar: "حدٌّ يستحق الذكر بوضوح: الخطة لا تحل محل الجهد ولا تساوم على المواظبة. برنامج متوسط اتُّبع ستة أشهر يتفوق على برنامج مثالي اتبع أحد عشر يومًا ثم استُبدل ثم أُعيد تشغيله — النمط الموثق وراء أغلب سنوات الصالات المتعثرة. ومهمة المخطط جعلُ الأشهر الستة سهلة إداريًا: الخطة تُحفظ أثناء بنائها، والإجماليات تتحدث أثناء التحرير، ونسخة الأسبوع القادم هي النسخة نفسها برقم واحد معدل، لا قرار جديد من الصفر.",
           },
         },
       ],
@@ -74,15 +74,15 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
     {
       id: "how-planner-works",
       heading: {
-        en: "How this planner works — in ninety seconds",
-        ar: "كيف يعمل هذا المخطط — في تسعين ثانية",
+        en: "How this planner works: in ninety seconds",
+        ar: "كيف يعمل هذا المخطط: في تسعين ثانية",
       },
       blocks: [
         {
           kind: "p",
           text: {
             en: "The mechanics are deliberately plain. You start with one day card and add more as your week grows — the new-day button names them on the push/pull/legs rhythm (Day 1 Push, Day 2 Pull, Day 3 Legs, then a second lap, then Rest) because that is the split most searchers are building, and every name is editable anyway. Inside a day, search the 868-exercise library by the exercise name you know — in Arabic or English — and add the movements you have equipment for. Each item lands at a neutral 3×8-12: three sets of eight to twelve repetitions, a starting point you are meant to change, not a prescription handed down by the library.",
-            ar: "الآليات بسيطة عمدًا. تبدأ ببطاقة يوم واحدة وتضيف أخرى مع نمو أسبوعك — وزر اليوم الجديد يسميها على إيقاع الدفع/السحب/الأرجل (اليوم 1 دفع، اليوم 2 سحب، اليوم 3 أرجل، ثم لفة ثانية، ثم راحة) لأنه التقسيم الذي يبنيه أغلب الباحثين، وكل اسم قابل للتحرير على أي حال. وداخل اليوم، ابحث في مكتبة الـ868 تمرينًا بالاسم الذي تعرفه — بالعربية أو الإنجليزية — وأضف الحركات التي تملك معدتها. يهبط كل بند عند 3×8-12 محايدة: ثلاث مجموعات من ثمانية إلى اثني عشر تكرارًا، نقطة بداية يُنتظر منك تغييرها لا وصفة تفرضها المكتبة.",
+            ar: "الآليات بسيطة عمدًا. تبدأ ببطاقة يوم واحدة وتضيف أخرى مع نمو أسبوعك — وزر اليوم الجديد يسميها على إيقاع الدفع/السحب/الأرجل (اليوم 1 دفع، اليوم 2 سحب، اليوم 3 أرجل، ثم لفة ثانية، ثم راحة) لأنه التقسيم الذي يبنيه أغلب الباحثين، وكل اسم قابل للتحرير على أي حال. وداخل اليوم، ابحث في مكتبة الـ868 تمرينًا بالاسم الذي تعرفه — بالعربية أو الإنجليزية — وأضف الحركات التي تملك معدتها. يستقر كل بند عند 3×8-12 محايدة: ثلاث مجموعات من ثمانية إلى اثني عشر تكرارًا، نقطة بداية يُنتظر منك تغييرها لا وصفة تفرضها المكتبة.",
           },
         },
         {
@@ -112,14 +112,14 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The split — how you slice the body across the week — is the first structural decision, and the honest selector is your available days, not your ambition. The planner's day presets follow the push/pull/legs rhythm because it is the most searched and the most teachable: push (chest, shoulders, triceps), pull (back, biceps), legs (quads, hamstrings, glutes, calves). Run it once through the week on three days for the classic beginner frequency, or twice through on six days for the volume-hungry intermediate — the presets cycle Push, Pull, Legs, Push, Pull, Legs, Rest precisely so a six-day week falls out of the box.",
-            ar: "التقسيم — كيف تقطع الجسم عبر الأسبوع — أول قرار بنيوي، والمحدد الصادق هو أيامك المتاحة لا طموحك. وتسميات أيام المخطط تتبع إيقاع الدفع/السحب/الأرجل لأنه الأكثر بحثًا والأسهل شرحًا: الدفع (صدر، أكتاف، ثلاثية الرؤوس)، والسحب (ظهر، ذات الرأسين)، والأرجل (الفخذ الأمامية، والمأبضان، والمقعدة، والسمانة). شغّله مرة عبر الأسبوع في ثلاثة أيام للتردد الكلاسيكي للمبتدئين، أو مرتين في ستة أيام للمتوسط الجائع للحجم — التسميات تدور دفعًا فسحبًا فأرجلًا ثم تكرارًا ثم راحة، على وجه التعيين ليخرج أسبوع الستة أيام من الصندوق مباشرة.",
+            ar: "التقسيم — كيف تقطع الجسم عبر الأسبوع — أول قرار بنيوي، والمحدد الصادق هو أيامك المتاحة لا طموحك. وتسميات أيام المخطط تتبع إيقاع الدفع/السحب/الأرجل لأنه الأكثر بحثًا والأسهل شرحًا: الدفع (صدر، أكتاف، ثلاثية الرؤوس)، والسحب (ظهر، ذات الرأسين)، والأرجل (الفخذ الأمامية، والمأبضان، والمقعدة، والسمانة). شغّله مرة عبر الأسبوع في ثلاثة أيام للتردد الكلاسيكي للمبتدئين، أو مرتين في ستة أيام للمتوسط الجائع للحجم — التسميات تدور دفعًا فسحبًا فأرجلًا ثم تكرارًا ثم راحة، على وجه التعيين ليكون أسبوع الستة أيام جاهزًا بلا أي تعديل.",
           },
         },
         {
           kind: "p",
           text: {
-            en: "Three established alternatives cover the rest of the calendar. Upper/lower — two days, upper body then lower body, repeated — runs a four-day week at an every-muscle-twice frequency, and is the pragmatic favorite of people who train Monday, Tuesday, Thursday, Friday. Full-body — every major muscle every session, two or three sessions a week — is the strongest evidence-backed option for beginners and for anyone whose week is genuinely two or three days: high frequency per muscle, low total time, and each session small enough to recover from. Whatever the container, the physiology target is the same: each major muscle trained about twice a week, with at least a day of gap between hard sessions for the same muscle.",
-            ar: "ثلاثة بدائل راسخة تغطي بقية التقويم. أعلى/أسفل — يومان، الجزء العلوي ثم السفلي، بتكرار — يشغل أسبوعًا رباعيًا بتردد مرتين لكل عضلة، وهو المفضل العملي لمن يتدرب الاثنين والثلاثاء والخميس والجمعة. والجسم كامل — كل عضلة رئيسية في كل جلسة، جلستان أو ثلاث أسبوعيًا — أقوى الخيارات المدعومة بالأدلة للمبتدئين ولمن أسبوعه يومان أو ثلاثة فعلًا: تردد عالٍ لكل عضلة، وزمن كلي قليل، وكل جلسة صغيرة بما يكفي للتعافي منها. أيًّا كان الوعاء، فالهدف الفسيولوجي واحد: كل عضلة رئيسية نحو مرتين أسبوعيًا، بفاصل يوم على الأقل بين جلستين شاقتين للعضلة نفسها.",
+            en: "Three established alternatives cover the rest of the calendar. Upper/lower — two days, upper body then lower body, repeated — runs a four-day week at an every-muscle-twice frequency, and is the pragmatic favorite of people who train Monday, Tuesday, Thursday, Friday. Full-body — every major muscle every session, two or three sessions a week — is the strongest evidence-backed option for beginners and for anyone whose week is two or three days: high frequency per muscle, low total time, and each session small enough to recover from. Whatever the container, the physiology target is the same: each major muscle trained about twice a week, with at least a day of gap between hard sessions for the same muscle.",
+            ar: "ثلاثة بدائل راسخة تغطي بقية التقويم. أعلى/أسفل — يومان، الجزء العلوي ثم السفلي، بتكرار — يشغل أسبوعًا رباعيًا بتردد مرتين لكل عضلة، وهو المفضل العملي لمن يتدرب الاثنين والثلاثاء والخميس والجمعة. والجسم كامل — كل عضلة رئيسية في كل جلسة، جلستان أو ثلاث أسبوعيًا — أقوى الخيارات المدعومة بالأدلة للمبتدئين ولمن أسبوعه يومان أو ثلاثة: تردد عالٍ لكل عضلة، وزمن كلي قليل، وكل جلسة صغيرة بما يكفي للتعافي منها. أيًّا كان الوعاء، فالهدف الفسيولوجي واحد: كل عضلة رئيسية نحو مرتين أسبوعيًا، بفاصل يوم على الأقل بين جلستين شاقتين للعضلة نفسها.",
           },
         },
         {
@@ -138,7 +138,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
             rows: [
               { en: ["Push / Pull / Legs", "3 or 6", "1-2×", "The searcher default; scales from beginner to advanced"], ar: ["دفع / سحب / أرجل", "3 أو 6", "1-2×", "الافتراضي الأشهر؛ يتدرج من المبتدئ إلى المتقدم"] },
               { en: ["Upper / Lower", "4", "2×", "The Mon-Tue-Thu-Fri weekday crowd"], ar: ["أعلى / أسفل", "4", "2×", "جمهور أيام الأسبوع الاثنين-الثلاثاء-الخميس-الجمعة"] },
-              { en: ["Full body", "2-3", "2-3×", "Beginners and genuinely short weeks"], ar: ["جسم كامل", "2-3", "2-3×", "المبتدئون والأسابيع القصيرة فعلًا"] },
+              { en: ["Full body", "2-3", "2-3×", "Beginners and short weeks"], ar: ["جسم كامل", "2-3", "2-3×", "المبتدئون والأسابيع القصيرة"] },
               { en: ["Custom / hybrid", "3-5", "varies", "Athletes with one sport day, machine-limited home gyms"], ar: ["مخصص / هجين", "3-5", "متغاير", "رياضيون بيوم رياضي واحد، أو صالات منزلية بمعدات محدودة"] },
             ],
           },
@@ -146,8 +146,8 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "A note on the seventh day: the presets end at Rest, and rest is a training day — muscle is built between sessions, not during them. A rest day on the plan is not an empty card; it is the line that keeps the other six from eroding into soreness and skipped sessions. Plan it the way you plan training: a walk, easy stretching, or genuinely nothing, written down so the week has a shape.",
-            ar: "كلمة عن اليوم السابع: تنتهي التسميات عند الراحة، والراحة يوم تدريبي — فالعضلة تُبنى بين الجلسات لا خلالها. ويوم الراحة في الخطة ليس بطاقة فارغة؛ إنه السطر الذي يحمي الأيام الستة الأخرى من التآكل إلى ألم وجلسات متخطاة. خططه كما تخطط التدريب: مشي، أو إطالات خفيفة، أو لا شيء فعلاً، مكتوبًا ليكون للأسبوع شكل.",
+            en: "A note on the seventh day: the presets end at Rest, and rest is a training day — muscle is built between sessions, not during them. A rest day on the plan is not an empty card; it is the line that keeps the other six from eroding into soreness and skipped sessions. Plan it the way you plan training: a walk, easy stretching, or nothing, written down so the week has a shape.",
+            ar: "كلمة عن اليوم السابع: تنتهي التسميات عند الراحة، والراحة يوم تدريبي — فالعضلة تُبنى بين الجلسات لا خلالها. ويوم الراحة في الخطة ليس بطاقة فارغة؛ إنه السطر الذي يحمي الأيام الستة الأخرى من التآكل إلى ألم وجلسات متخطاة. خططه كما تخطط التدريب: مشي، أو إطالات خفيفة، أو لا شيء، مكتوبًا ليكون للأسبوع شكل.",
           },
         },
       ],
@@ -169,8 +169,8 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Load is read through control, not through a percentage table. The working rule: a load is right when the last planned repetition is completed with acceptable form — and would fail, or degrade visibly, one or two repetitions beyond. Inside the 8-12 band, choosing the weight so that twelve is a genuine struggle makes the whole band honest; sailing to twelve and feeling nothing means the load has quietly become a warm-up. This is why the planner never guesses weights for you: only you, in the room, can feel where the third-to-last rep sits on the control spectrum, and the sets × reps you write is a commitment the load must then honor.",
-            ar: "يُقرأ الحمل عبر التحكم لا عبر جدول نسب. والقاعدة العاملة: الحمل صحيح حين يُؤدى آخر تكرار مخطط بشكل مقبول — ويفشل أو يتدهور مرئيًا عند تكرار أو اثنين بعده. وداخل نطاق 8-12، اختيارُ وزن تجعل الثانية عشرة عنده نضالًا حقيقيًا يجعل النطاق كله صادقًا؛ أما الإبحار إلى الثانية عشرة بلا إحساس فيعني أن الحمل صار تدفئة بهدوء. لهذا لا يخمن المخطط الأوزان عنك أبدًا: أنت وحدك، في القاعة، من يستطيع الإحساس بموقع التكرار الثالث من الأخير على طيف التحكم، والمجموعات × التكرارات التي تكتبها التزامٌ يجب أن يكرمه الحمل بعد ذلك.",
+            en: "Load is read through control, not through a percentage table. The working rule: a load is right when the last planned repetition is completed with acceptable form — and would fail, or degrade visibly, one or two repetitions beyond. Inside the 8-12 band, choosing the weight so that twelve is a genuine struggle makes the whole band honest; sailing to twelve and feeling nothing means the load has become a warm-up. This is why the planner never guesses weights for you: only you, in the room, can feel where the third-to-last rep sits on the control spectrum, and the sets × reps you write is a commitment the load must then honor.",
+            ar: "يُقرأ الحمل عبر التحكم لا عبر جدول نسب. والقاعدة العاملة: الحمل صحيح حين يُؤدى آخر تكرار مخطط بشكل مقبول — ويفشل أو يتدهور مرئيًا عند تكرار أو اثنين بعده. وداخل نطاق 8-12، اختيارُ وزن تجعل الثانية عشرة عنده نضالًا حقيقيًا يجعل النطاق كله صادقًا؛ أما الإبحار إلى الثانية عشرة بلا إحساس فيعني أن الحمل صار تدفئة. لهذا لا يخمن المخطط الأوزان عنك أبدًا: أنت وحدك، في القاعة، من يستطيع الإحساس بموقع التكرار الثالث من الأخير على طيف التحكم، والمجموعات × التكرارات التي تكتبها التزامٌ يجب أن يكرمه الحمل بعد ذلك.",
           },
         },
         {
@@ -207,7 +207,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Progress is not a straight line, and the plan should say so. A repetition added every week for months on end is a calendar fantasy; real progress runs in staircases — a run of weekly gains, a flat patch, then a jump after the flat patch was respected rather than forced. When a lift stalls for two or three honest weeks at the same numbers, the first tool is not heroics: repeat the week at slightly lighter loads (a deload — see the recovery section), or hold the load and rebuild volume through the band. Forcing loads upward through a stall is the fastest documented route to the two things lifters fear most: injury and burnout.",
-            ar: "التقدم ليس خطًا مستقيمًا، والخطة يجب أن تقول ذلك. تكرارٌ مضاف كل أسبوع لشهور متوالية خيالٌ تقويمي؛ فالتقدم الحقيقي يجري درجات — سلسلة مكاسب أسبوعية، ثم هضبة مسطحة، ثم قفزة بعد احترام الهضبة لا فرضها. وحين يتعثر رفعٌ أسبوعين أو ثلاثة بصدق عند الأرقام نفسها، فالأداة الأولى ليست البطولة: أعد الأسبوع بأحمال أخف قليلًا (تفريغ حمل — انظر قسم الاستشفاء)، أو ثبّت الحمل وأعد بناء الحجم عبر النطاق. أما فرض الأحمال صعودًا عبر الهضبة فهو أسرع طريق موثق إلى ما يخافه المتدربان الأكثر: الإصابة والاحتراق.",
+            ar: "التقدم ليس خطًا مستقيمًا، والخطة يجب أن تقول ذلك. تكرارٌ مضاف كل أسبوع لشهور متوالية خيالٌ تقويمي؛ فالتقدم الحقيقي يسير على شكل درج: سلسلة مكاسب أسبوعية، ثم هضبة مسطحة، ثم قفزة بعد احترام الهضبة لا فرضها. وحين يتعثر رفعٌ أسبوعين أو ثلاثة بصدق عند الأرقام نفسها، فالأداة الأولى ليست البطولة: أعد الأسبوع بأحمال أخف قليلًا (تفريغ حمل — انظر قسم الاستشفاء)، أو ثبّت الحمل وأعد بناء الحجم عبر النطاق. أما فرض الأحمال صعودًا عبر الهضبة فهو أسرع طريق موثق إلى ما يخافه المتدربون أكثر: الإصابة والاحتراق.",
           },
         },
       ],
@@ -215,14 +215,14 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
     {
       id: "worked-example",
       heading: {
-        en: "A worked example week — numbers you can copy",
-        ar: "مثال أسبوع مشروح — أرقام يمكنك نسخها",
+        en: "A worked example week: numbers you can copy",
+        ar: "مثال أسبوع مشروح: أرقام يمكنك نسخها",
       },
       blocks: [
         {
           kind: "p",
           text: {
-            en: "Below is one full three-day Push/Pull/Legs week at the volume a healthy beginner-to-early-intermediate can run — fifteen to seventeen sets per session, every major muscle touched twice across the week through the overlap of pressing in both push days of a six-day run. The numbers are the planner's own language: each line is one row in a day card. Copy it literally, or read it as a worked demonstration of the section above and swap movements from the library as your equipment dictates.",
+            en: "Below is one full three-day Push/Pull/Legs week at the volume a healthy beginner-to-early-intermediate can run — fifteen to seventeen sets per session, every major muscle touched twice across the week through the overlap of pressing in both push days of a six-day run. The numbers are the planner's own language: each line is one row in a day card. Copy it as written, or read it as a worked demonstration of the section above and swap movements from the library as your equipment dictates.",
             ar: "أدناه أسبوع كامل ثلاثي الأيام دفع/سحب/أرجل عند الحجم الذي يستطيع مبتدئ معافى إلى متوسط مبكر تشغيله — خمس عشرة إلى سبع عشرة مجموعة لكل جلسة، وكل عضلة رئيسية تُلمس مرتين عبر الأسبوع من تداخل الدفع في يومي الدفع عند تشغيل ستة أيام. والأرقام هي لغة المخطط نفسها: كل سطر صف واحد في بطاقة يوم. انسخه حرفيًا، أو اقرأه عرضًا مشروحًا للقسم أعلاه وبدّل الحركات من المكتبة كما تمليك معداتك.",
           },
         },
@@ -317,7 +317,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Machines versus free weights is a solved argument dressed as a live one. Barbell and dumbbell work asks the body to control the path, which trains coordination and stabilizers and is why the library's classic barbell exercises carry their reputation; machines control the path for you, which concentrates effort on the target muscle, is friendlier to fatigued or recovering joints, and is frequently the only honest option in a home gym. A leg press is not a compromise squat — on the stimulus that matters at this page's level it is a different tool with overlapping effects. Choose by equipment availability and joint comfort; progress the numbers on whatever you chose and the plan works.",
-            ar: "الجهاز مقابل الأوزان الحرة حجةٌ محسومة تتنكر في هيئة حية. فالعمل بالبار والدمبل يطلب من الجسم ضبط المسار، فيدرب التناسق والمثبتات، ولهذا تحمل تمارين البار الكلاسيكية في المكتبة سمعتها؛ والأجهزة تضبط المسار عنك، فتُركّز الجهد على العضلة المستهدفة، وتكون ألطف بالمفاصل المتعبة أو المستشفية، وكثيرًا ما تكون الخيار الصادق الوحيد في صالة منزلية. ودفع الأرجل ليس سكواتًا منقوصًا — على مستوى التنبيه المهم عند مستوى هذه الصفحة هو أداة مختلفة بأثر متداخل. اختر بتوافر المعدات وارتياح المفصل؛ وتدرج بالأرقام على ما اخترت فتعمل الخطة.",
+            ar: "الجهاز مقابل الأوزان الحرة حجةٌ محسومة تتنكر في هيئة حية. فالعمل بالبار والدمبل يطلب من الجسم ضبط المسار، فيدرب التناسق والمثبتات، ولهذا تحمل تمارين البار الكلاسيكية في المكتبة سمعتها؛ والأجهزة تضبط المسار عنك، فتُركّز الجهد على العضلة المستهدفة، وتكون ألطف بالمفاصل المتعبة أو المستشفية، وكثيرًا ما تكون الخيار الصادق الوحيد في صالة منزلية. ودفع الأرجل ليس سكواتًا منقوصًا — فهو على مستوى التنبيه المهم في سياق هذه الصفحة أداة مختلفة بأثر متداخل. اختر بتوافر المعدات وارتياح المفصل؛ وتدرج بالأرقام على ما اخترت فتعمل الخطة.",
           },
         },
         {
@@ -354,7 +354,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The planned lighter week — a deload — is recovery's standing appointment, not an emergency brake. Every four to eight weeks of hard training, a week at noticeably reduced load or volume (roughly half the normal work is a workable default) lets the accumulated fatigue that you cannot feel drain out, and the weeks after it are usually where the progress table jumps. The planner handles it administratively: copy the plan, halve the numbers or strip a set from each exercise, and name the copy what it is — a deload week, written down, so the calendar keeps telling the truth.",
-            ar: "الأسبوع الأخف المخطط — تفريغ الحمل — موعدٌ قائم للاستشفاء لا مكابح طوارئ. فكل أربعة إلى ثمانية أسابيع من التدريب الشاق، أسبوعٌ بحمل أو حجم مخفض لمسافة ملحوظة (نحو نصف العمل المعتاد افتراضًا قابلًا للعمل) يصرّف الإجهاد المتراكم الذي لا تستطيع الإحساس به، وتكون الأسابيع بعده عادةً حيث يقفز جدول التقدم. والمخطط يتكفل به إداريًا: انسخ الخطة، وانصّف الأرقام أو انزع مجموعة من كل تمرين، وسمِّ النسخة ما هي — أسبوع تفريغ، مكتوبًا، ليبقى التقويم صادقًا.",
+            ar: "الأسبوع الأخف المخطط — تفريغ الحمل — موعدٌ قائم للاستشفاء لا مكابح طوارئ. فكل أربعة إلى ثمانية أسابيع من التدريب الشاق، أسبوعٌ بحمل أو حجم مخفض خفضًا ملحوظًا (نحو نصف العمل المعتاد افتراضًا قابلًا للعمل) يصرّف الإجهاد المتراكم الذي لا تستطيع الإحساس به، وتكون الأسابيع بعده عادةً حيث يقفز جدول التقدم. والمخطط يتكفل به إداريًا: انسخ الخطة، وانصّف الأرقام أو انزع مجموعة من كل تمرين، وسمِّ النسخة ما هي — أسبوع تفريغ، مكتوبًا، ليبقى التقويم صادقًا.",
           },
         },
       ],
@@ -362,8 +362,8 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
     {
       id: "common-mistakes",
       heading: {
-        en: "Five planning mistakes that quietly waste months",
-        ar: "أخطاء تخطيط خمسة تُهدر الشهور بهدوء",
+        en: "Five planning mistakes that waste months",
+        ar: "خمسة أخطاء تخطيط تُهدر الشهور",
       },
       blocks: [
         {
@@ -386,8 +386,8 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
               ar: "نسخ تقسيم متقدم بلا استشفائه — فأسابيع التقسيم السداسي المزدوج تعمل على نوم وطعام وسنين تكيف. انسخ الشكل، وانصّف الحجم، واكسب النسخة الكاملة لاحقًا.",
             },
             {
-              en: "Planning workouts but not rest — a week with no written rest day and no deload slot degrades silently into skipped sessions and a stale feeling that gets blamed on motivation. Rest written on the plan is still training content.",
-              ar: "تخطيط التمارين بلا راحة — فالأسبوع بلا يوم راحة مكتوب وبلا خانة تفريغ ينسل بصمت إلى جلسات متخطاة وشعور خام يُلام عليه الدافع. والراحة المكتوبة في الخطة محتوى تدريبي ما زال.",
+              en: "Planning workouts but not rest — a week that leaves out the written rest day and the deload slot degrades silently into skipped sessions and a stale feeling that gets blamed on motivation. Rest written on the plan is still training content.",
+              ar: "تخطيط التمارين بلا راحة — فالأسبوع الذي يغفل يوم الراحة المكتوب وخانة التفريغ ينسل بصمت إلى جلسات متخطاة وشعور بالركود يُلام عليه الدافع. والراحة المكتوبة في الخطة محتوى تدريبي ما زال.",
             },
           ],
         },
@@ -411,21 +411,21 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "This planner is the middle floor of a three-floor house, and knowing the other floors saves confusion. Below it, the ready-made programs hub: complete structured weeks — whole programs built around goals and levels — loadable into your draft in one press when you would rather edit than architect. Above it, the AI workout planner: describe your goal, level, days, and equipment and a full weekly split is generated in seconds and handed to you as a starting draft to edit — a subscriber convenience. And orthogonal to all three, the workout tracker: the session-day surface where planned numbers meet what actually happened, set by set. Plan here, log there, and let the two files argue.",
-            ar: "هذا المخطط وسطُ بيتٍ من ثلاثة أدوار، ومعرفة الدورين الآخرين توفر الالتباس. دونه مركز البرامج الجاهزة: أسابيع كاملة مهيكلة — برامج بأكملها مبنية حول أهداف ومستويات — قابلة للتحميل إلى مسودتك بضغطة واحدة حين تفضل التحرير على الهندسة. وفوقه مخطط التمارين بالذكاء الاصطناعي: صف هدفك ومستواك وأيامك ومعداتك فتولد خطة أسبوعية كاملة في ثوان وتُسلَّم لك مسودةً بداية للتحرير — يسيرٌ للمشتركين. وعامٌّ على الثلاثة متتبع التمارين: سطح يوم الجلسة حيث تلتقي الأرقام المخططة بما حدث فعلًا، مجموعة بمجموعة. خطط هنا وسجّل هناك، ودع الملفين يتجادلان.",
+            ar: "هذا المخطط وسطُ بيتٍ من ثلاثة أدوار، ومعرفة الدورين الآخرين توفر الالتباس. دونه مركز البرامج الجاهزة: أسابيع كاملة مهيكلة — برامج بأكملها مبنية حول أهداف ومستويات — قابلة للتحميل إلى مسودتك بضغطة واحدة حين تفضل التحرير على الهندسة. وفوقه مخطط التمارين بالذكاء الاصطناعي: صف هدفك ومستواك وأيامك ومعداتك فتولد خطة أسبوعية كاملة في ثوان وتُسلَّم لك مسودةً بداية للتحرير — يسيرٌ للمشتركين. ومستقلٌّ عن الثلاثة متتبع التمارين: سطح يوم الجلسة حيث تلتقي الأرقام المخططة بما حدث فعلًا، مجموعة بمجموعة. خطط هنا وسجّل هناك، ودع الملفين يتجادلان.",
           },
         },
         {
           kind: "p",
           text: {
-            en: "The honest sequencing for a beginner: start from a ready program or this example week, run it as written for two or three weeks while you learn the movements, then start the small edits — one repetition here, one exercise swap there — until the plan on the page is yours in fact rather than in name. That transition — from executing someone's plan to editing your own — is the actual graduation of the first training year, and it needs no new equipment, no new plan, only the willingness to change one honest number per week and to keep showing up on the days the page says.",
-            ar: "التسلسل الصادق للمبتدئ: ابدأ من برنامج جاهز أو من أسبوع المثال هذا، وشغّله كما كُتب أسبوعين أو ثلاثة وأنت تتعلم الحركات، ثم ابدأ التحريرات الصغيرة — تكرار هنا وتبديل تمرين هناك — حتى تكون الخطة على الصفحة لك فعلًا لا اسمًا. ذاك الانتقال — من تنفيذ خطة شخص إلى تحرير خطتك — هو التخرج الفعلي للسنة التدريبية الأولى، ولا يحتاج معدات جديدة ولا خطة جديدة، بل استعدادًا لتغيير رقم صادق واحد في الأسبوع وللمواظبة على الحضور في الأيام التي تقولها الصفحة.",
+            en: "The honest sequencing for a beginner: start from a ready program or this example week, run it as written for two or three weeks while you learn the movements, then start the small edits — one repetition here, one exercise swap there — until the plan on the page is yours in fact rather than in name. That transition — from executing someone's plan to editing your own — is the actual graduation of the first training year, and it runs on the equipment and the plan you already have: it needs only the willingness to change one honest number per week and to keep showing up on the days the page says.",
+            ar: "التسلسل الصادق للمبتدئ: ابدأ من برنامج جاهز أو من أسبوع المثال هذا، وشغّله كما كُتب أسبوعين أو ثلاثة وأنت تتعلم الحركات، ثم ابدأ التحريرات الصغيرة — تكرار هنا وتبديل تمرين هناك — حتى تكون الخطة على الصفحة لك فعلًا لا اسمًا. ذاك الانتقال — من تنفيذ خطة شخص إلى تحرير خطتك — هو التخرج الفعلي للسنة التدريبية الأولى، ويعمل بالمعدات والخطة اللتين تملكهما بالفعل: فلا يحتاج إلا استعدادًا لتغيير رقم صادق واحد في الأسبوع وللمواظبة على الحضور في الأيام التي تقولها الصفحة.",
           },
         },
         {
           kind: "p",
           text: {
             en: "And the timeline, stated without romance: strength moves first — the first two to four weeks of a new plan are largely the nervous system learning the task, which is why weights that felt heavy feel manageable almost immediately. Visible shape change runs on months; a visible, photographable difference is typically a quarter-year project for most consistent beginners, not a fortnight. The plan's job is neither to promise nor to rush those horizons — it is to make the weeks between here and there legible, so the version of you at the far end can look back at numbers that rose.",
-            ar: "والخط الزمني، مذكورًا بلا رومانسية: القوة تتحرك أولًا — فالأسبوعان الأولان إلى الأربعة الأولى لخطة جديدة كثيرًا منها جهازٌ عصبي يتعلم المهمة، ولهذا تبدو الأوزان الثقيلة قابلة للإدارة فورًا تقريبًا. والتغيير المرئي في الشكل يجري على شهور؛ ففرق مرئي قابل للتصوير مشروع ربع سنة نمطيًا لأغلب المبتدئين المواظبين لا أسبوعين. ومهمة الخطة لا الوعد بتلك الآفاق ولا استعجالها — بل جعل الأسابيع بين هنا وهناك مقروءة، بحيث تستطيع نسختك في الطرف البعيد أن تنظر خلفها إلى أرقام ارتفعت.",
+            ar: "والخط الزمني، مذكورًا بلا رومانسية: القوة تتحرك أولًا — فالأسبوعان إلى الأربعة الأولى لخطة جديدة هي في معظمها جهازٌ عصبي يتعلم المهمة، ولهذا تبدو الأوزان الثقيلة قابلة للإدارة فورًا تقريبًا. والتغيير المرئي في الشكل يجري على شهور؛ ففرق مرئي قابل للتصوير مشروع ربع سنة نمطيًا لأغلب المبتدئين المواظبين لا أسبوعين. ومهمة الخطة لا الوعد بتلك الآفاق ولا استعجالها — بل جعل الأسابيع بين هنا وهناك مقروءة، بحيث تستطيع نسختك في الطرف البعيد أن تنظر خلفها إلى أرقام ارتفعت.",
           },
         },
       ],
@@ -449,7 +449,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "Two to three full-body days, or three push/pull/legs days. Both give every major muscle about two sessions a week — the frequency that general training guidance supports — while keeping each session short enough to recover from. The six-day versions of splits belong to intermediate and advanced weeks with the sleep and food to fund them.",
-        ar: "يومان إلى ثلاثة أيام جسم كامل، أو ثلاثة أيام دفع/سحب/أرجل. كلاهما يعطي كل عضلة رئيسية نحو جلستين أسبوعيًا — التردد الذي تدعمه التوصيات العامة للتدريب — مع إبقاء كل جلسة قصيرة بما يكفي للتعافي منها. أما نسخ الستة أيام من التقسيمات فلأسابيع المتقدمين ومَن يموّلها نومًا وطعامًا.",
+        ar: "يومان إلى ثلاثة أيام جسم كامل، أو ثلاثة أيام دفع/سحب/أرجل. كلاهما يعطي كل عضلة رئيسية نحو جلستين أسبوعيًا — التردد الذي تدعمه التوصيات العامة للتدريب — مع إبقاء كل جلسة قصيرة بما يكفي للتعافي منها. أما نسخ الستة أيام من التقسيمات فلأسابيع المتوسطين والمتقدمين التي يموّلها نومٌ وطعامٌ كافيان.",
       },
     },
     {
@@ -459,7 +459,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "The practical range most training literature lands on is ten to twenty hard sets per muscle per week: near the bottom works for beginners and works for maintenance at the top of it; beyond twenty, recovery rather than stimulus usually becomes the bottleneck for most people. The planner's per-day set totals let you see where each muscle's week actually sits.",
-        ar: "النطاق العملي الذي تهبط عنده أغلب أدبيات التدريب عشر إلى عشرين مجموعة شاقة لكل عضلة أسبوعيًا: قرب الحد الأدنى يعمل للمبتدئين، وحدُّه الأعلى يكفي للصيانة والمتوسطين؛ وما بعد العشرين تصبح عقبة الاستشفاء لا التنبيه عنق الزجاجة عادةً لأغلب الناس. وإجماليات المجموعات لكل يوم في المخطط تريك أين يقع أسبوع كل عضلة فعلًا.",
+        ar: "النطاق العملي الذي تستقر عنده أغلب أدبيات التدريب عشر إلى عشرين مجموعة شاقة لكل عضلة أسبوعيًا: قرب الحد الأدنى يعمل للمبتدئين، وحدُّه الأعلى يكفي للصيانة؛ وما بعد العشرين تصبح عقبة الاستشفاء لا التنبيه عنق الزجاجة عادةً لأغلب الناس. وإجماليات المجموعات لكل يوم في المخطط تريك أين يقع أسبوع كل عضلة فعلًا.",
       },
     },
     {
@@ -469,7 +469,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "It reads three sets of eight to twelve repetitions — and it is the neutral starting point every exercise lands at when added, meant to be edited, not obeyed. Sets and reps are editable inline on every row of every day: the library documents form and safety, and deliberately prescribes nothing. Your numbers are yours.",
-        ar: "تُقرأ ثلاث مجموعات من ثمانية إلى اثني عشر تكرارًا — وهي نقطة البداية المحايدة التي يهبط عندها كل تمرين عند إضافته، يُنتظر تحريرها لا إطاعتها. فالمجموعات والتكرارات قابلة للتحرير مباشرة على كل صف من كل يوم: المكتبة توثق الأداء والسلامة ولا تفرض جرعات عمدًا. أرقامك لك.",
+        ar: "تُقرأ ثلاث مجموعات من ثمانية إلى اثني عشر تكرارًا — وهي نقطة البداية المحايدة التي يستقر عندها كل تمرين عند إضافته، يُنتظر تحريرها لا إطاعتها. فالمجموعات والتكرارات قابلة للتحرير مباشرة على كل صف من كل يوم: المكتبة توثق الأداء والسلامة ولا تفرض جرعات عمدًا. أرقامك لك.",
       },
     },
     {
@@ -489,7 +489,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "No — planning and logging are separate surfaces by design. This page is the plan: what each day intends. The workout tracker is the log: what each set actually was, on the day you trained. Keeping them apart keeps both honest — the plan states intent, the tracker states fact, and progress lives in the difference between the two files.",
-        ar: "لا — التخطيط والتسجيل سطحان منفصلان بالتصميم. هذه الصفحة هي الخطة: ما ينويه كل يوم. ومتتبع التمارين هو السجل: ما كانت كل مجموعة فعلًا، في يوم تدريبك. وفصلُهما يبقيهما صادقين — الخطة تنطوي بالنية، والمتتبع بالواقع، ويعيش التقدم في الفرق بين الملفين.",
+        ar: "لا — التخطيط والتسجيل سطحان منفصلان بالتصميم. هذه الصفحة هي الخطة: ما ينويه كل يوم. ومتتبع التمارين هو السجل: ما كانت كل مجموعة فعلًا، في يوم تدريبك. وفصلُهما يبقيهما صادقين — الخطة تذكر النية، والمتتبع يذكر الواقع، ويعيش التقدم في الفرق بين الملفين.",
       },
     },
     {
@@ -499,7 +499,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "Yes — the ready programs hub holds complete structured weeks built around goals and levels, and one press loads a whole program into your planner draft as a starting point to edit down to your equipment and schedule. Editing someone's competent plan into your own is how most people should start; architecting from a blank page is the graduate version.",
-        ar: "نعم — مركز البرامج الجاهزة يضم أسابيع كاملة مهيكلة مبنية حول أهداف ومستويات، وضغطة واحدة تحمل برنامجًا كاملًا إلى مسودة مخططك نقطةَ بداية للتحرير على قدر معداتك وجدولك. وتحرير خطة شخص كفء إلى خطتك هو كيف ينبغي لأغلب الناس أن يبدأوا؛ والهندسة من صفحة فارغة هي نسخة الخريجين.",
+        ar: "نعم — مركز البرامج الجاهزة يضم أسابيع كاملة مهيكلة مبنية حول أهداف ومستويات، وضغطة واحدة تحمل برنامجًا كاملًا إلى مسودة مخططك نقطةَ بداية للتحرير على قدر معداتك وجدولك. وتحرير خطة شخص كفء إلى خطتك هو الطريقة التي ينبغي أن يبدأ بها أغلب الناس؛ والهندسة من صفحة فارغة هي نسخة الخريجين.",
       },
     },
     {
@@ -509,7 +509,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "Three ways converge on the same draft: the add-to-plan button on any exercise card in the library drops it here through a one-shot link; the search inside each day card finds any of the 868 exercises by name in Arabic or English; and the programs hub loads whole days at once. Every add lands at the same editable 3×8-12 starting point.",
-        ar: "ثلاثة طرق تنتهي عند المسودة نفسها: زر «أضِف إلى خطة التمرين» على أي بطاقة تمرين في المكتبة يُسقطه هنا برابط أحادي؛ والبحث داخل بطاقة اليوم يجد أيًّا من الـ868 تمرينًا بالاسم عربيًا أو إنجليزيًا؛ ومركز البرامج يحمّل أيامًا كاملة دفعة. وكل إضافة تهبط عند نقطة البداية القابلة للتحرير نفسها 3×8-12.",
+        ar: "ثلاثة طرق تنتهي عند المسودة نفسها: زر «أضِف إلى خطة التمرين» على أي بطاقة تمرين في المكتبة يُسقطه هنا برابط أحادي؛ والبحث داخل بطاقة اليوم يجد أيًّا من الـ868 تمرينًا بالاسم عربيًا أو إنجليزيًا؛ ومركز البرامج يحمّل أيامًا كاملة دفعة. وتستقر كل إضافة عند نقطة البداية القابلة للتحرير نفسها 3×8-12.",
       },
     },
     {
@@ -519,7 +519,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "Four to six is the working range for most splits — one primary compound, one or two supporting compounds, and one to three isolation movements, landing at roughly twelve to eighteen total sets for the day. Fewer than three exercises makes a day feel like a warm-up; past six or seven, you are usually buying fatigue that belongs to tomorrow's muscles.",
-        ar: "أربعة إلى ستة هو النطاق العامل لأغلب التقسيمات — مركّب رئيسي واحد، ومركّب مساند أو اثنان، وحركة إلى ثلاث عزل، هابطًا عند نحو اثنتي عشرة إلى ثماني عشرة مجموعة لليوم. وأقل من ثلاثة تمارين يجعل اليوم يشبه التدفئة؛ وبعد ستة أو سبعة تشتري غالبًا إجهادًا يخص عضلات الغد.",
+        ar: "أربعة إلى ستة هو النطاق العامل لأغلب التقسيمات — مركّب رئيسي واحد، ومركّب مساند أو اثنان، وحركة إلى ثلاث عزل، بإجمالي نحو اثنتي عشرة إلى ثماني عشرة مجموعة لليوم. وأقل من ثلاثة تمارين يجعل اليوم يشبه التدفئة؛ وبعد ستة أو سبعة تشتري غالبًا إجهادًا يخص عضلات الغد.",
       },
     },
     {
@@ -529,7 +529,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "Strength first: within two to four weeks the same weights feel more manageable, largely the nervous system learning the task. Shape runs on months — a visible, photographable difference is typically a quarter-year project for a consistent beginner. The plan's job is to make those weeks legible so the numbers, not the mirror on a tired morning, carry the verdict.",
-        ar: "القوة أولًا: خلال أسبوعين إلى أربعة تصبح الأوزان نفسها أكثر إدارة، وفصله الأكبر جهاز عصبي يتعلم المهمة. والشكل يجري على شهور — ففرق مرئي قابل للتصوير مشروع ربع سنة نمطيًا لمبتدئ مواظب. ومهمة الخطة جعل تلك الأسابيع مقروءة، ليحمل الأرقامُ الحكمَ لا مرآة صباح متعب.",
+        ar: "القوة أولًا: خلال أسبوعين إلى أربعة تصبح الأوزان نفسها أكثر إدارة، وذلك في معظمه لأن الجهاز العصبي يتعلم المهمة. والشكل يجري على شهور — ففرق مرئي قابل للتصوير مشروع ربع سنة نمطيًا لمبتدئ مواظب. ومهمة الخطة جعل تلك الأسابيع مقروءة، ليحمل الأرقامُ الحكمَ لا مرآة صباح متعب.",
       },
     },
     {
@@ -539,7 +539,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       },
       a: {
         en: "Sharing is free: the share buttons on the page publish the planner with your plan's public link. Exporting the plan as a JSON file — machine-readable for your own tooling — is a premium-and-above convenience; the planning itself never was and is not paywalled.",
-        ar: "المشاركة مجانية: أزرار المشاركة في الصفحة تنشر المخطط برابط عمومي لخطتك. وتصدير الخطة ملف JSON — مقروء آليًا لأدواتك — يسيرٌ لبريميوم فأعلى؛ أما التخطيط نفسه فما كان وراء دفع يومًا ولا صار.",
+        ar: "المشاركة مجانية: أزرار المشاركة في الصفحة تنشر المخطط برابط عمومي لخطتك. وتصدير الخطة ملف JSON — مقروء آليًا لأدواتك — يسيرٌ لبريميوم فأعلى؛ أما التخطيط نفسه فلم يكن قط وراء دفع وليس كذلك الآن.",
       },
     },
     {

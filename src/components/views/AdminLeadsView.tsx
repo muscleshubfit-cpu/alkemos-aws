@@ -96,7 +96,7 @@ export function AdminLeadsView() {
 
   // M24 fix: delete a lead (GDPR / right-to-erasure)
   const deleteLead = async (lead: ToolLead) => {
-    if (!confirm(isAr ? `حذف هذا الـ lead؟ (${lead.email})` : `Delete this lead? (${lead.email})`)) return;
+    if (!confirm(isAr ? `حذف هذا الـ Lead؟ (${lead.email})` : `Delete this lead? (${lead.email})`)) return;
     try {
       const res = await fetch(`/api/admin/leads?id=${lead.id}`, { method: "DELETE" });
       if (!res.ok) {
@@ -186,7 +186,7 @@ export function AdminLeadsView() {
         <div className="rounded-2xl bg-[#f5f5f7] p-6">
           <p className="text-3xl font-semibold tracking-tight text-[#0071e3]">{contacted}</p>
           <p className="mt-1 text-xs font-normal text-[#6e6e73]">
-            {isAr ? "اتم التواصل" : "Contacted"}
+            {isAr ? "تم التواصل" : "Contacted"}
           </p>
         </div>
         <div className="rounded-2xl bg-[#f5f5f7] p-6">
@@ -210,7 +210,7 @@ export function AdminLeadsView() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={isAr ? "بحث بالإيميل/الواتساب/النتيجة..." : "Search email/whatsapp/result..."}
+            placeholder={isAr ? "بحث بالبريد الإلكتروني/واتساب/النتيجة..." : "Search email/whatsapp/result..."}
             className="w-full rounded-full border border-[#d2d2d7] bg-white ps-10 pe-4 py-2 text-sm font-normal outline-none focus:border-[#0071e3]"
           />
         </div>
@@ -235,7 +235,7 @@ export function AdminLeadsView() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="py-20 text-center text-base font-normal text-[#6e6e73]">
-          {isAr ? "لا توجد leads بعد" : "No leads yet"}
+          {isAr ? "لا توجد Leads بعد" : "No leads yet"}
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-[#d2d2d7]">

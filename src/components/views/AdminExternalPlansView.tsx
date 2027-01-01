@@ -353,7 +353,7 @@ export function AdminExternalPlansView() {
       { action: "regenerate_plan", id: plan.id },
       `${plan.id}:plan`,
       isAr
-        ? "هتتولد نسخة جديدة بنفس المواصفات وتستبدل الحالية — موافق؟"
+        ? "ستتولد نسخة جديدة بنفس المواصفات وتحل محل الحالية — المتابعة؟"
         : "A fresh version with the same brief will REPLACE the current one — continue?",
     );
   const regenMeal = (plan: ExternalPlan, mi: number) =>
@@ -378,7 +378,7 @@ export function AdminExternalPlansView() {
       { action: "restore_version", id: plan.id, version_index: vi },
       `${plan.id}:restore:${vi}`,
       isAr
-        ? "سيتم استرجاع هذه النسخة المحفوظة واستبدال الحالية (والحالية ستُحفظ بدورها) — موافق؟"
+        ? "سيتم استرجاع هذه النسخة المحفوظة واستبدال الحالية (والحالية ستُحفظ بدورها) — المتابعة؟"
         : "This saved version will REPLACE the current one (which is saved too) — continue?",
     );
   const histLabel = (action: string) => {

@@ -41,7 +41,7 @@ type Goal = "lose" | "maintain" | "gain";
 const ACTIVITY_FACTORS = SHARED_ACTIVITY_FACTORS;
 
 const ACTIVITY_LABELS_AR: Record<Activity, string> = {
-  sedentary: "خامل (بدون رياضة)",
+  sedentary: "خامل (رياضة قليلة أو معدومة)",
   light: "نشاط خفيف (1-3 أيام/أسبوع)",
   moderate: "نشاط متوسط (3-5 أيام/أسبوع)",
   active: "نشاط عالي (6-7 أيام/أسبوع)",
@@ -85,7 +85,7 @@ export default function CalorieCalculatorPage() {
     if (!w || !h || !a || w <= 0 || h <= 0 || a <= 0) {
       setError(
         isAr
-          ? "من فضلك أدخل عمرًا ووزنًا وطولًا صحيحة (أكبر من صفر)."
+          ? "من فضلك أدخل العمر والوزن والطول بقيم صحيحة (أكبر من صفر)."
           : "Please enter a valid age, weight and height (greater than zero).",
       );
       return;

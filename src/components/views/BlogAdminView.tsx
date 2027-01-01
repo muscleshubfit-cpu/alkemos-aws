@@ -101,7 +101,7 @@ export function BlogAdminView() {
             if (r.pipelineDispatched) {
               toast.success(
                 isAr
-                  ? "المقال دخل خط التوليد الآلي بالكامل 🔁 هينشر في المدونة تلقائيًا خلال ~30-60 دقيقة، والنسخة باللغة التانية هتتولد وترتبط به في نافذتها."
+                  ? "المقال دخل خط التوليد الآلي بالكامل 🔁 سيُنشر في المدونة تلقائيًا خلال ~30-60 دقيقة، وستتولد النسخة باللغة الأخرى وترتبط به في نافذتها."
                   : "Riding the automatic pipeline 🔁 It publishes to the blog in ~30-60 min; the twin-language article follows and links automatically.",
               );
               return;
@@ -116,7 +116,7 @@ export function BlogAdminView() {
             if (r.post_id) {
               toast.success(
                 isAr
-                  ? "المقال اتولد واتحفظ كمسودة ✅ راجعه وعدّله قبل النشر."
+                  ? "تم توليد المقال وحفظه كمسودة ✅ راجعه وعدّله قبل النشر."
                   : "Article generated and saved as a draft ✅ Review before publishing.",
               );
               router.push(`/admin/blog/${r.post_id}`);
@@ -424,7 +424,7 @@ export function BlogAdminView() {
           </button>
           <button
             onClick={async () => {
-              if (!confirm(isAr ? "تنظيف النصوص المشوهة في المقالات المنشورة؟ (يدويًا)" : "Clean up garbled text in published articles? (dry run first)")) return;
+              if (!confirm(isAr ? "تنظيف النصوص المشوهة في المقالات المنشورة؟ (فحص تجريبي أولًا)" : "Clean up garbled text in published articles? (dry run first)")) return;
               const dryRes = await fetch("/api/admin/blog/cleanup", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -436,7 +436,7 @@ export function BlogAdminView() {
               }
               const dry = await dryRes.json();
               const msg = isAr
-                ? `تم العثور على ${dry.fixed} مقال تحتاج إصلاح. تطبّق الإصلاحات؟`
+                ? `تم العثور على ${dry.fixed} مقال تحتاج إصلاح. تطبيق الإصلاحات الآن؟`
                 : `Found ${dry.fixed} articles needing fixes. Apply them now?`;
               if (!confirm(msg)) return;
               const applyRes = await fetch("/api/admin/blog/cleanup", {
@@ -505,7 +505,7 @@ export function BlogAdminView() {
             <p className="text-sm font-semibold text-foreground">{isAr ? "توليد المقالات بالذكاء الاصطناعي" : "AI Article Generation"}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
               {isAr
-                ? "اكتب الموضوع أو سيبه فاضي والنظام يختار العنوان بنفسه — ويكتب مقالًا كاملًا (عنوان + محتوى + وصف ميتا + وسوم + أسئلة شائعة + روابط داخلية) ويفتحه لك في المحرر للمراجعة."
+                ? "اكتب الموضوع أو اتركه فارغًا ليختار النظام العنوان بنفسه — ويكتب مقالًا كاملًا (عنوان + محتوى + وصف ميتا + وسوم + أسئلة شائعة + روابط داخلية) ويفتحه لك في المحرر للمراجعة."
                 : "Give a topic — or leave it empty and let the system pick the title — and get a complete article draft (title + body + meta + tags + FAQ + internal links) opened in the editor for review."}
             </p>
             {qHealth && (qHealth.ok ? (
@@ -564,7 +564,7 @@ export function BlogAdminView() {
               {genJob.topic || (isAr ? "النظام يختار العنوان الأنسب تلقائيًا…" : "the system is picking the best title…")}
             </span>
             <span className="text-muted-foreground">
-              — {isAr ? "عادةً 1-3 دقائق، تقدر تكمل تنقل والنتيجة هتتفتح لوحدها." : "usually 1-3 minutes; the editor opens automatically when done."}
+              — {isAr ? "عادةً 1-3 دقائق، يمكنك متابعة التنقل وستُفتح النتيجة تلقائيًا." : "usually 1-3 minutes; the editor opens automatically when done."}
             </span>
           </div>
         </div>
@@ -778,7 +778,7 @@ export function BlogAdminView() {
             </DialogTitle>
             <DialogDescription>
               {isAr
-                ? "المقال بيتولد في الخلفية (على طابور الذكاء الاصطناعي) ويفتح في المحرر كمسودة تراجعها وتعدّلها قبل النشر."
+                ? "يتولد المقال في الخلفية (على طابور الذكاء الاصطناعي) ويفتح في المحرر كمسودة تراجعها وتعدّلها قبل النشر."
                 : "The article runs on the background queue and opens in the editor as a draft you review before publishing."}
             </DialogDescription>
           </DialogHeader>
@@ -793,12 +793,12 @@ export function BlogAdminView() {
                 onChange={(e) => setGenTopic(e.target.value)}
                 rows={3}
                 maxLength={300}
-                placeholder={isAr ? "اكتب الموضوع أو سيبه فاضي والنظام يختار… مثال: أفضل تمارين لحرق دهون البطن للمبتدئين" : "Leave empty for auto-pick, or e.g. Best home cardio exercises for beginners"}
+                placeholder={isAr ? "اكتب الموضوع أو اتركه فارغًا ليختار النظام… مثال: أفضل تمارين لحرق دهون البطن للمبتدئين" : "Leave empty for auto-pick, or e.g. Best home cardio exercises for beginners"}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden"
               />
               <p className="text-[11px] leading-relaxed text-muted-foreground">
                 {isAr
-                  ? "لو سيبته فاضي، نفس نظام اختيار مواضيع المدونة الآلي هيختار عنوان جديد غير مكرر (بعد فحص المقالات المنشورة) ويولّد المقال عنه."
+                  ? "إذا تركتَه فارغًا، سيختار نظام اختيار مواضيع المدونة الآلي نفسه عنوانًا جديدًا غير مكرر (بعد فحص المقالات المنشورة) ويولّد المقال عنه."
                   : "If left empty, the same automated topic-picker that powers the blog pipeline picks a fresh non-duplicate title (checked against published posts) and generates the article."}
               </p>
             </div>
@@ -887,7 +887,7 @@ export function BlogAdminView() {
                 {isAr
                   ? genCategory === ""
                     ? "التناوب التلقائي: كل توليد يختار نوعًا مختلفًا عن سابقه (تغذية ← تمارين ← صحة…) بناءً على آخر المقالات المولّدة والمنشورة."
-                    : "هيولّد المقال ضمن النوع المختار تحديدًا."
+                    : "سيُولَّد المقال ضمن النوع المختار تحديدًا."
                   : genCategory === ""
                     ? "Auto-rotation: every generation picks a different type than the previous one (nutrition → workout → health…) based on recent generated & published posts."
                     : "The article will be generated within the selected type."}

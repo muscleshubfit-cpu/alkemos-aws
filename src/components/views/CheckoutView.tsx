@@ -244,8 +244,8 @@ function PayPalButtons({
               }
               toast.success(
                 isAr
-                  ? "تم الدفع بنجاح! تم تفعيل اشتراكك 🎉"
-                  : "Payment successful! Your subscription is active 🎉",
+                  ? "تم الدفع بنجاح. تم تفعيل اشتراكك 🎉"
+                  : "Payment successful. Your subscription is active 🎉",
               );
               onSuccess();
             } else {
@@ -396,7 +396,7 @@ export function CheckoutView({ tier, months }: { tier: TierId | MembershipTier; 
         lang,
       });
       toast.success(
-        isAr ? "تم إرسال طلب الاشتراك! راجعه فريق Alkemos قريبًا." : "Subscription request sent!",
+        isAr ? "تم إرسال طلب الاشتراك. راجعه فريق Alkemos قريبًا." : "Subscription request sent.",
       );
       // I-3 (UX-TEST-REPORT-2026-09-21 §5-3): the 3s auto-redirect is
       // RETIRED — the success state is now the post-payment summary (the
@@ -443,7 +443,7 @@ export function CheckoutView({ tier, months }: { tier: TierId | MembershipTier; 
           <div className="marble-card mt-12 p-12 text-center">
             <CheckCircle2 className="mx-auto h-16 w-16 text-[#34c759]" />
             <h2 className="mt-4 text-2xl font-semibold tracking-tight">
-              {isAr ? "تم الدفع بنجاح!" : "Payment successful!"}
+              {isAr ? "تم الدفع بنجاح" : "Payment successful!"}
             </h2>
             <p className="mt-3 text-base font-normal text-[var(--muted-foreground)]">
               {isAr
@@ -469,7 +469,7 @@ export function CheckoutView({ tier, months }: { tier: TierId | MembershipTier; 
             <div className="text-center">
               <CheckCircle2 className="mx-auto h-16 w-16 text-[#34c759]" />
               <h2 className="mt-4 text-2xl font-semibold tracking-tight">
-                {isAr ? "تم إرسال طلبك بنجاح!" : "Request sent successfully!"}
+                {isAr ? "تم إرسال طلبك بنجاح" : "Request sent successfully"}
               </h2>
               <p className="mt-3 text-base font-normal text-[var(--muted-foreground)]">
                 {isAr

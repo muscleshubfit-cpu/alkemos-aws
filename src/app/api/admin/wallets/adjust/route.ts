@@ -41,13 +41,13 @@ export async function POST(request: NextRequest) {
     }
     if (!Number.isFinite(rawAmount) || rawAmount === 0 || Math.abs(rawAmount) > 1_000_000) {
       return NextResponse.json(
-        { error: "bad_amount", message: "المبلغ لازم رقم غير صفر" },
+        { error: "bad_amount", message: "يجب أن يكون المبلغ رقمًا غير صفري" },
         { status: 400 },
       );
     }
     if (!rawNote) {
       return NextResponse.json(
-        { error: "bad_note", message: "اكتب سبب التعديل — الحساب لازم يفضل مفهوم" },
+        { error: "bad_note", message: "اكتب سبب التعديل — يجب أن يبقى الحساب مفهومًا" },
         { status: 400 },
       );
     }
@@ -69,13 +69,13 @@ export async function POST(request: NextRequest) {
   }
   if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 1_000_000) {
     return NextResponse.json(
-      { error: "bad_amount", message: "المبلغ لازم رقم غير صفر" },
+      { error: "bad_amount", message: "يجب أن يكون المبلغ رقمًا غير صفري" },
       { status: 400 },
     );
   }
   if (!note) {
     return NextResponse.json(
-      { error: "bad_note", message: "اكتب سبب التعديل — الحساب لازم يفضل مفهوم" },
+      { error: "bad_note", message: "اكتب سبب التعديل — يجب أن يبقى الحساب مفهومًا" },
       { status: 400 },
     );
   }

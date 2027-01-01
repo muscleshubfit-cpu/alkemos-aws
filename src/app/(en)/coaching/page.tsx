@@ -140,8 +140,8 @@ export default function CoachingPage() {
     },
     {
       icon: Bot,
-      titleAr: "EVO — مدربك الذكي على مدار الساعة",
-      titleEn: "EVO — Your AI Assistant 24/7",
+      titleAr: "EVO: مدربك الذكي على مدار الساعة",
+      titleEn: "EVO: Your AI Assistant 24/7",
       descAr: "اسأل EVO عن التغذية أو التمارين أو التحفيز متى شئت — محرك ذكي يقرأ بياناتك ويتذكرها، ويتعلم أسبوعيًا من خطط المنصة الحقيقية (مجهولة الهوية).",
       descEn: "Ask EVO anything about nutrition, training, or motivation, anytime — a smart engine that reads and remembers your data, and learns weekly from real (anonymized) platform plans.",
       color: "#8b5cf6",
@@ -235,12 +235,12 @@ export default function CoachingPage() {
           <div className="mx-auto max-w-4xl">
             <Reveal>
               <h2 className="text-center text-3xl font-semibold tracking-tight md:text-5xl">
-                {isAr ? "رحلتك في 4 خطوات." : "Your journey in 4 steps."}
+                {isAr ? "البداية في 4 خطوات." : "Getting started in 4 steps."}
               </h2>
             </Reveal>
             <div className="mt-12 space-y-8 md:space-y-12">
               {[
-                { n: "01", title: isAr ? "أنشئ حسابك" : "Create your account", desc: isAr ? "في ثوانٍ — بالبريد الإلكتروني أو عبر Google." : "In seconds. Email or Google." },
+                { n: "01", title: isAr ? "أنشئ حسابك" : "Create your account", desc: isAr ? "في ثوانٍ. بالبريد الإلكتروني أو عبر Google." : "In seconds. Email or Google." },
                 { n: "02", title: isAr ? "أكمل الاستبيانات" : "Complete questionnaires", desc: isAr ? "حدّد هدفك ووزنك وعاداتك اليومية." : "Tell us your goal, weight, habits." },
                 { n: "03", title: isAr ? "EVO يحلل والمدرب يبني" : "EVO analyzes, your coach builds", desc: isAr ? "خطتك تُبنى بأيدٍ بشرية مدعومة بتحليل EVO." : "Your plan is built by your coach, backed by EVO's analysis." },
                 { n: "04", title: isAr ? "ابدأ التحوّل" : "Start transforming", desc: isAr ? "تتبع تقدمك، اطلب التبديلات، واسأل EVO متى شئت." : "Track, swap, and ask EVO." },
@@ -279,8 +279,8 @@ export default function CoachingPage() {
                   n: "01",
                   titleAr: "في يوم المتابعة يصلك التذكير تلقائيًا",
                   titleEn: "Check-in day: the reminder arrives automatically",
-                  descAr: "ترسل وزنك وقياساتك وما تودّ ملاحظته في دقائق — بلا تقارير طويلة ولا جلسات.",
-                  descEn: "You send your weight, measurements, and any notes in minutes — no reports, no sessions.",
+                  descAr: "ترسل وزنك وقياساتك وما تودّ ملاحظته في دقائق، وهذه هي المتابعة كلها.",
+                  descEn: "You send your weight, measurements, and any notes in minutes, and that is the whole check-in.",
                 },
                 {
                   n: "02",
@@ -327,7 +327,7 @@ export default function CoachingPage() {
           <div className="mx-auto max-w-5xl">
             <Reveal>
               <h2 className="text-center text-3xl font-semibold tracking-tight md:text-5xl">
-                {isAr ? "كل ما تحتاجه في منصة واحدة." : "Every tool you need."}
+                {isAr ? "كل أداة تحتاجها." : "Every tool you need."}
               </h2>
             </Reveal>
             <div className="mt-12 grid gap-5 md:grid-cols-2">
@@ -463,7 +463,7 @@ export default function CoachingPage() {
                   >
                     start with the free tools
                   </a>{" "}
-                  — and add a human coach whenever you are ready.
+                  and add a human coach whenever you are ready.
                 </>
               )}
             </p>
@@ -857,7 +857,7 @@ export default function CoachingPage() {
             <ShareButtons
               path="/coaching"
               title={isAr ? "التدريب الأونلاين | Alkemos" : "Online Coaching | Alkemos"}
-              text={isAr ? "مدرب خاص يبني خططك ويتابعك أسبوعيًا — ومعه EVO بلا حدود. $39.99/شهر." : "A personal coach builds your plans and checks in weekly — with unlimited EVO. $39.99/mo."}
+              text={isAr ? "مدرب خاص يبني خططك ويتابعك أسبوعيًا، ومعه EVO بلا حدود. $39.99/شهر." : "A personal coach builds your plans and checks in weekly, with unlimited EVO. $39.99/mo."}
             />
           </div>
         </div>

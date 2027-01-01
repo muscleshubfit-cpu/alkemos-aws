@@ -10,8 +10,8 @@ import type { ToolReference } from "./tool-reference";
 export const WATER_TRACKER_CONTENT: ToolReference = {
   slug: "water-tracker",
   intro: {
-    en: "Water is the medium everything else happens in: nutrient transport, joint lubrication, temperature regulation, waste removal, and the electrical environment of your nervous system. Losing just 2% of body water measurably degrades endurance, attention, and mood — and thirst is a lagging indicator, arriving after the deficit has already begun costing you. This tracker sets a daily hydration goal scaled to your body weight (35 ml per kilogram, clamped to a safe 2–4.5 liter range), lets you log cups or custom amounts in a tap, keeps a seven-day history, and works entirely in your browser. Below the tool is the complete reference: how the 35 ml/kg rule compares with the official intake guidelines, what adjusts your personal number (heat, training, caffeine, altitude), how to recognize real dehydration and the rarer danger of overhydration, and which foods quietly carry a large share of your water budget.",
-    ar: "الماء هو الوسط الذي يحدث فيه كل شيء آخر: نقل المغذيات، وتشحيم المفاصل، وتنظيم الحرارة، وإزالة الفضلات، والبيئة الكهربائية لجهازك العصبي. فخسارة 2% فقط من ماء الجسم تُضعف بشكل قابل للقياس التحمّل والانتباه والمزاج — والعطش مؤشر متأخر يصل بعد أن يبدأ العجز أصلًا في التكلفة. تضبط هذه الأداة هدف ترطيب يومي متناسبًا مع وزن جسمك (35 مل لكل كيلوغرام، محصورًا في نطاق آمن 2–4.5 لتر)، وتتيح تسجيل الأكواب أو مقادير مخصصة بلمسة، وتحفظ تاريخًا لأسبوع، وتعمل كليًا داخل متصفحك. وتحت الأداة المرجع الكامل: كيف تقارن قاعدة 35 مل/كجم بالإرشادات الرسمية للاستهلاك، وما الذي يعدّل رقمك الشخصي (الحرارة، والتدريب، والكافيين، والارتفاع)، وكيف تتعرف على الجفاف الحقيقي وعلى الخطر الأندر: الإفراط في الترطيب، وأي الأطعمة تحمل بهدوء حصة كبيرة من ميزانية مائك.",
+    en: "Water is the medium everything else happens in: nutrient transport, joint lubrication, temperature regulation, waste removal, and the electrical environment of your nervous system. Losing just 2% of body water measurably degrades endurance, attention, and mood — and thirst is a lagging indicator, arriving after the deficit has already begun costing you. This tracker sets a daily hydration goal scaled to your body weight (35 ml per kilogram, clamped to a safe 2–4.5 liter range), lets you log cups or custom amounts in a tap, keeps a seven-day history, and works entirely in your browser. Below the tool is the complete reference: how the 35 ml/kg rule compares with the official intake guidelines, what adjusts your personal number (heat, training, caffeine, altitude), how to recognize real dehydration and the rarer danger of overhydration, and which foods carry a large share of your water budget.",
+    ar: "الماء هو الوسط الذي يحدث فيه كل شيء آخر: نقل المغذيات، وتشحيم المفاصل، وتنظيم الحرارة، وإزالة الفضلات، والبيئة الكهربائية لجهازك العصبي. فخسارة 2% فقط من ماء الجسم تُضعف بشكل قابل للقياس التحمّل والانتباه والمزاج — والعطش مؤشر متأخر يصل بعد أن يبدأ العجز أصلًا في تكبيدك الثمن. تضبط هذه الأداة هدف ترطيب يومي متناسبًا مع وزن جسمك (35 مل لكل كيلوغرام، محصورًا في نطاق آمن 2–4.5 لتر)، وتتيح تسجيل الأكواب أو مقادير مخصصة بلمسة، وتحفظ تاريخًا لأسبوع، وتعمل كليًا داخل متصفحك. وتحت الأداة المرجع الكامل: كيف تقارن قاعدة 35 مل/كجم بالإرشادات الرسمية للاستهلاك، وما الذي يعدّل رقمك الشخصي (الحرارة، والتدريب، والكافيين، والارتفاع)، وكيف تتعرف على الجفاف الحقيقي وعلى الخطر الأندر: الإفراط في الترطيب، وأي الأطعمة تحمل حصة كبيرة من ميزانية مائك.",
   },
   // ORGANIC-GROWTH-P1-A (09-§3.1): the GEO direct-answer block — the
   // water tool's mother question «كم ماء أحتاج يوميًا؟» with the
@@ -67,7 +67,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The tracker's rule is 35 ml per kilogram of body weight: a 70 kg person lands at 2,450 ml per day. That single multiplier sits deliberately between the two major official frameworks. The European Food Safety Authority sets adequate total water intake at 2.5 L/day for men and 2.0 L/day for women — where \"total water\" includes water inside food (roughly 20% of intake on a typical diet). The US Institute of Medicine sets 3.7 L/day for men and 2.7 L/day for women as total water, with about 3.0 L and 2.2 L respectively coming from drinks. The weight-scaled rule personalizes the same science: it rises for heavier bodies and sinks for lighter ones, instead of prescribing one number to every adult.",
-            ar: "قاعدة الأداة هي 35 مل لكل كيلوغرام من وزن الجسم: فشخص بوزن 70 كجم يهبط عند 2450 مل يوميًا. وهذا المضاعف الواحد يجلس عمدًا بين الإطارين الرسميين الكبيرين. فالهيئة الأوروبية لسلامة الغذاء تضع الاستهلاك الكافي من الماء الكلي عند 2.5 لتر/يوم للذكور و2.0 لتر/يوم للإناث — و«الماء الكلي» يشمل الماء داخل الطعام (نحو 20% من الاستهلاك على غذاء نموذجي). ومعهد الطب الأمريكي يضع 3.7 لتر/يوم للذكور و2.7 لتر/يوم للإناث ماءً كليًا، يأتي منها نحو 3.0 لتر و2.2 لتر من المشروبات. وقاعدة الوزن تُشخصن العلم نفسه: ترتفع للأجسام الأثقل وتنخفض للأخف، بدل وصف رقم واحد لكل بالغ.",
+            ar: "قاعدة الأداة هي 35 مل لكل كيلوغرام من وزن الجسم: فشخص بوزن 70 كجم يستقر عند 2450 مل يوميًا. وهذا المضاعف الواحد يقع عمدًا بين الإطارين الرسميين الكبيرين. فالهيئة الأوروبية لسلامة الغذاء تضع الاستهلاك الكافي من الماء الكلي عند 2.5 لتر/يوم للذكور و2.0 لتر/يوم للإناث — و«الماء الكلي» يشمل الماء داخل الطعام (نحو 20% من الاستهلاك على غذاء نموذجي). ومعهد الطب الأمريكي يضع 3.7 لتر/يوم للذكور و2.7 لتر/يوم للإناث ماءً كليًا، يأتي منها نحو 3.0 لتر و2.2 لتر من المشروبات. وقاعدة الوزن تُشخّص العلم نفسه: ترتفع للأجسام الأثقل وتنخفض للأخف، بدل وصف رقم واحد لكل بالغ.",
           },
         },
         {
@@ -116,8 +116,8 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "Caffeine is weaker than folklore claims: up to about 400 mg per day (roughly four cups of coffee) does not dehydrate habitual drinkers — the water in the cup vastly outweighs the mild diuretic effect, and tolerance develops within days. Alcohol is different: it suppresses the antidiuretic hormone and genuinely increases urine output, so a drinking evening deserves deliberate water alongside. Pregnancy and breastfeeding raise needs substantially (breastfeeding adds roughly 600–700 ml/day), and those guidelines belong to the treating clinician rather than any generic calculator.",
-            ar: "الكافيين أضعف مما تزعم الحكايات: فحتى نحو 400 ملغ يوميًا (أربعة أكواب قهوة تقريبًا) لا يجفّف شاربيه المعتادين — فماء الكوب يرجح كثيرًا على الأثر الإدراري الخفيف، والتحمل يتطور خلال أيام. والكحول مختلف: يثبط الهرمون المضاد للإدرار ويزيد إفراز البول فعلًا، فأمسية شرب تستحق ماءً متعمدًا إلى جانبها. والحمل والإرضاع يرفعان الاحتياج جوهريًا (يضيف الإرضاع نحو 600–700 مل/يوم)، وهذه الإرشادات من اختصاص الطبيب المعالج لا أي حاسبة عامة.",
+            en: "Caffeine is weaker than folklore claims: up to about 400 mg per day (roughly four cups of coffee) does not dehydrate habitual drinkers — the water in the cup vastly outweighs the mild diuretic effect, and tolerance develops within days. Alcohol is different: it suppresses the antidiuretic hormone and increases urine output, so a drinking evening deserves deliberate water alongside. Pregnancy and breastfeeding raise needs substantially (breastfeeding adds roughly 600–700 ml/day), and those guidelines belong to the treating clinician rather than any generic calculator.",
+            ar: "الكافيين أضعف مما تزعم الحكايات: فحتى نحو 400 ملغ يوميًا (أربعة أكواب قهوة تقريبًا) لا يجفّف شاربيه المعتادين — فماء الكوب يرجح كثيرًا على الأثر الإدراري الخفيف، والتحمل يتطور خلال أيام. والكحول مختلف: يثبط الهرمون المضاد للإدرار ويزيد إفراز البول، فأمسية شرب تستحق ماءً متعمدًا إلى جانبها. والحمل والإرضاع يرفعان الاحتياج جوهريًا (يضيف الإرضاع نحو 600–700 مل/يوم)، وهذه الإرشادات من اختصاص الطبيب المعالج لا أي حاسبة عامة.",
           },
         },
       ],
@@ -133,14 +133,14 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The honest tell is urine, not a feeling: pale straw color says you are fine; dark amber says drink now. Volume matters too — urinating roughly every 3–4 hours with a reasonable stream is the normal rhythm; twice a day means you are running dry. By the time you feel clearly thirsty, fluid deficit has usually already passed 1% of body mass; headaches, unusual fatigue, difficulty concentrating, and constipation all arrive in the mild-dehydration band before anything dramatic. Dry lips and mouth are early local signs, not reliable overall measures.",
-            ar: "الدليل الصادق هو البول لا الإحساس: فاللون القشّي الباهت يقول إنك بخير؛ والكهرمان الداكن يقول اشرب الآن. والحجم مهم أيضًا — التبول كل 3–4 ساعات تقريبًا بتيار معقول هو الإيقاع الطبيعي؛ ومرتان يوميًا تعني أنك تجري جافًا. وحين تشعر بالعطش بوضوح يكون العجز السائلي عادةً قد تجاوز أصلًا 1% من كتلة الجسم؛ فالصداع والتعب غير المعتاد وصعوبة التركيز والإمساك كلها تصل في نطاق الجفاف الخفيف قبل أي شيء درامي. والشفتان والفم الجافان علامتان موضعيتان مبكرتان، لا مقياسان موثوقان للكل.",
+            ar: "الدليل الصادق هو البول لا الإحساس: فاللون القشّي الباهت يقول إنك بخير؛ والكهرمان الداكن يقول اشرب الآن. والحجم مهم أيضًا — التبول كل 3–4 ساعات تقريبًا بتيار معقول هو الإيقاع الطبيعي؛ ومرتان يوميًا تعني أنك توشك على النضوب. وحين تشعر بالعطش بوضوح يكون العجز السائلي عادةً قد تجاوز أصلًا 1% من كتلة الجسم؛ فالصداع والتعب غير المعتاد وصعوبة التركيز والإمساك كلها تصل في نطاق الجفاف الخفيف قبل أي شيء درامي. والشفتان والفم الجافان علامتان موضعيتان مبكرتان، لا مقياسان موثوقان للكل.",
           },
         },
         {
           kind: "p",
           text: {
             en: "The two situations where mild dehydration turns urgent: heavy exercise in heat, where sweat losses can reach 1–2 liters per hour and thirst lags far behind the deficit; and illness in infants and the elderly, whose thirst signals and kidney concentration ability are weaker. Dizziness on standing, confusion, cessation of sweating in heat, or urine output falling to near zero are stop-and-seek-care signs, not hydration-app territory.",
-            ar: "موقفان يحول فيهما الجفاف الخفيف إلى إلحاح: التمرين الشاق في الحر، حيث تبلغ خسائر العرق 1–2 لتر في الساعة ويتخلف العطش كثيرًا عن العجز؛ والمرض عند الرُضّع وكبار السن، الذين إشاراتُ عطشهم وقدرةُ كُلاهم على تركيز البول أضعف. والدوخة عند الوقوف، والتشوش، وتوقف التعرق في الحر، وهبوط إفراز البول إلى قرب الصفر — علامات توقفٍ وطلبِ رعاية، لا أرض أداة ترطيب.",
+            ar: "موقفان يحول فيهما الجفاف الخفيف إلى إلحاح: التمرين الشاق في الحر، حيث تبلغ خسائر العرق 1–2 لتر في الساعة ويتخلف العطش كثيرًا عن العجز؛ والمرض عند الرُضّع وكبار السن، الذين إشاراتُ عطشهم وقدرةُ كُلاهم على تركيز البول أضعف. والدوخة عند الوقوف، والتشوش، وتوقف التعرق في الحر، وهبوط إفراز البول إلى قرب الصفر — علامات توقفٍ وطلبِ رعاية، لا مجال لأداة ترطيب.",
           },
         },
       ],
@@ -156,14 +156,14 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Drinking far beyond need dilutes blood sodium — hyponatremia — and it is a real, occasionally fatal emergency seen in marathon and ultramarathon runners who over-drink plain water for hours, and in people persuaded that heroic gallon-per-day targets are health. Symptoms (nausea, headache, confusion, swelling) echo dehydration's, which leads sufferers to drink more — the wrong turn. The defense is built into this tracker's design: the 35 ml/kg rule with its 4.5-liter ceiling is nowhere near the danger zone for healthy kidneys, and during very long sweaty events, replace a meaningful share of losses with electrolyte-containing drinks rather than plain water alone.",
-            ar: "الشرب بعيدًا جدًا عن الحاجة يخفف صوديوم الدم — نقص الصوديوم — وهو إسعاف حقيقي، قاتل أحيانًا، يُرى في عدّائي الماراثون وما فوقه ممن يفرطون في شرب الماء الصافي ساعات، وفي من أُقنعوا بأن أهداف الغالون البطولية يوميًا صحة. والأعراض (غثيان، صداع، تشوش، تورم) تحاكي أعراض الجفاف، فيشرب المتألم أكثر — الانعطافة الخطأ. والدفاع مدمج في تصميم هذه الأداة: فقاعدة 35 مل/كجم بسقفها 4.5 لتر لا تقترب من منطقة الخطر لكلى سليمة، وأثناء الأحداث الطويلة المعرقة جدًا عوّض حصة ذات معنى من الخسائر بمشروبات محتوية على إلكتروليتات لا بالماء الصافي وحده.",
+            ar: "الشرب بعيدًا جدًا عن الحاجة يخفف صوديوم الدم — نقص الصوديوم — وهو حالة طارئة حقيقية، قاتلة أحيانًا، يُرى في عدّاء الماراثون والألتراماراثون ممن يفرطون في شرب الماء الصافي ساعات، وفي من أُقنعوا بأن أهداف الغالون البطولية يوميًا صحّيةٌ. والأعراض (غثيان، صداع، تشوش، تورم) تحاكي أعراض الجفاف، فيشرب المتألم أكثر — الانعطافة الخطأ. والدفاع مدمج في تصميم هذه الأداة: فقاعدة 35 مل/كجم بسقفها 4.5 لتر لا تقترب من منطقة الخطر لكلى سليمة، وأثناء الأحداث الطويلة المعرقة جدًا عوّض حصة ذات معنى من الخسائر بمشروبات محتوية على إلكتروليتات لا بالماء الصافي وحده.",
           },
         },
         {
           kind: "p",
           text: {
             en: "Healthy kidneys can excrete about 0.8–1.0 liter per hour, so steady sipping across the day is effectively risk-free; the danger pattern is rapid, forced intake of several liters in a short window. Medical conditions that retain water — heart failure, cirrhosis, SIADH — follow fluid limits prescribed by physicians, not weight-scaled rules; if any of those apply to you, this tool's number is a conversation piece, not a prescription.",
-            ar: "تستطيع الكلى السليمة إطراح نحو 0.8–1.0 لتر في الساعة، فالرشف الثابت عبر اليوم فعالُ الأمان بلا خطر عمليًا؛ ونمط الخطر هو التناول السريع القسري لعدة لترات في نافذة قصيرة. والحالات الطبية الحابسة للماء — قصور القلب، والتليف الكبدي، ومتلازمة إفراز الهرمون المضاد للإدرار غير الملائم — تتبع حدود سوائل يصفها الأطباء لا قواعد مقيسة بالوزن؛ فإن انطبق عليك شيء منها فرقم هذه الأداة مادة حوار لا وصفة.",
+            ar: "تستطيع الكلى السليمة إطراح نحو 0.8–1.0 لتر في الساعة، فالرشف الثابت عبر اليوم خالٍ من الخطر عمليًا؛ ونمط الخطر هو التناول السريع القسري لعدة لترات في نافذة قصيرة. والحالات الطبية الحابسة للماء — قصور القلب، والتليف الكبدي، ومتلازمة إفراز الهرمون المضاد للإدرار غير الملائم — تتبع حدود سوائل يصفها الأطباء لا قواعد مقيسة بالوزن؛ فإن انطبق عليك شيء منها فرقم هذه الأداة مادة حوار لا وصفة.",
           },
         },
       ],
@@ -179,7 +179,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "On a typical mixed diet, roughly 20% of total water arrives inside food — more on a produce-heavy one. Logging drinks alone therefore undercounts your true intake, which is fine for a drinking target (the tracker's number is water to drink, matching how EFSA and IOM separate their figures) but worth understanding. The table shows why a cucumber-and-watermelon summer day is almost a hydration strategy by itself.",
-            ar: "على غذاء مختلط نموذجي يصل نحو 20% من الماء الكلي داخل الطعام — وأكثر على غالبية الخضروات والفواكه. لذا فإن تسجيل المشروبات وحدها يقلّ من استهلاكك الحقيقي، وهذا مقبول لهدف شرب (رقم الأداة ماءٌ للشرب، موافقًا لطريقة الهيئة الأوروبية ومعهد الطب في فصل أرقامهما) لكنه جدير بالفهم. ويظهر الجدول لماذا يكون يوم الخيار والبطيخ الصيفي استراتيجية ترطيب بحد ذاته تقريبًا.",
+            ar: "على غذاء مختلط نموذجي يصل نحو 20% من الماء الكلي داخل الطعام — وأكثر على غذاءٍ غني بالخضروات والفواكه. لذا فإن تسجيل المشروبات وحدها يقدّر استهلاكك الحقيقي بأقل من حقيقته، وهذا مقبول لهدف شرب (رقم الأداة ماءٌ للشرب، موافقًا لطريقة الهيئة الأوروبية ومعهد الطب في فصل أرقامهما) لكنه جدير بالفهم. ويظهر الجدول لماذا يكون يوم الخيار والبطيخ الصيفي استراتيجية ترطيب بحد ذاته تقريبًا.",
           },
         },
         {
@@ -213,7 +213,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "A 300 g portion of watermelon alone is about 275 ml of water — more than a small glass — plus electrolytes. Soup, stew, and porridge traditions across every cuisine exist partly because boiling water into food is a culturally durable way to hydrate; the salty-sweaty cuisines of hot regions pair them with pickles and teas for the electrolyte half of the equation.",
-            ar: "حصة 300 غرام من البطيخ وحدها نحو 275 مل ماء — أكثر من كوب صغير — زائد إلكتروليتات. وتقاليد الشوربة والطاجن والعصيدة في كل مطبخ موجودة جزئيًا لأن غلي الماء داخل الطعام طريقة متجذرة ثقافيًّا للترطيب؛ ومطابخ المناطق الحارة المالحة العرقة تقترن بها المخللات والشاي لنصف المعادلة الإلكتروليتي.",
+            ar: "حصة 300 غرام من البطيخ وحدها نحو 275 مل ماء — أكثر من كوب صغير — زائد إلكتروليتات. وتقاليد الشوربة والطاجن والعصيدة في كل مطبخ موجودة جزئيًا لأن غلي الماء داخل الطعام طريقة متجذرة ثقافيًّا للترطيب؛ ومطابخ المناطق الحارة كثيرة العرق المالحة تُقرن بالمخللات والشاي لنصف المعادلة الإلكتروليتي.",
           },
         },
       ],
@@ -221,8 +221,8 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
     {
       id: "tracker-features",
       heading: {
-        en: "How this tracker works — features and privacy",
-        ar: "كيف تعمل هذه الأداة — الخصائص والخصوصية",
+        en: "How this tracker works: features and privacy",
+        ar: "كيف تعمل هذه الأداة: الخصائص والخصوصية",
       },
       blocks: [
         {
@@ -243,7 +243,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "A closing word on the pursuit of perfect numbers: hydration is a rhythm, not a religion. The tracker's goal is a well-reasoned default from your body weight and the official frameworks; urine color and how you feel remain the ground truth. Aim to finish most days between 80% and 120% of the goal, adjust upward on hot, training, or caffeinated-and-alcoholic days, and let the seven-day picture — not the daily verdict — drive small changes.",
-            ar: "كلمة ختام في مطاردة الأرقام المثالية: الترطيب إيقاعٌ لا ديانة. هدف الأداة افتراض مُحسّن جيدًا من وزنك والإطارات الرسمية؛ ولون البول وشعورك يبقيان الحقيقة الأرضية. استهدف إغلاق معظم الأيام بين 80% و120% من الهدف، وارفع في أيام الحر والتدريب والكافيين والكحول، ودع صورة الأيام السبعة — لا الحكم اليومي — تقود التغييرات الصغيرة.",
+            ar: "كلمة ختام في مطاردة الأرقام المثالية: الترطيب إيقاعٌ لا ديانة. هدف الأداة افتراضٌ وجيه مستند إلى وزنك والإطارات الرسمية؛ ولون البول وشعورك يبقيان المرجع النهائي. استهدف إغلاق معظم الأيام بين 80% و120% من الهدف، وارفع في أيام الحر والتدريب والكافيين والكحول، ودع صورة الأيام السبعة — لا الحكم اليومي — تقود التغييرات الصغيرة.",
           },
         },
       ],
@@ -251,15 +251,15 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
     {
       id: "electrolytes",
       heading: {
-        en: "Electrolytes — water's silent partner",
-        ar: "الإلكتروليتات — الشريك الصامت للماء",
+        en: "Electrolytes: water's silent partner",
+        ar: "الإلكتروليتات: الشريك الصامت للماء",
       },
       blocks: [
         {
           kind: "p",
           text: {
             en: "Water never travels alone: sodium, potassium, magnesium, and chloride ride with it and hold the electrical gradients that nerves, muscles, and kidneys run on. Hydration trouble is usually a pair problem — too little water, or too much water without enough electrolytes (the hyponatremia mechanism above). Ordinary days and ordinary meals handle the pairing automatically: salt in food covers sodium, and produce covers potassium. The situations that deliberately break the pairing are the ones that need deliberate repair: heavy sweating (salt leaves in sweat), long endurance events, illness with vomiting or diarrhea, very low-carbohydrate diets (which flush sodium faster in the first weeks), and scorching climates.",
-            ar: "الماء لا يسافر وحده أبدًا: فالصوديوم والبوتاسيوم والمغنيسيوم والكلوريد تمتطيه وتحمل التدرجات الكهربائية التي تعمل عليها الأعصاب والعضلات والكلى. ومشكلات الترطيب غالبًا مشكلة زوج — ماء أقل من اللازم، أو ماء أكثر من اللازم بإلكتروليتات لا تكفي (آلية نقص الصوديوم أعلاه). والأيام العادية والوجبات العادية تتكفل بالاقتران تلقائيًا: فملح الطعام يغطي الصوديوم، والخضروات والفواكه تغطي البوتاسيوم. والمواقف التي تكسر الاقتران عمدًا هي التي تحتاج إصلاحًا متعمدًا: العرق الغزير (يغادر الملح مع العرق)، وأحداث التحمّل الطويلة، والمرض بقيء أو إسهال، والحميات منخفضة الكربوهيدرات جدًا (تطرد الصوديوم أسرع في الأسابيع الأولى)، والمناخات اللاهبة.",
+            ar: "الماء لا يسافر وحده أبدًا: فالصوديوم والبوتاسيوم والمغنيسيوم والكلوريد ترافقه وتحمل التدرجات الكهربائية التي تعمل عليها الأعصاب والعضلات والكلى. ومشكلات الترطيب غالبًا مشكلة زوج — ماء أقل من اللازم، أو ماء أكثر من اللازم بإلكتروليتات لا تكفي (آلية نقص الصوديوم أعلاه). والأيام العادية والوجبات العادية تتكفل بالاقتران تلقائيًا: فملح الطعام يغطي الصوديوم، والخضروات والفواكه تغطي البوتاسيوم. والمواقف التي تكسر الاقتران عمدًا هي التي تحتاج إصلاحًا متعمدًا: العرق الغزير (يغادر الملح مع العرق)، وأحداث التحمّل الطويلة، والمرض بقيء أو إسهال، والحميات منخفضة الكربوهيدرات جدًا (تطرد الصوديوم أسرع في الأسابيع الأولى)، والمناخات اللاهبة.",
           },
         },
         {
@@ -318,8 +318,8 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
         ar: "كيف أعرف إن كنت أشرب ماءً أكثر من اللازم؟",
       },
       a: {
-        en: "The healthy-kidney ceiling for steady sipping is far above any sane target, so routine over-drinking mostly manifests as constant clear urination and frequent night trips — an annoyance, not a danger. The genuinely dangerous pattern is rapid forced intake of multiple liters in a short window (diluting blood sodium — hyponatremia), seen in long endurance events. This tracker's ceiling of 4.5 L and its gradual daily rhythm keep you far from that territory; if you ever feel nauseated, headachy, or confused while aggressively drinking, stop and seek medical advice rather than drinking more.",
-        ar: "سقف الكلى السليمة للرشف الثابت أعلى بكثير من أي هدف معقول، فالإفراط الروتيني يظهر غالبًا كتبول صافٍ متواصل وجولات ليلية متكررة — إزعاجٌ لا خطر. والنمط الخطير فعلًا هو التناول السريع القسري لعدة لترات في نافذة قصيرة (تخفيف صوديوم الدم — نقص الصوديوم)، كما في أحداث التحمّل الطويلة. سقف هذه الأداة 4.5 لتر وإيقاعها اليومي التدريجي يبقيانك بعيدًا عن تلك المنطقة؛ وإن شعرت يومًا بغثيان أو صداع أو تشوش وأنت تشرب بحدّة فتوقف واطلب مشورة طبية بدل أن تشرب أكثر.",
+        en: "The healthy-kidney ceiling for steady sipping is far above any sane target, so routine over-drinking mostly manifests as constant clear urination and frequent night trips — an annoyance, not a danger. The dangerous pattern is rapid forced intake of multiple liters in a short window (diluting blood sodium — hyponatremia), seen in long endurance events. This tracker's ceiling of 4.5 L and its gradual daily rhythm keep you far from that territory; if you ever feel nauseated, headachy, or confused while aggressively drinking, stop and seek medical advice rather than drinking more.",
+        ar: "سقف الكلى السليمة للرشف الثابت أعلى بكثير من أي هدف معقول، فالإفراط الروتيني يظهر غالبًا كتبول صافٍ متواصل وجولات ليلية متكررة — إزعاجٌ لا خطر. والنمط الخطير هو التناول السريع القسري لعدة لترات في نافذة قصيرة (تخفيف صوديوم الدم — نقص الصوديوم)، كما في أحداث التحمّل الطويلة. سقف هذه الأداة 4.5 لتر وإيقاعها اليومي التدريجي يبقيانك بعيدًا عن تلك المنطقة؛ وإن شعرت يومًا بغثيان أو صداع أو تشوش وأنت تشرب بحدّة فتوقف واطلب مشورة طبية بدل أن تشرب أكثر.",
       },
     },
     {
@@ -329,7 +329,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
       },
       a: {
         en: "Because it is the honest center of the evidence band. Weight-scaled recommendations in the nutrition literature cluster roughly between 30 and 40 ml/kg; at 35, a 70 kg adult lands at 2,450 ml — between EFSA's 2.0–2.5 L and the IOM's higher beverage figures, and comfortably inside both when the ~20% of water that arrives in food is counted. The number is a defensible default, not a law: the tracker lets you override it, and urine color remains the final referee.",
-        ar: "لأنها المركز الصادق لحزام الأدلة. فالتوصيات المقيسة بالوزن في أدبيات التغذية تتكدس تقريبًا بين 30 و40 مل/كجم؛ وعند 35 يهبط البالغ بوزن 70 كجم عند 2450 مل — بين 2.0–2.5 لتر للهيئة الأوروبية وأرقام معهد الطب الأعلى للمشروبات، وبارتياح داخل الاثنين حين يُحسب نحو 20% من الماء الواصل داخل الطعام. والرقم افتراضٌ قابل للدفاع لا قانون: تتيح الأداة تجاوزه، ويبقى لون البول الحكم النهائي.",
+        ar: "لأنها المركز الصادق لحزام الأدلة. فالتوصيات المقيسة بالوزن في أدبيات التغذية تتكدس تقريبًا بين 30 و40 مل/كجم؛ وعند 35 يستقر البالغ بوزن 70 كجم عند 2450 مل — بين 2.0–2.5 لتر للهيئة الأوروبية وأرقام معهد الطب الأعلى للمشروبات، وبارتياح داخل الاثنين حين يُحسب نحو 20% من الماء الواصل داخل الطعام. والرقم افتراضٌ قابل للدفاع لا قانون: تتيح الأداة تجاوزه، ويبقى لون البول الحكم النهائي.",
       },
     },
     {
@@ -339,7 +339,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
       },
       a: {
         en: "The \"8×8\" rule (eight 8-oz glasses) is a durable piece of folklore whose exact origin no one can pin down — it was never an evidence-based recommendation, and it ignores body size entirely: it prescribes 1.9 liters to a 50 kg woman and a 110 kg man alike. Your water need scales with your mass, your climate, and your training, which is precisely why this tracker anchors to body weight instead of a fixed glass count. If you are 60 kg and sedentary in a cool office, eight glasses overshoots; if you are 95 kg and training in summer, it undershoots by a lot.",
-        ar: "قاعدة «8×8» (ثمانية أكواب بثمانية أونصات) قطعة فولكلور دامغة لا يستطيع أحد تثبيت أصلها الدقيق — فلم توصيةً قائمة على الأدلة يومًا، وتتجاهل حجم الجسم كليًا: فتصف 1.9 لتر لامرأة 50 كجم ورجل 110 كجم على السواء. واحتياجك من الماء يتناسب مع كتلتك ومناخك وتدريبك، وهذا بالضبط لماذا ترتكز هذه الأداة على وزن الجسم بدل عدد أكواب ثابت. فإن كنت 60 كجم خاملًا في مكتب بارد فالثمانية تتجاوز حاجتك؛ وإن كنت 95 كجم متدربًا في الصيف فتقصر كثيرًا.",
+        ar: "قاعدة «8×8» (ثمانية أكواب بثمانية أونصات) قطعة فولكلور راسخة لا يستطيع أحد تثبيت أصلها الدقيق — فلم تكن يومًا توصيةً قائمة على الأدلة، وتتجاهل حجم الجسم كليًا: فتصف 1.9 لتر لامرأة 50 كجم ورجل 110 كجم على السواء. واحتياجك من الماء يتناسب مع كتلتك ومناخك وتدريبك، وهذا بالضبط لماذا ترتكز هذه الأداة على وزن الجسم بدل عدد أكواب ثابت. فإن كنت 60 كجم خاملًا في مكتب بارد فالثمانية تتجاوز حاجتك؛ وإن كنت 95 كجم متدربًا في الصيف فتقصر كثيرًا.",
       },
     },
     {
@@ -349,7 +349,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
       },
       a: {
         en: "A little, through honest mechanisms rather than magic. Water drunk before meals adds gastric fullness and slightly reduces intake in some studies — the effect is real but modest. Replacing caloric drinks with water removes liquid calories, which for a soda habit is the single largest easy win available. Water also supports training quality, and dehydration is routinely mistaken for hunger or cravings. What water does not do: burn fat, \"flush toxins\" as popularly imagined, or substitute for an energy deficit. Drink enough to perform and think; create the deficit at the table.",
-        ar: "قليلًا، عبر آليات صادقة لا سحر. فالماء قبل الوجبات يضيف امتلاءً معديًا ويقلل الاستهلاك قليلًا في بعض الدراسات — الأثر حقيقي لكنه متواضع. واستبدال المشروبات السكرية بالماء يزيل سعرات سائلة، وهي لعادة المشروبات الغازية أكبر مكسب سهل متاح منفردًا. ويدعم الماء جودة التدريب أيضًا، والجفاف يُظن جوعًا أو اشتهاءً روتينيًا. وما لا يفعله الماء: حرق الدهون، أو «غسل السموم» كما يتخيل الشائع، أو إنابة العجز الطاقي. اشرب ما يكفي للأداء والتفكير؛ واصنع العجز على المائدة.",
+        ar: "قليلًا، عبر آليات صادقة لا سحر. فالماء قبل الوجبات يضيف امتلاءً معديًا ويقلل الاستهلاك قليلًا في بعض الدراسات — الأثر حقيقي لكنه متواضع. واستبدال المشروبات السكرية بالماء يزيل سعرات سائلة، وهي لعادة المشروبات الغازية أكبر مكسب سهل متاح. ويدعم الماء جودة التدريب أيضًا، والجفاف يُظن جوعًا أو اشتهاءً روتينيًا. وما لا يفعله الماء: حرق الدهون، أو «غسل السموم» كما يتخيل الشائع، أو أن يحل محل عجزٍ طاقي. اشرب ما يكفي للأداء والتفكير؛ واصنع العجز على المائدة.",
       },
     },
     {
@@ -409,7 +409,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
       },
       a: {
         en: "For hydration, all of them are simply water. The minerals in mineral water are real but trivial next to food — a banana outperforms most bottles for potassium — and regulated tap water in cities with sound standards hydrates identically. Choose by taste, safety of your local supply, and convenience: the bottle you enjoy drinking from beats the bottle with the best marketing chemistry, because the best water on earth is the one you actually finish.",
-        ar: "لأغراض الترطيب كلها ماءٌ ببساطة. فمعادن الماء المعدني حقيقية لكنها تافهة بجانب الطعام — فموزة تتفوق على أغلب القوارير بوتاسيومها — وماء الصنبور المنظم في مدن ذات معايير سليمة يرطب تطابقًا. اختر حسب المذاق وسلامة إمدادك المحلي واليسر: فالقارورة التي تستمتع بالشرب منها تتفوق على القارورة بأفضل كيمياء تسويقية، لأن أفضل ماء على الأرض هو ما تُكمله فعلًا.",
+        ar: "لأغراض الترطيب كلها ماءٌ ببساطة. فمعادن الماء المعدني حقيقية لكنها تافهة بجانب الطعام — فموزة تتفوق على أغلب القوارير بوتاسيومها — وماء الصنبور المنظم في مدن ذات معايير سليمة يرطب بالطريقة نفسها. اختر حسب المذاق وسلامة إمدادك المحلي واليسر: فالقارورة التي تستمتع بالشرب منها تتفوق على القارورة بأفضل كيمياء تسويقية، لأن أفضل ماء على الأرض هو ما تُكمله فعلًا.",
       },
     },
     {
@@ -419,7 +419,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
       },
       a: {
         en: "It makes water more drinkable, which is its real power: people who dislike plain water drink meaningfully more of a version they enjoy, and the vitamin content of a squeezed slice is nutritionally invisible. So flavor your water freely if it moves your daily number — the tracker has a custom entry exactly for such home mixes — and skip the detox vocabulary that usually surrounds the practice: what changes is your intake, not your blood.",
-        ar: "تجعله أكثر قابليةً للشرب، وهذه قوته الحقيقية: فمن يكرهون الماء الصافي يشربون نسخةً يستمتعون بها أكثرَ بوضوح، ومحتوى فيتامين شريحة معصورة غير مرئي تغذويًا. فنكّه ماءك بحرية إن حرك رقمك اليومي — للأداة مدخل مخصص لهذه الخلطات المنزلية بالضبط — وتجاوز مفردات إزالة السموم التي تحيط بالعادة عادةً: فما يتغير هو استهلاكك، لا دمك.",
+        ar: "تجعله أكثر قابليةً للشرب، وهذه قوته الحقيقية: فمن يكرهون الماء الصافي يشربون من النسخة التي يستمتعون بها قدرًا أكبر بوضوح، ومحتوى فيتامين شريحة معصورة غير مرئي تغذويًا. فنكّه ماءك بحرية إن حرك رقمك اليومي — للأداة مدخل مخصص لهذه الخلطات المنزلية بالضبط — وتجاوز مفردات إزالة السموم التي تحيط بالعادة عادةً: فما يتغير هو استهلاكك، لا دمك.",
       },
     },
   ],

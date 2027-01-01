@@ -176,7 +176,7 @@ export default function WorkoutTrackerPage() {
           </h1>
           <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "ربع ساعة تخطيط وتسجيل أسبوعي واحد يفصلانك عن رؤية تقدّمك الحقيقي: Alkemos يخطّط تدريبك بالذكاء الاصطناعي أو من برامج جاهزة، ثم يتتبّع وزنك وقياساتك وصورك في لوحة واحدة — مجانًا، وبالعربية والإنجليزية."
+              ? "جلسة تخطيط واحدة وتسجيل أسبوعي واحد يفصلانك عن رؤية تقدّمك الحقيقي: Alkemos يخطّط تدريبك بالذكاء الاصطناعي أو من برامج جاهزة، ثم يتتبّع وزنك وقياساتك وصورك في لوحة واحدة — مجانًا، وبالعربية والإنجليزية."
               : "One planning session and one weekly check-in separate you from seeing real progress: Alkemos plans your training with AI or from ready-made programs, then tracks your weight, measurements, and photos in one dashboard — free, in English and Arabic."}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -276,7 +276,7 @@ export default function WorkoutTrackerPage() {
         {/* Nutrition cross-link */}
         <section className="mt-12" aria-label={isAr ? "الجانب الغذائي" : "The nutrition side"}>
           <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            {isAr ? "والجانب الغذائي؟" : "The nutrition side"}
+            {isAr ? "الجانب الغذائي" : "The nutrition side"}
           </h2>
           <p className="mt-4 text-base font-normal leading-relaxed text-[var(--muted-2)]">
             {isAr

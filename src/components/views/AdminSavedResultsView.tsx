@@ -144,7 +144,7 @@ export function AdminSavedResultsView() {
           </h1>
           <p className="mt-1 text-sm font-normal text-[#6e6e73]">
             {isAr
-              ? `كل نتائج الأدوات اللي حفظها المستخدمين (${total} إجمالي)`
+              ? `كل نتائج الأدوات التي حفظها المستخدمون (${total} إجمالي)`
               : `All tool results saved by users (${total} total)`}
           </p>
         </div>
@@ -164,7 +164,7 @@ export function AdminSavedResultsView() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={isAr ? "بحث بالاسم أو الإيميل..." : "Search name or email..."}
+            placeholder={isAr ? "بحث بالاسم أو البريد الإلكتروني..." : "Search name or email..."}
             className="w-full rounded-full border border-[#d2d2d7] bg-white ps-10 pe-4 py-2.5 text-sm font-normal outline-none focus:border-[#0071e3]"
           />
         </div>

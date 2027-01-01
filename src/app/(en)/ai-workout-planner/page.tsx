@@ -273,7 +273,7 @@ export default function AiWorkoutPlannerPage() {
   const quotaChip =
     quota && quota.limit > 0
       ? isAr
-        ? `حصة الدورة: ${quota.remaining} متبقٍ من ${quota.limit}`
+        ? `حصة الدورة: ${quota.remaining} من ${quota.limit} متبقية`
         : `This month: ${quota.remaining} of ${quota.limit} left`
       : null;
 
@@ -289,8 +289,8 @@ export default function AiWorkoutPlannerPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "ولّد نظامًا تدريبيًا أسبوعيًا متوازنًا في ثوانٍ — المكتبة والبرامج الجاهزة مجانية دائمًا."
-              : "Generate a balanced weekly split in seconds — the exercise library and ready-made programs stay free."}
+              ? "ولّد نظامًا تدريبيًا أسبوعيًا متوازنًا في ثوانٍ. المكتبة والبرامج الجاهزة مجانية دائمًا."
+              : "Generate a balanced weekly split in seconds. The exercise library and ready-made programs stay free."}
           </p>
           <div className="seal-chip mt-4 inline-flex items-center gap-2">
             <Sparkles className="h-3.5 w-3.5 text-[var(--muted-2)]" aria-hidden="true" />
@@ -451,7 +451,7 @@ export default function AiWorkoutPlannerPage() {
             tool does not deliver. */}
         <section className="mt-10">
           <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-            {isAr ? "مثال لمخرج توليد حقيقي — قبل أن تضغط" : "An example of a real generated split"}
+            {isAr ? "مثال لمخرج توليد حقيقي قبل أن تضغط" : "An example of a real generated split"}
           </h2>
           <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
             {isAr
@@ -461,26 +461,26 @@ export default function AiWorkoutPlannerPage() {
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
               {
-                dayAr: "اليوم الأول — صدر وترايسبس",
-                dayEn: "Day 1 — chest & triceps",
+                dayAr: "اليوم الأول: صدر وترايسبس",
+                dayEn: "Day 1: chest & triceps",
                 itemsAr: "بنش برس بالدمبل 4×8-10 · تفتيح دمبل مائل 3×10-12 · ضغط أرضي 3×10-15 · غطس بمسند 3×10-15",
                 itemsEn: "Dumbbell bench press 4×8-10 · Incline dumbbell fly 3×10-12 · Push-ups 3×10-15 · Bench dips 3×10-15",
               },
               {
-                dayAr: "اليوم الثاني — ظهر وبايسبس",
-                dayEn: "Day 2 — back & biceps",
+                dayAr: "اليوم الثاني: ظهر وبايسبس",
+                dayEn: "Day 2: back & biceps",
                 itemsAr: "تجديف بالدمبل منحنيًا 4×8-10 · رفعة ميتة بالدمبل 3×10-12 · بايسبس دمبل واقفًا 3×10-12 · بايسبس مطرقة 3×10-12",
                 itemsEn: "Bent-over dumbbell row 4×8-10 · Dumbbell deadlift 3×10-12 · Standing dumbbell curl 3×10-12 · Hammer curl 3×10-12",
               },
               {
-                dayAr: "اليوم الثالث — أرجل",
-                dayEn: "Day 3 — legs",
+                dayAr: "اليوم الثالث: أرجل",
+                dayEn: "Day 3: legs",
                 itemsAr: "سكوات كوبلت 4×10-12 · طعن بالدمبل 3×10-12 لكل رجل · رفعة رومانية بالدمبل 3×10-12 · رفعة سمانة واقفًا 4×15-20",
                 itemsEn: "Goblet squat 4×10-12 · Dumbbell lunge 3×10-12 per leg · Dumbbell Romanian deadlift 3×10-12 · Standing calf raise 4×15-20",
               },
               {
-                dayAr: "اليوم الرابع — كتف وبطن",
-                dayEn: "Day 4 — shoulders & core",
+                dayAr: "اليوم الرابع: كتف وبطن",
+                dayEn: "Day 4: shoulders & core",
                 itemsAr: "ضغط كتف بالدمبل واقفًا 4×8-10 · تفتيح جانبي 3×12-15 · بلانك 3×45-60 ثانية · رفع أرجل معلقًا 3×12-15",
                 itemsEn: "Standing dumbbell shoulder press 4×8-10 · Lateral raise 3×12-15 · Plank 3×45-60 sec · Hanging leg raise 3×12-15",
               },
@@ -615,7 +615,7 @@ export default function AiWorkoutPlannerPage() {
               <div className="mt-6 rounded-2xl border border-[var(--chrome-edge)]/50 bg-[var(--card)] p-5">
                 <h3 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-[var(--text)]">
                   <HardDriveDownload className="h-4 w-4" aria-hidden="true" />
-                  {isAr ? "احفظ نظامك في حساب — مجانًا" : "Save your split to a free account"}
+                  {isAr ? "احفظ نظامك في حساب مجاني" : "Save your split to a free account"}
                 </h3>
                 <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
                   {isAr
@@ -667,7 +667,7 @@ export default function AiWorkoutPlannerPage() {
         <section className="mt-10 space-y-6">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-              {isAr ? "ماذا يحسّنه التوليد بالذكاء الاصطناعي؟" : "What does AI generation actually add?"}
+              {isAr ? "ماذا يضيف التوليد بالذكاء الاصطناعي؟" : "What does AI generation add?"}
             </h2>
             <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
@@ -677,7 +677,7 @@ export default function AiWorkoutPlannerPage() {
           </div>
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-              {isAr ? "حدود الاستخدام — وبقية المسارات" : "The usage limits — and the rest of the paths"}
+              {isAr ? "حدود الاستخدام وبقية المسارات" : "The usage limits and the rest of the paths"}
             </h2>
             <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
@@ -742,7 +742,7 @@ export default function AiWorkoutPlannerPage() {
                 q: isAr ? "هل أحتاج حسابًا لتوليد التقسيمة؟" : "Do I need an account to generate a split?",
                 a: isAr
                   ? "التوليد بالذكاء الاصطناعي ميزة مشتركين (بريميوم وأعلى) بحصة شهرية تتجدد مع دورة الاشتراك — لكن الحاسبات والمكتبات والمحتوى كلها مجانية بلا تسجيل، ومحادثة EVO تمنحك 10 رسائل يوميًا مجانًا. والحساب المجاني يحفظ كل خطة تصل إليك ويوصلها إليك من أي جهاز."
-                  : "AI generation is a subscriber feature (Premium and above) with a monthly quota that renews with your subscription cycle — but the calculators, libraries and content are all free with no signup, and EVO chat gives you 10 free messages a day. A free account saves every plan you receive and reaches it from any device.",
+                  : "AI generation is a subscriber feature (Premium and above) with a monthly quota that renews with your subscription cycle — but the calculators, libraries and content are all free with no signup, and EVO chat gives you 10 free messages a day. A free account saves every plan you receive and lets you reach it from any device.",
               },
               {
                 q: isAr ? "هل أحتاج ناديًا؟" : "Do I need a gym?",
@@ -777,7 +777,7 @@ export default function AiWorkoutPlannerPage() {
                   : "Yes — pick \"beginner\" and the generator lays out the foundational movements at comfortable volumes (3 to 8 exercises per day). Not sure about your level? Start with beginner — moving up in your next generation is easier than the reverse, and if the week feels easy, the next level is your call next time.",
               },
               {
-                q: isAr ? "كم توليدًا متاحًا؟ وماذا بعد نفاد الحصة؟" : "How many generations do I get — and what happens when the quota runs out?",
+                q: isAr ? "كم توليدًا متاحًا؟ وماذا بعد نفاد الحصة؟" : "How many generations do I get, and what happens when the quota runs out?",
                 a: isAr
                   ? "حصة شهرية موحدة واحدة تجمع خطط التغذية والتمارين معًا وهي ميزة مشتركين: 4 توليدات ناجحة شهريًا مع بريميوم و8 مع برو والتدريب الأونلاين — ولا يُحتسب إلا التوليد الناجح. بعد نفاد الحصة تبقى كل خطة وصلتك مرئية ومتاحة؛ ما يتوقف هو التوليد الجديد حتى تتجدد الحصة مع دورة الاشتراك أو تجدد اشتراكك."
                   : "One unified monthly quota covers nutrition and workout plans together, a subscriber feature: 4 successful generations a month with Premium and 8 with Pro and Coaching — only successful generations count. After the quota runs out, every plan you received stays visible and accessible; what pauses is new generation until the quota renews with your subscription cycle or you renew your plan.",

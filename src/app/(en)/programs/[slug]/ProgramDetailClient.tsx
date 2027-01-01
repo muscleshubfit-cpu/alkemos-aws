@@ -192,8 +192,8 @@ export default function ProgramDetailClient({
                       }}
                       title={
                         isAr
-                          ? "أضِف أيام هذا البرنامج بمجموعاتها وتكراراتها الموثقة إلى مخطط التمارين — دون مغادرة الصفحة"
-                          : "Add this program's days with their documented sets/reps to the workout planner — without leaving the page"
+                          ? "أضِف أيام هذا البرنامج بمجموعاتها وتكراراتها الموثقة إلى مخطط التمارين دون مغادرة الصفحة"
+                          : "Add this program's days with their documented sets/reps to the workout planner without leaving the page"
                       }
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
                     >
@@ -202,8 +202,8 @@ export default function ProgramDetailClient({
                     </button>
                     <span className="text-[11px] text-[var(--muted-foreground)]">
                       {isAr
-                        ? "ستبقى في الصفحة — راجع الخطة من الرابط بعد الإضافة وعدّل ما تشاء."
-                        : "You'll stay on this page — review the plan from the link after adding, then adjust as you like."}
+                        ? "ستبقى في الصفحة. راجع الخطة من الرابط بعد الإضافة وعدّل ما تشاء."
+                        : "You'll stay on this page. Review the plan from the link after adding, then adjust as you like."}
                     </span>
                   </div>
                   {startError && (
@@ -225,7 +225,7 @@ export default function ProgramDetailClient({
                 progression guidance the program pages lacked. */}
             <section className="mt-4 rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-4">
               <h2 className="text-sm font-semibold tracking-tight text-[var(--text)]">
-                {isAr ? "منهجية البرنامج وكيف تتقدم" : "How this program works — and how to progress"}
+                {isAr ? "منهجية البرنامج وكيف تتقدم" : "How this program works, and how to progress"}
               </h2>
               <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]" dir="auto">
                 {isAr ? program.methodologyAr : program.methodologyEn}
@@ -254,7 +254,7 @@ export default function ProgramDetailClient({
             {(isAr ? program.forWhomAr : program.forWhomEn) && (
               <section className="mt-4 rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-4">
                 <h2 className="text-sm font-semibold tracking-tight text-[var(--text)]">
-                  {isAr ? "لمن هذا البرنامج — ولمن ليس" : "Who this program is for — and who it is not"}
+                  {isAr ? "لمن هذا البرنامج، ولمن ليس" : "Who this program is for, and who it is not"}
                 </h2>
                 <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]" dir="auto">
                   {isAr ? program.forWhomAr : program.forWhomEn}
@@ -328,7 +328,7 @@ export default function ProgramDetailClient({
                       </h3>
                       {day.isRest && (
                         <p className="text-xs font-normal text-[#ff9500]">
-                          {isAr ? "يوم راحة — استرح أو امشي" : "Rest day — relax or walk"}
+                          {isAr ? "يوم راحة: استرح أو امشي" : "Rest day: relax or walk"}
                         </p>
                       )}
                     </div>
@@ -407,7 +407,7 @@ export default function ProgramDetailClient({
                   <div className="mt-3 flex items-center gap-2 text-[#ff9500]">
                     <Coffee className="h-4 w-4" />
                     <p className="text-sm font-normal">
-                      {isAr ? "احصل على قسط من الراحة — جسدك يحتاجها للتعافي" : "Take a rest — your body needs it to recover"}
+                      {isAr ? "احصل على قسط من الراحة: جسدك يحتاجها للتعافي" : "Take a rest: your body needs it to recover"}
                     </p>
                   </div>
                 )}

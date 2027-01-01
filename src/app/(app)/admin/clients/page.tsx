@@ -261,14 +261,14 @@ export default function AdminClientsPage() {
       if (deleted.length > 0) {
         toast.success(
           isAr
-            ? `اتمسح ${deleted.length} ${deleted.length === 1 ? "حساب" : "حساب"} وكل بياناتهم`
+            ? `تم مسح ${deleted.length} ${deleted.length === 1 ? "حساب" : "حساب"} وكل بياناتهم`
             : `${deleted.length} account(s) deleted`,
         );
       }
       if (skipped.length > 0) {
         toast.info(
           isAr
-            ? `اتخطى ${skipped.length} ${skipped.length === 1 ? "حساب" : "حسابات"} (أدمن أو محمي)`
+            ? `تم تخطي ${skipped.length} ${skipped.length === 1 ? "حساب" : "حسابات"} (حساب إدارة أو محمي)`
             : `${skipped.length} account(s) skipped (admin or protected)`,
         );
       }
@@ -449,7 +449,7 @@ export default function AdminClientsPage() {
         <EmptyState
           text={
             isAr
-              ? "تعذر تحميل القائمة — خدمة العملاء الموحدة (مايجريشن 0067) لم تُطبَّق بعد على قاعدة البيانات. ستعمل تلقائيًا فور تطبيقها."
+              ? "تعذر تحميل القائمة — خدمة العملاء الموحدة (هجرة 0067) لم تُطبَّق بعد على قاعدة البيانات. ستعمل تلقائيًا فور تطبيقها."
               : "Could not load the list — the unified clients service (migration 0067) is not applied yet. It will work automatically once applied."
           }
         />
@@ -515,7 +515,7 @@ export default function AdminClientsPage() {
                         onChange={() => toggleSelect(r.client_id)}
                         aria-label={
                           r.role === "admin"
-                            ? isAr ? "حسابات الأدمن محمية" : "Admin accounts are protected"
+                            ? isAr ? "حسابات الإدارة محمية" : "Admin accounts are protected"
                             : isAr ? `تحديد ${r.client_full_name || r.client_email || r.client_id}` : `Select ${r.client_full_name || r.client_email || r.client_id}`
                         }
                         className="h-4 w-4 cursor-pointer accent-[#0071e3] disabled:cursor-not-allowed disabled:opacity-30"
@@ -631,7 +631,7 @@ export default function AdminClientsPage() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <span className="text-sm font-medium text-[#1d1d1f]">
                 {isAr
-                  ? `متأكد من مسح ${selected.size} ${selected.size === 1 ? "حساب" : "حسابات"} وكل بياناتهم نهائيًا؟`
+                  ? `هل أنت متأكد من مسح ${selected.size} ${selected.size === 1 ? "حساب" : "حسابات"} وكل بياناتهم نهائيًا؟`
                   : `Delete ${selected.size} account(s) and all their data permanently?`}
               </span>
               <button

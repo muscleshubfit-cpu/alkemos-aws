@@ -114,7 +114,7 @@ export function MembershipPromo({ isAr }: { isAr: boolean }) {
   return (
     <section className="mt-16 overflow-hidden rounded-[var(--radius-chrome)] bg-black px-6 py-10 text-center text-white md:px-12 md:py-14">
       <h2 className="text-2xl font-semibold tracking-tight md:text-4xl">
-        {isAr ? "هل أنت مستعد للانتقال إلى مستوى أعلى؟" : "Ready to level up?"}
+        {isAr ? "هل أنت مستعد للعضوية؟" : "Ready for a membership?"}
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-base font-normal text-[#9BA0A6] md:text-lg">
         {isAr

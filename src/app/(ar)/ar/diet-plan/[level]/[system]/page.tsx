@@ -186,7 +186,7 @@ export default async function DietPlanCellPage({ params }: Params) {
           <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
             {/* CONTENT-AUDIT P0-5 (audit §1.11): قالب واحد = عقدة نص واحدة —
                 بلا فواصل `<!-- -->` حيث يلتقي الرقم بالشرطة أو القوس. */}
-            {`نظام غذائي ${lv} سعرة — ${sys.nameAr}`}
+            {`نظام غذائي ${lv} سعرة: ${sys.nameAr}`}
           </h1>
 
           {intro.map((p, i) => (
@@ -496,7 +496,7 @@ export default async function DietPlanCellPage({ params }: Params) {
           </div>
           <p className="mt-6 text-sm font-normal text-[var(--muted-foreground)]">
             <Link href="/ar/diet-plan" className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">
-              المكتبة كاملة — كل المستويات والأنظمة
+              المكتبة كاملة: كل المستويات والأنظمة
             </Link>
             {" · "}
             <Link href={url} className="underline decoration-[var(--edge)] underline-offset-4 hover:text-[var(--text)]">

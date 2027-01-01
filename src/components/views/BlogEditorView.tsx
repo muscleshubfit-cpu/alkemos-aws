@@ -338,7 +338,7 @@ export function BlogEditorView({ mode, postId }: { mode: "new" | "edit"; postId?
  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
  toast.error(
  isAr
- ? "الـ slug يجب أن يكون أحرف إنجليزية صغيرة وأرقام وواصلات فقط (مثال: my-first-post)"
+ ? "الـ slug يجب أن يكون أحرفًا إنجليزية صغيرة وأرقام وواصلات فقط (مثال: my-first-post)"
  : "Slug must be lowercase English letters, numbers, and hyphens only (e.g. my-first-post)"
  );
  return;
@@ -403,7 +403,7 @@ export function BlogEditorView({ mode, postId }: { mode: "new" | "edit"; postId?
  } else {
  const created = await adminCreatePost(updates);
  refreshCacheAfterSave(created?.id);
- toast.success(isAr ? "تم إنشاء المقال!" : "Article created!");
+ toast.success(isAr ? "تم إنشاء المقال" : "Article created!");
  router.push("/admin/blog");
  }
  } catch (e) { toast.error(e instanceof Error ? e.message : "فشل الحفظ"); }
@@ -873,7 +873,7 @@ useEffect(() => {
  />
  <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
  {isAr
- ? "الصور المقترحة من Pexels بنفس منظومة الأمان الآلية (فحص المحتوى غير اللائق قبل العرض). هل لا تناسبك؟ اضغط «صورة مختلفة» وستُجلب صورة جديدة غيرها."
+ ? "الصور المقترحة من Pexels بنفس منظومة الأمان الآلية (فحص المحتوى غير اللائق قبل العرض). ألا تناسبك؟ اضغط «صورة مختلفة» وستُجلب صورة جديدة غيرها."
  : "Suggested photos come from Pexels through the same automated safety pipeline (modesty-screened before display). Not a fit? Hit «Different photo» for a fresh one."}
  </p>
  </div>
@@ -986,7 +986,7 @@ useEffect(() => {
 
  {/* Tone for social-post tools */}
  <div className="mb-3 flex items-center gap-2">
- <span className="text-xs text-muted-foreground">{isAr ? "نبرة منشورات السوشيال:" : "Social tone:"}</span>
+ <span className="text-xs text-muted-foreground">{isAr ? "نبرة منشورات وسائل التواصل الاجتماعي:" : "Social tone:"}</span>
  <select
  value={socialTone}
  onChange={(e) => setSocialTone(e.target.value as typeof socialTone)}

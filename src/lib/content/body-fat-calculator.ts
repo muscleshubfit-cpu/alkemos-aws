@@ -52,7 +52,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The percentage matters because it is the honest denominator of body composition. A 90 kg man at 15% fat carries about 76.5 kg of lean mass — bone, muscle, water, organs — while at 30% fat the same 90 kg carries only 63 kg of lean mass: two different bodies hiding behind one scale reading. For anyone training, the number also separates the two halves of progress: losing fat while keeping (or building) muscle is \"recomposition\" — the scale may be flat for weeks while the body visibly changes. No bathroom scale can tell that story; a fat percentage trend can.",
-            ar: "تهم النسبة لأنها المقام الصادق لتكوين الجسم. فرجل بوزن 90 كجم عند 15% دهون يحمل نحو 76.5 كجم كتلة عضلية — عظم وعضل وماء وأعضاء — بينما عند 30% يحمل الـ90 كجم نفسها 63 كجم فقط: جسدان مختلفان يختبئان خلف قراءة ميزان واحدة. ولكل متدرب، يفصل الرقم نصفي التقدم: خسارة الدهون مع حفظ العضلة (أو بنائها) هي «إعادة التكوين» — قد يثبت الميزان أسابيع بينما يتغير الجسم ظاهريًا. لا ميزان منزلي يحكي هذه القصة؛ أما اتجاه نسبة الدهون فيحكيها.",
+            ar: "تهم النسبة لأنها المقام الصادق لتكوين الجسم. فرجل بوزن 90 كجم عند 15% دهون يحمل نحو 76.5 كجم كتلة خالية من الدهون — عظم وعضل وماء وأعضاء — بينما عند 30% يحمل الـ90 كجم نفسها 63 كجم فقط: جسدان مختلفان يختبئان خلف قراءة ميزان واحدة. ولكل متدرب، يفصل الرقم نصفي التقدم: خسارة الدهون مع حفظ العضلة (أو بنائها) هي «إعادة التكوين» — قد يثبت الميزان أسابيع بينما يتغير الجسم ظاهريًا. لا ميزان منزلي يحكي هذه القصة؛ أما اتجاه نسبة الدهون فيحكيها.",
           },
         },
       ],
@@ -60,8 +60,8 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
     {
       id: "navy-formula",
       heading: {
-        en: "The US Navy method — the exact formulas",
-        ar: "طريقة البحرية الأمريكية — الصيغتان الدقيقتان",
+        en: "The US Navy method: the exact formulas",
+        ar: "طريقة البحرية الأمريكية: الصيغتان الدقيقتان",
       },
       blocks: [
         {
@@ -105,7 +105,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The Navy formula is only as good as the tape work that feeds it — almost all of the method's real-world error is measurement error, not formula error. Use a flexible, non-stretch tape (a fiberglass sewing tape beats a metal one; a MyoTape-style tape that holds tension is best). Measure in the morning before food, at normal body temperature — cold skin compresses differently. The tape sits flat on the skin, snug without compressing, perpendicular to the body's long axis.",
-            ar: "لا تكون صيغة البحرية أفضل من عمل الشريط الذي يغذيها — فكل خطأ الطريقة الواقعي تقريبًا خطأ قياس لا خطأ صيغة. استخدم شريطًا مرنًا غير قابل للتمدد (شريط خياطة من الألياف يتفوق على المعدني؛ وشريط بنمط MyoTape الذي يحفظ الشد أفضل ما يكون). قس صباحًا قبل الطعام، بحرارة جسم طبيعية — فالجلد البارد ينضغط بشكل مختلف. يجلس الشريط مستويًا على الجلد، ملاصقًا بلا ضغط، عموديًا على المحور الطويل للجسم.",
+            ar: "لا تكون صيغة البحرية أفضل من عمل الشريط الذي يغذيها — فكل خطأ الطريقة الواقعي تقريبًا خطأ قياس لا خطأ صيغة. استخدم شريطًا مرنًا غير قابل للتمدد (شريط خياطة من الألياف الزجاجية يتفوق على المعدني؛ وشريط بنمط MyoTape الذي يحفظ الشد أفضل ما يكون). قس صباحًا قبل الطعام، بحرارة جسم طبيعية — فالجلد البارد ينضغط بشكل مختلف. يجلس الشريط مستويًا على الجلد، ملاصقًا بلا ضغط، عموديًا على المحور الطويل للجسم.",
           },
         },
         {
@@ -149,7 +149,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The standard classification (from the American Council on Exercise's widely used scale) differs by sex because essential fat itself differs. The ranges below describe general adult populations; athletes in season run lower, and the numbers are descriptive bands, not lines of health doom.",
-            ar: "التصنيف القياسي (عن سلم المجلس الأمريكي للتمرين واسع الاستخدام) يختلف بين الجنسين لأن الدهون الأساسية نفسها تختلف. النطاقات أدناه تصف مجتمعات البالغين عمومًا؛ والرياضيون في الموسم يجرون أخفض؛ والأرقام أحزمة وصفية لا خطوط هلاك صحي.",
+            ar: "التصنيف القياسي (عن سلم المجلس الأمريكي للتمرين واسع الاستخدام) يختلف بين الجنسين لأن الدهون الأساسية نفسها تختلف. النطاقات أدناه تصف مجتمعات البالغين عمومًا؛ وأرقام الرياضيين في الموسم أخفض؛ والأرقام أحزمة وصفية لا خطوط هلاك صحي.",
           },
         },
         {
@@ -177,7 +177,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Notice again the female scale runs higher across every band — that is essential fat and reproductive physiology, not looser standards. A healthy athletic woman at 22% and a healthy athletic man at 12% are equally lean relative to their biology; comparing raw numbers across sexes is meaningless.",
-            ar: "لاحظ مجددًا أن سلم الإناث يجري أعلى عبر كل حزام — تلك هي الدهون الأساسية وفسيولوجيا التناسل، لا معايير أرخى. فامرأة رياضية صحية عند 22% ورجل رياضي صحي عند 12% متساويان نحافةً نسبةً إلى بيولوجيتهما؛ ومقارنة الأرقام الخام بين الجنسين بلا معنى.",
+            ar: "لاحظ مجددًا أن سلم الإناث أعلى في كل حزام — تلك هي الدهون الأساسية وفسيولوجيا التناسل، لا معايير أرخى. فامرأة رياضية صحية عند 22% ورجل رياضي صحي عند 12% متساويان نحافةً نسبةً إلى بيولوجيتهما؛ ومقارنة الأرقام الخام بين الجنسين بلا معنى.",
           },
         },
       ],
@@ -193,14 +193,14 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The reference laboratory methods: DEXA (a low-dose X-ray scan) carries roughly ±1–2% error; hydrostatic weighing (underwater density) is similar in skilled hands; air-displacement plethysmography (Bod Pod) sits near ±2–3%. The Navy tape method, applied with the protocol above, typically lands within about 3–4 percentage points of DEXA for most people — with two known biases: it overestimates fat in very lean, thick-necked men, and it can misread people whose fat distribution is atypical for their sex (for example, men who store fat on the hips, women who store it on the abdomen).",
-            ar: "الطرق المخبرية المرجعية: مسح DEXA (أشعة سينية منخفضة الجرعة) يحمل خطأ يقارب ±1–2%؛ والوزن المائي (كثافة تحت الماء) مماثل بأيدٍ ماهرة؛ وقياس إزاحة الهواء (كبسولة Bod Pod) قرب ±2–3%. وطريقة شريط البحرية، مطبقةً ببروتوكول أعلاه، تهبط عادةً في حدود 3–4 نقاط مئوية من DEXA عند معظم الناس — بانحيازين معروفين: تبالغ في تقدير دهون الرجال النحفين غليظي الرقبة جدًا، وقد تسيء قراءة من توزيع دهونهم لا نمطي بالنسبة لجنسهم (رجال يخزنون على الورك مثلًا، ونساء على البطن).",
+            ar: "الطرق المخبرية المرجعية: مسح DEXA (أشعة سينية منخفضة الجرعة) يحمل خطأ يقارب ±1–2%؛ والوزن المائي (كثافة تحت الماء) مماثل بأيدٍ ماهرة؛ وقياس إزاحة الهواء (كبسولة Bod Pod) قرب ±2–3%. وطريقة شريط البحرية، مطبقةً بالبروتوكول أعلاه، تهبط عادةً في حدود 3–4 نقاط مئوية من DEXA عند معظم الناس — بانحيازين معروفين: تبالغ في تقدير دهون الرجال النحفين غليظي الرقبة جدًا، وقد تسيء قراءة من توزيع دهونهم لا نمطي بالنسبة لجنسهم (رجال يخزنون على الورك مثلًا، ونساء على البطن).",
           },
         },
         {
           kind: "p",
           text: {
             en: "Bioelectrical impedance analysis (BIA) — the hand-held and scale devices in homes and gyms — deserves its own honesty: its raw error is comparable to the tape's, but it swings additionally with hydration status, glycogen, food, and recent exercise, so day-to-day readings wobble for reasons that have nothing to do with fat. Whichever method you choose, choose one and stay with it: the trend of a consistent method beats the absolute value of a hopping one. A tape measurement repeated under the same conditions every two to four weeks is, for most people, the best cost-accuracy-habit trade in existence.",
-            ar: "ويستحق تحليل المعاوقة الكهربائية الحيوية (BIA) — الأجهزة اليدوية وموازين المنازل والصالات — صدقها الخاص: خطؤها الخام مماثل لخطأ الشريط، لكنها تتأرجح إضافةً إلى ذلك بحالة الإماهة والجليكوجين والطعام والتمرين الأخير، فتتذبذب القراءات يومًا بيوم لأسباب لا علاقة لها بالدهون أصلًا. أيّ طريقة اخترتها، اختر واحدة والتزم بها: اتجاهُ طريقة ثابتة يتفوق على القيمة المطلقة لطريقة قافزة. وقياسُ شريط يُكرر بالظروف نفسها كل أسبوعين إلى أربعة هو، لمعظم الناس، أفضل مقايضة كلفة-دقة-عادة موجودة.",
+            ar: "ويستحق تحليل المعاوقة الكهربائية الحيوية (BIA) — الأجهزة اليدوية وموازين المنازل والصالات — صدقه الخاص: خطؤها الخام مماثل لخطأ الشريط، لكنها تتأرجح إضافةً إلى ذلك بحالة الإماهة والجليكوجين والطعام والتمرين الأخير، فتتذبذب القراءات يومًا بيوم لأسباب لا علاقة لها بالدهون أصلًا. أيّ طريقة اخترتها، اختر واحدة والتزم بها: اتجاهُ طريقة ثابتة يتفوق على القيمة المطلقة لطريقة قافزة. وقياسُ شريط يُكرر بالظروف نفسها كل أسبوعين إلى أربعة هو، لمعظم الناس، أفضل مقايضة كلفة-دقة-عادة موجودة.",
           },
         },
       ],
@@ -209,28 +209,28 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
       id: "targets-and-lean-mass",
       heading: {
         en: "Setting targets: fat mass, lean mass, and the math between them",
-        ar: "وضع الأهداف: كتلة الدهون والكتلة العضلية والرياضيات بينهما",
+        ar: "وضع الأهداف: كتلة الدهون والكتلة الخالية من الدهون والرياضيات بينهما",
       },
       blocks: [
         {
           kind: "p",
           text: {
-            en: "The percentage becomes powerful when you convert it to kilograms and set targets in absolute terms. Fat mass = weight × percentage; lean mass = weight × (1 − percentage). A 90 kg man at 25% fat carries 22.5 kg fat and 67.5 kg lean. If he wants to reach 15% while keeping every gram of muscle, the arithmetic says: 67.5 ÷ (1 − 0.15) = 79.4 kg target weight — meaning a 10.6 kg fat loss, not a 12 kg scale loss. This is how physique goals become precise briefs: decide the target percentage, hold lean mass constant in the equation, and the required scale weight falls out of the division.",
-            ar: "تصبح النسبة قوية حين تحوّلها إلى كيلوغرامات وتضع الأهداف بمصطلحات مطلقة. كتلة الدهون = الوزن × النسبة؛ والكتلة العضلية = الوزن × (1 − النسبة). فرجل بوزن 90 كجم عند 25% يحمل 22.5 كجم دهونًا و67.5 كجم كتلة عضلية. إن أراد بلوغ 15% محافظًا على كل غرام عضلة فتقول الحسبة: 67.5 ÷ (1 − 0.15) = 79.4 كجم وزن الهدف — أي خسارة 10.6 كجم دهون، لا خسارة 12 كجم على الميزان. هكذا تصبح أهداف القوام موجزًا دقيقًا: قرر النسبة المستهدفة، ثبِّت الكتلة الخالية من الدهون في المعادلة، فيسقط الوزن المطلوب على الميزان من القسمة.",
+            en: "The percentage becomes useful when you convert it to kilograms and set targets in absolute terms. Fat mass = weight × percentage; lean mass = weight × (1 − percentage). A 90 kg man at 25% fat carries 22.5 kg fat and 67.5 kg lean. If he wants to reach 15% while keeping every gram of muscle, the arithmetic says: 67.5 ÷ (1 − 0.15) = 79.4 kg target weight — meaning a 10.6 kg fat loss, not a 12 kg scale loss. This is how physique goals become precise briefs: decide the target percentage, hold lean mass constant in the equation, and the required scale weight falls out of the division.",
+            ar: "تصبح النسبة مفيدة حين تحوّلها إلى كيلوغرامات وتضع الأهداف بمصطلحات مطلقة. كتلة الدهون = الوزن × النسبة؛ والكتلة العضلية = الوزن × (1 − النسبة). فرجل بوزن 90 كجم عند 25% يحمل 22.5 كجم دهونًا و67.5 كجم كتلة خالية من الدهون. إن أراد بلوغ 15% محافظًا على كل غرام عضلة فتقول الحسبة: 67.5 ÷ (1 − 0.15) = 79.4 كجم وزن الهدف — أي خسارة 10.6 كجم دهون، لا خسارة 12 كجم على الميزان. هكذا تصبح أهداف القوام موجزًا دقيقًا: قرر النسبة المستهدفة، ثبِّت الكتلة الخالية من الدهون في المعادلة، فينتج الوزن المطلوب على الميزان من القسمة.",
           },
         },
         {
           kind: "p",
           text: {
             en: "Realistic rates keep the plan honest: an average trainee can lose about 0.5–1% of body weight in fat per week while training and keeping protein high; ambitious recomposition (losing fat while gaining muscle simultaneously) moves both numbers slowly and works best for beginners, returning trainees, and higher body-fat starts. Muscle gain in a surplus runs roughly 0.25–1 kg per month depending on training age. A 12-week block with a 0.5%/week fat loss will visibly move a category band — patience calibrated with arithmetic, not hope.",
-            ar: "الوتائر الواقعية تحفظ صدق الخطة: يمكن لمتدرب متوسط خسارة نحو 0.5–1% من وزن الجسم دهونًا أسبوعيًا مع التدريب وبروتين مرتفع؛ وإعادة التكوين الطموحة (خسارة دهون وبناء عضل معًا) تحرك الرقمين ببطء وتعمل أفضل للمبتدئين والعودين ومن ينطلقون من دهون أعلى. وبناء العضل في الفائض يجري نحو 0.25–1 كجم شهريًا بحسب العمر التدريبي. فترة 12 أسبوعًا بخسارة 0.5% أسبوعيًا ستحرك حزام فئة بشكل مرئي — صبرٌ معاير بالحساب لا بالأمل.",
+            ar: "الوتائر الواقعية تحفظ صدق الخطة: يمكن لمتدرب متوسط خسارة نحو 0.5–1% من وزن الجسم دهونًا أسبوعيًا مع التدريب وبروتين مرتفع؛ وإعادة التكوين الطموحة (خسارة دهون وبناء عضل معًا) تحرك الرقمين ببطء وتكون أنسب للمبتدئين والعائدين ومن ينطلقون من دهون أعلى. وبناء العضل في الفائض يجري نحو 0.25–1 كجم شهريًا بحسب العمر التدريبي. فترة 12 أسبوعًا بخسارة 0.5% أسبوعيًا ستحرك حزام فئة بشكل مرئي — صبرٌ معاير بالحساب لا بالأمل.",
           },
         },
         {
           kind: "p",
           text: {
             en: "One number deserves protection above all: lean mass. Losing weight without resistance training and adequate protein strips a meaningful fraction of every kilogram from muscle — the metabolic engine, the frame, and the thing that makes the final physique look athletic rather than merely small. The site's calorie and macro calculators set the energy and protein scaffolding for exactly this protection.",
-            ar: "رقم واحد يستحق الحماية فوق كل شيء: الكتلة العضلية. فخسارة الوزن بلا تدريب مقاومة وبروتين كافٍ تسلخ كسرًا ذا معنى من كل كيلوغرام من العضلة — المحرك الأيضي، والهيكل، وما يجعل القوام النهائي يبدو رياضيًا لا صغيرًا فحسب. وحاسبتا السعرات والماكروز في الموقع تنصبان سقالة الطاقة وسقالة البروتين لهذه الحماية بالضبط.",
+            ar: "رقم واحد يستحق الحماية فوق كل شيء: الكتلة الخالية من الدهون. فخسارة الوزن بلا تدريب مقاومة وبروتين كافٍ تسلخ كسرًا ذا معنى من كل كيلوغرام من العضلة — المحرك الأيضي، والهيكل، وما يجعل القوام النهائي يبدو رياضيًا لا صغيرًا فحسب. وحاسبتا السعرات والماكروز في الموقع تنصبان سقالة الطاقة وسقالة البروتين لهذه الحماية بالضبط.",
           },
         },
       ],
@@ -245,21 +245,21 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "«ما نسبة الدهون المستهدفة؟» — the answer comes from the categories table above, not from magazine covers. A man in the fitness band (14–17%) and a woman in hers (21–24%) are both carrying an athletic, healthy amount of fat relative to their biology; the athlete bands below are seasonal homes, not permanent addresses. Pick the band that matches your life, then translate it into behavior: the number itself changes only through the energy and protein scaffolding the site's other calculators build.",
+            en: "\"What body fat percentage should I target?\" The answer comes from the categories table above, not from magazine covers. A man in the fitness band (14–17%) and a woman in hers (21–24%) are both carrying an athletic, healthy amount of fat relative to their biology; the athlete bands below are seasonal homes, not permanent addresses. Pick the band that matches your life, then translate it into behavior: the number itself changes only through the energy and protein scaffolding the site's other calculators build.",
             ar: "«ما نسبة الدهون المستهدفة؟» — الجواب من جدول الفئات أعلاه لا من أغلفة المجلات. رجل في حزام اللياقة (14–17%) وامرأة في حزامها (21–24%) يحمل كلاهما مقدارًا رياضيًا صحيًا من الدهن نسبةً إلى بيولوجيته؛ وأحزمة الرياضيين تحتها مساكن موسمية لا عناوين دائمة. اختر الحزام الذي يطابق حياتك ثم ترجمه إلى سلوك: فالرقم نفسه لا يتغير إلا عبر سقالة الطاقة والبروتين التي تبنيها حاسبات الموقع الأخرى.",
           },
         },
         {
           kind: "p",
           text: {
-            en: "«بأي سرعة أنزل؟» — the honest steering number is the one this page already documents: aim to lose about 0.5–1% of body weight per week in fat while training and keeping protein high. Faster than that and the deficit starts billing muscle; slower and the season stretches past motivation's shelf life. Recomposition — the slow simultaneous trade of fat for muscle at a stable weight — suits beginners, returning trainees, and higher starting percentages, and it judges progress by the measuring tape and the mirror as much as by any tape-measure formula.",
+            en: "\"How fast should I lose fat?\" The honest steering number is the one this page already documents: aim to lose about 0.5–1% of body weight per week in fat while training and keeping protein high. Faster than that and the deficit starts billing muscle; slower and the season stretches past motivation's shelf life. Recomposition — the slow simultaneous trade of fat for muscle at a stable weight — suits beginners, returning trainees, and higher starting percentages, and it judges progress by the measuring tape and the mirror as much as by any tape-measure formula.",
             ar: "«بأي سرعة أنزل؟» — رقم القيادة الأمين هو الموثق في هذه الصفحة نفسها: استهدف خسارة نحو 0.5–1% من وزن الجسم دهونًا أسبوعيًا مع التدريب وبروتين مرتفع. أسرع من ذلك يبدأ العجز يحاسب العضلة؛ وأبطأ يتمدد الموسم إلى ما بعد عمر التحفيز. وإعادة التكوين — المبادلة البطيئة للدهون بالعضل عند وزن ثابت — تناسب المبتدئين والعائدين ونسب البداية الأعلى، وهي تحكم التقدم بشريط القياس والمرآة بقدر ما تحكمه بأي صيغة مقاسات.",
           },
         },
         {
           kind: "p",
           text: {
-            en: "«كيف أتتبع النسبة بدقة؟» — by worshipping consistency, not frequency. Measure under the same conditions the protocol section prescribes — same morning slot, same fasting state, same tape tension — and read the four-week average, because circumference formulas are sensitive enough that a salty dinner can impersonate a week of progress. Pair the monthly reading with daily morning weights (their weekly average) and monthly photos: three independent instruments agreeing is evidence; one instrument alone is a mood.",
+            en: "\"How do I track the percentage accurately?\" By worshipping consistency, not frequency. Measure under the same conditions the protocol section prescribes — same morning slot, same fasting state, same tape tension — and read the four-week average, because circumference formulas are sensitive enough that a salty dinner can impersonate a week of progress. Pair the monthly reading with daily morning weights (their weekly average) and monthly photos: three independent instruments agreeing is evidence; one instrument alone is a mood.",
             ar: "«كيف أتتبع النسبة بدقة؟» — بعبادة الثبات لا التكرار. قِس تحت الشروط نفسها التي يصفها قسم البروتوكول — التوقيت الصباحي نفسه وحالة الصيام نفسها وشدّ الشريط نفسه — واقرأ متوسط أربعة أسابيع، فصيغات المحيطات حساسة بما يكفي لأن عشاءً مالحًا ينتحل أسبوعًا كاملًا من التقدم. واقرن القراءة الشهرية بأوزان صباحية يومية (بمتوسطها الأسبوعي) وصور شهرية: ثلاث أدوات مستقلة تتفق هي الدليل؛ وأداة وحدها مزاج.",
           },
         },
@@ -276,7 +276,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "The method assumes a typical adult frame and fat pattern, so it fits least comfortably on: adolescents still growing (body composition is shifting structurally), pregnant women (the formula's inputs are meaningless during pregnancy), very muscular people at low fat (the neck term over-rewards frame size), and anyone whose swelling, injury, or medical condition distorts the circumferences. Body fat percentage is also the wrong obsession for anyone with an active eating disorder — working with a treatment team outranks any home measurement, always.",
-            ar: "تفترض الطريقة هيكلًا بالغًا نمطيًا ونمط دهون نمطيًا، فلتناسبها أضيق عند: المراهقين ما زالوا ينمون (التكوين يتحول بنيويًا)، والحوامل (مدخلات الصيغة بلا معنى خلال الحمل)، وعضليي الأجسام جدًا عند دهون منخفضة (حصة الرقبة تكافئ حجم الهيكل بزيادة)، ومن يشوه تورّمُهم أو إصابتُهم أو حالتُهم الطبية المحيطاتِ. والنسبة أيضًا وسواسٌ خاطئ لمن لديه اضطراب أكل نشط — فالعمل مع فريق علاجي يتقدم على أي قياس منزلي، دائمًا.",
+            ar: "تفترض الطريقة هيكلًا بالغًا نمطيًا ونمط دهون نمطيًا، فهي أقل ملاءمةً لكلٍّ من: المراهقين ما زالوا ينمون (التكوين يتحول بنيويًا)، والحوامل (مدخلات الصيغة بلا معنى خلال الحمل)، وعضليي الأجسام جدًا عند دهون منخفضة (حصة الرقبة تكافئ حجم الهيكل بزيادة)، ومن يشوه تورّمُهم أو إصابتُهم أو حالتُهم الطبية المحيطاتِ. والنسبة أيضًا وسواسٌ خاطئ لمن لديه اضطراب أكل نشط — فالعمل مع فريق علاجي يتقدم على أي قياس منزلي، دائمًا.",
           },
         },
         {
@@ -291,8 +291,8 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
     {
       id: "skinfold-crosscheck",
       heading: {
-        en: "The skinfold cross-check — a second tape-based method",
-        ar: "فحص ثنيات الجلد المتبادل — طريقة شريط ثانية",
+        en: "The skinfold cross-check: a second method using a caliper",
+        ar: "فحص ثنيات الجلد للتأكد: طريقة ثانية بالكاليبر",
       },
       blocks: [
         {
@@ -342,8 +342,8 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
     },
     {
       q: {
-        en: "My scale says a different body fat every day — why?",
-        ar: "ميزاني يقول نسبة دهون مختلفة كل يوم — لماذا؟",
+        en: "My scale says a different body fat every day. Why?",
+        ar: "ميزاني يقول نسبة دهون مختلفة كل يوم. لماذا؟",
       },
       a: {
         en: "Because BIA scales estimate fat from the speed of a tiny electrical current, and that current's path depends on body water — which moves with hydration, salt, carbohydrate intake, sweat, and recent exercise. A hard training day and a rest day can read 2–3% apart on identical bodies. Measure BIA under fixed conditions (morning, fasted, post-bathroom) at most weekly, or switch to the tape method whose inputs (circumferences) move only with real change.",
@@ -367,7 +367,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
       },
       a: {
         en: "The adult bands shift mildly with age: a fit-range percentage for a 25-year-old man (say 12%) is exceptional at 60, where 15–19% still reads lean and healthy; for women, the same drift runs about 2–4 points higher per band. The \"fitness\" band of the categories table is a defensible lifelong target for most adults; chasing athletic-range numbers past midlife is a choice, not a requirement.",
-        ar: "تنزاح أحزمة البالغين بهدوء مع العمر: فنسبة حزام اللياقة لشاب خمسة وعشرين (12% مثلًا) استثنائية عند الستين، حيث يقرأ 15–19% ما يزال نحفًا وصحة؛ وللإناث يجري الانزياح نفسه أعلى بنحو 2–4 نقاط لكل حزام. حزام «اللياقة» في جدول الفئات هدفٌ مدافَع عنه مدى الحياة لمعظم البالغين؛ ومطاردة أرقام الحزام الرياضي بعد منتصف العمر خيارٌ لا واجب.",
+        ar: "تنزاح أحزمة البالغين قليلًا مع العمر: فنسبة حزام اللياقة لشاب خمسة وعشرين (12% مثلًا) استثنائية عند الستين، حيث يقرأ 15–19% ما يزال نحفًا وصحة؛ وللإناث يجري الانزياح نفسه أعلى بنحو 2–4 نقاط لكل حزام. حزام «اللياقة» في جدول الفئات هدفٌ مدافَع عنه مدى الحياة لمعظم البالغين؛ ومطاردة أرقام الحزام الرياضي بعد منتصف العمر خيارٌ لا واجب.",
       },
     },
     {
@@ -377,7 +377,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
       },
       a: {
         en: "A workable rule by current body fat: men above roughly 20% (women above 30%) cut first — insulin sensitivity and nutrient partitioning work better leaner, and a long bulk from a high start mostly builds more cut work. Men under 12% (women under 20%) are too lean to cut productively and should build. Between those marks, let the mirror and your calendar decide: gain when you have months of consistent training ahead, cut when an event or summer sits in the calendar.",
-        ar: "قاعدة قابلة للعمل بحسب الدهون الحالية: الذكور فوق نحو 20% (والإناث فوق 30%) يخسرون أولًا — فحساسية الإنسولين وتوزيع المغذيات يعملان أفضل عند نحافة أكبر، والزيادة الطويلة من بداية عالية تبني غالبًا مزيدًا من عمل الخسارة اللاحق. والذكور دون 12% (والإناث دون 20%) أنحف من أن يخسروا بجدوى فينبغي أن يبنوا. وبين العلامتين، دع المرآة وتقويمك يقرران: زِد أمامك شهور تدريب متسقة، واخسر حين يجلس حدثٌ أو صيفٌ في التقويم.",
+        ar: "قاعدة قابلة للعمل بحسب الدهون الحالية: الذكور فوق نحو 20% (والإناث فوق 30%) يخسرون أولًا — فحساسية الإنسولين وتوزيع المغذيات يعملان أفضل عند نحافة أكبر، والزيادة الطويلة من بداية عالية تبني غالبًا مزيدًا من عمل الخسارة اللاحق. والذكور دون 12% (والإناث دون 20%) أنحف من أن يخسروا بجدوى فينبغي أن يبنوا. وبين العلامتين، دع المرآة وتقويمك يقرران: زِد حين يكون أمامك شهور تدريب متسقة، واخسر حين يكون حدثٌ أو صيفٌ في التقويم.",
       },
     },
     {
@@ -396,8 +396,8 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
         ar: "لماذا تقول الحاسبة إن خصري يجب أن يكون أكبر من رقبتي؟",
       },
       a: {
-        en: "Because the men's formula computes the logarithm of waist minus neck, and a negative or zero input has no valid logarithm — mathematically the formula stops, and anatomically the situation (neck ≥ waist) almost never describes the adult male frame the equation was built on. If you genuinely measure a neck larger than your waist, re-measure both carefully; if the numbers stand, this method is not the right instrument for your build and a clinical measurement (DEXA/skinfolds by a trained assessor) is the better route.",
-        ar: "لأن صيغة الذكور تحسب لوغاريتم الخصر ناقص الرقبة، والمدخل السالب أو الصفري لا لوغاريتم صالحًا له — رياضيًا تتوقف الصيغة، وتشريحيًا لا تصف الحالة (رقبة ≥ خصر) إطار الذكر البالغ الذي بُنيت عليه المعادلة تقريبًا أبدًا. إن قست فعلًا رقبة أكبر من خصرك فأعد قياس الاثنين بعناية؛ فإن ثبتت الأرقام فليست هذه الطريقة الأداة الصحيحة لبنيتك، والقياس الإكلينيكي (DEXA أو ثنيات جلد بمُقيِّم مدرَّب) هو الطريق الأفضل.",
+        en: "Because the men's formula computes the logarithm of waist minus neck, and a negative or zero input has no valid logarithm — mathematically the formula stops, and anatomically the situation (neck ≥ waist) almost never describes the adult male frame the equation was built on. If you measure a neck larger than your waist, re-measure both carefully; if the numbers stand, this method is not the right instrument for your build and a clinical measurement (DEXA/skinfolds by a trained assessor) is the better route.",
+        ar: "لأن صيغة الذكور تحسب لوغاريتم الخصر ناقص الرقبة، والمدخل السالب أو الصفري لا لوغاريتم صالحًا له — رياضيًا تتوقف الصيغة، وتشريحيًا لا تصف الحالة (رقبة ≥ خصر) إطار الذكر البالغ الذي بُنيت عليه المعادلة تقريبًا أبدًا. إن قست رقبة أكبر من خصرك فأعد قياس الاثنين بعناية؛ فإن ثبتت الأرقام فليست هذه الطريقة الأداة الصحيحة لبنيتك، والقياس الإكلينيكي (DEXA أو ثنيات جلد بمُقيِّم مدرَّب) هو الطريق الأفضل.",
       },
     },
     {
@@ -407,7 +407,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
       },
       a: {
         en: "The tape method estimates total fat percentage, of which visceral fat is one hidden compartment. They correlate but are not identical: two men at 20% total fat can carry different visceral loads, and visceral fat is the compartment most associated with metabolic risk. The free proxies for tracking visceral change are waist circumference and waist-to-height ratio (keep waist under half your height) — both drop as visceral fat drops, no scan required.",
-        ar: "تقدّر طريقة الشريط نسبة الدهون الكلية، والدهون الحشوية حجرة مخفية منها. تترابطان ولا تتطابقان: فرجلان عند 20% دهون كلية قد يحملان حشويًا مختلفًا، والحشوية هي الحجرة الأكثر اقترانًا بالخطر الأيضي. والمؤشرات البديلة لتعقب تغير الحشوية هما محيط الخصر ونسبة الخصر إلى الطول (حافظ على الخصر أقل من نصف طولك) — كلاهما يهبط مع هبوط الحشوية، بلا مسح.",
+        ar: "تقدّر طريقة الشريط نسبة الدهون الكلية، والدهون الحشوية حجرة مخفية منها. تترابطان ولا تتطابقان: فرجلان عند 20% دهون كلية قد يحملان حشويًا مختلفًا، والحشوية هي الحجرة الأكثر اقترانًا بالخطر الأيضي. والمؤشرات البديلة لتعقب تغير الحشوية هي محيط الخصر ونسبة الخصر إلى الطول (حافظ على الخصر أقل من نصف طولك) — كلاهما يهبط مع هبوط الحشوية، بلا مسح.",
       },
     },
     {
@@ -457,7 +457,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
       },
       a: {
         en: "No — percentage is composition, not capacity. Two men at 15% fat can be a marathon runner and a sedentary office worker; what differs is the lean mass underneath and the engine it drives. The percentage answers \"what is the weight made of\", and fitness answers \"what can the body do\" — related questions with different instruments. Track the percentage for composition goals, and performance markers (paces, loads, recoveries) for the engine.",
-        ar: "لا — النسبة تكوينٌ لا قدرة. فرجلان عند 15% دهون يمكن أن يكونا عدّاء ماراثون وموظفًا خاملًا؛ والفارق في الكتلة العضلية تحتها والمحرك الذي تشغّله. فالنسبة تجيب «مما يتكون الوزن»، واللياقة تجيب «ماذا يستطيع الجسم» — سؤالان مرتبطان بأداتين مختلفتين. تتبّع النسبة لأهداف التكوين، ومؤشرات الأداء (الوتائر والأحمال والاستشفاء) للمحرك.",
+        ar: "لا — النسبة تكوينٌ لا قدرة. فرجلان عند 15% دهون يمكن أن يكونا عدّاء ماراثون وموظفًا خاملًا؛ والفارق في الكتلة الخالية من الدهون تحتها والمحرك الذي تشغّله. فالنسبة تجيب «مما يتكون الوزن»، واللياقة تجيب «ماذا يستطيع الجسم» — سؤالان مرتبطان بأداتين مختلفتين. تتبّع النسبة لأهداف التكوين، ومؤشرات الأداء (الوتائر والأحمال والاستشفاء) للمحرك.",
       },
     },
     {
@@ -492,7 +492,7 @@ export const BODY_FAT_CALCULATOR_CONTENT: ToolReference = {
       },
       a: {
         en: "Multiply: fat mass = body weight × percentage ÷ 100. At 80 kg and 25%, that is 80 × 0.25 = 20 kg of fat and 60 kg of lean mass — the same arithmetic this calculator shows beside your result. The gram-level view is what makes percentage goals actionable: dropping from 25% to 20% at 80 kg is not \u201closing 5% of anything\u201d — keeping lean mass steady means reaching about 76.2 kg, i.e. losing roughly 3.8 kg of actual fat while the percentage does the rest of the arithmetic. Weigh the number in kilograms before setting any target.",
-        ar: "اضرب: كتلة الدهون = وزن الجسم × النسبة ÷ 100. فعند 80 كيلوغرامًا و25%، تكون 80 × 0.25 = 20 كيلوغرامًا من الدهون و60 كيلوغرامًا من الكتلة العضلية — الحساب نفسه الذي تعرضه هذه الحاسبة بجوار نتيجتك. والمنظور بالكيلوغرامات هو ما يجعل أهداف النسبة قابلة للتنفيذ: الهبوط من 25% إلى 20% عند وزن 80 ليس «خسارة 5% من أي شيء» — فثبات الكتلة العضلية يعني الوصول إلى نحو 76.2 كجم، أي خسارة قرابة 3.8 كجم من الدهون الفعلية بينما تُكمل النسبة بقية الحساب. زِن الرقم بالكيلوغرامات قبل وضع أي هدف.",
+        ar: "اضرب: كتلة الدهون = وزن الجسم × النسبة ÷ 100. فعند 80 كيلوغرامًا و25%، تكون 80 × 0.25 = 20 كيلوغرامًا من الدهون و60 كيلوغرامًا من الكتلة الخالية من الدهون — الحساب نفسه الذي تعرضه هذه الحاسبة بجوار نتيجتك. والمنظور بالكيلوغرامات هو ما يجعل أهداف النسبة قابلة للتنفيذ: الهبوط من 25% إلى 20% عند وزن 80 ليس «خسارة 5% من أي شيء» — فثبات الكتلة الخالية من الدهون يعني الوصول إلى نحو 76.2 كجم، أي خسارة قرابة 3.8 كجم من الدهون الفعلية بينما تُكمل النسبة بقية الحساب. زِن الرقم بالكيلوغرامات قبل وضع أي هدف.",
       },
     },
   ],

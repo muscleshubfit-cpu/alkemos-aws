@@ -250,17 +250,17 @@ export default function DataCreditsPage() {
           <ul className="mt-3 space-y-1.5 text-sm">
             <li>
               <Link href="/foods/methodology" className="text-[var(--muted-foreground)] underline underline-offset-4 hover:opacity-80">
-                Food database methodology — the curated library's own sources and conventions
+                Food database methodology: the curated library's own sources and conventions
               </Link>
             </li>
             <li>
               <Link href="/foods" className="text-[var(--muted-foreground)] underline underline-offset-4 hover:opacity-80">
-                Food database — browse the curated library
+                Food database: browse the curated library
               </Link>
             </li>
             <li>
               <Link href="/memberships" className="text-[var(--muted-foreground)] underline underline-offset-4 hover:opacity-80">
-                Memberships — tier limits and features
+                Memberships: tier limits and features
               </Link>
             </li>
           </ul>

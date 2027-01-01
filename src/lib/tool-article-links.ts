@@ -93,7 +93,7 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Calorie-cycling fat loss diet plan",
     anchorAr: "تدوير السعرات الحرارية: خطة خسارة الدهون",
     blurbEn:
-      "Rotate your daily target across the week — higher on training days, lower on rest days.",
+      "Rotate your daily target across the week: higher on training days, lower on rest days.",
     blurbAr:
       "وزّع هدفك اليومي على الأسبوع: أعلى في أيام التدريب وأقل في أيام الراحة.",
   },
@@ -106,9 +106,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "How many calories to gain muscle and lose fat?",
     anchorAr: "حساب سعراتك لخسارة الوزن أو التضخيم",
     blurbEn:
-      "Reading your BMI against what your weight is made of — the recomposition answer.",
+      "Reading your BMI against what your weight is made of: the recomposition answer.",
     blurbAr:
-      "اقرأ مؤشرك على ضوء مكوّنات وزنك — إجابة إعادة التشكيل.",
+      "اقرأ مؤشرك على ضوء مكوّنات وزنك: إجابة إعادة التشكيل.",
   },
   {
     toolSlug: "bmi-calculator",
@@ -141,9 +141,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "How to track macros without a food scale",
     anchorAr: "تتبع الماكروز بدون ميزان طعام",
     blurbEn:
-      "Visual estimation that keeps your split honest — palm, fist, thumb portions.",
+      "Visual estimation that keeps your split honest: palm, fist, thumb portions.",
     blurbAr:
-      "التقدير البصري الذي يحفظ عدلك صادقًا — الكف والقبضة والإبهام.",
+      "التقدير البصري الذي يحفظ توزيعك صادقًا: الكف والقبضة والإبهام.",
   },
   {
     toolSlug: "macro-calculator",
@@ -152,9 +152,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Periodize nutrition for recomposition",
     anchorAr: "تدوير التغذية لإعادة تشكيل الجسم",
     blurbEn:
-      "Match your macro targets to training blocks — cutting, maintenance, building.",
+      "Match your macro targets to training blocks: cutting, maintenance, building.",
     blurbAr:
-      "طابق أهداف الماكرو مع كتل التدريب — تنشيف وتثبيت وبناء.",
+      "طابق أهداف الماكرو مع كتل التدريب: تنشيف وتثبيت وبناء.",
   },
 
   // ——————— body-fat-calculator ———————
@@ -165,7 +165,7 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Science-backed strategies to lose belly fat in 8 weeks",
     anchorAr: "حرق دهون البطن في 8 أسابيع",
     blurbEn:
-      "What a measured fat-loss rate looks like week by week — and what your percentage should do.",
+      "What a measured fat-loss rate looks like week by week, and what your percentage should do.",
     blurbAr:
       "كيف تبدو وتيرة فقد الدهون المقيسة أسبوعًا بأسبوع وماذا يحدث لنسبتك.",
   },
@@ -189,7 +189,7 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Hydration tracking during workouts",
     anchorAr: "كم كمية الماء التي يحتاجها الرياضي يوميًا؟",
     blurbEn:
-      "How much you actually sweat per training hour — and how to replace it.",
+      "How much you actually sweat per training hour, and how to replace it.",
     blurbAr:
       "كم تفقد فعلًا من السوائل في ساعة التدريب وكيف تعوّضها.",
   },
@@ -200,9 +200,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Sauna for muscle recovery",
     anchorAr: "الساونا لاستشفاء العضلات",
     blurbEn:
-      "Heat sessions raise your fluid needs — time them and drink for them.",
+      "Heat sessions raise your fluid needs: time them and drink for them.",
     blurbAr:
-      "جلسات الحرارة ترفع احتياجك من السوائل — نوّقها واشرب لأجلها.",
+      "جلسات الحرارة ترفع احتياجك من السوائل: وقّتها واشرب وفقًا لها.",
   },
 
   // ——————— /meal-planner ———————
@@ -213,9 +213,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Macro-tracking meal prep for fat loss",
     anchorAr: "إعداد نظام غذائي لحرق الدهون مع حساب الماكرو",
     blurbEn:
-      "A full week of meals built around a fixed macro split — the 1800-calorie template.",
+      "A full week of meals built around a fixed macro split: the 1800-calorie template.",
     blurbAr:
-      "أسبوع كامل من الوجبات مبني على عدّ ثابت للماكرو — قالب السعرات المحدد.",
+      "أسبوع كامل من الوجبات مبني على عدّ ثابت للماكرو: قالب السعرات المحدد.",
   },
   {
     toolSlug: "/meal-planner",
@@ -224,9 +224,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Post-workout recovery meal plan: 7 recipes",
     anchorAr: "خطة وجبات الاستشفاء بعد التمرين",
     blurbEn:
-      "What to plan around the training window — 7 easy recipes for muscle repair.",
+      "What to plan around the training window: 7 easy recipes for muscle repair.",
     blurbAr:
-      "ماذا تخطط حول نافذة التدريب — سبع وصفات سهلة لإصلاح العضلة.",
+      "ماذا تخطط حول نافذة التدريب: سبع وصفات سهلة لإصلاح العضلة.",
   },
 
   // ——————— /ai-meal-planner ———————
@@ -237,9 +237,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Quick healthy meal ideas for busy people",
     anchorAr: "أفكار وجبات صحية سريعة عالية البروتين",
     blurbEn:
-      "The ideas the planner turns into a full day — fast, high-protein, no cooking marathon.",
+      "The ideas the planner turns into a full day: fast, high-protein, no cooking marathon.",
     blurbAr:
-      "الأفكار التي يحوّلها المخطط إلى يوم كامل — سريعة وعالية البروتين بلا مطباخ طويل.",
+      "الأفكار التي يحوّلها المخطط إلى يوم كامل: سريعة وعالية البروتين بلا جلسة طبخ طويلة.",
   },
   {
     toolSlug: "/ai-meal-planner",
@@ -248,9 +248,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "Home training food plan",
     anchorAr: "تصميم نظام غذائي يناسب نمط حياتك",
     blurbEn:
-      "Eating around home sessions — and designing a diet your real schedule keeps.",
+      "Eating around home sessions, and designing a diet your real schedule keeps.",
     blurbAr:
-      "التغذية حول جلسات المنزل — وتصميم نظام يستمر مع جدولك الحقيقي.",
+      "التغذية حول جلسات المنزل وتصميم نظام يستمر مع جدولك الحقيقي.",
   },
 
   // ——————— /ai-workout-planner ———————
@@ -261,9 +261,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "12-week progressive overload program",
     anchorAr: "برنامج الحمل التدريجي 12 أسبوعًا للمتوسطين",
     blurbEn:
-      "The intermediate template the generator's splits are built from — day by day.",
+      "The intermediate template the generator's splits are built from, day by day.",
     blurbAr:
-      "القالب الذي تُبنى عليه انقسامات المولد للمتوسطين — يومًا بيوم.",
+      "القالب الذي تُبنى عليه انقسامات المولد للمتوسطين يومًا بيوم.",
   },
   {
     toolSlug: "/ai-workout-planner",
@@ -272,9 +272,9 @@ export const TOOL_ARTICLE_PAIRS: ToolArticlePair[] = [
     anchorEn: "4-day split for muscle building and fat loss",
     anchorAr: "التقسيم الرباعي: بناء العضلات وحرق الدهون معًا",
     blurbEn:
-      "Two ready 4-day templates — the classic hypertrophy/fat-loss compromise.",
+      "Two ready 4-day templates: the classic hypertrophy/fat-loss compromise.",
     blurbAr:
-      "قالبان جاهزان بأربعة أيام — الحل الوسط بين التضخيم والتنشيف.",
+      "قالبان جاهزان بأربعة أيام: الحل الوسط بين التضخيم والتنشيف.",
   },
   {
     toolSlug: "/ai-workout-planner",

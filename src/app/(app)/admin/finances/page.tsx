@@ -279,7 +279,7 @@ export default function AdminFinancesPage() {
         {/* Monthly revenue trend */}
         <div className="rounded-2xl border border-[#f2f2f7] bg-white p-4">
           <p className="mb-3 text-sm font-medium text-[#6e6e73]">
-            {isAr ? "الإيرادات المعتمدة — آخر 6 شهور" : "Approved revenue — last 6 months"}
+            {isAr ? "الإيرادات المعتمدة — آخر 6 أشهر" : "Approved revenue — last 6 months"}
           </p>
           <div dir="ltr" className="h-56">
             <ResponsiveContainer width="100%" height="100%">

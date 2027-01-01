@@ -89,7 +89,7 @@ export function NewsletterForm({ variant = "footer" }: { variant?: "footer" | "h
         <CheckCircle2 className="h-5 w-5 shrink-0 text-[#34c759]" />
         <div>
           <p className={`font-medium text-[var(--text)] ${variant === "home" ? "text-base" : "text-sm"}`}>
-            {isAr ? "تم الاشتراك بنجاح!" : "You're subscribed!"}
+            {isAr ? "تم الاشتراك بنجاح" : "You're subscribed!"}
           </p>
           <p className="mt-0.5 text-xs font-normal text-[var(--muted-foreground)]">
             {isAr

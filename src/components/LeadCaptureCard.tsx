@@ -114,7 +114,7 @@ export function LeadCaptureCard({ toolSlug, resultSummary, resultJson }: Props) 
           <CheckCircle2 className="h-6 w-6 text-[var(--bg)]" />
         </div>
         <p className="mt-4 text-base font-medium text-[var(--text)]">
-          {isAr ? "تم الإرسال!" : "Sent!"}
+          {isAr ? "تم الإرسال" : "Sent!"}
         </p>
         <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)]">
           {isAr

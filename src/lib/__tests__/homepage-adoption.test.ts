@@ -295,8 +295,11 @@ describe("HOME-PLATFORM-284 — the platform homepage canaries", () => {
     expect(src).toContain("AI Meal Planner");
     // THE AI MEAL PLANNER PROMISE (the owner's wording): a STRUCTURED
     // full-day plan with portions/grams — NOT merely meal suggestions.
-    expect(src).toContain("وليست مجرد اقتراحات وجبات");
-    expect(src).toContain("not just meal suggestions");
+    // SITE-PAGES-REWRITING-PLAN (2027-01-01): the contrast reveal «not just
+    // meal suggestions» was removed per the copywriting skill's AI-tell
+    // rule; the promise pins below still carry the substance.
+    expect(src).toContain("خطة يوم كاملة منظمة: كل وجبة");
+    expect(src).toContain("A structured full-day plan: every meal");
     expect(src).toContain("كمياتها بالغرامات وسعراتها المحسوبة");
     expect(src).toContain("portions in grams, and calculated calories");
     // The generate CTAs (the pinned benefit-first labels, now FILLED

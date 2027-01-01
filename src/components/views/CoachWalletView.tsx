@@ -170,7 +170,7 @@ function WalletPayPalButtons({
             const result = await res.json();
             if (res.ok && result.success) {
               toast.success(
-                isAr ? "تم شحن محفظتك بنجاح! 🎉" : "Wallet topped up successfully! 🎉",
+                isAr ? "تم شحن محفظتك بنجاح 🎉" : "Wallet topped up successfully 🎉",
               );
               onSuccess();
             } else {
@@ -282,7 +282,7 @@ export function CoachWalletView() {
       if (!res.ok) throw new Error(json.message || "error");
       toast.success(
         isAr
-          ? "وصل طلب الشحن — الأدمن هيراجع الإيصال ويشحن رصيدك"
+          ? "وصل طلب الشحن — ستراجع الإدارة الإيصال وتشحن رصيدك"
           : "Top-up request received — the admin will review and credit your wallet",
       );
       setAmount("");
@@ -369,7 +369,7 @@ export function CoachWalletView() {
                   <>
                     {`سعر تفعيل العميل: ${fmt(monthly)}$/شهر`}{" "}
                     <EgpTwin usd={monthly} isAr paren className="text-xs" />
-                    {` — باقة ٣ شهور = ${fmt(quarter)}$`}{" "}
+                    {` — باقة ٣ أشهر = ${fmt(quarter)}$`}{" "}
                     <EgpTwin usd={quarter} isAr paren className="text-xs" />
                     {" (سعر ثابت)، وأي مدة أخرى = "}
                     {`${fmt(monthly)}$ × الشهور.`}
@@ -395,7 +395,7 @@ export function CoachWalletView() {
             </h2>
             <p className="mt-1 text-sm font-normal text-[#6e6e73]">
               {isAr
-                ? "شحن فوري عبر PayPal — أو ادفع انستاباي / فودافون كاش وارفع الإيصال والأدمن يراجع ويشحن رصيدك."
+                ? "شحن فوري عبر PayPal — أو ادفع انستاباي / فودافون كاش وارفع الإيصال وتراجع الإدارة وتشحن رصيدك."
                 : "Instant top-up via PayPal — or pay via InstaPay / Vodafone Cash, upload the receipt, and the admin reviews + credits your wallet."}
             </p>
 
@@ -459,7 +459,7 @@ export function CoachWalletView() {
                 {!payValid ? (
                   <div className="rounded-xl bg-[#f5f5f7] p-4 text-center text-sm text-[#6e6e73]">
                     {isAr
-                      ? `اكتب مبلغ صحيح (${MIN_TOPUP_USD}$ أو أكثر) لتفعيل زر PayPal`
+                      ? `اكتب مبلغًا صحيحًا (${MIN_TOPUP_USD}$ أو أكثر) لتفعيل زر PayPal`
                       : `Enter a valid amount (${MIN_TOPUP_USD} USD or more) to enable the PayPal button`}
                   </div>
                 ) : paypalError ? (
@@ -486,11 +486,11 @@ export function CoachWalletView() {
 
             {/* ── MANUAL RAILS (receipt → admin review) ── */}
             <h3 className="mt-6 text-base font-semibold">
-              {isAr ? "شحن بإيصال — مراجعة الأدمن" : "Receipt top-up — admin review"}
+              {isAr ? "شحن بإيصال — مراجعة الإدارة" : "Receipt top-up — admin review"}
             </h3>
             <p className="mt-1 text-sm font-normal text-[#6e6e73]">
               {isAr
-                ? "ادفع بأي وسيلة من دول بأي مبلغ، ارفع إيصال الدفع، والأدمن يراجع ويشحن رصيدك."
+                ? "ادفع بأي وسيلة من الوسائل أدناه بأي مبلغ، ارفع إيصال الدفع، وتراجع الإدارة وتشحن رصيدك."
                 : "Pay via any rail below with any amount, upload the receipt, and the admin reviews + credits your wallet."}
             </p>
 
@@ -548,7 +548,7 @@ export function CoachWalletView() {
                           {contact.link ? (
                             <>
                               <ExternalLink className="h-3 w-3" />
-                              {isAr ? "افتح لينك الدفع" : "Open payment link"}
+                              {isAr ? "افتح رابط الدفع" : "Open payment link"}
                             </>
                           ) : (
                             <>
@@ -572,7 +572,7 @@ export function CoachWalletView() {
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="text-sm font-medium">
-                  {isAr ? "المبلغ اللي دفعته (دولار USD)" : "Amount you paid (USD)"}
+                  {isAr ? "المبلغ الذي دفعته (دولار USD)" : "Amount you paid (USD)"}
                 </label>
                 <input
                   type="number"
@@ -652,7 +652,7 @@ export function CoachWalletView() {
                       <th className="p-3 text-start">{isAr ? "الطريقة" : "Method"}</th>
                       <th className="p-3 text-start">{isAr ? "الحالة" : "Status"}</th>
                       <th className="p-3 text-start">{isAr ? "الإيصال" : "Receipt"}</th>
-                      <th className="p-3 text-start">{isAr ? "ملاحظة الأدمن" : "Admin note"}</th>
+                      <th className="p-3 text-start">{isAr ? "ملاحظة الإدارة" : "Admin note"}</th>
                     </tr>
                   </thead>
                   <tbody>

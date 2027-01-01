@@ -278,7 +278,7 @@ async function processCommission(
     await db.from("notifications").insert({
       user_id: transaction.affiliate_user_id,
       type: "referral_commission",
-      title: "عمولة جديدة! 🎉",
+      title: "عمولة جديدة 🎉",
       body: `ربحت $${commissionAmount} عمولة من ${label}.`,
       link,
       payload: { amount_usd: commissionAmount, source: transaction.transaction_type },
@@ -293,7 +293,7 @@ async function processCommission(
     if (affProfile && (affProfile as { role: string }).role !== "client") {
       await db.from("admin_notifications").insert({
         type: "referral_commission",
-        title: "عمولة جديدة! 🎉",
+        title: "عمولة جديدة 🎉",
         body: `ربحت $${commissionAmount} عمولة من ${label}.`,
         link,
         target_role: "coach",
@@ -491,7 +491,7 @@ export async function reverseCommissionServer(
       user_id: row.affiliate_user_id,
       type: "referral_commission_reversed",
       title: "عمولة تم عكسها ⚠️",
-      body: `تم عكس عمولة بمبلغ $${Number(row.amount).toFixed(2)} (استرجاع/إلغاء الدفع). السبب: ${reason}. لو عندك استفسار تواصل مع الدعم.`,
+      body: `تم عكس عمولة بمبلغ $${Number(row.amount).toFixed(2)} (استرجاع/إلغاء الدفع). السبب: ${reason}. إن كان لديك استفسار فتواصل مع الدعم.`,
       link: "/referral",
       payload: { amount_usd: Number(row.amount), reason },
       read: false,

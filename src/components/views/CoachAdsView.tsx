@@ -75,7 +75,7 @@ export function CoachAdsView() {
       }
       toast.success(
         isAr
-          ? "اشتغل إعلانك — هيظهر في «مدربون مميزون» على الصفحة الرئيسية"
+          ? "تم تشغيل إعلانك — سيظهر في «مدربون مميزون» على الصفحة الرئيسية"
           : "Your ad is live — it appears in the Featured Coaches strip on the homepage",
       );
       await load();
@@ -117,7 +117,7 @@ export function CoachAdsView() {
         </h1>
         <p className="mt-2 text-base font-normal text-[#6e6e73] md:text-lg">
           {isAr
-            ? "اشترك لمدة محددة بسعر ثابت — وإعلانك هيظهر ككارت مميز في «مدربون مميزون» على الصفحة الرئيسية، ويوصل الزائر لصفحتك العامة مباشرة."
+            ? "اشترك لمدة محددة بسعر ثابت — وسيظهر إعلانك كبطاقة مميزة في «مدربون مميزون» على الصفحة الرئيسية، ويوصل الزائر إلى صفحتك العامة مباشرة."
             : "Subscribe for a fixed duration at a fixed price — your featured card appears in the homepage «Featured Coaches» strip and links straight to your public page."}
         </p>
       </div>

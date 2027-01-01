@@ -143,8 +143,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "AI coach",
         labelAr: "مدرب الذكاء الاصطناعي",
-        alkemosValue: "EVO AI — plan generation, meal & exercise swaps, 24/7 chat",
-        alkemosValueAr: "EVO AI — توليد خطط، تبديلات وجبات وتمارين، ومحادثة على مدار الساعة",
+        alkemosValue: "EVO AI: plan generation, meal & exercise swaps, 24/7 chat",
+        alkemosValueAr: "EVO AI: توليد خطط، تبديلات وجبات وتمارين، ومحادثة على مدار الساعة",
         competitorValue: "No AI coach (premium has basic insights)",
         competitorValueAr: "لا مدرب ذكاء اصطناعي (النسخة المدفوعة فيها رؤى أساسية)",
         outcome: "win",
@@ -182,17 +182,17 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "Barcode scanner",
         labelAr: "ماسح الباركود",
-        alkemosValue: "Yes — diary barcode scan (EAN/UPC, custom foods on miss)",
-        alkemosValueAr: "نعم — مسح باركود باليومية (EAN/UPC مع أطعمة مخصصة عند الغياب)",
+        alkemosValue: "Yes: diary barcode scan (EAN/UPC, custom foods on miss)",
+        alkemosValueAr: "نعم: مسح باركود باليومية (EAN/UPC مع أطعمة مخصصة عند عدم العثور على المنتج)",
         competitorValue: "Yes (extensive packaged-food database)",
-        competitorValueAr: "نعم (قاعدة واسعة من الأطعمة المعلّبة)",
+        competitorValueAr: "نعم (قاعدة واسعة من الأطعمة المعبأة)",
         outcome: "tie",
       },
       {
         labelEn: "Personal coaching",
         labelAr: "التدريب الخاص",
-        alkemosValue: "Available — $39.99/mo with a personal coach",
-        alkemosValueAr: "متوفر — $39.99 شهريًا مع مدرب خاص",
+        alkemosValue: "Available: $39.99/mo with a personal coach",
+        alkemosValueAr: "متوفر: $39.99 شهريًا مع مدرب خاص",
         competitorValue: "Not available",
         competitorValueAr: "غير متوفر",
         outcome: "win",
@@ -205,8 +205,8 @@ export const COMPARISONS: Comparison[] = [
         // networks/agency (Acceleration Partners) — honest tie.
         labelEn: "Affiliate program",
         labelAr: "برنامج الأفلييت (الشركاء)",
-        alkemosValue: "Public program — 20% commission on subscriptions",
-        alkemosValueAr: "برنامج علني — عمولة 20% على الاشتراكات",
+        alkemosValue: "Public program: 20% commission on subscriptions",
+        alkemosValueAr: "برنامج علني: عمولة 20% على الاشتراكات",
         competitorValue: "Affiliate program via partner networks",
         competitorValueAr: "برنامج أفلييت عبر شبكات شريكة",
         outcome: "tie",
@@ -233,7 +233,7 @@ export const COMPARISONS: Comparison[] = [
         heading: "Pricing comparison",
         paragraphs: [
           "MyFitnessPal Premium is $19.99/month or $79.99/year, and a Premium+ tier ($24.99/month or $99.99/year) adds its Meal Planner. Alkemos Premium is $14.99/month or $119/year — slightly cheaper monthly, slightly more annually, but with dramatically more features included. Alkemos Pro ($29.99/month) raises the unified AI quota to 8 plan generations/month plus 16 swaps a month (meals or exercises combined) and removes ads; MyFitnessPal has no equivalent tier. Alkemos Coaching ($39.99/month) adds a personal coach; MyFitnessPal offers no personal coaching at any price.",
-          "The free tier comparison is even sharper. Alkemos Free includes the full exercise library, the full food database, all eight free tools, and limited EVO AI access. MyFitnessPal Free is a calorie counter with ads — barcode scanning and its deeper insights are Premium-only. For users who want to evaluate the platform before paying, Alkemos Free is meaningfully more useful.",
+          "The free tier comparison is even sharper. Alkemos Free includes the full exercise library, the full food database, all eight free tools, and limited EVO AI access. MyFitnessPal Free is a calorie counter with ads — barcode scanning and its deeper insights are Premium-only. For users who want to evaluate the platform before paying, Alkemos Free is more useful.",
         ],
       },
     ],
@@ -241,7 +241,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "أين يتفوّق MyFitnessPal",
         paragraphs: [
-          "MyFitnessPal يملك أكبر قاعدة أطعمة على الإنترنت — ملايين المدخلات المُساهمة من المستخدمين، بما في ذلك وجبات المطاعم، الأطعمة المُعلّبة، والعلامات الإقليمية. إذا كان هدفك الأساسي تتبّع السعرات وتتناول الكثير من الأطعمة المُعلّبة، ماسح الباركود في MyFitnessPal (ميزة مدفوعة) وقاعدة الـ14 مليون طعام لا تُضاهى. Alkemos يجمع مكتبة منسّقة بـ8,162+ صنفًا مع كتالوج مفتوح بـ148,042 صفًا خلف البحث الموحد (مع بيانات منتجات حية)، لكنها لا تنافس في حجم القاعدة الخام.",
+          "MyFitnessPal يملك أكبر قاعدة أطعمة على الإنترنت — ملايين المدخلات المُساهمة من المستخدمين، بما في ذلك وجبات المطاعم، الأطعمة المُعبأة، والعلامات الإقليمية. إذا كان هدفك الأساسي تتبّع السعرات وتتناول الكثير من الأطعمة المُعلّبة، ماسح الباركود في MyFitnessPal (ميزة مدفوعة) وقاعدة الـ14 مليون طعام لا تُضاهى. Alkemos يجمع مكتبة منسّقة بـ8,162+ صنفًا مع كتالوج مفتوح بـ148,042 صفًا خلف البحث الموحد (مع بيانات منتجات حية)، لكنها لا تنافس في حجم القاعدة الخام.",
           "لدى MyFitnessPal أيضًا نحو عشرين عامًا من السبق في تجربة الاستخدام على الجوال. التطبيق مصقول، يتزامن مع كل ساعة ذكية (Apple Watch، Garmin، Fitbit)، وله ميزات اجتماعية لا يملكها Alkemos (موجز منشورات الأصدقاء، التحدّيات). إذا كنت تريد متتبّعًا خالصًا يتكامل مع نظام لياقتك الحالي، MyFitnessPal يبقى الخيار الأكثر أمانًا.",
         ],
       },
@@ -257,7 +257,7 @@ export const COMPARISONS: Comparison[] = [
         heading: "مقارنة الأسعار",
         paragraphs: [
           "MyFitnessPal Premium بسعر $19.99/شهر أو $79.99/سنة، وهناك مستوى Premium+ ($24.99/شهر أو $99.99/سنة) يضيف مخطط الوجبات. Alkemos Premium بسعر $14.99/شهر أو $119/سنة — أرخص قليلًا شهريًا، أغلى قليلًا سنويًا، لكن بميزات أكثر بكثير. Alkemos Pro ($29.99/شهر) يرفع الحصة الموحدة إلى 8 توليدات بالذكاء الاصطناعي شهريًا مع 16 تبديلًا شهريًا (وجبات أو تمارين) ويُزيل الإعلانات؛ MyFitnessPal لا يملك مستوى مكافئ. التدريب الأونلاين في Alkemos ($39.99/شهر) يُضيف مدربًا خاصًا؛ MyFitnessPal لا يُقدّم تدريبًا خاصًا بأي سعر.",
-          "مقارنة المستوى المجاني أوضح. Alkemos مجاني يضم مكتبة التمارين الكاملة، قاعدة الأطعمة الكاملة، كل الأدوات الثماني، ووصول محدود لـ EVO. MyFitnessPal مجاني عدّاد سعرات مع إعلانات — ماسح الباركود والرؤى الأعمق ميزات مدفوعة. للمستخدمين الذين يريدون تقييم المنصة قبل الدفع، Alkemos مجاني أكثر فائدة بشكل معنوي.",
+          "مقارنة المستوى المجاني أوضح. Alkemos مجاني يضم مكتبة التمارين الكاملة، قاعدة الأطعمة الكاملة، كل الأدوات الثماني، ووصول محدود لـ EVO. MyFitnessPal مجاني عدّاد سعرات مع إعلانات — ماسح الباركود والرؤى الأعمق ميزات مدفوعة. للمستخدمين الذين يريدون تقييم المنصة قبل الدفع، Alkemos مجاني أكثر فائدة.",
         ],
       },
     ],
@@ -325,8 +325,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "AI coach",
         labelAr: "مدرب الذكاء الاصطناعي",
-        alkemosValue: "EVO AI — plan generation + 24/7 chat + meal & exercise swaps",
-        alkemosValueAr: "EVO AI — توليد خطط + محادثة على مدار الساعة + تبديلات وجبات وتمارين",
+        alkemosValue: "EVO AI: plan generation + 24/7 chat + meal & exercise swaps",
+        alkemosValueAr: "EVO AI: توليد خطط + محادثة على مدار الساعة + تبديلات وجبات وتمارين",
         competitorValue: "AI Coach (workout personalization)",
         competitorValueAr: "مدرب ذكي (تخصيص التمارين)",
         outcome: "tie",
@@ -375,17 +375,17 @@ export const COMPARISONS: Comparison[] = [
         labelAr: "التسعير",
         alkemosValue: "Premium $14.99/mo ($119/yr) · Pro $29.99/mo ($239/yr)",
         alkemosValueAr: "بريميوم $14.99 شهريًا ($119 سنويًا) · برو $29.99 شهريًا ($239 سنويًا)",
-        competitorValue: "Training Coach ~$80/yr (12-mo) — nutrition bundle costs more",
-        competitorValueAr: "مدرب التدريب ~$80 سنويًا (خطة 12 شهرًا) — حزمة التغذية بتكلفة إضافية",
+        competitorValue: "Training Coach ~$80/yr (12-mo); nutrition bundle costs more",
+        competitorValueAr: "مدرب التدريب ~$80 سنويًا (خطة 12 شهرًا)؛ حزمة التغذية بتكلفة إضافية",
         outcome: "tie",
       },
       {
         labelEn: "Personal coaching",
         labelAr: "التدريب الخاص",
-        alkemosValue: "Available — $39.99/mo with a personal coach",
-        alkemosValueAr: "متوفر — $39.99 شهريًا مع مدرب خاص",
-        competitorValue: "AI coaching only — no personal coaches",
-        competitorValueAr: "تدريب ذكي فقط — لا مدربين خاصين",
+        alkemosValue: "Available: $39.99/mo with a personal coach",
+        alkemosValueAr: "متوفر: $39.99 شهريًا مع مدرب خاص",
+        competitorValue: "AI coaching only, no personal coaches",
+        competitorValueAr: "تدريب ذكي فقط، بلا مدربين خاصين",
         outcome: "win",
       },
       {
@@ -412,8 +412,8 @@ export const COMPARISONS: Comparison[] = [
         // application form) — honest tie.
         labelEn: "Affiliate program",
         labelAr: "برنامج الأفلييت (الشركاء)",
-        alkemosValue: "Public program — 20% commission on subscriptions",
-        alkemosValueAr: "برنامج علني — عمولة 20% على الاشتراكات",
+        alkemosValue: "Public program: 20% commission on subscriptions",
+        alkemosValueAr: "برنامج علني: عمولة 20% على الاشتراكات",
         competitorValue: "Affiliate program via affiliate networks",
         competitorValueAr: "برنامج أفلييت عبر شبكات أفلييت",
         outcome: "tie",
@@ -424,7 +424,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "Where Freeletics wins",
         paragraphs: [
-          "Freeletics is the gold standard for bodyweight HIIT. If you have zero equipment, 20 minutes a day, and want to sweat hard, Freeletics's AI Coach generates workouts that are genuinely tough and well-paced. The audio coaching (premium feature) calls out exercises and rep counts so you can keep your phone on the floor — a small UX touch that matters a lot during a burpee set.",
+          "Freeletics is the gold standard for bodyweight HIIT. If you have zero equipment, 20 minutes a day, and want to sweat hard, Freeletics's AI Coach generates workouts that are tough and well-paced. The audio coaching (premium feature) calls out exercises and rep counts so you can keep your phone on the floor — a small UX touch that matters a lot during a burpee set.",
           "Freeletics also has a large, active global community with weekly challenges and leaderboards. For users motivated by social accountability, this is a real feature, not a marketing bullet. Alkemos does not yet have a comparable community surface.",
         ],
       },
@@ -441,14 +441,14 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "أين يتفوّق Freeletics",
         paragraphs: [
-          "Freeletics هو المعيار الذهبي لتمارين HIIT بوزن الجسم. إذا كان لديك صفر معدات، 20 دقيقة يوميًا، وتريد التعرّق بقوة، مدرب Freeletics الذكي يولّد تمارين صعبة فعلًا وإيقاعها جيد. التدريب الصوتي (ميزة مدفوعة) يُنادي على التمارين وعدد التكرارات لتُبقي هاتفك على الأرض — لمسة UX صغيرة تهمّ كثيرًا خلال سلسلة بيربي.",
+          "Freeletics هو المعيار الذهبي لتمارين HIIT بوزن الجسم. إذا كان لديك صفر معدات، 20 دقيقة يوميًا، وتريد التعرّق بقوة، مدرب Freeletics الذكي يولّد تمارين صعبة وإيقاعها جيد. التدريب الصوتي (ميزة مدفوعة) يُنادي على التمارين وعدد التكرارات لتُبقي هاتفك على الأرض — لمسة UX صغيرة تهمّ كثيرًا خلال سلسلة بيربي.",
           "Freeletics أيضًا لديه مجتمع عالمي كبير ونشط مع تحدّيات أسبوعية ولوحات صدارة. للمستخدمين الذين يحفّزهم المساءلة الاجتماعية، هذه ميزة حقيقية وليست نقطة تسويق. Alkemos لا يملك بعد سطح مجتمع مكافئ.",
         ],
       },
       {
         heading: "أين يتفوّق Alkemos",
         paragraphs: [
-          "Alkemos يتفوّق في اتساع المنصة. Freeletics تطبيق بوزن الجسم فقط — إذا أردت يومًا رفع بار، استخدام ماكينة كابل، أو اتباع تقسيم 4 أيام جيم منظّم، Freeletics لا يستطيع مساعدتك. Alkemos يغطّي كل أنواع المعدات: بار، دمبل، كابل، ماكينة، كيتل بيل، مطاط، ووزن الجسم. مكتبة الـ868+ تمرين عبر كل أنواع المعدات لا نظير لها في كتالوج Freeletics المحدود بوزن الجسم.",
+          "Alkemos يتفوّق في اتساع المنصة. Freeletics تطبيق بوزن الجسم فقط — إذا أردت يومًا رفع بار، استخدام ماكينة كابل، أو اتباع تقسيم 4 أيام في النادي الرياضي منظّم، Freeletics لا يستطيع مساعدتك. Alkemos يغطّي كل أنواع المعدات: بار، دمبل، كابل، ماكينة، كيتل بيل، مطاط، ووزن الجسم. مكتبة الـ868+ تمرين عبر كل أنواع المعدات لا نظير لها في كتالوج Freeletics المحدود بوزن الجسم.",
           "التغذية هي الفجوة الكبرى الأخرى. Freeletics يُقدّم مدرب تغذية ذكي بخطط وجبات ووصفات لكن بلا تتبّع للطعام — ستحتاج تطبيقًا منفصلًا (عادة MyFitnessPal) لذلك. Alkemos يُقدّم قاعدة 8,162+ صنف غذائي، وثماني أدوات مجانية (أربع حاسبات، ومتتبع ماء، ومخطط وجبات، ومولدا خطط بالذكاء الاصطناعي)، وتتبّع ماكروز كامل داخل نفس الاشتراك. دفع Freeletics + MyFitnessPal Premium يكلّف أكثر من Alkemos Premium ويمنحك تكاملًا أقل.",
           "صورة التسعير فيها تفاصيل تستحق الانتباه. مدرب تدريب Freeletics حوالي $80/سنة في الخطة السنوية، وحزمة التغذية تكلف إضافيًا. Alkemos Premium بـ$119/سنة ويجمع برامج التدريب وقاعدة 8,162+ صنف غذائي والأدوات المجانية و EVO في اشتراك واحد. لنفس حالة الاستخدام تدريب + تغذية، Alkemos قيمة أفضل.",
         ],
@@ -511,8 +511,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "AI coach",
         labelAr: "مدرب الذكاء الاصطناعي",
-        alkemosValue: "EVO AI — plan generation + 24/7 chat",
-        alkemosValueAr: "EVO AI — توليد خطط + محادثة على مدار الساعة",
+        alkemosValue: "EVO AI: plan generation + 24/7 chat",
+        alkemosValueAr: "EVO AI: توليد خطط + محادثة على مدار الساعة",
         competitorValue: "No AI (static reference)",
         competitorValueAr: "لا ذكاء اصطناعي (مرجع ثابت)",
         outcome: "win",
@@ -547,8 +547,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "Personal coaching",
         labelAr: "التدريب الخاص",
-        alkemosValue: "Available — $39.99/mo with a personal coach",
-        alkemosValueAr: "متوفر — $39.99 شهريًا مع مدرب خاص",
+        alkemosValue: "Available: $39.99/mo with a personal coach",
+        alkemosValueAr: "متوفر: $39.99 شهريًا مع مدرب خاص",
         competitorValue: "Not available",
         competitorValueAr: "غير متوفر",
         outcome: "win",
@@ -588,8 +588,8 @@ export const COMPARISONS: Comparison[] = [
         // program found on exrx.net (verified 2026-09-15).
         labelEn: "Affiliate program",
         labelAr: "برنامج الأفلييت (الشركاء)",
-        alkemosValue: "Public program — 20% commission on subscriptions",
-        alkemosValueAr: "برنامج علني — عمولة 20% على الاشتراكات",
+        alkemosValue: "Public program: 20% commission on subscriptions",
+        alkemosValueAr: "برنامج علني: عمولة 20% على الاشتراكات",
         competitorValue: "Not available",
         competitorValueAr: "غير متوفر",
         outcome: "win",
@@ -600,7 +600,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "Where ExRx.net wins",
         paragraphs: [
-          "ExRx.net is unmatched as a kinesiology reference. Every exercise page documents joint articulations, primary and secondary muscle actions, and the biomechanics behind the movement. For physical therapists, kinesiology students, and strength coaches who need to understand WHY an exercise works (not just HOW to do it), ExRx.net is the gold standard and will remain so for the foreseeable future.",
+          "ExRx.net is unmatched as a kinesiology reference. Every exercise page documents joint articulations, primary and secondary muscle actions, and the biomechanics behind the movement. For physical therapists, kinesiology students, and strength coaches who need to understand why an exercise works as well as how to perform it, ExRx.net is the gold standard and will remain so for the foreseeable future.",
           "ExRx.net is also free and ad-supported. If you only need a reference you can look up exercises on occasionally, paying nothing beats any Alkemos subscription. The 2,200+ exercise count also wins on raw volume — Alkemos cannot match it today.",
         ],
       },
@@ -608,7 +608,7 @@ export const COMPARISONS: Comparison[] = [
         heading: "Where Alkemos wins",
         paragraphs: [
           "Alkemos wins on every axis except raw exercise count and kinesiology depth. The UI is modern, mobile-first, and installable as a PWA — ExRx.net's 1999 design is painful on a phone. Every exercise on Alkemos ships with Arabic translations and RTL layout; ExRx.net is English-only.",
-          "Alkemos is also a complete training platform, not just a reference. The EVO AI coach builds you a personalized plan using exercises from the library, suggests exercise swaps based on your equipment and goals, and answers your training questions 24/7. ExRx.net has workout templates, but they are static — you do the programming yourself. Alkemos also includes a full food database, free calculators, and workout programs that ExRx.net does not offer at all.",
+          "Alkemos is also a complete training platform. The EVO AI coach builds you a personalized plan using exercises from the library, suggests exercise swaps based on your equipment and goals, and answers your training questions 24/7. ExRx.net has workout templates, but they are static — you do the programming yourself. Alkemos also includes a full food database, free calculators, and workout programs that ExRx.net does not offer at all.",
           "For the average trainee (not a coach or PT), Alkemos is the better daily driver. Use ExRx.net as a free reference when you want to dig deeper into the biomechanics of a specific movement; use Alkemos for your actual training, nutrition, and progress tracking.",
         ],
       },
@@ -617,16 +617,16 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "أين يتفوّق ExRx.net",
         paragraphs: [
-          "ExRx.net لا يُضاهى كمرجع لعلم الحركة. كل صفحة تمرين توثّق مفاصل العظام، تأثيرات العضلات الأساسية والثانوية، والبيوميكانيك خلف الحركة. لأخصائيي العلاج الطبيعي، طلاب علم الحركة، ومدربي القوة الذين يحتاجون إلى فهم لماذا يعمل التمرين (وليس فقط كيف يؤدّى)، ExRx.net هو المعيار الذهبي وسيبقى كذلك للمستقبل المنظور.",
+          "ExRx.net لا يُضاهى كمرجع لعلم الحركة. كل صفحة تمرين توثّق مفاصل العظام، تأثيرات العضلات الأساسية والثانوية، والميكانيكا الحيوية خلف الحركة. لأخصائيي العلاج الطبيعي، طلاب علم الحركة، ومدربي القوة الذين يحتاجون إلى فهم لماذا يعمل التمرين (وكيفية أدائه أيضًا)، ExRx.net هو المعيار الذهبي وسيبقى كذلك للمستقبل المنظور.",
           "ExRx.net أيضًا مجاني ومدعوم بالإعلانات. إذا كنت تحتاج فقط مرجعًا تبحث فيه عن التمارين أحيانًا، عدم الدفع يتفوّق على أي اشتراك Alkemos. كما يفوز عدد التمارين 2,200+ بحجم القاعدة الخام — Alkemos لا يضاهيه اليوم.",
         ],
       },
       {
         heading: "أين يتفوّق Alkemos",
         paragraphs: [
-          "Alkemos يتفوّق على كل محور عدا عدد التمارين الصرف وعمق علم الحركة. الواجهة حديثة، mobile-first، وقابلة للتثبيت كـ PWA — تصميم ExRx.net من 1999 مؤلم على الهاتف. كل تمرين في Alkemos يأتي بترجمات عربية وتخطيط RTL؛ ExRx.net إنجليزي فقط.",
-          "Alkemos أيضًا منصة تدريب كاملة، ليس مجرد مرجع. مدرب EVO الذكي يبني لك خطة مخصصة باستخدام تمارين من المكتبة، يقترح تبديلات للتمارين حسب معداتك وأهدافك، ويُجيب على أسئلة تدريبك على مدار الساعة. ExRx.net لديه قوالب تمارين، لكنها ثابتة — أنت تبرمج بنفسك. Alkemos أيضًا يضم قاعدة أطعمة كاملة، حاسبات مجانية، وبرامج تمارين لا يُقدّمها ExRx.net إطلاقًا.",
-          "للمتدرّب العادي (ليس مدربًا أو أخصائي علاج طبيعي)، Alkemos هو الأفضل للاستخدام اليومي. استخدم ExRx.net كمرجع مجاني عندما تريد التعمّق في بيوميكانيك حركة معيّنة؛ استخدم Alkemos لتدريبك الفعلي، تغذيتك، وتتبّع تقدّمك.",
+          "Alkemos يتفوّق على كل محور عدا عدد التمارين الصرف وعمق علم الحركة. الواجهة حديثة، مصممة للجوال أولًا، وقابلة للتثبيت كتطبيق PWA — تصميم ExRx.net من 1999 مؤلم على الهاتف. كل تمرين في Alkemos يأتي بترجمات عربية وتخطيط RTL؛ ExRx.net إنجليزي فقط.",
+          "Alkemos أيضًا منصة تدريب كاملة. مدرب EVO الذكي يبني لك خطة مخصصة باستخدام تمارين من المكتبة، يقترح تبديلات للتمارين حسب معداتك وأهدافك، ويُجيب على أسئلة تدريبك على مدار الساعة. ExRx.net لديه قوالب تمارين، لكنها ثابتة — أنت تبرمج بنفسك. Alkemos أيضًا يضم قاعدة أطعمة كاملة، حاسبات مجانية، وبرامج تمارين لا يُقدّمها ExRx.net إطلاقًا.",
+          "للمتدرّب العادي (ليس مدربًا أو أخصائي علاج طبيعي)، Alkemos هو الأفضل للاستخدام اليومي. استخدم ExRx.net كمرجع مجاني عندما تريد التعمّق في الميكانيكا الحيوية لحركة معيّنة؛ استخدم Alkemos لتدريبك الفعلي، تغذيتك، وتتبّع تقدّمك.",
         ],
       },
     ],
@@ -688,8 +688,8 @@ export const COMPARISONS: Comparison[] = [
         labelAr: "دقّة بيانات التغذية",
         alkemosValue: "8,162+ curated library + 148,042-row open catalog (USDA/CNF/OFF) behind unified search",
         alkemosValueAr: "مكتبة منسّقة 8,162+ وكتالوج مفتوح 148,042 صفًا (USDA/CNF/OFF) خلف البحث الموحد",
-        competitorValue: "Curated NCCDB/USDA database — the accuracy benchmark",
-        competitorValueAr: "قاعدة منسّقة من مصادر NCCDB و USDA — معيار الدقّة",
+        competitorValue: "Curated NCCDB/USDA database: the accuracy benchmark",
+        competitorValueAr: "قاعدة منسّقة من مصادر NCCDB و USDA: معيار الدقّة",
         outcome: "loss",
       },
       {
@@ -712,8 +712,8 @@ export const COMPARISONS: Comparison[] = [
         // scan + nutrition-label OCR on paid tiers (F2-ج/F2-د).
         labelEn: "Daily food logging",
         labelAr: "تسجيل الطعام اليومي",
-        alkemosValue: "Member food diary — barcode scan + AI meal-photo & label scan (paid tiers)",
-        alkemosValueAr: "يوميات عضو كاملة — مسح باركود + مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي (للاشتراكات المدفوعة)",
+        alkemosValue: "Member food diary: barcode scan + AI meal-photo & label scan (paid tiers)",
+        alkemosValueAr: "يوميات عضو كاملة: مسح باركود + مسح صورة الوجبة وملصق التغذية بالذكاء الاصطناعي (للاشتراكات المدفوعة)",
         competitorValue: "Full daily food diary with barcode + photo logging",
         competitorValueAr: "يوميات طعام كاملة بمسح باركود وتسجيل بالصور",
         outcome: "win",
@@ -724,10 +724,10 @@ export const COMPARISONS: Comparison[] = [
         // member custom foods on a miss) — an honest tie now.
         labelEn: "Barcode scanner",
         labelAr: "ماسح الباركود",
-        alkemosValue: "Yes — diary barcode scan (EAN/UPC, custom foods on miss)",
-        alkemosValueAr: "نعم — مسح باركود باليومية (EAN/UPC مع أطعمة مخصصة عند الغياب)",
+        alkemosValue: "Yes: diary barcode scan (EAN/UPC, custom foods on miss)",
+        alkemosValueAr: "نعم: مسح باركود باليومية (EAN/UPC مع أطعمة مخصصة عند عدم العثور على المنتج)",
         competitorValue: "Yes (packaged-food scanning)",
-        competitorValueAr: "نعم (مسح الأطعمة المعلّبة)",
+        competitorValueAr: "نعم (مسح الأطعمة المعبأة)",
         outcome: "tie",
       },
       {
@@ -751,8 +751,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "AI coach",
         labelAr: "مدرب الذكاء الاصطناعي",
-        alkemosValue: "EVO AI — plan generation, meal & exercise swaps, 24/7 chat",
-        alkemosValueAr: "EVO AI — توليد خطط، تبديلات وجبات وتمارين، ومحادثة على مدار الساعة",
+        alkemosValue: "EVO AI: plan generation, meal & exercise swaps, 24/7 chat",
+        alkemosValueAr: "EVO AI: توليد خطط، تبديلات وجبات وتمارين، ومحادثة على مدار الساعة",
         competitorValue: "No AI coach (reports and insights only)",
         competitorValueAr: "لا مدرب ذكاء اصطناعي (تقارير ورؤى فقط)",
         outcome: "win",
@@ -781,8 +781,8 @@ export const COMPARISONS: Comparison[] = [
       {
         labelEn: "Personal coaching",
         labelAr: "التدريب الخاص",
-        alkemosValue: "Available — $39.99/mo with a personal coach",
-        alkemosValueAr: "متوفر — $39.99 شهريًا مع مدرب خاص",
+        alkemosValue: "Available: $39.99/mo with a personal coach",
+        alkemosValueAr: "متوفر: $39.99 شهريًا مع مدرب خاص",
         competitorValue: "Not available",
         competitorValueAr: "غير متوفر",
         outcome: "win",
@@ -814,8 +814,8 @@ export const COMPARISONS: Comparison[] = [
         // program + a direct "Partner With Us" form — honest tie.
         labelEn: "Affiliate program",
         labelAr: "برنامج الأفلييت (الشركاء)",
-        alkemosValue: "Public program — 20% commission on subscriptions",
-        alkemosValueAr: "برنامج علني — عمولة 20% على الاشتراكات",
+        alkemosValue: "Public program: 20% commission on subscriptions",
+        alkemosValueAr: "برنامج علني: عمولة 20% على الاشتراكات",
         competitorValue: "Affiliate program via ShareASale + partner form",
         competitorValueAr: "برنامج أفلييت عبر ShareASale + نموذج شراكة",
         outcome: "tie",
@@ -826,14 +826,14 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "Where Cronometer wins",
         paragraphs: [
-          "Cronometer is the accuracy pick for nutrition logging, and it earns that reputation honestly. Its food database is curated from NCCDB and USDA sources rather than crowdsourced, and every food carries a full micronutrient profile — 80+ vitamins, minerals, and amino acids — so you can see not just your calories and macros but your iron, vitamin D, and omega-3 intake too. If you are managing a deficiency, working with a dietitian, or simply want lab-grade nutrition data, nothing in this comparison matches it.",
-          "The logging workflow also stays deeper on the nutrition side: every diary entry is matched against the full micronutrient set, and the free tier already includes the core tracking experience. Gold at $10.99/month or $59.99/year is cheaper than Alkemos Premium, and adds deeper reports, custom nutrient targets, and blood-test imports. For a pure nutrition tracker, Cronometer is simply the more focused tool.",
+          "Cronometer is the accuracy pick for nutrition logging, and it earns that reputation honestly. Its food database is curated from NCCDB and USDA sources rather than crowdsourced, and every food carries a full micronutrient profile — 80+ vitamins, minerals, and amino acids — so you can see your calories and macros along with your iron, vitamin D, and omega-3 intake. If you are managing a deficiency, working with a dietitian, or simply want lab-grade nutrition data, nothing in this comparison matches it.",
+          "The logging workflow also stays deeper on the nutrition side: every diary entry is matched against the full micronutrient set, and the free tier already includes the core tracking experience. Gold at $10.99/month or $59.99/year is cheaper than Alkemos Premium, and adds deeper reports, custom nutrient targets, and blood-test imports. For a pure nutrition tracker, Cronometer is the more focused tool.",
         ],
       },
       {
         heading: "Where Alkemos wins",
         paragraphs: [
-          "Alkemos wins on everything that happens outside the food diary. Cronometer has no exercise library, no workout programs, and no AI coach — exercise appears only as a calorie-burn entry. Alkemos ships 868+ exercises with step-by-step instructions, ready-made programs for home and gym, and the EVO AI coach that builds personalized nutrition and workout plans, suggests meal and exercise swaps, and answers your questions 24/7. If your goal is a training plan plus a nutrition plan in one place, Alkemos covers both sides of the equation.",
+          "Alkemos wins on everything that happens outside the food diary. Cronometer has no exercise library, workout programs, or AI coach; exercise appears only as a calorie-burn entry. Alkemos ships 868+ exercises with step-by-step instructions, ready-made programs for home and gym, and the EVO AI coach that builds personalized nutrition and workout plans, suggests meal and exercise swaps, and answers your questions 24/7. If your goal is a training plan plus a nutrition plan in one place, Alkemos covers both sides of the equation.",
           "The nutrition side now covers both planning and logging. The free meal planner builds meals from an 8,162+ curated library with live calorie and macro totals per meal and per day; signed-in members get a daily food diary with barcode scanning, and paid tiers add AI meal-photo scanning and nutrition-label OCR. Alkemos is not a micronutrient-depth tracker — Cronometer keeps that crown — but it is a planning platform with real food data and a working diary, and the honest split is spelled out in the table above.",
           "Arabic speakers again have no real choice: Cronometer ships no Arabic interface, while Alkemos is fully bilingual with native RTL — Arabic exercise names, Arabic food names, and an Arabic AI coach. Personal coaching at $39.99/month with a real coach is also something Cronometer does not offer at any price.",
         ],
@@ -841,7 +841,7 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "Pricing comparison",
         paragraphs: [
-          "Cronometer's free tier is genuinely usable — calorie, macro, and micronutrient tracking without paying — and Gold costs $10.99/month or $59.99/year (verified September 2026; some earlier sources still list $8.99/$49.99 from before the price change). Alkemos Free includes the full exercise library, the full food database, all eight free tools, and limited EVO AI access. Alkemos Premium is $14.99/month or $119/year, Pro ($29.99/month) raises the unified AI plan-generation pool, and Coaching ($39.99/month) adds a personal coach.",
+          "Cronometer's free tier is usable — calorie, macro, and micronutrient tracking without paying — and Gold costs $10.99/month or $59.99/year (verified September 2026; some earlier sources still list $8.99/$49.99 from before the price change). Alkemos Free includes the full exercise library, the full food database, all eight free tools, and limited EVO AI access. Alkemos Premium is $14.99/month or $119/year, Pro ($29.99/month) raises the unified AI plan-generation pool, and Coaching ($39.99/month) adds a personal coach.",
           "The value calculation depends on what you are paying for. If you only need nutrition logging, Cronometer Gold is cheaper and deeper. If you need training and nutrition together, the honest comparison is Cronometer Gold plus a separate workout app versus one Alkemos subscription — and that stack usually costs more while integrating less. For bilingual users the arithmetic ends immediately.",
         ],
       },
@@ -850,22 +850,22 @@ export const COMPARISONS: Comparison[] = [
       {
         heading: "أين يتفوّق Cronometer",
         paragraphs: [
-          "Cronometer هو الخيار الأدق لتسجيل التغذية، وسمعته هذه مكتسبة بصدق. قاعدة أطعمته منسّقة من مصادر NCCDB و USDA لا من إسهامات الجمهور، وكل صنف غذائي يحمل ملفًا كاملًا للمغذيات الدقيقة — أكثر من 80 فيتامينًا ومعدنًا وحمضًا أمينيًا — فلا ترى سعراتك وماكروزك فقط بل حديدك وفيتامين د وأوميغا-3 أيضًا. إن كنت تتابع نقصًا غذائيًا أو تعمل مع أخصائي تغذية أو تريد ببساطة بيانات تغذية بجودة المختبر، لا يضاهيه شيء في هذه المقارنة.",
-          "يبقى سير التسجيل أعمق من جهة التغذية: كل مدخل في اليوميات يُطابَق مع مجموعة المغذيات الدقيقة كاملة، والفئة المجانية تشمل تجربة التتبّع الأساسية أصلًا. Gold بسعر $10.99 شهريًا أو $59.99 سنويًا أرخص من Alkemos Premium، ويضيف تقارير أعمق وأهدافًا مخصّصة للمغذيات واستيراد تحاليل الدم. كمتتبّع تغذية خالص، Cronometer أداة أكثر تركيزًا ببساطة.",
+          "Cronometer هو الخيار الأدق لتسجيل التغذية، وسمعته هذه مكتسبة بصدق. قاعدة أطعمته منسّقة من مصادر NCCDB و USDA لا من إسهامات الجمهور، وكل صنف غذائي يحمل ملفًا كاملًا للمغذيات الدقيقة — أكثر من 80 فيتامينًا ومعدنًا وحمضًا أمينيًا — فترى سعراتك وماكروزك إلى جانب حديدك وفيتامين د وأوميغا-3. إن كنت تتابع نقصًا غذائيًا أو تعمل مع أخصائي تغذية أو تريد ببساطة بيانات تغذية بجودة المختبر، لا يضاهيه شيء في هذه المقارنة.",
+          "يبقى سير التسجيل أعمق من جهة التغذية: كل مدخل في اليوميات يُطابَق مع مجموعة المغذيات الدقيقة كاملة، والفئة المجانية تشمل تجربة التتبّع الأساسية أصلًا. Gold بسعر $10.99 شهريًا أو $59.99 سنويًا أرخص من Alkemos Premium، ويضيف تقارير أعمق وأهدافًا مخصّصة للمغذيات واستيراد تحاليل الدم. كمتتبّع تغذية خالص، Cronometer أداة أكثر تركيزًا.",
         ],
       },
       {
         heading: "أين يتفوّق Alkemos",
         paragraphs: [
-          "Alkemos يتفوّق في كل ما يحدث خارج يوميات الطعام. Cronometer بلا مكتبة تمارين ولا برامج تدريب ولا مدرب ذكاء اصطناعي — التمرين يظهر لديه كقياس حرق سعرات فقط. Alkemos يُقدّم 868+ تمرينًا بشرح خطوة بخطوة، برامج جاهزة للمنزل والنادي، ومدرب EVO الذكي الذي يبني خطط تغذية وتمارين مخصّصة، ويقترح تبديلات للوجبات والتمارين، ويُجيب على أسئلتك على مدار الساعة. إذا كان هدفك خطة تدريب وخطة تغذية في مكان واحد، Alkemos يغطّي جانبي المعادلة.",
-          "جانب التغذية الآن يغطّي التخطيط والتسجيل معًا. مخطط الوجبات المجاني يبني وجباتك من مكتبة منسّقة 8,162+ صنفًا بمجاميع سعرات وماكروز حيّة لكل وجبة ولكل يوم؛ والأعضاء المسجّلون يحصلون على يوميات طعام يومية بمسح الباركود، وتضيف الاشتراكات المدفوعة مسح صورة الوجبة بالذكاء الاصطناعي ومسح ملصق التغذية. Alkemos ليس متتبّع مغذيات دقيقة بعمق كرونوميتر (Cronometer) — لكنه منصة تخطيط ببيانات أطعمة حقيقية ويوميات عاملة، والفصل الصادق موضّح بالجدول أعلاه.",
+          "Alkemos يتفوّق في كل ما يحدث خارج يوميات الطعام. Cronometer بلا مكتبة تمارين أو برامج تدريب أو مدرب ذكاء اصطناعي؛ التمرين يظهر لديه كقياس حرق سعرات فقط. Alkemos يُقدّم 868+ تمرينًا بشرح خطوة بخطوة، برامج جاهزة للمنزل والنادي، ومدرب EVO الذكي الذي يبني خطط تغذية وتمارين مخصّصة، ويقترح تبديلات للوجبات والتمارين، ويُجيب على أسئلتك على مدار الساعة. إذا كان هدفك خطة تدريب وخطة تغذية في مكان واحد، Alkemos يغطّي جانبي المعادلة.",
+          "جانب التغذية الآن يغطّي التخطيط والتسجيل معًا. مخطط الوجبات المجاني يبني وجباتك من مكتبة منسّقة 8,162+ صنفًا بمجاميع سعرات وماكروز حيّة لكل وجبة ولكل يوم؛ والأعضاء المسجّلون يحصلون على يوميات طعام يومية بمسح الباركود، وتضيف الاشتراكات المدفوعة مسح صورة الوجبة بالذكاء الاصطناعي ومسح ملصق التغذية. Alkemos ليس متتبّع مغذيات دقيقة بعمق Cronometer — لكنه منصة تخطيط ببيانات أطعمة حقيقية ويوميات عاملة، والفصل الصادق موضّح بالجدول أعلاه.",
           "الناطقون بالعربية مرة أخرى بلا خيار حقيقي: Cronometer لا يُصدر واجهة عربية، بينما Alkemos ثنائي اللغة بالكامل بدعم RTL أصلي — أسماء تمارين بالعربية، أسماء أطعمة بالعربية، ومدرب ذكاء اصطناعي عربي. والتدريب الخاص ($39.99 شهريًا) مع مدرب حقيقي خدمة أيضًا لا يُقدّمها Cronometer بأي سعر.",
         ],
       },
       {
         heading: "مقارنة الأسعار",
         paragraphs: [
-          "الفئة المجانية في Cronometer قابلة للاستخدام فعلًا — تتبّع السعرات والماكروز والمغذيات الدقيقة بلا دفع — و Gold تكلف $10.99 شهريًا أو $59.99 سنويًا (موثّق سبتمبر 2026؛ بعض المصادر الأقدم ما تزال تذكر $8.99/$49.99 قبل تغيير السعر). Alkemos المجاني يشمل مكتبة التمارين الكاملة، قاعدة الأطعمة الكاملة، كل الأدوات الثماني، ووصولًا محدودًا لـ EVO. Alkemos Premium بـ$14.99 شهريًا أو $119 سنويًا، وPro ($29.99 شهريًا) يرفع الحصة الموحدة لتوليد الخطط بالذكاء الاصطناعي، والتدريب الأونلاين ($39.99 شهريًا) يضيف مدربًا خاصًا.",
+          "الفئة المجانية في Cronometer قابلة للاستخدام — تتبّع السعرات والماكروز والمغذيات الدقيقة بلا دفع — و Gold تكلف $10.99 شهريًا أو $59.99 سنويًا (موثّق سبتمبر 2026؛ بعض المصادر الأقدم ما تزال تذكر $8.99/$49.99 قبل تغيير السعر). Alkemos المجاني يشمل مكتبة التمارين الكاملة، قاعدة الأطعمة الكاملة، كل الأدوات الثماني، ووصولًا محدودًا لـ EVO. Alkemos Premium بـ$14.99 شهريًا أو $119 سنويًا، وPro ($29.99 شهريًا) يرفع الحصة الموحدة لتوليد الخطط بالذكاء الاصطناعي، والتدريب الأونلاين ($39.99 شهريًا) يضيف مدربًا خاصًا.",
           "حساب القيمة يعتمد على ما تدفع مقابله. إن احتجت إلى تسجيل تغذية فقط، Cronometer Gold أرخص وأعمق. إن احتجت إلى التدريب والتغذية معًا، فالمقارنة الصادقة هي Cronometer Gold زائد تطبيق تمارين منفصل مقابل اشتراك Alkemos واحد — وهذا المزيج يكلّف أكثر عادةً مع تكامل أقل. وللمستخدم الثنائي اللغة ينتهي الحساب فورًا.",
         ],
       },

@@ -150,8 +150,8 @@ export async function POST(request: NextRequest) {
         error: "already_staff",
         message:
           existing.role === "admin"
-            ? "هذا الإيميل أدمن بالفعل"
-            : "هذا الإيميل مدرب بالفعل",
+            ? "هذا البريد الإلكتروني مسجل لأدمن بالفعل"
+            : "هذا البريد الإلكتروني مسجل لمدرب بالفعل",
       },
       { status: 409 },
     );
@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
       {
         error: registered ? "auth_exists_no_profile" : "invite_failed",
         message: registered
-          ? "هذا الإيميل مسجل في نظام الدخول لكن بدون ملف — احذفه من Supabase Auth ثم أعد الدعوة"
+          ? "هذا البريد الإلكتروني مسجل في نظام الدخول لكن بدون ملف — احذفه من Supabase Auth ثم أعد الدعوة"
           : `فشل إرسال الدعوة: ${inviteErr?.message ?? "سبب غير معروف"}`,
       },
       { status: registered ? 409 : 502 },
@@ -326,7 +326,7 @@ export async function PATCH(request: NextRequest) {
       {
         error: "coach_has_clients",
         count,
-        message: `عليه ${count} عميل — أعد تعيين عملائه أولًا من نفس الصفحة قبل تحويله لعميل`,
+        message: `لديه ${count} عميل — أعد تعيين عملائه أولًا من نفس الصفحة قبل تحويله لعميل`,
       },
       { status: 409 },
     );

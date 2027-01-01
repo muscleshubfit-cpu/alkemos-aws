@@ -308,7 +308,7 @@ export default function AiMealPlannerPage() {
   const quotaChip =
     quota && quota.limit > 0
       ? isAr
-        ? `حصة الدورة: ${quota.remaining} متبقٍ من ${quota.limit}`
+        ? `حصة الدورة: ${quota.remaining} من ${quota.limit} متبقية`
         : `This cycle: ${quota.remaining} of ${quota.limit} left`
       : null;
 
@@ -324,8 +324,8 @@ export default function AiMealPlannerPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "ولّد خطة يوم كاملة بالغرامات والسعرات في ثوانٍ — الحاسبات والمخطط اليدوي مجانيان دائمًا."
-              : "Generate a complete day plan in grams and calories in seconds — the calculators and the manual planner stay free."}
+              ? "ولّد خطة يوم كاملة بالغرامات والسعرات في ثوانٍ. الحاسبات والمخطط اليدوي مجانيان دائمًا."
+              : "Generate a complete day plan in grams and calories in seconds. The calculators and the manual planner stay free."}
           </p>
           <div className="seal-chip mt-4 inline-flex items-center gap-2">
             <Sparkles className="h-3.5 w-3.5 text-[var(--muted-2)]" aria-hidden="true" />
@@ -448,7 +448,7 @@ export default function AiMealPlannerPage() {
             ai-meal-planner.ts. */}
         <section className="mt-10">
           <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-            {isAr ? "مثال لمخرج توليد حقيقي — قبل أن تضغط" : "An example of a real generated day"}
+            {isAr ? "مثال لمخرج توليد حقيقي قبل أن تضغط" : "An example of a real generated day"}
           </h2>
           <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
             {isAr
@@ -618,7 +618,7 @@ export default function AiMealPlannerPage() {
               <div className="mt-6 rounded-2xl border border-[var(--chrome-edge)]/50 bg-[var(--card)] p-5">
                 <h3 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-[var(--text)]">
                   <HardDriveDownload className="h-4 w-4" aria-hidden="true" />
-                  {isAr ? "احفظ خطتك في حساب — مجانًا" : "Save your plan to a free account"}
+                  {isAr ? "احفظ خطتك في حساب مجاني" : "Save your plan to a free account"}
                 </h3>
                 <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
                   {isAr
@@ -670,7 +670,7 @@ export default function AiMealPlannerPage() {
         <section className="mt-10 space-y-6">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-              {isAr ? "ماذا يحسّنه التوليد بالذكاء الاصطناعي؟" : "What does AI generation actually add?"}
+              {isAr ? "ماذا يضيف التوليد بالذكاء الاصطناعي؟" : "What does AI generation add?"}
             </h2>
             <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
@@ -679,13 +679,13 @@ export default function AiMealPlannerPage() {
             </p>
             <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
-                ? "لا تُخصم حصتك إلا عند التوليد الناجح — وكل خطة تُفحص قبل عرضها؛ فإن خرجت عن الشكل تُرفض لا تُعرض."
+                ? "لا تُخصم حصتك إلا عند التوليد الناجح — وكل خطة تُفحص قبل عرضها؛ فإن خرجت عن الشكل تُرفض لا تُعرض. التوليد ميزة للمشتركين (بريميوم وأعلى)."
                 : "Only successful generations are deducted from your quota — every plan is validated before display; a drifted one is rejected, never shown. Generation is a subscriber feature (Premium and above)."}
             </p>
           </div>
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-              {isAr ? "حدود الاستخدام — وبقية المسارات" : "The usage limits — and the rest of the paths"}
+              {isAr ? "حدود الاستخدام وبقية المسارات" : "The usage limits and the rest of the paths"}
             </h2>
             <p className="mt-3 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
@@ -738,7 +738,7 @@ export default function AiMealPlannerPage() {
             swaps: subscription-gated unified monthly quota). */}
         <section className="mt-10">
           <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
-            {isAr ? "أربعة مسارات للتخطيط — أيها يناسبك؟" : "Four ways to plan — which fits you?"}
+            {isAr ? "أربعة مسارات للتخطيط: أيها يناسبك؟" : "Four ways to plan: which fits you?"}
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
@@ -757,8 +757,8 @@ export default function AiMealPlannerPage() {
               {
                 titleAr: "24 خطة جاهزة",
                 titleEn: "24 ready-made plans",
-                descAr: "تصفح فوري بالغرامات لكل مستويات السعرات والأنظمة الأربعة — بلا توليد ولا انتظار.",
-                descEn: "Instant browsing in grams across every calorie level and all four systems — no generation, no waiting.",
+                descAr: "تصفح فوري بالغرامات لكل مستويات السعرات والأنظمة الأربعة.",
+                descEn: "Instant browsing in grams across every calorie level and all four systems.",
               },
               {
                 titleAr: "EVO للتكييف المستمر",

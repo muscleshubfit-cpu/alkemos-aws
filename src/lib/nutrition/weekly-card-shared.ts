@@ -207,7 +207,7 @@ export const WEEKLY_CARD_LABELS = {
   calibratingBodyAr:
     "أكمل التسجيل ليوم حساب توصياتك الأسبوعية بدقة",
   calibratingBodyEn:
-    "Keep logging to unlock your weekly recommendation",
+    "Keep logging to get your weekly recommendation",
   foodDaysAr: "أيام طعام مسجّلة",
   foodDaysEn: "Logged food days",
   weighInDaysAr: "أيام وزن",

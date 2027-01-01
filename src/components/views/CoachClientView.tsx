@@ -266,7 +266,7 @@ export function CoachClientView({ clientId }: { clientId: string }) {
  ? "توليد الخطط مغلق — هذا عضو متابعة موقع: اشتراك التدريب الأونلاين يُفعَّل من لوحة الإدارة وهو الذي يفتح التوليد هنا."
  : "Plan generation is locked — this is a site follow-up member: the coaching subscription is activated from the admin console and that unlocks generation here."
  : isAr
- ? "توليد الخطط مغلق حتى تفعّل اشتراك العميل — من تبويب الاشتراك (شهر 6$ — 3 شهور 16$ تُخصم من محفظتك)."
+ ? "توليد الخطط مغلق حتى تفعّل اشتراك العميل — من تبويب الاشتراك (شهر 6$ — 3 أشهر 16$ تُخصم من محفظتك)."
  : "Plan generation is locked until you activate this client's subscription — from the Subscription tab (1 month $6 — 3 months $16 debited from your wallet).";
 
  // T-4PILLAR-COMPLETE (2026-08-28): plan jobs are queued on GitHub Actions
@@ -689,7 +689,7 @@ export function CoachClientView({ clientId }: { clientId: string }) {
  setPlanNotes("");
  const data = await listPlans(clientId);
  setPlans(data);
- toast.success(isAr ? `تم تنسيق الخطة وإضافتها! (${source})` : `Plan normalized and added! (${source})`);
+ toast.success(isAr ? `تم تنسيق الخطة وإضافتها (${source})` : `Plan normalized and added (${source})`);
  } catch (e) {
  toast.error((e instanceof Error ? e.message : "") || (isAr ? "فشل التنسيق" : "Normalization failed"));
  } finally {
@@ -843,7 +843,7 @@ export function CoachClientView({ clientId }: { clientId: string }) {
  await activatePlan(planId, clientId);
  const refreshed = await listAllClientPlans(clientId);
  setPlans(refreshed);
- toast.success(isAr ? "تمت الموافقة على الخطة وإرسالها للعميل!" : "Plan approved and sent to the client!");
+ toast.success(isAr ? "تمت الموافقة على الخطة وإرسالها للعميل" : "Plan approved and sent to the client");
  } catch (e) {
  toast.error((e instanceof Error ? e.message : "") || t("common.error"));
  } finally {
@@ -1078,7 +1078,7 @@ export function CoachClientView({ clientId }: { clientId: string }) {
  <EgpPriceText
  text={
  lang === "ar"
- ? "حصّل من العميل خارج الموقع (كاش / فودافون كاش / انستاباي) ثم فعّل اشتراكه من هنا — سيخصم التفعيل رسوم العميل من محفظتك (شهر 6$ — 3 شهور 16$؛ اشحنها من صفحة محفظتي)، وسيصل العميل إشعار فورًا."
+ ? "حصّل من العميل خارج الموقع (كاش / فودافون كاش / انستاباي) ثم فعّل اشتراكه من هنا — سيخصم التفعيل رسوم العميل من محفظتك (شهر 6$ — 3 أشهر 16$؛ اشحنها من صفحة محفظتي)، وسيصل العميل إشعار فورًا."
  : "Collect from the client outside the site (cash / Vodafone Cash / InstaPay), then activate here — activation debits the per-client fee from your wallet (1 month $6 — 3 months $16; top up from My Wallet), and the client is notified instantly."
  }
  isAr={isAr}
@@ -1302,7 +1302,7 @@ export function CoachClientView({ clientId }: { clientId: string }) {
  </Button>
  </div>
  <p className="mt-2 text-[11px] text-muted-foreground">
- <strong>تنسيق وترتيب تلقائي:</strong> لو عندك خطة مكتوبة (من PDF أو وورد)، الصقها في حقل الملاحظات واضغط الزر — هتتحوّل لجدول منظّم قابل للتعديل، والعميل هيقدر يبدّل الوجبات.
+ <strong>تنسيق وترتيب تلقائي:</strong> إذا كانت لديك خطة مكتوبة (من PDF أو وورد)، الصقها في حقل الملاحظات واضغط الزر — ستتحول إلى جدول منظم قابل للتعديل، وسيتمكن العميل من تبديل الوجبات.
  </p>
  </Card>
 
@@ -1737,7 +1737,7 @@ function QuestionnaireCard({
  const row = await upsertQuestionnaire(clientId, type, form, data?.status || "draft");
  onChanged(row);
  setEditMode(false);
- toast.success(isAr ? "تم حفظ التعديلات!" : "Changes saved!");
+ toast.success(isAr ? "تم حفظ التعديلات" : "Changes saved!");
  } catch (e) {
  toast.error((e instanceof Error ? e.message : "") || (isAr ? "فشل الحفظ" : "Saving failed"));
  } finally {
@@ -2080,7 +2080,7 @@ function PlanViewerModal({
  // copy so the UI updates without modifying the source object.
  const updated = { ...plan, title, notes, content };
  Object.assign(plan, updated);
- toast.success(isAr ? "تم حفظ التعديلات بنجاح!" : "Changes saved successfully!");
+ toast.success(isAr ? "تم حفظ التعديلات بنجاح" : "Changes saved successfully");
  setEditMode(false);
  } catch (e) {
  toast.error((e instanceof Error ? e.message : "") || (isAr ? "فشل الحفظ" : "Saving failed"));
@@ -2308,7 +2308,7 @@ function PlanViewerModal({
  toast.success(
   result?.materialized
   ? isAr ? "تم إعادة توليد الوجبة وحفظها في الخطة تلقائيًا ✅" : "Meal regenerated and auto-saved ✅"
-  : isAr ? "تم إعادة توليد الوجبة! — اضغط «حفظ» لتثبيتها" : "Meal regenerated! — press Save to apply",
+  : isAr ? "تم إعادة توليد الوجبة — اضغط «حفظ» لتثبيتها" : "Meal regenerated — press Save to apply",
  );
  } catch (e) {
  toast.error((e instanceof Error ? e.message : "") || (isAr ? "فشل إعادة التوليد" : "Regeneration failed"));
@@ -4141,7 +4141,7 @@ function CoachAIPlanGenerator({
  </div>
  <p className="mt-1.5 text-[11px] text-muted-foreground">
  {isAr
- ? "نوع الدايت يحدد توزيع الماكروز (الكيتو = كربوهيدرات منخفضة جدًا) ويوجّه اختيار الأصناف. اختيارك يُحفظ ويُمرَّر إلى عملية التوليد فعليًا."
+ ? "نوع النظام الغذائي يحدد توزيع الماكروز (الكيتو = كربوهيدرات منخفضة جدًا) ويوجّه اختيار الأصناف. اختيارك يُحفظ ويُمرَّر إلى عملية التوليد فعليًا."
  : "The diet type drives the macro split (keto = very low carb) and food selection. Your pick is saved and passed into the generation job."}
  </p>
  </div>
@@ -4279,7 +4279,7 @@ function CoachAIPlanGenerator({
  </div>
  </div>
  <div>
- <Label className="text-xs text-muted-foreground">ملاحظات إضافية للـ AI</Label>
+ <Label className="text-xs text-muted-foreground">ملاحظات إضافية للذكاء الاصطناعي</Label>
  <Textarea
  value={notes}
  onChange={(e) => setNotes(e.target.value)}

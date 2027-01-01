@@ -42,7 +42,7 @@ export const DATA_CREDITS_META = {
   introEn:
     "Food search on Alkemos reads two layers: a hand-curated private library that Alkemos owns and maintains, and an open catalog compiled from public, openly-licensed databases. Open licenses carry obligations and courtesies — this page credits every source by name, states its license, and explains exactly how each one is used. Nothing on this page is decoration: it is the public record of where your food numbers come from.",
   introAr:
-    "بحث الأطعمة في Alkemos يقرأ طبقتين: مكتبة منسّقة خاصة يملكها Alkemos ويصونها، وكتالوج مفتوح مجمَّع من قواعد بيانات عامة بتراخيص مفتوحة. التراخيص المفتوحة تحمل التزامات وفضائل — هذه الصفحة تُسند كل مصدر باسمه، وتذكر رخصته، وتشرح كيف يُستخدم بالضبط. لا شيء في هذه الصفحة زينة: إنها السجل العام لمصدر أرقام أطعمتك.",
+    "بحث الأطعمة في Alkemos يقرأ طبقتين: مكتبة منسّقة خاصة يملكها Alkemos ويصونها، وكتالوج مفتوح مجمَّع من قواعد بيانات عامة بتراخيص مفتوحة. التراخيص المفتوحة تحمل التزامات وآدابًا يُستحسن مراعاتها — هذه الصفحة تُسند كل مصدر باسمه، وتذكر رخصته، وتشرح كيف يُستخدم بالضبط. لا شيء في هذه الصفحة زينة: إنها السجل العام لمصدر أرقام أطعمتك.",
 } as const;
 
 /** The unified attribution statement — LICENSES-DATA.md §4 verbatim. */
@@ -68,7 +68,7 @@ export const DATA_CREDIT_SOURCES: readonly DataCreditSource[] = [
     licenseEn: "CC0 1.0 / public domain (US works)",
     licenseAr: "رخصة النطاق العام (CC0 1.0) لأعمال أمريكية",
     useEn: "Foundation and survey datasets in the open catalog — staple foods, branded foods, and nutrient references.",
-    useAr: "مجموعات البيانات الأساسية والمسحية بالكتالوج المفتوح — الأطعمة الأساسية والأطعمة المعلّفة ومراجع المغذيات.",
+    useAr: "مجموعات البيانات الأساسية والمسحية بالكتالوج المفتوح — الأطعمة الأساسية والأطعمة ذات العلامات التجارية ومراجع المغذيات.",
     attributionEn: "Data from USDA FoodData Central",
     attributionAr: "بيانات من مركز الغذاء بوزارة الزراعة الأمريكية (USDA FoodData Central)",
   },
@@ -82,7 +82,7 @@ export const DATA_CREDIT_SOURCES: readonly DataCreditSource[] = [
     attributionEn:
       "Contains information licensed under the Open Government Licence – Canada.",
     attributionAr:
-      "يحتوي معلومات مرخّصة برخصة الحكومة المفتوحة – كندا.",
+      "يحتوي على معلومات مرخّصة برخصة الحكومة المفتوحة – كندا.",
   },
   {
     nameEn: "Open Food Facts",
@@ -90,7 +90,7 @@ export const DATA_CREDIT_SOURCES: readonly DataCreditSource[] = [
     licenseEn: "ODbL-1.0",
     licenseAr: "رخصة قواعد البيانات المفتوحة (ODbL-1.0)",
     useEn: "Packaged-product rows in the open catalog, plus a live lookup for packaged products during search and barcode scans.",
-    useAr: "صفوف المنتجات المعلّفة بالكتالوج المفتوح، مع استعلام حي للمنتجات المعلّفة أثناء البحث ومسح الباركود.",
+    useAr: "صفوف المنتجات المعبأة بالكتالوج المفتوح، مع استعلام حي للمنتجات المعبأة أثناء البحث ومسح الباركود.",
     attributionEn: "Data from Open Food Facts — https://world.openfoodfacts.org (ODbL)",
     attributionAr: "بيانات من منصة المنتجات الغذائية المفتوحة (Open Food Facts) — https://world.openfoodfacts.org (ODbL)",
   },
@@ -101,8 +101,8 @@ export const DATA_CREDIT_SOURCES: readonly DataCreditSource[] = [
     licenseAr: "حسب كل حزمة: رخصة قواعد البيانات المفتوحة (ODbL-1.0) أو النطاق العام (CC0)",
     useEn: "Region-tuned rows: the Egyptian/Arab pack is authored by the Alkemos team (303 foods, two batches) from documented sources and released CC0 — see the note below.",
     useAr: "صفوف مضبوطة إقليميًا: حزمة الأطعمة المصرية/العربية ألّفها فريق Alkemos (303 أصناف على دفعتين) من مصادر موثقة وأُصدرت برخصة النطاق العام (CC0) — انظر الملاحظة أدناه.",
-    attributionEn: "Per pack — see each pack's own attribution.",
-    attributionAr: "حسب كل حزمة — لكل حزمة إسنادها الخاص.",
+    attributionEn: "Per pack: see each pack's own attribution.",
+    attributionAr: "حسب كل حزمة: لكل حزمة إسنادها الخاص.",
   },
 ];
 
@@ -116,8 +116,8 @@ export const DATA_CREDITS_SECTIONS = [
       "The two layers never mix in storage. The open catalog lives in its own table with its own license scope, and the private library stays platform property — search results merge them only at the query level, so every row you see still knows where it came from.",
     ],
     paragraphsAr: [
-      "الطبقة الأولى هي مكتبة Alkemos المنسّقة: 8,162 صنفًا منتقى يدويًا وثنائي اللغة، تملكه المنصة وتصونه — وهي تسبق أي تعارض في نتائج البحث. والطبقة الثانية هي الكتالوج المفتوح: 148,042 صفًا مجمّعة من قواعد البيانات العامة المرخّصة بانفتاح والمُسندة في هذه الصفحة، مخزنة في جدولها الخاص، وتُعرض دائمًا مع طبقة المصدر ومستوى الدقة اللذين جاءت منهما. ويمكن إضافة بيانات المنتجات الحية أثناء البحث ومسح الباركود.",
-      "الطبقتان لا تختلطان في التخزين أبدًا. الكتالوج المفتوح يعيش في جدوله الخاص بنطاق رخصه، والمكتبة الخاصة تبقى ملكًا للمنصة — دمج النتائج يقع في طبقة الاستعلام وحدها، فكل صف تراه يبقى عارفًا من أين جاء.",
+      "الطبقة الأولى هي مكتبة Alkemos المنسّقة: 8,162 صنفًا منتقى يدويًا وثنائي اللغة، تملكه المنصة وتصونه — وهي تسبق أي تعارض في نتائج البحث. والطبقة الثانية هي الكتالوج المفتوح: 148,042 صفًا مجمّعة من قواعد البيانات العامة المفتوحة الترخيص والمُسندة في هذه الصفحة، مخزنة في جدولها الخاص، وتُعرض دائمًا مع طبقة المصدر ومستوى الدقة اللذين جاءت منهما. ويمكن إضافة بيانات المنتجات الحية أثناء البحث ومسح الباركود.",
+      "الطبقتان لا تختلطان في التخزين أبدًا. الكتالوج المفتوح يعيش في جدوله الخاص بنطاق رخصه، والمكتبة الخاصة تبقى ملكًا للمنصة — دمج النتائج يقع في طبقة الاستعلام وحدها، فكل صف تراه يعرف من أين جاء.",
     ],
   },
   {
@@ -133,8 +133,8 @@ export const DATA_CREDITS_SECTIONS = [
   },
   {
     id: "egypt-pack",
-    headingEn: "The Egyptian/Arab pack — authored here, released CC0",
-    headingAr: "حزمة الأطعمة المصرية/العربية — مؤلَّفة هنا ومُصدرة برخصة النطاق العام (CC0)",
+    headingEn: "The Egyptian/Arab pack: authored here, released CC0",
+    headingAr: "حزمة الأطعمة المصرية/العربية: مؤلَّفة هنا ومُصدرة برخصة النطاق العام (CC0)",
     paragraphsEn: [
       "The 303-food Egyptian/Arab pack (authored in two batches) was authored by the Alkemos team, not copied: composition figures for composed dishes were computed ingredient-by-ingredient from documented sources (the platform's own nutrient reference, USDA equivalents), with live Open Food Facts used only as an independent verification reference on a sample — zero rows copied from it. The pack is dedicated to the public domain under CC0 1.0 by its authors.",
       "For the people who cook and eat these foods every day, that means the numbers on koshari, molokhia, feteer and 300 more carry a documented, citable provenance — in Arabic and English.",
@@ -153,7 +153,7 @@ export const DATA_CREDITS_SECTIONS = [
       "The curated library pages remain the platform's own reference, standardized per 100g with a public methodology page for sources, conventions, and limits. Alkemos never invents a food value: every number comes from one of the layers credited on this page.",
     ],
     paragraphsAr: [
-      "كل صف من الكتالوج في اليومية ومخطط الوجبات والبحث عن الأطعمة يحمل مصدره ومستوى دقة موثقًا — من الطبقة 1 (منسّق) إلى الطبقة 4 (مدخلات الجمهور) — فيستطيع العضو الدقيق أن يرى جودة البيانات خلف أي قرار. وقيم المغذيات الدقيقة تُعرض فقط حيث يحملها المصدر فعلًا؛ المغذي الغائب غائب — ولا صفرًا يوهم بأنه مقيس.",
+      "كل صف من الكتالوج في اليومية ومخطط الوجبات والبحث عن الأطعمة يحمل مصدره ومستوى دقة موثقًا — من الطبقة 1 (منسّق) إلى الطبقة 4 (مدخلات الجمهور) — فيستطيع العضو الدقيق أن يرى جودة البيانات خلف أي قرار. وقيم المغذيات الدقيقة تُعرض فقط حيث يحملها المصدر فعلًا؛ المغذي الغائب غائب — وليس صفرًا يوهم بأنه مقيس.",
       "صفحات المكتبة المنسّقة تبقى مرجع المنصة الخاص، موحّدة على كل 100 جرام مع صفحة منهجية عامة للمصادر والأعراف والحدود. ولا يختلق Alkemos قيمة غذائية أبدًا: كل رقم يأتي من إحدى الطبقتين المُسندتين في هذه الصفحة.",
     ],
   },
@@ -185,14 +185,14 @@ export const DATA_CREDITS_FAQ_AR: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "لماذا تعرض بعض نتائج البحث مستوى دقة؟",
-    a: "صفوف الكتالوج تحمل مستوى دقة موثقًا — 1 منسّق، 2 أساسي/مسحي، 3 مرجعي، 4 جمهور — يعكس طريقة بناء القاعدة الأصلية. وصفوف المكتبة المنسّقة للمنصة تتصدّر السلم وتسبق أي تعارض. المستوى معروض لتقرر بيانات القرار الذي ستسجّله.",
+    a: "صفوف الكتالوج تحمل مستوى دقة موثقًا — 1 منسّق، 2 أساسي/مسحي، 3 مرجعي، 4 جمهور — يعكس طريقة بناء القاعدة الأصلية. وصفوف المكتبة المنسّقة للمنصة تتصدّر السلم وتسبق أي تعارض. المستوى معروض لتحكم على البيانات التي ستسجّلها.",
   },
   {
     q: "هل يضيف Alkemos بيانات أطعمة من عنده؟",
-    a: "نعم — المنصة تؤلف وتصون المكتبة المنسّقة، وألّفت حزمة الأطعمة المصرية/العربية (303 أصناف على دفعتين) من مصادر موثقة وأصدرتها برخصة النطاق العام (CC0). ويمكن للأعضاء أيضًا حفظ أطعمة مخصصة لهم (مثلًا عند مسح باركود لا تعرفه القواعد)؛ تعيش مع حساب العضو ويراها هو والمدرب المسنَد له.",
+    a: "نعم — المنصة تؤلف وتصون المكتبة المنسّقة، وألّفت حزمة الأطعمة المصرية/العربية (303 أصناف على دفعتين) من مصادر موثقة وأصدرتها برخصة النطاق العام (CC0). ويمكن للأعضاء أيضًا حفظ أطعمة مخصصة لهم (مثلًا عند مسح باركود لا تعرفه القواعد)؛ تعيش مع حساب العضو ويراها هو والمدرب المسنَد إليه.",
   },
   {
     q: "أين أقرأ التراخيص بالضبط؟",
-    a: "نص الإسناد وتراخيص كل مصدر في هذه الصفحة. سجل البيانات الداخلي للمنصة (LICENSES-DATA.md بالمستودع) يبقى المرجع الذي ترسم منه هذه الصفحة؛ والمصادر المستقبلية لا تُضاف إلا بعد مراجعة ترخيص كل مصدر على حدة.",
+    a: "نص الإسناد وتراخيص كل مصدر في هذه الصفحة. سجل البيانات الداخلي للمنصة (LICENSES-DATA.md بالمستودع) يبقى المرجع الذي تعتمد عليه هذه الصفحة؛ والمصادر المستقبلية لا تُضاف إلا بعد مراجعة ترخيص كل مصدر على حدة.",
   },
 ];

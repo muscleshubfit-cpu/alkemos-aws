@@ -153,7 +153,7 @@ function progressLine(input: FollowupEmailInput): { ar: string; en: string } {
       };
     }
     return {
-      ar: `وزنك ثابت تقريبًا (${fmtKg(input.latestWeight)} كغ) — تثبيت الوزن مرحلة وليس هدفًا نهائيًا؛ سجّل قياسك الأسبوعي ولنعدّل معًا.`,
+      ar: `وزنك ثابت تقريبًا (${fmtKg(input.latestWeight)} كغ) — هل الحفاظ على الوزن هو هدفك؟ سجّل قياسك الأسبوعي ولنعدّل معًا.`,
       en: `Your weight is roughly stable (${fmtKg(input.latestWeight)}kg) — is maintenance the goal? Log your weekly measurement and we'll adjust together.`,
     };
   }

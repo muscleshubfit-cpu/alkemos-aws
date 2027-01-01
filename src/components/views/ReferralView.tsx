@@ -131,9 +131,9 @@ export function ReferralView() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success(isAr ? "تم تحميل QR Code" : "QR Code downloaded");
+      toast.success(isAr ? "تم تحميل رمز الاستجابة السريعة (QR Code)" : "QR Code downloaded");
     } catch (e) {
-      toast.error(isAr ? "تعذر تحميل QR Code" : "Failed to download QR Code");
+      toast.error(isAr ? "تعذر تحميل رمز الاستجابة السريعة (QR Code)" : "Failed to download QR Code");
     }
   };
 
@@ -166,7 +166,7 @@ export function ReferralView() {
         payoutMethod === "cash_wallet" ? walletNumber : undefined,
         payoutMethod === "bank_transfer" ? bankDetails : undefined,
       );
-      toast.success(isAr ? "تم إرسال طلب الصرف!" : "Payout request submitted!");
+      toast.success(isAr ? "تم إرسال طلب الصرف" : "Payout request submitted");
       setShowPayoutModal(false);
       setPayoutAmount("");
       setWalletNumber("");
@@ -219,7 +219,7 @@ export function ReferralView() {
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-normal text-gray-300">
             {isAr
               ? `قيد فترة الأمان (7 أيام): $${stats?.onHoldBalance.toFixed(2)} — بتتاح للسحب بعد مرور مدة استرداد اشتراك صاحبك`
-              : `On hold (7-day window): $${stats?.onHoldBalance.toFixed(2)} — unlocks after your referral's refund window passes`}
+              : `On hold (7-day window): $${stats?.onHoldBalance.toFixed(2)} — available after your referral's refund window passes`}
           </p>
         )}
         <div className="mt-6 flex flex-wrap gap-4">
@@ -322,12 +322,12 @@ export function ReferralView() {
             {/* eslint-disable-next-line @next/next/no-img-element -- external QR-service URL (qrserver.com); optimization must never touch a scannable QR (AffiliateToolkit/CoachWallet precedent) and next/image would need a remotePatterns entry for a third-party QR API */}
             <img
               src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(referralLink)}`}
-              alt={isAr ? "QR Code لرابط الأفلييت" : "QR Code for affiliate link"}
+              alt={isAr ? "رمز الاستجابة السريعة (QR Code) لرابط الأفلييت" : "QR Code for affiliate link"}
               className="h-32 w-32 shrink-0 rounded-xl bg-white p-2 sm:h-36 sm:w-36"
             />
             <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
               <p className="text-sm font-medium">
-                {isAr ? "امسح أو حمّل QR Code" : "Scan or Download QR Code"}
+                {isAr ? "امسح رمز الاستجابة السريعة (QR Code) أو حمّله" : "Scan or Download QR Code"}
               </p>
               <p className="mt-1 text-xs font-normal text-gray-400">
                 {isAr ? "يحتوي على رابطك الشخصي. يعمل مطبوعًا أو رقميًا." : "Encodes your personal link. Works printed or digital."}
@@ -523,7 +523,7 @@ export function ReferralView() {
                 <span className="mt-1 block text-xs text-[#ff9500]">
                   {isAr
                     ? `مبلغ $${stats?.onHoldBalance.toFixed(2)} قيد فترة الأمان (7 أيام) ولن يتاح للسحب إلا بعد مرورها`
-                    : `$${stats?.onHoldBalance.toFixed(2)} is on hold (7-day window) and unlocks after it passes`}
+                    : `$${stats?.onHoldBalance.toFixed(2)} is on hold (7-day window) and becomes available after it passes`}
                 </span>
               )}
             </>

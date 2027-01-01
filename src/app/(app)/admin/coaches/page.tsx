@@ -127,8 +127,8 @@ export default function CoachesPage() {
       );
       toast.success(
         nextKind === "site"
-          ? isAr ? "اتحول لمدرب موقع — صار يظهر في صفحة تعيين مدربي الموقع" : "Converted to a site coach"
-          : isAr ? "اتحول لمدرب B2B" : "Converted to a B2B coach",
+          ? isAr ? "تم تحويله إلى مدرب موقع — يظهر الآن في صفحة تعيين مدربي الموقع" : "Converted to a site coach"
+          : isAr ? "تم تحويله إلى مدرب B2B" : "Converted to a B2B coach",
       );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : (isAr ? "خطأ" : "Error"));
@@ -164,7 +164,7 @@ export default function CoachesPage() {
           <EmptyState
             text={
               isAr
-                ? "تعذر تحميل القائمة — خدمة العملاء الموحدة (مايجريشن 0067) لم تُطبَّق بعد. ستعمل تلقائيًا فور تطبيقها."
+                ? "تعذر تحميل القائمة — خدمة العملاء الموحدة (هجرة 0067) لم تُطبَّق بعد. ستعمل تلقائيًا فور تطبيقها."
                 : "Could not load the roster — the unified service (migration 0067) is not applied yet."
             }
           />

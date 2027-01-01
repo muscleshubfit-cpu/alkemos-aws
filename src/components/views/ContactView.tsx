@@ -38,7 +38,7 @@ export function ContactView() {
         // visitors (the NotificationBell precedent from 182 itself).
         const { createTicket } = await import("@/lib/data");
         await createTicket(profile.id, `[${isAr ? "تواصل" : "Contact"}] ${subject}`, `${message}\n\n— ${name} (${email})`);
-        toast.success(isAr ? "تم إرسال رسالتك! سنرد عليك قريبًا." : "Message sent! We'll reply soon.");
+        toast.success(isAr ? "تم إرسال رسالتك. سنرد عليك قريبًا." : "Message sent. We'll reply soon.");
       } else {
         const contactMessages = JSON.parse(localStorage.getItem("mhe:contact_messages") || "[]");
         contactMessages.push({ name, email, subject, message, created_at: new Date().toISOString() });
@@ -104,7 +104,7 @@ export function ContactView() {
                 {isAr ? "دعم سريع" : "Quick Support"}
               </h3>
               <p className="mt-2 text-lg font-normal text-[var(--muted-foreground)]">
-                {isAr ? "سجّل الدخول وافتح تذكرة دعم من لوحة التحكم" : "Log in and open a support ticket from dashboard"}
+                {isAr ? "سجّل الدخول وافتح تذكرة دعم من لوحة التحكم" : "Log in and open a support ticket from your dashboard"}
               </p>
             </div>
             <div>
@@ -233,7 +233,7 @@ export function ContactView() {
               <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
                 {isAr
                   ? "إن كنت مدربًا يريد إدارة عملائه وخططهم عبر المنصة فقسم المدربين هو موضعك: تسجيل مباشر، محفظة رسوم، وأدوات خطط كاملة بالعربية والإنجليزية."
-                  : "If you are a coach looking to run your clients and their plans on the platform, the coach system is your place: direct registration, a fee wallet, and full plan tools in Arabic and English."}
+                  : "If you are a coach looking to run your clients and their plans on the platform, the coach system is built for you: direct registration, a fee wallet, and full plan tools in Arabic and English."}
               </p>
               <a
                 href={isAr ? "/ar/for-coaches" : "/for-coaches"}
@@ -263,7 +263,7 @@ export function ContactView() {
 
         <section className="mt-16">
           <h2 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-            {isAr ? "كيف نجعل رسالتك تُحل بسرعة" : "How to get your message solved fast"}
+            {isAr ? "كيف تحصل على رد سريع" : "How to get a fast answer"}
           </h2>
           <ul className="mt-4 max-w-2xl list-disc space-y-2 ps-6 text-base font-normal leading-relaxed text-[var(--muted-foreground)]">
             <li>

@@ -201,7 +201,7 @@ export function AffiliateStoreProductGrid({ products }: { products: CardData[] }
   if (products.length === 0) {
     return (
       <p className="rounded-xl border border-[var(--edge)] bg-[var(--card)] p-6 text-sm text-[var(--muted-foreground)]">
-        No products here yet — new picks appear as soon as they are saved.
+        No products here yet; new picks appear as soon as they are saved.
       </p>
     );
   }
