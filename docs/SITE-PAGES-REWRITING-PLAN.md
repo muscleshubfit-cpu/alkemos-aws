@@ -1405,7 +1405,7 @@
 - **A1-commercial:** for-coaches/register EN: 'the platform records every move for all three parties' is a vague claim I could not verify; left.
 - **A1-commercial:** «التدريب الأونلاين» / «أونلاين» kept as the site's established Arabic term (SEO keyword), though «عن بُعد» is purer MSA.
 - **A1-commercial:** affiliate-disclosure/page.tsx L80 (trailing-pile-on) and the remaining affiliate libs/pages were not reviewed in context — see classification.
-- **A2-tools-calc:** Lean mass has three Arabic renderings site-wide: UI 'كتلة صافية' (body-fat page, pinned by test; result-png-export; send-email; tool-chain-bridge), 'الكتلة الخالية من الدهون' (reference content, now unified there), and 'الكتلة العضلية' (health-metrics-i18n). A single term should be chosen site-wide.
+- **A2-tools-calc:** *(حُسم 2027-01-01 — §10 بند 4: وُحِّد المصطلح على «الكتلة الخالية من الدهون» في خمسة ملفات)* Lean mass has three Arabic renderings site-wide: UI 'كتلة صافية' (body-fat page, pinned by test; result-png-export; send-email; tool-chain-bridge), 'الكتلة الخالية من الدهون' (reference content, now unified there), and 'الكتلة العضلية' (health-metrics-i18n). A single term should be chosen site-wide.
 - **A2-tools-calc:** Latin eponyms (Mifflin-St Jeor, Harris-Benedict, Katch-McArdle, Hodgdon/Beckett, Devine/Hamwi/Robinson, Atwater, Jackson-Pollock, Bod Pod) stay bare in AR prose: they are allow-listed (TOOL_LATIN_ALLOWLIST) and citation lines depend on them. The AR metadata already uses the house pattern 'ميفلين-سانت جيور (Mifflin-St Jeor)'; a site-wide transliteration+gloss pass is an owner call.
 - **A2-tools-calc:** AR OG description in src/app/(ar)/ar/tools/layout.tsx says 'لمساعدتك في رحلتك' (journey); metadata left untouched per rule 6.
 - **A2-tools-calc:** macro-accuracy-guide.ts FAQ hardcodes '148,042' (EN+AR) while the module header says counts come from CATALOG_TOTAL_ROWS; may drift. Number left untouched.
@@ -1438,7 +1438,7 @@
 - **C-coach-admin:** AdminExternalPlansView L449 'no account needed, no cap' and AffiliateStoreEditorView policy negation pairs — factual/policy absences, kept.
 - **C-coach-admin:** Diet option names 'تنشيف/بحري' in AdminExternalPlansView left as product names.
 - **الرئيسية (`src/components/views/LandingView.tsx`):** كانت تَعِد «تُضاف وصفة جديدة كل يوم» وهذا يناقض إيقاع النشر المعتمد (زوج وصفات كل 14 يومًا، توضيح المالك 2026-12-31) — حُذف الوعد المتقادم بدل إعادة صياغة إيقاع؛ إن أراد المالك ذكر الإيقاع صراحةً فهو قراره.
-- **صفحة EVO (`src/app/(en)/evo/page.tsx`):** عبارة «اشتراك واحد. كل الخدمات.» ادعاء غير مقيّد بينما تختلف حدود بريميوم وبرو (4 مقابل 8 توليدات شهريًا) — تُركت كما هي؛ قرار المالك: هل تُصاغ «كل الميزات بحدود باقتك»؟
+- **صفحة EVO (`src/app/(en)/evo/page.tsx`):** *(حُسم 2027-01-01 — §10 بند 2: الإبقاء على العبارة بقرار المالك)* عبارة «اشتراك واحد. كل الخدمات.» ادعاء غير مقيّد بينما تختلف حدود بريميوم وبرو (4 مقابل 8 توليدات شهريًا) — تُركت كما هي؛ قرار المالك: هل تُصاغ «كل الميزات بحدود باقتك»؟
 - **عناوين الإشعارات (`src/lib/notification-i18n.ts`, `src/lib/referral.ts`):** تحمل علامات تعجب ومثبّتة باختبارات (`admin-notification-i18n.test.ts`) — تُركت (نوع مختلف: عناوين إشعارات احتفالية بطبيعتها).
 - **`auth.signup.subtitle` «ابدأ تحوّلك اليوم / Start your transformation today»**: عبارة تسويقية عامة لكنها صوت المالك؛ تُركت. البديل الممكن (يحتاج تأكيد المالك): ذكر ما يمنحه الحساب المجاني فعلًا.
 - **`feat.maxAccountability` «أقصى درجات المساءلة»**: ادعاء غير قابل للإثبات في مقارنة الباقات — وصف ميزة من المالك، تُرك.
@@ -1454,6 +1454,7 @@
 
 ## 9. التقدم
 - 2027-01-01 03:05: الجرد الكامل والمراجعة والتحرير النقطي باللغتين على كل النطاق؛ الخطة مُنشأة والتوثيق محدَّث (worklog · STATE · docs/README · README).
+- 2027-01-01 07:38: جولة الإغلاق مكتملة (§10) — القرارات المعتمدة السبعة منفَّذة، وبابة التوثيق أُصلحت، والنشر والتحقق الحي موثَّقان بملحق التحقق (الكوميتات 049cfb43 · 6e47f09 · f7b21a6d). ما زال مفتوحًا: بنود §6 غير المعلَّمة بكلمة «حُسم»، والمراحل المستقلة أدناه.
 - المراحل المستقلة المتبقية (بأمر مالك): المدونة والمقالات، الوصفات، التمارين، الأطعمة.
 
 ## 10. جولة الإغلاق — 2027-01-01 (Africa/Cairo): القرارات المعتمدة وتنفيذها
