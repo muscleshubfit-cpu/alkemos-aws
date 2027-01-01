@@ -209,7 +209,7 @@ export default async function ArabicMuscleHubPage({
                     </span>
                   </div>
                   <div className="mt-2 text-xs text-muted-foreground">
-                    العضلات الأساسية: {ex.primaryMuscles.join("، ")}
+                    العضلات الأساسية: {localizedMuscleList(ex.primaryMuscles, "ar")}
                   </div>
                 </Link>
               </li>

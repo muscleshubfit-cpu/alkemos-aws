@@ -21,6 +21,7 @@
 // nutrition-totals (pure), no data import (the foods-shared bundle law).
 
 import { MICROS_18, scaleMicros } from "@/lib/nutrition-totals";
+import { accuracyTierText } from "@/lib/accuracy-tier";
 
 export type MicrosSourceLine = {
   /** the search layer the row came from ("catalog" — the only micros
@@ -32,11 +33,10 @@ export type MicrosSourceLine = {
   accuracyTier?: number;
 };
 
-/** Bilingual tier wording (the catalog's own documented ladder). */
-const TIER_TEXT = (tier: number, isAr: boolean) =>
-  isAr
-    ? `مستوى دقة ${tier} من 4 (1 منسّق · 2 أساسي/مسحي · 3 مرجعي · 4 جمهور)`
-    : `accuracy tier ${tier} of 4 (1 curated · 2 foundation/survey · 3 sr-legacy · 4 crowd)`;
+/** The tier wording comes from the single ladder source
+ * (`@/lib/accuracy-tier` — one wording for every surface, 2027-01-02);
+ * the local name keeps the call sites below unchanged. */
+const TIER_TEXT = accuracyTierText;
 
 /**
  * The neutral micronutrients panel. Renders NOTHING when the scaled

@@ -323,7 +323,7 @@ describe("F2-أ criterion 3 + wiring — full AR/EN surface, routable, navigable
     expect(VIEW).toMatch(/breakfast: \{ ar: "الفطور", en: "Breakfast"/);
     expect(VIEW).toMatch(/lunch: \{ ar: "الغداء", en: "Lunch"/);
     expect(VIEW).toMatch(/dinner: \{ ar: "العشاء", en: "Dinner"/);
-    expect(VIEW).toMatch(/snack: \{ ar: "سناك", en: "Snack"/);
+    expect(VIEW).toMatch(/snack: \{ ar: "الوجبة الخفيفة", en: "Snack"/);
     expect(VIEW).toMatch(/\{isAr \? MEAL_META\[meal\]\.ar : MEAL_META\[meal\]\.en\}/);
     expect(VIEW).toMatch(/isAr \? "نسخ يوم" : "Copy day"/);
     expect(VIEW).toMatch(/isAr \? "إضافة خام" : "Raw add"/);

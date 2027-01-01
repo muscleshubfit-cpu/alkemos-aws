@@ -331,7 +331,7 @@ const MEAL_LABEL: Record<string, { ar: string; en: string }> = {
   breakfast: { ar: "الفطور", en: "breakfast" },
   lunch: { ar: "الغداء", en: "lunch" },
   dinner: { ar: "العشاء", en: "dinner" },
-  snack: { ar: "سناك", en: "snack" },
+  snack: { ar: "الوجبة الخفيفة", en: "snack" },
 };
 
 /** The user prompt (Arabic core — the regenerateMeal precedent; the

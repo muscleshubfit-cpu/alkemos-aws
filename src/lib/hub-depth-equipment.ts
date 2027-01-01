@@ -47,10 +47,10 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "How do I stay safe training with a barbell alone?",
         aEn:
-          "Three rules cover most of the risk. Train inside a power rack with safety pins set just below your bottom position. Never put collars-free or maximal bench presses outside the rack — bail sideways only as a trained last resort. And leave 1–2 reps in reserve on solo sessions: grinding a failed rep without a spotter is where injuries happen, not during controlled hard work.",
+          "Three rules cover most of the risk. Train inside a power rack with safety pins set just below your bottom position. Outside the rack, never take a maximal bench press; leave the collars off so a failed rep keeps an escape — bail sideways only as a trained last resort. And leave 1–2 reps in reserve on solo sessions: grinding a failed rep without a spotter is where injuries happen, not during controlled hard work.",
         qAr: "كيف أتدرب بالبار بأمان وحدك؟",
         aAr:
-          "ثلاث قواعد تغطي أغلب الخطر. تدرّب داخل رَفّ قدرة بأعمدة أمان مثبتة أسفل وضعك الأدنى بقليل. لا تجري أبدًا محاولة أقصى خارج إطار الحماية (الرَفّ) — والخروج الجانبي من تحت البار مهارة متقدمة تُتدرّب عليها فقط. واترك 1–2 تكرار احتياط في الجلسات الفردية: صراع التكرار الفاشل بلا مساعد هو موضع الإصابات لا العمل المكثف المتحكَّم به.",
+          "ثلاث قواعد تغطي أغلب الخطر. تدرّب داخل رَفّ قدرة بأعمدة أمان مثبتة أسفل وضعك الأدنى بقليل. خارج إطار الحماية (الرَفّ) لا تجري أبدًا محاولة أقصى ولا تضع أطواق البار، حتى يبقى للتكرار الفاشل مخرج — والخروج الجانبي من تحت البار مهارة متقدمة تُتدرّب عليها فقط. واترك 1–2 تكرار احتياط في الجلسات الفردية: صراع التكرار الفاشل بلا مساعد هو موضع الإصابات لا العمل المكثف المتحكَّم به.",
       },
       {
         qEn: "How fast should I add weight to the bar?",

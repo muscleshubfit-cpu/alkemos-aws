@@ -34,6 +34,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { accuracyTierText } from "@/lib/accuracy-tier";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -135,7 +136,7 @@ const MEAL_META: Record<MealKey, { ar: string; en: string; emoji: string }> = {
   breakfast: { ar: "الفطور", en: "Breakfast", emoji: "🌅" },
   lunch: { ar: "الغداء", en: "Lunch", emoji: "☀️" },
   dinner: { ar: "العشاء", en: "Dinner", emoji: "🌙" },
-  snack: { ar: "سناك", en: "Snack", emoji: "🍎" },
+  snack: { ar: "الوجبة الخفيفة", en: "Snack", emoji: "🍎" },
 };
 
 const SOURCE_LABEL = (s: FoodLog["source"], isAr: boolean) =>
@@ -151,12 +152,10 @@ const SOURCE_LABEL = (s: FoodLog["source"], isAr: boolean) =>
             ? isAr ? "وصفة" : "Recipe"
             : isAr ? "يدوي" : "Manual";
 
-/** F2-ب — the accuracy-tier wording (the catalog's documented ladder,
- * the MicrosPanel vocabulary — one ladder, one wording, both languages). */
-const TIER_TEXT = (tier: number, isAr: boolean) =>
-  isAr
-    ? `طبقة دقة ${tier} من 4 (1 منسّق · 2 أساسي/مسحي · 3 مرجعي · 4 جمهور)`
-    : `accuracy tier ${tier} of 4 (1 curated · 2 foundation/survey · 3 sr-legacy · 4 crowd)`;
+/** F2-ب — the accuracy-tier wording: the single ladder source
+ * (`@/lib/accuracy-tier`, the same implementation MicrosPanel renders —
+ * one ladder, one wording, both languages; 2027-01-02). */
+const TIER_TEXT = accuracyTierText;
 
 const n1 = (v: number) => Math.round(v);
 

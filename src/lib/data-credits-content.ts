@@ -149,11 +149,11 @@ export const DATA_CREDITS_SECTIONS = [
     headingEn: "What this means for the numbers you see",
     headingAr: "ماذا يعني هذا للأرقام التي تراها",
     paragraphsEn: [
-      "Every catalog-sourced row in the diary, the meal planner, and food search carries its source and a documented accuracy tier — from tier 1 (curated) to tier 4 (community-entered) — so a careful member can always see the quality of the data behind a decision. Micronutrient values are shown only where the source actually carries them; an absent nutrient is absent, never a zero that reads as measured.",
+      "Every catalog-sourced row in the diary, the meal planner, and food search carries its source and a documented accuracy tier — from tier 1 (curated) to tier 4 (crowd data) — so a careful member can always see the quality of the data behind a decision. Micronutrient values are shown only where the source actually carries them; an absent nutrient is absent, never a zero that reads as measured.",
       "The curated library pages remain the platform's own reference, standardized per 100g with a public methodology page for sources, conventions, and limits. Alkemos never invents a food value: every number comes from one of the layers credited on this page.",
     ],
     paragraphsAr: [
-      "كل صف من الكتالوج في اليومية ومخطط الوجبات والبحث عن الأطعمة يحمل مصدره ومستوى دقة موثقًا — من الطبقة 1 (منسّق) إلى الطبقة 4 (مدخلات الجمهور) — فيستطيع العضو الدقيق أن يرى جودة البيانات خلف أي قرار. وقيم المغذيات الدقيقة تُعرض فقط حيث يحملها المصدر فعلًا؛ المغذي الغائب غائب — وليس صفرًا يوهم بأنه مقيس.",
+      "كل صف من الكتالوج في اليومية ومخطط الوجبات والبحث عن الأطعمة يحمل مصدره ومستوى دقة موثقًا — من المستوى 1 (منسّق) إلى المستوى 4 (بيانات المجتمع) — فيستطيع العضو الدقيق أن يرى جودة البيانات خلف أي قرار. وقيم المغذيات الدقيقة تُعرض فقط حيث يحملها المصدر فعلًا؛ المغذي الغائب غائب — وليس صفرًا يوهم بأنه مقيس.",
       "صفحات المكتبة المنسّقة تبقى مرجع المنصة الخاص، موحّدة على كل 100 جرام مع صفحة منهجية عامة للمصادر والأعراف والحدود. ولا يختلق Alkemos قيمة غذائية أبدًا: كل رقم يأتي من إحدى الطبقتين المُسندتين في هذه الصفحة.",
     ],
   },
@@ -166,7 +166,7 @@ export const DATA_CREDITS_FAQ_EN: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "Why does a search result sometimes show an accuracy tier?",
-    a: "Catalog rows carry a documented accuracy tier — 1 curated, 2 foundation/survey, 3 reference, 4 community — mirroring how the underlying database was built. Rows from the platform's own curated library sit at the top of the ladder and win any overlap. The tier is shown so you can judge the data you are about to log.",
+    a: "Catalog rows carry a documented accuracy tier — 1 curated, 2 foundation/survey, 3 SR-Legacy/CNF, 4 crowd data — mirroring how the underlying database was built. Rows from the platform's own curated library sit at the top of the ladder and win any overlap. The tier is shown so you can judge the data you are about to log.",
   },
   {
     q: "Does Alkemos add its own food data?",
@@ -185,7 +185,7 @@ export const DATA_CREDITS_FAQ_AR: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "لماذا تعرض بعض نتائج البحث مستوى دقة؟",
-    a: "صفوف الكتالوج تحمل مستوى دقة موثقًا — 1 منسّق، 2 أساسي/مسحي، 3 مرجعي، 4 جمهور — يعكس طريقة بناء القاعدة الأصلية. وصفوف المكتبة المنسّقة للمنصة تتصدّر السلم وتسبق أي تعارض. المستوى معروض لتحكم على البيانات التي ستسجّلها.",
+    a: "صفوف الكتالوج تحمل مستوى دقة موثقًا — 1 منسّق، 2 أساسي/مسحي، 3 تراثي/كندي، 4 بيانات المجتمع — يعكس طريقة بناء القاعدة الأصلية. وصفوف المكتبة المنسّقة للمنصة تتصدّر السلم وتسبق أي تعارض. المستوى معروض لتحكم على البيانات التي ستسجّلها.",
   },
   {
     q: "هل يضيف Alkemos بيانات أطعمة من عنده؟",

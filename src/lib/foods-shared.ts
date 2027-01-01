@@ -18,6 +18,8 @@
  * data file grows without this constant being updated.
  */
 
+import { ACCURACY_TIER_LABELS } from "./accuracy-tier";
+
 export type FoodCategory =
   | "protein"
   | "carb"
@@ -163,13 +165,11 @@ export const CATALOG_CATEGORIZED_ROWS = 35_521;
 export const CATALOG_UNCATEGORIZED_ROWS = 112_521;
 
 /** The accuracy-tier badge labels (accuracy_tier — the F3-a contract:
- * 1 curated · 2 foundation/survey · 3 sr-legacy/cnf · 4 crowd data). */
-export const CATALOG_TIER_LABELS: Record<number, { ar: string; en: string }> = {
-  1: { ar: "منسّق", en: "Curated" },
-  2: { ar: "مرجعي", en: "Foundation/Survey" },
-  3: { ar: "تراثي/كندي", en: "SR-Legacy/CNF" },
-  4: { ar: "بيانات مجتمع", en: "Crowd data" },
-};
+ * 1 curated · 2 foundation/survey · 3 sr-legacy/cnf · 4 crowd data).
+ * Re-exported from the single ladder source `accuracy-tier.ts`
+ * (2027-01-02 — one wording for every surface; the classification and
+ * the data are untouched). */
+export { ACCURACY_TIER_LABELS as CATALOG_TIER_LABELS };
 
 /**
  * The browse filter's SOURCE groups — buckets over the raw `source`

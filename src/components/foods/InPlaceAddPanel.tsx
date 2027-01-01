@@ -60,7 +60,7 @@ const DIARY_MEALS: Array<{ key: "breakfast" | "lunch" | "dinner" | "snack"; ar: 
   { key: "breakfast", ar: "الفطور", en: "Breakfast" },
   { key: "lunch", ar: "الغداء", en: "Lunch" },
   { key: "dinner", ar: "العشاء", en: "Dinner" },
-  { key: "snack", ar: "سناك", en: "Snack" },
+  { key: "snack", ar: "الوجبة الخفيفة", en: "Snack" },
 ];
 
 const n1 = (v: number) => Math.round(v * 10) / 10;

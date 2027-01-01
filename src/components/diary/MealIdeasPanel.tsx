@@ -76,7 +76,7 @@ type Phase = "entry" | "working" | "review" | "empty" | "failed";
 const MEALS: MealKey[] = ["breakfast", "lunch", "dinner", "snack"];
 const MEAL_TEXT = (m: MealKey, isAr: boolean) =>
   isAr
-    ? { breakfast: "الفطور", lunch: "الغداء", dinner: "العشاء", snack: "سناك" }[m]
+    ? { breakfast: "الفطور", lunch: "الغداء", dinner: "العشاء", snack: "الوجبة الخفيفة" }[m]
     : { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" }[m];
 
 /** The entry default: the meal period the local clock is in (a
