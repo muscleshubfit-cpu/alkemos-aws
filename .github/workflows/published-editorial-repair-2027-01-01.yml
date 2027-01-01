@@ -16,9 +16,12 @@
 # Post-APPLY this workflow does what the channel law requires: the ORIGIN-side
 # 3-layer flush for EVERY patched row (Bearer CRON_SECRET — the same repo
 # secret the cron workflows use; the slug list is read from the patches file
-# itself so it can never drift) + a direct content read through the public
-# edge (the only accepted evidence the page updated — never the purge/flush
-# status alone).
+# itself so it can never drift) + a STABLE DIRECT EDGE READ of the published
+# prose through scripts/live-verify/edge-prose-station.sh (the only accepted
+# evidence the page updated — never the purge/flush status alone). The
+# station classifies the edge/regeneration race and heals it with a targeted
+# re-flush; a station that never reads the new prose is a real failure
+# (CONTENT-REVIEW-CLOSURE 2027-01-02).
 name: Published editorial repair 2027-01-01 (dispatch-only)
 
 on:
@@ -96,95 +99,88 @@ jobs:
             sleep 1
           done
 
-      # ── The only accepted evidence: the PUBLISHED PROSE itself ───────
-      # A direct content read through the public edge. The measured region
-      # is the whole <body> (a patch may sit in the intro, in a later
-      # section, or in the FAQ block that renders after the article's ad
-      # slot — the first run measured exactly that scope gap). Because the
-      # flush ARMS regeneration, a station retries up to 5 times with a
-      # pause until the fresh render is what the edge serves.
-      - name: Verify the corrected prose through the public edge
+      # ── The only accepted evidence: a STABLE DIRECT EDGE READ ──────────
+      # The station engine is the committed, self-tested
+      # scripts/live-verify/edge-prose-station.sh (CONTENT-REVIEW-CLOSURE
+      # 2027-01-02). It reads each patched page TWICE through the public
+      # edge (no cache-busting key, no origin shortcut) and passes only
+      # when both reads carry the new prose. A stale read is classified —
+      # RACE-EDGE (a cached copy older than the flush) or RACE-ORIGIN (a
+      # stale render answered inside the regeneration window) — and healed
+      # by a targeted re-flush of the same row through the cron-authed
+      # flush lever (a pure cache action, zero DB writes), up to MAX_CYCLES.
+      # A station that never reads the new prose fails with kind=real-fail:
+      # a genuine verification failure, never a race. The flush step's
+      # «flushed: True» above is never the evidence — the measured region is
+      # the whole <body> (a patch may sit in the intro, a later section, or
+      # the FAQ block rendered after the ad slot).
+      - name: Verify the corrected prose through the public edge (stable direct reads)
         if: github.event.inputs.dry_run == '0'
         env:
           SITE: https://alkemos.com
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          MAX_CYCLES: "3"
         run: |
           set -euo pipefail
-          sleep 8
+          ST=scripts/live-verify/edge-prose-station.sh
+          chmod +x "$ST"
+          "$ST" --selftest
           FAIL=0
-          check() {
+          verify() {
             p="$1"; want="$2"; notwant="$3"; keep="$4"; label="$5"
-            body=""
-            for attempt in 1 2 3 4 5; do
-              curl -sS --max-time 30 -o /dev/null "$SITE$p" || true   # warm fetch
-              sleep 3
-              html="$(curl -sS --max-time 30 "$SITE$p")"
-              body="$(printf '%s' "$html" | python3 -c 'import sys
-          h = sys.stdin.read()
-          i = h.find("<body")
-          j = h.find("</body>", i if i >= 0 else 0)
-          print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
-              if [ -n "$body" ] && printf '%s' "$body" | grep -q "$want" \
-                 && ! printf '%s' "$body" | grep -q "$notwant" \
-                 && printf '%s' "$body" | grep -q "$keep"; then
-                echo "  OK   $label (attempt $attempt)"; return
-              fi
-              sleep 6
-            done
-            if [ -z "$body" ]; then
-              echo "  FAIL $label — body region not found in the response"
-            else
-              echo "  FAIL $label — want:「$want」 keep:「$keep」 notwant:「$notwant」"
-            fi
-            FAIL=1
+            slug="${p##*/}"
+            case "$p" in /ar/*) lang="ar" ;; *) lang="en" ;; esac
+            "$ST" --site "$SITE" --path "$p" --flush "$slug:$lang" \
+              --want "$want" --notwant "$notwant" --keep "$keep" --label "$label" || FAIL=1
           }
-          check "/blog/12-week-progressive-overload-home-workout" \
+          verify "/blog/12-week-progressive-overload-home-workout" \
             "You need no gym and no barbell for this plan" \
             "No gym, no barbells, no excuses" \
             "progressive tension" \
             "EN progressive-overload: negation list rewritten, body kept"
-          check "/blog/hiit-home-fat-burning-workout" \
+          verify "/blog/hiit-home-fat-burning-workout" \
             "Your bodyweight moving at speed is the resistance" \
             "No weights, no bands, no excuses" \
             "2×2 m patch" \
             "EN HIIT home: negation list rewritten, numbers kept"
-          check "/blog/home-muscle-building-no-equipment-guide" \
+          verify "/blog/home-muscle-building-no-equipment-guide" \
             "Sessions run 30-45 minutes at home" \
             "no commute, no queue" \
             "30-45 minutes" \
             "EN home muscle: negation list rewritten, numbers kept"
-          check "/blog/best-plant-based-protein-powder-muscle-gain-2026" \
+          verify "/blog/best-plant-based-protein-powder-muscle-gain-2026" \
             "close that gap with no dairy in it" \
             "without dairy, without breaking the bank" \
             "whey" \
             "EN plant protein: negation list rewritten"
-          check "/blog/4-week-beginner-muscle-building-plan" \
+          verify "/blog/4-week-beginner-muscle-building-plan" \
             "You will need no supplements and only basic equipment" \
             "No supplements required, no equipment beyond basics" \
             "spelled out" \
             "EN 4-week beginner: negation list rewritten"
-          check "/blog/best-time-to-take-creatine-guide" \
+          verify "/blog/best-time-to-take-creatine-guide" \
             "the only wrong timing" \
             "the only truly wrong" \
             "Pre-workout remains fully acceptable" \
             "EN creatine timing: empty «truly» removed"
-          check "/ar/blog/hiit-home-workout-guide" \
+          verify "/ar/blog/hiit-home-workout-guide" \
             "الحقيقة أن معظمنا لا يحتاج" \
             "الحقيقة؟" \
             "خطة واضحة" \
             "AR HIIT: self-answered question rewritten as a statement"
-          check "/ar/blog/hiit-home-workout-guide" \
+          verify "/ar/blog/hiit-home-workout-guide" \
             "لاحظ الفرق في أول أسبوع." \
             "أول أسبوع!" \
             "جربهما الآن" \
             "AR HIIT: closing exclamation removed"
-          check "/ar/blog/4-week-beginner-muscle-building-plan-guide" \
+          verify "/ar/blog/4-week-beginner-muscle-building-plan-guide" \
             "أقل من النطاق." \
             "أقل من النطاق!" \
             "المجموع" \
             "AR 4-week beginner: body exclamation removed"
-          [ "$FAIL" = "0" ] || { echo "FATAL: live content verification failed"; exit 1; }
+          [ "$FAIL" = "0" ] || { echo "FATAL: live content verification failed — see the FAIL lines above (kind=real-fail is a genuine failure, never a race)"; exit 1; }
           echo
-          echo "REPAIR APPLIED, FLUSHED AND VERIFIED — the corrected prose is what the public edge serves"
+          echo "REPAIR APPLIED, FLUSHED AND VERIFIED — every station passed on a stable direct edge read (two consecutive fresh reads)"
 
       - name: Summary
         if: always()
