@@ -20,7 +20,7 @@ Work Log:
 
 Stage Summary:
 - البنود الستة منفذة: 1–5 بكوميت المجموعة الأولى (ca852a8 — بواباته خضراء وbuild-info مطابق) والبند 6 بكوميت لاحق للمهمة؛ إثبات تشغيلة المحطة الحقيقية يُسجَّل بملحق بعده
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة ca852a8 على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2027-01-02 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: FOODS-EDITORIAL-2027-01-01
