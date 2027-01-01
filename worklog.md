@@ -18,7 +18,7 @@ Work Log:
 Stage Summary:
 - المرحلة 4/4 مكتملة تحريريًا: 406 سلسلة في 19 ملفًا بلا مساس برقم أو رابط أو مفتاح أو اسم صنف؛ المراحل الأربع الأصبحت مكتملة تحريريًا
 - التالي: التحقق بعد النشر للمرحلتين 3 و4 (تطهير مستهدف + قراءة مباشرة) — ملحق بالخطة
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 4393f97 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 4393f97 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2027-01-01 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: EXERCISES-EDITORIAL-2027-01-01
