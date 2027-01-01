@@ -19,7 +19,7 @@ Work Log:
 Stage Summary:
 - المرحلة 3/4 مكتملة تحريريًا: 1,304 سلسلة في 59 ملفًا (منها ~300 موضع نصيحة متكررة) بلا مساس بتعليمة أو رقم أو رابط أو مفتاح
 - التالي: 4 الأطعمة (الخطة §12)
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 5a8b98f على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 5a8b98f مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2027-01-01 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: RECIPES-EDITORIAL-2027-01-01
