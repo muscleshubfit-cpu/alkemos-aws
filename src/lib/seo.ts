@@ -209,7 +209,7 @@ export function getCoachingServiceSchema(lang: "en" | "ar") {
 
 /**
  * SoftwareApplication schema — for EVO AI coach.
- * Describes EVO as an AI application, not just a chatbot.
+ * Describes EVO as an AI application that answers from the user's own data.
  *
  * §12.53 item 3 (2026-09-15, deep-audit finding: Arabic JSON-LD on the
  * EN /evo page): name/description/offers/featureList are LOCALE-AWARE,
@@ -229,7 +229,7 @@ const EVO_APPLICATION_TEXT: Record<
   en: {
     name: "EVO — AI Coach",
     description:
-      "EVO is an intelligent performance engine — not just a chatbot. It reads your health data and goal, builds personalized nutrition and workout plans, suggests smart meal and exercise swaps, and provides 24/7 fitness and nutrition consulting via AI.",
+      "EVO is an intelligent performance engine. It reads your health data and goal, builds personalized nutrition and workout plans, suggests smart meal and exercise swaps, and provides 24/7 fitness and nutrition consulting via AI.",
     offerDescription: "Free daily chat for everyone; plans and swaps with a subscription",
     featureList: [
       "Builds personalized nutrition and workout plans from your data",
@@ -242,7 +242,7 @@ const EVO_APPLICATION_TEXT: Record<
   ar: {
     name: "EVO — المدرب الذكي",
     description:
-      "EVO هو محرك أداء ذكي — ليس مجرد روبوت محادثة. يقرأ بياناتك الصحية وهدفك، يبني لك خطط تغذية وتمارين مخصصة، ويقترح تبديلات ذكية للوجبات والتمارين، ويوفر استشارات لياقة وتغذية على مدار الساعة عبر الذكاء الاصطناعي.",
+      "EVO هو محرك أداء ذكي. يقرأ بياناتك الصحية وهدفك، يبني لك خطط تغذية وتمارين مخصصة، ويقترح تبديلات ذكية للوجبات والتمارين، ويوفر استشارات لياقة وتغذية على مدار الساعة عبر الذكاء الاصطناعي.",
     offerDescription: "محادثة يومية مجانية للجميع؛ والخطط والتبديلات مع الاشتراك",
     featureList: [
       "بناء خطط تغذية وتمارين مخصصة من بياناتك",
