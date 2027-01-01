@@ -119,10 +119,10 @@ jobs:
               sleep 3
               html="$(curl -sS --max-time 30 "$SITE$p")"
               body="$(printf '%s' "$html" | python3 -c 'import sys
-              h = sys.stdin.read()
-              i = h.find("<body")
-              j = h.find("</body>", i if i >= 0 else 0)
-              print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
+          h = sys.stdin.read()
+          i = h.find("<body")
+          j = h.find("</body>", i if i >= 0 else 0)
+          print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
               if [ -n "$body" ] && printf '%s' "$body" | grep -q "$want" \
                  && ! printf '%s' "$body" | grep -q "$notwant" \
                  && printf '%s' "$body" | grep -q "$keep"; then
