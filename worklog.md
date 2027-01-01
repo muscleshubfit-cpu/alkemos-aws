@@ -16,7 +16,7 @@ Work Log:
 Stage Summary:
 - المرحلة 2/4 مكتملة تحريريًا: 26 سلسلة في 9 ملفات بلا مساس بأي جدول نشر أو قيمة غذائية أو رابط
 - التالي بالتتابع: 3 التمارين · 4 الأطعمة (الخطة §12)
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 874982e على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 874982e مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2027-01-01 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: BLOG-AUTHORS-EDITORIAL-2027-01-01
@@ -38,7 +38,7 @@ Work Log:
 Stage Summary:
 - المرحلة 1/4 مكتملة تحريريًا: 14 سلسلة كود + 39 رقعة قاعدة عبر قناة المستودع — المحتوى السليم لم يُعد كتابته وكل رقم/رابط/عنوان/وسوم/مفاتيح محفوظة (حراس 0 خرق)
 - التالي بالتتابع: 2 الوصفات · 3 التمارين · 4 الأطعمة (الخطة §12)
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة b937bce على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2027-01-01 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: SITE-PAGES-REWRITING-CLOSURE-2-2027-01-01
