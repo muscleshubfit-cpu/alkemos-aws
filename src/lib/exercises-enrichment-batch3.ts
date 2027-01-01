@@ -20,7 +20,7 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
     },
     sections: {
       en: {
-        muscles: "The chest does the pressing and the library gives it top billing, but the fine print matters: the medium grip puts the pectorals through their strongest line while the shoulders front-delts and triceps take the two supporting roles the data page lists. The triceps lock out the top third of every rep — which is why a failed lockout is a triceps problem, not a chest one — and the front delts handle the bottom transition where the bar leaves the chest. The medium grip is the geometry that lets all three contribute without any of them dominating.",
+        muscles: "The chest does the pressing and the library gives it top billing, but the fine print matters: the medium grip puts the pectorals through their strongest line while the shoulders' front delts and triceps take the two supporting roles the data page lists. The triceps lock out the top third of every rep — which is why a failed lockout is a triceps problem, not a chest one — and the front delts handle the bottom transition where the bar leaves the chest. The medium grip is the geometry that lets all three contribute without any of them dominating.",
         mistakes: [
           { error: "Bouncing the bar off the chest and riding the rebound.", fix: "The instructions call for a brief pause where the bar touches — let the chest settle under the bar for a beat, then press; the pause is worth more than the bounce ever paid." },
           { error: "Flaring the elbows to a straight-out line, shoulder-first.", fix: "Keep the elbows at a natural 45-to-70-degree angle from the torso, as the steady-path tip demands — the bar path becomes a shallow J, and the shoulders stop auditioning for the lead role." },
@@ -37,13 +37,13 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
         mistakes: [
           { error: "ارتداد البار عن الصدر وركوب النطّة.", fix: "تشترط التعليمات توقفًا قصيرًا عند ملامسة البار؛ دع الصدر يستقر تحت البار لحظة ثم ادفع — التوقف يساوي أكثر مما دفعته النطّة يومًا." },
           { error: "تفتيح المرفقين على خط مستقيم جانبيًا فتتقدم الأكتاف.", fix: "أبقِ المرفقين بزاوية طبيعية بين 45 و70 درجة من الجذع كما يفرض قانون المسار الثابت؛ فيصبح مسار البار حرف جاي ضحلًا وتتوقف الأكتاف عن الترشح للدور الأول." },
-          { error: "رفع الوركين عن البنش لعبور نقطة الالتصاق.", fix: "يبقى الوركان مزروعين؛ إن انتصرت نقطة الالتصاق فالوزن هو المشكلة — والتكرار الذي ترفعه بوركك هو تكرار لم يحصل عليه صدرك أبدًا." },
+          { error: "رفع الوركين عن البنش لعبور نقطة الالتصاق.", fix: "يبقى الوركان مثبتين على البنش؛ إن انتصرت نقطة الالتصاق فالوزن هو المشكلة — والتكرار الذي ترفعه بوركك هو تكرار لم يحصل عليه صدرك أبدًا." },
           { error: "إخراج البار من الرف بذراعين ممدودتين وسحبه فوق الوجه.", fix: "اضبط وضعك بعينين تحت البار، واسحبه فوق حوامل الرف بالعضلة الجنبية ثم انزل؛ فالبار المتحكم به من الرف هو بار متحكم به حتى الصدر." },
         ],
         alternatives: "البنش بالدمبل يضحي بشيء من الحمل مقابل تمدد أعمق في القاع وذراعين مستقلتين تكشفان الفروق بين الجهتين وتصلحانها. البنش بالماكينة يثبت المسار لكتل البناء الخالص، والضغط يقدم نفس نمط الدفع منزليًا — وصفحة تمرين الضغط في مكتبتنا هي الرفيقة الطبيعية. تنويعات الميل تنقل العمل أعلى الصدر؛ وتبقى هذه النسخة المسطحة مرساة الصدر الكامل للعائلة.",
         progression: "شهر المبتدئ الأول عن مسار البار لا عن الأقراص: بار فارغ، خمس مجموعات من ثمانية، وتعلم نقطة اللمس بمنتصف الصدر التي تصفها التعليمات. يصعد الحمل من هناك بأصغر قفزة تسمح بها الصالة، مع بقاء كل مجموعة على إيقاع يجعل النزول أطول من الضغط مرتين — قانون الإيقاع الذي تنص عليه نصائح الصفحة نفسها. وبعد سنة تحميل أمين يستمر التقدم عبر التخطيط الدوري: كتل قوة بخمس×خمس وكتل تضخيم بثمانية إلى اثني عشر، تتبادلان كل بضعة أشهر.",
         programming: "الانقسام المعتاد يمنح البنش 3-4 مجموعات من 5-8 تكرارات في مراحل القوة أو 3-4 مجموعات من 8-12 في مراحل التضخيم، براحة دقيقتين إلى ثلاث؛ فالدفع الثقيل يكافئ الاستشفاء الكامل. مرة أو مرتين أسبوعيًا هي التكرار الذي تتحمله معظم المفاصل، والأفضل تباعد الجلستين ثلاثة أيام. إحمِ الأكتاف بمجموعات خفيفة قبل وزن العمل، واحترم وسم المبتدئ في اختيار الحمل: فكبرياء الجلسة الأولى أشهر آلية إصابات الصالة كلها.",
-        safety: "البنش الثقيل بلا حوائم أو مساعد هو الحادث القابل للمنع الكلاسيكي في الرياضة — استخدم رفًا بأوتاد أمان تحت مستوى الصدر قليلًا، أو مساعدًا بشريًا في أي مجموعة لست متأكدًا منها. القبضة بلا إبهام تحوّل رسغًا متعبًا إلى بار ساقط؛ لفّ الإبهامين. والكتف الذي يوخز في قاع كل تكرار يطلب قبضة أضيق أو تحويلًا مؤقتًا إلى الدمبل، لا بطولة.",
+        safety: "البنش الثقيل بلا قوائم أو مساعد هو الحادث القابل للمنع الكلاسيكي في الرياضة — استخدم رفًا بأوتاد أمان تحت مستوى الصدر قليلًا، أو مساعدًا بشريًا في أي مجموعة لست متأكدًا منها. القبضة بلا إبهام تحوّل رسغًا متعبًا إلى بار ساقط؛ لفّ الإبهامين. والكتف الذي يوخز في قاع كل تكرار يطلب قبضة أضيق أو تحويلًا مؤقتًا إلى الدمبل، لا بطولة.",
       },
     },
     faq: {
@@ -59,16 +59,16 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home — the complete guide", labelAr: "تمارين الصدر في المنزل — الدليل الكامل" },
-      { hrefEn: "/exercises/barbell-incline-bench-press-medium-grip", hrefAr: "/ar/exercises/barbell-incline-bench-press-medium-grip", labelEn: "Incline bench press — the upper-chest half", labelAr: "البنش المائل — نصف الصدر العلوي" },
-      { hrefEn: "/programs/gym-strength-5x5", hrefAr: "/ar/programs/gym-strength-5x5", labelEn: "5×5 strength program — bench included", labelAr: "برنامج القوة 5×5 — يشمل البنش" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home: the complete guide", labelAr: "تمارين الصدر في المنزل: الدليل الكامل" },
+      { hrefEn: "/exercises/barbell-incline-bench-press-medium-grip", hrefAr: "/ar/exercises/barbell-incline-bench-press-medium-grip", labelEn: "Incline bench press: the upper-chest half", labelAr: "البنش المائل: نصف الصدر العلوي" },
+      { hrefEn: "/programs/gym-strength-5x5", hrefAr: "/ar/programs/gym-strength-5x5", labelEn: "5×5 strength program: bench included", labelAr: "برنامج القوة 5×5: يشمل البنش" },
     ],
   },
 
   "barbell-incline-bench-press-medium-grip": {
     intro: {
       en: "The incline bench press is the flat bench's more demanding sibling: same bar, same medium grip, but the bench tilts the whole press uphill, and the chest's upper fibers — the ones the flat press underworks — suddenly own the movement. The instructions put the touch point on the upper chest, which is the entire point of the angle. It is the lift that fills the shelf between collarbone and pec line, and the reason every physique program pairs it with flat work — the two angles together cover the chest more completely than either one alone.",
-      ar: "البنش المائل بالبار هو الشقيق الأكثر تطلبًا للبنش المسطح: نفس البار ونفس القبضة المتوسطة، لكن البنش يرفع كل الدفع صاعدًا، فتتملك الحركة فجأة الألياف العليا للصدر — تلك التي يقصّر فيها البنس المسطح. تضع التعليمات نقطة اللمس على الصدر العلوي، وهذا هو مغزى الزاوية كلها. إنها الرفعة التي تملأ الرف الواقع بين الترقوة وخط الصدر، وسبب اقتران كل برنامج فيزيكي بها مع العمل المسطح — فالزاويتان معًا تغطيان الصدر أكمل مما تغطيه أي منهما وحدها.",
+      ar: "البنش المائل بالبار هو الشقيق الأكثر تطلبًا للبنش المسطح: نفس البار ونفس القبضة المتوسطة، لكن البنش يرفع كل الدفع صاعدًا، فتتملك الحركة فجأة الألياف العليا للصدر — تلك التي يقصّر فيها البنش المسطح. تضع التعليمات نقطة اللمس على الصدر العلوي، وهذا هو مغزى الزاوية كلها. إنها الرفعة التي تملأ الرف الواقع بين الترقوة وخط الصدر، وسبب اقتران كل برنامج فيزيكي بها مع العمل المسطح — فالزاويتان معًا تغطيان الصدر أكمل مما تغطيه أي منهما وحدها.",
     },
     sections: {
       en: {
@@ -95,7 +95,7 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
         alternatives: "البنش المائل بالدمبل أشهر تنويعات العائلة وأحبها: مسار كتف أحر وتمدد سفلي أعمق وكشف صادق لجهة أضعف. وماكينة سميث المائلة ترفع التوازن من المعادلة لصالح التضخيم، وتفتيح الكابل من الأسفل للأعلى يرسم نفس خط الصدر العلوي تحت شد دائم. ومنزليًا، الضغط المائل — قدمان مرتفعتان — يعيد إنتاج نفس انزياح التركيز بكرسي فقط، وتحمل مكتبتنا صفحته الخاصة.",
         progression: "ابدأ أخف من بنشك المسطح — قاعدة عمل شائعة أن تبدأ حول ثلثي رقم البنش المسطح ثم تصعد مع انسياب الأخدود — واكسب الحمل عبر انضباط نقطة اللمس نفسها: بار إلى الصدر العلوي، توقف قصير، دفع على القوس الخفيف. وسلم التدرج بعدها يطابق المسطح: كتل خمس×خمس للقوة وكتل ثمانية إلى اثني عشر للحجم، مع تثبيت القبضة والزاوية مدة كافية لقياس التقدم بأمانة. تغيير زاوية البنش كل جلسة لا يقيس شيئًا.",
         programming: "برمجه بجانب البنش المسطح أو بعده في يوم الصدر: 3-4 مجموعات من 8-12 تكرارًا براحة دقيقتين إلى ثلاث، مرة أو مرتين أسبوعيًا. وبوصفه الرفعة الثانية في الجلسة يأخذ جرعة التضخيم؛ فالصدر العلوي يستجيب للحجم والتمدد أكثر من الفرديات القصوى. في التقسيم علوي-سفلي يرسو في اليوم العلوي، وفي دفع-سحب-أرجل يتبع البنش المسطح داخل يوم الدفع، وبرنامج الصالة لدينا يضعه هناك بالضبط.",
-        safety: "الكتف هو المفصل الذي يتشاجر معه البنش المائل: ميل شديد زائد قبضة واسعة زائد تكرارات مرتدة هي وصفة انحشار الكتف الأمامي. أبقِ الزاوية معتدلة والقبضة متوسطة ونقطة اللمس على الصدر العلوي والتكرارات متحكمًا فيها. وقانون البار فوق الوجه من البنش المسطح يتضاعف هنا؛ فالتكرار الفاشل في المائل يسقط نحو الحلق، فأوتاد الأمان أو مساعد في أي أمر غير مؤكد.",
+        safety: "الكتف هو المفصل الذي يتشاجر معه البنش المائل: ميل شديد مع قبضة واسعة مع تكرارات مرتدة هي وصفة انحشار الكتف الأمامي. أبقِ الزاوية معتدلة والقبضة متوسطة ونقطة اللمس على الصدر العلوي والتكرارات متحكمًا فيها. وقانون البار فوق الوجه من البنش المسطح يتضاعف هنا؛ فالتكرار الفاشل في المائل يسقط نحو الحلق، فأوتاد الأمان أو مساعد في أي أمر غير مؤكد.",
       },
     },
     faq: {
@@ -106,14 +106,14 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
       ],
       ar: [
         { q: "ما زاوية البنش المائل الصحيحة؟", a: "تترك تعليمات المكتبة الزاوية للبنش وتضع القانون على نقطة اللمس بدلًا منها — بار إلى الصدر العلوي. وعمليًا تحافظ الدرجات المعتدلة حول 30-45 درجة على تقدم ألياف الصدر العليا؛ فبعد ذلك يميل الدفع أكثر نحو تمرين أكتاف ويتقلص نصيب الصدر مع كل درجة." },
-        { q: "لماذا مائلي أضعف كثيرًا من بنشي المسطح؟", a: "هكذا حال الجميع؛ فالمائل يجند منطقة عضلية أصغر وأقل تدريبًا ويسلب الصدر أقوى زاوية دفع. رقم مساحته يساوي نحو مرة ونصف رقم المائل شيء عادي. سجّلهما رفعتين بسجلين؛ فمقارنتهما كمقارنة عدوك بجريك." },
+        { q: "لماذا مائلي أضعف كثيرًا من بنشي المسطح؟", a: "هكذا حال الجميع؛ فالمائل يجند منطقة عضلية أصغر وأقل تدريبًا ويسلب الصدر أقوى زاوية دفع. أن يساوي رقمك في المسطح نحو مرة ونصف رقمك في المائل أمر عادي. سجّلهما رفعتين بسجلين؛ فمقارنتهما كمقارنة عدوك بجريك." },
         { q: "هل أبني صدرًا كاملًا بالمائل وحده؟", a: "تبني معظمه؛ فالمائل يصل الصدر كله لكن بترجيح النحو الأعلى. الفجوة الأمينة هي خط الصدر السفلي وعمل الحمل الثقيل، وهما ما يغطيه البنش المسطح والديبس أفضل. المائل وحده حل عملي لأكتاف تكره الدفع المسطح، لا الخيار الأمثل الافتراضي." },
       ],
     },
     links: [
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home — the complete guide", labelAr: "تمارين الصدر في المنزل — الدليل الكامل" },
-      { hrefEn: "/exercises/dumbbell-bench-press", hrefAr: "/ar/exercises/dumbbell-bench-press", labelEn: "Dumbbell bench press — the freer variation", labelAr: "البنش بالدمبل — التنويع الأكثر حرية" },
-      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track both presses separately — free tracker", labelAr: "سجل الرفعتين منفصلتين — المتتبع المجاني" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home: the complete guide", labelAr: "تمارين الصدر في المنزل: الدليل الكامل" },
+      { hrefEn: "/exercises/dumbbell-bench-press", hrefAr: "/ar/exercises/dumbbell-bench-press", labelEn: "Dumbbell bench press: the freer variation", labelAr: "البنش بالدمبل: التنويع الأكثر حرية" },
+      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track both presses separately in the free tracker", labelAr: "سجل الرفعتين منفصلتين في المتتبع المجاني" },
     ],
   },
 
@@ -142,10 +142,10 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
           { error: "انجراف الدمبلتين نحو منتصف الجسم في القمة فتتحول الرفعة إلى تفتيح ضيق مهمل.", fix: "ادفع إلى عرض الكتفين وتوقف — تنتهي الجرسان فوق الصدر لا متصادمتين، ويبقى الصدر تحت الشد في القمة." },
           { error: "السقوط السريع إلى التمدد السفلي وارتداد المرفقين.", fix: "قانون الإيقاع في التعليمات يتضاعف مع الأوزان الحرة — النزول ضعف الضغط — وقاع التمدد مكان تعبره بسيطرة لا مكان تزوره بعنف." },
           { error: "طي الرسغين للخلف حتى تجلس الجرسان خلف خط الساعد.", fix: "ركّب الرسغين فوق المرفقين وبقِهما محايدين كما يوحي قانون اليد الثابتة في النصائح؛ فالرسغ المثني خلفيًا تحت دمبل ثقيلة جرس ينتظر السقوط." },
-          { error: "رفع الدمبل الثانية بالرَكل قبل استقرار الأولى.", fix: "إعداد الواحدة-تلو-الأخرى في التعليمات موجود لسبب: الجرس الأولى مقفلة في الأعلى، ثم الرفسة، ثم الثانية — الترتيب هو نظام الأمان." },
+          { error: "رفع الدمبل الثانية بالرَكل قبل استقرار الأولى.", fix: "إعداد واحدة تلو الأخرى في التعليمات موجود لسبب: الجرس الأولى مقفلة في الأعلى، ثم الرفسة، ثم الثانية — الترتيب هو نظام الأمان." },
         ],
         alternatives: "البنش بالبار يحمل أثقل وهو معيار القوة، وبنش الصدر بالماكينة يزيل مطلب الثبات للتضخيم الخالص. والضغط منزليًا يغطي النمط بلا حمل، وصفحة الضغط في مكتبتنا تدرّجه لكل مستوى. ولمن يعشق التمدد، تفتيح الدمبل يأخذ نفس وضع القاع ويزيل الدفع كليًا — حركة مرافقة لا بديل، وصفحته هنا تغطيه.",
-        progression: "يبدأ السلم بجرسين تستطيع دفعهما لمجموعات نظيفة من عشرة مع توقف عند الصدر — وأغلب المبتدئين يمتلكون هذا الرقم أسرع مما يتوقعون. اصعد بقفزات كيلوجرامين لكل جرس حين تصبح تكرارية القمة الأخيرة مكررة بسهولة، واستخدم إيقاع الكتلتين نفسه للبار: كتل قوة بخمس إلى ثمانية، وكتل تضخيم بثمانية إلى اثني عشر. كما تحمل رفعة الدمبل تدرجًا لا يمنحه البار — نزول ثلاث ثوان عبر التمدد السفلي — يبني حجمًا بلا كيلو إضافي على الجرسين.",
+        progression: "يبدأ السلم بجرسين تستطيع دفعهما لمجموعات نظيفة من عشرة مع توقف عند الصدر — وأغلب المبتدئين يمتلكون هذا الرقم أسرع مما يتوقعون. اصعد بقفزات كيلوجرامين لكل جرس حين يصبح آخر تكرار في كل مجموعة قابلًا للتكرار بسهولة، واستخدم إيقاع الكتلتين نفسه للبار: كتل قوة بخمس إلى ثمانية، وكتل تضخيم بثمانية إلى اثني عشر. كما تحمل رفعة الدمبل تدرجًا لا يمنحه البار — نزول ثلاث ثوان عبر التمدد السفلي — يبني حجمًا بلا كيلو إضافي على الجرسين.",
         programming: "الجرعة القياسية 3-4 مجموعات من 8-12 تكرارًا براحة 90-120 ثانية، مرة أو مرتين أسبوعيًا — إما كرفعة اليوم الأولى (لمحبي الدمبل أولًا) أو كرفعة ثانية بعد عمل البار. وتستحق خانة افتتاح الجلسة في أيام الأكتاف الحساسة؛ فزاوية الرسغ الحرة والمسار المستقل ألطف على كتف متعب من بار ثابت. اقرنها بحركة تفتيح في الجلسة نفسها فيكون الصدر قد غطى وظيفتيه: الدفع والتمدد.",
         safety: "الدخول والخروج هما الجزء الخطر لا الدفع نفسه: تصميم الرفسة في التعليمات يحمي الأكتاف فلا تتجاوزه أبدًا — ولا تدفع أبدًا جرسين لا تستطيع رفعهما بأمان للوضع أو إنزالهما للأرض في النهاية. التكرار الفاشل بالدمبل يملك مخرج نجاة مدمجًا (إسقاطهما جانبًا من القاع)، لكن المخرج يعمل فقط بأرض خالية على جانبي البنش. والدمبل المقفلة التي تنزاح منتصف المجموعة تغير توازنها بلا إنذار — افحص الأقفال بين المجموعات.",
       },
@@ -154,25 +154,25 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "How much lighter should dumbbells be than my barbell press?", a: "Add the two bells together and expect roughly 80-90 percent of your barbell number once you own the coordination — two 30 kg bells against a 70 kg bar press is a normal, healthy spread. The dumbbell number lags most in the first month and closes as the stabilizers learn the job." },
         { q: "Should I lower the dumbbells deeper than the bar would go?", a: "Slightly, yes — that deeper, slightly outward stretch is the dumbbell press's signature benefit, and the instructions' arc allows it. The limit is the point where your elbows stop tracking and the shoulders start rolling; depth is a guest of good form, not its landlord." },
-        { q: "One arm always fails first — what do I do?", a: "That is the dumbbell press doing its diagnostic job. Let the weaker arm set the weight for both for a few weeks, add a few single-arm dumbbell presses (the library's one-arm row page shows the bench support setup that works here too), and the gap closes. Never let the strong arm do extra reps — that widens it." },
+        { q: "One arm always fails first. What do I do?", a: "That is the dumbbell press doing its diagnostic job. Let the weaker arm set the weight for both for a few weeks, add a few single-arm dumbbell presses (the library's one-arm row page shows the bench support setup that works here too), and the gap closes. Never let the strong arm do extra reps — that widens it." },
       ],
       ar: [
         { q: "كم أخف يجب أن تكون الدمبل من بنشي بالبار؟", a: "اجمع الجرسين وتوقع نحو 80-90 بالمئة من رقم البار بعد امتلاك التناسق — جرسا 30 كجم مقابل بنش 70 كجم بالبار فارق صحي طبيعي. يتخلف رقم الدمبل أكثر في الشهر الأول ثم يلتئم مع تعلم المثبتات وظيفتها." },
-        { q: "هل أنزل بالدمبل أعمق مما ينزل البار؟", a: "قليلًا نعم — فذلك التمدد الأعمق المائل للخارج هو فائدة رفعة الدمبل المميزة، وقوس التعليمات يسمح به. والحد هو النقطة التي يتوقف فيها مسار المرفقين ويبدأ تتدحرج الأكتاف؛ فالعمق ضيف الوضعية الجيدة لا مالكها." },
-        { q: "ذراع تفشل دائمًا أولًا — ما الحل؟", a: "هذه رفعة الدمبل تؤدي وظيفتها التشخيصية. دع الذراع الأضعف تحدد الوزن للاثنتين بضعة أسابيع، وأضف بضع رفعات دمبل بذراع واحدة (صفحة التجديف بذراع واحدة في المكتبة تعرض إسناد البنش الذي يصلح هنا أيضًا)، وستلتئم الفجوة. ولا تدع الذراع القوية تؤدي تكرارات إضافية أبدًا؛ فذلك يوسعها." },
+        { q: "هل أنزل بالدمبل أعمق مما ينزل البار؟", a: "قليلًا نعم — فذلك التمدد الأعمق المائل للخارج هو فائدة رفعة الدمبل المميزة، وقوس التعليمات يسمح به. والحد هو النقطة التي يتوقف فيها مسار المرفقين وتبدأ الأكتاف في التدحرج؛ فالعمق ضيف الوضعية الجيدة لا مالكها." },
+        { q: "ذراع تفشل دائمًا أولًا. ما الحل؟", a: "هذه رفعة الدمبل تؤدي وظيفتها التشخيصية. دع الذراع الأضعف تحدد الوزن للاثنتين بضعة أسابيع، وأضف بضع رفعات دمبل بذراع واحدة (صفحة التجديف بذراع واحدة في المكتبة تعرض إسناد البنش الذي يصلح هنا أيضًا)، وستلتئم الفجوة. ولا تدع الذراع القوية تؤدي تكرارات إضافية أبدًا؛ فذلك يوسعها." },
       ],
     },
     links: [
       { hrefEn: "/blog/12-week-dumbbell-band-muscle-plan", hrefAr: "/ar/blog/home-muscle-building-guide-simple-weights", labelEn: "12-week dumbbell & band muscle plan", labelAr: "بناء العضلات في المنزل بأوزان بسيطة" },
-      { hrefEn: "/exercises/dumbbell-flyes", hrefAr: "/ar/exercises/dumbbell-flyes", labelEn: "Dumbbell flyes — the stretch companion", labelAr: "تفتيح الدمبل — الرفيق الممدّد" },
+      { hrefEn: "/exercises/dumbbell-flyes", hrefAr: "/ar/exercises/dumbbell-flyes", labelEn: "Dumbbell flyes: the stretch companion", labelAr: "تفتيح الدمبل: الرفيق الممدّد" },
       { hrefEn: "/programs/home-dumbbell-ppl", hrefAr: "/ar/programs/home-dumbbell-ppl", labelEn: "Home dumbbell PPL program", labelAr: "برنامج دفع-سحب-أرجل المنزلي بالدمبل" },
     ],
   },
 
   "pushups": {
     intro: {
-      en: "The push-up is the most-performed exercise on earth and the front door of home training: every «chest workout at home» journey starts here. The instructions keep the classic standard: hands about thirty-six inches apart, chest to a breath above the floor, press up with a squeeze. No equipment, no setup, no excuses — and no ceiling either, because the variations climb from knee push-ups to one-arm work without ever needing a gym. It earns its keep on merit: the same pressing pattern as the bench, taught free, scaled forever, and honest about your bodyweight the whole way.",
-      ar: "تمرين الضغط هو أكثر تمرين يؤدى على وجه الأرض والباب الأمامي للتدريب المنزلي: كل رحلة «تمارين صدر في البيت» تبدأ من هنا. تحفظ التعليمات المعيار الكلاسيكي: يدان على بعد نحو ستة وثلاثين بوصة، وصدرٌ على أنفاس من الأرض، ودفع صاعد مع عصر. لا معدات ولا إعداد ولا أعذار — ولا سقف أيضًا؛ فالتنويعات تتسلق من الضغط على الركبتين إلى العمل بذراع واحدة دون حاجة لصالة أبدًا. ويحتفظ بمكانه بالجدارة وحدها: نفس نمط الدفع كالبنش، يُدرَّس مجانًا، ويُدرَّج إلى الأبد، ويظل صادقًا مع وزن جسمك في كل خطوة.",
+      en: "The push-up is the most-performed exercise on earth and the front door of home training: every «chest workout at home» journey starts here. The instructions keep the classic standard: hands about thirty-six inches apart, chest to a breath above the floor, press up with a squeeze. It needs no equipment or setup, and it has no ceiling either, because the variations climb from knee push-ups to one-arm work without ever needing a gym. It earns its keep on merit: the same pressing pattern as the bench, taught free, scaled forever, and honest about your bodyweight the whole way.",
+      ar: "تمرين الضغط هو أكثر تمرين يؤدى على وجه الأرض والباب الأمامي للتدريب المنزلي: كل رحلة «تمارين صدر في البيت» تبدأ من هنا. تحفظ التعليمات المعيار الكلاسيكي: يدان على بعد نحو ستة وثلاثين بوصة، وصدرٌ على أنفاس من الأرض، ودفع صاعد مع عصر. لا يحتاج إلى معدات أو إعداد، وليس له سقف أيضًا؛ فالتنويعات تتسلق من الضغط على الركبتين إلى العمل بذراع واحدة دون حاجة لصالة أبدًا. ويحتفظ بمكانه بالجدارة وحدها: نفس نمط الدفع كالبنش، يُدرَّس مجانًا، ويُدرَّج إلى الأبد، ويظل صادقًا مع وزن جسمك في كل خطوة.",
     },
     sections: {
       en: {
@@ -183,7 +183,7 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
           { error: "Hands set way out wide and ahead of the shoulders.", fix: "The thirty-six-inch standard from the instructions puts hands just outside the chest line; wider hands shift load onto the shoulders in a way most of them resent." },
           { error: "Flaring the elbows straight out to the sides.", fix: "The steady-elbow-path tip on this page is the same law as the bench's — elbows at a natural angle to the torso, forearms near vertical, and the shoulders keep their job description." },
         ],
-        alternatives: "Every chest device in this library maps back to the push-up. The bench press loads the same pattern heavier; the dip shifts it vertical; the dumbbell flye isolates the stretch. Within the push-up family itself the variations branch by need: incline push-ups (hands raised) regress the movement, decline push-ups (feet raised) load it, and this site's home programs sequence all three. When bodyweight stops being enough, a backpack with books quietly becomes the cheapest loading tool in training.",
+        alternatives: "Every chest device in this library maps back to the push-up. The bench press loads the same pattern heavier; the dip shifts it vertical; the dumbbell flye isolates the stretch. Within the push-up family itself the variations branch by need: incline push-ups (hands raised) regress the movement, decline push-ups (feet raised) load it, and this site's home programs sequence all three. When bodyweight stops being enough, a backpack with books becomes the cheapest loading tool in training.",
         progression: "The ladder is the most famous in fitness: wall push-ups, then hands-on-a-table, then knee push-ups, then the full standard this page teaches, then feet elevated, then a pause at the bottom of every rep, then — for the patient — the one-arm progression begins. Move up a rung when you own three clean sets of ten on the current one, and measure honesty by the chest-nearly-touches standard, never by a count. The ceiling is far: weight on the back, tempo slows, and archer push-ups all keep growing the movement without a single piece of equipment.",
         programming: "As a beginner's main press: 3-4 sets of as many honest reps as possible (leaving one or two in the tank), three times a week. As an experienced lifter's tool: 3 sets of 15-25 as accessory work on push days, or as a finisher that flushes the chest after pressing. In home programs the push-up often carries the whole pressing load — our home beginner program leans on it exactly that way — and progress is then measured in reps and in harder variations, two ladders that always have another step.",
         safety: "The wrists are the push-up's tax collectors — they bear the load in extension, and they complain in beginners and veterans alike. Fists or push-up handles (or dumbbells held neutral) give the wrists a vacation without changing the exercise. The lower back is the other watch-point: the plank law is a spine law, and any pinching at the lumbar means the set ended before the arms agreed. Shoulder pinchers at the bottom should narrow the hands a touch and add incline work while the joints acclimate.",
@@ -191,14 +191,14 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "الصدر يدفع، وقائمة المكتبة للمساعدة — أكتاف وترايسبس — تقرأ تمامًا كقائمة البنش، لأن الحركة بنش برس مقلوب: فبدل دفع حمل بعيدًا عن الجسم، يدفع الجسم نفسه بعيدًا عن الأرض. الأكتاف الأمامية تتقاسم الدفع، والترايسبس يقفل كل تكرار، وخلافًا للبنش يعمل البطن والفخذ الأمامي طوال المجموعة بديلًا عن البنش — فالوسط الهابط تكرار فاشل حتى لو استمرت الذراعان. هذا البلانك الخفي هو ما يجعل الضغط تمرين جسم كامل بزيّ صدر.",
         mistakes: [
-          { error: "هبوط الوركين حتى يتولى أسفل الظهر الحمل.", fix: "اعصر الألويات واشدّ كأن أحدهم سي إسقاط ثقل على بطنك؛ فالجسم بلانك واحد من الكعبين إلى الرأس، وكل تكرار يركب ذلك البلانك." },
+          { error: "هبوط الوركين حتى يتولى أسفل الظهر الحمل.", fix: "اعصر الألويات واشدّ كأن أحدهم سيسقط ثقلًا على بطنك؛ فالجسم بلانك واحد من الكعبين إلى الرأس، وكل تكرار يركب ذلك البلانك." },
           { error: "تكرارات نصفية يتقافز فيها الرأس نحو الأرض بينما يبقى الصدر مرتفعًا.", fix: "تضع التعليمات القاع الأمين — الصدر يكاد يلمس — فيصل الأنف والصدر معًا، والتكرارات التي لا تبلغ تلك النقطة ضغط على الركبتين بشرعية لا تكرارات جزئية." },
           { error: "وضع اليدين بعيدتين جدًا للخارج وأمام الكتفين.", fix: "معيار الستة والثلاثين بوصة في التعليمات يضع اليدين خارج خط الصدر قليلًا فقط؛ فاليومان الأوسع تنقلان الحمل إلى أكتاف لا تحب معظمها ذلك." },
-          { error: "تفتيح المرفقين جانبيًا على الاستقامة.", fix: "نصيبة المسار الثابت للمرفقين في هذه الصفحة هي قانون البنش نفسه — مرفقان بزاوية طبيعية من الجذع وسواعد شبه عمودية — فتحتفظ الأكتاف بوصف وظيفتها." },
+          { error: "تفتيح المرفقين جانبيًا على الاستقامة.", fix: "نصيحة المسار الثابت للمرفقين في هذه الصفحة هي قانون البنش نفسه — مرفقان بزاوية طبيعية من الجذع وسواعد شبه عمودية — فتحتفظ الأكتاف بوصف وظيفتها." },
         ],
         alternatives: "كل جهاز صدر في هذه المكتبة يعود إلى الضغط. البنش بالبار يحمل النمط نفسه أثقل، والديبس يرفعه عموديًا، وتفتيح الدمبل يعزل التمدد. وداخل عائلة الضغط نفسها تتفرع التنويعات حسب الحاجة: الضغط المائل (يدان مرتفعتان) يسهّل الحركة، والمائل بالقدمين (قدمان مرتفعتان) يحملها، وبرامجنا المنزلية ترتب الثلاثة معًا. وحين يكف وزن الجسم، تصبح حقيبة ظهر مليئة بالكتب أرخص أداة تحميل في التدريب.",
         progression: "السلم أشهر سلم في اللياقة: ضغط على الحائط، ثم على طاولة، ثم على الركبتين، ثم المعيار الكامل الذي تعلمه هذه الصفحة، ثم قدمان مرتفعتان، ثم توقف في قاع كل تكرار، ثم — للصبورين — يبدأ تدرج الذراع الواحدة. اصعد درجة حين تمتلك ثلاث مجموعات نظيفة من عشر على الحالية، وقس الأمانة بمعيار الصدر يكاد يلمس لا بالعد. والسقف بعيد: وزن على الظهر، وإبطاء الإيقاع، وضغط الرامي، كلها تنمي الحركة بلا قطعة معدات واحدة.",
-        programming: "كرفعة أساسية للمبتدئ: 3-4 مجموعات بأقصى عدد تكرارات أمين (مع ترك تكرار أو اثنين في الخزان) ثلاث مرات أسبوعيًا. وكسلاح للمتقدم: ثلاث مجموعات من 15-25 كعمل مساعد في أيام الدفع أو كختام يغسل الصدر بعد الدفع. وفي البرامج المنزلية يحمل الضغط غالبًا كل حمل الدفع — وبرنامج المبتدئ المنزلي لدينا يتكئ عليه هكذا بالضبط — ويقاس التقدم حينها بالتكرارات وبالتنويعات الأصعب، سلمان لا ينفدان دومًا درجة أخرى.",
+        programming: "كرفعة أساسية للمبتدئ: 3-4 مجموعات بأقصى عدد تكرارات أمين (مع ترك تكرار أو اثنين في الخزان) ثلاث مرات أسبوعيًا. وكسلاح للمتقدم: ثلاث مجموعات من 15-25 كعمل مساعد في أيام الدفع أو كختام يغسل الصدر بعد الدفع. وفي البرامج المنزلية يحمل الضغط غالبًا كل حمل الدفع — وبرنامج المبتدئ المنزلي لدينا يتكئ عليه هكذا بالضبط — ويقاس التقدم حينها بالتكرارات وبالتنويعات الأصعب، سلّمان لا ينفدان دومًا درجة أخرى.",
         safety: "الرسغان جابا ضريبة الضغط — يحملان الوزن في وضع ممتد ويشتكيان لدى المبتدئين والمحترفين سواء. القبضتان أو مقابض الضغط (أو دمبل محمولة بقبضة محايدة) تمنح الرسغين عطلة دون تغيير التمرين. وأسفل الظهر هو نقطة المراقبة الأخرى: قانون البلانك قانون عمود فقري، وأي وخز قطني يعني أن المجموعة انتهت قبل موافقة الذراعين. ومن يوخزه كتفه في القاع فليضيّق اليدين قليلًا وليضف عملًا مائلًا حتى تألف المفاصل.",
       },
     },
@@ -216,7 +216,7 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
     },
     links: [
       { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-bodyweight-home", labelEn: "Bodyweight chest training at home", labelAr: "تمارين الصدر بوزن الجسم في المنزل" },
-      { hrefEn: "/exercises/decline-push-up", hrefAr: "/ar/exercises/decline-push-up", labelEn: "Decline push-up — the loaded progression", labelAr: "الضغط المائل للأسفل — تدرج التحميل" },
+      { hrefEn: "/exercises/decline-push-up", hrefAr: "/ar/exercises/decline-push-up", labelEn: "Decline push-up: the loaded progression", labelAr: "الضغط المائل للأسفل: تدرج التحميل" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner full-body program", labelAr: "برنامج الجسم الكامل للمبتدئين المنزلي" },
     ],
   },
@@ -233,7 +233,7 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
           { error: "Staying bolt upright, which converts the dip into its triceps cousin.", fix: "The forward lean is not optional styling — chin over the bars, chest aiming slightly down-and-forward, exactly as the instructions describe, and the chest takes its lead back." },
           { error: "Dropping into the bottom and bouncing out of the stretch.", fix: "Lower under control until the chest stretch registers, then drive — a bounced bottom loads the shoulder capsule at its weakest angle, and the capsule keeps receipts." },
           { error: "Sinking so deep the shoulders shrug toward the ears.", fix: "Depth is earned shoulder by shoulder: stop the descent where the chest stretch ends and the shoulder shrug begins, and let range grow as the joint adapts." },
-          { error: "Kipping the legs for upward momentum.", fix: "Cross the ankles behind you and let the body be a still pendulum — the moment the legs start swinging, the set has quietly ended and the reps are borrowed." },
+          { error: "Kipping the legs for upward momentum.", fix: "Cross the ankles behind you and let the body be a still pendulum — the moment the legs start swinging, the set has ended and the reps are borrowed." },
         ],
         alternatives: "The bench press family loads the same chest fibers with the shoulders supported — the natural swap for cranky shoulders. The decline press mimics the dip's lower-chest emphasis from a bench. At home, the decline push-up — feet on a chair — is the closest free approximation, and this library carries the page. Between them sits the dip machine, which lets you dial exact loads below bodyweight — a legitimate bridge back to the bars for anyone rebuilding.",
         progression: "The ladder starts below bodyweight: jump-and-hold negatives (step up, lower slowly) build the eccentric strength first, then band-assisted dips, then full dips to a chest-stretch depth — the intermediate grade on this page is the destination, not the start. From there: added load on a dip belt, pauses at the bottom, or three-second lowers keep the movement growing for years. The depth law never changes — earn each extra inch of range with weeks of ownership, never with one brave set.",
@@ -245,8 +245,8 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
         mistakes: [
           { error: "البقاء منتصبًا تمامًا فيتحول الديبس إلى قريبه الترايسبس.", fix: "الميل الأمامي ليس ترفًا شكليًا — الذقن فوق القضبان والصدر يصوّب قليلًا نحو الأسفل والأمام تمامًا كما تصف التعليمات — فيستعيد الصدر قيادته." },
           { error: "السقوط إلى القاع والارتداد من التمدد.", fix: "انزل بسيطرة حتى يسجل تمدد الصدر ثم ادفع؛ فالقاع المرتد يحمل محفظة الكتف في أضعف زواياها، والمحفظة لا تنسى." },
-          { error: "الغوص عميقًا حتى تتجهم الأكتاف نحو الأذنين.", fix: "العمق يُكسب كتفًا بعد كتف: أوقف الهبوط حيث ينتهي تمدد الصدر ويبدأ تجهم الكتف، ودع المدى ينمو مع تأقلم المفصل." },
-          { error: "رفس الأرجل لاقتناص زخم صاعد.", fix: "اضرب الكاحلين خلفك ودع الجسم بندولًا ساكنًا؛ فما إن تبدأ الأرجل بالتأرجح حتى تكون المجموعة قد انتهت بصمت والتكرارات مستعارة." },
+          { error: "الغوص عميقًا حتى ترتفع الأكتاف نحو الأذنين.", fix: "العمق يُكسب كتفًا بعد كتف: أوقف الهبوط حيث ينتهي تمدد الصدر ويبدأ ارتفاع الكتف، ودع المدى ينمو مع تأقلم المفصل." },
+          { error: "رفس الأرجل لاقتناص زخم صاعد.", fix: "اضرب الكاحلين خلفك ودع الجسم بندولًا ساكنًا؛ فما إن تبدأ الأرجل بالتأرجح حتى تكون المجموعة قد انتهت والتكرارات مستعارة." },
         ],
         alternatives: "عائلة البنش تحمل الألياف الصدرية نفسها وأكتاف مدعومة — وهي البديل الطبيعي للأكتاف المتعبة. البنش المائل للأسفل يحاكي تركيز الديبس على الصدر السفلي من على بنش. ومنزليًا، الضغط المائل بقدمين على كرسي أقرب تقريب حر، وتحمل مكتبتنا صفحته. وبينهما تجلس ماكينة الديبس التي تتيح ضبط أحمال دقيقة تحت وزن الجسم — جسر مشروعة للعودة إلى القضبان لمن يعيد البناء.",
         progression: "يبدأ السلم تحت وزن الجسم: سالبات القفز والثبات (اصعد درجة وأنزل ببطء) تبني القوة السالبة أولًا، ثم ديبس بمطاط مساعد، ثم ديبس كامل حتى عمق تمدد الصدر — وسم المتوسط في هذه الصفحة وجهة لا نقطة بداية. ومن هناك: حمل مضاف بحزام ديبس، أو توقفات في القاع، أو نزول ثلاث ثوان، تجعل الحركة تنمو لسنوات. وقانون العمق لا يتغير أبدًا — اكسب كل بوصة مدى إضافية بأسابيع من الامتلاك لا بمجموعة شجاعة واحدة.",
@@ -256,19 +256,19 @@ export const BATCH_3: Record<string, ExerciseEnrichment> = {
     },
     faq: {
       en: [
-        { q: "Chest dips or triceps dips — how do I tell them apart?", a: "By the torso: this page's instructions build the chest version on a thirty-degree forward lean with slight elbow flare, while the triceps version keeps the body vertical and the elbows tight. Same bars, different lifts — and doing both in one session double-books the shoulders, so pick a lead and let the other visit another day." },
-        { q: "Dips hurt my shoulders at the bottom — am I too deep?", a: "Usually, or too fast. Depth in dips is joint-dependent: the honest bottom is where YOUR chest stretch ends, which may be shallower than the lifter on the next bars. Add a controlled two-second lower and shorten the range to the pain-free zone for a few weeks before re-testing deeper." },
+        { q: "Chest dips or triceps dips: how do I tell them apart?", a: "By the torso: this page's instructions build the chest version on a thirty-degree forward lean with slight elbow flare, while the triceps version keeps the body vertical and the elbows tight. Same bars, different lifts — and doing both in one session double-books the shoulders, so pick a lead and let the other visit another day." },
+        { q: "Dips hurt my shoulders at the bottom. Am I too deep?", a: "Usually, or too fast. Depth in dips is joint-dependent: the honest bottom is where YOUR chest stretch ends, which may be shallower than the lifter on the next bars. Add a controlled two-second lower and shorten the range to the pain-free zone for a few weeks before re-testing deeper." },
         { q: "How do I add weight to dips?", a: "With a dip belt once bodyweight reps reach twelve to fifteen clean — a belt with a chain threaded through plates, or a dumbbell held between crossed ankles as the budget option. Add roughly 5 kg at a time and let the rep count fall back to the 6-10 range; the load climbs from there on the same schedule as any press." },
       ],
       ar: [
-        { q: "ديبس الصدر أم ديبس الترايسبس — كيف أفرّق بينهما؟", a: "بالجذع: تعليمات هذه الصفحة تبني نسخة الصدر على ميل أمامي ثلاثين درجة مع تفتيح خفيف للمرفقين، بينما تحفظ نسخة الترايسبس الجسم عموديًا والمرفقين مضمومين. نفس القضبان ورفعتان مختلفتان — وأداء الاثنين في جلسة واحدة يحجز الأكتاف مرتين، فاختر قائدًا ودع الآخر يزور يومًا آخر." },
-        { q: "الديبس يؤلم أكتافي في القاع — هل أنزل عميقًا أكثر من اللازم؟", a: "غالبًا، أو أسرع من اللازم. العمق في الديبس يتوقف على المفصل: فالقاع الأمين هو حيث ينتهي تمدد صدرك أنت، وقد يكون أضحل من المتدرب على القضبان المجاورة. أضف نزولًا متحكمًا بثانيتين وقصّر المدى إلى منطقة بلا ألم بضعة أسابيع قبل إعادة اختبار العمق." },
-        { q: "كيف أضيف وزنًا إلى الديبس؟", a: "بحزام ديبس حين تبلغ تكرارات وزن الجسم اثني عشر إلى خمسة عشر نظيفة — حزام بسلسلة تخترق الأقراص، أو دمبل ممسكة بين كاحلين مضروبين كخيار اقتصادي. أضف نحو 5 كجم في المرة ودع عدّ التكرارات يهبط إلى نطاق 6-10، ثم يصعد الحمل من هناك على جدول أي رفعة دفع." },
+        { q: "ديبس الصدر أم ديبس الترايسبس: كيف أفرّق بينهما؟", a: "بالجذع: تعليمات هذه الصفحة تبني نسخة الصدر على ميل أمامي ثلاثين درجة مع تفتيح خفيف للمرفقين، بينما تحفظ نسخة الترايسبس الجسم عموديًا والمرفقين مضمومين. نفس القضبان ورفعتان مختلفتان — وأداء الاثنين في جلسة واحدة يحجز الأكتاف مرتين، فاختر قائدًا ودع الآخر يزور يومًا آخر." },
+        { q: "الديبس يؤلم أكتافي في القاع. هل أنزل عميقًا أكثر من اللازم؟", a: "غالبًا، أو أسرع من اللازم. العمق في الديبس يتوقف على المفصل: فالقاع الأمين هو حيث ينتهي تمدد صدرك أنت، وقد يكون أضحل من المتدرب على القضبان المجاورة. أضف نزولًا متحكمًا بثانيتين وقصّر المدى إلى منطقة بلا ألم بضعة أسابيع قبل إعادة اختبار العمق." },
+        { q: "كيف أضيف وزنًا إلى الديبس؟", a: "بحزام ديبس حين تبلغ تكرارات وزن الجسم اثني عشر إلى خمسة عشر نظيفة — حزام بسلسلة تخترق الأقراص، أو دمبل ممسكة بين كاحلين متقاطعين كخيار اقتصادي. أضف نحو 5 كجم في المرة ودع عدّ التكرارات يهبط إلى نطاق 6-10، ثم يصعد الحمل من هناك على جدول أي رفعة دفع." },
       ],
     },
     links: [
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home — the complete guide", labelAr: "تمارين الصدر في المنزل — الدليل الكامل" },
-      { hrefEn: "/exercises/dips-triceps-version", hrefAr: "/ar/exercises/dips-triceps-version", labelEn: "Triceps dips — the vertical cousin", labelAr: "ديبس الترايسبس — القريب العمودي" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home: the complete guide", labelAr: "تمارين الصدر في المنزل: الدليل الكامل" },
+      { hrefEn: "/exercises/dips-triceps-version", hrefAr: "/ar/exercises/dips-triceps-version", labelEn: "Triceps dips: the vertical cousin", labelAr: "ديبس الترايسبس: القريب العمودي" },
       { hrefEn: "/blog/budget-home-gym-equipment-comparison", hrefAr: "/ar/blog/choose-weightlifting-shoes-men", labelEn: "Budget home gym equipment compared", labelAr: "دليل اختيار أحذية رفع الأثقال" },
     ],
   },

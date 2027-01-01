@@ -28,7 +28,7 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
           { error: "Dropping the last quarter and letting the shoulder blades kiss the floor between reps.", fix: "Stop the descent just before the blades touch — the tension you keep is the entire point of the movement's name." },
           { error: "Clasped hands hauling the neck up to finish the range.", fix: "Cup the sides of the head with open fingers and keep the chin a fist-width off the chest; the torso rises, the head just rides along." },
           { error: "Bouncing off the bottom with a pelvic thrust.", fix: "Change direction with the abs already braced — one smooth exhale up, two counts down, no floor to push against anyway once the quarter is gone." },
-          { error: "Feet anchored so hard the hips do the launch.", fix: "Light foot pressure only; if the feet must be crushed under a anchor to move, the strength is not there yet — regress to the standard crunch page first." },
+          { error: "Feet anchored so hard the hips do the launch.", fix: "Light foot pressure only; if the feet must be crushed under an anchor to move, the strength is not there yet — regress to the standard crunch page first." },
         ],
         alternatives: "The family around this movement covers every equipment situation. The floor crunch on its own page shortens the lever for beginners; the decline version adds gravity once bodyweight gets easy; the cable-seated crunch loads the same spinal flexion with a pin you can count. At home, the air-bike page keeps rotation in the mix while the plank trains the brace. Nothing here needs a partner or a plate — the three-quarter rule travels with you to every one of them.",
         progression: "The entry level is honest about being a beginner movement: hands beside the head, tempo you control, three-quarters down. When twenty clean reps stop being an event, extend the arms overhead to lengthen the lever, add a two-second hold at the perpendicular peak, or move the hands to a crossed-chest position first and a plate on the chest later. The advanced branch is the weighted sit-up family and the hanging leg raise, where the abs curl the whole lower body — both live elsewhere in this library with their own pages.",
@@ -57,13 +57,13 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
       ],
       ar: [
         { q: "لماذا التوقف عند ثلاثة أرباع المسافة بدل النزول الكامل؟", a: "لأن الربع الأخير هو حيث ترتخي البطن وتتسلم عضلات الورك العمل. قصّه يبقي العضلة تحت الحمل طوال المجموعة — وهو الفرق بين عشرين دقيقة عمل وعشرين دقيقة زخم." },
-        { q: "هل الجلوس ثلاثة الأرباع مؤذٍ للظهر؟", a: "ليس كذلك إذا أديته كما تصف الصفحة: إيقاع متحكم وجذع مشدود وقدمان خفيفتان. قصة الإصابة الكلاسيكية تأتي من رقبات مجذوبة وأعمدة مرتدة بسرعة — أبطئ التكرار ويزول الشكوى غالبًا." },
+        { q: "هل الجلوس ثلاثة الأرباع مؤذٍ للظهر؟", a: "ليس كذلك إذا أديته كما تصف الصفحة: إيقاع متحكم وجذع مشدود وقدمان خفيفتان. قصة الإصابة الكلاسيكية تأتي من رقبات مجذوبة وأعمدة مرتدة بسرعة — أبطئ التكرار وتزول الشكوى غالبًا." },
         { q: "هل يمنحني هذا بطنًا ظاهرة؟", a: "سيبني العضلة؛ أما الظهور فمسألة دهون تُحسم في المطبخ. دليلنا لدهون البطن يقارن جانب التدريب بحساب العجز، وأدوات الموقع تتولى العد." },
       ],
     },
     links: [
       { hrefEn: "/programs/home-core-specialization", hrefAr: "/ar/programs/home-core-specialization", labelEn: "Home core specialization program", labelAr: "برنامج تخصص الجذع المنزلي" },
-      { hrefEn: "/blog/science-backed-belly-fat-loss-8-weeks", hrefAr: "/ar/blog/belly-fat-loss-8-weeks-guide", labelEn: "Belly fat loss — the 8-week evidence plan", labelAr: "خسارة دهون البطن — خطة الثمانية أسابيع بالأدلة" },
+      { hrefEn: "/blog/science-backed-belly-fat-loss-8-weeks", hrefAr: "/ar/blog/belly-fat-loss-8-weeks-guide", labelEn: "Belly fat loss: the 8-week evidence plan", labelAr: "خسارة دهون البطن: خطة الثمانية أسابيع بالأدلة" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log your sets in the free tracker", labelAr: "سجّل مجموعاتك في المتتبع المجاني" },
     ],
   },
@@ -88,12 +88,12 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
         safety: "The bench is the hazard as much as the spine: feet must stay locked under the pad before the torso lowers, every set, no exceptions — the setup step exists because a slipped anchor mid-rep dumps you backward. Skip the steepest notches with any history of lumbar-disc trouble and stay on the shallow angles; if the bottom position pinches at the hip crease, a flatter setting fixes it without losing the exercise.",
       },
       ar: {
-        muscles: "العضلة المستقيمة البطنية تتولى اللف، والمكتبة لا تسجل محركات ثانوية — لكن الميل يغيّر الهندسة التي تعمل خلالها. في قاع القوس تكون العضلة ممدودة عبر منحدر اللوح، وهو طول بداية أطح مما تمنحه الأرض المستوية أبدًا؛ وفي القمة يقرّب رفع الكتفين أربع بوصات الأضلاعَ من الحوض ضد الزاوية. المائلتان تُبقيان الجذع على قضبان البنش ليظل اللف سحبًا مستقيمًا، وعضلات ثني الورك صامتة لأن القدمين — لا الوركين — تحملان التثبيت.",
+        muscles: "العضلة المستقيمة البطنية تتولى اللف، والمكتبة لا تسجل محركات ثانوية — لكن الميل يغيّر الهندسة التي تعمل خلالها. في قاع القوس تكون العضلة ممدودة عبر منحدر اللوح، وهو طول بداية أطول مما تمنحه الأرض المستوية أبدًا؛ وفي القمة يقرّب رفع الكتفين أربع بوصات الأضلاعَ من الحوض ضد الزاوية. المائلتان تُبقيان الجذع على قضبان البنش ليظل اللف سحبًا مستقيمًا، وعضلات ثني الورك صامتة لأن القدمين — لا الوركين — تحملان التثبيت.",
         mistakes: [
           { error: "جلوس الجذع كاملًا نحو كرانش مائل والصفحة تطلب كرانشًا فقط.", fix: "لوحا الكتف بالكاد يفارقان اللوح — أربع بوصات هي السقف في التعليمات، والحرقان يجب أن يصل قبل أن يصل الجلوس." },
           { error: "ترك أسفل الظهر يتقوس عن البنش في قاع كل تكرار.", fix: "مِل الحوض قليلًا وأبقِ القطني مضغوطًا في اللوح كما تأمر الخطوات؛ الشد ملك للبطن لا للعمود الفقري أبدًا." },
-          { error: "يدان متشابكتان بقوة خلف الرأس تحوّلان الرقبة رافعة.", fix: "أطراف الأصابع عند الصدغين والمرفقان مثبتان حيث بدآ — إن تكلمت الرقبة أولًا فضاعف الذراعين على الصدر ودع الزاوية تتولى التحميل." },
-          { error: "استعجال النزول والسقوط الحر إلى الوضع الممدود.", fix: "عدّتان متحكمتان في النزول؛ النصف الغريب من التكرار هو حيث يدفع البنش المائل إيجاره، والعبور ساقطًا يهدر الاشتراك." },
+          { error: "يدان متشابكتان بقوة خلف الرأس تحوّلان الرقبة رافعة.", fix: "أطراف الأصابع عند الصدغين والمرفقان مثبتان حيث بدآ — إن تكلمت الرقبة أولًا فضع الذراعين متقاطعتين على الصدر ودع الزاوية تتولى التحميل." },
+          { error: "استعجال النزول والسقوط الحر إلى الوضع الممدود.", fix: "عدّتان متحكمتان في النزول؛ النصف السالب من التكرار هو حيث يدفع البنش المائل إيجاره، والعبور ساقطًا يهدر الاشتراك." },
         ],
         alternatives: "كل درجة تحت هذه الحركة وفوقها تسكن المكتبة. الكرانش الأرضي نقطة البداية على الأرض المستوية، والجلوس ثلاثة الأرباع يحفظ الشد الدائم بلا عتاد، والكرانش بالكيبل جالسًا يضيف حملًا قابلًا للعد لمن تجاوزوا الزوايا، وكرانش كرة التمرين يمنح نفس البداية الممدودة بحرية أوسع للعمود. وحين يبدو الميل شديد الانحدار، تثبيت القدمين في درجة أدنى يلطّفه دون تغيير هوية التمرين.",
         progression: "يستحق المبتدئون هذه الحركة بامتلاك عشرين كرانشًا أرضيًا أولًا. وعلى البنش نفسه يصعد السلم عبر الإيقاع — نزول في ثلاث ثوان وعصر في ثانيتين — ثم عبر موضع الذراعين: متقاطعان على الصدر، فممدودان فوق الرأس، فقرص محمول. وبعد ذلك يسلّمك التمرين إلى عمل الكيبل المثقل، لأن الزاوية تبلغ سقفها قبل أن تبلغه البطن. ترقيتان أو ثلاث صادقة تفصلك اليوم عن ذلك السقف.",
@@ -108,9 +108,9 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
         { q: "Why do my neck and not my abs feel this?", a: "Almost always the hands. Fingertips at the temples with the elbows held still shifts the work back to the torso; if the neck still complains, cross the arms on the chest — the bench's angle carries the load either way." },
       ],
       ar: [
-        { q: "هل الكرانش المائل أفضل من الأرضي؟", a: "أفضل في شيء واحد: التحميل. الزاوية تمدّ البطن في القاع وتقاومها في القمة، وهو ما تعجز عنه الأرض المستوية. وهل يهم ذلك فيعتمد على موقعك — المبتدئون يحصدون كثيرًا من الأرض قبل أن يكون للبنش شيء يضيفه." },
-        { q: "ما مدى ميلان البنش المناسب؟", a: "بقدر ما يجعل التكرار يستحق الاحترام، وضحل بقدر ما يبقي أسفل الظهر مضغوطًا في اللوح طوال المجموعة. يجلس أغلب الرفاع في الثلث الأول من مدى البنش — الزاوية مِقبض ضبط لا وسام." },
-        { q: "لماذا أشعر برقبتي لا ببطني؟", a: "اليدان في الغالب الأعم. أطراف الأصابع عند الصدغين والمرفقان ساكنان يعيدان العمل إلى الجذع؛ وإن ظلت الرقبة تشتكي فضاعف الذراعين على الصدر — زاوية البنش تحمل الحمل في الحالتين." },
+        { q: "هل الكرانش المائل أفضل من الأرضي؟", a: "أفضل في شيء واحد: التحميل. الزاوية تمدّ البطن في القاع وتقاومها في القمة، وهو ما تعجز عنه الأرض المستوية. وهل يهم ذلك يعتمد على مستواك — المبتدئون يحصدون كثيرًا من الأرض قبل أن يكون للبنش شيء يضيفه." },
+        { q: "ما مدى ميلان البنش المناسب؟", a: "بقدر ما يجعل التكرار يستحق الاحترام، وضحل بقدر ما يبقي أسفل الظهر مضغوطًا في اللوح طوال المجموعة. يجلس أغلب الرافعين في الثلث الأول من مدى البنش — الزاوية مِقبض ضبط لا وسام." },
+        { q: "لماذا أشعر برقبتي لا ببطني؟", a: "اليدان في الغالب الأعم. أطراف الأصابع عند الصدغين والمرفقان ساكنان يعيدان العمل إلى الجذع؛ وإن ظلت الرقبة تشتكي فضع الذراعين متقاطعتين على الصدر — زاوية البنش تحمل الحمل في الحالتين." },
       ],
     },
     links: [
@@ -122,7 +122,7 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
 
   "cable-seated-crunch": {
     intro: {
-      en: "This is the crunch that answers the question floor reps eventually ask: how do I add weight to spinal flexion? Sitting on a flat bench with your back to a high pulley, rope held above the shoulders, you crunch the elbows toward the hips while the cable stack counts every kilo — the library's steps fix the form: hips locked, waist bends, exhale on the flex, slow return. It is the same six-pack movement you learned on the floor, promoted to a machine that never gets bored and never lets the reps quietly turn into momentum.",
+      en: "This is the crunch that answers the question floor reps eventually ask: how do I add weight to spinal flexion? Sitting on a flat bench with your back to a high pulley, rope held above the shoulders, you crunch the elbows toward the hips while the cable stack counts every kilo — the library's steps fix the form: hips locked, waist bends, exhale on the flex, slow return. It is the same six-pack movement you learned on the floor, promoted to a machine that never gets bored and never lets the reps turn into momentum.",
       ar: "هذا هو الكرانش الذي يجيب عن السؤال الذي تطرحه التكرارات الأرضية عاجلًا أم آجلًا: كيف أضيف وزنًا إلى ثني العمود الفقري؟ جالسًا على بنش مستوٍ وظهرك إلى بكرة عليا وحبل مرفوع فوق الكتفين، تثني المرفقين نحو الوركين بينما يعدّ رَكن الأوزان كل كيلوغرام — وخطوات المكتبة تضبط الأداء: الوركان مثبتان والخصر ينثني والزفير مع الثنية والعودة بطيئة. إنها نفس حركة الست بطون التي تعلمتها على الأرض، ترقّت إلى آلة لا تملّ أبدًا ولا تدع التكرارات تتحول خلسةً إلى زخم.",
     },
     sections: {
@@ -142,32 +142,32 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "العضلة المستقيمة البطنية تثني العمود الفقري ضد خط سحب الكيبل، والمكتبة تسجلها وحدها — والبنش والوركان المثبتان هما ما يجعل هذه الأمانة ممكنة. فبسبب جلوس الحوض يلتف القفص الصدري نحوه عبر ثني جذع نقي؛ والمائلتان تشتعلان بخفة فقط لإبقاء السحب متناظرًا، أما عضلات ثني الورك فمقصية من الحركة كليًا، وهذا أنظف ما في الكرانش بالكيبل على كل جلوس أرضي كُتب في التاريخ.",
         mistakes: [
-          { error: "الانعطاف من الوركين وانحناء الجذع للأمام بدل لف العمود الفقري.", fix: "الوركان ملحومان بالبنش؛ تخيل الضلعين السفليين ينزلان نحو أعلى الحوض — لفّة لا إيماءة." },
+          { error: "الانعطاف من الوركين وانحناء الجذع للأمام بدل لف العمود الفقري.", fix: "الوركان ملتصقان بالبنش؛ تخيل الضلعين السفليين ينزلان نحو أعلى الحوض — لفّة لا إيماءة." },
           { error: "السحب بالذراعين وجرّ الحبل لأسفل بالمرفقين.", fix: "اليدان خطّاطيف؛ يستريح الحبل على هيكل الكتفين وتنجز البطن كل سنتيمتر من المسافة." },
-          { error: "ترك الرَكن يفتح الجذع إلى قوس ممدود عند العودة.", fix: "اعد مع الوزن تحت الشد في عدّتين — المد المثقل نصف التمرين، وإسقاط الرَكن بلا سيطرة تكرارٌ مرمي." },
+          { error: "ترك الرَكن يفتح الجذع إلى قوس ممدود عند العودة.", fix: "عُد مع الوزن تحت الشد في عدّتين — المد المثقل نصف التمرين، وإسقاط الرَكن بلا سيطرة تكرارٌ مرمي." },
           { error: "ضبط البكرة في وضع يجعل خط السحب ينتزع الحركة من مستوى الكرانش.", fix: "اجلس بظهرك إلى البكرة العليا كما تضبط الصفحة؛ يجب أن يعبر الكيبل خط الكتفين لا أن يجذب الجذع للخلف أو يطويه جانبًا." },
         ],
         alternatives: "عائلة كرانش الحبل واسعة والمكتبة تحتفظ بفروعها. الكرانش بالكيبل راكعًا يحمل نفس الثنية من الأرض، وصفحة كرانش الجهاز تقدم نسخة وسادة الصدر جالسًا لمن يفضلون القضبان على الحبال، والكرانش المائل يضيف الجاذبية بلا ركن، والجلوس ثلاثة الأرباع يحفظ الشد بصفر عتاد. كلها تدرّب نفس الصفحة العضلية — والاختيار مسألة ما تملكه صالتك وما يحبه عمودك.",
-        progression: "ابدأ بوزن يسمح بخمسة عشر تكرارًا صارمًا والوركان ملصقان — الانضباط هو نفسه نسخة الأرض، لكنه قابل للعد. أضف الحمل بقفزات مسمار صغيرة بينما يصمد العدد بين عشرة وخمسة عشر؛ وحين تبدأ التكرارات بشراء ظهور مقوسة بدل لفات فالمسمار قد ذهب بعيدًا. يجري المتقدمون نزولًا غريبًا أبطأ وتثبيتًا لثانية في قاع الثنية، ثم يختمون بعمل إنهاك بوزن الجسم من العائلة أعلاه.",
+        progression: "ابدأ بوزن يسمح بخمسة عشر تكرارًا صارمًا والوركان ملصقان — الانضباط هو نفسه نسخة الأرض، لكنه قابل للعد. أضف الحمل بقفزات مسمار صغيرة بينما يصمد العدد بين عشرة وخمسة عشر؛ وحين تبدأ التكرارات بشراء ظهور مقوسة بدل لفات فالمسمار قد ذهب بعيدًا. يجري المتقدمون نزولًا سالبًا أبطأ وتثبيتًا لثانية في قاع الثنية، ثم يختمون بعمل إنهاك بوزن الجسم من العائلة أعلاه.",
         programming: "ثلاث إلى أربع مجموعات عمل من عشرة إلى خمسة عشر تكرارًا، مرتين أسبوعيًا، في ختام الجلسة — نفس الشاغر الذي تشغله كل حركة بطن مباشرة. رَكن الأوزان يجعل التدرج المزدوج صادقًا هنا: اثبت في أعلى نطاق التكرارات أسبوعًا ثم أضف مسمارًا وأعد البناء. وفي مرحلة التنشيف هذه هي الحركة التي تبقي عضلات الوسط كثيفة ومحملة بصدق بينما ينزع عجز السعرات الغطاء عنها؛ وحاسبة الماكروز لدينا تقيس ذلك العجز وتضبط إيقاعه.",
         safety: "العمود العنقي وأسفل الظهر يتقاسمان المراقبة. أبقِ الذقن محايدًا ودع هيكل الحبل يحمل الرأس — ولا تجذب الحبل فوق الرقبة نفسها أبدًا. إن تقوس القطني مع ثقل الرَكن فالحمل يكتب شيكات لا يستطيع الجذع صرفها: انزل مسمارًا وأعد بناء اللفة. والجلوس يناسب أغلب الأعمدة أفضل من الركوع، لكن أي تاريخ غضروفي نشط يظل يستحق إيماءة طبيب قبل الثني المثقل.",
       },
     },
     faq: {
       en: [
-        { q: "Cable crunch seated or kneeling — which is right?", a: "Both load the same flexion; the seat simply parks the hips so cheating gets harder. If your gym's bench sits too far from the pulley or your knees dislike the floor, sit. If you want the torso's full travel, kneel. The stack cannot tell the difference — your form can." },
+        { q: "Cable crunch seated or kneeling: which is right?", a: "Both load the same flexion; the seat simply parks the hips so cheating gets harder. If your gym's bench sits too far from the pulley or your knees dislike the floor, sit. If you want the torso's full travel, kneel. The stack cannot tell the difference — your form can." },
         { q: "How much weight is good on this?", a: "The number that lets the hips stay parked and the spine curl — for many lifters that starts surprisingly light, somewhere near bodyweight on the stack being a long-term ceiling rather than a starting ambition. Count the curl, not the pin." },
         { q: "Can I train abs with cables every day?", a: "You can, the same way you can call your bank every day — the muscle grows from recovery, not from visits. Two or three quality sessions a week inside your program is the standard coaching dose; the tracker logs them honestly." },
       ],
       ar: [
-        { q: "الكرانش بالكيبل جالسًا أم راكعًا — أيهما الصحيح؟", a: "كلاهما يحمل نفس الثنية؛ المقعد ببساطة يركن الوركين فيصعب الغش. إن كان بنش صالتك بعيدًا عن البكرة أو تكره ركبتاك الأرض فاجلس. وإن أردت مسار الجذع كاملًا فاركع. الرَكن لا يفرق — أداؤك هو من يفرق." },
-        { q: "كم وزنًا مناسبًا هنا؟", a: "الرقم الذي يُبقي الوركين رابضين والعمود يلتف — ولدى كثير من الرفاع يبدأ بخفة مدهشة، وقرب وزن الجسم على الرَكن يظل سقفًا بعيد المدى لا طموح بداية. عُدّ اللفة لا المسمار." },
-        { q: "أستطيع تدريب البطن بالكيبل يوميًا؟", a: "تستطيع، كما تستطيع الاتصال بمصرفك يوميًا — العضلة تنمو من التعافي لا من الزيارات. جلستان أو ثلاث جادتان أسبوعيًا داخل برنامجك هما الجرعة التدريبية المعتادة؛ والمتتبع يسجلهما بأمانة." },
+        { q: "الكرانش بالكيبل جالسًا أم راكعًا: أيهما الصحيح؟", a: "كلاهما يحمل نفس الثنية؛ المقعد ببساطة يركن الوركين فيصعب الغش. إن كان بنش صالتك بعيدًا عن البكرة أو تكره ركبتاك الأرض فاجلس. وإن أردت مسار الجذع كاملًا فاركع. الرَكن لا يفرق — أداؤك هو من يفرق." },
+        { q: "كم وزنًا مناسبًا هنا؟", a: "الرقم الذي يُبقي الوركين رابضين والعمود يلتف — ولدى كثير من الرافعين يبدأ بخفة مدهشة، وقرب وزن الجسم على الرَكن يظل سقفًا بعيد المدى لا طموح بداية. عُدّ اللفة لا المسمار." },
+        { q: "هل أستطيع تدريب البطن بالكيبل يوميًا؟", a: "تستطيع، كما تستطيع الاتصال بمصرفك يوميًا — العضلة تنمو من التعافي لا من الزيارات. جلستان أو ثلاث جادتان أسبوعيًا داخل برنامجك هما الجرعة التدريبية المعتادة؛ والمتتبع يسجلهما بأمانة." },
       ],
     },
     links: [
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Gym push-pull-legs intermediate program", labelAr: "برنامج الصالة دفع وسحب وأرجل للمتوسطين" },
-      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Muscle group frequency — what to fix", labelAr: "تكرار مجموعات العضلات — ما يجب إصلاحه" },
+      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Muscle group frequency: what to fix", labelAr: "تكرار مجموعات العضلات: ما يجب إصلاحه" },
       { hrefEn: "/tools/macro-calculator", hrefAr: "/ar/tools/macro-calculator", labelEn: "Size your macros while the cut reveals the work", labelAr: "احسب ماكروزك بينما يكشف التنشيف العمل" },
     ],
   },
@@ -179,7 +179,7 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
     },
     sections: {
       en: {
-        muscles: "The rectus abdominis is the listed mover and the machine's arc is drawn around it: as the torso folds forward against the chest pad, the ribs are driven toward the pelvis — flexion, the muscle's one job, delivered on rails. The obliques assist mildly to keep the fold symmetrical. What the machine deliberately removes from the equation is the rest of the trunk's job list: no balance, no bracing against extension, no anti-rotation. That is a feature for loading the abs and a blind spot for training the trunk, and knowing both is the whole skill of using this seat.",
+        muscles: "The rectus abdominis is the listed mover and the machine's arc is drawn around it: as the torso folds forward against the chest pad, the ribs are driven toward the pelvis — flexion, the muscle's one job, delivered on rails. The obliques assist mildly to keep the fold symmetrical. What the machine deliberately removes from the equation is the rest of the trunk's job list: it asks nothing of balance, bracing against extension or anti-rotation. That is a feature for loading the abs and a blind spot for training the trunk, and knowing both is the whole skill of using this seat.",
         mistakes: [
           { error: "Loading the pin heavy and powering the pad down with arms and hips combined.", fix: "The arms frame the pads, they do not press them; if the fold stalls without arm help, the pin is past the abs' honest share." },
           { error: "Rushing through the pause the instructions explicitly build in.", fix: "One full second in the crunched position — the step is on the page for a reason; the machine's rep quality lives in that stop, not in the count." },
@@ -192,15 +192,15 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
         safety: "Two structures earn respect here. The lumbar spine: if the machine's arc forces your low back into a hard arch at the open position, adjust the seat back or find a different model — the path should fold you, not bow you. The neck: the pad belongs at the upper chest and shoulder line, never pushing the head forward. With any disc history, a clinician's clearance before loaded flexion remains the standing rule across this whole family.",
       },
       ar: {
-        muscles: "العضلة المستقيمة البطنية هي المحرك المسجل، وقوس الجهاز مرسوم حولها: فبينما ينطوي الجذع أمام وسادة الصدر تُقاد الأضلاع نحو الحوض — ثني، وهو وظيفة العضلة الوحيدة، يُسلَّم على قضبان. المائلتان تساعدان بخفة لإبقاء الانطواء متناظرًا. وما يزيله الجهاز عمدًا من المعادلة هو بقية قائمة مهام الجذع: لا توازن ولا شد ضد الامتداد ولا مقاومة دوران. هذه ميزة لتحميل البطن وعمى عن تدريب الجذع، ومعرفة الاثنين هي كل مهارة استخدام هذا المقعد.",
+        muscles: "العضلة المستقيمة البطنية هي المحرك المسجل، وقوس الجهاز مرسوم حولها: فبينما ينطوي الجذع أمام وسادة الصدر تُقاد الأضلاع نحو الحوض — ثني، وهو وظيفة العضلة الوحيدة، يُسلَّم على قضبان. المائلتان تساعدان بخفة لإبقاء الانطواء متناظرًا. ومما يزيله الجهاز عمدًا من المعادلة بقية قائمة مهام الجذع: فهو لا يطلب شيئًا من التوازن أو الشد ضد الامتداد أو مقاومة الدوران. هذه ميزة لتحميل البطن وعمى عن تدريب الجذع، ومعرفة الاثنين هي كل مهارة استخدام هذا المقعد.",
         mistakes: [
           { error: "تحميل المسمار ثقيلًا وتشغيل الوسادة بقوة الذراعين والوركين معًا.", fix: "الذراعان يؤطّران الوسادتين ولا تضغطانهما؛ إن تجمدت الثنية بلا معونة الذراعين فالمسمار تجاوز حصة البطن الأمينة." },
           { error: "استعجال التوقف الذي تبنيه التعليمات صراحةً.", fix: "ثانية كاملة في وضع الكرانش — الخطوة موجودة في الصفحة لسبب؛ جودة التكرار على الجهاز تسكن ذلك التوقف لا العدّ." },
-          { error: "ترك رَكن الأوزان يصفع الجذع مفتوحًا عند العودة.", fix: "اعد مع الوسادة في نزول عدّتين؛ الجهاز لن يعاقبك على الإسقاط، ولهذا بالضبط يجب أن تعاقب نفسك." },
+          { error: "ترك رَكن الأوزان يصفع الجذع مفتوحًا عند العودة.", fix: "عُد مع الوسادة في نزول عدّتين؛ الجهاز لن يعاقبك على الإسقاط، ولهذا بالضبط يجب أن تعاقب نفسك." },
           { error: "الجلوس معوجًا في المقعد، كتف أمام الآخر.", fix: "استوِ قبل أول تكرار — المسار الثابت سيدرب اللا تناظر فيك بمثل هذه الدقة نفسها وبكل سرور." },
         ],
         alternatives: "صفحات الأرض والكيبل في المكتبة تغطي كل مخرج من هذا المقعد. الجلوس ثلاثة الأرباع يحفظ الشد الدائم بالتقنية وحدها، والكرانش المائل يضيف زاوية الجاذبية، والكرانش بالكيبل جالسًا يقدم نفس الحمل القابل للعد بمسار أحر للعمود. وللشد الذي لا يستطيع الجهاز تعليمه فصفحتا البلانك والحشرة الميتة هما الوصفة القائمة — وأغلب البرامج الأمينة تشغّل كرانش الجهاز وحركة شد جنبًا إلى جنب بدل الاختيار بينهما.",
-        progression: "هبة الجهاز هي قرصه. ابدأ بمسمار يقبل خمسة عشر انطواءً متحكمًا فيها والتوقف سليم؛ اثبت في أعلى نطاق التكرارات جلسة أو جلستين ثم ارفع المسمار ودع العدد يهبط نحو العشرة. أعد البناء إلى خمسة عشر وكرر. وحين ينفد تحدي رَكن الجهاز تعيد نزلات أبطأ وتوقفات أطول فتحه من جديد، وبعدها تستلم عائلة الكيبل المثقل العصا.",
+        progression: "هبة الجهاز هي مفتاح ضبطه. ابدأ بمسمار يقبل خمسة عشر انطواءً متحكمًا فيها والتوقف سليم؛ اثبت في أعلى نطاق التكرارات جلسة أو جلستين ثم ارفع المسمار ودع العدد يهبط نحو العشرة. أعد البناء إلى خمسة عشر وكرر. وحين ينفد تحدي رَكن الجهاز تعيد نزلات أبطأ وتوقفات أطول فتحه من جديد، وبعدها تستلم عائلة الكيبل المثقل العصا.",
         programming: "ثلاث مجموعات من عشرة إلى خمسة عشر انطواء بالتوقف المدمج، مرتين أسبوعيًا داخل كتلة الجذع — دقة الجهاز تجعله الموضع الطبيعي لتشغيل التدرج المزدوج بينما تحمل تمارين الأرض الشد. ومراحل التنشيف تبقي المقعد مشغولًا لنفس سبب رَكن الكيبل: حمل قابل للعد بينما يعمل العجز على الخصر. والمتتبع يستقبل الاثنين بلا حكم على أحدهما.",
         safety: "بنيستان تستحقان الاحترام هنا. القطني: إن أجبر قوس الجهاز أسفل ظهرك على تقوس حاد في وضع الانفتاح فاضبط ظهر المقعد أو ابحث عن طراز آخر — المسار يجب أن يطويك لا أن يقوسك. والرقبة: مكان الوسادة أعلى الصدر وخط الكتف، ولا تدفع الرأس للأمام أبدًا. ومع أي تاريخ غضروفي تبقى إجازة الطبيب قبل الثني المثقل القاعدة القائمة عبر هذه العائلة كلها.",
       },
@@ -213,25 +213,25 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
       ],
       ar: [
         { q: "هل أجهزة الكرانش فعالة أم حيلة تسويقية؟", a: "فعالة في وظيفتها الوحيدة: تحميل ثني العمود الفقري على مسار ثابت قابل للعد — وهو ما يبني المستقيمة البطنية بموثوقية أي نسخة كيبل أو أرض. ولا تصير حيلة إلا حين تُباع كحارق دهون أو مصلح قوام؛ الجهاز يدرّب العضلة، والعجز يجعلها مرئية." },
-        { q: "لماذا تؤلمني رقبتي على هذا الجهاز؟", a: "الوسادة تجلس مرتفعة زيادة فتدفع الرأس بدل الصدر. اضبطها عند خط أعلى الصدر وأبقِ الذقن محايدًا، فتغادر الشكوى عادة مع التعديل — الجهاز يطوي الجذع ولا يقود الرأس أبدًا." },
-        { q: "كرانش الجهاز أم الكيبل للمبتدئين؟", a: "قضبان الجهاز تجعل الشهر الأول أمينًا — هناك ببساطة أقل ما يمكن أن تخطئ فيه وأنت تتعلم اللفة. انتقل إلى مقعد الكيبل حين صرت تشعر بالفرق بين انعطاف الورك ولفة العمود؛ وكلتا الصفحتين تنتظران في هذه المكتبة جاهزتين لرحلتك خطوة بعد خطوة." },
+        { q: "لماذا تؤلمني رقبتي على هذا الجهاز؟", a: "الوسادة تجلس مرتفعة أكثر من اللازم فتدفع الرأس بدل الصدر. اضبطها عند خط أعلى الصدر وأبقِ الذقن محايدًا، فتغادر الشكوى عادة مع التعديل — الجهاز يطوي الجذع ولا يقود الرأس أبدًا." },
+        { q: "كرانش الجهاز أم الكيبل للمبتدئين؟", a: "قضبان الجهاز تجعل الشهر الأول أمينًا — هناك ببساطة أقل ما يمكن أن تخطئ فيه وأنت تتعلم اللفة. انتقل إلى مقعد الكيبل حين صرت تشعر بالفرق بين انعطاف الورك ولفة العمود؛ وكلتا الصفحتين تنتظران في هذه المكتبة." },
       ],
     },
     links: [
       { hrefEn: "/programs/gym-beginner-fullbody", hrefAr: "/ar/programs/gym-beginner-fullbody", labelEn: "Gym beginner full-body program", labelAr: "برنامج الصالة كامل الجسم للمبتدئين" },
-      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Training frequency — fixes that stick", labelAr: "تكرار التدريب — إصلاحات تصمد" },
+      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Training frequency: fixes that stick", labelAr: "تكرار التدريب: إصلاحات تصمد" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "The free workout tracker", labelAr: "متتبع التمارين المجاني" },
     ],
   },
 
   "flat-bench-lying-leg-raise": {
     intro: {
-      en: "Lie along a flat bench with your legs stretched past the edge, hands cushioning the hips or gripping the sides, and raise straight legs until the library's geometry takes over — the page's steps describe legs rising toward vertical, then lowering under full control. The lying leg raise hands the lower abdominal fibers the job the crunch never gives them: curling the pelvis toward the ribs with the weight of both legs as the load. It is the quiet workhorse of the midsection — no stack, no angle, just a bench, your legs, and an honesty requirement the return trip enforces on every single rep.",
-      ar: "استلقِ على بنش مستوٍ ورجلاك ممدودتان خارج حافته، ويداك تحت الأرداف أو قابضتان على الجانبين، وارفع الرجلين المستقيمتين حتى تتسلم هندسة المكتبة — خطوات الصفحة تصف رجلين تصعدان نحو العمودي ثم تهبطان بسيطرة كاملة. رفعة الرجلين المستلقية تناطق ألياف البطن السفلية بالعمل الذي لا تمنحه إياه الكرانشات أبدًا: لفّ الحوض نحو الأضلاع بوزن الرجلين معًا كحمل. إنها حصان العمل الصامت في منطقة الوسط — بلا ركن ولا زاوية، بنشٌ ورجلان وشرطُ صدقٍ تفرضه رحلة العودة في كل تكرار بلا استثناء.",
+      en: "Lie along a flat bench with your legs stretched past the edge, hands cushioning the hips or gripping the sides, and raise straight legs until the library's geometry takes over — the page's steps describe legs rising toward vertical, then lowering under full control. The lying leg raise hands the lower abdominal fibers the job the crunch never gives them: curling the pelvis toward the ribs with the weight of both legs as the load. It is the quiet workhorse of the midsection: a bench, your legs, and an honesty requirement the return trip enforces on every single rep.",
+      ar: "استلقِ على بنش مستوٍ ورجلاك ممدودتان خارج حافته، ويداك تحت الأرداف أو قابضتان على الجانبين، وارفع الرجلين المستقيمتين حتى تتسلم هندسة المكتبة — خطوات الصفحة تصف رجلين تصعدان نحو العمودي ثم تهبطان بسيطرة كاملة. رفعة الرجلين المستلقية تناطق ألياف البطن السفلية بالعمل الذي لا تمنحه إياه الكرانشات أبدًا: لفّ الحوض نحو الأضلاع بوزن الرجلين معًا كحمل. إنها حصان العمل الصامت في منطقة الوسط: بنشٌ ورجلان وشرطُ صدقٍ تفرضه رحلة العودة في كل تكرار بلا استثناء.",
     },
     sections: {
       en: {
-        muscles: "The rectus abdominis owns the pelvis curl, with the library listing no helpers — and the legs are the barbell. As the thighs swing up, the abs' real task starts only once the hips begin to tilt backward and the pelvis rolls off the bench: that final rotation, ribs-bound, is the lower-fiber contraction the exercise is named for. The hip flexors carry the early swing honestly — they must — but the rep's value is decided at the top, where the abs either finish the curl or the exercise quietly becomes a leg swing with good lighting.",
+        muscles: "The rectus abdominis owns the pelvis curl, with the library listing no helpers — and the legs are the barbell. As the thighs swing up, the abs' real task starts only once the hips begin to tilt backward and the pelvis rolls off the bench: that final rotation, ribs-bound, is the lower-fiber contraction the exercise is named for. The hip flexors carry the early swing honestly — they must — but the rep's value is decided at the top, where the abs either finish the curl or the exercise becomes a leg swing with good lighting.",
         mistakes: [
           { error: "Stopping at vertical legs with the pelvis flat on the bench.", fix: "Finish the rep by rolling the hips back until the pelvis tips off the pad — legs to ceiling is the halfway sign, the curl past it is the destination." },
           { error: "Letting the lower back arch and the hips drift off the bench at the bottom.", fix: "Hands under the glutes as the page permits, ribs pulled down; the lumbar stays flat from the first rep to the last." },
@@ -247,25 +247,25 @@ export const BATCH_11: Record<string, ExerciseEnrichment> = {
         muscles: "العضلة المستقيمة البطنية تملك لفة الحوض، والمكتبة لا تسجل مساعدين — والرجلان هما البار. فبينما تتأرجح الفخذان صاعدتين، لا تبدأ مهمة البطن الحقيقية إلا حين يبدأ الحوض في الميل للخلف ويتدحرج عن البنش: تلك الدورة الختامية، المقيدة بالأضلاع، هي انقباض الألياف السفلية الذي يحمل التمرين اسمه. عضلات ثني الورك تحمل التأرجح الأولي بأمانة — لا بد لها — لكن قيمة التكرار تُحسم في القمة، حيث إما أن تكمل البطن اللفة أو يصير التمرين خلسةً تأرجح ساقين بإضاءة جيدة.",
         mistakes: [
           { error: "التوقف عند رجلين عموديتين والحوض مسطح على البنش.", fix: "أكمل التكرار بتدوير الوركين للخلف حتى يرتفع الحوض عن اللوح — الرجلان نحو السقف لافتة منتصف الطريق، واللفة بعدها هي الوجهة." },
-          { error: "ترك أسفل الظهر يتقوس والوركين ينزلقان عن البنش في القاع.", fix: "يدان تحت الألويتين كما تسمح الصفحة وأضلاع مسحوبة لأسفل؛ يبقى القطني مسطحًا من أول تكرار إلى آخره." },
+          { error: "ترك أسفل الظهر يتقوس والوركين ينزلقان عن البنش في القاع.", fix: "يدان تحت الألويات كما تسمح الصفحة وأضلاع مسحوبة لأسفل؛ يبقى القطني مسطحًا من أول تكرار إلى آخره." },
           { error: "إسقاط الرجلين من القمة كجسر متحرك.", fix: "انزل في عدّتين على الأقل؛ المد المثقل في القاع هو حيث يستحق هذا التمرين إيجاره، والسقوط الحر ينفقه." },
           { error: "ثني الركبتين لتسهيل القمة بينما الإعداد يطلب رجلين شبه مستقيمتين.", fix: "يلين الركبتان قليلًا بإذن الخطوات، لكن طيّ الرجلين يقصّر الرافعة بالغش على الألياف التي أتيت من أجلها بالذات." },
         ],
         alternatives: "المكتبة تخزن السلم الكامل لهذه الحركة. رفع الحوض بالركبة المثنية يقصّر الرافعة لمن ما زالوا يستحقون النسخة المستقيمة، والكرانش العكسي المائل يقلب زاوية البنش لإعانة لفة الحوض، ورفعة الرجلين المعلقة سقف العائلة حيث تلف البطن وزن الجسم كله من عارضة، وابنة الكيبل لرفعة البنش تضيف رَكنًا لنفس القوس. كل درجة تدرّب نفس تدوير الحوض — والاختيار هو طول الرافعة.",
-        progression: "امتلك وضع القاع أولًا: قطني مسطح ويدان في مكانهما ورجلان معلقتان بلا شكوى الظهر. ابدأ بنسخة الركبة المثنية وتخرّج إلى رجلين أكثر استقامة كلما صارت لفة الحوض لا إرادية — تلك هي المعلمة الحقيقية لا التقويم. ومن هناك أضف تثبيتًا لثانيتين في قمة الميل، فنزلات أبطأ، فنسختي المائل والمعلقة. وتنتهي العائلة عاليًا بما يكفي لأن أغلب الرفاع لا يحتاجون مغادرتها أبدًا.",
-        programming: "ثلاث إلى أربع مجموعات من عشرة إلى خمسة عشر رفعة متحكمة، مرتين أسبوعيًا مع بقية كتلة الجذع، بعد الرفعات الكبرى. اقترنها بحركة ثني من عائلة الكرانش — نصفا المستقيمة البطنية يستجيبان للعملين — ودع البلانك يغطي الشد. وفي التنشيف يحفظ التمرين رفّ البطن السفلي كثيفًا بينما يتولى العجز، مضبوطًا بحاسبة الماكروز، أعمال الكشف.",
+        progression: "امتلك وضع القاع أولًا: قطني مسطح ويدان في مكانهما ورجلان معلقتان بلا شكوى الظهر. ابدأ بنسخة الركبة المثنية وتخرّج إلى رجلين أكثر استقامة كلما صارت لفة الحوض لا إرادية — تلك هي المعلمة الحقيقية لا التقويم. ومن هناك أضف تثبيتًا لثانيتين في قمة الميل، فنزلات أبطأ، فنسختي المائل والمعلقة. وتنتهي العائلة عاليًا بما يكفي لأن أغلب الرافعين لا يحتاجون مغادرتها أبدًا.",
+        programming: "ثلاث إلى أربع مجموعات من عشرة إلى خمسة عشر رفعة متحكمة، مرتين أسبوعيًا مع بقية كتلة الجذع، بعد الرفعات الكبرى. اقترن بها بحركة ثني من عائلة الكرانش — نصفا المستقيمة البطنية يستجيبان للعملين — ودع البلانك يغطي الشد. وفي التنشيف يحفظ التمرين رفّ البطن السفلي كثيفًا بينما يتولى العجز، مضبوطًا بحاسبة الماكروز، أعمال الكشف.",
         safety: "العمود القطني يكتب القوانين هنا. إن تقوس الظهر أثناء نزول الرجلين فالرجلان أثقل من سيطرة البطن الحالية — اثنِ الركبتين أو ارفع طرف البنش أو قصّر النطاق حتى يظل العمود مسطحًا. والعصعص الذي يحتكّ باللوح يحتاج إعداد اليدين تحت الوركين الذي تصفه الصفحة. وأي تاريخ غضروفي يسلك الطريق المعتاد: إجازة طبيب قبل الثني المثقل، والحشرة الميتة بديلًا قائمًا.",
       },
     },
     faq: {
       en: [
-        { q: "Lying leg raises — abs or hip flexors?", a: "Both, in a fixed order: the flexors swing the legs up, and the abs finish the rep by curling the pelvis off the bench. Stop the hips from tilting and you have trained only the opening act; finish the curl and the exercise is exactly what its page promises." },
-        { q: "My lower back hurts on these — should I drop them?", a: "Shorten the lever first: bent knees, shorter range, hands under the hips. The pain is usually the legs outrunning the abs' ability to hold the lumbar flat. If it persists through the regressions, swap to the dead bug page and let a clinician look at the spine." },
+        { q: "Lying leg raises: abs or hip flexors?", a: "Both, in a fixed order: the flexors swing the legs up, and the abs finish the rep by curling the pelvis off the bench. Stop the hips from tilting and you have trained only the opening act; finish the curl and the exercise is exactly what its page promises." },
+        { q: "My lower back hurts on these. Should I drop them?", a: "Shorten the lever first: bent knees, shorter range, hands under the hips. The pain is usually the legs outrunning the abs' ability to hold the lumbar flat. If it persists through the regressions, swap to the dead bug page and let a clinician look at the spine." },
         { q: "Do leg raises flatten the lower belly?", a: "They build the muscle under the lower belly's shelf; flattening is body-fat arithmetic. This library keeps the two jobs honest: the exercise page trains the fibers, and the belly-fat guide plus the calculators handle the deficit that reveals them." },
       ],
       ar: [
-        { q: "رفعات الرجلين المستلقية — للبطن أم لعضلات الورك؟", a: "لكليهما، بترتيب ثابت: تُأرجح عضلات الورك الرجلين صاعدتين، وتُتمّ البطن التكرار بلفّ الحوض عن البنش. امنع الحوض من الميل فتكون قد دربت الافتتاحية فقط؛ وأكمل اللفة فيكون التمرين بالضبط ما تعد به صفحته." },
-        { q: "أسفل ظهري يؤلمني فيها — هل أتخلى عنها؟", a: "قصّر الرافعة أولًا: ركبتان مثنيتان ونطاق أقصر ويدان تحت الوركين. الألم عادة رجلان تسبقان قدرة البطن على إبقاء القطني مسطحًا. وإن استمر عبر التراجعات فانتقل لصفحة الحشرة الميتة ودع طبيبًا ينظر في العمود." },
+        { q: "رفعات الرجلين المستلقية: للبطن أم لعضلات الورك؟", a: "لكليهما، بترتيب ثابت: تُأرجح عضلات الورك الرجلين صاعدتين، وتُتمّ البطن التكرار بلفّ الحوض عن البنش. امنع الحوض من الميل فتكون قد دربت الافتتاحية فقط؛ وأكمل اللفة فيكون التمرين بالضبط ما تعد به صفحته." },
+        { q: "أسفل ظهري يؤلمني فيها. هل أتخلى عنها؟", a: "قصّر الرافعة أولًا: ركبتان مثنيتان ونطاق أقصر ويدان تحت الوركين. الألم عادة رجلان تسبقان قدرة البطن على إبقاء القطني مسطحًا. وإن استمر عبر التراجعات فانتقل لصفحة الحشرة الميتة ودع طبيبًا ينظر في العمود." },
         { q: "هل رفعات الرجلين تُسطّح أسفل البطن؟", a: "تبني العضلة تحت رفّ البطن السفلي؛ أما التسطيح فحساب دهون. تحفظ هذه المكتبة الوظيفتين أمينتين: صفحة التمرين تدرّب الألياف، ودليل دهون البطن مع الحاسبات يتولى العجز الذي يكشفها." },
       ],
     },

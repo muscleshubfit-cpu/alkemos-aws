@@ -19,8 +19,8 @@ import type { ExerciseEnrichment } from "@/lib/exercises-enrichment";
 export const BATCH_15: Record<string, ExerciseEnrichment> = {
   "reverse-crunch": {
     intro: {
-      en: "The reverse crunch flips the classic on its head — literally. Instead of curling the ribcage toward a fixed pelvis, you keep the torso flat on the floor and roll the pelvis toward the ribcage, exactly as the library's steps describe: legs rise until the thighs stand perpendicular, then the hips curl off the floor until the knees meet the chest. That single inversion moves the work to the lower fibers of the abdominal wall and removes the neck from the equation entirely. Hands stay planted beside the torso for the whole set — they are anchors, not engines.",
-      ar: "الكرانش العكسي يقلب الكلاسيكي على رأسه — حرفيًا. فبدل أن تلف القفص الصدري نحو حوض ثابت، تُبقي الجذع ملقى على الأرض وتدحرج الحوض نحو القفص، تمامًا كما تصف خطوات المكتبة: ترتفع الساقان حتى يقف الفخذان عموديًا، ثم يلتف الوركان عن الأرض حتى تلتقي الركبتان بالصدر. هذا القلب وحده ينقل العمل إلى الألياف السفلية لجدار البطن ويزيل الرقبة من المعادلة كليًا. اليدان تبقيان مثبتتين بجانب الجذع طوال المجموعة — مرسات لا محركات.",
+      en: "The reverse crunch flips the classic on its head. Instead of curling the ribcage toward a fixed pelvis, you keep the torso flat on the floor and roll the pelvis toward the ribcage, exactly as the library's steps describe: legs rise until the thighs stand perpendicular, then the hips curl off the floor until the knees meet the chest. That single inversion moves the work to the lower fibers of the abdominal wall and removes the neck from the equation entirely. Hands stay planted beside the torso for the whole set — they are anchors, not engines.",
+      ar: "الكرانش العكسي يقلب الكلاسيكي على رأسه. فبدل أن تلف القفص الصدري نحو حوض ثابت، تُبقي الجذع ملقى على الأرض وتدحرج الحوض نحو القفص، تمامًا كما تصف خطوات المكتبة: ترتفع الساقان حتى يقف الفخذان عموديًا، ثم يلتف الوركان عن الأرض حتى تلتقي الركبتان بالصدر. هذا القلب وحده ينقل العمل إلى الألياف السفلية لجدار البطن ويزيل الرقبة من المعادلة كليًا. اليدان تبقيان مثبتتين بجانب الجذع طوال المجموعة — مرسات لا محركات.",
     },
     sections: {
       en: {
@@ -47,7 +47,7 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
         alternatives: "حين تكون مساحة الأرض كل ما تملكه من عتاد، تغطي عائلة هذه الحركة كل زاوية. رفع الورك بالركبتين مثنيتين في صفحته يقصّر الرافعة للمبتدئين، وسحب الساقين من البنش المسطح يؤدي الدور نفسه من فوق بنش، والكرانش العكسي المعلق يضيف عدم استقرار للمتقدمين. وحين يتاح بار، تحمل صفحة الطي المعلق النمط نفسه — الحوض أولًا — إلى رافعة أطول بكثير. وبرنامج تخصص الجذع المنزلي لدينا يرتب عدة من هذه الحركات معًا بمجموعات وتكرارات مكتوبة سلفًا.",
         progression: "المستوى الأول الأمين ركبتان مثنيتان ونزول بطيء في عدّتين. حين تصير خمسة عشر تكرارًا نظيفًا أمرًا عاديًا، مدّ الساقين درجة بعد درجة حتى تبقى الركبتان مستقيمتين طوال اللف — فكلما استقامت الساقان طالت الرافعة وثقل التكرار دون إضافة قرص واحد. والدرجات التالية هي النسخة المائلة بالرأس أدنى من الوركين، ثم دمبل صغير مقبوض بين الكاحلين. والفرع المتقدم يسلم لعائلة رفع الرجلين معلقًا حيث تلف البطن وزن الجسم كله. وبين كل درجة وأختها لا يوجد اختصار: من رفع الركبتين إلى أصابع-إلى-البار سلم واحد لا يقفز، ومن حاول القفز قابلته الجاذبية بالتمايل.",
         programming: "ثلاث إلى أربع مجموعات من اثني عشر إلى عشرين تكرارًا بطيئًا، مرتين أسبوعيًا في نهاية الجلسة، هي الجرعة المعتادة — يستحق التمرين مكانه بعد الرفعات الكبرى لا قبلها أبدًا، فجدار البطن المرهق مسبقًا يضعف كل سكوات ودفعة تليه. وفي كتلة التنشيف يحفظ الجدار السفلي محملًا بينما يتولى العجز — المتتبع بحاسبة السعرات لدينا — شؤون الظهور. وفي كتلة الكتلة يحافظ على الشد الذي يقف عليه العمل الثقيل.",
-        safety: "أسفل الظهر هو البنية المراقبة هنا. إن تقوس القطني عن الأرض في قمة اللف أو استيقظت عليه ألم في اليوم التالي، فقصّر النطاق — لف الحوض بوصة أو اثنتين وأعد البناء. ومن يحمل مشكلة غضروف نشطة فليستأذن طبيبه في ثني العمود المتكرر أولًا؛ فالبلانك يحفظ العضلات نفسها بعمل ثابت إلى أن يُحسم ذلك النقاش.",
+        safety: "أسفل الظهر هو البنية المراقبة هنا. إن تقوس القطني عن الأرض في قمة اللف أو استيقظت وعليه ألم في اليوم التالي، فقصّر النطاق — لف الحوض بوصة أو اثنتين وأعد البناء. ومن يحمل مشكلة غضروف نشطة فليستأذن طبيبه في ثني العمود المتكرر أولًا؛ فالبلانك يحفظ العضلات نفسها بعمل ثابت إلى أن يُحسم ذلك النقاش.",
       },
     },
     faq: {
@@ -59,12 +59,12 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
       ar: [
         { q: "لماذا لا أشعر ببطني السفلية في الكرانش العكسي أبدًا؟", a: "تسع مرات من عشر الحوض لا يتدحرج — الساقان تتأرجحان بقوة الورك بدلًا من ذلك. ابدأ كل تكرار بلف العصعص نحو الأضلاع وسيجد الاحتراق الجدار السفلي خلال مجموعة أو اثنتين." },
         { q: "هل الكرانش العكسي أأمن للظهر من العادي؟", a: "يزيل الرقبة ويخفض الرافعة على القطني وهو ما تقدره كثير من الظهور — لكن الحوض ما يزال يلف العمود إلى الانثناء. اضبط الإيقاع وحافظ على أسفل الظهر مسطحًا بين التكرارات واستأذن طبيبك إن كنت تحمل مشكلة غضروف." },
-        { q: "كيف أصعّبه دون أوزان؟", a: "استقم الساقان طوال اللف، أو أبطئ الهبوط إلى ثلاث عدّات، أو ثبت ثانيتين في القمة والركبتان عند الصدر. كل واحدة تطيل الرافعة أو زمن الشد دون قرص واحد." },
+        { q: "كيف أصعّبه دون أوزان؟", a: "اجعل الساقين مستقيمتين طوال اللف، أو أبطئ الهبوط إلى ثلاث عدّات، أو ثبت ثانيتين في القمة والركبتان عند الصدر. كل واحدة تطيل الرافعة أو زمن الشد دون قرص واحد." },
       ],
     },
     links: [
       { hrefEn: "/programs/home-core-specialization", hrefAr: "/ar/programs/home-core-specialization", labelEn: "Home core specialization program", labelAr: "برنامج تخصص الجذع المنزلي" },
-      { hrefEn: "/blog/science-backed-belly-fat-loss-8-weeks", hrefAr: "/ar/blog/belly-fat-loss-8-weeks-guide", labelEn: "Belly fat loss — the 8-week evidence plan", labelAr: "خسارة دهون البطن — خطة الثمانية أسابيع بالأدلة" },
+      { hrefEn: "/blog/science-backed-belly-fat-loss-8-weeks", hrefAr: "/ar/blog/belly-fat-loss-8-weeks-guide", labelEn: "Belly fat loss: the 8-week evidence plan", labelAr: "خسارة دهون البطن: خطة الثمانية أسابيع بالأدلة" },
       { hrefEn: "/tools/calorie-calculator", hrefAr: "/ar/tools/calorie-calculator", labelEn: "Calculate your daily calories", labelAr: "احسب سعراتك اليومية" },
     ],
   },
@@ -99,7 +99,7 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
         alternatives: "عائلة الأرض حول هذه الحركة تغطي كل مستوى. الرفرفة في صفحتها تدير النمط المتبادل نفسه بانشقاقات أصغر للمبتدئين، وسحب الساقين يلف الحوض بدل تثبيته، ورفع الساقين المستلقي يرفع كلتيهما معًا لأثقل نسخة برافعة مستقيمة. وحيث يتفرغ بنش، ينقل سحب الساقين من البنش المسطح العمل نفسه فوق حشوة تجعل الذيل العصعي أرحم على الأرض الصلبة. ولمن يريد رفع العيار دون أي عتاد، تمنح الرفرفة بوضع الوركين على حافة بنش زاوية أثقل تُشبه ما يفعله الميل بالضغط. وبرنامج الجذع المنزلي لدينا يرتبها بالترتيب بمجموعات وتكرارات مكتوبة سلفًا، فلا تحتاج آلة حاسبة لتعرف ماذا بعد.",
         progression: "مستوى الدخول أمين مع تطلبه: ثلاثون ثانية ثبات مع احترام خط الست بوصات في الساقين. مدّ الزمن أولًا — الثلاثون تصير خمسًا وأربعين تصير ستين — ثم أنزل خط تحليق الساق السفلى بوصة كل مرة حتى تسمح القوة بأرضية البوصتين والثلاث التي تصفها المكتبة. والدرجات المتقدمة تضيف أثقال كاحل أو تنتقل لعائلة رفع الرجلين معلقًا حيث تنال الجاذبية رافعة أطول تسحبها — وكل درجة تشترى بصبر لا بعجلة، فالأرض المنخفضة التي تُحتقر اليوم هي نفسها التي تبني الجدار الذي يُحترم غدًا.",
         programming: "المجموعات الزمنية تناسب هذه الحركة أكثر من التكرارات المعدودة: ثلاث إلى أربع جولات من عشرين إلى أربعين ثانية، مرتين أسبوعيًا في نهاية الجلسة. ولأن البطن تحفظ العمود مسطحًا طوال الجولة، تناسب الحركة أن تُختم بها الجلسات بعد السكوات أو الديدلفت الثقيل كختام منخفض الإجهاد. وفي مرحلة التنشيف تبقي الجدار تحت السرة مشغولًا بلا أثر مفصلي بينما يتولى العجز — المحسوب بأدواتنا — كشفه.",
-        safety: "أسفل الظهر هو ورقة التقرير. بمجرد تقوس القطني تنتهي المجموعة مهما قال الساعة — فالتقوس يعني أن مثنيات الورك تفوز بشد الحبل والحوض يدفع العمود الفرق. قصّر النطاق قبل أن تقصر الأمانة، فبوصة واحدة من الارتفاع تشتري دقائق إضافية من الشد النظيف. ومن يحمل تاريخًا غضروفيًا فليعامل قاعدة الظهر المسطح كقاعدة مطلقة لا استثناء فيها، وله في البلانك بديل يحفظ الجدار نفسه دون أي زاوية.",
+        safety: "أسفل الظهر هو ورقة التقرير. بمجرد تقوس القطني تنتهي المجموعة مهما قالت الساعة — فالتقوس يعني أن مثنيات الورك تفوز بشد الحبل والحوض يدفع العمود الفرق. قصّر النطاق قبل أن تقصر الأمانة، فبوصة واحدة من الارتفاع تشتري دقائق إضافية من الشد النظيف. ومن يحمل تاريخًا غضروفيًا فليعامل قاعدة الظهر المسطح كقاعدة مطلقة لا استثناء فيها، وله في البلانك بديل يحفظ الجدار نفسه دون أي زاوية.",
       },
     },
     faq: {
@@ -116,7 +116,7 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
     },
     links: [
       { hrefEn: "/programs/home-core-specialization", hrefAr: "/ar/programs/home-core-specialization", labelEn: "Home core specialization program", labelAr: "برنامج تخصص الجذع المنزلي" },
-      { hrefEn: "/blog/home-muscle-building-no-equipment-guide", hrefAr: "/ar/blog/home-muscle-building-guide-no-equipment", labelEn: "Build muscle at home — no equipment guide", labelAr: "بناء العضل في المنزل — بلا معدات" },
+      { hrefEn: "/blog/home-muscle-building-no-equipment-guide", hrefAr: "/ar/blog/home-muscle-building-guide-no-equipment", labelEn: "Build muscle at home: no equipment guide", labelAr: "بناء العضل في المنزل: بلا معدات" },
       { hrefEn: "/tools/body-fat-calculator", hrefAr: "/ar/tools/body-fat-calculator", labelEn: "Track your body fat percentage", labelAr: "تتبّع نسبة دهونك" },
     ],
   },
@@ -144,7 +144,7 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
         muscles: "المائلتان — الجدران المائلة المؤطرة لعضلات البطن — تأخذان الفاتورة الأساسية وتستحقانها: فالثني الجانبي نحو الكعب العامل أنقى فعل تقصير لهما، وإدخال المكتبة بلا مساعدين يبقي الضوء أمينًا. وتشترك المستقيمة البطنية بعمل ثابت يحفظ الكرانش مرفوعًا ثلاثًا إلى أربع بوصات أثناء كل لمسة، وتبقى الرقبة محايدة طوال الوقت لأن الذي يسافر هو الذراعان لا الرأس. وكل لمسة هي دور جهة في العمل بينما تتمدد أختها — راحة مدمجة تُبقي الجودة حية حتى في التكرارات الأعلى، ولهذا تناسب الحركة نهايات الجلسات حين يكون العدّ آخر ما تبقى من طاقة.",
         mistakes: [
           { error: "تزحلج الكتف على الأرض للوصول إلى الكعب.", fix: "ارفع الجذع بالكرانش أولًا ثم امدّ يدك — فاليد تسافر لأن الضلوع انحنت جانبيًا لا لأن الذراع استطالت؛ الذراع الأطول ليست مائلة أقوى." },
-          { error: "خطف الكعب والارتداد عنه.", fix: "المس واعصر الثانية التي يصفها القانون ثم عد ببطء — فاللمسة نقطة تفتيش لا ترامبولين، والتكرار يعيش في التثبيت لا في العدّ — فالعضلة التي تعصر ثانية كاملة عند كل كعب تتعلم فرقًا لا تعلمه المجموعات المتعجلة." },
+          { error: "خطف الكعب والارتداد عنه.", fix: "المس واعصر الثانية التي تصفها المكتبة ثم عد ببطء — فاللمسة نقطة تفتيش لا ترامبولين، والتكرار يعيش في التثبيت لا في العدّ — فالعضلة التي تعصر ثانية كاملة عند كل كعب تتعلم فرقًا لا تعلمه المجموعات المتعجلة." },
           { error: "ترك كتف الجهة الأخرى يفارق الأرض كليًا.", fix: "أبقِ لوح كتف الراحة مثقلًا بالأرض؛ فدوران الجذع كله يحول اللف الجانبي إلى لفٍّ يسرق التمدد من الجهة العاملة." },
           { error: "زحف القدمين أوسع لتقصير اللمسة.", fix: "حافظ على وقفة البوصات الثمانية عشر إلى الأربع والعشرين التي يسميها الإعداد — فالوقفة الأوسع اختبار أسهل، وأمانة الحركة أثمن من عدد التكرارات." },
         ],
@@ -163,12 +163,12 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
       ar: [
         { q: "هل يلمس الكعبُ اليدَ أم اليدُ الكعبَ؟", a: "اليد هي التي تسافر — الكعبان يبقيان مثبتين حيث وضعهما الإعداد بالضبط. إن وجدت نفسك تجرّ قدمًا للداخل لتقليص المسافة فقد زحفت الوقفة؛ أعد ضبطها على عرض الثمانية عشر إلى الأربع والعشرين بوصة ودع المائلة تقفل المسافة." },
         { q: "لماذا لمس الكعبين بهذه الصعوبة رغم النطاق الضئيل؟", a: "لأن المائلتين لا تملكان سوى بوصات قليلة من الثني الجانبي، والحركة تنفقها كلها تحت عصرة مثبتة. نطاق صغير مع إيقاع صارم يساوي عضلة لا تستطيع الاختباء — السبب نفسه الذي يجعل الكرانش البطيء يذلّ السريع." },
-        { q: "هل يُنحّي لمس الكعبين خصري؟", a: "يبني الجدران الجانبية؛ أخصر أنحف مسألة دهون جسم، والثني الجانبي لا يحرق دهونًا موضعية. العجز الذي تضبطه حاسبة السعرات لدينا يتولى الحجم، بينما تتولى هذه الحركة الشكل تحته." },
+        { q: "هل يُنحّف لمس الكعبين خصري؟", a: "يبني الجدران الجانبية؛ أخصر أنحف مسألة دهون جسم، والثني الجانبي لا يحرق دهونًا موضعية. العجز الذي تضبطه حاسبة السعرات لدينا يتولى الحجم، بينما تتولى هذه الحركة الشكل تحته." },
       ],
     },
     links: [
       { hrefEn: "/programs/home-core-specialization", hrefAr: "/ar/programs/home-core-specialization", labelEn: "Home core specialization program", labelAr: "برنامج تخصص الجذع المنزلي" },
-      { hrefEn: "/exercises/russian-twist", hrefAr: "/ar/exercises/russian-twist", labelEn: "Russian twist — the rotation sibling", labelAr: "اللف الروسي — شقيق الدوران" },
+      { hrefEn: "/exercises/russian-twist", hrefAr: "/ar/exercises/russian-twist", labelEn: "Russian twist: the rotation sibling", labelAr: "اللف الروسي: شقيق الدوران" },
       { hrefEn: "/tools/calorie-calculator", hrefAr: "/ar/tools/calorie-calculator", labelEn: "Set your deficit with the calorie calculator", labelAr: "اضبط عجزك بحاسبة السعرات" },
     ],
   },
@@ -176,13 +176,13 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
   "hanging-pike": {
     intro: {
       en: "The hanging pike is the ceiling of the floor-abs conversation. Hanging from a bar with an overhand, slightly-beyond-shoulder grip, you fold at the hips until your shins nearly touch the bar above you — the library's own peak — then lower under control with the anti-swing discipline its tips demand. Where the reverse crunch rolls the pelvis an inch, the pike must curl the entire lower body from a dead hang, which is why the library grades it advanced and why one honest rep outweighs a set of kipped ones.",
-      ar: "الطي الجسم معلقًا هو سقف حديث بطن الأرض. متعلقًا من بار بقبضة علوية أوسع قليلًا من الكتفين، تنطوي من الوركين حتى تلامس سمانتك تقريبًا البار فوقك — قمة المكتبة نفسها — ثم تنزل بتحكم مع انضباط منع التمايل الذي تشترطه نصائحها. وحيث يلف الكرانش العكسي الحوض بوصة، يجب على الطي أن يلف الجسم السفلي كله من تعليق ميت، ولهذا تصنفه المكتبة متقدمًا ولهذا يزن تكرار أمين واحد أكثر من مجموعة كاملة بالزخم.",
+      ar: "طي الجسم معلقًا هو سقف حديث بطن الأرض. متعلقًا من بار بقبضة علوية أوسع قليلًا من الكتفين، تنطوي من الوركين حتى تلامس سمانتك تقريبًا البار فوقك — قمة المكتبة نفسها — ثم تنزل بتحكم مع انضباط منع التمايل الذي تشترطه نصائحها. وحيث يلف الكرانش العكسي الحوض بوصة، يجب على الطي أن يلف الجسم السفلي كله من تعليق ميت، ولهذا تصنفه المكتبة متقدمًا ولهذا يزن تكرار أمين واحد أكثر من مجموعة كاملة بالزخم.",
     },
     sections: {
       en: {
         muscles: "The rectus abdominis is the engine of the fold, and the library's no-seconds entry hides a long payroll: the hip flexors raise the legs toward the torso, the lats and grip hold the hanging body quiet against the bar's pull, and the forearms spend their whole budget just staying attached. Because the knees start bent at ninety degrees — the library's own starting position — the fold is a curl of the pelvis plus a lift of the thighs, and the abs must choreograph both or the rep becomes a swing.",
         mistakes: [
-          { error: "Kipping — using a leg swing and body whip to reach the bar.", fix: "Start each rep from a two-second dead hang; if the shins cannot reach without a swing, the strength is not there yet — the hanging knee raise page is the honest exit." },
+          { error: "Kipping (using a leg swing and body whip to reach the bar).", fix: "Start each rep from a two-second dead hang; if the shins cannot reach without a swing, the strength is not there yet — the hanging knee raise page is the honest exit." },
           { error: "Letting the body pendulum between reps.", fix: "Lower on a three-count and wait out the sway before the next fold; the anti-swing tip in the library's steps is the rep's spine, not decoration." },
           { error: "Craning the neck to watch the bar.", fix: "Eyes forward, chin packed — the shins know where the bar is; the neck craning steals bracing from the abs and hands the pull to the traps." },
           { error: "Dropping from the peak instead of lowering.", fix: "The descent is the strength builder — control it like the tips demand and the next rep starts from discipline rather than from a correction." },
@@ -195,9 +195,9 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "المستقيمة البطنية محرك الطي، وإدخال المكتبة بلا مساعدين يخفي كشف أجور طويلًا: مثنيات الورك ترفع الساقين نحو الجذع، واللاتان والقبضة يحفظان الجسم المعلق هادئًا ضد سحب البار، والساعدان ينفقان ميزانيتهما كلها في مجرد البقاء ملتصقين، وهذا الحساب المشترك هو ما يجعل التمرين متقدمًا: لا عضلة تنجو لمصلحة أخرى، فالقبضة تنفد قبل البطن في أغلب المحاولات الأولى والجذع كله يدفع الثمن معًا. ولأن الركبتين تبدآن مثنيتين بتسعين درجة — وضع البداية الذي تكتبه المكتبة نفسها — فالطي لفٌّ للحوض ورفعٌ للفخذين معًا، وعلى البطن أن توزع الاثنين وإلا صار التكرار تأرجحًا.",
         mistakes: [
-          { error: "الكيب — استخدام تأرجح الساقين وجلد الجسم للوصول إلى البار.", fix: "ابدأ كل تكرار من تعليق ميت لثانيتين؛ إن لم تصل السمانتان دون تأرجح فالقوة لم تصل بعد — وصفحة رفع الركبتين معلقًا هي المخرج الأمين." },
+          { error: "الكيب (استخدام تأرجح الساقين وجلد الجسم للوصول إلى البار).", fix: "ابدأ كل تكرار من تعليق ميت لثانيتين؛ إن لم تصل السمانتان دون تأرجح فالقوة لم تصل بعد — وصفحة رفع الركبتين معلقًا هي المخرج الأمين." },
           { error: "ترك الجسم يتأرجح كبندول بين التكرارات.", fix: "انزل في ثلاث عدّات وانتظر اضطراب التمايل قبل الطية التالية؛ فنصيحة منع التمايل بخطوات المكتبة هي عمود التكرار لا زينة له." },
-          { error: "مدّ الرقبة لمراقبة البار.", fix: "العينان للأمام والذقن محشوة — السمانتان تعرفان مكان البار؛ ومدّ الرقبة يسرق الشد من البطن ويسلم السحب للمصائد." },
+          { error: "مدّ الرقبة لمراقبة البار.", fix: "العينان للأمام والذقن مضمومة — السمانتان تعرفان مكان البار؛ ومدّ الرقبة يسرق الشد من البطن ويسلم السحب للمصائد." },
           { error: "الإسقاط من القمة بدل النزول.", fix: "الهبوط هو باني القوة — تحكم فيه كما تشترط النصائح فيبدأ التكرار التالي من الانضباط لا من التصحيح." },
         ],
         alternatives: "العائلة المعلقة تصعد سلمًا حتى هذا الطي. رفع الركبتين على البار نفسه هو الدرجة الأولى المعيارية، ورفع الساقين المستقيمة يطيل الرافعة، وهذا الطي يغلق الساقين إلى البار ذاته. وبعيدًا عن البار، يدرّب رفع الساقين المستلقي الطية نفسها على الأرض بلا قبضة ولا تعليق، ويتدرب الكرانش العكسي على لف الحوض وحده، ومن يملك كرسيًا رومانيًا يجد فيه منتصف الطريق: ثقل الجسم معلق من وركين محميين لا من معصمين عزلاء. ومتتبع التمارين لدينا يسجل كل درجة باسمها فيبقى السلم أمينًا لا تختلط فيه الأرقام ولا تدّعي درجة لم تصل.",
@@ -219,7 +219,7 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/hanging-leg-raise", hrefAr: "/ar/exercises/hanging-leg-raise", labelEn: "Hanging leg raise — the family ladder", labelAr: "رفع الساقين معلقًا — سلم العائلة" },
+      { hrefEn: "/exercises/hanging-leg-raise", hrefAr: "/ar/exercises/hanging-leg-raise", labelEn: "Hanging leg raise: the family ladder", labelAr: "رفع الساقين معلقًا: سلم العائلة" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate PPL program", labelAr: "برنامج الدفع/السحب/الأرجل المتوسط" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log every rep in the free tracker", labelAr: "سجّل كل تكرار في المتتبع المجاني" },
     ],
@@ -228,7 +228,7 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
   "pallof-press": {
     intro: {
       en: "The Pallof press is the anti-rotation exercise that taught the fitness world why the abs exist. Standing side-on to a cable at shoulder height — the library's preferred setup — you press a single handle straight out from the chest and hold it there while the stack tries to wrench you toward the tower. Nothing rotates, and that is the entire point: the press gives the cable a lever, and the abs' job is refusing to let it cash in. The library's hold prescription — several seconds per rep — turns a small-looking press into a full conversation between the obliques and the weight stack.",
-      ar: "برس بالوف هو تمرين مضاد الدوران الذي علّم عالم اللياقة لماذا توجد البطن أصلًا. واقفًا بجانبك لكيبل بارتفاع الكتف — الإعداد المفضل للمكتبة — تدفع مقبضًا واحدًا مستقيمًا من صدرك وتثبته هناك بينما تحاول الرصة أن تفتلك نحو البرج. لا شيء يدور، وهذا هو المقصود كله: الدفعة تمنح الكيبل رافعة، ووظيفة البطن أن ترفض صرفها. ووصفة التثبيت بالمكتبة — عدة ثوانٍ لكل تكرار — تحوّل دفعة تبدو صغيرة إلى حوار كامل بين المائلتين ورصة الأوزان — فالمقاومة الحقيقية ليست في الوزن بل في الالتواء الذي يجب ألا يحدث.",
+      ar: "برس بالوف هو تمرين مضاد الدوران الذي علّم عالم اللياقة لماذا توجد البطن أصلًا. واقفًا بجانب كيبل بارتفاع الكتف — الإعداد المفضل للمكتبة — تدفع مقبضًا واحدًا مستقيمًا من صدرك وتثبته هناك بينما تحاول الرصة أن تفتلك نحو البرج. لا شيء يدور، وهذا هو المقصود كله: الدفعة تمنح الكيبل رافعة، ووظيفة البطن أن ترفض صرفها. ووصفة التثبيت بالمكتبة — عدة ثوانٍ لكل تكرار — تحوّل دفعة تبدو صغيرة إلى حوار كامل بين المائلتين ورصة الأوزان — فالمقاومة الحقيقية ليست في الوزن بل في الالتواء الذي يجب ألا يحدث.",
     },
     sections: {
       en: {
@@ -271,9 +271,9 @@ export const BATCH_15: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/standing-cable-wood-chop", hrefAr: "/ar/exercises/standing-cable-wood-chop", labelEn: "Cable wood chop — the diagonal sibling", labelAr: "دفع الحطب بالكيبل — الشقيق القطري" },
+      { hrefEn: "/exercises/standing-cable-wood-chop", hrefAr: "/ar/exercises/standing-cable-wood-chop", labelEn: "Cable wood chop: the diagonal sibling", labelAr: "دفع الحطب بالكيبل: الشقيق القطري" },
       { hrefEn: "/programs/home-core-specialization", hrefAr: "/ar/programs/home-core-specialization", labelEn: "Home core specialization program", labelAr: "برنامج تخصص الجذع المنزلي" },
-      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "The plank — the equipment-free brace", labelAr: "البلانك — الشد بلا معدات" },
+      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "The plank: the equipment-free brace", labelAr: "البلانك: الشد بلا معدات" },
     ],
   },
 };

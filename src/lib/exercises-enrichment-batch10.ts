@@ -13,8 +13,8 @@ import type { ExerciseEnrichment } from "@/lib/exercises-enrichment";
 export const BATCH_10: Record<string, ExerciseEnrichment> = {
   "bench-dips": {
     intro: {
-      en: "Bench dips are the triceps dip that fits in a corner: hands on a bench's edge, legs extended forward, and the body lowered between the arms to the ninety-degree elbow the instructions define — then pressed back up by the triceps carrying most of the bodyweight. The library bills the triceps primary with chest and shoulders second, the family's honest cast. No bars, no rack, no gym: a bench, a chair's edge, a park seat — the movement travels anywhere two stable hands can rest, which is why it rarely leaves a home-training program for long.",
-      ar: "ديبس البنش هو ديبس الترايسبس الذي يسع في زاوية: يدان على حافة بنش وساقان ممدودتان أمامًا والجسم ينزل بين الذراعين إلى مرفق التسعين درجة الذي يحدده التعليمات — ثم يُدفع صاعدًا بترايسبس تحمل معظم وزن الجسم. تسجل المكتبة الترايسبس أساسية والصدر والأكتاف ثانيين، تشكيل العائلة الأمين. لا قضبان ولا رف ولا صالة: بنش أو حافة كرسي أو مقعد حديقة — الحركة تسافر حيثما استراحت يدان ثابتتان، ولهذا لا يغادر التمرين طويلًا أي برنامج تدريب منزلي.",
+      en: "Bench dips are the triceps dip that fits in a corner: hands on a bench's edge, legs extended forward, and the body lowered between the arms to the ninety-degree elbow the instructions define — then pressed back up by the triceps carrying most of the bodyweight. The library bills the triceps primary with chest and shoulders second, the family's honest cast. It needs nothing beyond a bench, a chair's edge or a park seat — the movement travels anywhere two stable hands can rest, which is why it rarely leaves a home-training program for long.",
+      ar: "ديبس البنش هو ديبس الترايسبس الذي يسع في زاوية: يدان على حافة بنش وساقان ممدودتان أمامًا والجسم ينزل بين الذراعين إلى مرفق التسعين درجة الذي يحدده التعليمات — ثم يُدفع صاعدًا بترايسبس تحمل معظم وزن الجسم. تسجل المكتبة الترايسبس أساسية والصدر والأكتاف ثانيين، تشكيل العائلة الأمين. يكفيه بنش أو حافة كرسي أو مقعد حديقة — الحركة تسافر حيثما استراحت يدان ثابتتان، ولهذا لا يغادر التمرين طويلًا أي برنامج تدريب منزلي.",
     },
     sections: {
       en: {
@@ -33,7 +33,7 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "تدفع الترايسبس الجسم صاعدًا من القاع — الفاتورة الأساسية — والرؤوس الثلاثة تمدّ المرفقين عبر نصيب جاد من وزن الجسم: فكلما استقامت الساقان وارتفعتا صار أخف إعداد في العائلة أثقل. ويحمل الصدر والأكتاف وضع القاع ويتقاسمان الثلث الأسفل من الدفعة، تمامًا كما تسجل قائمة المكتبة المساعدة، والساعدان يمسكان الحافة طوال الرحلة. وموضع لوحي الكتف هو المفتاح الصامت الذي تذكره التعليمات: تبقى الكتفان منخفضتين بعيدتين عن الأذنين، فيدفع المفصل من قاعدة محزومة محمية.",
         mistakes: [
-          { error: "الغوص بعيدًا خلف مرفق التسعين لأن العمق بدا مجانيًا.", fix: "قاع ما-تحت-التسعين-قليلًا في التعليمات هو قانون المدى — فبعده يدور الكتف إلى زاوية انحشاره، والعمق المجاني ليس مجانيًا أبدًا في الحقيقة." },
+          { error: "الغوص أعمق من مرفق التسعين لأن العمق بدا مجانيًا.", fix: "قاع ما تحت التسعين بقليل في التعليمات هو قانون المدى — فبعده يدور الكتف إلى زاوية انحشاره، والعمق المجاني ليس مجانيًا أبدًا في الحقيقة." },
           { error: "انجراف الوركين أمامًا بعيدًا عن البنش.", fix: "يبقى الجسم قريبًا من الحافة — إعداد العمودية في التعليمات يحفظ لخط الترايسبس أمانته؛ فالوركان السادران يحولان الديبس إلى ضغطة غريبة بأخلاق بنش." },
           { error: "تفتيح المرفقين مع وصول التعب.", fix: "قانون المرفقين القريبين في النصائح — دع أعلى الذراعين يمسّ الأضلاع طوال التكرار؛ فالتفتيح يسلم حمل المفصل للكتف عند أسوأ زواياه." },
           { error: "هزّ الكتفين نحو الأذنين في القاع.", fix: "كتفان محزومتان لأسفل — تقولها النصائح لسبب؛ فالكتفان المهزوزتان تستسلمان قاعدة المفصل المستقرة بالضبط حين يكون الحمل أثقله." },
@@ -41,7 +41,7 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
         alternatives: "ديبس الترايسبس على القضبان المتوازية — صفحته في مكتبتنا — علم العائلة محمل القوة الكامل، وماكينة الديبس تضبط الحمل تحت وزن الجسم لمرحلة البناء. والضغط القريب القبضة يحمل المدّ نفسه بأكتاف مدعومة. والدفعة السفلية والمدات فوق الرأس تغطيان الوضعين المعزولين للعائلة. ويبقى ديبس البنش عضو العائلة المسافر — الذي يبقي النمط حيًا في غرف الفنادق والصالونات دون قرص واحد.",
         progression: "السلم موضع الساقين: ركبتان مثنيتان وقدمان قريبتان هي البوابة — نحو نصف وزن الجسم؛ والقدمان الممدودتان هو المعيار؛ والقدمان المرفوعتان على بنش ثانٍ يحملان النمط نحو القضبان المتوازية. ومن هناك، قرص على الحافة خطوة التحميل الأمينة، والقضبان نفسها هي التخرج الذي تتدرب نحوه هذه الصفحة. وكل درجة تُكسب باثني عشر إلى خمسة عشر تكرارًا نظيفًا عند قانون التسعين، لا بغوصات أعمق أبدًا.",
         programming: "احجزه كحركة الترايسبس الرئيسية لجلسة منزلية أو ختامًا ليوم دفع في الصالة: ثلاث مجموعات من 8-15 تكرارًا براحة 60-90 ثانية، مرتين أسبوعيًا. ومنزليًا يحمل غالبًا كل حمل الترايسبس — وبرامجنا المنزلية تضعه هكذا بالضبط — بينما يختم في الصالة العضلة بعد القضبان الأثقل. ونسخة البنش تناسب عمل الختام عالي التكرار أفضل من أي ديبس آخر: فالحمل مناسب لذلك والإعداد يستغرق ثوان.",
-        safety: "الكتف هو المفصل الذي يحميه قانون المدى — وقصة إصابة ديبس البنش الكلاسيكية غوص عميق سريع على أكتاف باردة، وقانون التسعين مع أول مجموعة بطيئة هما وقايته كلها. ويفضل الرسغان قبضة الأصابع-للأمام التي تجهزها التعليمات؛ والرسغان المتألمتان يريدان يدين مستديرتين قليلًا للخارج أو زوج مقابض متوازية. وافحص البنش قبل أول تكرار: فالبنش المنزلق تحت ديبس محمل حادث بإنتاج عالٍ، ومرساة حائط تنهي النوع كله.",
+        safety: "الكتف هو المفصل الذي يحميه قانون المدى — وقصة إصابة ديبس البنش الكلاسيكية غوص عميق سريع على أكتاف باردة، وقانون التسعين مع أول مجموعة بطيئة هما وقايته كلها. ويفضل الرسغان قبضة الأصابع للأمام التي تجهزها التعليمات؛ والرسغان المتألمتان يريدان يدين مستديرتين قليلًا للخارج أو زوج مقابض متوازية. وافحص البنش قبل أول تكرار: فالبنش المنزلق تحت ديبس محمل حادث بإنتاج عالٍ، ومرساة حائط تنهي النوع كله.",
       },
     },
     faq: {
@@ -51,13 +51,13 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
         { q: "How do I make bench dips harder at home?", a: "In order: extend the legs fully, elevate the feet on a chair, add a backpack with books on the lap, then slow the lowering to three seconds. That ladder carries most trainees months deep into home training — and the parallel-bar dips at a local park are the graduation ceremony this page has been rehearsing." },
       ],
       ar: [
-        { q: "هل قدماي على الأرض أم مرفوعتان؟", a: "الأرض بساقين ممدودتين هي المعيار الذي تعلمه هذه الصفحة؛ والركبتان المثنيتان بقدمين قريبتين تراجع أمين، والقدمان على بنش ثانٍ درجة الحمل التالية. فالساقان قرص حجم التمرين — وكل تغيير موضع يعادل تقريبًا قرصًا من وزن الجسم منقولًا إلى الترايسبس." },
-        { q: "هل ديبس البنش سيء للأكتاف؟", a: "فقط خلف قانون التسعين — فقاع ما-تحت-التسعين في التعليمات يبقي المفصل داخل مداه المريح، والشكاوى التي اشتهر بها التمرين تأتي من غوص أعمق وأسرع. أبقِ الكتفين منخفضتين والمرفقين قريبين والقاع متحكمًا فيه، ويكسب ديبس البنش رزقه بأمانة." },
-        { q: "كيف أصعّب ديبس البنش منزليًا؟", a: "بالترتيب: مدّ الساقين كاملًا، ثم ارفع القدمين على كرسي، ثم أضف حقيبة ظهر كتبًا على الحضن، ثم أبطئ النزول إلى ثلاث ثوان. ذلك السلم يحمل أغلب المتدربين شهورًا داخل التدريب المنزلي — وديبس القضبان المتوازية في حديقة قريبة هو حفل التخرج الذي كانت هذه الصفحة تتمرن عليه." },
+        { q: "هل قدماي على الأرض أم مرفوعتان؟", a: "الأرض بساقين ممدودتين هي المعيار الذي تعلمه هذه الصفحة؛ والركبتان المثنيتان بقدمين قريبتين تراجع أمين، والقدمان على بنش ثانٍ درجة الحمل التالية. فالساقان مفتاح حجم التمرين — وكل تغيير موضع يعادل تقريبًا قرصًا من وزن الجسم منقولًا إلى الترايسبس." },
+        { q: "هل ديبس البنش سيء للأكتاف؟", a: "فقط بتجاوز قانون التسعين — فقاع ما تحت التسعين بقليل في التعليمات يبقي المفصل داخل مداه المريح، والشكاوى التي اشتهر بها التمرين تأتي من غوص أعمق وأسرع. أبقِ الكتفين منخفضتين والمرفقين قريبين والقاع متحكمًا فيه، ويكسب ديبس البنش رزقه بأمانة." },
+        { q: "كيف أصعّب ديبس البنش منزليًا؟", a: "بالترتيب: مدّ الساقين كاملًا، ثم ارفع القدمين على كرسي، ثم أضف حقيبة ظهر بها كتب على الحضن، ثم أبطئ النزول إلى ثلاث ثوان. ذلك السلم يحمل أغلب المتدربين شهورًا داخل التدريب المنزلي — وديبس القضبان المتوازية في حديقة قريبة هو حفل التخرج الذي كانت هذه الصفحة تتمرن عليه." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/dips-triceps-version", hrefAr: "/ar/exercises/dips-triceps-version", labelEn: "Bar dips — the full-load graduation", labelAr: "ديبس القضبان — تخرج الحمل الكامل" },
+      { hrefEn: "/exercises/dips-triceps-version", hrefAr: "/ar/exercises/dips-triceps-version", labelEn: "Bar dips: the full-load graduation", labelAr: "ديبس القضبان: تخرج الحمل الكامل" },
       { hrefEn: "/blog/home-muscle-building-no-equipment-guide", hrefAr: "/ar/blog/home-muscle-building-guide-no-equipment", labelEn: "No-equipment home training guide", labelAr: "دليل التدريب المنزلي بلا معدات" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner full-body program", labelAr: "برنامج الجسم الكامل للمبتدئين المنزلي" },
     ],
@@ -73,7 +73,7 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
         muscles: "The abs run the show eccentrically — as the wheel rolls out and the body lengthens into a moving plank, the rectus abdominis fights the spine's extension link by link, which is the muscle's actual job description in daily life. The obliques brace against the twist, the lats and shoulders press the wheel and hold the arm's line, the library's secondary billing covering them — and the deeper transverse abdominis cinches the whole cylinder. No other abs tool loads the anti-extension pattern through such a long, traveling range; the plank holds the same job at a standstill.",
         mistakes: [
           { error: "Rolling out past the point where the lower back arches.", fix: "The wheel stops where the ribs stay down and the spine stays long — the instructions' as-far-as-you-can clause means as far as you can WITHOUT the arch; the hips sagging is the exercise saying no for your abs." },
-          { error: "Rolling from the arms — shoulders doing the traveling.", fix: "The arms stay over the wheel, the body pivots from the knees or feet; when the shoulders shrug and reach, the rollout becomes a weird overhead press and the abs clock out early." },
+          { error: "Rolling from the arms: shoulders doing the traveling.", fix: "The arms stay over the wheel, the body pivots from the knees or feet; when the shoulders shrug and reach, the rollout becomes a weird overhead press and the abs clock out early." },
           { error: "Rushing the rollout and yanking the return.", fix: "Three seconds out through control, one second back with the abs' pull — the instructions demand tight abs throughout; speed is the theft of the exercise's entire currency." },
           { error: "Holding the breath for the whole rep.", fix: "Exhale slowly on the way out, inhale on the return, as the bracing tips across this library teach — braced never means breathless." },
         ],
@@ -86,31 +86,31 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
         muscles: "تقود البطن العرضَ سالبًا — فمع دحرجة العجلة خارجًا وامتداد الجسم إلى بلانك متحرك، تقاوم المستقيمة البطنية استطالة العمود فقرةً بعد فقرة، وهذا وصف وظيفتها الفعلي في الحياة اليومية. والمائلتان تشدّان ضد اللفّ، والجنبية والأكتاف تضغطان العجلة وتحفظان خط الذراع، وتغطيهما الفاتورة المساعدة للمكتبة — والمستعرضة الأعمق تشدّ الأسطوانة كلها. ولا أداة بطن أخرى تحمل نمط مقاومة الاستطالة عبر مدى مسافر بهذا الطول؛ فالبلانك يؤدي الوظيفة نفسها واقفًا بلا حراك.",
         mistakes: [
           { error: "المدحرجة بعد نقطة تقوّس أسفل الظهر.", fix: "تتوقف العجلة حيث تبقى الأضلاع منخفضة والعمود طويلًا — وبند «إلى أقصى ما تستطيع» في التعليمات يعني أقصاه بلا قوس؛ فهبوط الوركين هو التمرين يقول لا بدلًا من بطنك." },
-          { error: "الدحرجة من الذراعين — الأكتاف هي من يسافر.", fix: "تبقى الذراعان فوق العجلة ويتمحور الجسم من الركبتين أو القدمين؛ فحين تتجهم الأكتاف وتمدّ، تصبح المدحرجة دفعة فوق رأس غريبة وتخرج البطن مبكرًا." },
+          { error: "الدحرجة من الذراعين: الأكتاف هي من يسافر.", fix: "تبقى الذراعان فوق العجلة ويتمحور الجسم من الركبتين أو القدمين؛ فحين ترتفع الأكتاف وتمدّ، تصبح المدحرجة دفعة فوق رأس غريبة وتخرج البطن مبكرًا." },
           { error: "استعجال الخروج وانتزاع العودة.", fix: "ثلاث ثوان خارجًا بسيطرة وثانية عودة بجذب البطن — تشترط التعليمات بطنًا مشدودة طوال الوقت؛ فالسرقة سرقة عملة التمرين كلها." },
           { error: "حبس النفس طوال التكرار.", fix: "ازفر ببطء في الخروج وخذ الشهيق في العودة، كما تعلم نصائح الشد في أرجاء هذه المكتبة — فالمشدود لا يعني المختنق أبدًا." },
         ],
-        alternatives: "البلانك الشقيق الثابت للنمط — صفحته في مكتبتنا — والحشرة الميتة تعلّم نفس شدّ الأضلاع-للأسفل مستلقية. و«تحريك القدر» — ساعدان على كرة ودوائر صغيرة — يضيف بُعدًا لفّيًا، والمشية من اليدين بلا عجلة تحمل نفس المدحرجة على أي أرض. وميزة العجلة المدى المسافر الطويل الذي لا تجاريه البدائل — وهو أيضًا سبب وسمها متوسطة دونها.",
+        alternatives: "البلانك الشقيق الثابت للنمط — صفحته في مكتبتنا — والحشرة الميتة تعلّم نفس شدّ الأضلاع لأسفل مستلقية. و«تحريك القدر» — ساعدان على كرة ودوائر صغيرة — يضيف بُعدًا لفّيًا، والمشية من اليدين بلا عجلة تحمل نفس المدحرجة على أي أرض. وميزة العجلة المدى المسافر الطويل الذي لا تجاريه البدائل — وهو أيضًا سبب وسمها متوسطة دونها.",
         progression: "السلم مدى ثم رافعة: مدحرجات ركبة بقوس جزئي أولًا، ثم مدحرجة الركبة الكاملة، ثم مدحرجات القدمين — نفس القوس من القدمين — وأخيرًا المدحرجة الواقفة، قمة العائلة حيث يكون الجسم رافعة واحدة طويلة من الكعب إلى العجلة. وكل درجة تُكسب بخمس مدحرجات بطيئة بلا قوس، ولا درجة تُتخطى — فالواقفة ليست مدحرجة ركبة بشجاعة، بل تمرين مختلف بسنة من المتطلبات. وتوقف في أبعد نقطة بالخروج يشتري عمقًا عند كل مستوى.",
         programming: "احجزه كرفعة كتلة البطن الرئيسية أو ختامًا: 3-4 مجموعات من 5-10 مدحرجات بطيئة براحة 60-90 ثانية، مرتين أسبوعيًا. تجعل شدة الحركة الأحجام المنخفضة أمينة — فخمس مدحرجات كاملة تتفوق على عشرين سريعة بمسافة لا تجاريها أي حركة بطن أخرى. ويستقر مبكرًا في الجلسة — جهاز عصبي ناضر للشد — أو آخرها — امتحان الجذع النهائي لليوم — وقوالب برامجنا تحمل الموضعين.",
-        safety: "أسفل الظهر هو الكناري: ما إن يقوس حتى تنتهي المجموعة — فقيمة المدحرجة تسكن كليًا داخل مدى الأضلاع-للأسفل، وكل تكرار مقوّس يقايض تدريبًا بإجهاد فقري. والأكتاف تعمل عملًا حقيقيًا أيضًا؛ وإشارة الكتف المحزوم تبقيها خارج زاوية الانحشار. وشكاوى الرسغ تريد عادة يدين مركبتين تمامًا فوق العجلة أو بكرة بمقابض مائلة؛ ومن لديه تاريخ غضروف من المبتدئين فليكسب الحشرة الميتة والبلانك أولًا — فالعجلة تنتظر بصبر.",
+        safety: "أسفل الظهر هو الكناري: ما إن يقوس حتى تنتهي المجموعة — فقيمة المدحرجة تسكن كليًا داخل مدى الأضلاع لأسفل، وكل تكرار مقوّس يقايض تدريبًا بإجهاد فقري. والأكتاف تعمل عملًا حقيقيًا أيضًا؛ وإشارة الكتف المحزوم تبقيها خارج زاوية الانحشار. وشكاوى الرسغ تريد عادة يدين مركبتين تمامًا فوق العجلة أو بكرة بمقابض مائلة؛ ومن لديه تاريخ غضروف من المبتدئين فليكسب الحشرة الميتة والبلانك أولًا — فالعجلة تنتظر بصبر.",
       },
     },
     faq: {
       en: [
-        { q: "My lower back arches on every rollout — am I doing it wrong?", a: "You are doing it too far: the arch is the range's honest boundary, and the fix is rolling out only to the point before it appears — even if that is a foot of travel. The arch-free range grows week by week as the bracing strengthens; the exercise's honesty is the point, and a short strict rollout outranks a long arched one every time." },
+        { q: "My lower back arches on every rollout. Am I doing it wrong?", a: "You are doing it too far: the arch is the range's honest boundary, and the fix is rolling out only to the point before it appears — even if that is a foot of travel. The arch-free range grows week by week as the bracing strengthens; the exercise's honesty is the point, and a short strict rollout outranks a long arched one every time." },
         { q: "Knee rollouts or toe rollouts?", a: "Knees first — the shorter lever loads the same brace at a manageable level, and the instructions' kneeling setup is the standard version for exactly that reason. Toes arrive when knee rollouts feel controlled through their full arc; the standing rollout after them is the family's summit, months further on. The wheel does not care which level you train — the abs do." },
         { q: "Is the ab roller better than crunches?", a: "Different jobs, honestly compared: the roller trains the abs' anti-extension role through a long traveling range; crunches train the flexion role through a short one. The muscle's full job description wants both, which is why this library carries both pages and our core templates pair them — roller first, crunches after." },
       ],
       ar: [
-        { q: "أسفل ظهري يتقوس في كل مدحرجة — هل أؤديها خطأ؟", a: "أنت تؤديها أبعد من اللازم: فالقوس هو الحد الأمين للمدى، والإصلاح هو المدحرجة إلى ما قبل ظهوره فقط — ولو كان ذلك قدمًا واحدة من السفر. ينمو المدى الخالي من القوس أسبوعًا بعد أسبوع مع قوة الشد؛ وأمانة التمرين هي المغزى، والمدحرجة القصيرة الصارمة تتفوق على الطويلة المقوسة في كل مرة." },
+        { q: "أسفل ظهري يتقوس في كل مدحرجة. هل أؤديها خطأ؟", a: "أنت تؤديها أبعد من اللازم: فالقوس هو الحد الأمين للمدى، والإصلاح هو المدحرجة إلى ما قبل ظهوره فقط — ولو كان ذلك قدمًا واحدة من السفر. ينمو المدى الخالي من القوس أسبوعًا بعد أسبوع مع قوة الشد؛ وأمانة التمرين هي المغزى، والمدحرجة القصيرة الصارمة تتفوق على الطويلة المقوسة في كل مرة." },
         { q: "مدحرجات الركبة أم القدمين؟", a: "الركبة أولًا — فالرافعة الأقصر تحمل نفس الشد بمستوى يمكن إدارته، وإعداد الركوع في التعليمات هو النسخة القياسية لذلك السبب بالذات. وتصل القدمان حين تشعر مدحرجات الركبة بالتحكم عبر قوسها الكامل؛ والواقفة بعدهما قمة العائلة، على بعد شهور. لا تهتم العجلة بأي مستوى تدرب — بل تهتم البطن." },
         { q: "هل عجلة البطن أفضل من الكرانش؟", a: "وظيفتان مختلفتان مقارنتان بصدق: فالعجلة تدرّب دور البطن المضاد للاستطالة عبر مدى مسافر طويل، والكرانش يدرّب دور الانثناء عبر مدى قصير. ووصف وظيفة العضلة الكامل يريد الاثنين، ولهذا تحمل مكتبتنا الصفحتين وتقترن قوالب البطن لدينا بهما — العجلة أولًا والكرانش بعدها." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "Plank — the static sibling", labelAr: "البلانك — الشقيق الثابت" },
-      { hrefEn: "/exercises/dead-bug", hrefAr: "/ar/exercises/dead-bug", labelEn: "Dead bug — the floor-school version", labelAr: "الحشرة الميتة — نسخة مدرسة الأرض" },
+      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "Plank: the static sibling", labelAr: "البلانك: الشقيق الثابت" },
+      { hrefEn: "/exercises/dead-bug", hrefAr: "/ar/exercises/dead-bug", labelEn: "Dead bug: the floor-school version", labelAr: "الحشرة الميتة: نسخة مدرسة الأرض" },
       { hrefEn: "/programs/home-core-specialization", hrefAr: "/ar/programs/home-core-specialization", labelEn: "Home core specialization program", labelAr: "برنامج تخصص البطن المنزلي" },
     ],
   },
@@ -118,7 +118,7 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
   "dead-bug": {
     intro: {
       en: "The dead bug is the core exercise with the unglamorous name and the impeccable resume: lying on your back, the instructions stage a pressurized starting position — ribs down, lower back flat, pelvis curled — and then the opposite arm and leg extend toward the floor while everything above the waist refuses to move. It is the rehabilitation world's favorite and the strength world's warm-up, and both book it for the same reason: it teaches the deep trunk to hold the spine still while the limbs travel, which is the core's actual job in every step, lift and sprint. The library grades it beginner, and that grade is the invitation — this is where bracing is learned, not where it is tested.",
-      ar: "الحشرة الميتة تمرين المركز بالاسم غير الجذاب والسيرة التي لا تُدان: مستلقيًا على ظهرك، تجهز التعليمات وضع بداية مضغوطًا — أضلاع لأسفل وأسفل ظهر مسطح وحوض ملفوف — ثم تمتد الذراع والساق المتقابلان نحو الأرض بينما يرفض كل ما فوق الخصر أن يتحرك. إنها المفضلة لعالم التأهيل وإحماء عالم القوة، وكلاهما يحجزها للسبب نفسه: فهي تعلم الجذع العميق إمساك العمود ساكنًا بينما تسافر الأطراف، وهذه وظيفة المركز الفعلية في كل خطوة ورفعة وعدوة. تصنفها المكتبة للمبتدئين، وهذا التصنيف هو الدعوة — هنا يُتعلم الشد، لا هنا يُختبر.",
+      ar: "الحشرة الميتة تمرين المركز بالاسم غير الجذاب والسيرة التي لا تُدان: مستلقيًا على ظهرك، تجهز التعليمات وضع بداية مضغوطًا — أضلاع لأسفل وأسفل ظهر مسطح وحوض ملفوف — ثم تمتد الذراع والساق المتقابلان نحو الأرض بينما يرفض كل ما فوق الخصر أن يتحرك. إنها المفضلة لعالم التأهيل وإحماء عالم القوة، وكلاهما يحجزها للسبب نفسه: فهي تعلم الجذع العميق إمساك العمود ساكنًا بينما تسافر الأطراف، وهذه وظيفة المركز الفعلية في كل خطوة ورفعة وعدوة. تصنفها المكتبة للمبتدئين، وهذا التصنيف هو الدعوة — هنا يُتعلم الشد، لا يُختبر.",
     },
     sections: {
       en: {
@@ -135,17 +135,17 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
         safety: "The dead bug is among the safest exercises in this library by design — the floor supports the spine, the load is a limb, and the range is yours to choose. The one honest law is the flat back: any rep that arches the lumbar is teaching the spine to move, which is the opposite of the exercise's lesson, so shorten the range and keep the contract. Pregnant trainees and anyone in a disc flare-up run the version with the foot sliding the floor — the ribs-down brace stays, the leg travel shrinks.",
       },
       ar: {
-        muscles: "الجذع العميق يقود العرض — فالمستعرضة والمائلة الداخلية تشدّان الوسط كما يصف وضع البداية المضغوط في التعليمات، بينما تحفظ المستقيمة البطنية الأضلاع منخفضة ضد شدّ الأطراف الممتدة. تسجل المكتبة البطن وحدها، والفاتورة نظيفة: فالذراع والساق الممتدان تعملان عضلاتهما الخاصة، لكن هدف التمرين هو الأسطوانة التي تمنعهما من جرّ أسفل الظهر إلى قوس. كل تكرار استفتاء عن هل يستطيع العمود البقاء ساكنًا بينما تتحرك الأطراف — أكثر أسئلة أي تمرين بطن وظيفية.",
+        muscles: "الجذع العميق يقود العرض — فالمستعرضة والمائلة الداخلية تشدّان الوسط كما يصف وضع البداية المضغوط في التعليمات، بينما تحفظ المستقيمة البطنية الأضلاع منخفضة ضد شدّ الأطراف الممتدة. تسجل المكتبة البطن وحدها، والفاتورة نظيفة: فالذراع والساق الممتدان تعملان عضلاتهما الخاصة، لكن هدف التمرين هو الأسطوانة التي تمنعهما من جرّ أسفل الظهر إلى قوس. كل تكرار استفتاء: هل يستطيع العمود البقاء ساكنًا بينما تتحرك الأطراف — أكثر أسئلة أي تمرين بطن وظيفية.",
         mistakes: [
-          { error: "تقشّر أسفل الظهر عن الأرض مع امتداد الساق.", fix: "قانون الظهر المسطح في التعليمات مطلق — مدّ الساق فقط إلى الحد الذي يبقى فيه القطني ملصقًا؛ ويد مزالة تحت أسفل الظهر تعطي رجعًا فوريًا حين تظهر الفجوة." },
-          { error: "استعجال المدّات كحركة دراجة.", fix: "ثلاث ثوان خارجًا وثلاث عودة، مع الزفير الذي تصفه التعليمات — فعملة الحشرة الميتة السيطرة، والسررة تفلسها كليًا." },
-          { error: "حبس النفس بدل الضغط.", fix: "الزفير القوي عند البداية في التعليمات هو إشعال الشد — تنفس ضحلًا وثابتًا عبر التكرارات؛ فالنَفَس المحبوس شدّ يفشل لحظة احتياله." },
+          { error: "تقشّر أسفل الظهر عن الأرض مع امتداد الساق.", fix: "قانون الظهر المسطح في التعليمات مطلق — مدّ الساق فقط إلى الحد الذي يبقى فيه القطني ملصقًا؛ ويد مزالة تحت أسفل الظهر تعطي تغذية راجعة فورية حين تظهر الفجوة." },
+          { error: "استعجال المدّات كحركة دراجة.", fix: "ثلاث ثوان خارجًا وثلاث عودة، مع الزفير الذي تصفه التعليمات — فعملة الحشرة الميتة السيطرة، والسرعة تفلسها كليًا." },
+          { error: "حبس النفس بدل الضغط.", fix: "الزفير القوي عند البداية في التعليمات هو إشعال الشد — تنفس ضحلًا وثابتًا عبر التكرارات؛ فالنَفَس المحبوس شدّ يفشل لحظة أن يهمّ." },
           { error: "مدّ الأطراف نحو السقف وتسميته مدى.", fix: "يسافر المدّ نحو الأرض لا نحو السماء — تنزل التعليمات الساق إلى ما فوق الأرض قليلًا؛ فالارتفاع سهل، والسيطرة هي التمرين." },
         ],
-        alternatives: "البلانك — صفحته في مكتبتنا — يحمل نفس الشد المضاد للاستطالة بلا سفر أطراف؛ وعجلة البطن تأخذ النمط محملًا عبر مدى طويل؛ وعمل الطائر-الكلب — تحمل صفحات المركز في مكتبتنا — يمدّ الطرفين المتقابلين من وضع الأربع. وتبقى الحشرة الميتة مدرسة الأرض للنمط: الوضع يزيل حيل الجاذبية، واليدان تعطيان رجعًا، ويتدرج الطريق من هنا إلى كل تمرين مضاد للاستطالة آخر في العائلة.",
+        alternatives: "البلانك — صفحته في مكتبتنا — يحمل نفس الشد المضاد للاستطالة بلا سفر أطراف؛ وعجلة البطن تأخذ النمط محملًا عبر مدى طويل؛ وعمل الطائر-الكلب — تحمل صفحات المركز في مكتبتنا — يمدّ الطرفين المتقابلين من وضع الأربع. وتبقى الحشرة الميتة مدرسة الأرض للنمط: الوضع يزيل حيل الجاذبية، واليدان تعطيان تغذية راجعة، ويتدرج الطريق من هنا إلى كل تمرين مضاد للاستطالة آخر في العائلة.",
         progression: "السلم مدى ثم رافعة بهذا الترتيب: مدّات جزئية أولًا — الكعب ينزلق على الأرض والأضلاع منخفضة — ثم المدّات المعلقة الكاملة التي تعلمها هذه الصفحة، ثم العدّات البطيئة — ثلاث ثوان خارجًا وتحليق ثانية وثلاث عودة. وتدخل الأوزان أخيرًا: دمبل خفيفة في اليد الممتدة، ثم مطاط حول القدم الممتدة. وامتحان التخرج بسيط وقاسٍ: هل يبقى أسفل الظهر مسطحًا بينما تحلق الساق الممتدة على بوصة من الأرض خمس ثوان بطيئة؟",
         programming: "احجزه إحماءً أو كتلة تأهيل أو عمل مركز رئيسيًا للمبتدئ: 2-3 مجموعات من 8-12 تكرارًا بطيئًا لكل جهة براحة 30-45 ثانية، ثلاث إلى خمس مرات أسبوعيًا — فالحركة لطيفة بما يكفي لممارسة شبه يومية وأساسية بما يكفي لتستحقها. وتقترن قبل كل يوم سكوات وديدلفت ودفع ثقيل في برامجنا كبروفة الشد، وتحمل كتل المركز المبكرة كاملة بمفردها بينما تنضج البلانكات.",
-        safety: "الحشرة الميتة من أأمن تمارين هذه المكتبة بالتصميم — الأرض تسند العمود، والحمل طرف، والمدى اختيارك. والقانون الأمين الوحيد هو الظهر المسطح: فكل تكرار يقوس القطني يعلّم العمود الحركة، وهو عكس درس التمرين، فقصّر المدى واحفظ العقد. والمتدربات الحوامل ومن في نوبة غضروفية يشغلن النسخة بقدم تنزلق على الأرض — يبقى شدّ الأضلاع-للأسفل ويتقلص سفر الساق.",
+        safety: "الحشرة الميتة من أأمن تمارين هذه المكتبة بالتصميم — الأرض تسند العمود، والحمل طرف، والمدى اختيارك. والقانون الأمين الوحيد هو الظهر المسطح: فكل تكرار يقوس القطني يعلّم العمود الحركة، وهو عكس درس التمرين، فقصّر المدى واحفظ العقد. والمتدربات الحوامل ومن في نوبة غضروفية يشغلن النسخة بقدم تنزلق على الأرض — يبقى شدّ الأضلاع لأسفل ويتقلص سفر الساق.",
       },
     },
     faq: {
@@ -155,14 +155,14 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
         { q: "When do I graduate from dead bugs?", a: "When the extended-side hover holds five slow seconds with a flat back and steady breathing — then the pattern's loaded versions (the ab roller's page here) and dynamic ones (bird-dog, plank reaches) take over. Most trainees keep dead bugs in warm-ups for life, and that is not a failure to graduate — it is the exercise doing its job in two minutes flat." },
       ],
       ar: [
-        { q: "لماذا اسمها الحشرة الميتة؟", a: "بسبب الشكل في قمة الإعداد: ذراعان وساقان مرفوعتان نحو السقف وجذع مسطح على الأرض — الوضعية التي يرتديها خنفساء على ظهرها. الاسم هو ميزة التمرين السخيفة الوحيدة؛ أما النمط فأمحترم أداة تعليم شد في عالمي التأهيل وتدريب القوة على السواء." },
+        { q: "لماذا اسمها الحشرة الميتة؟", a: "بسبب الشكل في قمة الإعداد: ذراعان وساقان مرفوعتان نحو السقف وجذع مسطح على الأرض — الوضعية التي يرتديها خنفساء على ظهرها. الاسم هو ميزة التمرين السخيفة الوحيدة؛ أما النمط فهو أكثر أدوات تعليم الشد احترامًا في عالمي التأهيل وتدريب القوة على السواء." },
         { q: "ما بطء التكرار الصحيح؟", a: "ببطء يجعل قصة أسفل الظهر مملة: ثلاث ثوان امتدادًا، ولحظة عند الطرف البعيد، وثلاث عودة — نحو ثمان إلى عشر ثوان للتكرار بإيقاع العمل. وإذا تقوّس القطني قبل بلوغ الساق مداها فالتكرار أسرع من سيطرتك، والإصلاح واحد دائمًا: أبطئ أو قصّر." },
-        { q: "متى أتخرج من الحشرة الميتة؟", a: "حين يثبت تحليق الجهة الممتدة خمس ثوان بطيئة بظهر مسطح وتنفس ثابت — عندها تتولى نسخ النمط المحملة — صفحة عجلة البطن هنا — والديناميكية: الطائر-الكلب ومدّات البلانك. ويبقي أغلب المتدربين الحشرة الميتة في إحماءاتهم مدى الحياة، وهذا ليس فشلًا في التخرج — بل التمرين يؤدي وظيفته في دقيقتين مسطحتين." },
+        { q: "متى أتخرج من الحشرة الميتة؟", a: "حين يثبت تحليق الجهة الممتدة خمس ثوان بطيئة بظهر مسطح وتنفس ثابت — عندها تتولى نسخ النمط المحملة — صفحة عجلة البطن هنا — والديناميكية: الطائر-الكلب ومدّات البلانك. ويبقي أغلب المتدربين الحشرة الميتة في إحماءاتهم مدى الحياة، وهذا ليس فشلًا في التخرج — بل التمرين يؤدي وظيفته في دقيقتين بالضبط." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "Plank — the next brace lesson", labelAr: "البلانك — درس الشد التالي" },
-      { hrefEn: "/exercises/ab-roller", hrefAr: "/ar/exercises/ab-roller", labelEn: "Ab roller — the loaded graduation", labelAr: "عجلة البطن — تخرج التحميل" },
+      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "Plank: the next brace lesson", labelAr: "البلانك: درس الشد التالي" },
+      { hrefEn: "/exercises/ab-roller", hrefAr: "/ar/exercises/ab-roller", labelEn: "Ab roller: the loaded graduation", labelAr: "عجلة البطن: تخرج التحميل" },
       { hrefEn: "/blog/home-muscle-building-no-equipment-guide", hrefAr: "/ar/blog/home-muscle-building-guide-no-equipment", labelEn: "No-equipment home training", labelAr: "التدريب المنزلي بلا معدات" },
     ],
   },
@@ -189,7 +189,7 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "تثني المستقيمة البطنية العمودَ ضدّ شدّ الكابل — الفاتورة المنفردة للمكتبة، وأنقى حمل انثناء في عائلة البطن كلها. وتساعد المائلتان خطّ الكرانش ويحملان ضد جدالات الحبل الجانبية الطفيفة، وتُخرَج مثنيات الورك من التشكيل بوضع الركوع — قانون الوركين الساكنين في التعليمات — والبطن تؤدي العمل المرئي بجرّ القفص الصدري نحو الحوض. ووتد الرصة يجعل تحميل العضلة أمينًا بطريقة لا تحققها الكرانشات الأرضية أبدًا: فحين يصعد الوزن يكون قد صعد لأن البطن حرّكته.",
         mistakes: [
-          { error: "الكرنش من الوركين بدل الخصر.", fix: "قانون الوركين الساكنين في التعليمات هو هوية التمرين — يلتف الجذع فقرةً بعد فقرة؛ فإذا انعطرت الوركان أخذت مثنيات الورك التكرار وتفرجت البطن على البنش." },
+          { error: "الكرانش من الوركين بدل الخصر.", fix: "قانون الوركين الساكنين في التعليمات هو هوية التمرين — يلتف الجذع فقرةً بعد فقرة؛ فإذا انعطرت الوركان أخذت مثنيات الورك التكرار وتفرجت البطن على البنش." },
           { error: "سحب الحبل نزولًا بالذراعين والجنبية.", fix: "اليدان خطاطيف بجانب الوجه — تضعهما التعليمات هناك؛ فالذراعان الساحبتان تحولان الكرانش إلى سحب أمامي راكعًا، بوضعية أسوأ." },
           { error: "تحميل ثقيل حتى تسقط الرصة عبر القاع.", fix: "تحذر التعليمات من هذا بالضبط — فالوزن الذي يلتقطه أسفل الظهر وزن لم تلفّه البطن أبدًا؛ وينبغي للوتد أن يترك أمانة الرصة سليمة في النزول أيضًا." },
           { error: "استعجال التكرارات وركوب ارتداد الرصة.", fix: "ثانيتان نزولًا إلى الكرانش وعصرة ثانية وثانيتان عودة — تموت ملاحظة الشد الدائم في التعليمات لحظة تحول التكرارات إلى كارديو." },
@@ -204,18 +204,18 @@ export const BATCH_10: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "Why do I feel cable crunches in my hips more than my abs?", a: "The hips joined the movement — the classic fault the instructions' stationary-hips law exists to prevent. Reset lighter: kneel with the hips fixed over the knees, let the torso curl from the upper back down, hands framing the face, and the burn relocates within one set. If the hips still argue, the kneeling distance from the pulley needs a small step back." },
         { q: "How heavy should the cable crunch be?", a: "Heavy enough that the twelfth rep slows and no heavier — the instructions' own warning draws the line: a load the lower back catches is a load the abs never curled. Most trainees work somewhere between a quarter and half of their bodyweight over their first year; the stack's pin measures progress more honestly than any rep count." },
-        { q: "Do cable crunches burn belly fat?", a: "No — and no honest page would claim they do: the exercise builds the muscle beneath the fat, and the fat itself answers to the calorie deficit our tools track. What loaded crunches genuinely deliver is a six-pack with structure — when the deficit does its work, there is something worth revealing underneath." },
+        { q: "Do cable crunches burn belly fat?", a: "They do not, and no honest page would claim they do. The exercise builds the muscle beneath the fat, and the fat itself answers to the calorie deficit our tools track. What loaded crunches deliver is a six-pack with structure — when the deficit does its work, there is something worth revealing underneath." },
       ],
       ar: [
         { q: "لماذا أشعر بالكرانش بالكيبل في وركيّ أكثر من بطني؟", a: "انضمت الوركان إلى الحركة — الخطأ الكلاسيكي الذي وُجد قانون الوركين الساكنين في التعليمات لمنعه. أعد الضبط أخف: اركع والوركان مثبتان فوق الركبتين، ودع الجذع يلتف من أعلى الظهر نازلًا، واليدان يؤطران الوجه، فينتقل الاحتراق خلال مجموعة واحدة. وإذا جادلت الوركان رغم ذلك فمسافة الركوع من البكرة تحتاج خطوة للخلف." },
         { q: "كم ثقل الكرانش بالكيبل المناسب؟", a: "ثقيلًا بما يبطئ التكرار الثاني عشر ولا أثقل — خط التحذير في التعليمات نفسها يرسم الحد: فالحمل الذي يلتقطه أسفل الظهر حمل لم تلفّه البطن أبدًا. يعمل أغلب المتدربين في السنة الأولى بين ربع وزن الجسم ونصفه؛ ووتد الرصة يقيس التقدم بأمانة أكبر من أي عدد تكرارات." },
-        { q: "هل يحرق الكرانش بالكيبل دهون البطن؟", a: "لا — ولا تدّعي أي صفحة أمينة ذلك: فالتمرين يبني العضلة تحت الدهن، والدهن نفسه يجيب على العجز الحراري الذي تتتبعه أدواتنا. وما تقدمه الكرانشات المحملة حقًا هو ست بطنات ذات بنية — فحين يؤدي العجز عمله يكون هناك شيء يستحق الكشف تحته." },
+        { q: "هل يحرق الكرانش بالكيبل دهون البطن؟", a: "لا يحرقها، ولا تدّعي أي صفحة أمينة ذلك: فالتمرين يبني العضلة تحت الدهن، والدهن نفسه يجيب على العجز الحراري الذي تتتبعه أدواتنا. وما تقدمه الكرانشات المحملة هو ست بطنات ذات بنية — فحين يؤدي العجز عمله يكون هناك شيء يستحق الكشف تحته." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/crunches", hrefAr: "/ar/exercises/crunches", labelEn: "Floor crunches — the bodyweight base", labelAr: "الكرانش الأرضي — أساس وزن الجسم" },
-      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "Plank — the anti-extension pairing", labelAr: "البلانك — القرين المضاد للاستطالة" },
-      { hrefEn: "/tools/calorie-calculator", hrefAr: "/ar/tools/calorie-calculator", labelEn: "The deficit that reveals them — calorie calculator", labelAr: "العجز الذي يكشفها — حاسبة السعرات" },
+      { hrefEn: "/exercises/crunches", hrefAr: "/ar/exercises/crunches", labelEn: "Floor crunches: the bodyweight base", labelAr: "الكرانش الأرضي: أساس وزن الجسم" },
+      { hrefEn: "/exercises/plank", hrefAr: "/ar/exercises/plank", labelEn: "Plank: the anti-extension pairing", labelAr: "البلانك: القرين المضاد للاستطالة" },
+      { hrefEn: "/tools/calorie-calculator", hrefAr: "/ar/tools/calorie-calculator", labelEn: "The deficit that reveals them: calorie calculator", labelAr: "العجز الذي يكشفها: حاسبة السعرات" },
     ],
   },
 };

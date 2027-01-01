@@ -13,7 +13,7 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
   "barbell-lunge": {
     intro: {
       en: "The barbell lunge is the single-leg pattern wearing a barbell: a rack-position setup identical to the squat's, then a long forward step and a controlled drop through the hips, as the instructions choreograph, before driving back to standing through the front heel. The library grades it intermediate because the movement asks two things at once — strength through one leg's full range, and balance across a base that narrows to a tightrope. It rewards the ask: quads, glutes and hamstrings share the work with the library's secondary list, and the walking variants build the hip stability that both sport and stairs charge rent for. Step length is the program's secret dial, and this page's instructions set the default: long enough to keep the front shin near vertical, torso upright.",
-      ar: "الطعن بالبار هو النمط أحادي الساق يرتدي بارًا: إعداد رف مطابق لإعداد السكوات، ثم خطوة أمامية طويلة وهبوط متحكم عبر الوركين كما تصمم التعليمات الحركة، قبل الدفع عودةً إلى الوقوف عبر كعب القدم الأمامية. تصنفه المكتبة للمتوسطين لأن الحركة تطلب أمرين معًا — قوة عبر كامل مدى ساق واحدة، وتوازن فوق قاعدة تضيق إلى حبل مشدود. وتسدد الطلب: يتقاسم الفخذ الأمامي والألويات وأوتار الفخذ العمل مع قائمة المكتبة المساعدة، وتبني التنويعات المتحركة ثبات الورك الذي يفرض عليه كل من الرياضة والسلالم إيجارًا. طول الخطوة هو القرص السري للبرنامج، وتضع تعليمات هذه الصفحة الافتراضي: طويلة بما يبقي عظم الساق الأمامي شبه عمودي والجذع منتصبًا.",
+      ar: "الطعن بالبار هو النمط أحادي الساق يرتدي بارًا: إعداد رف مطابق لإعداد السكوات، ثم خطوة أمامية طويلة وهبوط متحكم عبر الوركين كما تصمم التعليمات الحركة، قبل الدفع عودةً إلى الوقوف عبر كعب القدم الأمامية. تصنفه المكتبة للمتوسطين لأن الحركة تطلب أمرين معًا — قوة عبر كامل مدى ساق واحدة، وتوازن فوق قاعدة تضيق إلى حبل مشدود. وتسدد الطلب: يتقاسم الفخذ الأمامي والألويات وأوتار الفخذ العمل مع قائمة المكتبة المساعدة، وتبني التنويعات المتحركة ثبات الورك الذي يفرض عليه كل من الرياضة والسلالم إيجارًا. طول الخطوة هو مفتاح الضبط السري للبرنامج، وتضع تعليمات هذه الصفحة الافتراضي: طويلة بما يبقي عظم الساق الأمامي شبه عمودي والجذع منتصبًا.",
     },
     sections: {
       en: {
@@ -32,7 +32,7 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "الساق الأمامية تحمل الهبوط: تسجل المكتبة الفخذ الأمامي أساسيًا، ويمتص الفخذ الأمامي الهبطة مع بقاء عظم الساق شبه عمودي؛ وتدفع ألويات الساق نفسها وأوتارها الورك عودةً إلى الوقوف، وتثبت السمانة الكاحل طوال الخطوة. والساق الخلفية تعمل أيضًا — مثنيات وركها تحفظ الامتداد، وسمانتها تمدّ، وفخذها الأمامي يضبط هبطة الركبة المتأخرة. وعضلات الجذع تشدّ البار فوق الوركين. هذه قائمة عضلات السكوات موزعة على ساق عاملة واحدة في المرة، ولهذا بالضبط تكشف الطعنات فجوات الجهتين التي يخفيها السكوات وتصلحها.",
         mistakes: [
-          { error: "اصطدام الركبة الأمامية بعيدًا خلف أصابع القدم في القاع.", fix: "تحذر التعليمات من سفر الركبة خلف أصابع القدم — خذ خطوة أطول فيبقى عظم الساق شبه عمودي وترتص الركبة فوق الكاحل، فيغادر القص المفصل." },
+          { error: "اصطدام الركبة الأمامية بعيدًا أمام أصابع القدم في القاع.", fix: "تحذر التعليمات من تجاوز الركبة أصابع القدم — خذ خطوة أطول فيبقى عظم الساق شبه عمودي وترتص الركبة فوق الكاحل، فيغادر القص المفصل." },
           { error: "خطوات قصيرة مقطوعة تحول الطعنة إلى ماكينة طحن ركبة.", fix: "ينبغي أن تكون الخطوة طويلة بما يبلغ بكلتا الركبتين نحو تسعين درجة في القاع كما يقصد النمط الكلاسيكي؛ فالخطوة القصيرة تحمل الركبة الأمامية وتطلب منها معروفًا." },
           { error: "انهيار الجذع أمامًا فوق الساق الأمامية.", fix: "الانتصاب هو الافتراضي الذي تطلبه التعليمات — يركب البار فوق الوركين لا الركبة الأمامية؛ والانهيار يعلن عادة خطوة أقصر من اللازم أو حملًا أثقل منه." },
           { error: "الدفع من طرف أصابع القدم الخلفية بدل كعب الأمامية.", fix: "يأتي الدفع للبيت عبر كعب القدم الأمامية كما تحدد التعليمات — فالساق الخلفية حامل دراجة لا محركًا ثانيًا، ودفع الأصابع يسرق التكرار من الألوية الأمامية." },
@@ -45,20 +45,20 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
     },
     faq: {
       en: [
-        { q: "Forward, reverse or walking lunges — which one?", a: "This page teaches the forward version, the classic pattern. Reverse lunges suit cranky knees (less shear on the joint), walking lunges add rhythm and glute demand. All three train the same muscles through the same ninety-degree geometry — the choice is a joint-preference and equipment decision, not a results verdict, and programs rotate them freely." },
+        { q: "Forward, reverse or walking lunges: which one?", a: "This page teaches the forward version, the classic pattern. Reverse lunges suit cranky knees (less shear on the joint), walking lunges add rhythm and glute demand. All three train the same muscles through the same ninety-degree geometry — the choice is a joint-preference and equipment decision, not a results verdict, and programs rotate them freely." },
         { q: "Why do my lunges wobble so much?", a: "The lunge is a balance exercise that happens to build legs — the wobble IS the training. Narrow your stance to hip width for the setup, slow the descent, and hold a doorway lightly at first if needed; the shake disappears within a few weeks of practice as the hip stabilizers learn their lines." },
         { q: "How heavy should the barbell be for lunges?", a: "Start around a third of your back squat load and treat that as a real working weight — the single-leg balance tax takes the rest. A lunge you own at 30 kilos builds more than one you survive at 60; the bar grows when the wobble dies, not before." },
       ],
       ar: [
-        { q: "أمامية أم خلفية أم متحركة — أي الطعنات؟", a: "تعلم هذه الصفحة النسخة الأمامية، النمط الكلاسيكي. والخلفية تناسب الركبات المتعبة (قصّ أقل على المفصل)، والمتحركة تضيف إيقاعًا ومطلب ألويات. الثلاثة تدرّب العضلات نفسها عبر هندسة التسعين درجة نفسها — فالاختيار قرار مفصل ومعدات لا حكم نتائج، والبرامج تدور عليها بحرية." },
+        { q: "أمامية أم خلفية أم متحركة: أي الطعنات؟", a: "تعلم هذه الصفحة النسخة الأمامية، النمط الكلاسيكي. والخلفية تناسب الركبات المتعبة (قصّ أقل على المفصل)، والمتحركة تضيف إيقاعًا ومطلب ألويات. الثلاثة تدرّب العضلات نفسها عبر هندسة التسعين درجة نفسها — فالاختيار قرار مفصل ومعدات لا حكم نتائج، والبرامج تدور عليها بحرية." },
         { q: "لماذا تتأرجح طعناتي كل هذا الارتجاف؟", a: "الطعنة تمرين توازن يحدث أنه يبني الأرجل — فالارتجاف هو التدريب نفسه. ضيّق الوقفة إلى عرض الوركين في الإعداد، وأبطئ الهبوط، وأمسك عتبة باب بخفة أول الأمر إن لزم؛ يختفي الارتعاش خلال أسابيع قليلة من الممارسة مع تعلم مثبتات الورك خطوطها." },
         { q: "كم وزن البار المناسب للطعنات؟", a: "ابدأ حول ثلث حمل سكوات ظهرك وعامله كوزن عمل حقيقي — فضريبة توازن الساق الواحدة تأخذ الباقي. والطعنة تملكها عند 30 كيلوجرامًا تبني أكثر من تنجو منها عند 60؛ ويكبر البار حين تموت الرجفة لا قبلها." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-squat", hrefAr: "/ar/exercises/barbell-squat", labelEn: "Barbell squat — the two-legged foundation", labelAr: "السكوات بالبار — الأساس ذو الساقين" },
-      { hrefEn: "/programs/home-fat-loss-hiit", hrefAr: "/ar/programs/home-fat-loss-hiit", labelEn: "Home fat-loss program — lunges included", labelAr: "برنامج حرق الدهون المنزلي — يشمل الطعنات" },
-      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log each leg separately — free tracker", labelAr: "سجل كل ساق على حدة — المتتبع المجاني" },
+      { hrefEn: "/exercises/barbell-squat", hrefAr: "/ar/exercises/barbell-squat", labelEn: "Barbell squat: the two-legged foundation", labelAr: "السكوات بالبار: الأساس ذو الساقين" },
+      { hrefEn: "/programs/home-fat-loss-hiit", hrefAr: "/ar/programs/home-fat-loss-hiit", labelEn: "Home fat-loss program: lunges included", labelAr: "برنامج حرق الدهون المنزلي: يشمل الطعنات" },
+      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log each leg separately in the free tracker", labelAr: "سجل كل ساق على حدة في المتتبع المجاني" },
     ],
   },
 
@@ -82,7 +82,7 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
         safety: "The machine's safety file is short and non-negotiable: the pins engage at the end of every set — the instructions close with that law — and the knees never lock under load. The lower back is the one structure the press can still endanger, through the depth mistake of letting the hips curl off the pad; depth stops where the back's contact does. And sleds do not forgive clothing or hands in the rails: the seat's rails are the machine's only true pinch points, and they are entirely avoidable.",
       },
       ar: {
-        muscles: "يقود الفخذ الأمامي — الفاتورة الأساسية للمكتبة — دافعًا المنصة عبر مقدمة الفخذ، بينما تتقاسم الألويات وأوتار الفخذ نصف مدّ الورك من كل تكرار، وتثبت السمانة جسر الكاحل بين القدم والمنصة. وموضع القدم هو قرص العضلات الذي تناولك إياه تعليمات الصفحة: القدمان الأعلى تجندان خط الوركين أكثر، والأخفض يحمل الفخذ الأمامي أشد، والوقفة المتوسطة تقسم الفرق. ولأن الظهر مدعوم والمسار مثبت، تتيح الرفعة لتلك العضلات العمل بأحمال تنفقها النسخ الواقفة على التوازن — وتلك المقايضة هي هوية الماكينة كلها.",
+        muscles: "يقود الفخذ الأمامي — الفاتورة الأساسية للمكتبة — دافعًا المنصة عبر مقدمة الفخذ، بينما تتقاسم الألويات وأوتار الفخذ نصف مدّ الورك من كل تكرار، وتثبت السمانة جسر الكاحل بين القدم والمنصة. وموضع القدم هو مفتاح ضبط العضلات الذي تناولك إياه تعليمات الصفحة: القدمان الأعلى تجندان خط الوركين أكثر، والأخفض يحمل الفخذ الأمامي أشد، والوقفة المتوسطة تقسم الفرق. ولأن الظهر مدعوم والمسار مثبت، تتيح الرفعة لتلك العضلات العمل بأحمال تنفقها النسخ الواقفة على التوازن — وتلك المقايضة هي هوية الماكينة كلها.",
         mistakes: [
           { error: "قصف الركبتين على الاستقامة في قمة كل تكرار.", fix: "تقولها التعليمات بوضوح — لا قفل للركبتين أبدًا: توقف قبيل الاستقامة واحفظ شدّ الساق، فيبقى المفصل راكبًا لا بنية اصطدام." },
           { error: "إنزال الزحافة حتى ينزع أسفل الظهر عن الوسادة.", fix: "القاع ملك الساقين لا العمود — أوقف الهبوط لحظة بدء التفاف الوركين كما يوحي قانون التسعين درجة، فتبقى الرفعة تمرين أرجل." },
@@ -103,12 +103,12 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
       ],
       ar: [
         { q: "هل الليج برس بجودة السكوات؟", a: "هو بجودته في وظيفة وغائب عن أخرى: فالرفعة تحمل الساقين عبر مدى مشابه بظهر مدعوم، وفي تحفيز عضلات الأرجل الخالص ينافس بأمانة. أما السكوات فيضيف شد الجذع ونظام التوازن والتناسق الكلي الذي تزيله القضبان — ولهذا تحجز البرامج كليهما بدل تتويج واحد." },
-        { q: "أين أضع قدميّ على المنصة؟", a: "تضع التعليمات الافتراضي — عرض الكتفين ووضع متوسط للتطور العام — وهو الموضع الذي يُتعلم أولًا. والقدمان الأعلى والأوسع تنقلان العمل نحو الألويات وأوتار الفخذ، والأخفض والضيق يحمل الفخذ الأمامي أقسى. الموضع قرص برمجة لا قانون وضعية، وتدويره عبر الكتل يدرّب الساق كاملة بتساوٍ." },
+        { q: "أين أضع قدميّ على المنصة؟", a: "تضع التعليمات الافتراضي — عرض الكتفين ووضع متوسط للتطور العام — وهو الموضع الذي يُتعلم أولًا. والقدمان الأعلى والأوسع تنقلان العمل نحو الألويات وأوتار الفخذ، والأخفض والضيق يحمل الفخذ الأمامي أقسى. الموضع مفتاح برمجة لا قانون وضعية، وتدويره عبر الكتل يدرّب الساق كاملة بتساوٍ." },
         { q: "لماذا تؤلمني ركبتاي على الليج برس؟", a: "غالبًا العمق أو موضع القدم: فإسقاط الزحافة حتى التفاف الوركين يدفع الركبتين عبر نهاية مداهما تحت الحمل، والقدمان المنخفضتان جدًا تعلقان نفس الزاوية على المفصل. صوّر القاع من الجانب مرة — الإصلاح مرئي عادة: توقف عند تسعين درجة والظهر مسطح على الوسادة، وارفع القدمين درجة." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-squat", hrefAr: "/ar/exercises/barbell-squat", labelEn: "Barbell squat — the free version", labelAr: "السكوات بالبار — النسخة الحرة" },
+      { hrefEn: "/exercises/barbell-squat", hrefAr: "/ar/exercises/barbell-squat", labelEn: "Barbell squat: the free version", labelAr: "السكوات بالبار: النسخة الحرة" },
       { hrefEn: "/programs/gym-beginner-fullbody", hrefAr: "/ar/programs/gym-beginner-fullbody", labelEn: "Gym beginner full-body program", labelAr: "برنامج الجسم الكامل للمبتدئين في الصالة" },
       { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "How often to train legs", labelAr: "كم مرة تدرب الأرجل أسبوعيًا" },
     ],
@@ -160,16 +160,16 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-glute-bridge", hrefAr: "/ar/exercises/barbell-glute-bridge", labelEn: "Glute bridge — the floor version", labelAr: "جسر الألويات — نسخة الأرض" },
-      { hrefEn: "/exercises/leg-lift", hrefAr: "/ar/exercises/leg-lift", labelEn: "Standing leg lift — the activation move", labelAr: "رفع الساق واقفًا — حركة التنشيط" },
+      { hrefEn: "/exercises/barbell-glute-bridge", hrefAr: "/ar/exercises/barbell-glute-bridge", labelEn: "Glute bridge: the floor version", labelAr: "جسر الألويات: نسخة الأرض" },
+      { hrefEn: "/exercises/leg-lift", hrefAr: "/ar/exercises/leg-lift", labelEn: "Standing leg lift: the activation move", labelAr: "رفع الساق واقفًا: حركة التنشيط" },
       { hrefEn: "/programs/home-core-specialization", hrefAr: "/ar/programs/home-core-specialization", labelEn: "Home specialization program", labelAr: "برنامج التخصص المنزلي" },
     ],
   },
 
   "standing-calf-raises": {
     intro: {
-      en: "Standing calf raises are the lower leg's one honest exercise: shoulders under the pads, balls of the feet on the block, heels hanging free — and then the highest heel rise the muscle can reach, held a beat, and a controlled lower into the stretch, exactly as the instructions draw the arc. The library bills the calves alone with no secondaries, and the muscle's stubborn reputation is the page's real context: calves respond to load, range and frequency with a patience that frustrates every other muscle's timetable. The instructions' knee law — a slight bend, never locked — quietly protects the joint while the ankle does the work, and the full stretch at the bottom is half the exercise most lifters skip.",
-      ar: "رفع السمانة واقفًا هو التمرين الأمين الوحيد للساق السفلى: كتفان تحت الوسادتين وأكف القدمين على الكتلة والكعبان معلقان حرين — ثم أعلى ارتفاع كعب تبلغه العضلة، بتثبيت لحظة، وإنزال متحكم إلى التمدد، تمامًا كما ترسم التعليمات القوس. تسجل المكتبة السمانة وحدها بلا مساعدين، وسمعة العضلة العنيدة هي السياق الحقيقي للصفحة: فالسمانة تستجيب للحمل والمدى والتكرار بصبر يحبط جدول كل عضلة أخرى. وقانون الركبة في التعليمات — انثناء خفيف لا قفل أبدًا — يحمي المفصل بهدوء بينما يعمل الكاحل، والتمدد الكامل في القاع نصف التمرين الذي يتخطاه أغلب المتدربين.",
+      en: "Standing calf raises are the lower leg's one honest exercise: shoulders under the pads, balls of the feet on the block, heels hanging free — and then the highest heel rise the muscle can reach, held a beat, and a controlled lower into the stretch, exactly as the instructions draw the arc. The library bills the calves alone with no secondaries, and the muscle's stubborn reputation is the page's real context: calves respond to load, range and frequency with a patience that frustrates every other muscle's timetable. The instructions' knee law — a slight bend, never locked — protects the joint while the ankle does the work, and the full stretch at the bottom is half the exercise most lifters skip.",
+      ar: "رفع السمانة واقفًا هو التمرين الأمين الوحيد للساق السفلى: كتفان تحت الوسادتين وأكف القدمين على الكتلة والكعبان معلقان حرين — ثم أعلى ارتفاع كعب تبلغه العضلة، بتثبيت لحظة، وإنزال متحكم إلى التمدد، تمامًا كما ترسم التعليمات القوس. تسجل المكتبة السمانة وحدها بلا مساعدين، وسمعة العضلة العنيدة هي السياق الحقيقي للصفحة: فالسمانة تستجيب للحمل والمدى والتكرار بصبر يحبط جدول كل عضلة أخرى. وقانون الركبة في التعليمات — انثناء خفيف لا قفل أبدًا — يحمي المفصل بينما يعمل الكاحل، والتمدد الكامل في القاع نصف التمرين الذي يتخطاه أغلب المتدربين.",
     },
     sections: {
       en: {
@@ -194,7 +194,7 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
           { error: "لفّ الكاحلين للخارج أو الداخل في القمة.", fix: "اصعد مستقيمًا فوق خط الإبهام — فلفات الكاحل مفصل يستعير مدى ينبغي للعضلة أن تكسبه، ولوح التوازن تمرين آخر." },
         ],
         alternatives: "رفع السمانة جالسًا — نسخة الركبة المثنية — يسلم العمل للنعلية، الرأس الأعمق، وتحمل صفحات الماكينات في المكتبة النمط. والرفع الحماري يميل الجذع أمامًا لخط تمدد أطول، والرفع بساق واحدة على درجة يكشف فروق الجهتين ويصلحها بوزن الجسم. وصاعد الدرج ومشي التلال يغذيان العضلات نفسها كهدية. ولمهمة واحدة في الأساس، تملك السمانة خزانة ملابس مفاجئ الامتلاء — فالتنويع هنا استراتيجية تكرار لا زينة.",
-        progression: "يبدأ السلم بوزن الجسم على درجة — تمدد كامل وارتفاع كامل وإيقاع بطيء — لثلاث مجموعات من خمس عشرة لكل ساق أو عشرين بكلتيهما. يصعد الحمل من هناك بوتد الماكينة، والتدرجات الأمينة هي التي يتخطاها أغلب المتدربين: توقف ثانيتين في القمة العليا، ونزول ثلاث ثوان إلى القاع الأعمق، وتوقفات عند أعمق تمدد. تتقدم السمانة ببطء بطبعها — فهي تحتمل الأحمال الثقيلة والتكرار العالي معًا، وهذا هو ذراع التدرج التي تشدّها ملاحظات البرمجة في الصفحة.",
+        progression: "يبدأ السلم بوزن الجسم على درجة — تمدد كامل وارتفاع كامل وإيقاع بطيء — لثلاث مجموعات من خمس عشرة لكل ساق أو عشرين بكلتيهما. يصعد الحمل من هناك بوتد الماكينة، والتدرجات الأمينة هي التي يتخطاها أغلب المتدربين: توقف ثانيتين في القمة العليا، ونزول ثلاث ثوان إلى القاع الأعمق، وتوقفات عند أعمق تمدد. تتقدم السمانة ببطء بطبعها — فهي تحتمل الأحمال الثقيلة والتكرار العالي معًا، وهذا هو ذراع التدرج الذي تشدّه ملاحظات البرمجة في الصفحة.",
         programming: "احجزه مرتين إلى أربع أسبوعيًا — فعناد السمانة مشكلة تكرار قبل أن يكون مشكلة حمل: 3-4 مجموعات من 10-20 تكرارًا بطيئًا براحة 45-60 ثانية، في نهاية أي جلسة سفلية. اقرن يوم ركبة مستقيمة (الرفع واقفًا — هذه الصفحة) بيوم ركبة مثنية (الرفع جالسًا) عبر الأسبوع فتتدرب الرأسان معًا. وبرامجنا المنزلية تجدول رفعات الدرج هكذا بالضبط، بالتناوب مع عمل التمدد الذي تمنحه السلالم مجانًا.",
         safety: "الكاحل هو المفصل المناوب، وأمانه إيقاع: فوتر أخيل يتعامل مع أحمال هائلة لكنه يكره المفاجئ منها، فالنزول المتحكم إلى الوضع الممدود هو بوليصة التأمين للتمرين. وقانون الانثناء الخفيف للركبتين يحمي المفصل من قوة الوسادة الهابطة. وحافة الماكينة هبوط حقيقي — اضبط وسادتي الكتفين قبل خطو الكعبين عن الكتلة، وانزل بتشاور مع الأوتاد في خطتك لا بارتجالك.",
       },
@@ -203,18 +203,18 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "Why won't my calves grow?", a: "Three usual suspects, in order: range (half-reps skip the stretch where the growth stimulus lives), frequency (calves tolerate and likely need 3+ sessions a week — they are on their feet all day), and patience (the tendon-dominant muscle remodels on a slower clock than thighs). The page's tempo law plus standing/seated pairing addresses the first two; the third is calendar, not program." },
         { q: "Should I stretch my calves between sets?", a: "The exercise's own bottom position IS the loaded stretch — the heels' drop below the block — and that loaded stretch does more than relaxed stretching between sets. Add a few dedicated stretch minutes after the session for the tendon's long-term range; between sets, rest, and let the muscle spend its recovery on the next set's range." },
-        { q: "Standing or seated calf raises — which first?", a: "Standing, as this page teaches — the straight knee loads the visible gastrocnemius, the head most lifters mean when they say calves. Seated work follows in the same session or on a second weekly day for the soleus. The order is a habit worth keeping: the bigger, straight-knee head first, the deeper bent-knee head after." },
+        { q: "Standing or seated calf raises: which first?", a: "Standing, as this page teaches — the straight knee loads the visible gastrocnemius, the head most lifters mean when they say calves. Seated work follows in the same session or on a second weekly day for the soleus. The order is a habit worth keeping: the bigger, straight-knee head first, the deeper bent-knee head after." },
       ],
       ar: [
         { q: "لماذا لا تنمو سمانتي؟", a: "ثلاثة متهمين معتادين بالترتيب: المدى (أنصاف التكرارات تتخطى التمدد حيث يسكن تحفيز النمو)، والتكرار (تتحمل السمانة وتحتاج غالبًا ثلاث جلسات فأكثر أسبوعيًا — فهي واقفة على قدميك طوال اليوم)، والصبر (فالعضلة الوترية الغالبة تعيد تشكيل نفسها بساعة أبطأ من الفخذين). قانون الإيقاع في الصفحة مع اقتران الوقوف والجلوس يعالج الأولين؛ والثالث تقويم لا برنامج." },
         { q: "هل أمدّد سمانتي بين المجموعات؟", a: "وضع القاع في التمرين نفسه هو التمدد المحمل — هبوط الكعبين أسفل الكتلة — وذلك التمدد المحمل يفعل أكثر من التمطيط المرتخي بين المجموعات. أضف دقائق تمطيط مخصصة بعد الجلسة لمدى الوتر بعيد المدى؛ وبين المجموعات استرح ودع العضلة تنفق تعافيها على مدى المجموعة التالية." },
-        { q: "الرفع واقفًا أم جالسًا — أيهما أولًا؟", a: "واقفًا كما تعلم هذه الصفحة — فالركبة المستقيمة تحمل التوأمية المرئية، الرأس الذي يعنيه أغلب المتدربين بقولهم السمانة. ويتبع عمل الجلوس في الجلسة نفسها أو في يوم أسبوعي ثانٍ للنعلية. والترتيب عادة تستحق البقاء: الرأس الأكبر ذو الركبة المستقيمة أولًا، والأعمق ذو المثنية بعده." },
+        { q: "الرفع واقفًا أم جالسًا: أيهما أولًا؟", a: "واقفًا كما تعلم هذه الصفحة — فالركبة المستقيمة تحمل التوأمية المرئية، الرأس الذي يعنيه أغلب المتدربين بقولهم السمانة. ويتبع عمل الجلوس في الجلسة نفسها أو في يوم أسبوعي ثانٍ للنعلية. والترتيب عادة تستحق البقاء: الرأس الأكبر ذو الركبة المستقيمة أولًا، والأعمق ذو المثنية بعده." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/romanian-deadlift", hrefAr: "/ar/exercises/romanian-deadlift", labelEn: "Romanian deadlift — the calves' neighbor", labelAr: "الديدلفت الروماني — جار السمانة" },
-      { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner program — calf work included", labelAr: "برنامج المبتدئين المنزلي — يشمل عمل السمانة" },
-      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track every set — free tracker", labelAr: "سجل كل مجموعة — المتتبع المجاني" },
+      { hrefEn: "/exercises/romanian-deadlift", hrefAr: "/ar/exercises/romanian-deadlift", labelEn: "Romanian deadlift: the calves' neighbor", labelAr: "الديدلفت الروماني: جار السمانة" },
+      { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner program: calf work included", labelAr: "برنامج المبتدئين المنزلي: يشمل عمل السمانة" },
+      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track every set in the free tracker", labelAr: "سجل كل مجموعة في المتتبع المجاني" },
     ],
   },
 
@@ -253,18 +253,18 @@ export const BATCH_7: Record<string, ExerciseEnrichment> = {
     },
     faq: {
       en: [
-        { q: "Glute bridge or hip thrust — which one should I do?", a: "Same family, different chapters: the bridge's floor position means shorter range, less load, and a spine the ground itself protects — the beginner and home-training default. The thrust's bench extends the range and takes heavier loads — the developed trainee's main lift. Programs graduate from bridge to thrust as strength grows, and this library carries both pages for exactly that journey." },
+        { q: "Glute bridge or hip thrust: which one should I do?", a: "Same family, different chapters: the bridge's floor position means shorter range, less load, and a spine the ground itself protects — the beginner and home-training default. The thrust's bench extends the range and takes heavier loads — the developed trainee's main lift. Programs graduate from bridge to thrust as strength grows, and this library carries both pages for exactly that journey." },
         { q: "Why do I feel glute bridges in my hamstrings?", a: "Feet too far forward — the classic geometry slip: when the shins lengthen at the top, the hamstrings take the drive's lead. Shuffle the feet back until the knees sit over the ankles at full extension, drive through the heels, and the burn moves to the glutes within a set or two." },
         { q: "Can I do glute bridges every day?", a: "Light bodyweight bridges daily are posture homework many coaches prescribe — the movement is gentle, floor-protected, and recovers fast. Loaded bridges belong in training sessions, 2-3 a week, with a day's gap; the daily version keeps the muscle switched on while the loaded version builds it." },
       ],
       ar: [
-        { q: "جسر الألويات أم دفع الورك — أيهما أؤدي؟", a: "نفس العائلة وفصول مختلفة: وضع الأرض في الجسر يعني مدى أقصر وحملًا أقل وعمودًا تحميه الأرض نفسها — افتراضي المبتدئين والتدريب المنزلي. وبنش الدفع يمدد المدى ويأخذ أثقل — رفعة المتدرب المتمرس الأساسية. تتخرج البرامج من الجسر إلى الدفع مع نمو القوة، وتحمل مكتبتنا الصفحتين لهذه الرحلة بالضبط." },
+        { q: "جسر الألويات أم دفع الورك: أيهما أؤدي؟", a: "نفس العائلة وفصول مختلفة: وضع الأرض في الجسر يعني مدى أقصر وحملًا أقل وعمودًا تحميه الأرض نفسها — افتراضي المبتدئين والتدريب المنزلي. وبنش الدفع يمدد المدى ويأخذ أثقل — رفعة المتدرب المتمرس الأساسية. تتخرج البرامج من الجسر إلى الدفع مع نمو القوة، وتحمل مكتبتنا الصفحتين لهذه الرحلة بالضبط." },
         { q: "لماذا أشعر بجسر الألويات في أوتار فخذي؟", a: "القدمان بعيدتان للأمام — الزلقة الهندسية الكلاسيكية: فحين تتمدد عظام الساق في القمة تأخذ الأوتار قيادة الدفع. اسحب القدمين للخلف حتى تجلس الركبتان فوق الكاحلين عند الامتداد الكامل، وادفع بالكعبين، فينتقل الاحتراق إلى الألويات خلال مجموعة أو اثنتين." },
         { q: "هل أؤدي جسور الألويات يوميًا؟", a: "الجسور الخفيفة بوزن الجسم يوميًا واجب وضعية يصفه كثير من المدربين — فالحركة لطيفة محمية بالأرض وتتعافى سريعًا. والجسور المحملة مكانها الجلسات، مرتين إلى ثلاث أسبوعيًا بفارق يوم؛ فالنسخة اليومية تبقي العضلة مشتعلة بينما تبنيها النسخة المحملة." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-hip-thrust", hrefAr: "/ar/exercises/barbell-hip-thrust", labelEn: "Hip thrust — the loaded progression", labelAr: "دفع الورك — تدرج التحميل" },
+      { hrefEn: "/exercises/barbell-hip-thrust", hrefAr: "/ar/exercises/barbell-hip-thrust", labelEn: "Hip thrust: the loaded progression", labelAr: "دفع الورك: تدرج التحميل" },
       { hrefEn: "/blog/home-muscle-building-no-equipment-guide", hrefAr: "/ar/blog/home-muscle-building-guide-no-equipment", labelEn: "Home training with no equipment", labelAr: "التدريب المنزلي بلا معدات" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner full-body program", labelAr: "برنامج الجسم الكامل للمبتدئين المنزلي" },
     ],

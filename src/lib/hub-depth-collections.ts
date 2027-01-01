@@ -25,7 +25,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "تضم هذه المجموعة أبطال البروتين في المكتبة — صدر الدجاج (نحو 31 جم بروتين لكل 100 جم)، واللحم البقري قليل الدهن، والسلمون، والتونة، والبيض وبياض البيض — مع باقي الاختيارات الكثيفة، وكل منها بملفه الغذائي الكامل وبيانات حصته.\n\n" +
       "كيف تستخدمها:\n" +
       "- اجعل عنصرًا من هذه المجموعة مرساة كل وجبة (25–40 جم بروتين للوجبة يعمل جيدًا)\n" +
-      "- وازن بين الاختيارات الخالية (صدر الدجاج، بياض البيض) ومصادر الأحماض الدهنية (السلمون، البيض)\n" +
+      "- وازن بين الاختيارات قليلة الدهون (صدر الدجاج، بياض البيض) ومصادر الأحماض الدهنية (السلمون، البيض)\n" +
       "- اضبط هدفك الشخصي بحاسبة الماكروز ثم ابنِ الوجبات رجوعًا منه",
     faq: [
       {
@@ -47,10 +47,10 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "Do I need animal protein to build muscle?",
         aEn:
-          "No — muscle builds from amino acids, whatever their source. Animal proteins arrive with complete profiles by default, while plant eaters cover completeness through daily variety, which the vegan and vegetarian collections organize. Total daily protein and progressive training decide results; the food kingdom you source them from is a preference, ethics and digestion decision, not a physiology barrier.",
+          "No. Muscle builds from amino acids, whatever their source. Animal proteins arrive with complete profiles by default, while plant eaters cover completeness through daily variety, which the vegan and vegetarian collections organize. Total daily protein and progressive training decide results; the food kingdom you source them from is a preference, ethics and digestion decision, not a physiology barrier.",
         qAr: "هل أحتاج بروتين حيواني لبناء العضلات؟",
         aAr:
-          "لا — العضلات تُبنى من الأحماض الأمينية أيا كان مصدرها. البروتينات الحيوانية تصل بمقاطع كاملة تلقائيًا، بينما يغطي آكلو النبات الاكتمال عبر التنويع اليومي الذي تنظمه مجموعتا النباتي الصرف والنباتي. إجمالي البروتين اليومي والتدريب المتدرج هما من يحددان النتائج؛ ومملكة طعامك مصدرُ تفضيلٍ وأخلاق وهضم، لا حاجز فسيولوجي.",
+          "لا، فالعضلات تُبنى من الأحماض الأمينية أيا كان مصدرها. البروتينات الحيوانية تصل بتركيبات كاملة تلقائيًا، بينما يغطي آكلو النبات الاكتمال عبر التنويع اليومي الذي تنظمه مجموعتا النباتي الصرف والنباتي. إجمالي البروتين اليومي والتدريب المتدرج هما من يحددان النتائج؛ ومملكة طعامك مصدرُ تفضيلٍ وأخلاق وهضم، لا حاجز فسيولوجي.",
       },
       {
         qEn: "Can I eat too much protein?",
@@ -61,10 +61,10 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "للكلى السليمة، الكميات العالية تُحتمل جيدًا — والسقف العملي هو النفع لا الخطر. فبعد نحو 2.2 جم/كجم يوميًا، يبدل البروتين الإضافي أغلب النشويات والدهون التي تُوقِد التدريب، ويزيح تنويع الطعام. وهناك ملاحظة الميزانية الصادقة أيضًا: البروتين أغلى المغذيات الكبيرة. استهدف نطاقك لا استطاعة الموازين فيه.",
       },
       {
-        qEn: "Does protein timing matter — is there an anabolic window?",
+        qEn: "Does protein timing matter, and is there an anabolic window?",
         aEn:
           "Total daily intake is what the evidence weighs most; the so-called anabolic window is wider than gym legend suggests — hours, not minutes. A practical habit that covers you: 25–40 g of protein within a couple of hours after training, and evenly spaced meals across the day. Worry about hitting your daily total first; the timing details refine an already-correct plan.",
-        qAr: "هل توقيت البروتين مهم — وهل هناك نافذة بنائية؟",
+        qAr: "هل توقيت البروتين مهم، وهل هناك نافذة بنائية؟",
         aAr:
           "إجمالي الكمية اليومية هو ما تزنه الأدلة أكثر؛ والنافذة البنائية المزعومة أوسع مما توحي به أسطورة النادي الرياضي — ساعات لا دقائق. عادة عملية تكفيك: 25–40 جم بروتين خلال ساعتين بعد التدريب، ووجبات موزعة بانتظام عبر اليوم. انشغل أولًا ببلوغ إجماليك اليومي؛ تفاصيل التوقيت تُنقّح لخطة صحيحة أصلًا.",
       },
@@ -117,7 +117,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "For moderate-intensity training, most people adapt fine within a couple of weeks. For repeated high-intensity sessions — heavy squats, sprints, hard conditioning — performance often drops noticeably without carbohydrates, because those efforts burn glycogen. Practical compromise: keep general days low-carb and place a modest portion of carbs in the meal before and after hard sessions. Your gym log will tell you quickly which side of that line you sit on.",
         qAr: "هل أتدرب بشدة على نظام قليل النشويات؟",
         aAr:
-          "للتدريب متوسط الشدة، يتأقلم أغلب الناس جيدًا خلال أسبوعين. وللجلسات المتكررة عالية الشدة — سكوات ثقيل، عدو سريع، تكييف عنيف — يتراجع الأداء غالبًا بوضوح دون نشويات، لأن تلك الجهود تحرق الغلايكوجين. حل وسط عملي: أبقِ الأيام العامة قليلة النشويات وضع حصة متوسطة منها في الوجبة قبل الجلسات الشاقة وبعدها. سجل جيمك سيخبرك سريعًا على أي جانب من ذلك الخط تجلس.",
+          "للتدريب متوسط الشدة، يتأقلم أغلب الناس جيدًا خلال أسبوعين. وللجلسات المتكررة عالية الشدة — سكوات ثقيل، عدو سريع، تكييف عنيف — يتراجع الأداء غالبًا بوضوح دون نشويات، لأن تلك الجهود تحرق الغلايكوجين. حل وسط عملي: أبقِ الأيام العامة قليلة النشويات وضع حصة متوسطة منها في الوجبة قبل الجلسات الشاقة وبعدها. سجل تدريباتك سيخبرك سريعًا على أي جانب من ذلك الخط تجلس.",
       },
       {
         qEn: "What are the best low-carb protein sources?",
@@ -138,10 +138,10 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "Which hidden carbs should I watch out for?",
         aEn:
-          "The usual suspects: sauces and dressings (ketchup, sweet chili, most bottled dressings), flavored yogurts, juices and smoothies, lattes, and \"healthy\" granola or cereal portions. The foods in this collection are naturally low-carb; the carbs sneak in around them. Read labels for total carbohydrates per serving, and remember drinks — several daily glasses of juice can quietly out-carb an entire plate of rice.",
+          "The usual suspects: sauces and dressings (ketchup, sweet chili, most bottled dressings), flavored yogurts, juices and smoothies, lattes, and \"healthy\" granola or cereal portions. The foods in this collection are naturally low-carb; the carbs sneak in around them. Read labels for total carbohydrates per serving, and remember drinks — several daily glasses of juice can out-carb an entire plate of rice.",
         qAr: "أي نشويات مخفية أنتبه لها؟",
         aAr:
-          "المشتبه بهم المعتادون: الصلصات والتوابل السائلة (الكتشب، الشيلي الحلو، أغلب الدريسنغ المعلبة)، والزبادي المنكّه، والعصائر والعصائر المخفوقة، واللاتيه، وحصص الغرانولا أو الحبوب «الصحية». أطعمة هذه المجموعة قليلة النشويات طبيعيًا؛ والنشويات تتسلل حولها. اقرأ الملصقات لإجمالي النشويات لكل حصة، وتذكّر المشروبات — كأسان عصير يوميًا قد تتفوقان بهدوء على طبق أرز كامل.",
+          "المشتبه بهم المعتادون: الصلصات والتوابل السائلة (الكتشب، الشيلي الحلو، أغلب الدريسنغ المعلبة)، والزبادي المنكّه، والعصائر والعصائر المخفوقة، واللاتيه، وحصص الغرانولا أو الحبوب «الصحية». أطعمة هذه المجموعة قليلة النشويات طبيعيًا؛ والنشويات تتسلل حولها. اقرأ الملصقات لإجمالي النشويات لكل حصة، وتذكّر المشروبات — بضعة أكواب من العصير يوميًا قد تتفوق على طبق أرز كامل.",
       },
     ],
   },
@@ -153,14 +153,14 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "How to use it:\n" +
       "- Anchor meals with these proteins, then add fats (olive oil, avocado) and above-ground vegetables for volume\n" +
       "- Salt your food deliberately during the first two weeks; sodium loss causes most \"keto flu\" complaints\n" +
-      "- Keep protein adequate (1.6–2.2 g/kg if training) — keto is not a protein-restriction diet",
+      "- Keep protein adequate (1.6–2.2 g/kg if training); keto is not a protein-restriction diet",
     guideAr:
       "يُبقي النظام الكيتوجيني النشويات منخفضة بما يكفي — عادة تحت 20–50 جم صافي يوميًا — فيتحول الجسم لحرق الدهون وأجسام الكيتون وقودًا رئيسيًا. والتأقلم الكيتوني يأخذ أيامًا إلى أسابيع، ويغيّر أنماط الشهية بوضوح، ويتطلب انتباهًا للإلكتروليتات خلال الانتقال، لأن انخفاض مخازن الإنسولين يعني أن الجسم يغسل الماء والمعادن أسرع.\n\n" +
       "تحتفظ هذه المجموعة بركائز الكيتو في المكتبة: صدر الدجاج والسلمون والتونة والبيض والجمبري والأفوكادو بينها — بروتينات تحتمل الدهون العالية ودهونًا ترسو عليها يوم كيتوجيني مع إبقاء البروتين كافيًا للتدريب.\n\n" +
       "كيف تستخدمها:\n" +
       "- اجعل هذه البروتينات أساس الوجبات ثم أضف دهونًا (زيت زيتون، أفوكادو) وخضارًا فوق الأرض للحجم\n" +
       "- أضف الملح إلى طعامك بوعي خلال الأسبوعين الأولين؛ فقدان الصوديوم يسبب أغلب شكاوى «إنفلونزا الكيتو»\n" +
-      "- أبقِ البروتين كافيًا (1.6–2.2 جم/كجم إن كنت تتدرب) — الكيتو ليس نظامًا لتقييد البروتين",
+      "- أبقِ البروتين كافيًا (1.6–2.2 جم/كجم إن كنت تتدرب)؛ الكيتو ليس نظامًا لتقييد البروتين",
     faq: [
       {
         qEn: "What is the ketogenic diet in simple terms?",
@@ -192,7 +192,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "Typically 2–4 days of strict carbohydrate restriction — faster with lower intake and activity, slower with higher reserves. Confirmation comes from breath or blood ketone testing rather than feelings, which lag behind the metabolic switch. Full performance adaptation, where training stops feeling flat, takes two or more weeks — plan lighter gym sessions into the first week rather than testing new personal records.",
         qAr: "كم يستغرق دخول الحالة الكيتوجينية؟",
         aAr:
-          "عادة 2–4 أيام من التقييد الصارم للنشويات — أسرع بتقييد أدخل ونشاط أعلى، وأبطأ بمخازن أكبر. والتأكيد يأتي من فحص الكيتونات بالنفس أو الدم لا من الإحساس، الذي يتأخر عن التبديل الأيضي. أما التأقلم الكامل للأداء — حيث يتوقف التدريب عن الشعور بالفراغ — فيأخذ أسبوعين أو أكثر؛ فخطط جلسات صالة أخف للأسبوع الأول بدل اختبار أرقام قياسية جديدة.",
+          "عادة 2–4 أيام من التقييد الصارم للنشويات — أسرع بتقييد أدنى ونشاط أعلى، وأبطأ بمخازن أكبر. والتأكيد يأتي من فحص الكيتونات بالنفس أو الدم لا من الإحساس، الذي يتأخر عن التبديل الأيضي. أما التأقلم الكامل للأداء — حيث يتوقف التدريب عن الشعور بالفراغ — فيأخذ أسبوعين أو أكثر؛ فخطط جلسات صالة أخف للأسبوع الأول بدل اختبار أرقام قياسية جديدة.",
       },
       {
         qEn: "Does keto work for fat loss better than other diets?",
@@ -227,15 +227,15 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "كيف تستخدمها:\n" +
       "- احتفظ بأرضية دهون صحية (نحو 20–35% من السعرات هي الإرشاد الشائع)؛ أضفها بوعي — زيت زيتون، مكسرات، سمك دهني\n" +
       "- استخدم هذه المجموعة لإبقاء البروتين عاليًا بينما تبقى السعرات متحكَّمة\n" +
-      "- اطبخ الاختيارات الخالية بطرق تضيف لا دهون: شواء، فرن، سلق، بخار",
+      "- اطبخ الاختيارات قليلة الدهون بطرق لا تضيف دهونًا: شواء، فرن، سلق، بخار",
     faq: [
       {
         qEn: "Is fat bad for you?",
         aEn:
-          "No — dietary fat is essential for hormone production, absorption of fat-soluble vitamins, and cell structure. The problem is excess, not existence: fat is the densest macro at 9 calories per gram, so low-fat eating is a calorie-control strategy, not a health ideology. Keep roughly 20–35% of calories from fat with emphasis on unsaturated sources, and let this collection handle the lean side of the plate.",
+          "No. Dietary fat is essential for hormone production, absorption of fat-soluble vitamins, and cell structure. The problem is excess, not existence: fat is the densest macro at 9 calories per gram, so low-fat eating is a calorie-control strategy, not a health ideology. Keep roughly 20–35% of calories from fat with emphasis on unsaturated sources, and let this collection handle the lean side of the plate.",
         qAr: "هل الدهون ضارة؟",
         aAr:
-          "لا — الدهون الغذائية ضرورية لإنتاج الهرمونات وامتصاص الفيتامينات الذائبة في الدهون وبنية الخلايا. المشكلة الزيادة لا الوجود: الدهون أكثف المغذيات بـ9 سعرات للجرام، لذا فالأكل قليل الدهون استراتيجية تحكم حراري لا أيديولوجيا صحية. احتفظ بنحو 20–35% من السعرات دهونًا مع التركيز على المصادر غير المشبعة، ودع هذه المجموعة تدير الجانب الخالي من طبقك.",
+          "لا، فالدهون الغذائية ضرورية لإنتاج الهرمونات وامتصاص الفيتامينات الذائبة في الدهون وبنية الخلايا. المشكلة الزيادة لا الوجود: الدهون أكثف المغذيات بـ9 سعرات للجرام، لذا فالأكل قليل الدهون استراتيجية تحكم حراري لا أيديولوجيا صحية. احتفظ بنحو 20–35% من السعرات دهونًا مع التركيز على المصادر غير المشبعة، ودع هذه المجموعة تدير الجانب قليل الدهون من طبقك.",
       },
       {
         qEn: "What are the best low-fat, high-protein foods?",
@@ -289,7 +289,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "- Pair a dense source (tofu) with a supportive one (bread, oatmeal) at each meal\n" +
       "- Consider a B12 supplement — it is the one nutrient plant-only eating reliably lacks; a professional can confirm your needs",
     guideAr:
-      "يغطي الأكل النباتي احتياجات البروتين كاملة حين يقوم التنويع بالعمل: النباتات المختلفة تحمل مقاطع أحماض أمينية مختلفة، ويوم يمزج البقوليات والحبوب والصويا والخضار يُركّب الطاقم الكامل بلا حسابات لكل وجبة. أضف الدوافع البيئية والأخلاقية التي يحملها كثير من النباتيين، فيصبح النمط واحدًا من أسرع طرق الأكل نموًا عالميًا.\n\n" +
+      "يغطي الأكل النباتي احتياجات البروتين كاملة حين يقوم التنويع بالعمل: النباتات المختلفة تحمل تركيبات أحماض أمينية مختلفة، ويوم يمزج البقوليات والحبوب والصويا والخضار يُركّب المجموعة الكاملة بلا حسابات لكل وجبة. أضف الدوافع البيئية والأخلاقية التي يحملها كثير من النباتيين، فيصبح النمط واحدًا من أسرع طرق الأكل نموًا عالميًا.\n\n" +
       "تضم أطعمة هذه المجموعة النباتية الـ51 المراسيات: التوفو والشوفان والبطاطس والبطاطا الحلوة وخبز القمح الكامل والمكرونة — ركائز قادرة على البروتين بجانب قواعد كثيفة الطاقة تجعل الوصول إلى سعرات النظام النباتي أمرًا ميسورًا.\n\n" +
       "كيف تستخدمها:\n" +
       "- اسعَ إلى أهداف البروتين نفسها المعتادة (1.6–2.2 جم/كجم للتدريب المنتظم) — النبات يغيّر المصدر لا الفسيولوجيا\n" +
@@ -310,15 +310,15 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "Some plants are complete on their own (soy stands out), while others run low in one or two essential amino acids. The old advice of careful combining at every meal has softened — current understanding favors daily variety: legumes plus grains across the day complete each other naturally. If your day contains tofu and oatmeal and bread and vegetables, the math resolves itself.",
         qAr: "هل بروتين النبات مكتمل؟",
         aAr:
-          "بعض النباتات مكتملة وحدها (الصويا تبرز)، وبعضها منخفض في حمض أو اثنين أساسيين. والإرشاد القديم بالدمج الدقيق في كل وجبة تلطّف — والفهم الحالي يفضّل تنويع اليوم: بقوليات وحبوب عبر اليوم يكملان بعضهما طبيعيًا. إن ضمّ يومك توفو وشوفان وخبزًا وخضارًا، فقد حُلّت الحسابية من تلقاء نفسها.",
+          "بعض النباتات مكتملة وحدها (الصويا تبرز)، وبعضها منخفض في حمض أميني أساسي أو اثنين. والإرشاد القديم بالدمج الدقيق في كل وجبة تلطّف — والفهم الحالي يفضّل تنويع اليوم: بقوليات وحبوب عبر اليوم يكملان بعضهما طبيعيًا. إن ضمّ يومك توفو وشوفان وخبزًا وخضارًا، فقد حُلّت الحسابية من تلقاء نفسها.",
       },
       {
         qEn: "Do I need vegan protein powder?",
         aEn:
-          "No — food first. Powder is a convenience: useful on high-target days, travel, or appetite-poor mornings, and unnecessary otherwise. If shakes help you hit 1.6–2.2 g/kg consistently, keep them; if your meals from this collection already land the number, save the money. The muscle cannot tell whether its amino acids arrived in a shaker or a bowl.",
+          "No. Food first. Powder is a convenience: useful on high-target days, travel, or appetite-poor mornings, and unnecessary otherwise. If shakes help you hit 1.6–2.2 g/kg consistently, keep them; if your meals from this collection already land the number, save the money. The muscle cannot tell whether its amino acids arrived in a shaker or a bowl.",
         qAr: "هل أحتاج مسحوق بروتين نباتي؟",
         aAr:
-          "لا — الطعام أولًا. المسحوق راحة: نافع في أيام الأهداف العالية والسفر وصباحات الشهية الفقيرة، وغير ضروري سواها. إن ساعدتك مخفوقات البروتين على بلوغ 1.6–2.2 جم/كجم بثبات، فأبقِ عليها؛ وإن كانت وجباتك من هذه المجموعة تبلغ الرقم أصلًا، فوفر المال. لا تستطيع العضلة تمييز وصول أحماضها الأمينية في قارورة خضّ أم في طبق.",
+          "لا. الطعام أولًا. المسحوق راحة: نافع في أيام الأهداف العالية والسفر وصباحات الشهية الفقيرة، وغير ضروري سواها. إن ساعدتك مخفوقات البروتين على بلوغ 1.6–2.2 جم/كجم بثبات، فأبقِ عليها؛ وإن كانت وجباتك من هذه المجموعة تبلغ الرقم أصلًا، فوفر المال. لا تستطيع العضلة تمييز وصول أحماضها الأمينية في قارورة خضّ أم في طبق.",
       },
       {
         qEn: "What are the best vegan foods for bulking?",
@@ -350,16 +350,16 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
   "vegetarian-protein-sources": {
     guideEn:
       "Vegetarian eating adds eggs and dairy back into the plant frame, and those two additions change the protein arithmetic substantially: eggs arrive with a complete amino-acid profile, dairy contributes dense protein in convenient forms, and the combination removes the one supplement conversation (B12) that strict plant-only eaters must have.\n\n" +
-      "This collection's 62 foods lead with the anchors: eggs, tofu, oatmeal, potato, sweet potato and whole-wheat bread — a workable day built entirely from it needs no exotic ingredients and no protein powder.\n\n" +
+      "This collection's 62 foods lead with the anchors: eggs, tofu, oatmeal, potato, sweet potato and whole-wheat bread — a workable day built entirely from it with everyday ingredients and no need for protein powder.\n\n" +
       "How to use it:\n" +
-      "- Anchor breakfast with eggs — the single easiest protein win of the day\n" +
+      "- Anchor breakfast with eggs: the single easiest protein win of the day\n" +
       "- Use tofu and legumes for lunch and dinner volume, grains for energy\n" +
       "- Same targets as everyone: 1.6–2.2 g/kg for regular resistance training",
     guideAr:
-      "يضيف الأكل النباتي البيض ومنتجات الألبان إلى الإطار النباتي، وهاتان الإضافتان تغيّران حسابات البروتين جوهريًا: البيض يصل بمقطع أحماض أمينية كامل، ومنتجات الألبان تسهم ببروتين كثيف بأشكال ميسّرة، والجمع يلغي حوار المكمّل الواحد (B12) الذي لا بد لآكلي النبات الصرف منه.\n\n" +
-      "تتقدم أطعمة هذه المجموعة الـ62 المراسيات: البيض والتوفو والشوفان والبطاطس والبطاطا الحلوة وخبز القمح الكامل — يوم عملي مبني منها بالكامل بلا مكونات غريبة ولا مسحوق بروتين.\n\n" +
+      "يضيف الأكل النباتي البيض ومنتجات الألبان إلى الإطار النباتي، وهاتان الإضافتان تغيّران حسابات البروتين جوهريًا: البيض يصل بتركيبة أحماض أمينية كاملة، ومنتجات الألبان تسهم ببروتين كثيف بأشكال ميسّرة، والجمع يلغي حوار المكمّل الواحد (B12) الذي لا بد لآكلي النبات الصرف منه.\n\n" +
+      "تتقدم أطعمة هذه المجموعة الـ62 المراسيات: البيض والتوفو والشوفان والبطاطس والبطاطا الحلوة وخبز القمح الكامل — يوم عملي مبني منها بالكامل بمكونات يومية دون الحاجة إلى مسحوق بروتين.\n\n" +
       "كيف تستخدمها:\n" +
-      "- رسّ الإفطار بالبيض — أسهل كسب بروتين في اليوم على الإطلاق\n" +
+      "- رسّ الإفطار بالبيض: أسهل كسب بروتين في اليوم على الإطلاق\n" +
       "- استخدم التوفو والبقوليات لحجم الغداء والعشاء، والحبوب للطاقة\n" +
       "- الأهداف نفسها المعتادة: 1.6–2.2 جم/كجم للتدريب المنتظم بالمقاومة",
     faq: [
@@ -421,15 +421,15 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "How to use it:\n" +
       "- Set the deficit first with the calorie calculator (a moderate 300–500 kcal daily deficit is the standard starting point)\n" +
       "- Anchor every meal with one food from here, 25–40 g protein each\n" +
-      "- Fill remaining plate space with vegetables — volume is your hunger insurance\n" +
+      "- Fill remaining plate space with vegetables: volume is your hunger insurance\n" +
       "- Keep training heavy: the deficit is when the body needs the strongest reason to keep muscle",
     guideAr:
-      "مرحلة التنشيف عجزٌ حراري يُستمر فيه طويلًا بما يكفي لفقدان الدهون بينما يحافظ التدريب على العضل تحتها. وخدمة اختيار الطعام لذلك تأتي من جهتين: البروتين يحمي النسيج العضلي ويكلّف أغلى سعرات في الهضم، والأطعمة قليلة الكثافة الحرارية تملأ الطبق والمعدة لسعرات قليلة. وهذه المجموعة مُرشّحة لهاتين الخاصيتين بالضبط.\n\n" +
-      "تتقدم أطعمة هذه المجموعة الـ28 صدر الدجاج والتونة وبياض البيض وصدر الديك الرومي والجمبري وسمك البلطي — بروتينات خالية تجعل العجز يشبه الأكل لا المعاناة الحسابية.\n\n" +
+      "مرحلة التنشيف عجزٌ حراري يُستمر فيه طويلًا بما يكفي لفقدان الدهون بينما يحافظ التدريب على العضل تحتها. ويخدم اختيار الطعام ذلك من جهتين: البروتين يحمي النسيج العضلي ويكلّف أغلى سعرات في الهضم، والأطعمة قليلة الكثافة الحرارية تملأ الطبق والمعدة لسعرات قليلة. وهذه المجموعة مُرشّحة لهاتين الخاصيتين بالضبط.\n\n" +
+      "تتقدم أطعمة هذه المجموعة الـ28 صدر الدجاج والتونة وبياض البيض وصدر الديك الرومي والجمبري وسمك البلطي — بروتينات قليلة الدهون تجعل العجز يشبه الأكل لا المعاناة الحسابية.\n\n" +
       "كيف تستخدمها:\n" +
       "- اضبط العجز أولًا بحاسبة السعرات (عجز معتدل 300–500 سعرة يوميًا هو نقطة البداية المعيارية)\n" +
       "- رسّ كل وجبة بطعام من هنا، 25–40 جم بروتين لكل وجبة\n" +
-      "- املأ باقي الطبق خضارًا — الحصيلة وثيقة تأمينك ضد الجوع\n" +
+      "- املأ باقي الطبق خضارًا: الحصيلة وثيقة تأمينك ضد الجوع\n" +
       "- أبقِ التدريب ثقيلًا: العجز هو حين يحتاج الجسم أقوى سبب لإبقاء العضل",
     faq: [
       {
@@ -454,7 +454,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "The leanest, densest ones this collection leads with: chicken breast, tuna, egg whites, shrimp, tilapia and turkey breast. They deliver maximum protein per calorie — the macro that both preserves muscle in a deficit and digests expensively enough to help satiety. Fattier proteins (salmon, beef) still fit; they simply cost more of a cutting calorie budget per gram of protein.",
         qAr: "أي البروتينات أفضل أثناء التنشيف؟",
         aAr:
-          "الأخف والأكثف التي تتقدم بها هذه المجموعة: صدر الدجاج والتونة وبياض البيض والجمبري وسمك البلطي وصدر الديك الرومي. توفر أقصى بروتين لكل سعرة — المغذي الذي يحمي العضل في العجز ويكلّف هضمه بما يخدم الإشباع. والبروتينات الأعلى دهنًا (السلمون، اللحم البقري) ما تزال مناسبة؛ غير أن حصتها تكلّف ميزانية أكبر من ميزانية خسارة الدهون لكل جرام بروتين.",
+          "الأخف والأكثف التي تتقدم بها هذه المجموعة: صدر الدجاج والتونة وبياض البيض والجمبري وسمك البلطي وصدر الديك الرومي. توفر أقصى بروتين لكل سعرة — المغذي الذي يحمي العضل في العجز ويكلّف هضمه بما يخدم الإشباع. والبروتينات الأعلى دهنًا (السلمون، اللحم البقري) ما تزال مناسبة؛ غير أنها تستهلك من ميزانية سعرات التنشيف أكثر لكل جرام بروتين.",
       },
       {
         qEn: "Can I cut without feeling hungry all the time?",
@@ -462,20 +462,20 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "Mostly, yes — hunger management is a design problem. Lean protein at every meal, vegetables for volume, water before and with meals, slower eating, and enough sleep (short sleep measurably raises hunger) cover most of it. Expect some hunger in a real deficit — that is normal and survivable — but constant ravenous hunger usually means the deficit is too aggressive or meals are built wrong.",
         qAr: "هل أنشف دون جوع دائم؟",
         aAr:
-          "في الغالب نعم — إدارة الجوع مشكلة تصميم. بروتين خالٍ في كل وجبة، وخضار للحجم، وماء قبل الوجبات ومعها، وأكل أبطأ، ونوم كافٍ (النوم القصير يرفع الجوع بشكل مقيس) تغطي أغلب الأمر. توقّع جوعًا ما في عجز حقيقي — وهذا طبيعي ومحتمل — لكن الجوع المزمن المتوحش يعني عادة أن العجز عنيف أكثر من اللازم أو الوجبات مبنية خطأ.",
+          "في الغالب نعم — إدارة الجوع مشكلة تصميم. بروتين قليل الدهون في كل وجبة، وخضار للحجم، وماء قبل الوجبات ومعها، وأكل أبطأ، ونوم كافٍ (النوم القصير يرفع الجوع بشكل مقيس) تغطي أغلب الأمر. توقّع جوعًا ما في عجز حقيقي — وهذا طبيعي ومحتمل — لكن الجوع المزمن المتوحش يعني عادة أن العجز عنيف أكثر من اللازم أو الوجبات مبنية خطأ.",
       },
       {
         qEn: "Should I do cardio or just diet for a cut?",
         aEn:
           "The deficit comes from the kitchen — no amount of cardio out-runs an unmanaged diet. Training's role in a cut is keeping muscle, which means lifting stays heavy. Cardio then serves as a flexible deficit tool: 2–4 weekly sessions of whatever you tolerate (walking counts) adds burn without touching recovery much. Use it to widen the deficit modestly, not to justify eating it back.",
-        qAr: "أكارديو أم أكتفي بالنظام في التنشيف؟",
+        qAr: "هل أتدرب كارديو أم أكتفي بالنظام الغذائي في التنشيف؟",
         aAr:
           "العجز يأتي من المطبخ — لا كمية كارديو تركض أمام نظام غير مُدار. ودور التدريب في التنشيف إبقاء العضل، وهذا يعني أن الرف يبقى ثقيلًا. ثم يعمل الكارديو أداة عجز مرنة: 2–4 جلسات أسبوعيًا مما تحتمله (المشي يُحتسب) تضيف حرقًا دون لمس الاستشفاء كثيرًا. استخدمه لتوسيع العجز باعتدال لا لتبرير أكل ما حرقته.",
       },
       {
         qEn: "How fast should I lose weight while cutting?",
         aEn:
-          "The common guideline: 0.5–1% of bodyweight per week — for a 80 kg trainee, roughly 0.4–0.8 kg weekly. Faster losses look better on the scale and worse in the mirror (muscle leaves with the fat). Weigh daily under the same conditions, average the week, and adjust the deficit when the trend stalls for two-plus weeks. Speed that survives months beats speed that lasts days.",
+          "The common guideline: 0.5–1% of bodyweight per week — for an 80 kg trainee, roughly 0.4–0.8 kg weekly. Faster losses look better on the scale and worse in the mirror (muscle leaves with the fat). Weigh daily under the same conditions, average the week, and adjust the deficit when the trend stalls for two-plus weeks. Speed that survives months beats speed that lasts days.",
         qAr: "ما سرعة فقدان الوزن السليمة في التنشيف؟",
         aAr:
           "الإرشاد الشائع: 0.5–1% من وزن الجسم أسبوعيًا — لمتدرب 80 كجم تقريبًا 0.4–0.8 كجم أسبوعيًا. الفقدان الأسرع يبدو أجمل على الميزان وأقبح في المرآة (العضل يرحل مع الدهون). زِن يوميًا بالشروط نفسها، واحسب متوسط الأسبوع، وعدّل العجز حين يتوقف الاتجاه أسبوعين فأكثر. السرعة التي تصمد شهورًا تتفوق على سرعة تدوم أيامًا.",
@@ -491,15 +491,15 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "- Calculate maintenance with the calorie calculator, then add 200–500 kcal\n" +
       "- Anchor protein as always (1.6–2.2 g/kg), then use rice, oatmeal and pasta to carry the surplus\n" +
       "- Weigh in weekly under fixed conditions; gain faster than ~0.5–1% bodyweight weekly and most of the extra is fat\n" +
-      "- Sleep and progressive overload remain the actual muscle-building machinery — food only fuels them",
+      "- Sleep and progressive overload remain the actual muscle-building machinery; food only fuels them",
     guideAr:
       "التضخيم مرآة التنشيف: فائض حراري مقصود يُستمر فيه بينما يحوّل التدريب المتدرج الطاقة الزائدة إلى عضل. والحِرفة في حجم الفائض — كبير بما يكفي لدعم النمو، صغير بما يكفي ألا يصير أغلبه دهونًا. فائض 200–500 سعرة يوميًا هو النطاق العملي المعياري؛ والبروتين يبقى على مستوى التدريب طوال الوقت.\n\n" +
-      "أطعمة هذه المجموعة الـ36 مُرشّحة للوظيفة: اللحم البقري قليل الدهن والسلمون واللحم المفروم الخالي والأرز الأبيض والبني والشوفان في المقدمة — ركائز كثيفة الطاقة تجعل الفائض قابلًا للبلوج دون إطعام قسري، مع بروتينات نوعية لحمل الجانب البنّاء للعضل.\n\n" +
+      "أطعمة هذه المجموعة الـ36 مُرشّحة للوظيفة: اللحم البقري قليل الدهن والسلمون واللحم المفروم قليل الدهن والأرز الأبيض والبني والشوفان في المقدمة — ركائز كثيفة الطاقة تجعل تحقيق الفائض ممكنًا دون إطعام قسري، مع بروتينات نوعية لحمل الجانب البنّاء للعضل.\n\n" +
       "كيف تستخدمها:\n" +
       "- احسب الصيانة بحاسبة السعرات ثم أضف 200–500 سعرة\n" +
       "- رسّ البروتين كالعادة (1.6–2.2 جم/كجم) ثم استخدم الأرز والشوفان والمكرونة لحمل الفائض\n" +
       "- زِن أسبوعيًا بشروط ثابتة؛ زيادة أسرع من ~0.5–1% من وزن الجسم أسبوعيًا تعني أن أغلب الزيادة دهون\n" +
-      "- النوم والزيادة التدريجية يبقيان آلية بناء العضل الفعلية — الطعام يُوقدهما فقط",
+      "- النوم والزيادة التدريجية يبقيان آلية بناء العضل الفعلية؛ الطعام يُوقدهما فقط",
     faq: [
       {
         qEn: "What does bulking actually mean?",
@@ -539,7 +539,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "The same 1.6–2.2 g/kg that governs every other phase — a surplus does not replace protein, it rides on top of it. Practical order of operations: set protein first, fill the remaining calorie budget with carbs and fats. The collection's lean staples (lean beef, salmon, ground beef) hold the protein line while rice and oatmeal carry the surplus.",
         qAr: "كم بروتينًا أحتاج أثناء التضخيم؟",
         aAr:
-          "النطاق نفسه 1.6–2.2 جم/كجم الذي يحكم كل المراحل — الفائض لا يستبدل البروتين بل يركب فوقه. ترتيب العمليات العملي: اضبط البروتين أولًا، ثم املأ باقي ميزانية السعرات نشويات ودهون. ركائز المجموعة الخالية (اللحم البقري قليل الدهن، السلمون، المفروم الخالي) تحمل خط البروتين بينما يحمل الأرز والشوفان الفائض.",
+          "النطاق نفسه 1.6–2.2 جم/كجم الذي يحكم كل المراحل — الفائض لا يستبدل البروتين بل يركب فوقه. ترتيب العمليات العملي: اضبط البروتين أولًا، ثم املأ باقي ميزانية السعرات نشويات ودهون. ركائز المجموعة قليلة الدهون (اللحم البقري قليل الدهن، السلمون، المفروم قليل الدهن) تحمل خط البروتين بينما يحمل الأرز والشوفان الفائض.",
       },
       {
         qEn: "How fast should I gain weight while bulking?",
@@ -559,15 +559,15 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "How to use it:\n" +
       "- Anchor each meal with a ready protein (tuna, pre-cooked chicken, eggs where available)\n" +
       "- Add a grain base (whole-wheat bread, cereal) and a fat source (avocado, nuts)\n" +
-      "- Watch sodium on ready-to-eat items — rotate fresh options where you can\n" +
+      "- Watch sodium on ready-to-eat items and rotate fresh options where you can\n" +
       "- Keep perishables refrigerated and mind storage guidance; convenience never outranks safety",
     guideAr:
       "الحياة الحقيقية تضم أيامًا بلا مطبخ: غداء المكتب، والسفر، وغرف السكن الجامعي، أو مجرد أمسيات يكون فيها الطبخ آخر طاقة متاحة. نظام الأكل بلا طهي ليس خدعة غذائية — إنه بنية تحتية للأكل جيدًا حين تكون الظروف سيئة. والمبادئ تبقى عادية: بروتين مرساة، وقواعد حبوب كاملة، وشيء من رف الخضار.\n\n" +
       "أطعمة هذه المجموعة الـ52 لا تحتاج حرارة: صدر الدجاج (مطبوخ جاهزًا)، والتونة، وخبز القمح الكامل، والحبوب، والغرانولا، والأفوكادو بينها — تنويع كافٍ لتأليف إفطار وغداء ووجبات خفيفة بلا قدر واحد.\n\n" +
       "كيف تستخدمها:\n" +
-      "- رسّ كل وجبة ببروتين جاهز (تونا، دجاج مطبوخ مسبقًا، بيض حيثما توفر)\n" +
+      "- رسّ كل وجبة ببروتين جاهز (تونة، دجاج مطبوخ مسبقًا، بيض حيثما توفر)\n" +
       "- أضف قاعدة حبوب (خبز قمح كامل، حبوب) ومصدر دهون (أفوكادو، مكسرات)\n" +
-      "- راقب الصوديوم في الجاهزات — نوّع الخيارات الطازجة حيثما استطعت\n" +
+      "- راقب الصوديوم في الجاهزات ونوّع الخيارات الطازجة حيثما استطعت\n" +
       "- أبقِ سريعي التلف مبرّدين وانتبه لإرشادات التخزين؛ الراحة لا تتفوق أبدًا على السلامة",
     faq: [
       {
@@ -592,7 +592,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "Three templates cover a day: breakfast — granola or cereal with milk or yogurt and fruit; lunch — tuna or ready chicken with whole-wheat bread, avocado and vegetables; snack — nuts, fruit, or a dairy cup. Same rules as cooked eating: protein anchor, grain base, produce. The collection exists so the assembly takes minutes, not decisions.",
         qAr: "أي وجبات سريعة أُلّفها بلا طهي؟",
         aAr:
-          "ثلاثة قوالب تغطي يومًا: إفطار — غرانولا أو حبوب مع حليب أو زبادي وفواكه؛ غداء — تونا أو دجاج جاهز مع خبز قمح كامل وأفوكادو وخضار؛ وجبة خفيفة — مكسرات أو فواكه أو كوب ألبان. القواعد نفسها للأكل المطبوخ: مرساة بروتين، قاعدة حبوب، خضار وفواكه. المجموعة موجودة ليأخذ التأليف دقائق لا قرارات.",
+          "ثلاثة قوالب تغطي يومًا: إفطار — غرانولا أو حبوب مع حليب أو زبادي وفواكه؛ غداء — تونة أو دجاج جاهز مع خبز قمح كامل وأفوكادو وخضار؛ وجبة خفيفة — مكسرات أو فواكه أو كوب ألبان. القواعد نفسها للأكل المطبوخ: مرساة بروتين، قاعدة حبوب، خضار وفواكه. المجموعة موجودة ليأخذ التأليف دقائق لا قرارات.",
       },
       {
         qEn: "Is canned tuna okay to eat regularly?",
@@ -600,7 +600,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "As a protein convenience, yes — it is shelf-stable, lean and inexpensive. Two watch-items keep it honest: mercury (larger predatory fish accumulate more; rotating tuna with smaller fish and other proteins is the standard sensible advice) and sodium in brined varieties, solved by rinsing or choosing water-packed versions. For personalized frequency — especially in pregnancy — a professional's guidance applies.",
         qAr: "هل التونة المعلبة تصلح للأكل المنتظم؟",
         aAr:
-          "كراحة بروتين، نعم — تتحمل الرف، وخالية، وميسورة. وعنصرا انتباه يُبقيانها صادقة: الزئبق (الأسماك المفترسة الكبيرة تتراكم أكثر؛ وتناوب التونة مع أسماك أصغر وبروتينات أخرى هو النصيحة العملية المعقولة) والصوديوم في الأنواع المملحة، ويُحل بالشطف أو اختيار المعلبة بالماء. وللتكرار المخصص — خصوصًا في الحمل — يُرجع لإرشاد مختص.",
+          "كراحة بروتين، نعم — تتحمل الرف، وقليلة الدهون، وميسورة. وعنصرا انتباه يُبقيانها صادقة: الزئبق (الأسماك المفترسة الكبيرة تتراكم أكثر؛ وتناوب التونة مع أسماك أصغر وبروتينات أخرى هو النصيحة العملية المعقولة) والصوديوم في الأنواع المملحة، ويُحل بالشطف أو اختيار المعلبة بالماء. وللتكرار المخصص — خصوصًا في الحمل — يُرجع لإرشاد مختص.",
       },
       {
         qEn: "How do I keep no-cook foods safe to eat?",
@@ -616,7 +616,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "Yes — the collection holds 52 options across every meal slot. Template: breakfast (cereal or granola with dairy and fruit), lunch (tuna or chicken with bread and avocado), snacks (nuts, fruit), dinner (ready protein with bread and vegetables). Track it once in the macro calculator and you will find a full, balanced day — no stove required.",
         qAr: "هل أبني يوم أكل كاملًا بلا طبخ؟",
         aAr:
-          "نعم — المجموعة تحتفظ بـ52 خيارًا عبر كل فترات الوجبات. قالب: إفطار (حبوب أو غرانولا مع ألبان وفواكه)، غداء (تونا أو دجاج مع خبز وأفوكادو)، وجبات خفيفة (مكسرات، فواكه)، عشاء (بروتين جاهز مع خبز وخضار). تتبّعه مرة في حاسبة الماكروز وستجد يومًا كاملًا متوازنًا — بلا موقد.",
+          "نعم — المجموعة تحتفظ بـ52 خيارًا عبر كل فترات الوجبات. قالب: إفطار (حبوب أو غرانولا مع ألبان وفواكه)، غداء (تونة أو دجاج مع خبز وأفوكادو)، وجبات خفيفة (مكسرات، فواكه)، عشاء (بروتين جاهز مع خبز وخضار). تتبّعه مرة في حاسبة الماكروز وستجد يومًا كاملًا متوازنًا — بلا موقد.",
       },
     ],
   },
@@ -626,7 +626,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "Quick-prep cooking is the middle path between restaurant dependence and meal-prep Sundays: foods that go from storage to plate in minutes with minimal equipment and no recipe. The category is defined by speed, not by compromise — eggs, tuna, rice and oatmeal are staples of elite nutrition programs, not shortcuts from one.\n\n" +
       "This collection's 15 foods are the fastest of the fast: tuna, eggs, egg whites, white rice, oatmeal and whole-wheat bread among them — each pairing into balanced meals in under ten minutes.\n\n" +
       "How to use it:\n" +
-      "- Keep a permanent stock: eggs, canned tuna, rice, oatmeal, bread — the five-minute pantry\n" +
+      "- Keep a permanent stock of eggs, canned tuna, rice, oatmeal and bread: the five-minute pantry\n" +
       "- Rice and oatmeal both cook well in the microwave in minutes\n" +
       "- Speed comes from repetition: two or three breakfasts and dinners you can make half-asleep\n" +
       "- Add one vegetable and one fruit daily and the system stays nutritionally complete",
@@ -634,7 +634,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       "الطبخ السريع هو الطريق الأوسط بين التبعية للمطاعم وأحداث تحضير الوجبات الأسبوعية: أطعمة تنتقل من التخزين إلى الطبق في دقائق بأقل المعدات ودون وصفة. تُعرَّف الفئة بالسرعة لا بالتنازل — البيض والتونة والأرز والشوفان ركائز في برامج تغذية النخبة لا اختصارات عنها.\n\n" +
       "أطعمة هذه المجموعة الـ15 هي الأسرع بين السريعين: التونة والبيض وبياض البيض والأرز الأبيض والشوفان وخبز القمح الكامل بينها — كل منها يُقرن في وجبات متوازنة في أقل من عشر دقائق.\n\n" +
       "كيف تستخدمها:\n" +
-      "- احتفظ بمخزون دائم: بيض، تونا معلبة، أرز، شوفان، خبز — مخزن الخمس دقائق\n" +
+      "- احتفظ بمخزون دائم من بيض وتونة معلبة وأرز وشوفان وخبز: مخزن الخمس دقائق\n" +
       "- الأرز والشوفان كلاهما يُطهى جيدًا في الميكروويف في دقائق\n" +
       "- السرعة تأتي من التكرار: إفطاران وعشائان تستطيع صنعهما وأنت نصف نائم\n" +
       "- أضف خضرة وفاكهة يوميًا فيبقى النظام مغذيًا كاملًا",
@@ -650,10 +650,10 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "Are quick meals less healthy than cooked ones?",
         aEn:
-          "No — nutrition is a property of ingredients, not preparation time. An omelet with vegetables, tuna with rice, and oatmeal with fruit are quick meals that outrank most slow-cooked restaurant plates. The only genuine risk of speed is defaulting to processed convenience foods; this collection exists precisely so the fast option is also the good one.",
+          "No. Nutrition is a property of ingredients, not preparation time. An omelet with vegetables, tuna with rice, and oatmeal with fruit are quick meals that outrank most slow-cooked restaurant plates. The only genuine risk of speed is defaulting to processed convenience foods; this collection exists precisely so the fast option is also the good one.",
         qAr: "هل الوجبات السريعة أقل صحة من المطبوخة؟",
         aAr:
-          "لا — التغذية خاصية المكونات لا زمن التحضير. عجة بالخضار، وتونا بالأرز، وشوفان بالفواكه وجبات سريعة تتفوق على أغلب أطباق المطاعم بطيئة الطهي. الخطر الحقيقي الوحيد للسرعة هو الوقوع الافتراضي في الجاهزات المصنعة؛ وهذه المجموعة موجودة بالضبط ليكون الخيار السريع أيضًا الخيار الجيد.",
+          "لا، فالتغذية خاصية المكونات لا زمن التحضير. عجة بالخضار، وتونة بالأرز، وشوفان بالفواكه وجبات سريعة تتفوق على أغلب أطباق المطاعم بطيئة الطهي. الخطر الحقيقي الوحيد للسرعة هو الوقوع الافتراضي في الجاهزات المصنعة؛ وهذه المجموعة موجودة بالضبط ليكون الخيار السريع أيضًا الخيار الجيد.",
       },
       {
         qEn: "What is the fastest high-protein meal?",
@@ -661,7 +661,7 @@ export const COLLECTION_DEPTH: Record<string, HubDepthContent> = {
           "A tie between two classics: scrambled or boiled eggs with whole-wheat bread (about five minutes, complete protein plus grains), and canned tuna with rice or bread (about three minutes if the rice is ready). Both land 25–35 g of protein with ingredients that live permanently in the pantry. Add a fruit and the meal is done in every sense.",
         qAr: "ما أسرع وجبة عالية البروتين؟",
         aAr:
-          "تعادل بين كلاسيكيتين: بيض مقلي أو مسلوق مع خبز القمح الكامل (نحو خمس دقائق، بروتين كامل مع حبوب)، وتونا معلبة مع أرز أو خبز (نحو ثلاث دقائق إن كان الأرز جاهزًا). كلتاهما تبلغ 25–35 جم بروتين بمكونات تسكن المخزن دائمًا. أضف فاكهة وانتهت الوجبة بكل المعاني.",
+          "تعادل بين كلاسيكيتين: بيض مخفوق أو مسلوق مع خبز القمح الكامل (نحو خمس دقائق، بروتين كامل مع حبوب)، وتونة معلبة مع أرز أو خبز (نحو ثلاث دقائق إن كان الأرز جاهزًا). كلتاهما تبلغ 25–35 جم بروتين بمكونات تسكن المخزن دائمًا. أضف فاكهة وانتهت الوجبة بكل المعاني.",
       },
       {
         qEn: "Is quick prep a replacement for meal prep?",

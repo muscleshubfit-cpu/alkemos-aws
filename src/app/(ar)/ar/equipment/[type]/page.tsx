@@ -248,7 +248,7 @@ export default async function ArabicEquipmentHubPage({
       <section aria-label="برامج التمارين" className="rounded-lg bg-muted/50 p-6">
         <h2 className="text-xl font-semibold mb-3">برامج التمارين</h2>
         <p className="text-sm text-muted-foreground mb-4">
-          برامج تدريب جاهزة تناسب هذه المعدات — من المبتدئ إلى المتقدم.
+          برامج تدريب جاهزة تناسب هذه المعدات، من المبتدئ إلى المتقدم.
         </p>
         <Link
           href="/ar/programs"

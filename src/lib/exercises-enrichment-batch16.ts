@@ -21,7 +21,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
   "incline-dumbbell-press": {
     intro: {
       en: "The incline dumbbell press is where upper-chest training stops being an afterthought. The library's steps run the full choreography: bells kicked up one at a time with the thighs' help, palms rotated forward at shoulder width, then a chest-driven press to a locked, held peak — with the descent prescribed at twice the speed of the ascent. Where a barbell locks the hands in one line, two independent dumbbells let each shoulder find its own path, which is why this page is the fix most lifters reach for when the flat press stalls.",
-      ar: "برس الدمبل المائل هو حيث يتوقف تدريب الصدر العلوي عن كونه فكرة لاحقة. خطوات المكتبة تدير الاستعراض كاملًا: جرسان يُرفعان واحدًا بعد الآخر بمساعدة الفخذين، وراحتان تستديران للأمام عند عرض الكتفين، ثم دفعة يقودها الصدر إلى قمة مقفلة تُثبت — مع وصفة نزول تستهلك ضعف زمن الصعود. وحيث يقفل البار اليدين على خط واحد، يتيح دمبلان مستقلان لكل كتف أن يجد مساره الخاص، ولهذا تكون هذه الصفحة هي الحل الذي يمده أغلب الرافعين حين يتعطل البرس المسطح.",
+      ar: "برس الدمبل المائل هو حيث يتوقف تدريب الصدر العلوي عن كونه فكرة لاحقة. خطوات المكتبة تدير الاستعراض كاملًا: جرسان يُرفعان واحدًا بعد الآخر بمساعدة الفخذين، وراحتان تستديران للأمام عند عرض الكتفين، ثم دفعة يقودها الصدر إلى قمة مقفلة تُثبت — مع وصفة نزول تستهلك ضعف زمن الصعود. وحيث يقفل البار اليدين على خط واحد، يتيح دمبلان مستقلان لكل كتف أن يجد مساره الخاص، ولهذا تكون هذه الصفحة هي الحل الذي يمد إليه أغلب الرافعين أيديهم حين يتعطل البرس المسطح.",
     },
     sections: {
       en: {
@@ -41,11 +41,11 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
         muscles: "الألياف العليا للصدرية الكبرى تملك الدفعة، والميل هو ما يستدعيها — فكلما زاد ميل البنش انتقل الحمل من الصدر كله نحو الرأس الترقوي والدالية الأمامية، ولهذا تحدد صفحة التفتيح زاويتها بثلاثين درجة. ومساعدا المكتبة — الكتف والترايسبس — يتقاسمان الفاتورة الباقية: الدالية الأمامية تحرس مقدمة الكتف عبر القاع، والترايسبس يقفل القمة. وتوازن كل ذراع جرسها يحوّل مثبتات لوح الكتف إلى عمال صامتين طوال المجموعة — وهذه الضريبة الخفية هي ما يشعر به الرافع فرقًا غريبًا في اليوم التالي: عضلات صغيرة لم تسألها تعمل أكثر مما اعتادت.",
         mistakes: [
           { error: "ضبط البنش فوق الزاوية النافعة.", fix: "أبقِ الميل في النطاق الكلاسيكي — فكلما ازداد الميل تسلمت الدالية الأمامية نصيب الصدر؛ وثلاثون درجة وما فوقها قليلًا هي حيث تدفع الألياف العليا الفاتورة." },
-          { error: "تفتيح المرفقين على خط مستقيم في النزول.", fix: "دع المرفقين يسافران بزاوية طبيعية من الجذع — فمسح الخمس والأربعين درجة يحفظ الكتف محملًا وآمنًا؛ والتفتيح المسطح يسلم المفصل أقل أوضاعه استقرارًا تحت الحمل." },
-          { error: "تصادم الجرسين في القمة وضياع العصرة.", fix: "أوقف الجرسين قبل التلامع بوصة — وظيفة الصدر في القمة انقباض مثبت، والتصادم ينفقه ضجيجًا فقط." },
-          { error: "ارتداد الجرسين من القاع.", fix: "المكتبة تصف نزولًا أبطأ من الدفع مرتين — فوضع القاع تمدد محمل لا منصة إطلاق؛ تنفّس هناك ولوحظ الصدر يؤدي الدفع كله." },
+          { error: "تفتيح المرفقين على خط مستقيم في النزول.", fix: "دع المرفقين يسافران بزاوية طبيعية من الجذع — فمسح الخمس والأربعين درجة يحفظ الكتف آمنًا والصدر محملًا؛ والتفتيح المسطح يسلم المفصل أقل أوضاعه استقرارًا تحت الحمل." },
+          { error: "تصادم الجرسين في القمة وضياع العصرة.", fix: "أوقف الجرسين قبل التلامس بوصة — وظيفة الصدر في القمة انقباض مثبت، والتصادم ينفقه ضجيجًا فقط." },
+          { error: "ارتداد الجرسين من القاع.", fix: "المكتبة تصف نزولًا أبطأ من الدفع مرتين — فوضع القاع تمدد محمل لا منصة إطلاق؛ تنفّس هناك ولاحظ الصدر يؤدي الدفع كله." },
         ],
-        alternatives: "عائلة الميل بهذا الموقع تغطي كل عتاد. برس المائل بالبار يحمل الزاوية نفسها أثقل، وتفتيح المائل بالدمبل يعزل الألياف نفسها عبر تمدد، ونسخة القبضة المطرقية تدير الراحتين لمن تفضل أكتافهم الحياد. وحين تغيب الدمبلات، يدرّب الضغط المائل — بصفحته — الألياف العلوية نفسها والأرض هي الحمل. وبرنامج الدفع/السحب/الأرجل بالصالة لدينا يجدول هذه الدفعة داخل يوم الدفع بمجموعات وتكرارات مكتوبة، ويترك لك حرية الترتيب بين البار والدمبل وفق ما يشفى كتفك لا ما يشتهي عقلك.",
+        alternatives: "عائلة الميل بهذا الموقع تغطي كل عتاد. برس المائل بالبار يحمل الزاوية نفسها أثقل، وتفتيح المائل بالدمبل يعزل الألياف نفسها عبر تمدد، ونسخة القبضة المطرقية تدير الراحتين لمن تفضل أكتافهم الحياد. وحين تغيب الدمبلات، يدرّب الضغط المائل — بصفحته — الألياف العلوية نفسها والأرض هي الحمل. وبرنامج الدفع/السحب/الأرجل بالصالة لدينا يجدول هذه الدفعة داخل يوم الدفع بمجموعات وتكرارات مكتوبة، ويترك لك حرية الترتيب بين البار والدمبل وفق ما يريح كتفك لا ما يشتهي عقلك.",
         progression: "يبدأ المبتدئون بوزن تستطيع كلتا الذراعين دفعه لعشرة تكرارات صارمة — فمشكلة الدفع غير المتكافئ هي سبب كون برس الدمبل يكشف ضعفًا يخفيه البار. أضف الحمل بقفزات صغيرة والمدى محفوظ والجرسان يتحركان كقطار واحد لا كطائرين متفرقين؛ وحين تتوقف العاشرة عن أمانتها انزل إلى ثمانٍ وابنِ من جديد — فالرافعة المزدوجة تكافئ الصبر: من يضيف كيلوغرامًا كل أسبوعين يملك بعد عامين صدرًا لا يعرف رقم بدايته. والدرجات المتقدمة هي نسخة الذراع الواحدة التي تفتح باب المضاد للدوران، أو عمل الإيقاع بنزول ثلاث عدّات يضاعف زمن الشد، أو إقران تفتيح المائل بها ككتلة مركب-ثم-عزل تُنهي الصدر قبل أن تتكلم الذراعان.",
         programming: "ثلاث إلى أربع مجموعات من ثماني إلى اثني عشر تكرارًا، مرة أو مرتين أسبوعيًا داخل جلسة دفع، هي الوصفة المعيارية — توضع بعد أثقل دفعة أفقية في اليوم، أو كالدفع الرئيس نفسه في يوم الدمبل. وفي كتلة التضخم يضاعف الجرسان المستقلان عمل التوازن؛ وفي كتلة القوة يبقيان الصدر العلوي ناميًا بينما يأخذ البار المسطح الكثافة. ومتتبع التمارين لدينا يسجل الذراعين معًا فلا يختبئ الانحراف.",
         safety: "الكتف هو البنية المراقبة. إدخال الجرسين إلى الوضع — برفسة الفخذ التي تصفها المكتبة — هو حيث تسكن أغلب الحوادث لا الدفع ذاته؛ خذ ذلك الإعداد ببطء. وإن قرص مقدمة الكتف في القاع فضيّق التفتيح وافحص زاوية البنش قبل أن تمس الوزن، فأغلب آلام الكتف في المائل ليست من الحركة بل من زاوية زائدة حولت التمرين إلى دفعة أمامية بزي صدر.",
@@ -64,7 +64,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/incline-dumbbell-flyes", hrefAr: "/ar/exercises/incline-dumbbell-flyes", labelEn: "Incline dumbbell flyes — the isolation pair", labelAr: "تفتيح المائل بالدمبل — قرين العزل" },
+      { hrefEn: "/exercises/incline-dumbbell-flyes", hrefAr: "/ar/exercises/incline-dumbbell-flyes", labelEn: "Incline dumbbell flyes: the isolation pair", labelAr: "تفتيح المائل بالدمبل: قرين العزل" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate PPL program", labelAr: "برنامج الدفع/السحب/الأرجل المتوسط" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track both arms in the free tracker", labelAr: "تتبّع الذراعين في المتتبع المجاني" },
     ],
@@ -79,7 +79,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
       en: {
         muscles: "The clavicular head of the pectoralis major takes the primary billing, and the thirty-degree cap is what keeps it there — flyes on a steeper bench become a front-delt exercise wearing a chest costume. The library lists the shoulders as seconds, honest about the joint the arms hang from: the anterior deltoid and the rotator cuff spend the set holding the humerus steady while the chest stretches and shortens across it. The biceps guard the elbow's soft bend like a hinge that must not fold.",
         mistakes: [
-          { error: "Pressing the bells up instead of hugging them.", fix: "Think arms-around-a-barrel — the elbow bend stays constant from top to bottom; if the bend grows and shrinks with the rep, the press has quietly replaced the flye and the triceps cashed the set." },
+          { error: "Pressing the bells up instead of hugging them.", fix: "Think arms-around-a-barrel — the elbow bend stays constant from top to bottom; if the bend grows and shrinks with the rep, the press has replaced the flye and the triceps cashed the set." },
           { error: "Dropping below the chest's comfortable stretch.", fix: "Stop the descent where the chest says so, not the shoulders — depth is earned by flexibility, and one inch above the honest floor beats six months off with a torn pec." },
           { error: "Setting the bench steep to feel more.", fix: "The thirty-degree cap on this page is the deal: steeper angles move the stretch into the front delt and the shoulder's least protected corner. What feels like more chest is usually more risk." },
           { error: "Clanking the dumbbells at the top of every rep.", fix: "Finish with the pinkies close, not colliding — the peak contraction lives in the chest's squeeze, and the collision only announces a rep the muscle did not finish." },
@@ -90,7 +90,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
         safety: "The shoulder and the pec's own tendon are the watch list. Descend only as far as the chest stretches comfortably, and never bounce out of the bottom — the flye's bottom is the most loaded stretch in chest training, and it deserves respect on every rep. Shoulders that pinch at the bottom should narrow the arc before they narrow the weight.",
       },
       ar: {
-        muscles: "الرأس الترقوي للصدرية الكبرى يأخذ الفاتورة الأساسية، وسقف الثلاثين درجة هو ما يبقيها هناك — فالتفتيح على بنش أشد يصبح تمرين دالية أمامية بزي صدر. وتسجل المكتبة الكتف مساعدًا، أمينة مع المفصل الذي تتدلى منه الذراعان: الدالية الأمامية والكفة المدورة تنفقان المجموعة تحافظان على عظمة العضد ثابتة بينما يتمدد الصدر ويقصر عبرها. والعضلة ذات الرأسين تحرس ثني المرفق الخفيف كمفصلة لا يجوز أن تنطوي، والظهر العلوي يستقر على اللوح فلا يفارقه — فالثبات فوق البنش جزء من التمرين لا مجرد مقدمة له.",
+        muscles: "الرأس الترقوي للصدرية الكبرى يأخذ الفاتورة الأساسية، وسقف الثلاثين درجة هو ما يبقيها هناك — فالتفتيح على بنش أشد يصبح تمرين دالية أمامية بزي صدر. وتسجل المكتبة الكتف مساعدًا، أمينة مع المفصل الذي تتدلى منه الذراعان: الدالية الأمامية والكفة المدورة تنفقان المجموعة وهما تحافظان على عظمة العضد ثابتة بينما يتمدد الصدر ويقصر عبرها. والعضلة ذات الرأسين تحرس ثني المرفق الخفيف كمفصلة لا يجوز أن تنطوي، والظهر العلوي يستقر على اللوح فلا يفارقه — فالثبات فوق البنش جزء من التمرين لا مجرد مقدمة له.",
         mistakes: [
           { error: "دفع الجرسين للأعلى بدل احتضانهما.", fix: "فكر ذراعان-حول-برميل — ثني المرفق يبقى ثابتًا من القمة للقاع؛ فإن كبر الثني وصغر مع التكرار فقد استبدلت الدفعةُ التفتيحَ بصمت وصرف الترايسبس المجموعة." },
           { error: "الهبوط تحت تمدد الصدر المريح.", fix: "أوقف النزول حيث يقوله الصدر لا الكتفان — فالعمق يُكتسب بالمرونة، وبوصة فوق الأرض الأمينة أفضل من ستة أشهر تعويضًا عن تمزق." },
@@ -100,7 +100,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
         alternatives: "عائلة التفتيح تتفرع بالزاوية والعتاد. تفتيح الدمبل المسطح في صفحته يمدد منتصف الصدر، وتفتيح المائل بالكيبل يحفظ الشد في القاع ذاته حيث تصمت الدمبلات، وعائلة الكروس أوفر تدير القوس نفسه واقفًا. وحين تريد الكتفان يومًا حرًا، يحفظ جهاز الصدر الشكل والمفاصل موجهة. وبرنامج الدفع/السحب/الأرجل لدينا يقترن تفتيحًا واحدًا بدفعة واحدة في كل يوم دفع، بمجموعات مكتوبة سلفًا — فالترتيب ليس جماليًا: الدفعة أولًا حين تكون العضلة طازجة، والتفتيح آخرًا حين يكفيها تمدد بسيط.",
         progression: "المستوى الأول الأمين وزن يستطيع الصدر احتضانه لاثني عشر تكرارًا صارمًا وثني المرفق مجمدًا. ينمو الحمل بقفزات صغيرة فقط ما دام القوس واسعًا — وحين يبدأ التكرار في الشكل كدفعة فقد تجاوز الوزن الحركة. والدرجات المتقدمة تضيف تثبيت ثانيتين في تمدد القاع، أو نزولًا بثلاث عدّات، أو الإجهاد المسبق: التفتيح أولًا والدفعة بعده حتى يعجز الصدر قبل الترايسبس — خطة يذوق فيها الصدر تعبًا لم تعرفه في الدفعات المباشرة وتكتشف فيها الرافعة صوتها الحقيقي.",
         programming: "ثلاث مجموعات من عشرة إلى خمسة عشر تكرارًا، مرة أو مرتين أسبوعيًا بعد دفع اليوم، هي الجرعة المعيارية — فالتفتيح خاتمة لا أساس، وقيمته التمدد المحمل أكثر من الحمل نفسه. وفي كتلة التضخم يوسع عمل الصدر بعد الدفعات المركبة حين تكون الذراعان أقوى من استقبال مزيد؛ وفي كتلة التنشيف يبقي الشكل مشغولًا بأوزان تغفرها المفاصل التي تضيق هوامشها مع هبوط الوزن — وهذه رحمة لا يمنحها أي حمل أقصى في هذه العائلة — فالتفتيح يبني الشكل بلا فاتورة عصبية، والميزان ينزل والمفصل يبتسم معه.",
-        safety: "الكتف ووتر الصدرية هما قائمة المراقبة. انزل فقط بقدر ما يتمدد الصدر بارتياح، ولا ترتد من القاع أبدًا — فقاع التفتيح أشد تمدد محمل في تدريب الصدر، ويستحق الاحترام في كل تكرار. والكتفان اللذان يقرصان في القاع ينبغي أن يضيقا القوس قبل أن يضيقا الوزن، فقاع التفتيح موضع لا يغتفر الاستعجال: أنزل بيتّ بيت حتى تملك الأرض التي تقف عليها عضلتك.",
+        safety: "الكتف ووتر الصدرية هما قائمة المراقبة. انزل فقط بقدر ما يتمدد الصدر بارتياح، ولا ترتد من القاع أبدًا — فقاع التفتيح أشد تمدد محمل في تدريب الصدر، ويستحق الاحترام في كل تكرار. والكتفان اللذان يقرصان في القاع ينبغي أن يضيقا القوس قبل أن يضيقا الوزن، فقاع التفتيح موضع لا يغتفر الاستعجال: أنزل بوصة بوصة حتى تملك الأرض التي تقف عليها عضلتك.",
       },
     },
     faq: {
@@ -116,16 +116,16 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/incline-dumbbell-press", hrefAr: "/ar/exercises/incline-dumbbell-press", labelEn: "Incline dumbbell press — the press pair", labelAr: "برس المائل بالدمبل — قرين الدفع" },
+      { hrefEn: "/exercises/incline-dumbbell-press", hrefAr: "/ar/exercises/incline-dumbbell-press", labelEn: "Incline dumbbell press: the press pair", labelAr: "برس المائل بالدمبل: قرين الدفع" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate PPL program", labelAr: "برنامج الدفع/السحب/الأرجل المتوسط" },
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home — the full guide", labelAr: "تدريب الصدر في المنزل — الدليل الكامل" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home: the full guide", labelAr: "تدريب الصدر في المنزل: الدليل الكامل" },
     ],
   },
 
   "push-ups-with-feet-elevated": {
     intro: {
       en: "Elevating the feet turns the push-up into the decline bench of the floor. The library's steps keep the standard: hands about thirty-six inches apart, toes on a flat bench, chest lowered until it nearly touches the floor, then pressed back up with a squeeze — and the page's own note explains the dial: the higher the bench, the higher the resistance. Bodyweight stays constant; the angle decides how much of it the upper chest and shoulders carry. It is the cheapest load increase in training — a bench does all the work a plate would do on a bench press.",
-      ar: "رفع القدمين يحوّل تمرين الضغط إلى البنش المائل لأرضية الصالة. خطوات المكتبة تحفظ المعيار: يدان على بعد نحو ست وثلاثين بوصة، وأصابع على بنش مسطح، وصدر ينزل حتى يلامس الأرض تقريبًا ثم يُدفع صاعدًا مع عصرة — وملاحظة الصفحة نفسها تشرح مزودة التحكم: كلما ارتفع البنش زادت المقاومة. وزن الجسم ثابت؛ والزاوية تقرر كم منه يحمله الصدر العلوي والكتفان. إنه أرخص رفع للحمل في التدريب — بنش يؤدي كل العمل الذي يؤديه قرص على البنش برس.",
+      ar: "رفع القدمين يحوّل تمرين الضغط إلى البنش المائل لأرضية الصالة. خطوات المكتبة تحفظ المعيار: يدان على بعد نحو ست وثلاثين بوصة، وأصابع على بنش مسطح، وصدر ينزل حتى يلامس الأرض تقريبًا ثم يُدفع صاعدًا مع عصرة — وملاحظة الصفحة نفسها تشرح قرص التحكم: كلما ارتفع البنش زادت المقاومة. وزن الجسم ثابت؛ والزاوية تقرر كم منه يحمله الصدر العلوي والكتفان. إنه أرخص رفع للحمل في التدريب — بنش يؤدي كل العمل الذي يؤديه قرص على البنش برس.",
     },
     sections: {
       en: {
@@ -145,12 +145,12 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
         muscles: "الألياف العلوية للصدر تتسلم من الضغط المسطح مع ارتفاع القدمين — فالمكتبة تسجل الصدر أساسيًا والكتف والترايسبس مساعدين، والرفع ينقل التركيز صعودًا تمامًا كما يفعل البنش المائل. والكتفان يحملان الآن نصيبًا أكبر من زاوية الدفع، والترايسبس يقفل كل تكرار، والبطن تعمل أكثر مما يتوقعه أي أحد: فزاوية الميل تجعل الجسم رافعة يجب على الجذع حفظها صلبة من الكاحل إلى الرأس، وإلا هبطت الوركان ومات التكرار في منتصفه. والألويات شريك صامت هنا — عصرها ليس تجميلًا بل إقفال للسلسلة الخلفية التي تمنع الحوض من السقوط.",
         mistakes: [
           { error: "هبوط الوركين مع طول المجموعة.", fix: "اعصر الألويات واشدد البطن قبل أول تكرار وأبقِ الجسم بلانكًا واحدًا من الكاحل إلى الأذن؛ فالوسط الهابط يسرق الحمل من الصدر ويوقفه في القطني." },
-          { error: "وضع القدمين أعلى من القوة المتاحة.", fix: "مزودة الصفحة نفسها: بنش أعلى، مقاومة أعلى. ابدأ بدرجة منخفضة واصعد فقط حين توجد خمسة عشر تكرارًا نظيفًا — فالصدر ينمو من الزاوية التي يقدر على ضبطها." },
+          { error: "وضع القدمين أعلى من القوة المتاحة.", fix: "قرص الصفحة نفسها: بنش أعلى، مقاومة أعلى. ابدأ بدرجة منخفضة واصعد فقط حين توجد خمسة عشر تكرارًا نظيفًا — فالصدر ينمو من الزاوية التي يقدر على ضبطها." },
           { error: "تفتيح المرفقين على شكل تي.", fix: "أبقِ المرفقين يجتاحان للخلف بنحو خمس وأربعين درجة من الجذع — فوضعية اليدين الواسعة تمدد الصدر أصلًا دون إضافة تفتيح يؤذي الكتف فوقها." },
           { error: "تكرارات نصفية في القاع حين يحل الإجهاد.", fix: "معيار المكتبة صدر-قرب-الأرض في كل تكرار؛ وحين يذهب العمق فأنهِ المجموعة — فالنصفية على زاوية ميل تسحق الكتف بدراهم." },
         ],
         alternatives: "عائلة الضغط تصعد بالارتفاع. الضغط القياسي بصفحته هو المدخل، وهذه النسخة بالقدمين المرفوعتين هي الدرجة الوسطى، وعائلة الضغط بالوقوف على اليدين تنتظر في القمة. وحين لا يوجد بنش فسرير أو درجة أو رصيف يتولى الوظيفة. وبرامجنا المنزلية ترتّب الصعود بتكرارات وراحات مكتوبة، ودليل الصدر في المنزل يضع العائلة كلها في خطة واحدة متدرجة، فلا تحتاج سوى أرض وحافة وكرسي لتفتح مقعد التدريب بالكامل — والباقي إصرار يشتريه الشخص لا المتجر.",
-        progression: "المزودة هي ارتفاع البنش. ابدأ بدرجة منخفضة ومعيار الصدر-قرب-الأرض كاملًا؛ وكلما وُجد عشرون تكرارًا نظيفًا على ارتفاع، ارفع القدمين مستوى. وحين تتوقف أعلى سطح مستقر عن الكفاية، أضف حقيبة ظهر مليئة كتبًا، أو أبطئ النزول إلى ثلاث عدّات، أو ضع يدًا على كرة لتحدي مضاد الدوران. والفرع المتقدم يسلم لضغط العجز أو صفحة الضغط البليومتري.",
+        progression: "القرص هو ارتفاع البنش. ابدأ بدرجة منخفضة ومعيار الصدر-قرب-الأرض كاملًا؛ وكلما وُجد عشرون تكرارًا نظيفًا على ارتفاع، ارفع القدمين مستوى. وحين تتوقف أعلى سطح مستقر عن الكفاية، أضف حقيبة ظهر مليئة كتبًا، أو أبطئ النزول إلى ثلاث عدّات، أو ضع يدًا على كرة لتحدي مضاد الدوران. والفرع المتقدم يسلم لضغط العجز أو صفحة الضغط البليومتري.",
         programming: "ثلاث إلى خمس مجموعات من عشر إلى عشرين تكرارًا، مرتين أسبوعيًا داخل يوم دفع أو كختام بعد البنش برس، هي الجرعة المعيارية. وفي كتلة التضخم تتولى الزاوية التحميل؛ وفي كتلة التنشيف تبقي الحركة حجم الدفع حيًا بينما يهبط وزن الجسم مع الميزان. ومتتبع التمارين لدينا يعدّ التكرارات فينمو ارتفاع البنش والرقم معًا بأمانة — والقاعدة العملية للجدولة: كلما ارتفع مستوى القدمين في الأسبوع، خُفف عدد المجموعات وحدة واحدة، فالزاوية تسبق الحجم دائمًا في سلم الأولويات.",
         safety: "المعصم والكتف يتقاسمان الحراسة. أصابع مبسوطة ومفاصل أصابع للأمام تنقذ المعصمين تحت زاوية الميل؛ وإن قرص الكتفان في القاع فأنزل القدمين مستوى أولًا ووسّع قليلًا ثانيًا. وأسفل الظهر هو الشريك الصامت — فبمجرد هبوط الوركين تنتهي المجموعة مهما قال العدّاد، وخير عادة هنا أن تجعل عينيك تراقب وركيك في نهاية كل مجموعة: ما تنكسر صورته اليوم يُقاس غدًا ألمًا.",
       },
@@ -168,8 +168,8 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/pushups", hrefAr: "/ar/exercises/pushups", labelEn: "The standard push-up — the entry rung", labelAr: "الضغط القياسي — درجة الدخول" },
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home — the full guide", labelAr: "تدريب الصدر في المنزل — الدليل الكامل" },
+      { hrefEn: "/exercises/pushups", hrefAr: "/ar/exercises/pushups", labelEn: "The standard push-up: the entry rung", labelAr: "الضغط القياسي: درجة الدخول" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home: the full guide", labelAr: "تدريب الصدر في المنزل: الدليل الكامل" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner full-body program", labelAr: "برنامج الجسم الكامل المنزلي للمبتدئين" },
     ],
   },
@@ -196,7 +196,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "الصدرية الكبرى تأخذ أكبر نصيب يستطيع البنش منحه — فالقبضة الواسعة تقصر المدى وتناول الألياف القصية الرافعة، بينما يتقاسم مساعدا المكتبة (الكتف والترايسبس) الباقي. الترايسبس ما يزال يقفل كل تكرار لكنه يفقد مكاسبه في منتصف المدى لصالح الصدر؛ والأماميتان تثبتان مفصل الكتف عبر قاع أوسع من وقفة البرس القياسي. وكلما اتسعت اليدان ازداد تمدد الألياف الخارجية للصدر في القاع — وازداد المفصل طلبًا للاحترام. ولهذا لا يُوصى بالقبضة الواسعة لمن دون ستة أشهر من البنش المنتظم: المفصل يتعلم الأمان قبل أن يستحق هذا القاع.",
         mistakes: [
-          { error: "قبضة أوسع من أن تحمل المعصمان البار.", fix: "ثلاث بوصات خارج الكتفين لكل يد هي وصفة الصفحة نفسها — والأوسع من ذلك يجعل المعصم أضعف حلقة في سلسلة لا ترحم؛ ركّز الساعد تحت البار يبقى العرض الإضافي أمينًا." },
+          { error: "قبضة أوسع من أن تحمل المعصمان البار.", fix: "ثلاث بوصات خارج الكتفين لكل يد هي وصفة الصفحة نفسها — والأوسع من ذلك يجعل المعصم أضعف حلقة في سلسلة لا ترحم؛ ركّز الساعد تحت البار فيبقى العرض الإضافي أمينًا." },
           { error: "ارتداد البار عن الصدر لإعادة إطلاق الدفع.", fix: "خطوات المكتبة تصف توقف ثانية كاملة على منتصف الصدر — فالتوقف ليس تأخيرًا، بل الدليل على أن الصدر لا ارتداد القفص هو من يدفع." },
           { error: "تفتيح المرفقين على خط ميت مسطح.", fix: "حتى مع العرض يبقي المرفقان انحناءة لصيقة خفيفة — فالتفتيح المسطح بهذه القبضة يضع الكتف في أفتح زواياه تحت أثقل نقطة في التكرار." },
           { error: "دفع البار نحو الوجه صاعدًا.", fix: "ادفع البار لأعلى وقليلًا للخلف نحو الحامل على منحنى الجي الطبيعي؛ فالدفع العمودي المستقيم يحارب الكتف ويسلب الصدر خطه." },
@@ -204,7 +204,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
         alternatives: "عائلة البنش حول هذه القبضة تغطي كل عرض. البرس بقبضة متوسطة بصفحته هو المعيار والأصح عمومًا، ونسخة القبضة الضيقة تسلم منتصف المدى للترايسبس، وبرس الدمبل يدع كل يد تختار مسارها. وحين تريد الكتفان لطفًا، يحفظ جهاز البنش أو نسخة السميث خط البار ثابتًا. وبرنامج الدفع/السحب/الأرجل بالصالة لدينا يكتب تدوير العروض في يوم الدفع كما يليق بمن يفهم أن الصدر لا يُبنى بعرض واحد مهما أعجبك إياه — فالعضلة تملك أليافًا بزوايا متعددة، ومن يحترم زواياها يرى أثرها في المرآة.",
         progression: "لا ينمو الوزن إلا مع نجاة التوقف: أضف الحمل ما دام البار يرتاح ثانيته الكاملة على الصدر في كل تكرار. والدرجات المتوسطة هي عمل الإيقاع — نزول ثلاث عدّات بالقبضة الواسعة يمدد الألياف الخارجية أطول — والتكرارات المتوقفة عند ثمانين بالمئة. والفرع المتقدم يدير العروض عبر الجلسات: واسع لخط الصدر، ومتوسط للحمل، وضيق للذراعين، عرض واحد كل أسبوع.",
         programming: "أربع مجموعات من ستة إلى عشرة تكرارات مع بقاء التوقف سليمًا، مرة أسبوعيًا كبرس ثانوي أو كل أسبوعين كأساسي، هي الوضع المعياري — فالقبضة الواسعة تكسب رزقها كبانية صدر لا كرفعة حمل أقصى. وفي كتلة التضخم توسع مثير الصدر؛ وفي كتلة القوة تسند المتوسطة بتحميل ألياف يتقاسمها البرس القياسي مع الترايسبس، ويعرف مدربو القوة هذه العلاقة بالتناوب: أسبوع على المتوسطة للحمل وأسبوع على الواسعة للخط، فلا تغار إحداهما من الأخرى.",
-        safety: "الكتف والمعصم في مقدمة قائمة المراقبة على هذا العرض. أحمِ الكفة المدورة قبل المجموعات العاملة، وأبقِ الساعد متراصًا تحت البار، وعامل أي قرصة في القاع كإشارة لتضييق بوصة — ثلاث بوصات وصفة لا تحدٍّ. ومساعد أو أوتار أمان تحت أي بنش بالبار؛ فقاع القبضة الواسعة أقل ما يغتفر المفاجآت، والقاعدة العملية: إن كان البار أثقل من أن ترفعه عن صدرك بعد توقف كامل، فهو أثقل من أن تكون وحدك تحته.",
+        safety: "الكتف والمعصم في مقدمة قائمة المراقبة على هذا العرض. أحمِ الكفة المدورة قبل المجموعات العاملة، وأبقِ الساعد متراصًا تحت البار، وعامل أي قرصة في القاع كإشارة لتضييق بوصة — ثلاث بوصات وصفة لا تحدٍّ. ومساعد أو مسامير أمان تحت أي بنش بالبار؛ فقاع القبضة الواسعة أقل ما يغتفر المفاجآت، والقاعدة العملية: إن كان البار أثقل من أن ترفعه عن صدرك بعد توقف كامل، فهو أثقل من أن تكون وحدك تحته.",
       },
     },
     faq: {
@@ -220,9 +220,9 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-bench-press-medium-grip", hrefAr: "/ar/exercises/barbell-bench-press-medium-grip", labelEn: "Medium-grip bench press — the standard", labelAr: "بنش برس بقبضة متوسطة — المعيار" },
+      { hrefEn: "/exercises/barbell-bench-press-medium-grip", hrefAr: "/ar/exercises/barbell-bench-press-medium-grip", labelEn: "Medium-grip bench press: the standard", labelAr: "بنش برس بقبضة متوسطة: المعيار" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate PPL program", labelAr: "برنامج الدفع/السحب/الأرجل المتوسط" },
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home — the full guide", labelAr: "تدريب الصدر في المنزل — الدليل الكامل" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home: the full guide", labelAr: "تدريب الصدر في المنزل: الدليل الكامل" },
     ],
   },
 
@@ -233,7 +233,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
     },
     sections: {
       en: {
-        muscles: "The pectorals fire the throw exactly as they fire a press — the library bills chest primary with shoulders and triceps as seconds — but the contract changes: instead of grinding a heavy load slowly, the muscles deliver a light load at maximum speed. The front delts and triceps extend the arms violently, the core braces the trunk so the chest's push actually reaches the ball, and the legs quietly join whenever the step-throw variation the library mentions is used. Catching the return is the eccentric half most throws skip.",
+        muscles: "The pectorals fire the throw exactly as they fire a press — the library bills chest primary with shoulders and triceps as seconds — but the contract changes: instead of grinding a heavy load slowly, the muscles deliver a light load at maximum speed. The front delts and triceps extend the arms violently, the core braces the trunk so the chest's push actually reaches the ball, and the legs join whenever the step-throw variation the library mentions is used. Catching the return is the eccentric half most throws skip.",
         mistakes: [
           { error: "Passing with a basketball-style overhead flick.", fix: "Pull the ball to the chest and push it away by extending the elbows — a chest pass, not a shot; the moment the hands rotate under the ball, the shoulders take over the chest's throw." },
           { error: "Standing bolt upright with a soft middle.", fix: "Brace the torso like any press — a soft trunk absorbs the push before it reaches the ball, and the partner receives a lob instead of a pass." },
@@ -255,8 +255,8 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
         ],
         alternatives: "لعائلة الدفع المتفجر عدة أبواب. الضغط البليومتري بصفحته يسلم السرعة نفسها إلى الأرض، ودفع الهبوط يدرّب رد الفعل من عمق، والبنش برس بالمطاطات يضيف عمل السرعة إلى البار. وحين لا شريك ولا جدار صلب، تغطي عائلة الدفع من الأرض القدرة الرأسية. وبرنامج الهيت المنزلي لدينا يجدول رميات الكرة داخل جولات اللياقة بتكرارات مكتوبة، ولمن يبني كتلة قوة فالرميات قبل الرفع الثقيل بمئة فائدة وبعده بصفر: الجهاز العصبي الطازج هو وحده من يتعلم السرعة.",
         progression: "المزودة هي السرعة لا الوزن: كرة خفيفة بما يكفي لرميها بقوة، تُرمى أقوى كل أسبوع. الجودة تسكن في مجموعات من خمس إلى ثماني تمريرات متفجرة مع راحة كاملة بينها — فالقدرة مهارة والإجهاد يعلّمها ببطء. والدرجات المتقدمة تضيف رمية الخطوة، أو شريكًا يتراجع للخلف لزيادة المسافة فتصبح الرمية أطول وأخف، أو الضغط البليومتري للتدريب نفسه بصفر عتاد. والقاسم واحد في كلها: السرعة قبل الوزن، دائمًا.",
-        programming: "ثلاث إلى خمس مجموعات من خمس إلى ثماني تمريرات، مرة أو مرتين أسبوعيًا قبل الرفع الرئيسي والجهاز العصبي طازج، هي الجرعة المعيارية — فالرميات الموضوعة بعد العمل الثقيل تدرّب البطء. وفي كتلة القوة تحافظ على السرعة التي يسرقها الطحن الثقيل؛ وفي كتلة التنشيف تبقي الصدر متفجرًا بينما يهبط الميزان. ومتتبع التمارين لدينا يسجل الرميات سطرًا مستقلًا عن الرفعات فتنجو نية السرعة من نسيان البرنامج ويبقى القياس فرقًا محسوبًا لا انطباعًا — فارميتك اليوم تُقارن برميتك قبل شهرين، وهذه هي الطريقة الوحيدة التي تكبر بها السرعة دون أن تدري.",
-        safety: "الكتفان والأصابع يتقاسمان الحراسة. أحمِ الكتفين قبل أول تمريرة بإطلاق كامل، وافحص سطح الكرة — فالأيدي العرقانية والقشرة الصلبة ترسل الكرات إلى الوجوه. وأمام الجدار قف بمسافة تسمح بالتقاط بمرفقين مثنيين؛ فالجدار يعيد كل شيء في النهاية، بالسرعة نفسها التي أقرضته إياها — وهي نصيحة يتعلمها كل من ضحك على الكرة قبل أن ترتد عن الجدار وتلقنه الأدب.",
+        programming: "ثلاث إلى خمس مجموعات من خمس إلى ثماني تمريرات، مرة أو مرتين أسبوعيًا قبل الرفع الرئيسي والجهاز العصبي طازج، هي الجرعة المعيارية — فالرميات الموضوعة بعد العمل الثقيل تدرّب البطء. وفي كتلة القوة تحافظ على السرعة التي يسرقها الطحن الثقيل؛ وفي كتلة التنشيف تبقي الصدر متفجرًا بينما يهبط الميزان. ومتتبع التمارين لدينا يسجل الرميات سطرًا مستقلًا عن الرفعات فتنجو نية السرعة من نسيان البرنامج ويبقى القياس فرقًا محسوبًا لا انطباعًا — فرميتك اليوم تُقارن برميتك قبل شهرين، وهذه هي الطريقة الوحيدة التي تكبر بها السرعة دون أن تدري.",
+        safety: "الكتفان والأصابع يتقاسمان الحراسة. أحمِ الكتفين قبل أول تمريرة بإطلاق كامل، وافحص سطح الكرة — فالأيدي المتعرقة والقشرة الصلبة ترسل الكرات إلى الوجوه. وأمام الجدار قف بمسافة تسمح بالتقاط بمرفقين مثنيين؛ فالجدار يعيد كل شيء في النهاية، بالسرعة نفسها التي أقرضته إياها — وهي نصيحة يتعلمها كل من ضحك على الكرة قبل أن ترتد عن الجدار وتلقنه الأدب.",
       },
     },
     faq: {
@@ -272,7 +272,7 @@ export const BATCH_16: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/plyo-push-up", hrefAr: "/ar/exercises/plyo-push-up", labelEn: "Plyo push-up — the floor explosive press", labelAr: "الضغط البليومتري — الدفع المتفجر الأرضي" },
+      { hrefEn: "/exercises/plyo-push-up", hrefAr: "/ar/exercises/plyo-push-up", labelEn: "Plyo push-up: the floor explosive press", labelAr: "الضغط البليومتري: الدفع المتفجر الأرضي" },
       { hrefEn: "/programs/home-fat-loss-hiit", hrefAr: "/ar/programs/home-fat-loss-hiit", labelEn: "Home fat-loss HIIT program", labelAr: "برنامج الهيت المنزلي لخسارة الدهون" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log your throws in the free tracker", labelAr: "سجّل رمياتك في المتتبع المجاني" },
     ],

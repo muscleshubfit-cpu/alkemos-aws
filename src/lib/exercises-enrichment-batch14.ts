@@ -48,16 +48,16 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "Is this better than dumbbell flyes?", a: "It is better at the top, lighter at the bottom. Cables resist the squeeze where dumbbells go weightless; dumbbells load the stretch where cables feel easy. The strongest chest programs are greedy enough to use both across the week." },
         { q: "Where should the pulleys be set?", a: "Low, at the floor's height, with the bench centered between the stacks — the line of pull should fight the arc, not redirect it. High pulleys turn the same bench into a different movement aimed downhill." },
-        { q: "My gym's cables are always busy — can I substitute?", a: "The butterfly machine holds the arc on rails with respectable tension, and the dumbbell flye page owns the stretch. Between the two, the cable's job description is fully covered until the stack frees up." },
+        { q: "My gym's cables are always busy. Can I substitute?", a: "The butterfly machine holds the arc on rails with respectable tension, and the dumbbell flye page owns the stretch. Between the two, the cable's job description is fully covered until the stack frees up." },
       ],
       ar: [
-        { q: "هل هي أفضل من تفتيح الدمبل؟", a: "أفضل في القمة وأخف في القاع. الكيبلات تقاوم العصرة حيث تتصالب الدمبلات بلا وزن؛ والدمبلات تحمل المدّ حيث تتراخى الكيبلات. وأقوى برامج الصدر طمعى بما يكفي لاستخدام الاثنين عبر الأسبوع." },
+        { q: "هل هي أفضل من تفتيح الدمبل؟", a: "أفضل في القمة وأخف في القاع. الكيبلات تقاوم العصرة حيث تصير الدمبلات بلا وزن؛ والدمبلات تحمل المدّ حيث تتراخى الكيبلات. وأقوى برامج الصدر طمعاء بما يكفي لاستخدام الاثنين عبر الأسبوع." },
         { q: "أين تضبط البكرات؟", a: "منخفضتين عند ارتفاع الأرض، والبنش موسّط بين الرَكنين — يجب أن يقاوم خط السحب القوس لا أن يعيد توجيهه. والبكرات العالية تحول نفس البنش إلى حركة أخرى مصوبة نزولًا." },
-        { q: "كيبلات صالتي مشغولة دائمًا — هل من بديل؟", a: "جهاز الفراشة يمسك القوس على قضبان بشد محترم، وصفحة تفتيح الدمبل تملك المدّ. وبين هاتين الحركتين المتاحتين يُغطى وصف وظيفة الكيبل الحقيقية بالكامل حتى يفرغ الرَكن ويحين دورك أمام الأوزان." },
+        { q: "كيبلات صالتي مشغولة دائمًا. هل من بديل؟", a: "جهاز الفراشة يمسك القوس على قضبان بشد محترم، وصفحة تفتيح الدمبل تملك المدّ. وبين هاتين الحركتين المتاحتين يُغطى وصف وظيفة الكيبل الحقيقية بالكامل حتى يفرغ الرَكن ويحين دورك أمام الأوزان." },
       ],
     },
     links: [
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest guide — all angles", labelAr: "دليل الصدر — كل الزوايا" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest guide: all angles", labelAr: "دليل الصدر: كل الزوايا" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Push-pull-legs program", labelAr: "برنامج دفع وسحب وأرجل" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Workout tracker", labelAr: "متتبع التمارين" },
     ],
@@ -65,8 +65,8 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
 
   "butterfly": {
     intro: {
-      en: "The pec deck — the butterfly — is the chest's isolation movement on rails: seat set, back planted, arms on the pads, and a squeeze that brings the elbows together in front of the sternum while the machine's cam keeps the resistance honest through the whole arc. The library lists it as a beginner-level chest exercise, and that label hides a veteran truth — the deck is where advanced lifters go when the pressing is done and the chest still owes work. No balance to manage, no bar path to police: just the adduction the pectorals were designed for, priced in plates.",
-      ar: "جهاز الصدر — الفراشة — هو حركة عزل الصدر على قضبان: مقعد مضبوط وظهر مزروع وذراعان على الوسائد وعصرة تجمع المرفقين أمام عظمة القص بينما يُبقي حدّافة الجهاز المقاومة أمينة عبر القوس كله. تسجل المكتبة الحركة تمرين صدر للمبتدئين، وهذه التسمية تخفي حقيقة قدامى — فالجهاز هو حيث يذهب المتقدمون حين ينتهي الدفع وما زال الصدر مدينًا بعمل. لا توازن يُدار ولا مسار بار يُراقب: التقريب الذي صُممت الصدرية الكبرى لأجله فحسب، مسعّرًا بأقراص معدنية قابلة للعد والتدرج درجة بعد درجة.",
+      en: "The pec deck — the butterfly — is the chest's isolation movement on rails: seat set, back planted, arms on the pads, and a squeeze that brings the elbows together in front of the sternum while the machine's cam keeps the resistance honest through the whole arc. The library lists it as a beginner-level chest exercise, and that label hides a veteran truth — the deck is where advanced lifters go when the pressing is done and the chest still owes work. With balance and bar path handled by the machine, the lift is the adduction the pectorals were designed for, priced in plates.",
+      ar: "جهاز الصدر — الفراشة — هو حركة عزل الصدر على قضبان: مقعد مضبوط وظهر مزروع وذراعان على الوسائد وعصرة تجمع المرفقين أمام عظمة القص بينما يُبقي حدّافة الجهاز المقاومة أمينة عبر القوس كله. تسجل المكتبة الحركة تمرين صدر للمبتدئين، وهذه التسمية تخفي حقيقة قدامى — فالجهاز هو حيث يذهب المتقدمون حين ينتهي الدفع وما زال الصدر مدينًا بعمل. يتولى الجهاز التوازن ومسار البار، فلا يبقى إلا التقريب الذي صُممت الصدرية الكبرى لأجله فحسب، مسعّرًا بأقراص معدنية قابلة للعد والتدرج درجة بعد درجة.",
     },
     sections: {
       en: {
@@ -93,18 +93,18 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
         alternatives: "رف العزل مخزن جيدًا في هذه المكتبة. صفحة التقاطع بالكيبل تدير نفس التقريب واقفةً بشد حر المدى، وتفتيح الكيبل على البنش يثبت القوس عند ارتفاع البنش، وصفحتا تفتيح الدمبل تقايضان القضبان بمدّ سفلي ثقيل، وكل صفحة دفع في عائلة الصدر تحمل العمل المركب الأثقل الذي يتخطاه الجهاز عمدًا. والدوران بين اثنتين منها يُبقى حمية عزل الصدر متنوعة.",
         progression: "المسمار هو السلم كله: أضف وزنًا حين يصل أعلى نطاق التكرارات والعصرة النبضية سليمة، وأعد بناء العدد. وبين القفزات تقدم الملموسات — نزلات أبطأ وعصرة بنبضتين وتوقفات عند وضع المدّ. وسقف الجهاز أمين ومنخفض الأنانية: حين ينفد رَكنه تعيد الإيقاعات البطيئة فتحه من جديد، وتستلم عائلة التقاطع الراية من هناك. وبين المحطتين تبقى العصرة النبضية هي العملة التي يدفع بها الجهاز ثمن عضلة ممتلئة.",
         programming: "ثلاث إلى أربع مجموعات من عشرة إلى خمسة عشر تكرارًا والعصرة محفوظة، في ختام جلسة صدر بعد الدفع — شاغر الخاتمة الكلاسيكي. وفي أيام الدفع يتبع عمل البنش كترقيم للضخ؛ وفي كتل التخصص يفتح الجلسة خفيفًا كإجهاد مسبق قبل أن يغادر البار حاملته. وفي التنشيف يحفظ الجهاز شكل الصدر تحت الحمل بينما ترتاح المفاصل من الحديد.",
-        safety: "يزيل الجهاز التوازن لا التشريح: ما زال القوس ينتهي عند مدى الصدر، وما زالت الكتفان تملكان المدّ، وأي وخز أمام المفصل يعني أن المدى مضبوط بعد أمانة اليوم — أرجع المقعد درجة. المرفقان والرسغان يركبان الوسادتين بخفة؛ وقبض المقابض بقبضة بيضاء لا يضيف شيئًا. ويأخذ مسمار الرَكن مجاملة الآلات المعتادة — جالس تمامًا قبل أول تكرار، في كل مجموعة.",
+        safety: "يزيل الجهاز التوازن لا التشريح: ما زال القوس ينتهي عند مدى الصدر، وما زالت الكتفان تملكان المدّ، وأي وخز أمام المفصل يعني أن المدى مضبوط بعد أمانة اليوم — أرجع المقعد درجة. المرفقان والرسغان يركبان الوسادتين بخفة؛ والتشبث بالمقابض بقوة لا يضيف شيئًا. ويأخذ مسمار الرَكن مجاملة الآلات المعتادة — جالس تمامًا قبل أول تكرار، في كل مجموعة.",
       },
     },
     faq: {
       en: [
         { q: "Pec deck or cable crossover?", a: "Same job, different rails. The deck holds the arc fixed — pure, countable, beginner-proof; the crossover adds free-range tension and body position choices. Most lifters keep both in the rotation and let the queue at the machines decide the day's order." },
-        { q: "Why does the deck feel easier than flyes?", a: "Because it removes the jobs flyes charge for: no balancing, no bar path, no stabilization tax. The chest still works — often harder, at the squeeze — while everything else clocks out. 'Easy' here is the machine doing its own chores." },
+        { q: "Why does the deck feel easier than flyes?", a: "Because it handles the jobs flyes charge for: the balancing, the bar path, the stabilization tax. The chest still works — often harder, at the squeeze — while everything else clocks out. 'Easy' here is the machine doing its own chores." },
         { q: "Will the pec deck alone build my chest?", a: "It will isolate it well and grow it modestly. Size lives on progressive load, and the biggest loads travel through presses. The strongest split: press for the work, deck for the finish." },
       ],
       ar: [
         { q: "جهاز الفراشة أم التقاطع بالكيبل؟", a: "نفس الوظيفة وقضبان مختلفة. الجهاز يثبت القوس — نقي وقابل للعد ومحمي من أخطاء المبتدئ؛ والتقاطع يضيف شدًا حر المدى وخيارات وضع الجسد. يحتفظ أغلب الرفاع بالاثنين في التدوير ويتركون طابور الآلات يقرر ترتيب اليوم." },
-        { q: "لماذا يبدو الجهاز أسهل من التفتيحات؟", a: "لأنه يسقط الأعمال التي تحاسب عليها التفتيحات: لا توازن ولا مسار بار ولا ضريبة تثبيت. الصدر ما زال يعمل — وأقسى غالبًا عند العصرة — بينما يسجل الباقي خروجه. «السهولة» هنا هي الجهاز يؤدى أعباءه الخاصة." },
+        { q: "لماذا يبدو الجهاز أسهل من التفتيحات؟", a: "لأنه يتولى الأعمال التي تحاسب عليها التفتيحات: التوازن ومسار البار وضريبة التثبيت. الصدر ما زال يعمل — وأقسى غالبًا عند العصرة — بينما يسجل الباقي خروجه. «السهولة» هنا هي الجهاز يؤدّي أعباءه الخاصة." },
         { q: "هل يبني جهاز الفراشة صدري وحده؟", a: "يعزله جيدًا وينميه باعتدال. الحجم يسكن في الحمل المتدرج، وأكبر الأحمال تسافر عبر الدفعات. أقوى تقسيم: ادفع للعمل، والجهاز للختام." },
       ],
     },
@@ -118,11 +118,11 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
   "dumbbell-bench-press-with-neutral-grip": {
     intro: {
       en: "Turn the dumbbells so the palms face each other and the bench press changes character: the neutral grip press keeps the elbows tracking close to the torso, the shoulders sitting in their most defensible position, and the emphasis sliding toward the center of the chest and the triceps that lock it out. The library's page files the movement at beginner level with the same credited trio as any press — chest, shoulders, triceps — but the neutral palms redraw the map. For lifters whose shoulders argue with barbell work, this is often the press that ends the argument.",
-      ar: "أدر الدمبلين حتى تتقابل الكفان يتغير طبع بنش برس: يحفظ دفع القبضة المحايدة المرفقين يتعقبان قريبين من الجذع، والكتفين جالستين في أكثر مواقعهما قابلية للدفاع، والتركيز ينزلق نحو مركز الصدر والترايسبس الذي يقفله. تقيّد صفحة المكتبة الحركة للمبتدئين بنفس الثلاثي المسجل لأي دفع — صدر وكتف وترايسبس — لكن الكفين المتقابلين يعيدان رسم الخريطة. ولمن تجادل أكتافهم مع عمل البار، هذه غالبًا الدفعة التي تنهي الجدال بسلام وتُبقي حجم التدريب حيًا دون حذف قطعة واحدة من قائمة الأسبوع.",
+      ar: "أدر الدمبلين حتى تتقابل الكفان فيتغير طبع بنش برس: يحفظ دفع القبضة المحايدة المرفقين يتعقبان قريبين من الجذع، والكتفين جالستين في أكثر مواقعهما قابلية للدفاع، والتركيز ينزلق نحو مركز الصدر والترايسبس الذي يقفله. تقيّد صفحة المكتبة الحركة للمبتدئين بنفس الثلاثي المسجل لأي دفع — صدر وكتف وترايسبس — لكن الكفين المتقابلين يعيدان رسم الخريطة. ولمن تجادل أكتافهم مع عمل البار، هذه غالبًا الدفعة التي تنهي الجدال بسلام وتُبقي حجم التدريب حيًا دون حذف قطعة واحدة من قائمة الأسبوع.",
     },
     sections: {
       en: {
-        muscles: "The pectoralis major presses with the library's usual shoulders-and-triceps partners, but the neutral grip redistributes the shares: palms facing each other tuck the elbows naturally, which keeps the shoulder joint centered and quietly hands more of the lockout to the triceps. The sternal fibers still own the press's midline — the hands press up and slightly together over the lower chest — while the elbow-friendly path lets lifters train that ownership without the flare that barbell benches sometimes demand.",
+        muscles: "The pectoralis major presses with the library's usual shoulders-and-triceps partners, but the neutral grip redistributes the shares: palms facing each other tuck the elbows naturally, which keeps the shoulder joint centered and hands more of the lockout to the triceps. The sternal fibers still own the press's midline — the hands press up and slightly together over the lower chest — while the elbow-friendly path lets lifters train that ownership without the flare that barbell benches sometimes demand.",
         mistakes: [
           { error: "Letting the elbows flare wide until the press becomes a standard-grip copy.", fix: "The palms face each other and the elbows stay near the ribs — the neutral grip's whole identity lives in that tucked path; guard it under load." },
           { error: "Pressing the dumbbells straight up and apart, losing the slight convergence.", fix: "The hands travel up and marginally toward each other over the chest's midline, the same arc every dumbbell press page teaches — only the palms have rotated." },
@@ -150,12 +150,12 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
     },
     faq: {
       en: [
-        { q: "Neutral grip vs regular dumbbell press — which builds more chest?", a: "The regular grip flares the elbows and widens the chest's stretch; the neutral grip tucks them and spares the shoulder. For raw chest emphasis the standard grip edges it; for training without shoulder complaints — or with them — the neutral version wins the week." },
+        { q: "Neutral grip vs regular dumbbell press: which builds more chest?", a: "The regular grip flares the elbows and widens the chest's stretch; the neutral grip tucks them and spares the shoulder. For raw chest emphasis the standard grip edges it; for training without shoulder complaints — or with them — the neutral version wins the week." },
         { q: "Can I use the neutral grip on a barbell?", a: "Only with a specialty multi-grip bar — a straight bar's fixed hands forbid the palms-facing position. With dumbbells the rotation is free, which is exactly why this page lives in the dumbbell family." },
         { q: "Why does my triceps feel this more than regular presses?", a: "Geometry: palms facing means elbows tucked, and tucked elbows put the triceps closer to the press's line of power. The chest still leads — the triceps simply gets a bigger invoice than it does on wide-grip days." },
       ],
       ar: [
-        { q: "القبضة المحايدة أم الدفع العادي بالدمبل — أيهما يبني صدرًا أكثر؟", a: "القبضة القياسية تفتح المرفقين وتوسّع مدّ الصدر؛ والمحايدة تضمّهما وتعفي الكتف. للتأكيد الصدري الخام تتقدم القياسية؛ وللتدريب بلا شكاوى كتفية — أو معها — تفوز المحايدة بالأسبوع." },
+        { q: "القبضة المحايدة أم الدفع العادي بالدمبل: أيهما يبني صدرًا أكثر؟", a: "القبضة القياسية تفتح المرفقين وتوسّع مدّ الصدر؛ والمحايدة تضمّهما وتعفي الكتف. للتأكيد الصدري الخام تتقدم القياسية؛ وللتدريب بلا شكاوى كتفية — أو معها — تفوز المحايدة بالأسبوع." },
         { q: "أستطيع استخدام القبضة المحايدة على البار؟", a: "فقط ببار خاص متعدد القبضات — فيدا البار المستقيم تمنعان وضع تقابل الكفين. وبالدمبلين يبقى الدوران حرًا متاحًا في كل لحظة من المجموعة، ولهذا السبب بالضبط تسكن هذه الصفحة عائلة الدمبل لا عائلة البار." },
         { q: "لماذا يشعر ترايسبسي بها أكثر من الدفعات العادية؟", a: "الهندسة: تقابل الكفين يعني مرفقين مضمومين، والمضمومان يضعان الترايسبس أقرب إلى خط قوة الدفعة. الصدر ما زال يقود — الترايسبس ببساطة يستلم فاتورة أكبر مما يستلمها في أيام القبضة الواسعة." },
       ],
@@ -177,7 +177,7 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
         muscles: "The library's order tells the story: chest leads, lats, shoulders and triceps assist. As the dumbbell arcs behind the head, the pectorals — especially their upper fibers — lengthen under load while the lats stretch in the same reach; the return is a pullover-flavored press, the chest pulling the arms back over the sternum with the lats hauling alongside. The bent elbows shorten the lever so the shoulder's small rotators can steward the arc, and the scapulae are free to ride the ribcage through the reach — the movement is as much a stretch position as it is a lift.",
         mistakes: [
           { error: "Dropping the hips toward the floor on the across-bench setup until the movement becomes a horrible bridge.", fix: "The hips stay in the line the page sets — the arc belongs to the shoulders, not to a gymnastics routine the spine never trained for." },
-          { error: "Straightening the arms as the weight descends, quietly switching exercises.", fix: "The bent elbow is the exercise's name and its mechanism — the angle set at the top holds for every degree of the arc." },
+          { error: "Straightening the arms as the weight descends, switching exercises.", fix: "The bent elbow is the exercise's name and its mechanism — the angle set at the top holds for every degree of the arc." },
           { error: "Lowering past the shoulder's comfortable reach to chase a deeper stretch.", fix: "The stretch ends where the shoulder says it ends — the arc's depth grows with training age, never with courage on a Tuesday." },
           { error: "Flaring the ribs and arching the low back to press the weight back up.", fix: "Exhale on the return, ribs knitted down; the trunk stays a platform, and the arms do the traveling." },
         ],
@@ -196,24 +196,24 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
         ],
         alternatives: "رف البول أوفر في هذه المكتبة يحتفظ بفروع العائلة. نسخ الذراع المستقيمة تُسلّم الحركة للظهرية تقريبًا بالكامل، وصفحتا البول أوفر بالكيبل تحفظان شدًّا دائمًا حيث يخف قوس الدمبل، وللوظيفة الصدرية الأولى التي تدرّبها هذه الصفحة تبقى دفعات وتفتيحات الصدر العلوي المائلة هي البضاعة الحديثة التي تُدار معها. وتحتفظ نسخة المرفق المثني بمقعدها لسبب واحد: لا شيء يمدّ ويحمل حدود الصدر والظهر معًا كما تفعل.",
         progression: "العمق أولًا والحمل ثانيًا: ينمو القوس بوصة في المرة كلما استحق الكتف المدّ، ولا يصعد الوزن إلا حين يصبح القوس الكامل المتحكم خبرًا قديمًا. وتدير الكتلة المتقدمة نزلات بطيئة بتوقف عدّتين عند المدّ السفلي، أو تقارن البول أوفر بدفع صدر علوي في تتابع يُجهز مسبقًا الألياف التي يستهدفها القوس. تكافئ الحركة العقود — والصبر هو البرمجة.",
-        programming: "جلستان إلى ثلاث من عشرة إلى خمسة عشر تكرارًا متأنية، عادة في أواخر جلسة صدر أو ظهر — وجنسها المزدوج يليق بجوازي السفر. شغّلت البرامج الكلاسيكية التمرين في أيام الأرجل كموسّع أضلاع بستقائلات تنفس خفيفة؛ والحديثة تضعه كقطعة مدّ ليوم الصدر أو افتتاحية ليوم الظهر. وفي مرحلة الكتلة يخدم نافذة المدّ تحت الحمل؛ وفي التنشيف يُبقي إطار القفص يعمل بينما تبقى الأحمال مهذبة.",
-        safety: "حزام الكتف هو ملف الحذر كله. يسافر القوس مدى كتف اليوم فقط — وضع القاع مدّ لا هدف، ووخز الانحشاء يعني تقليص القوس فورًا. والرقبة محايدة وفك مسترخٍ وعينان في السقف والرأس مسنود على البنش في إعداد الاستلقاء على طول البنش. وكل تاريخ عدم استقرار كتفي يأخذ الإحالة القائمة: الطبيب أولًا، ونسخ الكيبل ذات الذراع المستقيمة بديلًا أهدأ.",
+        programming: "جلستان إلى ثلاث من عشرة إلى خمسة عشر تكرارًا متأنية، عادة في أواخر جلسة صدر أو ظهر — وجنسها المزدوج يليق بجوازي السفر. شغّلت البرامج الكلاسيكية التمرين في أيام الأرجل كموسّع أضلاع بسكواتات تنفس خفيفة؛ والحديثة تضعه كقطعة مدّ ليوم الصدر أو افتتاحية ليوم الظهر. وفي مرحلة الكتلة يخدم نافذة المدّ تحت الحمل؛ وفي التنشيف يُبقي إطار القفص يعمل بينما تبقى الأحمال مهذبة.",
+        safety: "حزام الكتف هو ملف الحذر كله. يسافر القوس مدى كتف اليوم فقط — وضع القاع مدّ لا هدف، ووخز الانحشار يعني تقليص القوس فورًا. والرقبة محايدة وفك مسترخٍ وعينان في السقف والرأس مسنود على البنش في إعداد الاستلقاء على طول البنش. وكل تاريخ عدم استقرار كتفي يأخذ الإحالة القائمة: الطبيب أولًا، ونسخ الكيبل ذات الذراع المستقيمة بديلًا أهدأ.",
       },
     },
     faq: {
       en: [
         { q: "Pullover for chest or for lats?", a: "Both, and the grip decides the split: bent elbows — this page — keep the chest in the contract; straight arms hand the deal to the lats. The library records the same order on this row: chest first, back behind it." },
         { q: "Across the bench or along it?", a: "Across-bench drops the hips and lets the shoulders reach deeper — advanced and dramatic; along-bench supports the whole spine and suits most lifters. The arc is the same animal in both cages; pick the one your shoulders sleep well in." },
-        { q: "My shoulders click at the bottom — is that a stop sign?", a: "A painless click at the arc's end is common and usually just tendons announcing the stretch. Pain, pinching, or apprehension — the shoulder's fear of falling deeper — is the stop sign: shorten the arc and let a clinician hear it once." },
+        { q: "My shoulders click at the bottom. Is that a stop sign?", a: "A painless click at the arc's end is common and usually just tendons announcing the stretch. Pain, pinching, or apprehension — the shoulder's fear of falling deeper — is the stop sign: shorten the arc and let a clinician hear it once." },
       ],
       ar: [
         { q: "البول أوفر للصدر أم للظهر؟", a: "لكليهما، والقبضة تقرر التقسيم: المرفقان المثنيان — هذه الصفحة — يُبقيان الصدر داخل العقد؛ والذراعان المستقيمتان تسلمان الصفقة للظهرية. وتسجل المكتبة نفس الترتيب في هذا الصف: الصدر أولًا والظهر خلفه." },
         { q: "عبر البنش أم على طوله؟", a: "العرض عبر البنش يهبط بالوركين ويدع الكتفين يمدّان أعمق — متقدم ومسرحي؛ والطولي يسند العمود كله ويناسب أغلب الرفاع. القوس نفس الحيوان في القفصين؛ اختر الذي تنام فيه أكتافك جيدًا." },
-        { q: "أكتافي تطرقع في القاع — هل هذه إشارة توقف؟", a: "طقطقة بلا ألم عند نهاية القوس شائعة وغالبًا مجرد أوتار تعلن المدّ. أما الألم أو الوخز أو التوجس — خوف الكتف من السقوط أعمق — فهو إشارة التوقف: قصّر القوس ودع طبيبًا يسمعها مرة." },
+        { q: "أكتافي تطرقع في القاع. هل هذه إشارة توقف؟", a: "طقطقة بلا ألم عند نهاية القوس شائعة وغالبًا مجرد أوتار تعلن المدّ. أما الألم أو الوخز أو التوجس — خوف الكتف من السقوط أعمق — فهو إشارة التوقف: قصّر القوس ودع طبيبًا يسمعها مرة." },
       ],
     },
     links: [
-      { hrefEn: "/blog/4-day-split-hypertrophy-fat-loss", hrefAr: "/ar/blog/4-day-split-muscle-fat-loss-guide", labelEn: "4-day split — hypertrophy and fat loss", labelAr: "تقسيم أربعة أيام — تضخيم وخسارة دهون" },
+      { hrefEn: "/blog/4-day-split-hypertrophy-fat-loss", hrefAr: "/ar/blog/4-day-split-muscle-fat-loss-guide", labelEn: "4-day split: hypertrophy and fat loss", labelAr: "تقسيم أربعة أيام: تضخيم وخسارة دهون" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Push-pull-legs program", labelAr: "برنامج دفع وسحب وأرجل" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track the arc honestly", labelAr: "تتبع القوس بأمانة" },
     ],
@@ -229,7 +229,7 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
         muscles: "The chest works the long way around: the pectorals load as the arms travel the low arc past the hips, stretch as the circle widens at shoulder height, and finish contracting overhead where the upper fibers and the shoulders — the library's credited assistants — share the final territory. No pressing happens anywhere in the circle; the dumbbells never cross over the chest the way a flye closes. The deltoids steer the rim, the rotator cuff stewards the turns, and the chest pays the tolls along the entire route — small tolls, many times.",
         mistakes: [
           { error: "Loading dumbbells heavy enough to turn the circle into a struggle for survival.", fix: "The movement's weight class is 'light' with a capital L — the circle's size and speed are the loads that actually progress here." },
-          { error: "Bending the elbows to shrink the circle as fatigue builds.", fix: "The arms stay long for the full rim — a folding elbow quietly shortens the arc and steals the stretch the movement exists to provide." },
+          { error: "Bending the elbows to shrink the circle as fatigue builds.", fix: "The arms stay long for the full rim — a folding elbow shortens the arc and steals the stretch the movement exists to provide." },
           { error: "Rushing the circle until the dumbbells orbit on momentum.", fix: "The rim travels at one deliberate speed with a beat at the top and the bottom — around-the-worlds is a lap, not a spin cycle." },
           { error: "Arching the low back and heaving the hips to help the arms overhead.", fix: "The torso is the clock face and it stays flat against the bench; the arms go around it, never the other way with it." },
         ],
@@ -241,7 +241,7 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "يعمل الصدر من الطريق الطويل: تحمل الصدرية بينما تسافر الذراعان القوس المنخفض عند الوركين، وتمتد مع اتساع الدائرة عند ارتفاع الكتف، وتختم منقبضة فوق الرأس حيث تتقاسم الألياف العلوية والكتفان — المساعدان المسجلان — الإقليم الأخير. لا كبسة تحدث في أي مكان من الدائرة؛ فالدمبلان لا تعبران فوق الصدر كما تُغلق تفتيحة. الدالية تقود الحافة والكفة المدورة ترعى المنعطفات، والصدر يدفع الرسوم عبر المسار كله — رسوم صغيرة مرات كثيرة.",
         mistakes: [
-          { error: "تحميل دمبلات بثقل يحول الدائرة إلى صراع بقاء.", fix: "فئة وزن الحركة «خفيف» بحرف كبير — حجم الدائرة وسرعتها هما الحملان اللذان يتقدمان هنا فعلًا." },
+          { error: "تحميل دمبلات بثقل يحول الدائرة إلى صراع بقاء.", fix: "فئة وزن الحركة «خفيف» بكل معنى الكلمة — حجم الدائرة وسرعتها هما الحملان اللذان يتقدمان هنا فعلًا." },
           { error: "ثني المرفقين لتقليص الدائرة مع تراكم الإنهاك.", fix: "تبقى الذراعان طويلتين للحافة الكاملة — فالمرفق المنطوي يقصّر القوس خلسةً ويسرق المدّ الذي وُجدت الحركة لتقديمه." },
           { error: "استعجال الدائرة حتى تدور الدمبلات بالزخم.", fix: "تسافر الحافة بسرعة واحدة متعمدة بنبضة عند القمة والقاع — حول العالم لفة لا دورة غسيل." },
           { error: "تقويس أسفل الظهر ورفع الوركين لمعاونة الذراعين فوق الرأس.", fix: "الجذع هو وجه الساعة ويظل مسطحًا على البنش؛ الذراعان تدوران حوله، ولا العكس معه أبدًا." },
@@ -249,7 +249,7 @@ export const BATCH_14: Record<string, ExerciseEnrichment> = {
         alternatives: "قسم القوس والمد في هذه المكتبة يحتفظ بعدة متخصصين. صفحة البول أوفر بالمرفق المثني تسافر النصف العلوي من هذه الدائرة بحديد أثقل ومسار أقصر، وعائلة التفتيح تحمل النصف الأمامي، وصفحتا سحب الوجه والرفرفة الجانبية تدرّبان توجيه الكتفين الذي تقترضه الحركة. وتحتفظ حول العالم بمقعدها لوظيفة الحافة الكاملة — فلا شيء آخر في المكتبة يأخذ الكتف حول الساعة كلها تحت حمل صدري.",
         progression: "القرص هو الدائرة نفسها: سرعة الحافة أولًا (بطيئة مع توقفات عند الثانية عشرة والسادسة)، ثم قطرها (أقواس أوسع كلما استحقت الأكتاف المدّ)، ثم وزن الدمبل بأصغر زيادات يملكها الرف. ويديرها المتقدمون كخاتمة — لفتان بطيئتان إلى لا مكان بعد دفع اليوم — أو كتدريب إحماء يشحم خريطة الكتف كلها قبل وصول العمل الأثقل.",
         programming: "جلستان إلى ثلاث من ثماني إلى اثنتي عشرة لفة بطيئة، توضع عند حافتي الجلسة: إحماء كتف وصدر قبل الدفع، أو ضخّة اليوم الأخيرة حين تنتهي المركبات. لن تكون الطبق الرئيسي أبدًا — الأحمال أصغر من ذلك والأنا غير مدعوة — لكنها بوصفها مرونة تحت حمل تؤطر يوم الصدر أفضل من أي شيء تقريبًا. وفي التنشيف تُبقي الأكتاف تتحرك عبر خريطتها الكاملة في الأيام التي يُشطب فيها الدفع الثقيل من القائمة، فتصبح الحركة بديلًا ذكيًا يحفظ المدى ولا يستنزف التعافي الشحيح أصلًا.",
-        safety: "خريطة الكتف الكاملة هي بالضبط ما تقود الحركة عبرها — ولهذا يبقى الوزن صغيرًا والدوائر متعمدة. انزعاج فوق الرأس عند الثانية عشرة يقلّص الحافة لا التمرين: أوقف القوس عند أعلى المدى المريح ودعه ينمو. ويظل أسفل الظهر مثبتًا على البنش والأضلاع مسحوبة طوال الوقت، وكل تاريخ انحشاء كتفي يأخذ الإحالة القائمة قبل اللفة الأولى.",
+        safety: "خريطة الكتف الكاملة هي بالضبط ما تقود الحركة عبرها — ولهذا يبقى الوزن صغيرًا والدوائر متعمدة. انزعاج فوق الرأس عند الثانية عشرة يقلّص الحافة لا التمرين: أوقف القوس عند أعلى المدى المريح ودعه ينمو. ويظل أسفل الظهر مثبتًا على البنش والأضلاع مسحوبة طوال الوقت، وكل تاريخ انحشار كتفي يأخذ الإحالة القائمة قبل اللفة الأولى.",
       },
     },
     faq: {

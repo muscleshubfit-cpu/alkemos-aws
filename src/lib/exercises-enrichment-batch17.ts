@@ -54,7 +54,7 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
     faq: {
       en: [
         { q: "How far from the wall should I stand?", a: "The row's own answer: a couple of feet to start, then adjust — standing further away makes the stretch harder and standing closer makes it easier. The right distance is the one where both heels stay on the floor for the whole hold." },
-        { q: "Elbows against the wall versus hands — what changes?", a: "The forearms carry the weight here, which lowers the shoulders and lets the lean deepen without straining the wrists; the hands-on-wall version keeps you more upright and works one leg at a time. Both lengthen the calf; pick by comfort and by how much lean you want." },
+        { q: "Elbows against the wall versus hands: what changes?", a: "The forearms carry the weight here, which lowers the shoulders and lets the lean deepen without straining the wrists; the hands-on-wall version keeps you more upright and works one leg at a time. Both lengthen the calf; pick by comfort and by how much lean you want." },
         { q: "Should my knees be straight or bent in this one?", a: "Kept long is this page's version — the lean reaches the surface head of the calf. The bent-knee version is a different stretch with its own page, and the two pair well: one after the other covers both heads." },
         { q: "How long and how often should I hold it?", a: "The row prescribes ten to twenty seconds per hold; one to three holds, daily or after leg work, is a common routine. Consistency beats intensity here — a modest daily lean outperforms a weekly battle with the wall." },
       ],
@@ -66,9 +66,9 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/calf-stretch-hands-against-wall", hrefAr: "/ar/exercises/calf-stretch-hands-against-wall", labelEn: "Calf stretch hands against wall — the staggered sibling", labelAr: "إطالة السمانة باليدين على الحائط — الشقيقة المتدرجة" },
-      { hrefEn: "/exercises/standing-soleus-and-achilles-stretch", hrefAr: "/ar/exercises/standing-soleus-and-achilles-stretch", labelEn: "Standing soleus and Achilles stretch — the bent-knee pair", labelAr: "إطالة النعلية ووتر أخيل واقفًا — قرينة الركبة المثنية" },
-      { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "Warm up before lifting — the five-minute routine", labelAr: "الإحماء قبل التمرين — الدليل الكامل" },
+      { hrefEn: "/exercises/calf-stretch-hands-against-wall", hrefAr: "/ar/exercises/calf-stretch-hands-against-wall", labelEn: "Calf stretch hands against wall: the staggered sibling", labelAr: "إطالة السمانة باليدين على الحائط: الشقيقة المتدرجة" },
+      { hrefEn: "/exercises/standing-soleus-and-achilles-stretch", hrefAr: "/ar/exercises/standing-soleus-and-achilles-stretch", labelEn: "Standing soleus and Achilles stretch: the bent-knee pair", labelAr: "إطالة النعلية ووتر أخيل واقفًا: قرينة الركبة المثنية" },
+      { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "Warm up before lifting: the five-minute routine", labelAr: "الإحماء قبل التمرين: الدليل الكامل" },
     ],
   },
 
@@ -110,18 +110,18 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
         { q: "What is the difference between this and the wall calf stretch?", a: "The knee. The wall version keeps the leg long and reaches the surface head; this one bends both knees with the heel down, so the pull moves to the soleus and the tendon below it. Doing both covers the whole calf." },
         { q: "Why does my back heel keep lifting?", a: "Usually the stance is too long or the bend too deep for the tendon's current range — the heel is the honest gauge. Shorten the step between the feet and bend less; range returns with practice, not with force." },
         { q: "How long should I hold it?", a: "The row leaves the count to you. A common start is ten to twenty seconds per side, working toward thirty as the ease improves; two or three rounds per side after training is plenty." },
-        { q: "Is this the same as a squat stretch?", a: "No — a squat spreads the load across both legs and the hips; this keeps one heel pinned and bends into it so the calf's deeper head and the Achilles take the stretch on their own." },
+        { q: "Is this the same as a squat stretch?", a: "No. A squat spreads the load across both legs and the hips; this keeps one heel pinned and bends into it so the calf's deeper head and the Achilles take the stretch on their own." },
       ],
       ar: [
         { q: "ما الفرق بين هذه الإطالة وإطالة الجدار؟", a: "الركبة. نسخة الجدار تُبقي الساق ممدودة فتصل إلى الرأس السطحي؛ وهذه تثني الركبتين والعقب على الأرض، فينتقل الشد إلى النعلية والوتر تحتها. وأداء الاثنتين يغطي السمانة كلها." },
         { q: "لماذا يرتفع عقبي الخلفي؟", a: "غالبًا الوقفة أطول من اللازم أو الثنية أعمق من مدى الوتر الحالي — فالعقب هو الميزان الأمين. قصّر المسافة بين القدمين واثنِ أقل؛ فالمدى يعود بالممارسة لا بالقوة." },
         { q: "كم أثبت في هذه الوضعية؟", a: "تترك الصفحة العدّ لك. البداية الشائعة عشر إلى عشرين ثانية لكل جانب، وتُبنى نحو الثلاثين مع تحسن الراحة؛ وجولتان أو ثلاث لكل جانب بعد التمرين كافية." },
-        { q: "هل هي نفسها إطالة القرفصاء؟", a: "لا — فالقرفصاء توزع الحمل على الساقين والوركين؛ وهذه تثبت عقبًا واحدًا وتثني عليه لتأخذ النعلية ووتر أخيل الإطالة وحدهما." },
+        { q: "هل هي نفسها إطالة القرفصاء؟", a: "لا، فالقرفصاء توزع الحمل على الساقين والوركين؛ وهذه تثبت عقبًا واحدًا وتثني عليه لتأخذ النعلية ووتر أخيل الإطالة وحدهما." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/calf-stretch-elbows-against-wall", hrefAr: "/ar/exercises/calf-stretch-elbows-against-wall", labelEn: "Calf stretch elbows against wall — the straight-knee pair", labelAr: "إطالة السمانة بالمرفقين على الحائط — قرينة الركبة المستقيمة" },
-      { hrefEn: "/exercises/seated-calf-stretch", hrefAr: "/ar/exercises/seated-calf-stretch", labelEn: "Seated calf stretch — the floor version", labelAr: "إطالة السمانة جالسًا — نسخة الأرض" },
+      { hrefEn: "/exercises/calf-stretch-elbows-against-wall", hrefAr: "/ar/exercises/calf-stretch-elbows-against-wall", labelEn: "Calf stretch elbows against wall: the straight-knee pair", labelAr: "إطالة السمانة بالمرفقين على الحائط: قرينة الركبة المستقيمة" },
+      { hrefEn: "/exercises/seated-calf-stretch", hrefAr: "/ar/exercises/seated-calf-stretch", labelEn: "Seated calf stretch: the floor version", labelAr: "إطالة السمانة جالسًا: نسخة الأرض" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log your holds in the free tracker", labelAr: "سجّل تثبيتاتك في المتتبع المجاني" },
     ],
   },
@@ -155,7 +155,7 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
         ],
         alternatives: "الحركة المقابلة كالمرآة هي إطالة الظنبوبية الخلفية التي تقلب القدم للخارج وتصل إلى الساق الداخلية؛ وأداء الاثنتين متتاليتين يحفظ توازن جانبي الساق السفلية. وفوم رولر للشظوية يدلك العضلات نفسها من الخارج عندما لا يكون الحزام في المتناول. ودوائر الكاحلين — صفحة أخرى في هذه المكتبة — تجتاح المفصل في مداه كله كإحماء أخف قبل هذا التثبيت. والإطالتان بالحزام معًا تستغرقان أقل من دقيقتين ولا تحتاجان غير شريط ومقعد.",
         progression: "التدرج هنا أدق منه مع العضلات الكبيرة: فالحزام يتيح ضبط الشد سنتيمترًا سنتيمترًا، والدرجة الأولى تثبيت أطول بالزاوية نفسها، والثانية انعكاس أعمق قليلًا، والثالثة تثبيتان لكل قدم. ثم يضيف كثير من المدربين مرحلة نشطة قصيرة — اضغط الحافة الخارجية للقدم ضد الحزام بضع ثوانٍ، واسترخِ، ثم خذ الإطالة من جديد — كنمط عقد ثم استرخاء معتاد؛ والصفحة لا تشترطه، والتثبيت البسيط يكفي أغلب الناس.",
-        programming: "تثبيتان أو ثلاثة من عشر إلى عشرين ثانية لكل قدم، معظم أيام الأسبوع أو في نهاية جلسة أرجل، جرعة شائعة. ولأن الوضعية جالسة، فإنها تتسع في التهدئة أو في يوم الراحة أكثر من الإحماء قبل الرفع؛ وإن استُعملت قبل التمرين، فتثبيت لطيف واحد لكل جانب بعد تسخين الكاحلين يكفي. أبقِ التنفس بطيئًا والشد ثابتًا، وامنح القدم الثانية العدّ نفسه الذي أخذته الأولى — فالساقان الخارجيتان نادرًا ما تتساويان.",
+        programming: "تثبيتان أو ثلاثة من عشر إلى عشرين ثانية لكل قدم، معظم أيام الأسبوع أو في نهاية جلسة أرجل، جرعة شائعة. ولأن الوضعية جالسة، فإنها تجد مكانها في التهدئة أو في يوم الراحة أكثر من الإحماء قبل الرفع؛ وإن استُعملت قبل التمرين، فتثبيت لطيف واحد لكل جانب بعد تسخين الكاحلين يكفي. أبقِ التنفس بطيئًا والشد ثابتًا، وامنح القدم الثانية العدّ نفسه الذي أخذته الأولى — فالساقان الخارجيتان نادرًا ما تتساويان.",
         safety: "الكاحل الخارجي هو نقطة المراقبة: فأوتار الشظوية تلتف خلف عظم الكاحل الخارجي، والشد الشديد أو المفاجئ قد يزعجها عند منعطفها. أبقِ القوة خفيفة، وإن شعرت بنقرة أو وخز حاد خلف الكاحل الخارجي لا بشد عريض في الساق، فأفلت وقلّل الانعكاس. ومن أصيب حديثًا بالتواء في الكاحل فليترك الأربطة الخارجية تهدأ قبل أن يسحب القدم للداخل.",
       },
     },
@@ -174,9 +174,9 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/posterior-tibialis-stretch", hrefAr: "/ar/exercises/posterior-tibialis-stretch", labelEn: "Posterior tibialis stretch — the inner-shin mirror", labelAr: "إطالة الظنبوبية الخلفية — مرآة الساق الداخلية" },
-      { hrefEn: "/exercises/peroneals-smr", hrefAr: "/ar/exercises/peroneals-smr", labelEn: "Peroneals foam rolling — the outer-lane release", labelAr: "فوم رولر للشظوية — تحرير الحافة الخارجية" },
-      { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-exercises-athletes-injury-prevention", labelEn: "Warm up before lifting — the five-minute routine", labelAr: "تمارين الإطالة الديناميكية للمتدربين — الدليل الكامل" },
+      { hrefEn: "/exercises/posterior-tibialis-stretch", hrefAr: "/ar/exercises/posterior-tibialis-stretch", labelEn: "Posterior tibialis stretch: the inner-shin mirror", labelAr: "إطالة الظنبوبية الخلفية: مرآة الساق الداخلية" },
+      { hrefEn: "/exercises/peroneals-smr", hrefAr: "/ar/exercises/peroneals-smr", labelEn: "Peroneals foam rolling: the outer-lane release", labelAr: "فوم رولر للشظوية: تحرير الحافة الخارجية" },
+      { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-exercises-athletes-injury-prevention", labelEn: "Warm up before lifting: the five-minute routine", labelAr: "تمارين الإطالة الديناميكية للمتدربين: الدليل الكامل" },
     ],
   },
 
@@ -228,8 +228,8 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/peroneals-stretch", hrefAr: "/ar/exercises/peroneals-stretch", labelEn: "Peroneals stretch — the outer-shin mirror", labelAr: "إطالة الشظوية — مرآة الساق الخارجية" },
-      { hrefEn: "/exercises/anterior-tibialis-smr", hrefAr: "/ar/exercises/anterior-tibialis-smr", labelEn: "Anterior tibialis foam rolling — the front of the shin", labelAr: "فوم رولر للظنبوبية الأمامية — مقدمة الساق" },
+      { hrefEn: "/exercises/peroneals-stretch", hrefAr: "/ar/exercises/peroneals-stretch", labelEn: "Peroneals stretch: the outer-shin mirror", labelAr: "إطالة الشظوية: مرآة الساق الخارجية" },
+      { hrefEn: "/exercises/anterior-tibialis-smr", hrefAr: "/ar/exercises/anterior-tibialis-smr", labelEn: "Anterior tibialis foam rolling: the front of the shin", labelAr: "فوم رولر للظنبوبية الأمامية: مقدمة الساق" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner full-body program", labelAr: "برنامج الجسم الكامل المنزلي للمبتدئين" },
     ],
   },
@@ -254,7 +254,7 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
         safety: "The lower back and the inner thighs are the two places a straddle can go wrong. Fold from the hips with a long spine and stop at the first sign of the back rounding; a pull felt along the inner thigh bone rather than in the muscle means the V is too wide for today. Stand up slowly afterwards — the legs have been still and low for a while, and a quick rise can make the room swim.",
       },
       ar: {
-        muscles: "تأخذ العضلات الخلفية للفخذ الإطالة كلتاهما معًا، واحدة على كل ساق، وكل منهما تُشد من عظام الجلوس تحت الحوض إلى مؤخرة الركبة — وعظام الجلوس هي المرساة التي يحميها البدء المنتصب في الصفحة. أما المقربات، عضلات الفخذ الداخلية، فتكسب مكانها الثاني من الحرف نفسه: فكلما اتسعت الزاوية ازداد ما تطلعه العضلات الداخلية مع انحناء الجذع. ووُضعت السمانة لأن التوأمية تعبر مؤخرة الركبة، فالساق الممدودة والأصابع للأعلى تطيلها مع الخلفية فوقها. لا شيء محمّل هنا؛ ومهمة الأرض أن تستقبل اليدين لا أن تدفعهما.",
+        muscles: "تأخذ العضلات الخلفية للفخذ الإطالة كلتاهما معًا، واحدة على كل ساق، وكل منهما تُشد من عظام الجلوس تحت الحوض إلى مؤخرة الركبة — وعظام الجلوس هي المرساة التي يحميها البدء المنتصب في الصفحة. أما المقربات، عضلات الفخذ الداخلية، فتكسب مكانها الثاني من الحرف نفسه: فكلما اتسعت الزاوية ازداد تمدد العضلات الداخلية مع انحناء الجذع. ووُضعت السمانة لأن التوأمية تعبر مؤخرة الركبة، فالساق الممدودة والأصابع للأعلى تطيلها مع الخلفية فوقها. لا شيء محمّل هنا؛ ومهمة الأرض أن تستقبل اليدين لا أن تدفعهما.",
         mistakes: [
           { error: "تقوّس أسفل الظهر للوصول إلى الأرض.", fix: "انحنِ من الوركين والصدر يقود — فالوضع المنتصب الذي تبدأ به الصفحة هو ما تحفظه وأنت تنحني؛ والظهر المقوّس قد يلمس الأرض أسرع، لكنه يخرج الإطالة من الخلفية ويلقيها في الظهر." },
           { error: "ثني الركبتين لتسافر اليدان أبعد.", fix: "أبقِ الساقين ممدودتين؛ فإن نهضت الركبتان فقد تجاوزت مدى الخلفية الحالي — ارجع حتى تستقرا، ثم اثبت هناك. والركبتان المثنيتان تصلان إلى الأرض دون أن تطيلا شيئًا." },
@@ -282,9 +282,9 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/standing-toe-touches", hrefAr: "/ar/exercises/standing-toe-touches", labelEn: "Standing toe touches — the narrow hinge", labelAr: "لمس أطراف القدم واقفًا — الانحناء الضيق" },
-      { hrefEn: "/exercises/seated-floor-hamstring-stretch", hrefAr: "/ar/exercises/seated-floor-hamstring-stretch", labelEn: "Seated floor hamstring stretch — one leg at a time", labelAr: "إطالة الخلفية جالسًا على الأرض — ساق واحدة كل مرة" },
-      { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "Warm up before lifting — the five-minute routine", labelAr: "الإحماء قبل التمرين — الدليل الكامل" },
+      { hrefEn: "/exercises/standing-toe-touches", hrefAr: "/ar/exercises/standing-toe-touches", labelEn: "Standing toe touches: the narrow hinge", labelAr: "لمس أطراف القدم واقفًا: الانحناء الضيق" },
+      { hrefEn: "/exercises/seated-floor-hamstring-stretch", hrefAr: "/ar/exercises/seated-floor-hamstring-stretch", labelEn: "Seated floor hamstring stretch: one leg at a time", labelAr: "إطالة الخلفية جالسًا على الأرض: ساق واحدة كل مرة" },
+      { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "Warm up before lifting: the five-minute routine", labelAr: "الإحماء قبل التمرين: الدليل الكامل" },
     ],
   },
 
@@ -323,21 +323,21 @@ export const BATCH_17: Record<string, ExerciseEnrichment> = {
     },
     faq: {
       en: [
-        { q: "I cannot touch my toes — is that a problem?", a: "No. The row's instruction is to bend at the waist and hang, not to touch the toes; where the hands end up is a measurement, not a pass mark. Hang where the hamstrings pull, and the reach grows on its own." },
+        { q: "I cannot touch my toes. Is that a problem?", a: "No. The row's instruction is to bend at the waist and hang, not to touch the toes; where the hands end up is a measurement, not a pass mark. Hang where the hamstrings pull, and the reach grows on its own." },
         { q: "Is it bad for my back to hang like this?", a: "For a healthy back, a relaxed hang with the knees straight is a normal stretch, and the library lists only hamstrings and calves. If bending forward aggravates your lower back, swap to the lying version, which keeps the spine on the floor." },
         { q: "Should I do this before or after exercise?", a: "After, as a rule. A long passive hold is the kind of stretch most coaches keep for the cool-down; before training, use moving leg swings or a short, lighter fold that does not sit at the end of the range." },
         { q: "Why do my calves stretch when I fold forward?", a: "One head of the calf attaches above the knee at the back, alongside the hamstring, so whenever the leg is straight and the torso folds, both are lengthened — which is why the library lists the calves as the secondary muscle." },
       ],
       ar: [
-        { q: "لا أستطيع لمس أطراف قدمي — هل هذه مشكلة؟", a: "لا. تعليمة الصفحة هي الانحناء من الخصر والتدلي، لا لمس الأطراف؛ وموضع اليدين قياس لا علامة نجاح. تدلَّ حيث تشد الخلفية، وينمو الوصول وحده." },
+        { q: "لا أستطيع لمس أطراف قدمي. هل هذه مشكلة؟", a: "لا. تعليمة الصفحة هي الانحناء من الخصر والتدلي، لا لمس الأطراف؛ وموضع اليدين قياس لا علامة نجاح. تدلَّ حيث تشد الخلفية، وينمو الوصول وحده." },
         { q: "هل التدلي هكذا مؤذٍ لظهري؟", a: "للظهر السليم، التدلي المسترخي بالركبتين المستقيمتين إطالة عادية، والمكتبة لا تذكر سوى الخلفية والسمانة. وإن كان الانحناء أمامًا يزيد ألم أسفل ظهرك فانتقل إلى النسخة المستلقية التي تبقي العمود الفقري على الأرض." },
         { q: "هل أؤديها قبل التمرين أم بعده؟", a: "بعده قاعدةً. فالتثبيت السلبي الطويل هو نوع الإطالة الذي يتركه أغلب المدربين للتهدئة؛ وقبل التمرين استعمل أرجحة الساقين أو انحناءً خفيفًا قصيرًا لا يجلس في نهاية المدى." },
         { q: "لماذا تمتد سمانتي حين أنحني أمامًا؟", a: "لأن عضلة السمانة السطحية تعبر مؤخرة الركبة مع الخلفية، فكلما استقامت الساق وانحنى الجذع طالت كلتاهما — ولهذا تذكر المكتبة السمانة عضلة مساعدة." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/the-straddle", hrefAr: "/ar/exercises/the-straddle", labelEn: "The straddle — the wide hinge", labelAr: "وضع الفرجلة — الانحناء الواسع" },
-      { hrefEn: "/exercises/hamstring-stretch", hrefAr: "/ar/exercises/hamstring-stretch", labelEn: "Hamstring stretch — the lying version", labelAr: "إطالة الخلفية — النسخة المستلقية" },
+      { hrefEn: "/exercises/the-straddle", hrefAr: "/ar/exercises/the-straddle", labelEn: "The straddle: the wide hinge", labelAr: "وضع الفرجلة: الانحناء الواسع" },
+      { hrefEn: "/exercises/hamstring-stretch", hrefAr: "/ar/exercises/hamstring-stretch", labelEn: "Hamstring stretch: the lying version", labelAr: "إطالة الخلفية: النسخة المستلقية" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Time your holds in the free tracker", labelAr: "احسب زمن تثبيتاتك في المتتبع المجاني" },
     ],
   },

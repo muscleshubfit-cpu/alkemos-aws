@@ -24,7 +24,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
           { error: "Setting up with the bar's path drifting toward the neck, flat-bench style.", fix: "The descent aims for the lower chest, below the nipple line where the angle points — the bench's geometry, not habit, draws the line." },
           { error: "Flaring the elbows to ninety degrees from the torso.", fix: "Tuck to a moderate angle — roughly forty-five degrees — so the shoulders sit in the protected pocket the decline is famous for." },
           { error: "Bouncing the bar off the sternum to buy momentum.", fix: "Touch light, press controlled; the decline's short stroke removes every excuse the bounce ever had." },
-          { error: "Feet unhooked or pushing the body up the bench with each rep.", fix: "The hooks hold the set's anchor; if the legs are driving the torso, the press has quietly become a leg exercise wearing a bar." },
+          { error: "Feet unhooked or pushing the body up the bench with each rep.", fix: "The hooks hold the set's anchor; if the legs are driving the torso, the press has become a leg exercise wearing a bar." },
         ],
         alternatives: "The decline family stocks every aisle. The dumbbell version on its own page lets each arm find its own groove and deepens the stretch; the decline push-up delivers the same lower-chest angle with feet on a box and no barbell in sight; the flat bench press remains the family's volume base; and the dip's chest-leaning page owns the deepest overload this territory gets. Most programs run decline as one slot inside a chest day, not as the day itself.",
         progression: "The angle already gifts leverage, so progression here is refreshingly plain: add small increments while the bar path and the elbow tuck hold their shape, week after week. When the bar stalls, swap one weekly session's barbell for dumbbells to rebuild the bottom stretch, or rotate to the decline push-up for a high-rep pump block. Advanced lifters treat the decline as an accessory to dips and flat pressing — its job is the lower shelf, not the whole house.",
@@ -58,7 +58,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home — the full guide", labelAr: "تدريب الصدر في المنزل — الدليل الكامل" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-home-workout-guide", labelEn: "Chest training at home: the full guide", labelAr: "تدريب الصدر في المنزل: الدليل الكامل" },
       { hrefEn: "/programs/gym-strength-5x5", hrefAr: "/ar/programs/gym-strength-5x5", labelEn: "Gym strength 5x5 program", labelAr: "برنامج القوة 5×5 بالصالة" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log every pressing set", labelAr: "سجّل كل مجموعة دفع" },
     ],
@@ -92,7 +92,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
           { error: "رفس الدمبلين إلى الوضع بالساقين وفقدان الإعداد.", fix: "ضع الوزنين على الفخذين وتدحرج للخلف وهما قريبان من الصدر ثم علّق القدمين — البنش المائل يعاقب الدخول المهمل أقسى من المستوي." },
         ],
         alternatives: "ممر المائل مخزن بالكامل في هذه المكتبة. نسخة البار تحمل أثقل الأوزان على قضبان؛ وضغط المائل للأسفل ينسخ الزاوية بصفر عتاد؛ وبنش الدمبل المستوي يدرّب وسط الصدر بنفس الاستقلال؛ وصفحة تفتيح الدمبل المائل تأخذ نفس البنش وتستبدل الدفع بقوس. والدوران بين اثنتين منها عبر كتلة تدريب كاملة يغطي الصدر السفلي تغطية أكمل من الولاء الأعمى لواحدة، ويمنح المفاصل تنويعًا يحفظها من برودة الرتابة.",
-        progression: "ينمو الحمل بدرجات رف الدمبل، وهذا يجعل الصبر هو البرمجة. استحق الزوج التالي حين يصل أعلى نطاق التكرارات وتوقف القاع سليمًا؛ وبين القفزات تقدم بالإيقاع — نزلات بثلاث عدّات وعصرات لعدة عند القمة. والكتلة المتقدمة تقارن هذا الدفع بمائل البار في أسابيع متناوبة، فتحمل كل نسخة ما تفوته الأخرى: البار يبني العلوق والدمبل يبني المدى. ومن ينفد من درجات الرف يطيل التوقفات في القاع بدل الاستعجال.",
+        progression: "ينمو الحمل بدرجات رف الدمبل، وهذا يجعل الصبر هو البرمجة. استحق الزوج التالي حين يصل أعلى نطاق التكرارات وتوقف القاع سليمًا؛ وبين القفزات تقدم بالإيقاع — نزلات بثلاث عدّات وعصرات لعدة عند القمة. والكتلة المتقدمة تقارن هذا الدفع بمائل البار في أسابيع متناوبة، فتحمل كل نسخة ما تفوته الأخرى: البار يبني الحمل والدمبل يبني المدى. ومن ينفد من درجات الرف يطيل التوقفات في القاع بدل الاستعجال.",
         programming: "ثلاث إلى أربع مجموعات من ثمانية إلى اثني عشر تكرارًا، حركة ثانية أو ثالثة في جلسة صدر بعد دفع اليوم الرئيسي. متطلبات الدمبل للسيطرة تجعلها جسرًا طبيعيًا بين عمل البار الثقيل وتفتيحات العزل التي تختم اليوم. وفي كتلة القوة تحفظ التكرارات أدنى والأحمال أثقل؛ وفي جولة التضخيم تحمل وسط الجلسة بمدود أكمل ونزلات أبطأ.",
         safety: "الدخول والخروج هما منطقتا الخطر في أي عمل دمبل مائل — يصعد الوزنان على الفخذين ويتدحرج الجسم للخلف بسيطرة، ومغادرة البنش تعكس الطقس عمدًا لا بليّ فوق حمل. وجيب الكتف من صفحة البار يسري هنا أيضًا: ضم مرفق معتدل ونزول نحو الأضلاع السفلى. والكتفان اللتان تشتكيان عند القاع جدًا تستطيعان تقصير المدى بوصة دون فقدان فائدة الزاوية.",
       },
@@ -106,7 +106,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
       ar: [
         { q: "الدمبل أم البار على المائل؟", a: "البار للحمل والدمبل للمدى — قضبان البار الثابت تحمل وزنًا أكبر؛ والدمبلان المستقلان يمتان أعمق ويكشفان جانبًا ضعيفًا. شغّل الاثنين عبر الأسبوع فيجيب السجل نفسه عن السؤال." },
         { q: "لماذا يتصادم الدمبلان في القمة؟", a: "لأن الدفع يتحول إلى مسابقة عصر. تصعد اليدان وتتقاربان قليلًا — تلامس خفيف في الأقصى — والصدر هو من يختم التكرار لا المفاصل." },
-        { q: "كيف أرفع الدمبلين على بنش مائل بأمان؟", a: "الفخذان أولًا، وتدحرج للخرب بالوزنين قريبين من الصدر، وتعليق القدمين أخيرًا — والطقس نفسه معكوسًا للمغادرة. إن كان الزوجين أثقل من أن يُجهزا فالزوجان أثقل من المجموعة." },
+        { q: "كيف أرفع الدمبلين على بنش مائل بأمان؟", a: "الفخذان أولًا، وتدحرج للخلف بالوزنين قريبين من الصدر، وتعليق القدمين أخيرًا — والطقس نفسه معكوسًا للمغادرة. إن كان الزوجان أثقل من أن يُجهزا فالزوجان أثقل من المجموعة." },
       ],
     },
     links: [
@@ -125,9 +125,9 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
       en: {
         muscles: "The sternal head of the pectoralis major owns the arc — the library lists it with no secondary movers, which is the point of a flye. With the elbows holding a soft, fixed bend, the chest's fibers stretch as the arms open along the decline's plane and shorten as they close above the lower chest; the shoulders and triceps that taxed the press family are bystanders here, working only to hold the elbow's curve steady. That single-joint honesty is why the weights are small and the reps burn early.",
         mistakes: [
-          { error: "Bending the elbows more as the weights drop, turning the arc into a sloppy press.", fix: "The elbow angle is set at the top and carried unchanged through the whole circle — the moment it folds, the flye has quietly resigned." },
+          { error: "Bending the elbows more as the weights drop, turning the arc into a sloppy press.", fix: "The elbow angle is set at the top and carried unchanged through the whole circle — the moment it folds, the flye has resigned." },
           { error: "Lowering until the shoulders scream at the extreme stretch.", fix: "Stop the descent at the chest's natural end of range — a deep stretch with control, not a depth record; the decline already adds stretch the flat bench never had." },
-          { error: "Clanging the dumbbells together at the top and resting there.", fix: "Finish with the hands nearly touching and the chest squeezed — no contact, no vacation; the rep's top is a contraction, not a rest stop." },
+          { error: "Clanging the dumbbells together at the top and resting there.", fix: "Finish with the hands nearly touching and the chest squeezed; the rep's top is a contraction, not a rest stop." },
           { error: "Pressing the elbows down toward the hips on the close.", fix: "The arc closes over the lower chest on the bench's line, palms facing each other throughout — swooping toward the hips turns a chest flye into a pullover impersonation." },
         ],
         alternatives: "The flye counter in this library has every flavor. The flat dumbbell flye page runs the same arc on a level bench; the cable crossover page keeps tension at the very top where dumbbells go light; the pec-deck's butterfly page holds the arc on rails for lifters whose shoulders prefer machinery; and the decline press remains the compound partner every flye program pairs it with. The choice between them is about where tension is wanted most, not which is 'best'.",
@@ -140,7 +140,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
         mistakes: [
           { error: "زيادة ثني المرفقين مع هبوط الوزنين فيتحول القوس إلى دفع مهمل.", fix: "زاوية المرفق تضبط في القمة وتُحمل دون تغيير عبر الدائرة كلها — لحظة تنطوي تكون التفتيحة قد استقالت خلسة." },
           { error: "النزول حتى تصرخ الكتفان عند المدّ الأقصى.", fix: "أوقف النزول عند النهاية الطبيعية لمدى الصدر — مدّ عميق بسيطرة لا رقم قياسي في العمق؛ فالمائل يضيف أصلًا مدًّا لم تعرفه الأرضية." },
-          { error: "تصادم الدمبلين في القمة والاستراحة هناك.", fix: "اختم واليدان تلامسان تقريبًا والصدر معصور — بلا تلامس وبلا عطلة؛ قمة التكرار انقباض لا محطة راحة." },
+          { error: "تصادم الدمبلين في القمة والاستراحة هناك.", fix: "اختم واليدان تلامسان تقريبًا والصدر معصور، من دون أن يصطك الدمبلان ببعضهما ومن دون توقف عند القمة؛ فقمة التكرار انقباض لا محطة راحة." },
           { error: "دفع المرفقين نحو الوركين عند الإغلاق.", fix: "يُغلق القوس فوق الصدر السفلي على خط البنش والكفان متقابلان طوال الوقت — الانقضاض نحو الوركين يحول تفتيح الصدر إلى انتحال بول أوفر." },
         ],
         alternatives: "كاونتر التفتيح في هذه المكتبة يضم كل النكهات. صفحة تفتيح الدمبل المستوي تدير نفس القوس على بنش أفقي، وصفحة التقاطع بالكيبل تحفظ الشد حتى القمة حيث تخف الدمبلات، وصفحة الفراشة (جهاز) تُبقي القوس على قضبان لمن تفضل أكتافهم الآلات، ويبقى دفع المائل الشريك المركب الذي تقترن به كل برنامج تفتيح. والاختيار بينها عن موضع الشد المطلوب لا عن أيها «أفضل».",
@@ -153,12 +153,12 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "Can I press the weight up if the flye gets hard?", a: "You can, and the moment you do the set has changed exercises. The elbow angle is the flye's identity — when it folds, finish the set with honest failure on the arc or rack the weights and move on." },
         { q: "Why flyes at all if presses exist?", a: "Different job. Presses load the chest with the shoulders and triceps sharing; flyes load the chest almost alone, through a longer stretch and a squeeze no bar offers. Programs use both because the two jobs are not substitutes." },
-        { q: "Decline flyes hurt my shoulders — what now?", a: "Shrink the arc first: less depth at the bottom, same angle, same squeeze. If the ache persists, rotate to the butterfly machine page where the rails hold the arc, or the cable crossover where tension stays high without dumbbells' bottom-heavy load." },
+        { q: "Decline flyes hurt my shoulders. What now?", a: "Shrink the arc first: less depth at the bottom, same angle, same squeeze. If the ache persists, rotate to the butterfly machine page where the rails hold the arc, or the cable crossover where tension stays high without dumbbells' bottom-heavy load." },
       ],
       ar: [
         { q: "أأستطيع دفع الوزن صاعدًا إذا صعبت التفتيحة؟", a: "تستطيع، وفي اللحظة نفسها تكون المجموعة قد بدّلت التمرين. زاوية المرفق هي هوية التفتيح — حين تنطوي فاختم المجموعة بفشل أمين على القوس أو أنزل الوزنين وامضِ." },
         { q: "لماذا التفتيحات أصلًا والدفوعات موجودة؟", a: "وظيفة مختلفة. الدفع يحمل الصدر والكتفان والترايسبس تتقاسم؛ والتفتيح يحمله وحده تقريبًا، عبر مدّ أطول وعصرة لا يمنحها أي بار. تستخدم البرامج الاثنين لأن الوظيفتين ليستا بديلين." },
-        { q: "تفتيحات المائل تؤلم كتفي — ماذا أفعل؟", a: "قلّص القوس أولًا: عمق أقل في القاع بنفس الزاوية ونفس العصرة. وإن استمر الألم فدور إلى صفحة جهاز الفراشة حيث تحفظ القضبان القوس، أو التقاطع بالكيبل حيث يبقى الشد عاليًا بلا حمل الدمبلات الثقيل في القاع." },
+        { q: "تفتيحات المائل تؤلم كتفي. ماذا أفعل؟", a: "قلّص القوس أولًا: عمق أقل في القاع بنفس الزاوية ونفس العصرة. وإن استمر الألم فدور إلى صفحة جهاز الفراشة حيث تحفظ القضبان القوس، أو التقاطع بالكيبل حيث يبقى الشد عاليًا بلا حمل الدمبلات الثقيل في القاع." },
       ],
     },
     links: [
@@ -171,7 +171,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
   "decline-push-up": {
     intro: {
       en: "Feet on a box, hands on the floor, body sloping downhill toward the head — the decline push-up is the flat push-up rotated until gravity's share lands on the lower chest: the library's page files it under chest with the decline's signature target, and the body becomes its own bench. The movement costs nothing, travels anywhere, and scales with the height of whatever the feet find — a step, a chair, a bed. For the lifter between benches or between gym days, it is the decline family's entire argument in one piece of furniture.",
-      ar: "القدمان على صندوق واليدان على الأرض والجسد ينحدر نحو الرأس — ضغط المائل للأسفل هو الضغط الأرضي مدورًا حتى يحط نصيب الجاذبية على الصدر السفلي: صفحة المكتبة تقيده تحت الصدر بهدف المائل المعروف، ويصير الجسد بنشه الخاص. لا تكلف الحركة شيئًا وتسافر إلى أي مكان وتتدرج بارتفاع أي شيء تجده القدمان — درجة أو كرسيًا أو سريرًا. وللرياضي بين بنشين أو بين أيام صالة، إنها حجّة عائلة المائل كلها في قطعة أثاث واحدة، تجلس في أي غرفة وتنتظر بلا صيانة ولا اشتراك ولا زاوية خاصة تخصص لها.",
+      ar: "القدمان على صندوق واليدان على الأرض والجسد ينحدر نحو الرأس — ضغط المائل للأسفل هو الضغط الأرضي مدورًا حتى يحط نصيب الجاذبية على الصدر السفلي: صفحة المكتبة تقيده تحت الصدر بهدف المائل المعروف، ويصير الجسد بنشه الخاص. لا تكلف الحركة شيئًا وتسافر إلى أي مكان وتتدرج بارتفاع أي شيء تجده القدمان — درجة أو كرسيًا أو سريرًا. وللرياضي بين بنشين أو بين أيام صالة، إنها حجّة عائلة المائل كلها في قطعة أثاث واحدة، تجلس في أي غرفة وتنتظر، ولا تطلب صيانة أو اشتراكًا أو زاوية خاصة تخصص لها.",
     },
     sections: {
       en: {
@@ -195,7 +195,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
           { error: "يدان موضوعتان بعيدتين للأمام فيتحول التكرار إلى بلانك ممدود.", fix: "اليدان تحت خط الكتفين أعرض قليلًا — نفس هندسة صفحة الضغط الأرضي، نازلة التل فحسب." },
           { error: "ارتداد الصدر عن الأرض لشراء تكرارات.", fix: "لامسة خفيفة ودفع أعلى المنحدر بسيطرة؛ الأرض مرجع عمق لا ترامبولين." },
         ],
-        alternatives: "رف الضغط في هذه المكتبة عميق. الضغط الأرضي المستوي قاعدة الحركة، والصفحة القياسية تعايره للمبتدئين المطلقين، وصفحة الغطس بنسخة الصدر تقدم تحميل القضبان المتوازية الذي تشير إليه زاوية المائل، ودفع الدمبل المائل يحمل نفس زاوية الصدر السفلي بحديد قابل للعد. وحين يتوقف الصندوق عن التحدي يرتفع التقييد — وبعد أعلى صندوق تسلمك العائلة إلى تنويعات العجز والرامي في صفحات وزن الجسم.",
+        alternatives: "رف الضغط في هذه المكتبة عميق. الضغط الأرضي المستوي قاعدة الحركة، والصفحة القياسية تعايره للمبتدئين المطلقين، وصفحة الغطس بنسخة الصدر تقدم تحميل القضبان المتوازية الذي تشير إليه زاوية المائل، ودفع الدمبل المائل يحمل نفس زاوية الصدر السفلي بحديد قابل للعد. وحين يتوقف الصندوق عن التحدي يزداد الارتفاع — وبعد أعلى صندوق تسلمك العائلة إلى تنويعات العجز والرامي في صفحات وزن الجسم.",
         progression: "قرص الترقية هو ارتفاع الصندوق: ابدأ بدرجة منخفضة واستحق الطبقة التالية حين يصل أعلى نطاق التكرارات وبلانك لم ينكسر قط. ثم الإيقاع — نزلات بثلاث عدّات وتوقفات لثانية في القاع — ثم رفع القدم درجة درجة حتى تقترب الحركة من أرض دفع الوقوف على اليدين مواجه الجدار. ويستعمل المتقدمون ضغط المائل كخاتمة عالية التكرارات بعد أيام الدفع أو كتأمين غرفة فندق في السفر.",
         programming: "ثلاث إلى خمس مجموعات من ثمانية إلى عشرين تكرارًا، في إحماء جلسة الصدر أو خاتمتها أو يوم منزلي كامل مبني حول تنويعات الضغط. يدخل التمرين في أي مكان لأنه أداة إحماء وعمل تضخيم في آن عند ارتفاعات مختلفة. واقترنه بحركة سحب في الأيام المنزلية ليتوازن دفع الأسبوع مع سحبه — وصفحات الظهر في المكتبة تخزن الشركاء.",
         safety: "المعصمان أول من يتكلم في أي ضغط مرتفع — أصابع مفرودة وثقل عبر كعب الكف، ووضع قبضة أو مقبض إن اشتكى المعصم المسطح. ويجب أن يكون الصندوق ثابتًا قبل أول تكرار؛ فكرسو منزلق وسط المجموعة إصابة بتوقيت ممتاز. وألم الكتف في القاع يعني أن الارتفاع تجاوز المفصل — أنزل الصندوق لا المعايير. وخط البلانك حماية العمود من البداية للنهاية.",
@@ -214,7 +214,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-bodyweight-home", labelEn: "Chest at home — bodyweight guide", labelAr: "الصدر في المنزل بوزن الجسم" },
+      { hrefEn: "/blog/chest-muscle-bodyweight-home-guide", hrefAr: "/ar/blog/chest-muscle-bodyweight-home", labelEn: "Chest at home: bodyweight guide", labelAr: "الصدر في المنزل بوزن الجسم" },
       { hrefEn: "/blog/home-muscle-building-no-equipment-guide", hrefAr: "/ar/blog/home-muscle-building-guide-no-equipment", labelEn: "Home muscle building without equipment", labelAr: "بناء العضلات منزليًا بلا عتاد" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track the elevation and the reps", labelAr: "تتبع الارتفاع والتكرارات" },
     ],
@@ -223,7 +223,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
   "cable-chest-press": {
     intro: {
       en: "Stand between two cables, handles at mid-pulley height, and press forward until the hands meet in front of the chest — the cable chest press takes the bench press's push and hands it to a machine that never lets go. Where a barbell unloads at the top and goes heaviest at the bottom, the cables pull constantly through every degree; where a bench fixes your back to a pad, standing frees the trunk to do its real job. The library lists it as a beginner-friendly chest movement, and the honest framing is this: it is the press that teaches what tension means, because it never grants a resting point.",
-      ar: "قف بين كيبلين ومقبضان بارتفاع منتصف البكرة، وادفع أمامك حتى تلتقي اليدان أمام الصدر — دفع الصدر بالكيبل يأخذ كبسة بنش برس ويسلمها لآلة لا تترك أبدًا. حيث يفرغ البار في القمة ويكون أثقل ما يكون في القاع، تشد الكيبلات باستمرار عبر كل درجة؛ وحيث يثبت البنش ظهرك على لوح، يحرر الوقوف الجذع ليعمل وظيفته الحقيقية. تسجل المكتبة الحركة صدرية ملائمة للمبتدئين، والتأطير الأمين هذا: هي الدفعة التي تعلّم معنى الشد، لأنها لا تمنح نقطة راوة أبدًا.",
+      ar: "قف بين كيبلين ومقبضان بارتفاع منتصف البكرة، وادفع أمامك حتى تلتقي اليدان أمام الصدر — دفع الصدر بالكيبل يأخذ كبسة بنش برس ويسلمها لآلة لا تترك أبدًا. حيث يفرغ البار في القمة ويكون أثقل ما يكون في القاع، تشد الكيبلات باستمرار عبر كل درجة؛ وحيث يثبت البنش ظهرك على لوح، يحرر الوقوف الجذع ليعمل وظيفته الحقيقية. تسجل المكتبة الحركة صدرية ملائمة للمبتدئين، والتأطير الأمين هذا: هي الدفعة التي تعلّم معنى الشد، لأنها لا تمنح نقطة راحة أبدًا.",
     },
     sections: {
       en: {
@@ -234,7 +234,7 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
           { error: "Rocking the torso into each press like a standing incline conspiracy.", fix: "A staggered stance with a braced trunk; the handles move, the ribs stay — body English here steals the load from the chest and gives it to momentum." },
           { error: "Pressing with straight-ish arms and locked elbows from the start.", fix: "The elbows bend at the stretch and extend through the press — this is a press, and its mechanics are the barbell's, not a flye's locked-arc rules." },
         ],
-        alternatives: "The standing press shelf has several exits in this library. The flat-bench cable flye page runs the same constant tension lying down; the cable crossover stays on the arc for pure adduction; the barbell and dumbbell bench pages carry the heaviest loads with gravity's help; and the push-up family answers when no gym is in reach. The cable press's niche is tension without rest points and pressing without a bench — useful on fried shoulders and crowded benches alike.",
+        alternatives: "The standing press shelf has several exits in this library. The flat-bench cable flye page runs the same constant tension lying down; the cable crossover stays on the arc for pure adduction; the barbell and dumbbell bench pages carry the heaviest loads with gravity's help; and the push-up family answers when no gym is in reach. The cable press's niche is constant tension in a standing press — useful on fried shoulders and crowded benches alike.",
         progression: "The pin stack makes progression arithmetic: add weight when the rep range's top arrives with form intact, and let the count settle back down. Between pin jumps, slow the negative and extend the squeeze at the hands-together finish. The advanced block runs single-arm presses to hunt the trunk's anti-rotation work or drops the weight for finisher clusters after the day's barbell pressing is done.",
         programming: "Three to four sets of eight to fifteen reps, placed after the primary pressing or as the chest day's constant-tension second act. It pairs naturally with a barbell press in the same session — the bar loads the bottom, the cable loads the top, and the chest receives both letters. In a cut, the movement keeps the chest working while joints rest from heavy iron; in a mass phase it finishes the muscle under a pump the bench cannot offer.",
         safety: "The standing frame is the safety story: staggered feet, braced trunk, ribs down — without it, the cables will happily run the rep with the spine as the hinge. The shoulders earn the usual press care: elbows tracking the chest's line, no collapse at the stretch, and a pin that respects the day's honesty. Cable machines themselves ask one thing — check the handle's clip before the first set; a flying handle is the gym's least dignified injury.",
@@ -247,20 +247,20 @@ export const BATCH_13: Record<string, ExerciseEnrichment> = {
           { error: "تمايل الجذع مع كل دفعة كمؤامرة ضغط قائمة.", fix: "وقفة متدرجة بجذع مشدود؛ المقبضان يتحركان والأضلاع تبقى — الرقص الجسدي هنا يسرق الحمل من الصدر ويمنحه للزخم." },
           { error: "الدفع بذراعين شبه مستقيمتين ومرفقين مقفولين من البداية.", fix: "ينثني المرفقان عند المدّ ويمتدان عبر الدفعة — هذه كبسة وميكانيكاها ميكانيكا البار لا قواعد القوس المقفول للتفتيح." },
         ],
-        alternatives: "رف الدفع واقفًا له عدة مخارج في هذه المكتبة. صفحة تفتيح الكيبل على البنش المستوي تدير نفس الشد الدائم مستلقية، والتقاطع بالكيبل يبقى على القوس لخالص التقريب، وصفحتا البار والدمبل تحملان أثقل الأحمال بمساعدة الجاذبية، وعائلة الضغط تجيب حين لا صالة في المتناول. ومقعد دفع الكيبل هو الشد بلا نقاط راحة والدفع بلا بنش — مفيد لأكتاف منهكة وبنشات مزدحمة سواء.",
+        alternatives: "رف الدفع واقفًا له عدة مخارج في هذه المكتبة. صفحة تفتيح الكيبل على البنش المستوي تدير نفس الشد الدائم مستلقية، والتقاطع بالكيبل يبقى على القوس لخالص التقريب، وصفحتا البار والدمبل تحملان أثقل الأحمال بمساعدة الجاذبية، وعائلة الضغط تجيب حين لا صالة في المتناول. ومقعد دفع الكيبل هو الشد الدائم في دفع واقف — مفيد لأكتاف منهكة وبنشات مزدحمة سواء.",
         progression: "رَكن الأوزان يجعل الترقية حسابًا: أضف وزنًا حين يصل أعلى نطاق التكرارات والأداء سليم، ودع العدد يستقر نزولًا من جديد. وبين قفزات المسمار أبطئ النزول وأطل العصرة عند خاتمة اليدين المتلاصقتين. وتدير الكتلة المتقدمة دفعات بذراع واحدة لصيد عمل الجذع المضاد للدوران أو تنزل الوزن لعناقيد ختامية بعد انتهاء دفع البار لليوم.",
         programming: "ثلاث إلى أربع مجموعات من ثمانية إلى خمسة عشر تكرارًا، توضع بعد الدفع الرئيسي أو كفصل ثانٍ ثابت الشد في يوم الصدر. تقترن طبيعيًا بدفع البار في الجلسة نفسها — البار يحمل القاع والكيبل يحمل القمة ويستلم الصدر الرسالتين معًا. وفي التنشيف تُبقي الحركة الصدر يعمل بينما ترتاح المفاصل من الحديد الثقيل؛ وفي مرحلة الكتلة تختم العضلة بضخ مستمر لا يستطيع البنش ولا الدمبل تقديمه — فلكل أداة موطن تتقدم فيه على أخرياتها.",
-        safety: "الإطار الواقف هو قصة الأمان: قدمان متدرجتان وجذع مشدود وأضلاع مسحوبة — وبدونه ستدير الكيبلات التكرار راضيةً والعمود مفصلًا. والكتفان تنالان عناية الدفع المعتادة: مرفقان يتعقبان خط الصدر، ولا انهيار عند المدّ، ومسمار يحترم أمانة اليوم. وتطلب آلات الكيبل نفسها شيئًا واحدًا صريحًا — افحص مشبك المقبض قبل أول مجموعة في كل مرة؛ فالمقبض الطائر أهون إصابات الصالة في أبهج صورها.",
+        safety: "الإطار الواقف هو قصة الأمان: قدمان متدرجتان وجذع مشدود وأضلاع مسحوبة — وبدونه ستدير الكيبلات التكرار راضيةً والعمود مفصلًا. والكتفان تنالان عناية الدفع المعتادة: مرفقان يتعقبان خط الصدر، ولا انهيار عند المدّ، ومسمار يحترم أمانة اليوم. وتطلب آلات الكيبل نفسها شيئًا واحدًا صريحًا — افحص مشبك المقبض قبل أول مجموعة في كل مرة؛ فالمقبض الطائر أقل إصابات الصالة كرامةً.",
       },
     },
     faq: {
       en: [
-        { q: "Standing cable press versus bench press — replacement or accessory?", a: "An excellent accessory, a poor replacement. The bench loads heavier through the bottom half; the cable keeps tension through the top half. Run the barbell for strength and this for tension and the chest collects both ends of the deal." },
+        { q: "Standing cable press versus bench press: replacement or accessory?", a: "An excellent accessory, a poor replacement. The bench loads heavier through the bottom half; the cable keeps tension through the top half. Run the barbell for strength and this for tension and the chest collects both ends of the deal." },
         { q: "Why do my shoulders take over?", a: "Usually the pulleys are too high and the press has drifted downward, or the elbows are flaring. Set mid-height, tuck the elbows to the chest's line, and think 'hands meet in front of the sternum' — the shoulders cannot lead a press they are not steering." },
         { q: "One arm at a time or both together?", a: "Together is the standard and the beginner's friend — the two cables balance each other. One arm at a time is the advanced version: the trunk fights rotation while the chest presses, doubling the movement's core bill." },
       ],
       ar: [
-        { q: "دفع الكيبل واقفًا مقابل بنش برس — بديل أم إضافة؟", a: "إضافة ممتازة وبديل رديء. البنش يحمل أثقل عبر النصف السفلي؛ والكيبل يحفظ الشد عبر النصف العلوي. شغّل البار للقوة وهذا للشدد ويحصد الصدر طرفي الصفقة." },
+        { q: "دفع الكيبل واقفًا مقابل بنش برس: بديل أم إضافة؟", a: "إضافة ممتازة وبديل رديء. البنش يحمل أثقل عبر النصف السفلي؛ والكيبل يحفظ الشد عبر النصف العلوي. شغّل البار للقوة وهذا للشد ويحصد الصدر طرفي الصفقة." },
         { q: "لماذا تستحوذ كتفي على الحركة؟", a: "غالبًا البكرات مرتفعة أكثر من اللازم وانجرف الدفع نزولًا، أو المرفقان منفتحان. اضبط منتصف الارتفاع واضمم المرفقين إلى خط الصدر وفكر «تلتقي اليدان أمام عظمة القص» — لا تستطيع الكتفان قيادة دفعة لا تقودانها." },
         { q: "ذراع واحدة أم الاثنتان معًا؟", a: "معًا هي المعيار وصديق المبتدئ — يوازن الكيبلان أحدهما الآخر. وواحدة تلو الأخرى نسخة المتقدمين: يقاتل الجذع الدوران بينما يضغط الصدر، فتتضاعف فاتورة الجذع للحركة." },
       ],

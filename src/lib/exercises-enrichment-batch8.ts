@@ -12,8 +12,8 @@ import type { ExerciseEnrichment } from "@/lib/exercises-enrichment";
 export const BATCH_8: Record<string, ExerciseEnrichment> = {
   "mountain-climbers": {
     intro: {
-      en: "Mountain climbers are the plank that learned to run: from the push-up position the instructions describe, the knees drive toward the chest in an alternating sprint, twenty to thirty seconds at a time, hips held level the whole ride. The library bills the quads primary with chest, hamstrings and shoulders as seconds — an honest accounting for what is really a full-body conditioning move wearing a leg costume. It anchors home fat-loss training for good reason: no equipment, no floor space beyond a mat, and a heart rate that answers within ten seconds. Our HIIT programs book it in nearly every round.",
-      ar: "متسلق الجبال هو البلانك الذي تعلم الجري: من وضع الضغط الذي تصفه التعليمات، تُقاد الركبتان نحو الصدر في عدو متناوب من عشرين إلى ثلاثين ثانية، والوركان محفوظان مستويين طوال الرحلة. تسجل المكتبة الفخذ الأمامي أساسيًا مع الصدر وأوتار الفخذ والأكتاف مساعدة — محاسبة أمينة لما هو في الحقيقة حركة لياقة لكامل الجسم بزيّ ساق. وترسو في قلب خسارة الدهون المنزلية وسبب: لا معدات ولا مساحة أرض تتجاوز بساطًا، ونبض قلب يجيب خلال عشر ثوان. وبرامجنا عالية الكثافة تحجزه في كل جولة تقريبًا.",
+      en: "Mountain climbers are the plank that learned to run: from the push-up position the instructions describe, the knees drive toward the chest in an alternating sprint, twenty to thirty seconds at a time, hips held level the whole ride. The library bills the quads primary with chest, hamstrings and shoulders as seconds — an honest accounting for what is really a full-body conditioning move wearing a leg costume. It anchors home fat-loss training for good reason: it needs no equipment and only a mat's worth of floor space, and the heart rate answers within ten seconds. Our HIIT programs book it in nearly every round.",
+      ar: "متسلق الجبال هو البلانك الذي تعلم الجري: من وضع الضغط الذي تصفه التعليمات، تُقاد الركبتان نحو الصدر في عدو متناوب من عشرين إلى ثلاثين ثانية، والوركان محفوظان مستويين طوال الرحلة. تسجل المكتبة الفخذ الأمامي أساسيًا مع الصدر وأوتار الفخذ والأكتاف مساعدة — محاسبة أمينة لما هو في الحقيقة حركة لياقة لكامل الجسم بزيّ ساق. وترسو في قلب خسارة الدهون المنزلية ولسبب: لا يحتاج إلى معدات أو مساحة أرض تتجاوز بساطًا، ونبض قلب يجيب خلال عشر ثوان. وبرامجنا عالية الكثافة تحجزه في كل جولة تقريبًا.",
     },
     sections: {
       en: {
@@ -38,25 +38,25 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
           { error: "حبس النفس طوال الفاصل.", fix: "تعمل الحركة على إيقاع — ازفر مع كل دفعة أو اعثر على نمط تنفس بثنائيتين؛ فحبس الهواء عشرين ثانية ينهي المجموعة لأسباب خاطئة." },
         ],
         alternatives: "زحف العنكبوت — صفحته في مكتبتنا — يقود الركبة إلى المرفق لمطلب دوراني أعمق بإيقاع أبطأ. وقفزات البلانك تستبدل برفع الركبة نطة رجلين، والركبتان العاليتان تقدمان نمط العدو نفسه واقفة. والمتسلقون بالحركة البطيئة مع تثبيت ثلاث ثوان لكل ركبة يحولون النمط تمرين قوة. كل تنويع يحفظ وعد العائلة: شدّ البلانك زائد محرك الساقين، في حزمة واحدة لا تستطيع أي معدات تحسينها.",
-        progression: "القرص الأول هو الزمن: ثلاث جولات نظيفة من عشرين ثانية بأربعين ثانية راحة، ثم جولات الثلاثين، ثم الجولات نفسها بركبتين أعلى — الارتفاع قبل السرعة دائمًا. وسلم الإيقاع يليه: متسلقون متعمدون بتكرار في الثانية للسيطرة، ثم إيقاع عدو حقيقي للفواصل. ويضيف المتقدمون عدم استقرار — قدمان على سطح انزلاقي لمتسلقين زاحفين — أو يحملون أبناء عمومة النمط بدلًا منه، وتنتهي ملاحظات التدرج حيث يبدأ برمجة البرامج عالية الكثافة.",
+        progression: "مفتاح الضبط الأول هو الزمن: ثلاث جولات نظيفة من عشرين ثانية بأربعين ثانية راحة، ثم جولات الثلاثين، ثم الجولات نفسها بركبتين أعلى — الارتفاع قبل السرعة دائمًا. وسلم الإيقاع يليه: متسلقون متعمدون بتكرار في الثانية للسيطرة، ثم إيقاع عدو حقيقي للفواصل. ويضيف المتقدمون عدم استقرار — قدمان على سطح انزلاقي لمتسلقين زاحفين — أو يحملون أبناء عمومة النمط بدلًا منه، وتنتهي ملاحظات التدرج حيث يبدأ برمجة البرامج عالية الكثافة.",
         programming: "احجزه داخل كتلة لياقة أو إحماء: 3-4 جولات من 20-30 ثانية عمل براحة 30-60 ثانية، مرتين إلى أربع أسبوعيًا. وكتشغيل أولي في الإحماء يشعل الجذع والأكتاف بحركة واحدة قبل التدريب؛ وضمن دائرة عالية الكثافة هو محطة محرك الساقين بين حركات القوة — وبرنامج حرق الدهون المنزلي لدينا يرتبه هكذا بالضبط. ولأن الوضعية تحمل الرسغين والأكتاف طوال الفاصل، يكسب مكانه بعد عمل الدفع لا قبله في أغلب الجلسات.",
-        safety: "الرسغان وأسفل الظهر يتقاسمان ملف الحذر: فالبلانك المتحرك يحملهما طوال الفاصل. إحمِ الرسغين قبل جلسات التسلق، وأنهِ الجولة حين تهبط الأوراك لا حين يفعل ذلك عقارب الساعة — فالهبوط يسلم العمود الوظيفة التي تركتها البطن للتو. والأرضيات الزلقة هي الخطر البيئي الوحيد: بساط تحت اليدين يمنع العدو من أن يصبح انزلاقًا، وتاريخ الكتف يقرر هل الخط الأميل لليدين هو خط انطلاق أروع.",
+        safety: "الرسغان وأسفل الظهر يتقاسمان ملف الحذر: فالبلانك المتحرك يحملهما طوال الفاصل. إحمِ الرسغين قبل جلسات التسلق، وأنهِ الجولة حين تهبط الأوراك لا حين يفعل ذلك عقارب الساعة — فالهبوط يسلم العمود الوظيفة التي تركتها البطن للتو. والأرضيات الزلقة هي الخطر البيئي الوحيد: بساط تحت اليدين يمنع العدو من أن يصبح انزلاقًا، وتاريخ الكتف يقرر هل الخط الأميل لليدين هو خط انطلاق أحكم.",
       },
     },
     faq: {
       en: [
         { q: "Are mountain climbers cardio or abs?", a: "Both, honestly split: the legs and heart run the cardio account, and the abs run the bracing account — the position is a plank that happens to sprint. Programs book them in cardio rounds for the engine and in core blocks for the brace; the muscle does not check the schedule, it just bills both." },
         { q: "How fast should mountain climbers be?", a: "Slow enough to keep the hips level — that is the entire speed law. A deliberate pace where each knee fully reaches is the strength version; the sprint pace belongs to interval work once the position holds. Speed that costs the hips' line is not faster climbing, it is a worse exercise wearing a stopwatch." },
-        { q: "My wrists give out before my legs — options?", a: "Two standard fixes: fists or dumbbells held on the floor put the wrists in a neutral, pain-free line; forearms-down climbers ( elbows under shoulders ) shift the load off the wrists entirely at the cost of some knee height. Either keeps the pattern running while the wrists catch up." },
+        { q: "My wrists give out before my legs. What are my options?", a: "Two standard fixes: fists or dumbbells held on the floor put the wrists in a neutral, pain-free line; forearms-down climbers (elbows under shoulders) shift the load off the wrists entirely at the cost of some knee height. Either keeps the pattern running while the wrists catch up." },
       ],
       ar: [
         { q: "هل متسلق الجبال كارديو أم بطن؟", a: "كلاهما بصدق منقسمًا: الساقان والقلب يديران حساب الكارديو، والبطن يدير حساب الشد — فالوضعية بلانك يحدث له أنه يعدو. تحجزه البرامج في جولات الكارديو للمحرك وفي كتل البطن للشد؛ والعضلة لا تفحص الجدول، بل تبعث الفاتورتين." },
         { q: "ما سرعة متسلق الجبال الصحيحة؟", a: "بطيئة بما يبقي الوركين مستويين — هذا قانون السرعة كله. وإيقاع متعمد تبلغ فيه كل ركبة كاملها هو نسخة القوة، وإيقاع العدو مكانه عمل الفواصل بعد أن تثبت الوضعية. والسرعة التي تشترى بخط الأوراك ليست تسلقًا أسرع، بل تمرينًا أسوأ يرتدي ساعة إيقاف." },
-        { q: "رسغاي تنفدان قبل ساقيّ — ما البدائل؟", a: "إصلاحان معتادان: القبضتان أو دمبل ممسوكتان على الأرض تضعان الرسغين في خط محايد خالٍ من الألم، والمتسلقون على الساعدين — مرفقان تحت الكتفين — ينقلان الحمل عن الرسغين كليًا مقابل بعض ارتفاع الركبة. كلاهما يبقي النمط جاريًا بينما تلتحق الرسغان." },
+        { q: "رسغاي تنفدان قبل ساقيّ. ما البدائل؟", a: "إصلاحان معتادان: القبضتان أو دمبل ممسوكتان على الأرض تضعان الرسغين في خط محايد خالٍ من الألم، والمتسلقون على الساعدين — مرفقان تحت الكتفين — ينقلان الحمل عن الرسغين كليًا مقابل بعض ارتفاع الركبة. كلاهما يبقي النمط جاريًا بينما تلتحق الرسغان." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/spider-crawl", hrefAr: "/ar/exercises/spider-crawl", labelEn: "Spider crawl — the slower cousin", labelAr: "زحف العنكبوت — القريب الأبطأ" },
+      { hrefEn: "/exercises/spider-crawl", hrefAr: "/ar/exercises/spider-crawl", labelEn: "Spider crawl: the slower cousin", labelAr: "زحف العنكبوت: القريب الأبطأ" },
       { hrefEn: "/blog/hiit-home-fat-burning-workout", hrefAr: "/ar/blog/hiit-home-workout-guide", labelEn: "HIIT home fat-burning workout", labelAr: "دليل التمرين المنزلي عالي الكثافة" },
       { hrefEn: "/programs/home-fat-loss-hiit", hrefAr: "/ar/programs/home-fat-loss-hiit", labelEn: "Home fat-loss HIIT program", labelAr: "برنامج حرق الدهون المنزلي عالي الكثافة" },
     ],
@@ -65,7 +65,7 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
   "flutter-kicks": {
     intro: {
       en: "Flutter kicks are the swimmer's kick brought to the bench: face down with the hips at the edge, as the instructions stage it, legs lifting to hip height and alternating in small, controlled beats — the water's rhythm with the floor's honesty. The library bills the glutes primary with the hamstrings assisting, and the abs hold the trunk against the bench. It stands beside its conditioning cousins in any fat-loss or home workout: a bench or a bed edge is the whole station, and the movement punishes sloppy tempo by simply stopping working.",
-      ar: "رفرفة الأرجل هي ركلة السباح منقولة إلى البنش: منبطحًا مع الوركين عند الحافة كما تجهز التعليمات، ترتفع الساقان إلى مستوى الوركين وتتبادلان في نقرات صغيرة متحكمًا فيها — إيقاع الماء بأمانة الأرض. تسجل المكتبة الألويات أساسية مع أوتار الفخذ مساعدة، والبطن يثبت الجذع على البنش. وقد كسبت مكانها عبر عائلات خسارة الدهون والتدريب المنزلي العربية نفسها التي عبر منها أبناء عمومتها اللياقيون: حافة بنش أو سرير هي المحطة كلها، والحركة تعاقب الإيقاع المهمل بالتوقف عن العمل ببساطة.",
+      ar: "رفرفة الأرجل هي ركلة السباح منقولة إلى البنش: منبطحًا مع الوركين عند الحافة كما تجهز التعليمات، ترتفع الساقان إلى مستوى الوركين وتتبادلان في نقرات صغيرة متحكمًا فيها — إيقاع الماء بأمانة الأرض. تسجل المكتبة الألويات أساسية مع أوتار الفخذ مساعدة، والبطن يثبت الجذع على البنش. وتقف بجانب أبناء عمومتها اللياقيين في أي برنامج لخسارة الدهون أو تدريب منزلي: حافة بنش أو سرير هي المحطة كلها، والحركة تعاقب الإيقاع المهمل بالتوقف عن العمل ببساطة.",
     },
     sections: {
       en: {
@@ -85,11 +85,11 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
         muscles: "تقود الألويات وأوتار الفخذ كل نقرة — فاتورة المكتبة — فترفع الساق نحو مستوى الورك بينما تضبط سلسلة الجهة المقابلة الهبوط، وكلما صغرت الرفعة زادت مشاركة عضلات الورك العميقة في التثبيت. والبطن يضغط مقدمة الجسم في البنش ويثبت الحوض ضد شدّ الرفرفة، وأسفل الظهر يعمل ثباتيًا لحفظ خط الجذع. والقبضة على الحافة الأمامية للبنش هي المرساة التي يتعلق بها النمط كله — فإشارة الإمساك في التعليمات تعليمة عضلية لا مجرد تعليمة أمان.",
         mistakes: [
           { error: "رفلات كبيرة رشاشة كمن يدوس الماء.", fix: "الحركة صغيرة عمدًا — فالتناوب المتحكم في التعليمات يبقي العمل في الألويات والأوتار؛ والرفلات الكبيرة تسلمانه للزخم وأسفل الظهر." },
-          { error: "غرق الساقين والاستراحة على الأرض بين النقرات.", fix: "مدى العمل يحوم عند مستوى الوركين — فمستوى التعليمات هو الأرض التي تعيش الحركة فوقها، والساغة المستريحة مجموعة انتهت مبكرًا." },
+          { error: "غرق الساقين والاستراحة على الأرض بين النقرات.", fix: "مدى العمل يحوم عند مستوى الوركين — فمستوى التعليمات هو الأرض التي تعيش الحركة فوقها، والساق المستريحة مجموعة انتهت مبكرًا." },
           { error: "تقويس أسفل الظهر لرفع الساقين أعلى.", fix: "يأتي الارتفاع من الألويات داخل المدى الأمين للوركين — وحين ينضم أسفل الظهر فهو يسرق مدى ستقدمه المفاصل فاتورة لاحقًا." },
           { error: "شدّ الرقبة والأكتاف إلى البنش.", fix: "اليدان تمسكان وبقية الجسم العلوي يستلقي في الوسادة — فالعمل ملك ما تحت الخصر، والمجموعة المتجهمة تنهي العضلات الخاطئة أولًا." },
         ],
-        alternatives: "رفع الساقين مستلقيًا على الأرض يدرّب السلسلة نفسها مستلقيًا على الظهر مع تركيز بطن، ورفرفة الألويات على أربع تعزل نمط مدّ الورك. وركلات الساق المستقيمة بنمط السباحة في المسبح تعيد النمط إلى بيته. وعلى البنش نفسه، تمديد الظهر الانبطاحي — صفحة المكتبة — يدرّب سلسلة أسفل الظهر المجاورة. وتبقى الرفرفة رأس الصبر في العائلة: حمل خفيف ومجموعات طويلة وإيقاع أمين.",
+        alternatives: "رفع الساقين مستلقيًا على الأرض يدرّب السلسلة نفسها مستلقيًا على الظهر مع تركيز بطن، وكيك باك للألويات على أربع يعزل نمط مدّ الورك. وركلات الساق المستقيمة بنمط السباحة في المسبح تعيد النمط إلى بيته. وعلى البنش نفسه، تمديد الظهر الانبطاحي — صفحة المكتبة — يدرّب سلسلة أسفل الظهر المجاورة. وتبقى الرفرفة رأس الصبر في العائلة: حمل خفيف ومجموعات طويلة وإيقاع أمين.",
         progression: "الزمن هو السلم الأول: ثلاث جولات من عشرين ثانية نقرات ثابتة، ثم ثلاثون، ثم خمس وأربعون — فالحركة تكافئ الصبر بالصبر. وتدخل أثقال الكاحل حين تبقى النقرات حادة عبر دقيقة كاملة، بخطوات كيلو واحد. والتدرج الفني هو الإيقاع نفسه: نقرات ثلاث ثوان، ثم تثبيت متناوب — ساق مثبتة عند مستوى الورك بينما تعمل الأخرى — وهذا يضاعف الصعوبة بنفس الوزن، وهو عادة لا وزن أصلًا.",
         programming: "احجزه عملًا مساعدًا لصبر الألويات أو داخل كتلة لياقة: 3-4 جولات من 20-45 ثانية نقرات ثابتة أو 15-25 تكرارًا لكل ساق، براحة 30-60 ثانية، مرتين أسبوعيًا. يناسب نهاية جلسة سفلية — فالنمط خفيف بما يكفي لأيام التعب وعنيد بما يكفي ليهمنا — وكتل اللياقة تضعه بين المحطات كنقرة ثابتة بين الطلقات. وبرامجنا المنزلية تستخدم نسخة حافة السرير كما جهزت بالضبط.",
         safety: "أسفل الظهر هو البنية التي يحميها الإيقاع: فالنقرات السريعة تحمله عبر القوس في كل تكرار، وقانون النقرة الصغيرة تأمينه كله. وحافة البنش تحت ثنيات الورك هي رسوم الراحة الوحيدة — منشفة مطوية تدفعها. ومن لديه نوبة حادة في أسفل الظهر فلينتظر الإذن قبل الانبطاء والرفرفة؛ فالحركة لطيفة لكنها تحمل وضعية مدّ العمود من أول نقرة.",
@@ -108,7 +108,7 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/leg-lift", hrefAr: "/ar/exercises/leg-lift", labelEn: "Standing leg lift — the glute companion", labelAr: "رفع الساق واقفًا — رفيق الألويات" },
+      { hrefEn: "/exercises/leg-lift", hrefAr: "/ar/exercises/leg-lift", labelEn: "Standing leg lift: the glute companion", labelAr: "رفع الساق واقفًا: رفيق الألويات" },
       { hrefEn: "/blog/hiit-home-fat-burning-workout", hrefAr: "/ar/blog/hiit-home-workout-guide", labelEn: "HIIT home fat-burning workout", labelAr: "دليل التمرين المنزلي عالي الكثافة" },
       { hrefEn: "/programs/home-fat-loss-hiit", hrefAr: "/ar/programs/home-fat-loss-hiit", labelEn: "Home fat-loss HIIT program", labelAr: "برنامج حرق الدهون المنزلي عالي الكثافة" },
     ],
@@ -149,19 +149,19 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
     },
     faq: {
       en: [
-        { q: "Romanian vs conventional deadlift — which one?", a: "Different jobs at the same bar: the conventional pulls from the floor with the whole chain and heavier loads; the Romanian holds the top and spends its set on the hamstrings' stretch. Strength programs run the conventional as the main lift and the Romanian as the assistant; hypertrophy and hamstring-focused blocks reverse that order. The library carries both pages because both jobs need doing." },
+        { q: "Romanian vs conventional deadlift: which one?", a: "Different jobs at the same bar: the conventional pulls from the floor with the whole chain and heavier loads; the Romanian holds the top and spends its set on the hamstrings' stretch. Strength programs run the conventional as the main lift and the Romanian as the assistant; hypertrophy and hamstring-focused blocks reverse that order. The library carries both pages because both jobs need doing." },
         { q: "How far down should the bar travel?", a: "To the hamstrings' honest limit and not one centimeter more — the instructions' controlled arc ends where the stretch ends, which for most lifters is around mid-shin with a flat back. Touching the floor is not the target; the moment the lower back rounds to reach lower, the range has ended even if the bar has not." },
         { q: "Why do I feel Romanian deadlifts in my lower back?", a: "Three usual suspects: the bar has drifted off the legs (load leaves the hamstrings' lever), the knees have bent the movement into a squat shape, or the working load simply exceeds the back's isometric hold. Film one set from the side — the culprit is usually visible within a single rep, and the fix is usually five kilos, not a new exercise." },
       ],
       ar: [
-        { q: "الروماني أم التقليدي — أيهما؟", a: "وظيفتان مختلفتان على البار نفسه: التقليدي يسحب من الأرض بالسلسلة كاملة وأحمال أثقل؛ والروماني يحفظ القمة وينفق مجموعته على تمدد الأوتار. برامج القوة تشغل التقليدي كرفعة رئيسية والروماني كمساعد، وكتل التضخيم وتركيز الأوتار تعكس الترتيب. وتحمل المكتبة الصفحتين لأن الوظيفتين كلتيهما تحتاج أداءً." },
+        { q: "الروماني أم التقليدي: أيهما؟", a: "وظيفتان مختلفتان على البار نفسه: التقليدي يسحب من الأرض بالسلسلة كاملة وأحمال أثقل؛ والروماني يحفظ القمة وينفق مجموعته على تمدد الأوتار. برامج القوة تشغل التقليدي كرفعة رئيسية والروماني كمساعد، وكتل التضخيم وتركيز الأوتار تعكس الترتيب. وتحمل المكتبة الصفحتين لأن الوظيفتين كلتيهما تحتاج أداءً." },
         { q: "إلى أين ينزل البار؟", a: "إلى الحد الأمين للأوتار ولا سنتيمترًا واحدًا بعده — قوس التحكم في التعليمات ينتهي حيث ينتهي التمدد، وهذا لمعظم المتدربين حول منتصف الساق بظهر مسطح. لمس الأرض ليس الهدف؛ وما إن يتقوس أسفل الظهر للنزول أكثر حتى يكون المدى قد انتهى حتى لو لم يفعل البار." },
         { q: "لماذا أشعر بالروماني في أسفل ظهري؟", a: "ثلاثة متهمين معتادين: البار انجرف عن الساقين (الحمل يغادر رافعة الأوتار)، أو الركبتان ثنيتا الحركة إلى شكل سكوات، أو حمل العمل يتجاوز ببساطة إمساك الظهر الثباتي. صوّر مجموعة من الجانب — المتهم مرئي عادة خلال تكرار واحد، والإصلاح عادة خمسة كيلوجرامات لا تمرين جديد." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-deadlift", hrefAr: "/ar/exercises/barbell-deadlift", labelEn: "Conventional deadlift — the floor version", labelAr: "الديدلفت التقليدي — نسخة الأرض" },
-      { hrefEn: "/exercises/barbell-squat", hrefAr: "/ar/exercises/barbell-squat", labelEn: "Barbell squat — the knee-side pairing", labelAr: "السكوات بالبار — القرين من جهة الركبة" },
+      { hrefEn: "/exercises/barbell-deadlift", hrefAr: "/ar/exercises/barbell-deadlift", labelEn: "Conventional deadlift: the floor version", labelAr: "الديدلفت التقليدي: نسخة الأرض" },
+      { hrefEn: "/exercises/barbell-squat", hrefAr: "/ar/exercises/barbell-squat", labelEn: "Barbell squat: the knee-side pairing", labelAr: "السكوات بالبار: القرين من جهة الركبة" },
       { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "How often to train legs", labelAr: "كم مرة تدرب الأرجل أسبوعيًا" },
     ],
   },
@@ -169,7 +169,7 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
   "barbell-curl": {
     intro: {
       en: "The barbell curl is the biceps' national anthem: stand tall, shoulder-width grip, and curl the bar from thighs to shoulder height with the elbows pinned — the instructions' whole law, plus the squeeze at the top the tips insist on. The library bills the biceps primary with the forearms as the honest second, and no other movement loads the front of the arm with such straightforward truth: what the bar weighs is what the biceps lifts, and there is nowhere to hide the difference. It is the arm-builder every beach season renews, and every serious arm program on this site books it as the first curl of the week.",
-      ar: "الكيرل بالبار هو النشيد الوطني للعضلة ذات الرأسين: قف شامخًا وقبضة بعرض الكتفين ولفّ البار من الفخذين إلى ارتفاع الكتف والمرفقان مثبتان — قانون التعليمات كله، زائد العصرة في القمة التي تصر عليها النصائح. تسجل المكتبة ذات الرأسين أساسية والساعدين ثانيًا أمينًا، ولا حركة أخرى تحمل مقدمة الذراع بصدق بهذه البساطة: ما يزنه البار هو ما ترفعه العضلة، ولا مكان لإخفاء الفرق. وهي بانية الأذرع الذي يجدد كل موسم شاطئ موعده، وكل برنامج أذرع جاد في هذا الموقع يحجزها كأول كيرل في الأسبوع.",
+      ar: "الكيرل بالبار هو النشيد الوطني للعضلة ذات الرأسين: قف شامخًا وقبضة بعرض الكتفين ولفّ البار من الفخذين إلى ارتفاع الكتف والمرفقان مثبتان — قانون التعليمات كله، زائد العصرة في القمة التي تصر عليها النصائح. تسجل المكتبة ذات الرأسين أساسية والساعدين ثانيًا أمينًا، ولا حركة أخرى تحمل مقدمة الذراع بصدق بهذه البساطة: ما يزنه البار هو ما ترفعه العضلة، ولا مكان لإخفاء الفرق. وهي بانية الأذرع التي يجدد كل موسم شاطئ موعدها، وكل برنامج أذرع جاد في هذا الموقع يحجزها كأول كيرل في الأسبوع.",
     },
     sections: {
       en: {
@@ -212,16 +212,16 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/dumbbell-bicep-curl", hrefAr: "/ar/exercises/dumbbell-bicep-curl", labelEn: "Dumbbell curl — the freer version", labelAr: "الكيرل بالدمبل — النسخة الأكثر حرية" },
-      { hrefEn: "/exercises/preacher-curl", hrefAr: "/ar/exercises/preacher-curl", labelEn: "Preacher curl — the strictest seat", labelAr: "كيرل الواعظ — أصرم مقعد" },
-      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log every curl — free tracker", labelAr: "سجل كل كيرل — المتتبع المجاني" },
+      { hrefEn: "/exercises/dumbbell-bicep-curl", hrefAr: "/ar/exercises/dumbbell-bicep-curl", labelEn: "Dumbbell curl: the freer version", labelAr: "الكيرل بالدمبل: النسخة الأكثر حرية" },
+      { hrefEn: "/exercises/preacher-curl", hrefAr: "/ar/exercises/preacher-curl", labelEn: "Preacher curl: the strictest seat", labelAr: "كيرل الواعظ: أصرم مقعد" },
+      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log every curl in the free tracker", labelAr: "سجل كل كيرل في المتتبع المجاني" },
     ],
   },
 
   "dumbbell-bicep-curl": {
     intro: {
       en: "The dumbbell bicep curl is the barbell curl with the truth serum: two independent bells mean each arm lifts its own weight, its own way, with no stronger side to lean on. The instructions stage the classic pattern — palms rotated forward at the start, elbows close, curl to shoulder height with a squeeze — and the library's billing matches the barbell's: biceps primary, forearms second. What the dumbbells add is diagnosis and range: a lagging arm prints itself on every set, and the free wrists travel the arc the forearm's rotation was designed for. Every arm program on this site books it beside its barbell brother, and the two carry the curl family between them.",
-      ar: "الكيرل بالدمبل هو كيرل البار بعد حقنة الصدق: جرسان مستقلان يعنيان أن كل ذراع ترفع وزنها بطريقتها، بلا جانب أقوى تتكئ عليه. تجهز التعليمات النمط الكلاسيكي — راحتان مستديرتان للأمام في البداية ومرفقان قريبان ولفّ إلى ارتفاع الكتف مع عصرة — وتطابق فاتورة المكتبة فاتورة البار: ذات الرأسين أساسية والساعدان ثانيًا. وما تضيفه الدمبلات هو التشخيص والمدى: فالذراع المتخلفة تطبع نفسها على كل مجموعة، والرسغان الحرتان تسافران القوس الذي صُمم دوران الساعد لأجله. وكل برنامج أذرع في هذا الموقع يحجزه بجوار أخيه البار، ويحمل الاثنان عائلة الكيرل بينهما.",
+      ar: "الكيرل بالدمبل هو كيرل البار بعد حقنة الصدق: جرسان مستقلان يعنيان أن كل ذراع ترفع وزنها بطريقتها، بلا جانب أقوى تتكئ عليه. تجهز التعليمات النمط الكلاسيكي — راحتان مستديرتان للأمام في البداية ومرفقان قريبان ولفّ إلى ارتفاع الكتف مع عصرة — وتطابق فاتورة المكتبة فاتورة البار: ذات الرأسين أساسية والساعدان ثانيًا. وما تضيفه الدمبلات هو التشخيص والمدى: فالذراع المتخلفة تطبع نفسها على كل مجموعة، والرسغان الحران يسافران القوس الذي صُمم دوران الساعد لأجله. وكل برنامج أذرع في هذا الموقع يحجزه بجوار أخيه البار، ويحمل الاثنان عائلة الكيرل بينهما.",
     },
     sections: {
       en: {
@@ -238,7 +238,7 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
         safety: "The elbows carry the same laws as the barbell version — no dead-straight lockouts under load, stop just short, and the tendons stay quiet. The dumbbell's free path is its safety gift and its cheating risk: the bell can swing where the bar cannot, so the brace cue is the injury prevention and the exercise prescription in one. The wrist's neutrality is the small law with the big payoff — the wrist curl hybrid this page's mistakes section flags is the classic path to a week of gripe.",
       },
       ar: {
-        muscles: "تلفّ ذات الرأسين كل جرس كما تعد الفاتورة الأساسية للمكتبة — وتتيح لها نسخة الدمبل أداء النصف الثاني من وظيفتها أيضًا: فمع استدارة الراحة عبر القوس صاعدةً نحو السقف، تنقبض ذات الرأسين عبر وظيفتها الكاملة لفًّا ودورانًا، وهو ما تحظره قبضة البار الثابتة. ويحمل الساعدان والعضدية نفس الحمل المساند الذي تسجله المكتبة، والقبضة تثبت ارتجاف كل جرس، والأكتاف والجذع يحفظون الهيكل ساكنًا كي يبقى القوس أمينًا. والتبديل بين الذراعين يضيف إيقاع راحة-عمل لا تعرفه النسخة المتزامنة.",
+        muscles: "تلفّ ذات الرأسين كل جرس كما تعد الفاتورة الأساسية للمكتبة — وتتيح لها نسخة الدمبل أداء النصف الثاني من وظيفتها أيضًا: فمع استدارة الراحة عبر القوس صاعدةً نحو السقف، تنقبض ذات الرأسين عبر وظيفتها الكاملة لفًّا ودورانًا، وهو ما تحظره قبضة البار الثابتة. ويحمل الساعدان والعضدية نفس الحمل المساند الذي تسجله المكتبة، والقبضة تثبت ارتجاف كل جرس، والأكتاف والجذع يحفظان الهيكل ساكنًا كي يبقى القوس أمينًا. والتبديل بين الذراعين يضيف إيقاع راحة-عمل لا تعرفه النسخة المتزامنة.",
         mistakes: [
           { error: "لفّ الجذع لمساعدة دور الذراع الأضعف.", fix: "تبقى الأضلاع مركبة فوق الوركين — كل جرس يصعد بتصويت ذراعه وحدها؛ واللفّة جذع يدلي بصوت ليس له." },
           { error: "تأرجح الجرسين صاعدًا بانخفاضة ورك.", fix: "نفس قانون صفحة البار — ارفع دون تأرجح؛ فحرية الدمبل تضاعف خيارات الغش، والشدّ يعيدها إلى حجمها." },
@@ -246,7 +246,7 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
           { error: "قصر المدى السفلي حيث تتدلى الجرسان بكامل الطول.", fix: "تبدأ التعليمات من طول الذراع كاملًا — فالقاع الممدود تمامًا حيث تُحمل ذات الرأسين أطول ما يكون، وتخطيه بحثًا عن ضخ منتصف المدى مقايضة نموًا باحتراق." },
         ],
         alternatives: "الكيرل بالبار — صفحته تجاورها — يحمل الأثقل ويقفل الرسغين على الأمانة؛ وكيرل المطرقة يحفظ القبضة المحايدة للعضدية؛ وكيرل الدمبل المائل يمدّ ذات الرأسين عند الكتف لقوس محمل أطول. وكيرلات التركيز تعزل ذراعًا واحدة والمرفق مسند. خزانة عائلة الكيرل عميقة وتحمل المكتبة صفحاتها — ونسخة الدمبل هي المفصلة التي يتأرجح الباقي عليها.",
-        progression: "الذراع الأضعف تكتب البرنامج: ثمانياتها الصارمة تضع الحمل الذي تعمل به الذراعان، وتلتئم الفجوة عبر أسابيع تحت ذلك القانون. اصعد كيلوجرامًا للجرس حين تظل تكرارية المجموعة الأخيرة تعصر، ودوّر التدرجات — نزول ثلاث ثوان، وتوقف في القمة، ونمط التبديل مبطأ إلى عد صارم — قبل أن تنفد الرفافة من الأوزان الأمينة. وحين تتفق الذراعان ويتعثر الجرسان، يتسلم البار نوبة القوة وتحتفظ الدمبلات بالحجم.",
+        progression: "الذراع الأضعف تكتب البرنامج: ثمانياتها الصارمة تضع الحمل الذي تعمل به الذراعان، وتلتئم الفجوة عبر أسابيع تحت ذلك القانون. اصعد كيلوجرامًا للجرس حين يظل آخر تكرار في المجموعة الأخيرة يعصر، ودوّر التدرجات — نزول ثلاث ثوان، وتوقف في القمة، ونمط التبديل مبطأ إلى عد صارم — قبل أن تنفد الرفافة من الأوزان الأمينة. وحين تتفق الذراعان ويتعثر الجرسان، يتسلم البار نوبة القوة وتحتفظ الدمبلات بالحجم.",
         programming: "احجزه بجوار الكيرل بالبار أو بعده في يوم الأذرع، أو كعمل ذات الرأسين المساعد ليوم سحب: ثلاث مجموعات من 8-12 تكرارًا لكل ذراع براحة 45-60 ثانية، مرتين أسبوعيًا. والكيرلات المتناوبة تناسب خانة المساعد — ذراع تراحي بينما تعمل الأخرى — والمتزامنة تناسب خانة الأولوية حين تأخذ ذات الرأسين طاقة الجلسة النضرة. وبرامجنا المنزلية تشغل كيرل الدمبل كمرساة الأذرع — أكثر أفراد العائلة أمانةً مع المعدات.",
         safety: "المرفقان يحملان قوانين نسخة البار نفسها — لا قفل ميت الاستقامة تحت الحمل، توقف قبله قليلًا، فتبقى الأوتار هادئة. ومسار الدمبل الحر هديته الأمنية وخطر غشه معًا: فالجرس يستطيع التأرجح حيث لا يستطيع البار، فإشارة الشدّ وقاية إصابة ووصفة تمرين في واحدة. وحياد الرسغ قانون صغير بعائد كبير — فهجين طيّ الرسغ الذي تشير إليه فقرة الأخطاء في هذه الصفحة هو الطريق الكلاسيكي إلى أسبوع من التذمر.",
       },
@@ -255,17 +255,17 @@ export const BATCH_8: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "Alternate or curl both arms together?", a: "Both are right, and they differ in clock: alternating lets one biceps rest while the other works — longer total set, heavier per-arm weight; simultaneous curls load both at once — more systemic fatigue, tighter set. Alternating suits accessory slots, simultaneous suits priority ones; the log should note which, because the numbers differ." },
         { q: "Should I rotate my wrists as I curl?", a: "Yes — that rotation is the biceps' second function, and the dumbbell is the only mainline curl that lets it happen: start neutral at the bottom, finish with the palm up at the top, as the instructions' rotation step prescribes. The hammer curl deliberately skips the rotation to train the neighbors; this page's version is the full biceps job description." },
-        { q: "One arm is noticeably weaker — should I do extra reps with it?", a: "Same load, fewer questions: let the weak arm set the weight, do your sets, and add two or three extra single-arm reps with the weaker side at the end if the gap bothers you. Never give the strong arm extra work to keep it company — that widens exactly the gap you are closing, and this library's unilateral pages make the same ruling everywhere." },
+        { q: "One arm is noticeably weaker. Should I do extra reps with it?", a: "Same load, fewer questions: let the weak arm set the weight, do your sets, and add two or three extra single-arm reps with the weaker side at the end if the gap bothers you. Never give the strong arm extra work to keep it company — that widens exactly the gap you are closing, and this library's unilateral pages make the same ruling everywhere." },
       ],
       ar: [
         { q: "أبدل الذراعين أم ألفهما معًا؟", a: "كلاهما صحيح، ويختلفان في الساعة: فالتبديل يدع ذات رأس واحدة تراحي بينما تعمل الأخرى — مجموعة إجمالية أطول ووزن أثقل لكل ذراع؛ والمتزامن يحمل الاثنتين معًا — إجهاد جهازي أكبر ومجموعة أضيق. التبديل للخانات المساعدة والمتزامن لخانات الأولوية؛ والسجل ينبغي أن يذكر أيهما، لأن الأرقام تختلف." },
         { q: "هل أدوّر رسغي أثناء اللفّ؟", a: "نعم — فذلك الدوران هو الوظيفة الثانية لذات الرأسين، والدمبل وحدها في خط الكيرل الرئيسي تسمح به: ابدأ محايدًا في القاع واختم بالراحة للأعلى في القمة كما تصف خطوة التدوير في التعليمات. وكيرل المطرقة يتخطى الدوران عمدًا ليدرّب الجيران؛ ونسخة هذه الصفحة هي وصف وظيفة ذات الرأسين الكامل." },
-        { q: "ذراع أضعف بشكل ملحوظ — هل أؤدي بها تكرارات إضافية؟", a: "نفس الحمل وأسئلة أقل: دع الذراع الضعيفة تحدد الوزن، وأدِّ مجموعاتك، وأضف تكرارين أو ثلاثة إضافيين بالجهة الضعيفة في النهاية إن أزعجتك الفجوة. ولا تمنح الذراع القوية عملًا إضافيًا مؤاساةً لها — فذلك يوسع بالضبط الفجوة التي تغلقها، وصفحات المكتبة أحادية الجانب تصدر الحكم نفسه في كل مكان." },
+        { q: "ذراع أضعف بشكل ملحوظ. هل أؤدي بها تكرارات إضافية؟", a: "نفس الحمل وأسئلة أقل: دع الذراع الضعيفة تحدد الوزن، وأدِّ مجموعاتك، وأضف تكرارين أو ثلاثة إضافيين بالجهة الضعيفة في النهاية إن أزعجتك الفجوة. ولا تمنح الذراع القوية عملًا إضافيًا مؤاساةً لها — فذلك يوسع بالضبط الفجوة التي تغلقها، وصفحات المكتبة أحادية الجانب تصدر الحكم نفسه في كل مكان." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-curl", hrefAr: "/ar/exercises/barbell-curl", labelEn: "Barbell curl — the heavier sibling", labelAr: "الكيرل بالبار — الشقيق الأثقل" },
-      { hrefEn: "/exercises/alternate-hammer-curl", hrefAr: "/ar/exercises/alternate-hammer-curl", labelEn: "Hammer curl — the neutral-grip cousin", labelAr: "كيرل المطرقة — القريب بالقبضة المحايدة" },
+      { hrefEn: "/exercises/barbell-curl", hrefAr: "/ar/exercises/barbell-curl", labelEn: "Barbell curl: the heavier sibling", labelAr: "الكيرل بالبار: الشقيق الأثقل" },
+      { hrefEn: "/exercises/alternate-hammer-curl", hrefAr: "/ar/exercises/alternate-hammer-curl", labelEn: "Hammer curl: the neutral-grip cousin", labelAr: "كيرل المطرقة: القريب بالقبضة المحايدة" },
       { hrefEn: "/blog/12-week-dumbbell-band-muscle-plan", hrefAr: "/ar/blog/home-muscle-building-guide-simple-weights", labelEn: "12-week dumbbell & band muscle plan", labelAr: "بناء العضلات في المنزل بأوزان بسيطة" },
     ],
   },

@@ -55,7 +55,7 @@ export const MUSCLE_HUBS: MuscleHub[] = [
     h1En: "Chest Exercises",
     h1Ar: "تمارين الصدر",
     introEn:
-      "Browse every chest exercise in the Alkemos library — barbell presses, dumbbell flyes, cable crossovers, bodyweight push-up variations, and machine pec decks. Each entry includes step-by-step instructions, target muscles, equipment needed, and difficulty level. Whether you are training for hypertrophy, strength, or general fitness, this curated index points you to the right movement for your goal.",
+      "Browse every chest exercise in the Alkemos library — barbell presses, dumbbell flyes, cable crossovers, bodyweight push-up variations, and machine pec decks. Each entry includes step-by-step instructions, target muscles, equipment needed, and difficulty level. This curated index points you to the right movement for hypertrophy, strength, or general fitness.",
     introAr:
       "تصفّح كل تمارين الصدر في مكتبة Alkemos — ضغط بالبار، فلاي بالدمبل، كروسبوفر بالكابل، أنواع ضغط الأرض، وماكينات الصدر. كل تمرين يتضمّن شرحًا تفصيليًا للخطوات، العضلات المستهدفة، المعدات المطلوبة، ومستوى الصعوبة. سواء كان هدفك التضخيم، القوة، أو اللياقة العامة، هذا الفهرس المنسّق يوجّهك للحركة المناسبة لهدفك.",
     descriptionEn:
@@ -153,7 +153,7 @@ export const MUSCLE_HUBS: MuscleHub[] = [
     introEn:
       "The complete core exercise index — planks, crunches, leg raises, Russian twists, ab wheel rollouts, cable woodchoppers, and dead bugs. A strong core transfers to every other lift and reduces lower-back injury risk. This collection organizes movements by equipment and difficulty so beginners and advanced lifters can both find appropriate work.",
     introAr:
-      "الفهرس الكامل لتمارين الكور — بلانك، كرانش، رفع الأرجل، تويست روسي، أبا ويل، وودشوبر بالكابل، وديد باغ. الكور القوي ينتقل إلى كل رفعة أخرى ويُقلّل خطر إصابة أسفل الظهر. هذه المجموعة تنظّم الحركات حسب المعدات والصعوبة ليجد المبتدئون والمتقدمون عملًا مناسبًا.",
+      "الفهرس الكامل لتمارين الكور — بلانك، كرانش، رفع الأرجل، تويست روسي، أبا ويل، وودشوبر بالكابل، وديد باغ. الكور القوي يفيد كل رفعة أخرى ويُقلّل خطر إصابة أسفل الظهر. هذه المجموعة تنظّم الحركات حسب المعدات والصعوبة ليجد المبتدئون والمتقدمون عملًا مناسبًا.",
     descriptionEn:
       "Complete core exercise library: planks, crunches, leg raises, Russian twists, and ab wheel rollouts with form cues.",
     descriptionAr:
@@ -167,7 +167,7 @@ export const MUSCLE_HUBS: MuscleHub[] = [
     h1En: "Cardio Exercises",
     h1Ar: "تمارين الكارديو",
     introEn:
-      "Cardio and conditioning movements in the Alkemos library — burpees, mountain climbers, jumping jacks, high knees, battle ropes, and rowing variations. Whether your goal is fat loss, cardiovascular health, or athletic conditioning, this index covers bodyweight and equipment-based options for every fitness level.",
+      "Cardio and conditioning movements in the Alkemos library — burpees, mountain climbers, jumping jacks, high knees, battle ropes, and rowing variations. This index covers bodyweight and equipment-based options for fat loss, cardiovascular health, athletic conditioning, and every fitness level.",
     introAr:
       "تمارين الكارديو واللياقة القلبية في مكتبة Alkemos — بيربي، ماونتن كلايمبر، جمبينج جاك، هاي نيز، باتل روب، وتنويعات التجديف. سواء كان هدفك حرق الدهون، صحة القلب، أو لياقة رياضية، هذا الفهرس يغطّي خيارات وزن الجسم والمعدات لكل مستوى لياقة.",
     descriptionEn:
@@ -229,7 +229,7 @@ export const EQUIPMENT_HUBS: EquipmentHub[] = [
     introEn:
       "The complete dumbbell exercise collection — dumbbell presses, flyes, curls, rows, lunges, and Romanian deadlifts. Dumbbells offer unique advantages over barbells: greater range of motion, independent arm training to fix imbalances, and easier home-gym setups. This index organizes every dumbbell movement by muscle group and difficulty.",
     introAr:
-      "المجموعة الكاملة لتمارين الدمبل — ضغط بالدمبل، فلاي، كيرل، تجديف، طعنات، ورفعة ميتة رومانية. الدمبل يقدّم مزايا فريدة على البار: مدى حركة أكبر، تدريب ذراع مستقل لإصلاح الاختلالات، وإعداد جيم منزلي أسهل. هذا الفهرس ينظّم كل حركات الدمبل حسب المجموعة العضلية والصعوبة.",
+      "المجموعة الكاملة لتمارين الدمبل — ضغط بالدمبل، فلاي، كيرل، تجديف، طعنات، ورفعة ميتة رومانية. الدمبل يقدّم مزايا فريدة على البار: مدى حركة أكبر، تدريب ذراع مستقل لإصلاح الاختلالات، وإعداد صالة منزلية أسهل. هذا الفهرس ينظّم كل حركات الدمبل حسب المجموعة العضلية والصعوبة.",
     descriptionEn:
       "Complete dumbbell exercise library: presses, flyes, curls, rows, lunges, and Romanian deadlifts with form instructions.",
     descriptionAr:
@@ -243,9 +243,9 @@ export const EQUIPMENT_HUBS: EquipmentHub[] = [
     h1En: "Bodyweight Exercises",
     h1Ar: "تمارين وزن الجسم",
     introEn:
-      "Every bodyweight exercise in the Alkemos library — push-ups, pull-ups, squats, lunges, planks, burpees, and dozens of variations. Bodyweight training is the most accessible form of resistance training: zero equipment, zero cost, and you can do it anywhere. This index covers every no-equipment movement so you can build a complete home workout.",
+      "Every bodyweight exercise in the Alkemos library — push-ups, pull-ups, squats, lunges, planks, burpees, and dozens of variations. Bodyweight training is the most accessible form of resistance training: your body is the only equipment, it costs nothing, and you can do it anywhere. This index covers every no-equipment movement so you can build a complete home workout.",
     introAr:
-      "كل تمارين وزن الجسم في مكتبة Alkemos — ضغط أرض، عقلة، سكوات، طعنات، بلانك، بيربي، وعشرات التنويعات. تدريب وزن الجسم هو أكثر أشكال تدريب المقاومة وصولًا: صفر معدات، صفر تكلفة، ويمكنك أداؤه في أي مكان. هذا الفهرس يغطّي كل حركة بدون معدات لتبني تمرينًا منزليًا كاملًا.",
+      "كل تمارين وزن الجسم في مكتبة Alkemos — ضغط أرض، عقلة، سكوات، طعنات، بلانك، بيربي، وعشرات التنويعات. تدريب وزن الجسم هو أكثر أشكال تدريب المقاومة وصولًا: جسمك هو المعدة الوحيدة، لا يكلّف شيئًا، ويمكنك أداؤه في أي مكان. هذا الفهرس يغطّي كل حركة بدون معدات لتبني تمرينًا منزليًا كاملًا.",
     descriptionEn:
       "Complete bodyweight exercise library: push-ups, pull-ups, squats, planks, and burpees for home workouts without equipment.",
     descriptionAr:
@@ -367,7 +367,7 @@ export const FOOD_COLLECTIONS: FoodCollection[] = [
     h1En: "High Protein Foods",
     h1Ar: "أطعمة عالية البروتين",
     introEn:
-      "A curated list of high-protein foods from the Alkemos nutrition database — chicken breast, lean beef, eggs, tuna, salmon, turkey, Greek yogurt, cottage cheese, and more. Each entry includes calories, protein, carbs, and fat per 100g, plus the default serving size and weight in grams. Whether you are building muscle, losing fat, or hitting a daily protein target, this collection gives you the macros you need at a glance.",
+      "A curated list of high-protein foods from the Alkemos nutrition database — chicken breast, lean beef, eggs, tuna, salmon, turkey, Greek yogurt, cottage cheese, and more. Each entry includes calories, protein, carbs, and fat per 100g, plus the default serving size and weight in grams. This collection gives you the macros you need at a glance for building muscle, losing fat, or hitting a daily protein target.",
     introAr:
       "قائمة مُختارة لأطعمة عالية البروتين من قاعدة تغذية Alkemos — صدور دجاج، لحم بقري قليل الدهن، بيض، تونة، سلمون، ديك رومي، زبادي يوناني، جبن قريش، والمزيد. كل عنصر يتضمّن السعرات، البروتين، الكربوهيدرات، والدهون لكل 100 جرام، بالإضافة إلى حجم الحصة الافتراضي والوزن بالجرام. سواء كنت تبني عضلات، تفقد دهون، أو تسعى لهدف بروتين يومي، هذه المجموعة تمنحك الماكروز بنظرة سريعة.",
     descriptionEn:
@@ -385,7 +385,7 @@ export const FOOD_COLLECTIONS: FoodCollection[] = [
     introEn:
       "Every low-carb food in the Alkemos database — meats, fish, eggs, cheese, oils, and low-carb vegetables. Low-carb eating is the foundation of ketogenic diets, fat-loss phases, and blood-sugar management. This collection filters the curated food library to only those with minimal carbohydrate content, with full macros per 100g and per serving.",
     introAr:
-      "كل أطعمة قليلة الكربوهيدرات في قاعدة Alkemos — لحوم، أسماك، بيض، جبن، زيوت، وخضار قليلة الكربوهيدرات. الطعام قليل الكربوهيدرات هو أساس الحميات الكيتونية، مراحل خسارة الدهون، وإدارة سكر الدم. هذه المجموعة تُفلتر المكتبة المُختارة لتشمل فقط الأطعمة ذات الكربوهيدرات الأدنى، مع الماكروز الكاملة لكل 100 جرام ولكل حصة.",
+      "كل أطعمة قليلة الكربوهيدرات في قاعدة Alkemos — لحوم، أسماك، بيض، جبن، زيوت، وخضار قليلة الكربوهيدرات. الطعام قليل الكربوهيدرات هو أساس الحميات الكيتونية، مراحل خسارة الدهون، وإدارة سكر الدم. هذه المجموعة تنتقي من المكتبة المُختارة الأطعمة ذات الكربوهيدرات الأدنى فقط، مع الماكروز الكاملة لكل 100 جرام ولكل حصة.",
     descriptionEn:
       "Complete list of low carb foods with macros per 100g. Meats, fish, eggs, cheese, and low-carb vegetables for keto and cutting.",
     descriptionAr:
@@ -447,7 +447,7 @@ export const FOOD_COLLECTIONS: FoodCollection[] = [
     h1En: "Vegetarian Protein Sources",
     h1Ar: "مصادر البروتين للنباتيين (مع البيض والألبان)",
     introEn:
-      "Every vegetarian food in the Alkemos library — eggs, dairy (Greek yogurt, cottage cheese, milk), plus all the plant-based protein sources like lentils, tofu, and quinoa. Vegetarian eating is more flexible than vegan because it allows eggs and dairy, which makes hitting protein targets significantly easier. This collection covers every vegetarian option with full macros per 100g.",
+      "Every vegetarian food in the Alkemos library — eggs, dairy (Greek yogurt, cottage cheese, milk), plus all the plant-based protein sources like lentils, tofu, and quinoa. Vegetarian eating is more flexible than vegan because it allows eggs and dairy, which makes hitting protein targets much easier. This collection covers every vegetarian option with full macros per 100g.",
     introAr:
       "كل أطعمة النباتيين في مكتبة Alkemos — البيض والألبان (الزبادي اليوناني، والجبن القريش، والحليب)، إضافة إلى كل مصادر البروتين النباتي مثل العدس والتوفو والكينوا. النظام النباتي الذي يشمل البيض والألبان أكثر مرونة من النظام النباتي الصافي، ما يجعل الوصول إلى هدف البروتين أسهل بكثير. تغطي هذه المجموعة كل الخيارات النباتية مع الماكروز كاملة لكل 100 جرام.",
     descriptionEn:

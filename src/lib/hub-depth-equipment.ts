@@ -16,7 +16,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "The library's barbell family spans the classics: Barbell Squat and Barbell Deadlift for the lower body and posterior chain, Barbell Bench Press and Barbell Shoulder Press for the upper body, Bent-Over Barbell Row for the back, and Barbell Hip Thrust for the glutes — plus specialty variations (Box Squat, Close-Grip Barbell Bench Press) for lifters who need them.\n\n" +
       "Getting the most from the bar:\n" +
       "- Learn the big four with light weight first; technique debt compounds with load\n" +
-      "- Progress in small increments — 2.5 kg on lower-body lifts, 1–2.5 kg on upper-body\n" +
+      "- Progress in small increments: 2.5 kg on lower-body lifts, 1–2.5 kg on upper-body\n" +
       "- Always use a rack with safety pins when training alone\n" +
       "- Warm up with the empty bar and climb in jumps that shrink as the weight grows",
     guideAr:
@@ -24,7 +24,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "تمتد عائلة البار في المكتبة على الكلاسيكيات: سكوات ورفعة ميتة للجزء السفلي والسلسلة الخلفية، وبنش وضغط كتف للعلوي، وتجديف بار للظهر، ودفع ورك للمؤخرة — مع تنويعات خاصة (سكوات صندوقي، بنش قبضة ضيقة) لمن يحتاجها.\n\n" +
       "أقصى استفادة من البار:\n" +
       "- تعلّم الأربعة الكبار بوزن خفيف أولًا؛ دَين التقنية يتراكم مع الحمل\n" +
-      "- تدرّج بزيادات صغيرة — 2.5 كجم للجزء السفلي و1–2.5 كجم للعلوي\n" +
+      "- تدرّج بزيادات صغيرة: 2.5 كجم للجزء السفلي و1–2.5 كجم للعلوي\n" +
       "- استخدم دائمًا رَفّ بأعمدة أمان عند التدريب وحدك\n" +
       "- سخّن بالبار الفارغ وصعد بفجوات تضيق كلما كبر الوزن",
     faq: [
@@ -37,10 +37,10 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "نعم — بتوجيه أو دراسة ذاتية صادقة. البار مثالي فعلًا للتعلم لأن الحمل يبدأ من بار فارغ وينمو بخطوات صغيرة قابلة للقياس، وهذا يبني التقنية والثقة معًا. ابدأ بالبار الفارغ في السكوات والضغط والتجديف، وصوّر نفسك من الجانب، وأضف وزنًا فقط حين تبدو الحركة مطابقة لجلستك السابقة.",
       },
       {
-        qEn: "Barbell or dumbbells — which builds more muscle?",
+        qEn: "Barbell or dumbbells: which builds more muscle?",
         aEn:
           "Both build muscle equally well when volume and effort match. The barbell's advantage is load: you can go heavier on squats, deadlifts and presses, which favors maximal strength. Dumbbells offer a longer range of motion, independent arms that fix side-to-side gaps, and friendlier angles for cranky joints. The strongest programs use both — barbell as the heavy primary lift, dumbbells for volume and variation.",
-        qAr: "البار أم الدمبل — أيهما يبني عضلات أكثر؟",
+        qAr: "البار أم الدمبل: أيهما يبني عضلات أكثر؟",
         aAr:
           "كلاهما يبني العضلات بالتساوي حين يتساوى الحجم والجهد. ميزة البار هي الحمل: يمكنك رفع أوزان أثقل في السكوات والرفعات والضغط، وهذا يخدم القوة القصوى. الدمبل يمنح مدى أطول وذراعين مستقلتين يصلحان الفوارق وزوايا ألطف للمفاصل الحساسة. أقوى البرامج تجمعهما — بار كرفع أساسي ثقيل ودمبل للحجم والتنويع.",
       },
@@ -81,18 +81,18 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
 
   dumbbell: {
     guideEn:
-      "Dumbbells train both sides of the body independently, which quietly fixes the left-right imbalances a barbell can hide. Each arm carries its own load through a longer, more natural range of motion, stabilizers work harder, and joints can angle freely instead of following a fixed bar path. For home training they are the most versatile purchase available.\n\n" +
+      "Dumbbells train both sides of the body independently, which fixes the left-right imbalances a barbell can hide. Each arm carries its own load through a longer, more natural range of motion, stabilizers work harder, and joints can angle freely instead of following a fixed bar path. For home training they are the most versatile purchase available.\n\n" +
       "The library's 122-exercise dumbbell family covers everything: Dumbbell Bench Press and Incline Dumbbell Flyes for the chest, Arnold Dumbbell Press for shoulders, Bent-Over Two-Dumbbell Row for the back, Dumbbell Squat and Dumbbell Step-Ups for legs, and a complete curl family for the arms.\n\n" +
       "Getting the most from dumbbells:\n" +
-      "- Match sides to the weaker arm — the stronger side waits and catches up\n" +
+      "- Match sides to the weaker arm: the stronger side waits and catches up\n" +
       "- Choose the next weight up when the top of your rep range feels smooth\n" +
       "- Keep wrists straight and dumbbells stacked over forearms on all presses\n" +
       "- With fixed-weight sets, progress through reps, tempo and rest before adding load",
     guideAr:
-      "الدمبل يدرب جانبي الجسم باستقلال، وهذا يصلح بهدوء الفوارق بين اليمين واليسار التي يستطيع البار إخفاءها. كل ذراع تحمل وزنها عبر مدى أطول وأكثر طبيعية، والمثبتات تعمل بجهد أكبر، والمفاصل تميل بحرية بدل اتباع مسار بار ثابت. وللتدريب المنزلي هي الأكثر تنوعًا بين المشتريات المتاحة.\n\n" +
+      "الدمبل يدرب جانبي الجسم باستقلال، وهذا يصلح الفوارق بين اليمين واليسار التي يستطيع البار إخفاءها. كل ذراع تحمل وزنها عبر مدى أطول وأكثر طبيعية، والمثبتات تعمل بجهد أكبر، والمفاصل تميل بحرية بدل اتباع مسار بار ثابت. وللتدريب المنزلي هي الأكثر تنوعًا بين المشتريات المتاحة.\n\n" +
       "تغطي عائلة الدمبل في المكتبة (122 تمرينًا) كل شيء: ضغط دمبل وذبابة مائلة للصدر، وضغط أرنولد للكتف، وتجديف دمبلين للظهر، وسكوات الدمبل ودرجاته للأرجل، وعائلة ثني كاملة للذراعين.\n\n" +
       "أقصى استفادة من الدمبل:\n" +
-      "- طابق الجانبين على الذراع الأضعف — الأقوى تنتظر وتلحق\n" +
+      "- طابق الجانبين على الذراع الأضعف: الأقوى تنتظر وتلحق\n" +
       "- اختر الوزن الأعلى التالي حين يصير أعلى مدى تكراراتك سلسًا\n" +
       "- أبقِ المعصمين مستقيمين والدمبل فوق الساعد على كل الضغطات\n" +
       "- مع الأوزان الثابتة، تدرّج بالتكرارات والزمن والراحة قبل رفع الوزن",
@@ -108,10 +108,10 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "What dumbbell weight should a beginner start with?",
         aEn:
-          "The weight that lets you complete 8–12 clean reps where the last two feel genuinely challenging — for most beginners that lands around 4–8 kg for upper-body moves and 8–16 kg for squats and lunges. It differs per exercise, and that is normal. Buy adjustable dumbbells or a light, medium and heavy pair rather than one \"beginner weight\" you will outgrow in a month.",
+          "The weight that lets you complete 8–12 clean reps where the last two feel challenging — for most beginners that lands around 4–8 kg for upper-body moves and 8–16 kg for squats and lunges. It differs per exercise, and that is normal. Buy adjustable dumbbells or a light, medium and heavy pair rather than one \"beginner weight\" you will outgrow in a month.",
         qAr: "ما وزن الدمبل المناسب لبداية المبتدئ؟",
         aAr:
-          "الوزن الذي يتيح 8–12 تكرارًا نظيفًا يصعب فيه آخر تكرارين فعلًا — ولأغلب المبتدئين يقع حول 4–8 كجم لحركات الجزء العلوي و8–16 كجم للسكوات والطعنات. يختلف الوزن من تمرين لآخر وهذا طبيعي. اشترِ دمبلًا قابلًا للتعديل أو ثلاث درجات خفيف ومتوسط وثقيل بدل «وزن مبتدئ» واحد ستتجاوزه خلال شهر.",
+          "الوزن الذي يتيح 8–12 تكرارًا نظيفًا يصعب فيه آخر تكرارين — ولأغلب المبتدئين يقع حول 4–8 كجم لحركات الجزء العلوي و8–16 كجم للسكوات والطعنات. يختلف الوزن من تمرين لآخر وهذا طبيعي. اشترِ دمبلًا قابلًا للتعديل أو ثلاث درجات خفيف ومتوسط وثقيل بدل «وزن مبتدئ» واحد ستتجاوزه خلال شهر.",
       },
       {
         qEn: "Why do dumbbell presses feel harder than barbell presses?",
@@ -158,8 +158,8 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "- Add pauses at the hardest point of the range\n" +
       "- When a set exceeds ~20 reps comfortably, it is time for the next harder variation",
     guideAr:
-      "تدريب وزن الجسم أكبر عائلة معدات في المكتبة لسبب وجيه: لا يحتاج أي معدات، ويتدرج من المبتدئ تمامًا إلى الرياضي المتقدم عبر الرافعة والزمن، ويدرب الجسم كمنظوم متكاملة لا كأجزاء معزولة. دفع وسحب وسكوات ومفصلية وشدّ — لكل نمط أساسي نسخة بوزن الجسم.\n\n" +
-      "أبرز عائلة الـ348 تمرينًا: العلق ملك السحب الرأسي، وتنويعات الضغط من الضغط المائل (أسهل) عبر المتدرّج إلى الانفجاري (القوة)، وسكوات وطعن متجول بوزن الجسم للأرجل، وبلانك وعجلة البطن للكور، وتجديف وسطي بوزن الجسم لحجم سحب بلا بار، ومتسلق الجبل للياقة.\n\n" +
+      "تدريب وزن الجسم أكبر عائلة معدات في المكتبة لسبب وجيه: لا يحتاج أي معدات، ويتدرج من المبتدئ تمامًا إلى الرياضي المتقدم عبر الرافعة والزمن، ويدرب الجسم كمنظومة متكاملة لا كأجزاء معزولة. دفع وسحب وسكوات ومفصلية وشدّ — لكل نمط أساسي نسخة بوزن الجسم.\n\n" +
+      "أبرز عائلة الـ348 تمرينًا: العلق ملك السحب الرأسي، وتنويعات الضغط من الضغط المائل (أسهل) عبر الضغط المائل للأسفل إلى الانفجاري (القوة)، وسكوات وطعن متجول بوزن الجسم للأرجل، وبلانك وعجلة البطن للكور، وتجديف وسطي بوزن الجسم لحجم سحب بلا بار، ومتسلق الجبل للياقة.\n\n" +
       "كيف تتدرج بلا أوزان:\n" +
       "- غيّر الرافعة: ارفع القدمين، وانتقل لنسخ أحادية الذراع أو الساق\n" +
       "- أبطئ الزمن: هبوط 3–4 ثوانٍ يعيد جعل الحركات المألوفة جديدة\n" +
@@ -180,7 +180,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "Follow the leverage ladder in the library: Incline Push-Up (hands elevated — easiest) to standard Push-Up, to Decline Push-Up (feet elevated — harder), then Plyo Push-Up for power and close-grip versions for triceps emphasis. Each step changes the load without equipment. Master 15–20 clean reps at one level before stepping up, and keep the body rigid from shoulders to heels throughout.",
         qAr: "كيف أتجاوز الضغط العادي؟",
         aAr:
-          "اتبع سلم الرافعة في المكتبة: الضغط المائل (اليدين مرفوعتين — الأسهل) إلى الضغط القياسي، إلى المتدرّج (القدمان مرفوعتان — الأصعب)، ثم الانفجاري للقوة ونسخ القبضة الضيقة لتركيز الترايسبس. كل درجة تغيّر الحمل بلا معدات. أتقن 15–20 تكرارًا نظيفًا في مستوى قبل الصعود، وأبقِ الجسم صلبًا من الكتفين للكعبين طوال الحركة.",
+          "اتبع سلم الرافعة في المكتبة: الضغط المائل (اليدين مرفوعتين — الأسهل) إلى الضغط القياسي، إلى الضغط المائل للأسفل (القدمان مرفوعتان — الأصعب)، ثم الانفجاري للقوة ونسخ القبضة الضيقة لتركيز الترايسبس. كل درجة تغيّر الحمل بلا معدات. أتقن 15–20 تكرارًا نظيفًا في مستوى قبل الصعود، وأبقِ الجسم صلبًا من الكتفين للكعبين طوال الحركة.",
       },
       {
         qEn: "What is the best bodyweight back exercise?",
@@ -196,7 +196,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "The same recovery rules as weighted training apply: each muscle group gets 48 hours between hard sessions. Two to four full-body sessions weekly covers most goals — beginners thrive on three. Because bodyweight work often feels less draining than heavy barbell sessions, the common mistake is training the same push and pull patterns daily; rotate intensities and patterns instead.",
         qAr: "كم مرة أتدرب بوزن الجسم؟",
         aAr:
-          "قواعد الاستشفاء نفسها للتدريب بالأوزان تنطبق: كل مجموعة عضلية تأخذ 48 ساعة بين الجلسات المكثفة. جلستان إلى أربع شاملة أسبوعيًا تغطي أغلب الأهداف — والمبتدئون يزدهرون بثلاث. ولأن عمل وزن الجسم يبدو أقل إنهكًا من جلسات البار الثقيلة، الخطأ الشائع هو تدريب أنماط الدفع والسحب نفسها يوميًا؛ نوّع الشدات والأنماط بدلًا من ذلك.",
+          "قواعد الاستشفاء نفسها للتدريب بالأوزان تنطبق: كل مجموعة عضلية تأخذ 48 ساعة بين الجلسات المكثفة. من جلستين إلى أربع شاملة أسبوعيًا تغطي أغلب الأهداف — والمبتدئون يزدهرون بثلاث. ولأن عمل وزن الجسم يبدو أقل إنهاكًا من جلسات البار الثقيلة، الخطأ الشائع هو تدريب أنماط الدفع والسحب نفسها يوميًا؛ نوّع الشدات والأنماط بدلًا من ذلك.",
       },
       {
         qEn: "Are bodyweight squats enough for legs?",
@@ -204,7 +204,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "They build a foundation — mobility, coordination, and early strength — but plateau sooner than the upper body because the legs are strong relative to bodyweight. When Bodyweight Squats exceed 25–30 comfortable reps, move to Bodyweight Walking Lunges, then single-leg progressions. For continued strength development beyond that, add load: a Goblet Squat or Barbell Squat extends the same pattern for years.",
         qAr: "هل سكوات وزن الجسم يكفي للأرجل؟",
         aAr:
-          "يبني أساسًا — مرونة وتناسق وقوة مبكرة — لكنه يصل لهضبة أسرع من الجزء العلوي لأن الأرجل قوية نسبة لوزن الجسم. حين يتجاوز سكوات وزن الجسم 25–30 تكرارًا بارتياح، انتقل للطعن المتجول، ثم التدرجات الأحادية. وللاستمرار في تطوير القوة بعدها، أضف حملًا: سكوات جوبلت أو بالبار يمدّ النمط نفسه لسنوات.",
+          "يبني أساسًا — مرونة وتناسق وقوة مبكرة — لكنه يصل لهضبة أسرع من الجزء العلوي لأن الأرجل قوية نسبة لوزن الجسم. حين يتجاوز سكوات وزن الجسم 25–30 تكرارًا بارتياح، انتقل للطعن المتجول، ثم التنويعات أحادية الساق. وللاستمرار في تطوير القوة بعدها، أضف حملًا: سكوات جوبلت أو بالبار يمدّ النمط نفسه لسنوات.",
       },
       {
         qEn: "Is bodyweight training good for fat loss?",
@@ -219,10 +219,10 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
 
   cable: {
     guideEn:
-      "Cable machines pull through a motor-driven stack, which gives them a property free weights cannot match: tension that stays constant through the entire range of motion. At the top of a dumbbell flye gravity goes easy on you; at the top of a cable flye the stack still pulls. That constant tension, plus adjustable angles from floor to overhead, makes cables the precision tool of the gym.\n\n" +
+      "Cable machines pull through a weight stack on pulleys, which gives them a property free weights cannot match: tension that stays constant through the entire range of motion. At the top of a dumbbell flye gravity goes easy on you; at the top of a cable flye the stack still pulls. That constant tension, plus adjustable angles from floor to overhead, makes cables the precision tool of the gym.\n\n" +
       "The library's 81-exercise cable family shows the range: Wide-Grip Lat Pulldown and Face Pull for the back and rear delts, Cable Chest Press for pressing with constant load, Cable Crunch for loaded flexion, Cable Seated Lateral Raise for the side delts, and Cable Preacher Curl for strict arm isolation.\n\n" +
       "How to train with cables:\n" +
-      "- Set the pulley height deliberately — it decides which part of the arc loads hardest\n" +
+      "- Set the pulley height deliberately: it decides which part of the arc loads hardest\n" +
       "- Move slowly through both halves of the rep; momentum has nowhere to hide against a stack\n" +
       "- Judge effort by proximity to failure, not by the number on the stack\n" +
       "- Cables pair well after free-weight compounds: constant tension finishes tired muscles cleanly",
@@ -230,7 +230,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "آلات الكابل تسحب عبر كومة أوزان حديدية متصلة ببكرة، وهذا يمنحها خاصية لا يضاهيها الوزن الحر: شد ثابت عبر كامل مدى الحركة. أعلى ذبابة دمبل يخفف عنك الجاذبية؛ أما أعلى ذبابة كابل فالكابل ما يزال يسحب. هذا الشد الثابت مع زوايا قابلة للضبط من الأرض إلى فوق الرأس يجعل الكابل أداة الدقة في النادي الرياضي.\n\n" +
       "تُظهر عائلة الكابل في المكتبة (81 تمرينًا) الاتساع: السحب الواسع وشبك الوجه للظهر والكتف الخلفي، وضغط الصدر بالكابل لدفع بشد ثابت، وثني الكابل لثني محمّل، والرف الجانبي الجالس للكتف الجانبي، وثني الكاهل للعزل الصارم للذراع.\n\n" +
       "كيف تتدرب بالكابل:\n" +
-      "- اضبط ارتفاع البكرة بوعي — إنه يحدد أي جزء من القوس يُحمّل الأصعب\n" +
+      "- اضبط ارتفاع البكرة بوعي: فهو يحدد أي جزء من القوس يُحمّل الأصعب\n" +
       "- تحرك ببطء في نصفي التكرار؛ الزخم لا مكان له للاختباء أمام رجّ\n" +
       "- احكم الجهد بالقرب من الفشل لا برقم الرجّ\n" +
       "- الكابل شريك ممتاز بعد المركّبات الحرة: الشد الثابت يُنهي العضلات المتعبة بنظافة",
@@ -238,16 +238,16 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "Are cable exercises effective for building muscle?",
         aEn:
-          "Yes — muscle grows from mechanical tension, and cables deliver tension continuously through every degree of the rep, including positions where free weights go slack. Studies comparing cable, machine and free-weight training show comparable hypertrophy at matched effort. Where cables truly shine is isolation and the stretched or contracted end-ranges of movements like flyes, raises and pushdowns.",
+          "Yes — muscle grows from mechanical tension, and cables deliver tension continuously through every degree of the rep, including positions where free weights go slack. Studies comparing cable, machine and free-weight training show comparable hypertrophy at matched effort. Where cables shine is isolation and the stretched or contracted end-ranges of movements like flyes, raises and pushdowns.",
         qAr: "هل تمارين الكابل فعالة لبناء العضلات؟",
         aAr:
-          "نعم — العضلة تنمو من الشد الميكانيكي، والكابل يوفر شدًا متصلًا عبر كل درجة من التكرار، حتى المواضع التي يهدأ فيها الوزن الحر. تُظهر المقارنات بين الكابل والآلات والأوزان الحرة تكافؤ النمو عند تساوي الجهد. وحيث يتألق الكابل فعلًا هو العزل وطرفي المدى الممدود والمقبوض لحركات كالذبابة والرفوف والدفع.",
+          "نعم — العضلة تنمو من الشد الميكانيكي، والكابل يوفر شدًا متصلًا عبر كل درجة من التكرار، حتى المواضع التي يهدأ فيها الوزن الحر. تُظهر المقارنات بين الكابل والآلات والأوزان الحرة تكافؤ النمو عند تساوي الجهد. وحيث يتألق الكابل هو العزل وطرفي المدى الممدود والمقبوض لحركات كالذبابة والرفوف والدفع.",
       },
       {
-        qEn: "Cables or free weights — which should I use?",
+        qEn: "Cables or free weights: which should I use?",
         aEn:
           "Use both, in a sensible order. Free-weight compounds build the strength base: they load heaviest and train stabilization. Cables then add constant-tension volume, precise angles and joint-friendly isolation — especially valuable for rear delts, arms, and finishing movements. A simple split: free weights first in the session while fresh, cable work second while fatigued but precise.",
-        qAr: "الكابل أم الأوزان الحرة — أيهما أستخدم؟",
+        qAr: "الكابل أم الأوزان الحرة: أيهما أستخدم؟",
         aAr:
           "استخدم الاثنين بترتيب مدروس. المركّبات الحرة تبني قاعدة القوة: تُحمّل الأثقل وتدرب التثبيت. ثم يضيف الكابل حجمًا بشد ثابت وزوايا دقيقة وعزلًا لطيفًا على المفاصل — وخصوصًا قيّمًا للكتف الخلفي والذراعين وحركات الإنهاء. تقسيم بسيط: أوزان حرة أول الجلسة وأنت منتعش، وعمل كابل ثانيًا وأنت متعب لكن دقيق.",
       },
@@ -292,15 +292,15 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "The library's 67-exercise machine family covers the essentials: Leg Press, Leg Extensions and Lying Leg Curls for the lower body, Machine Preacher Curls and Butterfly (pec deck) for isolation, Seated Calf Raise, and the Ab Crunch Machine.\n\n" +
       "How to train on machines:\n" +
       "- Set up first: align the moving joint with the machine's pivot and secure the pads\n" +
-      "- Use the full controlled range the machine allows — half-reps waste the isolation\n" +
+      "- Use the full controlled range the machine allows; half-reps waste the isolation\n" +
       "- Push sets close to failure freely; the fixed path makes it safe\n" +
       "- Pair machines after free-weight compounds to add volume without fresh-strength demands",
     guideAr:
-      "الآلات توجّه المقاومة عبر مسار ثابت، فتبادل أمرًا (التوازن في المسار الحر) بثلاثة أخرى: أمان قرب الفشل، وصفير في التجهيز، وعزل يثق به المفصل. المقعد والمقابض تضبط الآلة على تشريحك، والوزن يتحرك في قوس متحكَّم واحد، وصراع مجموعة صعبة لا يُسقط عليك شيئًا. للمبتدئين والمتدربين الأكبر سنًا وكل من يدفع قرب الفشل وحدُه، هذا الملف ميزة لا تنازل.\n\n" +
+      "الآلات توجّه المقاومة عبر مسار ثابت، فتبادل أمرًا (التوازن في المسار الحر) بثلاثة أخرى: أمان قرب الفشل، وصفر وقت للتجهيز، وعزل يثق به المفصل. المقعد والمقابض تضبط الآلة على تشريحك، والوزن يتحرك في قوس متحكَّم واحد، وصراع مجموعة صعبة لا يُسقط عليك شيئًا. للمبتدئين والمتدربين الأكبر سنًا وكل من يدفع قرب الفشل وحدُه، هذا الملف ميزة لا تنازل.\n\n" +
       "تغطي عائلة الآلات في المكتبة (67 تمرينًا) الأساسيات: ضغط الأرجل والبسط وثني الأوتار للجزء السفلي، وثني الكاهل وذبابة الفراشة للعزل، ورف السمانة جالسًا، وآلة عضلات البطن.\n\n" +
       "كيف تتدرب على الآلات:\n" +
       "- الجهّز أولًا: طابق المفصل المتحرك مع محور الآلة وثبّت الوسائد\n" +
-      "- استخدم المدى الكامل المتحكَّم الذي تتيحه الآلة — نصف التكرارات تهدر العزل\n" +
+      "- استخدم المدى الكامل المتحكَّم الذي تتيحه الآلة؛ نصف التكرارات تهدر العزل\n" +
       "- ادفع مجموعاتك قرب الفشل بحرية؛ المسار الثابت يجعله آمنًا\n" +
       "- اقرن الآلات بعد المركّبات الحرة لإضافة حجم بلا طلبات قوة جديدة",
     faq: [
@@ -310,15 +310,15 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "For muscle growth — yes. Hypertrophy follows tension and effort, and machines deliver both; comparative studies show similar gains at matched intensity. Free weights additionally train balance and carry over more to athletic skills, which is why most programs lead with them. Machines then stack safe volume, especially for legs and isolation work. Muscles do not read equipment labels — they respond to load near failure.",
         qAr: "هل الآلات بنفس فعالية الأوزان الحرة؟",
         aAr:
-          "لبناء العضلات — نعم. التضخيم يتبع الشد والجهد، والآلات توفرهما؛ والمقارنات تُظهر مكاسب متكافئة عند تساوي الشدة. الأوزان الحرة تضيف تدريب التوازن وتنتقل أكثر للمهارات الرياضية، ولهذا تقدّمها أغلب البرامج. ثم تكديس الآلات حجمًا آمنًا، خصوصًا للأرجل والعزل. العضلات لا تقرأ لوحات المعدات — تستجيب للحمل قرب الفشل.",
+          "لبناء العضلات — نعم. التضخيم يتبع الشد والجهد، والآلات توفرهما؛ والمقارنات تُظهر مكاسب متكافئة عند تساوي الشدة. الأوزان الحرة تضيف تدريب التوازن وتنتقل أكثر للمهارات الرياضية، ولهذا تقدّمها أغلب البرامج. ثم تكدّس الآلات حجمًا آمنًا، خصوصًا للأرجل والعزل. العضلات لا تقرأ لوحات المعدات — تستجيب للحمل قرب الفشل.",
       },
       {
         qEn: "Are weight machines bad for your joints?",
         aEn:
-          "No — used correctly, the opposite: the fixed path actually reduces the degrees of freedom a joint must control, which is why machines are staples in rehabilitation settings. The real risk is setup error: a seat too high or low twists the joint through the arc. Take ten seconds to align the moving joint with the machine's pivot and set the pads; if a machine cannot fit your body comfortably, use a different one.",
+          "No. Used correctly, the opposite: the fixed path actually reduces the degrees of freedom a joint must control, which is why machines are staples in rehabilitation settings. The real risk is setup error: a seat too high or low twists the joint through the arc. Take ten seconds to align the moving joint with the machine's pivot and set the pads; if a machine cannot fit your body comfortably, use a different one.",
         qAr: "هل آلات الأوزان ضارة بالمفاصل؟",
         aAr:
-          "لا — عند الاستخدام الصحيح، العكس: المسار الثابت يقلل فعلًا درجات الحرية التي يتحكم بها المفصل، ولهذا تعد الآلات عمودًا فقريًا في إعدادات التأهيل. الخطر الحقيقي خطأ التجهيز: مقعد أعلى أو أخفض من اللازم يلوّي المفصل عبر القوس. خُذ عشر ثوانٍ لمطابقة المفصل المتحرك مع محور الآلة وضبط الوسائد؛ وإن لم تتلاءم آلة مع جسمك بارتياح، استخدم غيرها.",
+          "لا. عند الاستخدام الصحيح، العكس: المسار الثابت يقلل فعلًا درجات الحرية التي يتحكم بها المفصل، ولهذا تعد الآلات عمودًا فقريًا في إعدادات التأهيل. الخطر الحقيقي خطأ التجهيز: مقعد أعلى أو أخفض من اللازم يلوّي المفصل عبر القوس. خُذ عشر ثوانٍ لمطابقة المفصل المتحرك مع محور الآلة وضبط الوسائد؛ وإن لم تتلاءم آلة مع جسمك بارتياح، استخدم غيرها.",
       },
       {
         qEn: "Can I build a full physique on machines only?",
@@ -360,18 +360,18 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "A kettlebell's mass sits offset from the handle, which changes everything: every lift must also control a swinging, rotating load. That single design choice makes kettlebells the best tool in the gym for power-endurance — generating force repeatedly while staying braced — and for unilateral stability work that barbells and dumbbells only approximate.\n\n" +
       "The library's 52-exercise kettlebell family includes the essentials: Goblet Squat for a self-correcting squat pattern, Alternating Kettlebell Press and Bent Press for overhead strength, Advanced Kettlebell Windmill for mobility under load, Alternating Kettlebell Row and Alternating Renegade Row for pulling with anti-rotation, and double-bell cleans for conditioning.\n\n" +
       "How to train with kettlebells:\n" +
-      "- Learn patterns light — the offset load punishes rushed technique harder than any barbell\n" +
+      "- Learn patterns light; the offset load punishes rushed technique harder than any barbell\n" +
       "- Keep the wrist neutral and the bell resting on the forearm, not gripped by the hand, in rack positions\n" +
       "- Blend strength sets (5–8 reps, heavy) with longer grind or interval sets (10–20 reps, moderate)\n" +
-      "- Two to four sessions weekly; ballistics are systemically expensive — respect recovery",
+      "- Two to four sessions weekly; ballistics are systemically expensive, so respect recovery",
     guideAr:
       "كتلة الكيتل بيل تجلس بإزاحة عن المقبض، وهذا يغيّر كل شيء: كل رفعة يجب أيضًا أن تسيطر على حمل يتأرجح ويدور. هذا الاختيار التصميمي وحده يجعل الكيتل بيل أفضل أداة في النادي الرياضي لقوة التحمل — توليد القوة مرارًا مع بقاء الشدّ — ولعمل الثبات الأحادي الذي يقلّده البار والدمبل فقط.\n\n" +
-      "تضم عائلة الكيتل بيل في المكتبة (52 تمرينًا) الأساسيات: سكوات جوبلت لنمط سكوات يصحح نفسه، وضغط متبادل وبنت بريس للقوة فوق الرأس، وطاحونة الكيتل المتقدمة للمرونة تحت الحمل، وتجديف متبادل وتجديف متمرد للسحب مع مقاومة الدوران، وتنظيفات بجرسين مزدوجين للياقة.\n\n" +
+      "تضم عائلة الكيتل بيل في المكتبة (52 تمرينًا) الأساسيات: سكوات جوبلت لنمط سكوات يصحح نفسه، وضغط متبادل وبنت بريس للقوة فوق الرأس، وطاحونة الكيتل المتقدمة للمرونة تحت الحمل، وتجديف متبادل وتجديف متمرد للسحب مع مقاومة الدوران، وتنظيفات بجرسين للياقة.\n\n" +
       "كيف تتدرب بالكيتل بيل:\n" +
-      "- تعلّم الأنماط بوزن خفيف — الحمل المزاح يعاقب التقنية المتعجلة أشد من أي بار\n" +
+      "- تعلّم الأنماط بوزن خفيف؛ فالحمل المزاح يعاقب التقنية المتعجلة أشد من أي بار\n" +
       "- أبقِ المعصم محايدًا والجرسة ترتاح على الساعد لا مُقبوضة باليد في وضعيات الرَفّ\n" +
       "- امزج مجموعات القوة (5–8 تكرارات ثقيلة) بمجموعات أطول أو فترية (10–20 تكرارًا معتدلة)\n" +
-      "- جلستان إلى أربع أسبوعيًا؛ القذفيات مكلفة جهازيًا — احترم الاستشفاء",
+      "- من جلستين إلى أربع أسبوعيًا؛ القذفيات مكلفة جهازيًا فاحترم الاستشفاء",
     faq: [
       {
         qEn: "What are kettlebells best for?",
@@ -382,10 +382,10 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "ثلاث مناطق تفوق: قوة التحمل (أنماط مفصلية وضغط متكررة قوية)، والثبات الأحادي (الحمل المزاح يستشرك حزام الكتف والورك كاملًا)، ولياقة فعّالة تبني قدرة العمل دون جهاز جري. إن كانت أهدافك قوة رياضية وقبضة وتدريب يعمل كارديو في الوقت نفسه، فالكيتل بيل يستحق ركنه في النادي الرياضي أسرع من أي أداة منفردة.",
       },
       {
-        qEn: "Kettlebell or dumbbell — which should I buy first?",
+        qEn: "Kettlebell or dumbbell: which should I buy first?",
         aEn:
           "Different tools for different jobs. The kettlebell's offset handle suits ballistics, carries and unilateral grind work; the dumbbell suits strict presses, rows and progressive loading in small jumps. For a first purchase, decide by goal: conditioning and athletic power lean kettlebell, classic strength and hypertrophy lean dumbbell. Many home gyms settle on one adjustable dumbbell pair plus one or two kettlebells and never look back.",
-        qAr: "كيتل بيل أم دمبل — أيهما أشتري أولًا؟",
+        qAr: "كيتل بيل أم دمبل: أيهما أشتري أولًا؟",
         aAr:
           "أداتان لوظيفتين مختلفتين. مقبض الكيتل المزاح يناسب القذفيات والحملات والعمل الأحادي الشاق؛ والدمبل يناسب الضغطات الصارمة والتجديف والتحميل بزيادات صغيرة. لشراء أول، قرر بالهدف: اللياقة والقوة الرياضية تميل للكيتل، والقوة الكلاسيكية والتضخيم للدمبل. كثير من الصالات المنزلية تستقر على زوج دمبل قابل للتعديل مع كيتل أو اثنين ولا تندم.",
       },
@@ -403,7 +403,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "The right entry exercises are: Goblet Squat teaches a squat pattern that self-corrects, Alternating Kettlebell Press builds overhead strength safely, and rows teach the hinge position. Ballistic patterns (cleans, jerks) deserve coaching or patient self-study before heavy use. Start with the grinds, add ballistics light and slow, and a kettlebell becomes one of the most rewarding tools a beginner can own.",
         qAr: "هل الكيتل بيل مناسب للمبتدئين إجمالًا؟",
         aAr:
-          "تمارين الدخول الصحيحة كذلك: سكوات الجوبلت يعلّم نمط سكوات يصحح نفسه، وضغط الكيتل المتبادل يبني قوة فوق الرأس بأمان، والتجديف يعلّم وضعية المفصلية. أما الأنماط القذفية (التنظيف والنطح) فتستحق توجيهًا أو دراسة ذاتية صبورة قبل الأوزان الثقيلة. ابدأ بالحركات الشاقة، وأضف القذفيات خفيفة وبطيئة، وسيصير الكيتل من أكثر الأدوات مكافأة للمبتدئ.",
+          "تمارين الدخول الصحيحة كذلك: سكوات الجوبلت يعلّم نمط سكوات يصحح نفسه، وضغط الكيتل المتبادل يبني قوة فوق الرأس بأمان، والتجديف يعلّم وضعية المفصلية. أما الأنماط القذفية (التنظيف والنطح) فتستحق توجيهًا أو دراسة ذاتية صبورة قبل الأوزان الثقيلة. ابدأ برفعات القوة، وأضف القذفيات خفيفة وبطيئة، وسيصير الكيتل من أكثر الأدوات مكافأة للمبتدئ.",
       },
       {
         qEn: "How often should I train with kettlebells?",
@@ -411,7 +411,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "Two to four sessions weekly works for most goals. Ballistic and interval work taxes the whole system — heart, grip, posterior chain — so space demanding sessions at least 48 hours apart and fill gaps with lighter grind work (presses, rows, windmills). If you combine kettlebell days with barbell strength training, treat hard kettlebell conditioning as its own training day, not an add-on.",
         qAr: "كم مرة أتدرب بالكيتل بيل؟",
         aAr:
-          "جلستان إلى أربع أسبوعيًا تناسب أغلب الأهداف. العمل القذفي والفتري يُتعب المنظومة كلها — القلب والقبضة والسلسلة الخلفية — فافصل الجلسات المكثفة بـ48 ساعة على الأقل واملأ الفجوات بعمل شاق أخف (ضغطات، تجديف، طواحين). وإن جمعت أيام الكيتل مع قوة البار، فاعتبر التكييف الكيتلي الصعب يوم تدريب قائم بذاته لا إضافة.",
+          "من جلستين إلى أربع أسبوعيًا تناسب أغلب الأهداف. العمل القذفي والفتري يُتعب المنظومة كلها — القلب والقبضة والسلسلة الخلفية — فافصل الجلسات المكثفة بـ48 ساعة على الأقل واملأ الفجوات برفعات قوة أخف (ضغطات، تجديف، طواحين). وإن جمعت أيام الكيتل مع قوة البار، فاعتبر التكييف الكيتلي الصعب يوم تدريب قائم بذاته لا إضافة.",
       },
       {
         qEn: "Can kettlebells replace a full gym?",
@@ -429,7 +429,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "Resistance bands apply a property no iron offers: resistance that grows as the band stretches — easiest where you are weakest, hardest where the muscle is strongest. That ascending curve suits joint-friendly warm-ups, exercises that stall at lockout, and training anywhere a doorframe or a hook exists. Bands are also the lightest complete gym ever packed into a bag.\n\n" +
       "The library's 20-exercise band family covers the useful ground: Back Flyes with Bands and Band Pull Apart for rear delts and posture, Band Skull Crusher for triceps, Calf Raises with Bands, Band Good Morning for the posterior chain, and Bench Press with Bands for pressing without iron.\n\n" +
       "How to train with bands:\n" +
-      "- Anchor securely and inspect for wear before every session — a snapped band stings\n" +
+      "- Anchor securely and inspect for wear before every session; a snapped band stings\n" +
       "- Stand on the band or anchor it; slack, not tension, is the beginner's usual mistake\n" +
       "- Progress by shortening slack, doubling up bands, slowing tempo, then adding harder variations\n" +
       "- Bands pair brilliantly with iron: add them to barbell lifts for accommodating resistance",
@@ -437,7 +437,7 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
       "أشرطة المقاومة تطبق خاصية لا يقدمها الحديد: مقاومة تزداد كلما تمدد الشريط — الأسهل حيث أنت الأضعف، والأصعب حيث العضلة أقوى. هذا المنحنى الصاعد يناسب التسخين اللطيف على المفاصل، والحركات التي تتوقف عند القفل، والتدريب أينما وُجد إطار باب أو خطّاف. والأشرطة أيضًا أخف صالة كاملة حُزمت في حقيبة على الإطلاق.\n\n" +
       "تغطي عائلة الشريط في المكتبة (20 تمرينًا) الأرض المفيدة: ذبابة خلفية وشبك الشريط للكتف الخلفي والقوام، وتمزيق بالشريط للترايسبس، ورف سمانة بالشريط، ومفصلية بالشريط للسلسلة الخلفية، وضغط الصدر بالشريط للدفع بلا حديد.\n\n" +
       "كيف تتدرب بالأشرطة:\n" +
-      "- ثبّت التثبيت بإحكام وافحص البلى قبل كل جلسة — الشريط المنفلت يلسع\n" +
+      "- ثبّت نقطة التثبيت بإحكام وافحص البلى قبل كل جلسة؛ فالشريط المنفلت يلسع\n" +
       "- قف على الشريط أو ثبّته؛ الارتخاء لا الشد هو خطأ المبتدئ المعتاد\n" +
       "- تدرّج بتقصير الارتخاء ثم مضاعفة الأشرطة ثم إبطاء الزمن ثم تنويعات أصعب\n" +
       "- الأشرطة شريك رائع للحديد: أضفها لرفعات البار لمقاومة متلائمة مع المدى",
@@ -451,20 +451,20 @@ export const EQUIPMENT_DEPTH: Record<string, HubDepthContent> = {
           "نعم — حين تكون المجموعات صعبة. المقارنات بين تدريب الأشرطة والأوزان الحرة تجد تكافؤ النمو عند تساوي الجهد، لأن النمو يستجيب للشد قرب الفشل أيا كان مصدره. تختلف الأشرطة في منحنى المقاومة لا في آلية بناء العضلة. حافظ على التكرارات في مدى القرب من الفشل نفسه المستخدم مع الأوزان، ودرّج الشد مع الزمن، وستتبعك العضلة.",
       },
       {
-        qEn: "Bands or weights — which is better?",
+        qEn: "Bands or weights: which is better?",
         aEn:
           "Weights win on progressive loading: 2.5 kg jumps beat guessing band tension, and heavy strength work belongs to iron. Bands win on portability, joint-friendly angles, ascending resistance for lockout-stubborn lifts, and warm-ups. The strongest use is combined: barbell and dumbbell training as the base, bands for assistance work, finishers and travel. Neither replaces the other — they cover different ground.",
-        qAr: "الأشرطة أم الأوزان — أيهما أفضل؟",
+        qAr: "الأشرطة أم الأوزان: أيهما أفضل؟",
         aAr:
           "الأوزان تتفوق بالتحميل التدريجي: قفزة 2.5 كجم تتفوق على تخمين شد الشريط، وعمل القوة الثقيل ملك الحديد. والأشرطة تتفوق بالحمل والزوايا اللطيفة على المفاصل والمقاومة الصاعدة للرفعات العنيدة عند القفل والتسخين. الاستخدام الأقوى مُقترن: تدريب بار ودمبل كأساس، وأشرطة للمساعدة والإنهاء والسفر. لا يُغني أحدهما عن الآخر — يغطيان أرضًا مختلفة.",
       },
       {
         qEn: "What band resistance should I start with?",
         aEn:
-          "Own two or three tensions rather than one: a light band for warm-ups and shoulder work, a medium band where most exercises live, a heavy band for legs, pull-up assistance and pressing. The honest test is the same as any tool — the last two reps of a set should be genuinely hard. A band that lets you breeze past 25 reps provides stretching, not training.",
+          "Own two or three tensions rather than one: a light band for warm-ups and shoulder work, a medium band where most exercises live, a heavy band for legs, pull-up assistance and pressing. The honest test is the same as any tool — the last two reps of a set should be hard. A band that lets you breeze past 25 reps provides stretching, not training.",
         qAr: "ما شد الشريط المناسب للبداية؟",
         aAr:
-          "امتلك شدّين أو ثلاثة لا واحدًا: شريط خفيف للتسخين وعمل الكتف، ومتوسط حيث تعيش أغلب التمارين، وثقيل للأرجل ومساعدة العلق والضغط. الاختبار الصادق كأي أداة — آخر تكرارين من المجموعة يجب أن يكونا صعبين فعلًا. الشريط الذي يتيح تجاوز 25 تكرارًا بسهولة يقدم تمددًا لا تدريبًا.",
+          "امتلك شدّين أو ثلاثة لا واحدًا: شريط خفيف للتسخين وعمل الكتف، ومتوسط حيث تعيش أغلب التمارين، وثقيل للأرجل ومساعدة العلق والضغط. الاختبار الصادق كأي أداة — آخر تكرارين من المجموعة يجب أن يكونا صعبين. الشريط الذي يتيح تجاوز 25 تكرارًا بسهولة يقدم تمددًا لا تدريبًا.",
       },
       {
         qEn: "What are resistance bands best used for?",

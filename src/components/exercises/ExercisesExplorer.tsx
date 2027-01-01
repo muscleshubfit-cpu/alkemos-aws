@@ -109,8 +109,8 @@ export function ExercisesExplorer({
               className="inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--card)] px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--chrome-edge)]"
             >
               {isAr
-                ? "ابنِ خطة تمرينك من هذه المكتبة — افتح مخطط التمارين"
-                : "Build your workout plan from this library — open the Workout Planner"}
+                ? "ابنِ خطة تمرينك من هذه المكتبة عبر مخطط التمارين"
+                : "Build your workout plan from this library with the Workout Planner"}
             </Link>
           </p>
         </div>

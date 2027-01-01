@@ -20,7 +20,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
   "bicycling": {
     intro: {
       en: "Few pages in this library ask less of the reader and return more. The row for bicycling is a single line — sit on the bike and set the seat to your height — and that brevity is the point: once the saddle is right, the work is pedaling, repeated for as long as the session allows. The library bills the quads as the engine, with the calves, glutes and hamstrings sharing the drive, and grades the movement at beginner level for a reason — almost anyone can start today. What separates a ride that trains from one that merely passes time is not the price of the bike but three habits the row itself implies: pushing through the whole foot, keeping each knee travelling in line with its toes, and choosing an honest pedal circle over a gear too heavy to turn.",
-      ar: "سطر واحد يصف ركوب الدراجة في هذه المكتبة: اجلس عليها واضبط المقعد على مقاس طولك. وهذا الإيجاز المقصود تذكير بأن التمرينة كلها تتوقف على إعدادٍ واحد قبل أن تدور البدالة أول دورة. وتسجل المكتبة الرباعية محركًا أساسيًا، وتشاركها السمانة والألويات والأوتار، وتضع الحركة في مستوى المبتدئين لأنها في متناول كل من يستطيع الجلوس على مقعد. وبين ركوبة تنفع وأخرى تمر بلا أثر ثلاث عادات يلمح إليها السطر نفسه: دفع البدالة بكل القدم، ومسار الركبة فوق أصابع القدم، ودورة كاملة صادقة بدل مقاومة أثقل من أن تُدار.",
+      ar: "سطر واحد يصف ركوب الدراجة في هذه المكتبة: اجلس عليها واضبط المقعد على مقاس طولك. وهذا الإيجاز المقصود تذكير بأن التمرينة كلها تتوقف على إعدادٍ واحد قبل أن تدور البدالة أول دورة. وتسجل المكتبة الرباعية محركًا أساسيًا، وتشاركها السمانة والألويات والأوتار، وتضع الحركة في مستوى المبتدئين لأنها في متناول كل من يستطيع الجلوس على مقعد. وبين ركوبة تفيد وأخرى تمر بلا أثر ثلاث عادات يلمح إليها السطر نفسه: دفع البدالة بكل القدم، ومسار الركبة فوق أصابع القدم، ودورة كاملة صادقة بدل مقاومة أثقل من أن تُدار.",
     },
     sections: {
       en: {
@@ -40,7 +40,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
         muscles: "الرباعية تتولى معظم الدفع، تمدّ الركبة من أعلى الدورة إلى الموضع الذي يبلغ فيه الذراع أثقل ما يكون. وتنضم الألويات والأوتار من جهة الورك مع نزول الساق ودورانها، وتثبت السمانة الكاحل فتصل القوة إلى محور البدالة بدل أن تتسرب إلى اهتزاز. وليس في السطر ما يعد بمثير قوة؛ فهذا عمل تحمّل لهذه العضلات، وألم الفخذ الذي يشعر به الراكب الجديد بعد يومين وجعٌ اعتيادي يصاحب التكرار، لا علامة على أن خطأ حدث.",
         mistakes: [
           { error: "الركوب والمقعد منخفض أكثر من اللازم أو مرتفع أكثر منه.", fix: "اجعل خطوة المكتبة الأولى اختبارًا: ضع كرة القدم على البدالة في أدنى نقطة، وينبغي أن تبقى الركبة منثنية انثناءً خفيفًا. فإن تمايل الوركان فالمقعد مرتفع، وإن صعدت الركبة نحو الصدر فهو منخفض." },
-          { error: "الدفع بأطراف الأصابع والكعب ساقط.", fix: "نصيحة المكتبة هي القدم كلها: أبقِ كرة القدم فوق محور البدالة والكعب في مستواها، فتقاسم السمانة الحمل بدل أن تتشنج وحدها." },
+          { error: "الدفع بأطراف الأصابع والكعب ساقط.", fix: "نصيحة المكتبة هي القدم كلها: أبقِ كرة القدم فوق محور البدالة والكعب في مستواها، فتتقاسم السمانة الحمل بدل أن تتشنج وحدها." },
           { error: "انحراف الركبتين إلى الداخل أو إلى الخارج أثناء الدفع.", fix: "راقب كل ركبة تتبع أصابع قدمها في كل دورة كما يطلب السطر. والركبة التي تجول غالبًا سببها مقعد منخفض أو زاوية قدم تحتاج تعديلًا صغيرًا." },
           { error: "الإصرار على مقاومة أثقل من أن تُدار بسرعة.", fix: "تقول النصيحة الثالثة إن مدى الحركة الصادق أهم من الحمل الثقيل، ومعناها على الدراجة مقاومة تستطيع تدويرها دورة كاملة بإيقاع نشط؛ فإن تباطأت البدالات حتى صار الدفع أشبه بدفع ثقل فخفف الترس أو انقل السرعة." },
         ],
@@ -65,7 +65,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/bicycling-stationary", hrefAr: "/ar/exercises/bicycling-stationary", labelEn: "Stationary bicycling — the indoor version", labelAr: "الدراجة الثابتة — النسخة المنزلية" },
+      { hrefEn: "/exercises/bicycling-stationary", hrefAr: "/ar/exercises/bicycling-stationary", labelEn: "Stationary bicycling: the indoor version", labelAr: "الدراجة الثابتة: النسخة المنزلية" },
       { hrefEn: "/blog/schedule-cardio-muscle-gain-guide", hrefAr: "/ar/blog/cardio-scheduling-muscle-gain-guide", labelEn: "How to schedule cardio around muscle gain", labelAr: "كيف تجدول تمارين اللياقة القلبية مع بناء العضلات" },
       { hrefEn: "/programs/home-fat-loss-hiit", hrefAr: "/ar/programs/home-fat-loss-hiit", labelEn: "Home fat-loss program with weekly cardio", labelAr: "برنامج إنقاص الدهون المنزلي بلياقة قلبية أسبوعية" },
     ],
@@ -119,7 +119,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/prowler-sprint", hrefAr: "/ar/exercises/prowler-sprint", labelEn: "Prowler sprint — the fast forward push", labelAr: "العدو بالبرويلر — الدفع الأمامي السريع" },
+      { hrefEn: "/exercises/prowler-sprint", hrefAr: "/ar/exercises/prowler-sprint", labelEn: "Prowler sprint: the fast forward push", labelAr: "العدو بالبرويلر: الدفع الأمامي السريع" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate gym PPL program", labelAr: "برنامج الدفع والسحب والأرجل للصالة" },
       { hrefEn: "/blog/combine-hiit-strength-fat-loss-guide", hrefAr: "/ar/blog/hiit-strength-training-fat-loss-guide", labelEn: "Combining HIIT with strength training", labelAr: "الجمع بين التمرين عالي الكثافة وتمرين القوة" },
     ],
@@ -127,8 +127,8 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
 
   "balance-board": {
     intro: {
-      en: "Three steps are all the row gives, and they describe the whole drill: set a balance board on the floor, step onto it, and stay there as long as you choose. No count, no load, no distance — the timer is the exercise. The library puts the calves in charge, with the quads and hamstrings as seconds, and grades it beginner-level because anyone can stand on a board; what takes practice is standing on one without the ankles wobbling, the knees stiffening or the arms windmilling. This is the page that turns standing still into training.",
-      ar: "ثلاث خطوات هي كل ما يمنحه السطر، وهي تصف التمرين كاملًا: ضع لوح التوازن على الأرض، قف عليه، وابقَ ما شئت. لا عدّ ولا حملًا ولا مسافة؛ المؤقت هو التمرين. وتجعل المكتبة السمانة قائدة، والرباعية والأوتار مساعدة، وتضع الحركة في مستوى المبتدئين لأن الوقوف على لوح في وسع أي أحد؛ أما الوقوف عليه دون أن ترتجف الكواحل أو تتصلب الركبتان أو تلوّح الذراعان فذلك ما يحتاج تمرينًا. هذه هي الصفحة التي تحول الوقوف الساكن إلى تدريب.",
+      en: "Three steps are all the row gives, and they describe the whole drill: set a balance board on the floor, step onto it, and stay there as long as you choose. The row sets no count, load or distance; the timer is the exercise. The library puts the calves in charge, with the quads and hamstrings as seconds, and grades it beginner-level because anyone can stand on a board; what takes practice is standing on one without the ankles wobbling, the knees stiffening or the arms windmilling. This is the page that turns standing still into training.",
+      ar: "ثلاث خطوات هي كل ما يمنحه السطر، وهي تصف التمرين كاملًا: ضع لوح التوازن على الأرض، قف عليه، وابقَ ما شئت. لا يحدد السطر عدًّا أو حملًا أو مسافة؛ المؤقت هو التمرين. وتجعل المكتبة السمانة قائدة، والرباعية والأوتار مساعدة، وتضع الحركة في مستوى المبتدئين لأن الوقوف على لوح في وسع أي أحد؛ أما الوقوف عليه دون أن ترتجف الكواحل أو تتصلب الركبتان أو تلوّح الذراعان فذلك ما يحتاج تمرينًا. هذه هي الصفحة التي تحول الوقوف الساكن إلى تدريب.",
     },
     sections: {
       en: {
@@ -173,7 +173,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/ankle-circles", hrefAr: "/ar/exercises/ankle-circles", labelEn: "Ankle circles — mobility for the joint underneath", labelAr: "دوائر الكاحلين — مرونة للمفصل الذي تحته" },
+      { hrefEn: "/exercises/ankle-circles", hrefAr: "/ar/exercises/ankle-circles", labelEn: "Ankle circles: mobility for the joint underneath", labelAr: "دوائر الكاحلين: مرونة للمفصل الذي تحته" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Beginner home full-body program", labelAr: "برنامج الجسم الكامل المنزلي للمبتدئين" },
       { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Log your balance holds in the free tracker", labelAr: "سجّل تثبيتات التوازن في المتتبع المجاني" },
     ],
@@ -186,7 +186,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
     },
     sections: {
       en: {
-        muscles: "The hamstrings run the show: as the straight leg rises in front, they lengthen across the back of the thigh until the pull is felt, then release as the leg drops; the backward half of the swing lets the hip open while the hamstrings shorten again. Because the knee stays locked, the stretch reaches the whole muscle group rather than being absorbed at the joint. Nothing else is billed, but the standing leg's hip and the torso work quietly to keep the body from tipping with each swing — which is exactly what the hand on the chair is there to prevent.",
+        muscles: "The hamstrings run the show: as the straight leg rises in front, they lengthen across the back of the thigh until the pull is felt, then release as the leg drops; the backward half of the swing lets the hip open while the hamstrings shorten again. Because the knee stays locked, the stretch reaches the whole muscle group rather than being absorbed at the joint. Nothing else is billed, but the standing leg's hip and the torso work to keep the body from tipping with each swing — which is exactly what the hand on the chair is there to prevent.",
         mistakes: [
           { error: "Bending the knee as the leg rises.", fix: "Keep the leg straight, as the row insists; a bent knee shortens the hamstring and removes the stretch, which is the entire reason for the drill." },
           { error: "Leaning back or twisting the torso to lift the leg higher.", fix: "Stay tall over the standing hip and let the leg rise only as high as it can with the body still — height earned by leaning is height the hamstring never felt." },
@@ -227,7 +227,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/side-leg-raises", hrefAr: "/ar/exercises/side-leg-raises", labelEn: "Side leg raises — the outward swing", labelAr: "رفع الرجل جانبيًا — الأرجحة إلى الخارج" },
+      { hrefEn: "/exercises/side-leg-raises", hrefAr: "/ar/exercises/side-leg-raises", labelEn: "Side leg raises: the outward swing", labelAr: "رفع الرجل جانبيًا: الأرجحة إلى الخارج" },
       { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-exercises-athletes-injury-prevention", labelEn: "Dynamic stretches before lifting", labelAr: "أفضل تمارين التمدد الديناميكي للرياضيين" },
       { hrefEn: "/programs/gym-beginner-fullbody", hrefAr: "/ar/programs/gym-beginner-fullbody", labelEn: "Beginner gym full-body program", labelAr: "برنامج الجسم الكامل في الصالة للمبتدئين" },
     ],
@@ -253,7 +253,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
         safety: "This is a jump, and the row's intermediate grade reflects that. Warm up thoroughly first, since cold adductors are unforgiving when stretched under body weight in mid-air, and leave the movement out entirely in the days after an inner-thigh strain. Anyone with wrist trouble should limit the range or skip the drill, since the hands carry the body's weight at the bottom of every rep. A sharp pull in the groin, as opposed to a stretching feeling, means the feet landed too wide for today.",
       },
       ar: {
-        muscles: "العضلات الضامة — عضلات الفخذ الداخلية التي تجذب الساقين إلى بعضهما — تتمدد كلما هبطت القدمان بعيدًا عن اليدين وغاص الوركان بينهما، وتعمل كلما ارتدت الساقان إلى وضع الضغط. والهبوط يحملها أيضًا في المرحلة السالبة: يهبط الجسم إلى الوضع الواسع وتلتقطه الفوخذ الداخلية، وهذا هو الجزء الذي يترك وجعًا لدى المبتدئين في اليوم التالي. ولا تُذكر عضلة أخرى، لكن الكتفين والصدر والذراعين يحملان أعلى وضع الضغط طوال الوقت، والجذع يمنع الوركين من السقوط بين القفزات.",
+        muscles: "العضلات الضامة — عضلات الفخذ الداخلية التي تجذب الساقين إلى بعضهما — تتمدد كلما هبطت القدمان بعيدًا عن اليدين وغاص الوركان بينهما، وتعمل كلما ارتدت الساقان إلى وضع الضغط. والهبوط يحملها أيضًا في المرحلة السالبة: يهبط الجسم إلى الوضع الواسع وتلتقطه الفوخذ الداخلية، وهذا هو الجزء الذي يترك وجعًا لدى المبتدئين في اليوم التالي. ولا تُذكر عضلة أخرى، لكن الكتفين والصدر والذراعين تحمل أعلى وضع الضغط طوال الوقت، والجذع يمنع الوركين من السقوط بين القفزات.",
         mistakes: [
           { error: "هبوط القدمين فوق اليدين.", fix: "يقول السطر بجانب اليدين: ثبت القدمين خارج الخنصرين قليلًا والكعبان إلى الأرض، فتنال الضامة التمدد بدل أن ينال المعصمان الهبوط." },
           { error: "إسقاط الرأس نحو الأرض.", fix: "أبقِ الرأس مرفوعًا كما تصرّ الخطوة؛ فالنظر إلى الأمام يبقي الصدر مفتوحًا والظهر طويلًا في وضع يقوّس العمود الفقري لولا ذلك." },
@@ -261,7 +261,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
           { error: "الارتداد عن ساقين صلبتين مستقيمتين.", fix: "اثنِ الركبتين عند الهبوط وامتص القفزة بالساقين قبل أن ترتد إلى الخلف؛ فالهبوط المتصلب يهز الكاحلين وأسفل الظهر." },
         ],
         alternatives: "تحمل المكتبة صفحات عدة للضامة بسرعات مختلفة. إطالة الأربية على الجانب وإطالة الأربية مستلقيًا بركبة مثنية يثبتان الانفتاح نفسه بلا حركة، وأعظم إطالة في العالم تطوي وضع الجروينر في طعنة مع مدٍ بطيء. وحين تكون القفزة ممنوعة، اخطُ بقدم واحدة في كل مرة بجانب اليدين، وثبّت ثوانٍ، وارجع؛ فهو التمدد نفسه بلا أي صدمة. وتندرج حركات بوزن الجسم كهذه طبيعيًا داخل جولات اللياقة.",
-        progression: "الدرجة الأسهل أولًا: جروينر بالخطو، قدم واحدة في كل مرة مع تثبيت ثانيتين في الوضع الواسع، يعلّم الهبوط قبل أي قفزة. ثم يأتي النسخ الكاملة، وبعدها يكون المفتاح الضبط لا السرعة، بتوقف لحظة في القاع في كل تكرار أو بهبوط أكثر هدوءًا. ويضيف المتدربون المتقدمون العمق: إرجاحة الوركين إلى الأمام وإلى الأسفل في كل هبوط لتفتح الفوخذ الداخلية أكثر. وزيادة العدد عن عشرين تغير قليلًا؛ وزيادة العمق تغير التمدد. ومن أراد علامة تقدم يراقبها فليلاحظ هل يقترب الكعبان من الأرض في الوضع الواسع؛ فاقترابهما دليل على أن الضامة قبلت المدى كاملًا لا جزءًا منه.",
+        progression: "الدرجة الأسهل أولًا: جروينر بالخطو، قدم واحدة في كل مرة مع تثبيت ثانيتين في الوضع الواسع، يعلّم الهبوط قبل أي قفزة. ثم يأتي النسخة الكاملة، وبعدها يكون المفتاح الضبط لا السرعة، بتوقف لحظة في القاع في كل تكرار أو بهبوط أكثر هدوءًا. ويضيف المتدربون المتقدمون العمق: إرجاحة الوركين إلى الأمام وإلى الأسفل في كل هبوط لتفتح الفوخذ الداخلية أكثر. وزيادة العدد عن عشرين تغير قليلًا؛ وزيادة العمق تغير التمدد. ومن أراد علامة تقدم يراقبها فليلاحظ هل يقترب الكعبان من الأرض في الوضع الواسع؛ فاقترابهما دليل على أن الضامة قبلت المدى كاملًا لا جزءًا منه.",
         programming: "من عشرة إلى عشرين تكرارًا كما يصف السطر، في جولتين أو ثلاث براحة نحو دقيقة بينها، هي الجرعة المعتادة. وتجلس الحركة طبيعيًا في الإحماء قبل السكوات أو الطعن أو أي جلسة أرجل تحتاج وركين مفتوحين، وتؤدى بعد رفع عام لنبض القلب حتى تسخن الضامة قبل أن تحملها قفزة؛ وتصلح كذلك محطة في دائرة بوزن الجسم. ولأن كل تكرار هبوط، فالسطح مهم: أرض مطاطية أو عشب صلب أفضل من الخرسانة. وأوقف المجموعة حين يكف الهبوط عن الهدوء.",
         safety: "هذه قفزة، وتصنيف السطر لها متوسط يعكس ذلك. أحمِ جيدًا أولًا، فالضامة الباردة لا تسامح حين تُمدد تحت وزن الجسم في الهواء، واترك الحركة كليًا في الأيام التي تلي شدّ الفخذ الداخلي. ومن يعاني رسغيه فليحدد المدى أو ليتخطَّ التمرين، لأن اليدين تحملان وزن الجسم في قاع كل تكرار. والشد الحاد في الأربية، بدل الإحساس بالتمدد، معناه أن القدمين هبطتا أوسع من اللازم اليوم.",
       },
@@ -281,7 +281,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/inchworm", hrefAr: "/ar/exercises/inchworm", labelEn: "Inchworm — the slow walk to the same position", labelAr: "حركة الدودة — المشي البطيء إلى الوضع نفسه" },
+      { hrefEn: "/exercises/inchworm", hrefAr: "/ar/exercises/inchworm", labelEn: "Inchworm: the slow walk to the same position", labelAr: "حركة الدودة: المشي البطيء إلى الوضع نفسه" },
       { hrefEn: "/blog/hiit-home-fat-burning-workout", hrefAr: "/ar/blog/hiit-home-workout-guide", labelEn: "Home HIIT workouts with bodyweight drills", labelAr: "تمارين منزلية عالية الكثافة بوزن الجسم" },
       { hrefEn: "/programs/home-fat-loss-hiit", hrefAr: "/ar/programs/home-fat-loss-hiit", labelEn: "Home fat-loss program", labelAr: "برنامج إنقاص الدهون المنزلي" },
     ],
@@ -316,7 +316,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
         ],
         alternatives: "تغطي عائلة الورك بالشريط في هذه المكتبة كل اتجاه: مد الورك بمطاط المقاومة يواجه نقطة التثبيت ويشد الساق إلى الخلف، ورفع الورك بمطاط المقاومة يرفع الساق إلى الجانب، وتقريب الورك بمطاط المقاومة يشدّها عبر الجسم. وبلا شريط يدرب رفع الركبة واقفًا مع تثبيت النمط نفسه بخفة، وتستعمل صفحات تدريبات العدو ركبًا عالية بسرعة للعدائين. ويؤدي عمل الشريط دوره ككتلة تشغيل قبل تمارين الأرجل في جلسة منزلية.",
         progression: "الشريط هو السلم. ابدأ بأخف شريط يعطي شدًّا واضحًا في الأعلى وارتقِ من عشر تكرارات بطيئة لكل ساق إلى خمس عشرة؛ ثم أطول التوقف من لحظة إلى ثانيتين كاملتين. والدرجة التالية شريط أثقل أو خطوة إلى الوراء عن العمود لتمديده أكثر. ويؤدي المتقدمون التمرين والقدم الواقفة على وسادة ناعمة لإضافة التوازن، ولا يُجاز ذلك إلا بعد أن يصبح الرفع الموقف نظيفًا.",
-        programming: "مجموعتان أو ثلاث من اثني عشر إلى خمسة عشر رفعًا لكل ساق، مع التوقف في كل تكرار ونحو خمس وأربعين ثانية بين الجانبين، وصفة شائعة. ولأن الحمل خفيف يوضع التمرين عادة في وقت مبكر: في الإحماء تشغيلًا قبل السكوات أو الطعن، أو كأول تمرين في جلسة أرجل لمبتدئ، لا كبناء قوة في وقت لاحق. وفي أيام الراحة يعمل استراحة مرونة قائمة بذاتها. وبادل بين الساقين مجموعة بعد مجموعة بدل إنهاء ساق أولًا، فيبقى عمل التوازن على الساق الواقفة متساويًا.",
+        programming: "مجموعتان أو ثلاث من اثني عشر إلى خمسة عشر رفعًا لكل ساق، مع التوقف في كل تكرار ونحو خمس وأربعين ثانية بين الجانبين، وصفة شائعة. ولأن الحمل خفيف يوضع التمرين عادة في وقت مبكر: في الإحماء تشغيلًا قبل السكوات أو الطعن، أو كأول تمرين في جلسة أرجل لمبتدئ، لا كبناء قوة في وقت لاحق. وفي أيام الراحة يعمل كاستراحة مرونة قائمة بذاتها. وبادل بين الساقين مجموعة بعد مجموعة بدل إنهاء ساق أولًا، فيبقى عمل التوازن على الساق الواقفة متساويًا.",
         safety: "افحص نقطة التثبيت قبل أول تكرار؛ فالشريط الذي ينزلق عن العمود يرتد نحو الجسم، فلفّه حول شيء ثابت واشدّه شدة تجربة. وأبقِ ركبة الساق الواقفة لينة والجذع منتصبًا طوال الوقت؛ فالشد يحاول قلب الجسم إلى الخلف، والساق المساندة المقفلة تحول ذلك إلى تقوس قطني. والإحساس بالقرصة أمام الورك أثناء الرفع معناه غالبًا أن الركبة تُشد أعلى مما يسمح الورك؛ فاخفض الهدف وأبقِ التوقف.",
       },
     },
@@ -335,7 +335,7 @@ export const BATCH_19: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/hip-extension-with-bands", hrefAr: "/ar/exercises/hip-extension-with-bands", labelEn: "Hip extension with bands — the opposite pull", labelAr: "مد الورك بمطاط المقاومة — الشد المعاكس" },
+      { hrefEn: "/exercises/hip-extension-with-bands", hrefAr: "/ar/exercises/hip-extension-with-bands", labelEn: "Hip extension with bands: the opposite pull", labelAr: "مد الورك بمطاط المقاومة: الشد المعاكس" },
       { hrefEn: "/blog/12-week-dumbbell-band-muscle-plan", hrefAr: "/ar/blog/home-muscle-building-guide-simple-weights", labelEn: "12-week dumbbell and band muscle plan", labelAr: "دليل بناء العضلات في المنزل بأوزان بسيطة" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Beginner home full-body program", labelAr: "برنامج الجسم الكامل المنزلي للمبتدئين" },
     ],

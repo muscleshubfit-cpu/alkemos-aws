@@ -264,7 +264,7 @@ export default async function EquipmentHubPage({
       <section aria-label="Workout programs" className="rounded-lg bg-muted/50 p-6">
         <h2 className="text-xl font-semibold mb-3">Workout Programs</h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Ready-made training programs that match this equipment — from beginner to advanced.
+          Ready-made training programs that match this equipment, from beginner to advanced.
         </p>
         <Link
           href="/programs"

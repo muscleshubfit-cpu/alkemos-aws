@@ -39,34 +39,34 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
           { error: "استعجال التبديل حتى يصير بهلوانية.", fix: "تكرار كامل واحد لكل ذراع في المرة — صعود في ثانية وعصر ونزول في ثانيتين — فـ«التبادل» في التعليمات إيقاع لا سباق." },
         ],
         alternatives: "كيرل المطرقة بالحبل على كابل يحفظ القبضة المحايدة تحت شد دائم، وكيرل المطرقة العرضي يضيف خطًا عابرًا للجذع. وكيرلا البار والدمبل — الصفحتان في مكتبتنا — يحملان النصف المستدير للعائلة، والكيرل المعكوس يأخذ تركيز الساعد أبعد. وللسماكة، يقترن كيرل المطرقة بتمدد الواعظ الصارم — والاثنان معًا يغطيان ما تتركه اللفات المستقيمة وحدها على الطاولة.",
-        progression: "يجري كيرل المطرقة أقوى من النسخة المستديرة — فالعضدية حصان عمل — فتوقع جرسين أثقل قليلًا من كيرلك العادي من البداية. اصعد بقفزات كيلوجرام مع بقاء المرفقين مثبتين، ودوّر أقراص الإيقاع: نزول ثلاث ثوان، وعصرة ثانية في القمة، ثم النسخة المتزامنة — الجرسان معًا — حين يتوقف إيقاع التبديل عن التحدي. وسقف العائلة هو القبضة والصبر، وعادة تنفد الرفافة من كليهما قبل أن تنفد العضدية.",
+        progression: "يجري كيرل المطرقة أقوى من النسخة المستديرة — فالعضدية حصان عمل — فتوقع جرسين أثقل قليلًا من كيرلك العادي من البداية. اصعد بقفزات كيلوجرام مع بقاء المرفقين مثبتين، ودوّر مفاتيح الإيقاع: نزول ثلاث ثوان، وعصرة ثانية في القمة، ثم النسخة المتزامنة — الجرسان معًا — حين يتوقف إيقاع التبديل عن التحدي. وسقف العائلة هو القبضة والصبر، وعادة تنفد الرفافة من كليهما قبل أن تنفد العضدية.",
         programming: "احجزه بجوار الكيرل بالبار أو الدمبل في جلسة أذرع: ثلاث مجموعات من 8-12 تكرارًا لكل ذراع براحة 45-60 ثانية، مرتين أسبوعيًا. ومنطق الاقتران معياري عبر برامجنا — كيرل مستدير لواجهة ذات الرأسين، وكيرل محايد للسماكة تحتها — فتغطي القبضتان مقطع الذراع كاملًا في كتلة واحدة. ويناسب خانة المساعد ليوم السحب بالقدر نفسه حين تركب الأذرع بعد عمل الظهر.",
-        safety: "المرفقان يحملان قوانين كل كيرل — لا قفل ميت الاستقامة، توقف قبله — والقبضة المحايدة في الحقيقة ألطف القبضات الثلاث على المرفق، ولهذا تظهر في بروتوكولات التأهيل أكثر من أخواتها. والرسغ يبقى محايدًا بالتصميم هنا؛ والتحذير الأمين الوحيد هو إغراء تأرجح التبديل، والجذع المشدود وقايته كلها. إحمِ القبضة بالمجموعة الخفيفة الأولى؛ فالأسبئة الباردة تشتكي مبكرًا.",
+        safety: "المرفقان يحملان قوانين كل كيرل — لا قفل ميت الاستقامة، توقف قبله — والقبضة المحايدة في الحقيقة ألطف القبضات الثلاث على المرفق، ولهذا تظهر في بروتوكولات التأهيل أكثر من أخواتها. والرسغ يبقى محايدًا بالتصميم هنا؛ والتحذير الأمين الوحيد هو إغراء تأرجح التبديل، والجذع المشدود وقايته كلها. إحمِ القبضة بالمجموعة الخفيفة الأولى؛ فالسواعد الباردة تشتكي مبكرًا.",
       },
     },
     faq: {
       en: [
-        { q: "Hammer curls vs regular curls — what's the difference in results?", a: "Width vs front: the supinated regular curl loads the biceps' two heads for the peak the front view shows; the hammer's neutral grip loads the brachialis and forearm for the thickness the side view shows. They are complementary, not competing — which is why arm blocks on this site book both, usually in the same session." },
+        { q: "Hammer curls vs regular curls: what's the difference in results?", a: "Width vs front: the supinated regular curl loads the biceps' two heads for the peak the front view shows; the hammer's neutral grip loads the brachialis and forearm for the thickness the side view shows. They are complementary, not competing — which is why arm blocks on this site book both, usually in the same session." },
         { q: "Can hammer curls fix skinny forearms?", a: "Partly, and honestly: the brachioradialis is a real forearm muscle and the hammer curl loads it directly, so forearms grow — but the forearm's full development also wants grip work and the reverse curl's line. The hammer curl is the forearm's best-dressed contributor, not its whole wardrobe." },
         { q: "Why do hammer curls feel easier than regular curls?", a: "Because the leverage is better: the neutral grip lets the brachialis — a pure, strong flexor — take the lead, and the brachioradialis adds a strong assist. Heavier bells with the same strictness is the normal result, not a form failure; log them as their own lift and let the numbers climb on their own page." },
       ],
       ar: [
-        { q: "كيرل المطرقة أم العادي — ما الفرق في النتائج؟", a: "عرض أمام واجهة: فالكيرل المستدير يحمل رأسي ذات الرأسين للقمة التي يظهرها المنظر الأمامي؛ والمطرقة بمقبضها المحايد تحمل العضدية والساعد للسماكة التي يظهرها الجانب. وهما مكمّلان لا متنافسان — ولهذا تحجز كتل الأذرع في هذا الموقع كليهما، غالبًا في الجلسة نفسها." },
-        { q: "هل تصلح مطارق الكيرل ساعدًا نحيفًا؟", a: "جزئيًا وبصدق: فالعضدية الكعبرية عضلة ساعد حقيقية وكيرل المطرقة يحملها مباشرة فتنمو الأسبئة — لكن التطور الكامل للساعد يريد عمل قبضة وخط الكيرل المعكوس أيضًا. فكيرل المطرقة أناقة مساهمة الساعد لا خزانته كلها." },
+        { q: "كيرل المطرقة أم العادي: ما الفرق في النتائج؟", a: "عرض أمام واجهة: فالكيرل المستدير يحمل رأسي ذات الرأسين للقمة التي يظهرها المنظر الأمامي؛ والمطرقة بمقبضها المحايد تحمل العضدية والساعد للسماكة التي يظهرها الجانب. وهما مكمّلان لا متنافسان — ولهذا تحجز كتل الأذرع في هذا الموقع كليهما، غالبًا في الجلسة نفسها." },
+        { q: "هل تصلح مطارق الكيرل ساعدًا نحيفًا؟", a: "جزئيًا وبصدق: فالعضدية الكعبرية عضلة ساعد حقيقية وكيرل المطرقة يحملها مباشرة فتنمو السواعد — لكن التطور الكامل للساعد يريد عمل قبضة وخط الكيرل المعكوس أيضًا. فكيرل المطرقة أناقة مساهمة الساعد لا خزانته كلها." },
         { q: "لماذا تبدو مطارق الكيرل أسهل من العادية؟", a: "لأن الرافعة أفضل: فالقبضة المحايدة تدع العضدية — مثنية خالصة قوية — تقود، والعضدية الكعبرية تضيف مساعدة قوية. فالجرسان الأثقل بنفس الصرامة نتيجة طبيعية لا فشل وضعية؛ سجّلها رفعة مستقلة ودع الأرقام تتسلق على صفحتها." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/dumbbell-bicep-curl", hrefAr: "/ar/exercises/dumbbell-bicep-curl", labelEn: "Dumbbell curl — the supinated half", labelAr: "كيرل الدمبل — النصف المستدير" },
-      { hrefEn: "/exercises/barbell-curl", hrefAr: "/ar/exercises/barbell-curl", labelEn: "Barbell curl — the family's flag", labelAr: "الكيرل بالبار — علم العائلة" },
-      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track every rep — free tracker", labelAr: "سجل كل تكرار — المتتبع المجاني" },
+      { hrefEn: "/exercises/dumbbell-bicep-curl", hrefAr: "/ar/exercises/dumbbell-bicep-curl", labelEn: "Dumbbell curl: the supinated half", labelAr: "كيرل الدمبل: النصف المستدير" },
+      { hrefEn: "/exercises/barbell-curl", hrefAr: "/ar/exercises/barbell-curl", labelEn: "Barbell curl: the family's flag", labelAr: "الكيرل بالبار: علم العائلة" },
+      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track every rep in the free tracker", labelAr: "سجل كل تكرار في المتتبع المجاني" },
     ],
   },
 
   "preacher-curl": {
     intro: {
       en: "The preacher curl is the bench that tells the truth: chest against the pad, upper arms planted on the incline, and nowhere for a swing, a lean or a hip to hide. The instructions stage the EZ-bar's classic setup — inner handles, palms forward and slightly tilted — and the arc that follows curls from full stretch at the bottom to a hard squeeze at shoulder height. The library bills the biceps alone, no secondaries, because the bench has already fired the assisting cast: this is the most isolated curl in the family, the one where the muscle meets its load without any negotiation. Its reputation rides the bench itself: the strictest seat in the arm room, and the one every honest biceps block visits.",
-      ar: "كيرل الواعظ هو البنش الذي يقول الحقيقة: صدر على الوسادة وأعلى الذراعين مزروع على الميل، ولا مكان لتأرجح أو ميل أو ورك ليختبئ. تجهز التعليمات إعداد البار المتعرج الكلاسيكي — المقابض الداخلية والراحتان أمامًا بميل خفيف — والقوس الذي يليه يلف من تمدد كامل في القاع إلى عصرة شديدة عند ارتفاع الكتف. تسجل المكتبة ذات الرأسين وحدها بلا مساعدين، لأن البنش صرف بالفعل طاقم المساعدة: فهذا أشد كيرلات العائلة عزلًا، الذي تلتقي فيه العضلة بحملها بلا أي تفاوض. وسمعتها تركب البنش نفسه: أصرم مقعد في غرفة الأذرع، والذي تزوره كل كتلة بنسبة صادقة.",
+      ar: "كيرل الواعظ هو البنش الذي يقول الحقيقة: صدر على الوسادة وأعلى الذراعين مثبت على الميل، ولا مكان لتأرجح أو ميل أو ورك ليختبئ. تجهز التعليمات إعداد البار المتعرج الكلاسيكي — المقابض الداخلية والراحتان أمامًا بميل خفيف — والقوس الذي يليه يلف من تمدد كامل في القاع إلى عصرة شديدة عند ارتفاع الكتف. تسجل المكتبة ذات الرأسين وحدها بلا مساعدين، لأن البنش صرف بالفعل طاقم المساعدة: فهذا أشد كيرلات العائلة عزلًا، الذي تلتقي فيه العضلة بحملها بلا أي تفاوض. وسمعتها تركب البنش نفسه: أصرم مقعد في غرفة الأذرع، والذي تزوره كل كتلة ذات رأسين صادقة.",
     },
     sections: {
       en: {
@@ -85,14 +85,14 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "تعمل ذات الرأسين وحدها ومن أطول وضع تقدمه العائلة: فميل الوسادة يحمل أعلى الذراع بزاوية تمدّ ذات الرأسين عند الكتف قبل أن يبدأ الكيرل أصلًا — ووسم المكتبة المنفرد صدق تشريحي. والعضدية تساعد من الأسفل كعادتها، والساعدان يديران القبضة، لكن هندسة البنش تجرّد الحركة من كل مساعد آخر. تلك البداية الممدودة المحملة هي بصمة التمرين كلها، وهي أيضًا سبب مطالبة الثلث السفلي من التكرار بالاحترام: فذات الرأسين أقوى ما تكون في قمة أغلب الكيرلات وأكثرها هشاشة في قاع هذا.",
         mistakes: [
-          { error: "رفع المرفقين عن الوسيدة لإتمام القمة.", fix: "يبقى أعلى الذراعين ملصقًا بالميل — تدسّهما التعليمات هناك؛ فالمرفقان الطائران يسلمان التكرار للأكتاف وتنتهي وظيفة البنش في قول الحقيقة." },
+          { error: "رفع المرفقين عن الوسادة لإتمام القمة.", fix: "يبقى أعلى الذراعين ملصقًا بالميل — تدسّهما التعليمات هناك؛ فالمرفقان الطائران يسلمان التكرار للأكتاف وتنتهي وظيفة البنش في قول الحقيقة." },
           { error: "إسقاط البار نحو تمدد القاع بسرعة.", fix: "الإنزال البطيء في التعليمات قانون — فذات الرأسين الممدودة تمامًا تحت بار ساقط هي قصة إصابة العائلة الكلاسيكية، والسيطرة وقايتها الوحيدة." },
-          { error: "انتزاع الصدر عن الوسيدة لآخر تكرار.", fix: "يبقى الصدر مزروعًا؛ وما إن يرتفع حتى تكون المجموعة انتهت — فالبنش موجود بالضبط ليجعل ذلك الحكم مرئيًا." },
-          { error: "إيقاف القوس منتصف النزول هربًا من القاع الممدود.", fix: "القاع نصف التمرين — تمدّ التعليمات الذراع حتى تتمدد ذات الرأسين كاملة؛ وتخطيه يبني القمة و يجوّع الطول، وهكذا تُبنى بالضبط الكيرلات المبتورة المُصابة." },
+          { error: "انتزاع الصدر عن الوسادة لآخر تكرار.", fix: "يبقى الصدر مزروعًا؛ وما إن يرتفع حتى تكون المجموعة انتهت — فالبنش موجود بالضبط ليجعل ذلك الحكم مرئيًا." },
+          { error: "إيقاف القوس منتصف النزول هربًا من القاع الممدود.", fix: "القاع نصف التمرين — تمدّ التعليمات الذراع حتى تتمدد ذات الرأسين كاملة؛ وتخطيه يبني القمة ويجوّع الطول، وهكذا تُبنى بالضبط الكيرلات المبتورة المُصابة." },
         ],
         alternatives: "كيرل العنكبوت — صدر على الجهة الأخرى من الوسادة — يأخذ التمدد أبعد، وماكينة كيرل الواعظ تثبت المسار وتوفر الإعداد. وكيرل الواعظ بالدمبل يعمل ذراعًا واحدة بنفس أمانة البنش. والكيرلات الحرة — صفحتا البار والدمبل في مكتبتنا — تقايضان الصرامة بالحمل والحرية؛ ويحتفظ بنش الواعظ بمكانه محكمة العائلة، حيث يشهد كل تكرار.",
         progression: "يبدأ البار المتعرج خفيفًا — فالوضع الممدود يجري متأخرًا بنسبة 20-30 بالمئة عن حمل الكيرل الواقف، وهذا هو البنش أمين لا ضعيف. اصعد بقفزات صغيرة مع بقاء القاع متحكمًا فيه، وقدّم الإيقاع أولًا: نزول ثلاث ثوان عبر التمدد، وتوقف ثانية عند القاع ذاته، وعصرة شديدة في القمة. ويشغّل المتقدمون تقليد المجموعة التنازلية هنا — صرامة البنش تجعل صيغة انزع-وواصل أمينة — وقوالب الأذرع لدينا تحمل ذلك الخيار.",
-        programming: "احجزه قلبًا صارمًا لنصف ذات الرأسين في جلسة أذرع: ثلاث مجموعات من 8-12 تكرارًا بطيئًا براحة 60-90 ثانية، مرة أو مرتين أسبوعيًا. ويكسب الخانة الوسطى — بعد الكيرلات الواقفة الأثقل وقبل عمل الإحراق — لأنه يسدد تحفيز التمدد الذي لا تقدمه النسخ الواقفة، ومتعبًا-لكن-أمينًا هو بالضبط كيف ينبغي أن يصل. وفي كتل تخصص الأذرع يستطيع قيادة الجلسة حين تريد مفاصل المرفق أحمالًا خفيفة ومعايير عالية.",
+        programming: "احجزه قلبًا صارمًا لنصف ذات الرأسين في جلسة أذرع: ثلاث مجموعات من 8-12 تكرارًا بطيئًا براحة 60-90 ثانية، مرة أو مرتين أسبوعيًا. ويكسب الخانة الوسطى — بعد الكيرلات الواقفة الأثقل وقبل عمل الإحراق — لأنه يسدد تحفيز التمدد الذي لا تقدمه النسخ الواقفة، وأن يصل متعبًا لكن أمينًا هو بالضبط ما ينبغي. وفي كتل تخصص الأذرع يستطيع قيادة الجلسة حين تريد مفاصل المرفق أحمالًا خفيفة ومعايير عالية.",
         safety: "وضع القاع هو قصة السلامة: فذات الرأسين الممدودة كليًا تحت الحمل أكثر مشاهد العائلة عرضة للإصابة، وقانون الإنزال البطيء هو بوليصة التأمين كلها — لا ترتد أبدًا من التمدد، ولا تدع الجاذبية تضع الإيقاع أبدًا. وطيّة المرفق على الوسيدة تحتاج تألفًا؛ وكمّ أو منشفة يلطفان التلامس حتى تألف البشرة. وإعداد البنش يطلب ارتفاع المقعد صحيحًا: الكتفان فوق الحافة العلوية للوسادة كما تجهز التعليمات، كي يقرر المفصل — لا الماكينة — القوس.",
       },
     },
@@ -109,8 +109,8 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-curl", hrefAr: "/ar/exercises/barbell-curl", labelEn: "Barbell curl — the standing half", labelAr: "الكيرل بالبار — نصف الوقوف" },
-      { hrefEn: "/exercises/alternate-hammer-curl", hrefAr: "/ar/exercises/alternate-hammer-curl", labelEn: "Hammer curl — the thickness half", labelAr: "كيرل المطرقة — نصف السماكة" },
+      { hrefEn: "/exercises/barbell-curl", hrefAr: "/ar/exercises/barbell-curl", labelEn: "Barbell curl: the standing half", labelAr: "الكيرل بالبار: نصف الوقوف" },
+      { hrefEn: "/exercises/alternate-hammer-curl", hrefAr: "/ar/exercises/alternate-hammer-curl", labelEn: "Hammer curl: the thickness half", labelAr: "كيرل المطرقة: نصف السماكة" },
       { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Arm training frequency", labelAr: "تكرار تدريب الأذرع أسبوعيًا" },
     ],
   },
@@ -122,7 +122,7 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
     },
     sections: {
       en: {
-        muscles: "All three triceps heads extend the elbow here — the library's solo billing covers the whole muscle — and the setup decides the shares: with the elbows pinned and the arms at the sides, the lateral and medial heads carry the mid-range and lockout, while the long head (the one that crosses the shoulder) works hardest when the arm drifts slightly in front or the cable's line pulls from above. The rope attachment — this library's rope-attachment page — invites the long head more by letting the hands rotate outward at the bottom. The abs and lats quietly hold the torso still; the triceps does the visible work.",
+        muscles: "All three triceps heads extend the elbow here — the library's solo billing covers the whole muscle — and the setup decides the shares: with the elbows pinned and the arms at the sides, the lateral and medial heads carry the mid-range and lockout, while the long head (the one that crosses the shoulder) works hardest when the arm drifts slightly in front or the cable's line pulls from above. The rope attachment — this library's rope-attachment page — invites the long head more by letting the hands rotate outward at the bottom. The abs and lats hold the torso still; the triceps does the visible work.",
         mistakes: [
           { error: "Elbows flaring forward and back with each rep.", fix: "The instructions pin the upper arms — elbows stay glued to the ribs while only the forearms travel; a pumping elbow converts the pushdown into a half-dip with a cable's costume." },
           { error: "Leaning the whole body onto the bar to move weight.", fix: "A slight forward lean is fine, the instructions allow it — the torso leaning and unbending to press is a push-press in disguise; when the trunk moves to finish the rep, the pin is lying about the load." },
@@ -135,7 +135,7 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
         safety: "The elbow is the joint on duty, and its law is position: pinned elbows with a controlled return keep the tendon under smooth, honest load; flaring elbows and crashing stacks are the two mechanisms that irritate it. The wrists prefer a neutral line — the straight bar's fixed grip bothers some, and the rope or V-bar note above is the standard fix. Warm the elbows with a light first set before any working pin; cold pushdowns at heavy pins are the classic lateral-head tendinitis opener.",
       },
       ar: {
-        muscles: "تمدّ رؤوس الترايسبس الثلاثة المرفق هنا — فاتورة المكتبة المنفردة تغطي العضلة كاملة — والإعداد يقرر الحصص: فمع تثبيت المرفقين والذراعين على الجانبين، يحمل الرأسان الجانبي والإنسي منتصف المدى والقفل، بينما يعمل الرأس الطويل — الذي يعبر الكتف — أشد حين تنجرف الذراع قليلًا أمامًا أو يسحب خط الكابل من فوق. والمقبض الحبلي — صفحة المقبض الحبلي في مكتبتنا — يستدعي الرأس الطويل أكثر بإعطائه اليدين دورة خارجية في القاع. والبطن والجنبية يثبتان الجذع بهدوء؛ والترايسبس يؤدي العمل المرئي.",
+        muscles: "تمدّ رؤوس الترايسبس الثلاثة المرفق هنا — فاتورة المكتبة المنفردة تغطي العضلة كاملة — والإعداد يقرر الحصص: فمع تثبيت المرفقين والذراعين على الجانبين، يحمل الرأسان الجانبي والإنسي منتصف المدى والقفل، بينما يعمل الرأس الطويل — الذي يعبر الكتف — أشد حين تنجرف الذراع قليلًا أمامًا أو يسحب خط الكابل من فوق. والمقبض الحبلي — صفحة المقبض الحبلي في مكتبتنا — يستدعي الرأس الطويل أكثر بإعطائه اليدين دورة خارجية في القاع. والبطن والجنبية يثبتان الجذع؛ والترايسبس يؤدي العمل المرئي.",
         mistakes: [
           { error: "تفتيح المرفقين أمامًا وخلفًا مع كل تكرار.", fix: "تثبّت التعليمات أعلى الذراعين — يبقى المرفقان ملصقين بالأضلاع بينما يسافر الساعدان فقط؛ فالمرفق المضخخ يحول الدفعة إلى ديبس نصف بكابل بزيّ تنكر." },
           { error: "إلقاء الجسم كله على البار لتحريك الوزن.", fix: "ميل أمامي خفيف سليم وتسمح به التعليمات — أما الجذع الذي يميل ويستقيم ليضغط فهو دفعة-برس متنكرة؛ وحين يتحرك الجذع لإتمام التكرار يكذب الوتد عن الحمل." },
@@ -143,7 +143,7 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
           { error: "ترك الرصة تحطم الساعدين صاعدين بين التكرارات.", fix: "ثانيتان صعودًا والعضلة ما تزال معصورة — فالعودة نصف التكرار؛ والرصة المتحطمة تحذف الشد الذي وُجد التمرين لحفظه." },
         ],
         alternatives: "المقبض الحبلي — صفحته الخاصة هنا — يدير اليدين عند القفل لعصرة أعمق، ومقبضا الڤي والقبضة المعكوسة ينقلان حصص الرؤوس. والمدات فوق الرأس تحمل الرأس الطويل عند أطوله، والسكول كراشر والبنش القريب القبضة يحملان العضلة كاملة بوزن أكبر، والديبس وديبس البنش يحملان النمط بوزن الجسم. وتبقى الدفعة محرك الحجم للعائلة: أأمن مكان لتكديس تكرارات الترايسبس بعد أن يكون المرفقان قد عملا.",
-        progression: "ابدأ بوتد يسمح بثلاث مجموعات صارمة من اثني عشر — المرفقان مثبتان والبار إلى الفخذين — واصعد قرصًا حين تظل تكرارية المجموعة الأخيرة تقفل نظيفة. والتدرجات الأمينة قبل الأقراص: عصرة ثانيتين في القاع، وتوقف والبار على بوصة من الفخذين، ودفع بذراع واحدة — صفحة الذراع الواحدة في المكتبة — لكشف فروق الجهتين. ويختم المتقدمون بمجموعات تنازلية؛ ووتد الرصة يجعل الصيغة بلا احتكاك.",
+        progression: "ابدأ بوتد يسمح بثلاث مجموعات صارمة من اثني عشر — المرفقان مثبتان والبار إلى الفخذين — واصعد قرصًا حين يظل آخر تكرار في المجموعة الأخيرة يقفل نظيفًا. والتدرجات الأمينة قبل الأقراص: عصرة ثانيتين في القاع، وتوقف والبار على بوصة من الفخذين، ودفع بذراع واحدة — صفحة الذراع الواحدة في المكتبة — لكشف فروق الجهتين. ويختم المتقدمون بمجموعات تنازلية؛ ووتد الرصة يجعل الصيغة بلا احتكاك.",
         programming: "احجزه في نهاية يوم دفع أو كتمرين الترايسبس الثاني لجلسة أذرع: 3-4 مجموعات من 10-15 تكرارًا براحة 45-60 ثانية، مرتين أسبوعيًا. ويكسب خانة الختام لأنه يحمل الترايسبس دون طلب أثقل مواضع المرفقين — فبعد الدفع تكون العضلة دافئة والمفصل منهكًا، والدفعة تنفق الأولى وتوفر الثاني. وقوالب يوم الدفع لدينا تختم به هكذا بالضبط.",
         safety: "المرفق هو المفصل المناوب، وقانونه الموضع: فالمرفقان المثبتان مع عودة متحكمة يبقيان الوتر تحت حمل أملس أمين؛ والتفتيح والرصص المتحطمة هما الآليتان اللتان تهيجانه. ويفضل الرسغان خطًا محايدًا — وقبضة البار المستقيم الثابتة تزعج بعضهم، وملاحظة الحبل أو الڤي أعلاه هي الإصلاح القياسي. إحمِ المرفقين بمجموعة خفيفة أولى قبل أي وتد عمل؛ فالدفعات الباردة على أوتاد ثقيلة مقدمة التهاب الوتر الجانبي الكلاسيكية.",
       },
@@ -161,9 +161,9 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/tricep-dumbbell-kickback", hrefAr: "/ar/exercises/tricep-dumbbell-kickback", labelEn: "Triceps kickback — the shortened-position partner", labelAr: "كيك باك الترايسبس — شريك الوضع المختصر" },
-      { hrefEn: "/exercises/bench-dips", hrefAr: "/ar/exercises/bench-dips", labelEn: "Bench dips — the bodyweight version", labelAr: "ديبس البنش — نسخة وزن الجسم" },
-      { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Push day templates — PPL program", labelAr: "قوالب يوم الدفع — برنامج دفع-سحب-أرجل" },
+      { hrefEn: "/exercises/tricep-dumbbell-kickback", hrefAr: "/ar/exercises/tricep-dumbbell-kickback", labelEn: "Triceps kickback: the shortened-position partner", labelAr: "كيك باك الترايسبس: شريك الوضع المختصر" },
+      { hrefEn: "/exercises/bench-dips", hrefAr: "/ar/exercises/bench-dips", labelEn: "Bench dips: the bodyweight version", labelAr: "ديبس البنش: نسخة وزن الجسم" },
+      { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Push day templates: PPL program", labelAr: "قوالب يوم الدفع: برنامج دفع-سحب-أرجل" },
     ],
   },
 
@@ -213,8 +213,8 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/triceps-pushdown", hrefAr: "/ar/exercises/triceps-pushdown", labelEn: "Triceps pushdown — the safe volume partner", labelAr: "دفع الترايسبس — شريك الحجم الآمن" },
-      { hrefEn: "/exercises/dips-triceps-version", hrefAr: "/ar/exercises/dips-triceps-version", labelEn: "Triceps dips — the bodyweight press", labelAr: "ديبس الترايسبس — الدفعة بوزن الجسم" },
+      { hrefEn: "/exercises/triceps-pushdown", hrefAr: "/ar/exercises/triceps-pushdown", labelEn: "Triceps pushdown: the safe volume partner", labelAr: "دفع الترايسبس: شريك الحجم الآمن" },
+      { hrefEn: "/exercises/dips-triceps-version", hrefAr: "/ar/exercises/dips-triceps-version", labelEn: "Triceps dips: the bodyweight press", labelAr: "ديبس الترايسبس: الدفعة بوزن الجسم" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate PPL program", labelAr: "برنامج دفع-سحب-أرجل للمتوسطين" },
     ],
   },
@@ -261,13 +261,13 @@ export const BATCH_9: Record<string, ExerciseEnrichment> = {
       ar: [
         { q: "ديبس الترايسبس أم ديبس البنش للمبتدئ؟", a: "ديبس البنش أولًا دائمًا تقريبًا: فنسخة القدمين على الأرض تحمل جزءًا من وزن الجسم وتدرّب نفس الدفعة العمودية ولا تحتاج قضبانًا. وتصل القضبان الكاملة عند تجاوز ديبس البنش خمس عشرة تكرارًا نظيفة — وماكينة أو نسخة المطاط تسد الفجوة بأمانة، وتحمل مكتبتنا صفحة ديبس البنش كطابق العائلة الأرضي." },
         { q: "لماذا تؤلمني أكتافي في قاع الديبس؟", a: "العمق الماضي على تمدد الكتف المريح هو الحكم المعتاد — وقانون مرفق التسعين موجود هناك بالضبط. قصّر المدى إلى منطقة بلا ألم، وأضف نسخة البنش أو الماكينة للحجم بينما يتأقلم المفصل، وإن استمر الوخز أسبوعين فنظرة طبيب أرخص من موسم إجازة. الديبس تمرين عظيم عند العمق الذي تصوت له أكتافك." },
-        { q: "كيف أضيف وزنًا إلى الديبس؟", a: "بحزام ديبس عند امتلاك اثني عشر إلى خمسة عشر تكرارًا صارمًا — سلسلة الحزام تخترق الأقراص، ومسك الدمبل بين ركبتين مضروبتين بديل الميزانية. اصعد نحو خمسة كيلوجرامات في المرة ودع التكرارات تهبط إلى نطاق الستة إلى العشرة؛ وميزة الحزام على الحقيبة بسيطة: الحمل يتدلى تحت الوركين ولا يجادل توازنك أبدًا." },
+        { q: "كيف أضيف وزنًا إلى الديبس؟", a: "بحزام ديبس عند امتلاك اثني عشر إلى خمسة عشر تكرارًا صارمًا — سلسلة الحزام تخترق الأقراص، ومسك الدمبل بين ركبتين مقفلتين بديل الميزانية. اصعد نحو خمسة كيلوجرامات في المرة ودع التكرارات تهبط إلى نطاق الستة إلى العشرة؛ وميزة الحزام على الحقيبة بسيطة: الحمل يتدلى تحت الوركين ولا يجادل توازنك أبدًا." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/bench-dips", hrefAr: "/ar/exercises/bench-dips", labelEn: "Bench dips — the ground floor", labelAr: "ديبس البنش — الطابق الأرضي" },
-      { hrefEn: "/exercises/dips-chest-version", hrefAr: "/ar/exercises/dips-chest-version", labelEn: "Chest dips — the leaning cousin", labelAr: "ديبس الصدر — القريب المائل" },
-      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track every rep — free tracker", labelAr: "سجل كل تكرار — المتتبع المجاني" },
+      { hrefEn: "/exercises/bench-dips", hrefAr: "/ar/exercises/bench-dips", labelEn: "Bench dips: the ground floor", labelAr: "ديبس البنش: الطابق الأرضي" },
+      { hrefEn: "/exercises/dips-chest-version", hrefAr: "/ar/exercises/dips-chest-version", labelEn: "Chest dips: the leaning cousin", labelAr: "ديبس الصدر: القريب المائل" },
+      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track every rep in the free tracker", labelAr: "سجل كل تكرار في المتتبع المجاني" },
     ],
   },
 };

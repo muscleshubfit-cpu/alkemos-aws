@@ -22,8 +22,8 @@ import type { ExerciseEnrichment } from "@/lib/exercises-enrichment";
 export const BATCH_23: Record<string, ExerciseEnrichment> = {
   "chair-upper-body-stretch": {
     intro: {
-      en: "Few stretches ask so little and give the front of the body so much room. The library stages the whole thing on a chair: sit on the edge, take hold of the chair's back with both hands, straighten the arms, and let the upper body travel forward — back kept straight — until the pull arrives across the chest and the front of the shoulders. Twenty to thirty seconds is the prescribed hold. Because the hands sit behind the torso while the chest moves ahead of them, the shoulders are carried into a position a desk rarely allows, and the biceps — a muscle that crosses the front of the shoulder — is lengthened along with the chest the library lists among its seconds. No floor, no mat, no flexibility prerequisite: a kitchen chair is the entire equipment list.",
-      ar: "قلّة من التمارين تطلب هذا القدر الضئيل من العتاد وتمنح مقدمة الجسم هذا القدر من الاتساع. يضع دليل التمارين الحركة كلها على كرسي: اجلس على الحافة، وأمسك ظهر الكرسي بيديك، ومدّ ذراعيك، ودع نصفك العلوي ينزلق إلى الأمام — والظهر مستقيم — حتى يظهر الشدّ عبر الصدر وأمام الكتفين. مدة التثبيت المذكورة عشرون إلى ثلاثون ثانية. ولأن اليدين خلف الجذع والصدر يتقدم عليهما، يصل الكتفان إلى وضع نادرًا ما تسمح به ساعات المكتب، وتتمدد العضلة ذات الرأسين — وهي عضلة تعبر مقدمة مفصل الكتف — مع الصدر الذي يذكره الدليل ضمن العضلات المساعدة. لا أرضية ولا بساط ولا شرط مرونة سابق: كرسي المطبخ هو قائمة العتاد كاملة.",
+      en: "Few stretches ask so little and give the front of the body so much room. The library stages the whole thing on a chair: sit on the edge, take hold of the chair's back with both hands, straighten the arms, and let the upper body travel forward — back kept straight — until the pull arrives across the chest and the front of the shoulders. Twenty to thirty seconds is the prescribed hold. Because the hands sit behind the torso while the chest moves ahead of them, the shoulders are carried into a position a desk rarely allows, and the biceps — a muscle that crosses the front of the shoulder — is lengthened along with the chest the library lists among its seconds. A kitchen chair is the entire equipment list, and the stretch sits within anyone's reach regardless of flexibility.",
+      ar: "قلّة من التمارين تطلب هذا القدر الضئيل من العتاد وتمنح مقدمة الجسم هذا القدر من الاتساع. يضع دليل التمارين الحركة كلها على كرسي: اجلس على الحافة، وأمسك ظهر الكرسي بيديك، ومدّ ذراعيك، ودع نصفك العلوي ينزلق إلى الأمام — والظهر مستقيم — حتى يظهر الشدّ عبر الصدر وأمام الكتفين. مدة التثبيت المذكورة عشرون إلى ثلاثون ثانية. ولأن اليدين خلف الجذع والصدر يتقدم عليهما، يصل الكتفان إلى وضع نادرًا ما تسمح به ساعات المكتب، وتتمدد العضلة ذات الرأسين — وهي عضلة تعبر مقدمة مفصل الكتف — مع الصدر الذي يذكره الدليل ضمن العضلات المساعدة. كرسي المطبخ هو قائمة العتاد كاملة، والإطالة في متناول أي أحد مهما كانت مرونته.",
     },
     sections: {
       en: {
@@ -31,7 +31,7 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
         mistakes: [
           { error: "Rounding the spine to get a bigger lean.", fix: "The library's cue is a straight back — hinge from the hips and lift the chest so the pull lands in the shoulders and chest rather than the lower back; depth that costs the spine its shape is not depth." },
           { error: "Bending the elbows and pulling with the hands.", fix: "Keep the arms straight and let the chair back hold them in place — the stretch comes from the torso moving forward past the hands, and a bent elbow removes the chest and biceps from the line." },
-          { error: "Letting the head hang toward the floor.", fix: "Keep the neck long and the gaze forward; a dropped head rounds the upper back and quietly shortens the stretch across the collarbones." },
+          { error: "Letting the head hang toward the floor.", fix: "Keep the neck long and the gaze forward; a dropped head rounds the upper back and shortens the stretch across the collarbones." },
           { error: "Shrugging the shoulders up toward the ears.", fix: "Let the shoulders slide down and away from the ears as you lean — lifting them guards the very joint being opened and turns the hold into a tension contest." },
         ],
         alternatives: "The same front-of-the-shoulder opening can be had in several other postures this library carries. The chest and front of shoulder stretch runs a broomstick up and behind the head; the round-the-world shoulder stretch lifts a stick from behind the hips to behind the head; the behind-head chest stretch borrows a partner's hands on the elbows. Away from a chair, the upward stretch and the standing biceps stretch open the same line with no prop at all. And for the opposite side of the body, the chair lower back stretch borrows the same seat.",
@@ -49,7 +49,7 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
         ],
         alternatives: "يمكن الوصول إلى الانفتاح نفسه في مقدمة الكتف بأوضاع أخرى يحملها هذا الدليل. إطالة الصدر وأمام الكتف ترفع عصا فوق الرأس وخلفه، وإطالة الكتف الدائرية ترفع العصا من خلف الوركين إلى خلف الرأس، وإطالة الصدر خلف الرأس تستعين بشريك يمسك المرفقين. وبعيدًا عن الكرسي، تفتح الإطالة الصاعدة وإطالة البايسبس واقفًا الخط نفسه دون أي أداة. وللجهة المقابلة من الجسم، تستعير إطالة أسفل الظهر بالكرسي المقعد نفسه.",
         progression: "تتقدم الإطالة بطول التثبيت وبالزاوية، لا بالقوة. ابدأ بميل معتدل وتثبيت عشرين إلى ثلاثين ثانية كما يذكر الدليل؛ وحين يصبح الوضع مألوفًا، اجلس أبعد قليلًا على الحافة كي تصل الذراعان إلى خلف أبعد، أو اخفض القبضة على ظهر الكرسي ليأخذ الصدر نصيبًا أكبر من الشد. والدرجات التالية تثبيت ثانٍ وثالث، ثم عدّ أطول، ثم الانتقال إلى إطالة البايسبس واقفًا حيث تحدد اليدان لا الكرسي مقدار العمق. ومن يرفض كتفاه هذا الوضع يستطيع البدء بالإطالة الصاعدة التي تفتح الخط نفسه والذراعان فوق الرأس.",
-        programming: "استعمل مدة الدليل — عشرين إلى ثلاثين ثانية — لجولتين أو ثلاث، وتنفس ببطء من الأنف كي يهبط الصدر مع كل زفير قليلًا إلى الأمام. وفي الإحماء يوضع التمرين بعد دقائق من الحركة العامة وقبل الضغط، بتثبيت قصير لطيف؛ وفي التهدئة يطول التثبيت ويزداد الميل. وينفع أيضًا كتصحيح بين ساعات المكتب: تثبيت واحد كل ساعة أو ساعتين يعادل انحناء الكتفين الأمامي الذي شجّعه الكرسي أصلًا — وهي المفارقة اللطيفة في هذا التمرين: القطعة نفسها من الأثاث التي تشدّك تستطيع أن تفكّك.",
+        programming: "استعمل مدة الدليل — عشرين إلى ثلاثين ثانية — لجولتين أو ثلاث، وتنفس ببطء من الأنف كي يهبط الصدر مع كل زفير قليلًا إلى الأمام. وفي الإحماء يوضع التمرين بعد دقائق من الحركة العامة وقبل الضغط، بتثبيت قصير لطيف؛ وفي التهدئة يطول التثبيت ويزداد الميل. ويفيد أيضًا كتصحيح بين ساعات المكتب: تثبيت واحد كل ساعة أو ساعتين يعادل انحناء الكتفين الأمامي الذي شجّعه الكرسي أصلًا — وهي المفارقة اللطيفة في هذا التمرين: القطعة نفسها من الأثاث التي تشدّك تستطيع أن تفكّك.",
         safety: "الثبات أولًا: الكرسي ذو العجلات أو الظهر المرن قد ينزلق أو يميل مع تقدم الجذع، فأقفل العجلات أو اختر مقعدًا بأربع أرجل، وتأكد أن الظهر صلب قبل الاعتماد عليه. وحافظ على انحناء أسفل الظهر الطبيعي — كما تنصح نصيحة الدليل — وأوقف الميل فور أن يقرص مقدمة الكتف بدل أن يتمدد. الشد عبر الصدر ومقدمة الذراع هو الهدف؛ أما الألم الحاد داخل المفصل فليس كذلك.",
       },
     },
@@ -66,7 +66,7 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/chair-lower-back-stretch", hrefAr: "/ar/exercises/chair-lower-back-stretch", labelEn: "Chair lower back stretch — the same seat, the other half", labelAr: "إطالة أسفل الظهر بالكرسي — المقعد نفسه للنصف الآخر" },
+      { hrefEn: "/exercises/chair-lower-back-stretch", hrefAr: "/ar/exercises/chair-lower-back-stretch", labelEn: "Chair lower back stretch: the same seat, the other half", labelAr: "إطالة أسفل الظهر بالكرسي: المقعد نفسه للنصف الآخر" },
       { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "The five-minute warm-up routine", labelAr: "الإحماء الديناميكي قبل الصالة" },
       { hrefEn: "/programs/home-beginner-fullbody", hrefAr: "/ar/programs/home-beginner-fullbody", labelEn: "Home beginner full-body program", labelAr: "برنامج الجسم الكامل المنزلي للمبتدئين" },
     ],
@@ -74,8 +74,8 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
 
   "kettlebell-seated-press": {
     intro: {
-      en: "Sitting on the floor changes what a press is. The library's version has you seated with the legs spread out comfortably, one bell cleaned to the shoulder, then pressed up and out to a full lockout overhead before it travels back down. No bench back, no foot drive, no heel to push from: everything the standing press quietly borrows from the legs and hips is unavailable here, which leaves the shoulder and the trunk to earn every centimetre on their own. The library grades the movement intermediate for that reason — not because the technique is exotic, but because there is nowhere to hide.",
-      ar: "الجلوس على الأرض يغيّر طبيعة البرس. في نسخة الدليل تجلس والساقان مفرودتان بارتياح، وجرس واحد يُرفع إلى الكتف، ثم يُدفع لأعلى وللخارج حتى القفل الكامل فوق الرأس قبل أن يعود إلى الأسفل. لا ظهر بنش تستند إليه، ولا دفع من القدمين، ولا كعب تضغط منه: كل ما يستعيره البرس واقفًا من الساقين والوركين بصمت غير متاح هنا، فتبقى الكتف والجذع وحدهما تكسبان كل سنتيمتر. ولهذا يصنف الدليل التمرين متوسطًا — لا لأن تقنيته غريبة، بل لأنه لا يوجد مكان للاختباء.",
+      en: "Sitting on the floor changes what a press is. The library's version has you seated with the legs spread out comfortably, one bell cleaned to the shoulder, then pressed up and out to a full lockout overhead before it travels back down. The floor gives you nothing to lean on or push from, so everything the standing press borrows from the legs and hips is unavailable here, which leaves the shoulder and the trunk to earn every centimetre on their own. The library grades the movement intermediate for that reason — not because the technique is exotic, but because there is nowhere to hide.",
+      ar: "الجلوس على الأرض يغيّر طبيعة البرس. في نسخة الدليل تجلس والساقان مفرودتان بارتياح، وجرس واحد يُرفع إلى الكتف، ثم يُدفع لأعلى وللخارج حتى القفل الكامل فوق الرأس قبل أن يعود إلى الأسفل. الأرض لا تمنحك شيئًا تستند إليه أو تدفع منه، فكل ما يستعيره البرس واقفًا من الساقين والوركين بصمت غير متاح هنا، فتبقى الكتف والجذع وحدهما تكسبان كل سنتيمتر. ولهذا يصنف الدليل التمرين متوسطًا — لا لأن تقنيته غريبة، بل لأنه لا يوجد مكان للاختباء.",
     },
     sections: {
       en: {
@@ -94,13 +94,13 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
       ar: {
         muscles: "الدالية هي التي تدفع، وقائمة الدليل موجزة: الكتف أساسي والترايسبس مساعد وحيد. وما تضيفه الأرضة هو طاقم لا يذكره السطر. فعلى الجذع أن يمسك العمود الفقري منتصبًا ولا شيء خلفه، فتعمل عضلات طول الظهر وجوانب الخصر عملًا ثابتًا من الرفع إلى القفل. ولأن الساقين مفرودتان، ينخفض الورك ويميل الحوض إلى الارتداد للخلف تحت الحمل؛ فتحفظ البطن الأضلاع فوق الحوض ليضغط الكتف من قاعدة مستوية. والترايسبس ينهي التكرار بمدّ المرفق بينما يستقر الجرس فوق الرأس.",
         mistakes: [
-          { error: "الاستلقاء للخلف وتقويس أسفل الظهر لبدء الدفع.", fix: "اشدد الجذع كي يحافظ أسفل الظهر على انحنائه الطبيعي — أول نصيحة في الدليل — وفكر «الأضلاع للأسفل»؛ على الأرض لا يوجد ظهر بنش يلتفت لك فالعمود الفقري هو من يدفع الثمن." },
+          { error: "الاستلقاء للخلف وتقويس أسفل الظهر لبدء الدفع.", fix: "اشدد الجذع كي يحافظ أسفل الظهر على انحنائه الطبيعي — أول نصيحة في الدليل — وفكر «الأضلاع للأسفل»؛ على الأرض لا يوجد ظهر بنش يمسكك فالعمود الفقري هو من يدفع الثمن." },
           { error: "ترك الجرس يسقط إلى الكتف بعد القفل.", fix: "أنزله بالضبط نفسه الذي دفعت به، كما تطلب نصيحة الدليل؛ فالنزول نصف التكرار، ومثبتات الكتف الصغيرة تعمل معظم عملها في الطريق إلى الأسفل." },
           { error: "تفتيح المرفق جانبًا حتى يميل الساعد بعيدًا عن الجرس.", fix: "أبقِ المرفق قليلًا للأمام والساعد تحت المقبض والرسغ مستقيمًا — فالجرس المعلق خارج الساعد يحمل الرسغ ويسلب القفل من الترايسبس." },
           { error: "لف الجذع نحو الذراع التي تدفع.", fix: "واجه الأمام والوركان مستويان؛ يحق للجذع أن يميل قليلًا بعيدًا عن الجرس وهو يخرج، أما الدوران فيحوّل برس الكتف إلى دفع مائل بالخصر." },
         ],
-        alternatives: "تتفرع برسات الكيتل في هذا الموقع حسب الوقفة وعدد الجرسان. برس الأرجوحة يرفع جرسين ويتناوب عليهما دون راحة عند الكتف، وبرس العسكري بالذراعين يرسل الجرسين معًا فوق الرأس، وبرس الكيتل بالتبادل يجري نمط الواحد-بعد-الآخر من صفحته. وبعيدًا عن الكيتل، يحفظ برس الكتف بالدمبل جالسًا صرامة الأرضة مع ظهر يستند إليه، ويعيد البرس العسكري واقفًا الساقين إلى الحركة. وفي جلسة القوة ينتمي البرس الصارم إلى مكانه — في المقدمة ما دامت الكتفان مرتاحتين.",
-        progression: "ابدأ بجرس تستطيع دفعه ثماني مرات صارمة على كل جانب والجذع ساكن؛ فإن تقوّس العمود الفقري أو ظهر ميل الارتداد فالجرس متقدم على التقنية. ولا تضف الحمل إلا ما دامت وضعية الأرض باقية بكبريائها — فالجرس الأثقل الذي يكلف الوضعية هو جرعة جرٌس أخف تنتظر وقتها. والدرجات المتوسطة توقف ثانيتين عند القفل، أو نزول بثلاث عدّات، أو مجموعة إضافية على الجانب الأضعف ليتكافأ الذراعان. والفرع المتقدم يسلم القاعدة الصارمة إلى برس الأرجوحة ثم إلى البرس العسكري بالذراعين حيث يواجه الجذع ضعف الحمل.",
+        alternatives: "تتفرع برسات الكيتل في هذا الموقع حسب الوقفة وعدد الجرسين. برس الأرجوحة يرفع جرسين ويتناوب عليهما دون راحة عند الكتف، وبرس العسكري بالذراعين يرسل الجرسين معًا فوق الرأس، وبرس الكيتل بالتبادل يجري نمط الواحد-بعد-الآخر من صفحته. وبعيدًا عن الكيتل، يحفظ برس الكتف بالدمبل جالسًا صرامة الأرضة مع ظهر يستند إليه، ويعيد البرس العسكري واقفًا الساقين إلى الحركة. وفي جلسة القوة ينتمي البرس الصارم إلى مكانه — في المقدمة ما دامت الكتفان مرتاحتين.",
+        progression: "ابدأ بجرس تستطيع دفعه ثماني مرات صارمة على كل جانب والجذع ساكن؛ فإن تقوّس العمود الفقري أو ظهر ميل الارتداد فالجرس متقدم على التقنية. ولا تضف الحمل إلا ما دامت وضعية الأرض باقية بكبريائها — فالجرس الأثقل الذي يكلف الوضعية هو جرعة جرس أخف تنتظر وقتها. والدرجات المتوسطة توقف ثانيتين عند القفل، أو نزول بثلاث عدّات، أو مجموعة إضافية على الجانب الأضعف ليتكافأ الذراعان. والفرع المتقدم يسلم القاعدة الصارمة إلى برس الأرجوحة ثم إلى البرس العسكري بالذراعين حيث يواجه الجذع ضعف الحمل.",
         programming: "ثلاث أو أربع مجموعات من ستة إلى عشر دفعات لكل ذراع هي الوصفة الشائعة، والجانب الأضعف هو من يحدد العدد ويطابقه الآخر. راحة تسعين ثانية إلى دقيقتين بين المجموعات؛ فالبرس الصارم يُتعب الجذع قبل الكتف، والراحات القصيرة تُظهر ذلك تقوّسًا لا عجز ذراع. ضعه كبرس رئيس في جلسة كتف أو كتمرين صارم بعد برس أثقل واقفًا؛ وفي يوم الدفع يأتي بعد البنش. والممارسة الخفيفة شبه اليومية في مجموعات من خمس طريقة معروفة لترسيخ وضعية الأرض.",
         safety: "أسفل الظهر هو البنية المعرّضة للخطر: بلا أي دعم يصل التعب على هيئة عمود فقري يتقوّس، وهذه هي الإشارة لإنهاء المجموعة مهما قال العدّاد. واحمِ الرسغ بإبقاء المقبض على الساعد والرسغ مستقيمًا لا مثنيًا للخلف تحت وزن الجرس. والكتف الذي يقرص في الأعلى يستطيع تقليل «الخارج» من مسار الأعلى-والخارج أو إيقاف الجرس بضع درجات أمام الخط العمودي؛ والبرس الذي يؤلم ليس برسًا.",
       },
@@ -108,18 +108,18 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
     faq: {
       en: [
         { q: "Is the kettlebell seated press done one arm at a time?", a: "The library's steps clean one bell to the shoulder and press it, so the page describes a single-arm press; do the same number of presses with each arm and let the weaker side set the count." },
-        { q: "Why sit on the floor instead of a bench?", a: "The floor removes every assistance at once — no backrest to lean on, no feet to drive from — so the press measures the shoulder and the trunk together. A bench adds support and lets you load heavier; the floor keeps the movement strict." },
+        { q: "Why sit on the floor instead of a bench?", a: "The floor removes every assistance at once, leaving nothing to lean on or drive from, so the press measures the shoulder and the trunk together. A bench adds support and lets you load heavier; the floor keeps the movement strict." },
         { q: "What size kettlebell should I start with?", a: "One you can press for about eight controlled repetitions per arm without the trunk moving; the common practice is to master the floor position at that weight before adding load, since a bell that forces a lean-back teaches the wrong press." },
       ],
       ar: [
         { q: "هل يُؤدى برس الكيتل جالسًا بذراع واحدة في كل مرة؟", a: "خطوات الدليل ترفع جرسًا واحدًا إلى الكتف وتدفعه، فالصفحة تصف برسًا بذراع واحدة؛ أدِ العدد نفسه من الدفعات بكل ذراع ودع الجانب الأضعف يحدد العدد." },
-        { q: "لماذا أجلس على الأرض بدل البنش؟", a: "الأرض تسلب كل المساعدة دفعة واحدة — لا ظهرًا للاتكاء ولا قدمين للدفع — فيقيس البرس الكتف والجذع معًا. والبنش يضيف دعمًا ويحمل أثقل؛ والأرض تحفظ صرامة الحركة." },
+        { q: "لماذا أجلس على الأرض بدل البنش؟", a: "الأرض تسلب كل المساعدة دفعة واحدة فلا يبقى ما تتكئ عليه أو تدفع منه، فيقيس البرس الكتف والجذع معًا. والبنش يضيف دعمًا ويحمل أثقل؛ والأرض تحفظ صرامة الحركة." },
         { q: "بأي وزن كيتل أبدأ؟", a: "بجرس تدفعه نحو ثماني مرات مضبوطة لكل ذراع دون أن يتحرك الجذع؛ والعادة الشائعة إتقان وضعية الأرض بهذا الوزن قبل زيادة الحمل، فالجرس الذي يفرض ميل الارتداد يعلّم البرس الخطأ." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/kettlebell-seesaw-press", hrefAr: "/ar/exercises/kettlebell-seesaw-press", labelEn: "Kettlebell seesaw press — the two-bell alternation", labelAr: "برس الأرجوحة بالكيتل — التناوب بجرسين" },
-      { hrefEn: "/exercises/two-arm-kettlebell-military-press", hrefAr: "/ar/exercises/two-arm-kettlebell-military-press", labelEn: "Two-arm kettlebell military press — both bells together", labelAr: "برس العسكري بالكيتل بالذراعين — الجرسان معًا" },
+      { hrefEn: "/exercises/kettlebell-seesaw-press", hrefAr: "/ar/exercises/kettlebell-seesaw-press", labelEn: "Kettlebell seesaw press: the two-bell alternation", labelAr: "برس الأرجوحة بالكيتل: التناوب بجرسين" },
+      { hrefEn: "/exercises/two-arm-kettlebell-military-press", hrefAr: "/ar/exercises/two-arm-kettlebell-military-press", labelEn: "Two-arm kettlebell military press: both bells together", labelAr: "برس العسكري بالكيتل بالذراعين: الجرسان معًا" },
       { hrefEn: "/programs/gym-strength-5x5", hrefAr: "/ar/programs/gym-strength-5x5", labelEn: "Gym strength 5×5 program", labelAr: "برنامج القوة بالصالة 5×5" },
     ],
   },
@@ -137,7 +137,7 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
           { error: "Twisting the chest toward the bell being pressed.", fix: "Keep the hips and ribs facing forward; the bell travels up and out while the torso inclines slightly the other way — a rotation moves the work from the shoulder into the obliques." },
           { error: "Letting the waiting bell slide down the forearm.", fix: "Keep the resting bell high on the forearm with the elbow tucked — a bell that slips toward the wrist drags the shoulder forward and rounds the back before the next press even starts." },
         ],
-        alternatives: "Options from the press family surround it. The one-bell seated press on this site is the strict floor version — same bell, no alternation, no second bell to hold. The alternating kettlebell press cleans two bells and presses one while holding the other, and the two-arm military press sends both up together. Lifters with only one bell can run the see-saw pattern one side at a time; lifters with dumbbells have the see-saw press with dumbbells, which borrows the same name and rhythm. On a push day the see-saw fits after the main press, as the secondary overhead lift.",
+        alternatives: "Options from the press family surround it. The one-bell seated press on this site is the strict floor version — the same single bell pressed one side at a time, with the other hand free. The alternating kettlebell press cleans two bells and presses one while holding the other, and the two-arm military press sends both up together. Lifters with only one bell can run the see-saw pattern one side at a time; lifters with dumbbells have the see-saw press with dumbbells, which borrows the same name and rhythm. On a push day the see-saw fits after the main press, as the secondary overhead lift.",
         progression: "Earn the see-saw with the single-bell floor press first: a bell you can press strictly for eight repetitions per arm is the entry weight for two of them. From there, load climbs in small jumps while the alternation stays unbroken — when the pause at the shoulder returns, the bells have outrun the technique. Later rungs are a one-second hold at each lockout, a slower descent to lengthen the time under the bells, or a finishing set of doubles (both bells pressed together) after the see-saw. Advanced lifters rotate it with the two-arm military press for load and the push press for speed.",
         programming: "Count each press as one repetition and give each arm six to ten per set, for three or four sets; a set that ends on an uneven number has broken the library's rule. Rest ninety seconds to two minutes — the see-saw is denser than it looks, because one arm is always working. It fits best as the main press on a shoulder or push day when the goal is trunk-backed pressing strength, or as a higher-repetition hypertrophy press with lighter bells where the constant tension does the work. In a strength block it serves as the strict press; in a conditioning block it pairs with swings or carries.",
         safety: "Two bells overhead means two objects to track: clear the space above and around you before the first clean, and never try to catch a bell you have lost — step away and let it land. The waiting bell is a counterweight on the forearm, so keep the wrist straight and the elbow close; a slipping hold is the most common way this press strains a shoulder. Stop the set when the lower back starts to round under the uneven load — that is the library's neutral-spine tip doing its job.",
@@ -150,7 +150,7 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
           { error: "لف الصدر نحو الجرس المدفوع.", fix: "أبقِ الوركين والأضلاع مواجهة للأمام؛ فالجرس يصعد وللخارج بينما يميل الجذع قليلًا في الاتجاه المضاد — أما الدوران فينقل العمل من الكتف إلى العضلات المائلة." },
           { error: "انزلاق الجرس المنتظر نحو الساعد.", fix: "أبقِ الجرس الراضي عاليًا على الساعد والمرفق لصيقًا — فالجرس الذي ينزلق نحو الرسغ يجذب الكتف للأمام ويقوّس الظهر قبل أن تبدأ الدفعة التالية." },
         ],
-        alternatives: "خيارات من عائلة البرس تحيط به. البرس بجرس واحد جالسًا في هذا الموقع هو النسخة الصارمة على الأرض — الجرس نفسه بلا تناوب ولا جرس ثانٍ يُمسك. وبرس الكيتل بالتبادل يرفع جرسين ويدفع أحدهما ويمسك الآخر، وبرس العسكري بالذراعين يرسلهما معًا. ومن يملك جرسًا واحدًا يستطيع أداء نمط الأرجوحة جانبًا بعد جانب؛ ومن يملك الدمبلات فأمامه برس الأرجوحة بالدمبل الذي يستعير الاسم والإيقاع نفسهما. وفي يوم الدفع تناسب الأرجوحة بعد البرس الرئيس رفعة علوية ثانوية.",
+        alternatives: "خيارات من عائلة البرس تحيط به. البرس بجرس واحد جالسًا في هذا الموقع هو النسخة الصارمة على الأرض — الجرس نفسه يُدفع جانبًا بعد جانب واليد الأخرى حرة. وبرس الكيتل بالتبادل يرفع جرسين ويدفع أحدهما ويمسك الآخر، وبرس العسكري بالذراعين يرسلهما معًا. ومن يملك جرسًا واحدًا يستطيع أداء نمط الأرجوحة جانبًا بعد جانب؛ ومن يملك الدمبلات فأمامه برس الأرجوحة بالدمبل الذي يستعير الاسم والإيقاع نفسهما. وفي يوم الدفع تناسب الأرجوحة بعد البرس الرئيس رفعة علوية ثانوية.",
         progression: "اكسب الأرجوحة أولًا ببرس الجرس الواحد على الأرض: الجرس الذي تدفعه بصرامة ثماني مرات لكل ذراع هو وزن الدخول لجرسين منه. ومن هناك ينمو الحمل بقفزات صغيرة ما دام التناوب متصلًا — وحين تعود الوقفة عند الكتف يكون الجرسان قد سبقا التقنية. والدرجات اللاحقة تثبيت ثانية عند كل قفل، أو نزول أبطأ يطيل زمن الجرسين فوقك، أو مجموعة ختامية بالجرسين معًا بعد الأرجوحة. ويدور المتقدمون بينها وبين البرس العسكري بالذراعين للحمل والدفع بدفعة الساقين للسرعة.",
         programming: "احسب كل دفعة تكرارًا وامنح كل ذراع ستة إلى عشرة في المجموعة، في ثلاث أو أربع مجموعات؛ والمجموعة التي تنتهي على عدد غير متساوٍ تكون قد كسرت قاعدة الدليل. راحة تسعين ثانية إلى دقيقتين — فالأرجوحة أكثف مما تبدو لأن ذراعًا تعمل دائمًا. وتلائم أكثر أن تكون البرس الرئيس في يوم كتف أو يوم دفع حين الهدف قوة دفع مدعومة بالجذع، أو برس تضخم بتكرارات أعلى وجرسين أخف حيث يقوم الشد الدائم بالعمل. وفي كتلة القوة هي البرس الصارم؛ وفي كتلة اللياقة تقترن بالأرجحات أو المشي بالأثقال.",
         safety: "جرسان فوق الرأس يعني شيئين يجب مراقبتهما: أخلِ المساحة فوقك وحولك قبل أول رفع، ولا تحاول أبدًا إمساك جرس فقدته — ابتعد ودعه يهبط. والجرس المنتظر عند الكتف ثقل مضاد على الساعد، فأبقِ الرسغ مستقيمًا والمرفق قريبًا؛ فانزلاقه هو أشيع سبب يجهد هذا البرس كتفًا. وأنهِ المجموعة حين يبدأ أسفل الظهر بالتقوّس تحت الحمل غير المتوازن — فتلك نصيحة الدليل في إبقاء العمود الفقري محايدًا تؤدي وظيفتها.",
@@ -169,8 +169,8 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/kettlebell-seated-press", hrefAr: "/ar/exercises/kettlebell-seated-press", labelEn: "Kettlebell seated press — the strict one-bell floor version", labelAr: "برس الكيتل جالسًا — النسخة الصارمة بجرس واحد على الأرض" },
-      { hrefEn: "/exercises/alternating-kettlebell-press", hrefAr: "/ar/exercises/alternating-kettlebell-press", labelEn: "Alternating kettlebell press — the close cousin", labelAr: "برس الكيتل بالتبادل — القريب المباشر" },
+      { hrefEn: "/exercises/kettlebell-seated-press", hrefAr: "/ar/exercises/kettlebell-seated-press", labelEn: "Kettlebell seated press: the strict one-bell floor version", labelAr: "برس الكيتل جالسًا: النسخة الصارمة بجرس واحد على الأرض" },
+      { hrefEn: "/exercises/alternating-kettlebell-press", hrefAr: "/ar/exercises/alternating-kettlebell-press", labelEn: "Alternating kettlebell press: the close cousin", labelAr: "برس الكيتل بالتبادل: القريب المباشر" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate push-pull-legs program", labelAr: "برنامج الدفع والسحب والأرجل للمتوسطين" },
     ],
   },
@@ -223,8 +223,8 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/arm-circles", hrefAr: "/ar/exercises/arm-circles", labelEn: "Arm circles — the whole-arm version", labelAr: "دوائر الذراعين — نسخة الذراع الكاملة" },
-      { hrefEn: "/exercises/elbow-circles", hrefAr: "/ar/exercises/elbow-circles", labelEn: "Elbow circles — the middle size", labelAr: "دوائر المرفقين — الحجم الأوسط" },
+      { hrefEn: "/exercises/arm-circles", hrefAr: "/ar/exercises/arm-circles", labelEn: "Arm circles: the whole-arm version", labelAr: "دوائر الذراعين: نسخة الذراع الكاملة" },
+      { hrefEn: "/exercises/elbow-circles", hrefAr: "/ar/exercises/elbow-circles", labelEn: "Elbow circles: the middle size", labelAr: "دوائر المرفقين: الحجم الأوسط" },
       { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-exercises-athletes-injury-prevention", labelEn: "The five-minute warm-up routine", labelAr: "الإطالات الديناميكية للرياضيين" },
     ],
   },
@@ -271,20 +271,20 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
         { q: "هل رفع الكتف مجرد هزّ بلا أوزان؟", a: "نعم في الشكل — يصعد لوحا الكتف نحو الأذنين وينزلان — لكن بلا حمل يُستخدم أفضل ما يستخدم إحماءً وتمرينًا للوضعية لا بنّاءً للعضلة. وللحجم أضف وزنًا بهزّ البار أو الدمبل." },
         { q: "لماذا تذكر عضلة أوسع الظهر في تمرين للكتف؟", a: "لأنها نصف النزول. تسحب العضلة حزام الكتف من الأذنين إلى الأسفل، ولهذا ينبغي أن يكون النزول مضبوطًا — فعضلات الظهر تعمل والكتفان تهبطان." },
         { q: "هل أستطيع التثبيت في الأعلى؟", a: "نعم — تثبيت ثانية إلى ثلاث في الأعلى هو التقدم المعياري، وكثير من المدربين يعلمونه من البداية كي لا يتحول الرفع إلى ارتداد سريع." },
-        { q: "هل ينفع رفع الكتف لمن يجلس ساعات طويلة؟", a: "نعم، وهو أحد أفضل استخداماته: فمجموعة قصيرة كل ساعة تذكّر أعلى الظهر بموضعه، وتعلم صاحبها الفرق بين الكتف المرفوع بوعي والكتف المرتفع بالتوتر — فرق يلاحظه الجسم قبل أن يلاحظه العقل. وأضف مجموعة بطيئة في نهاية يوم الذراع لتفريغ ما تركته تمارين السحب في أعلى الكتف." },
+        { q: "هل يفيد رفع الكتف لمن يجلس ساعات طويلة؟", a: "نعم، وهو أحد أفضل استخداماته: فمجموعة قصيرة كل ساعة تذكّر أعلى الظهر بموضعه، وتعلم صاحبها الفرق بين الكتف المرفوع بوعي والكتف المرتفع بالتوتر — فرق يلاحظه الجسم قبل أن يلاحظه العقل. وأضف مجموعة بطيئة في نهاية يوم الذراع لتفريغ ما تركته تمارين السحب في أعلى الكتف." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/barbell-shrug", hrefAr: "/ar/exercises/barbell-shrug", labelEn: "Barbell shrug — the loaded version", labelAr: "هزّ الكتفين بالبار — النسخة المثقلة" },
-      { hrefEn: "/exercises/shoulder-circles", hrefAr: "/ar/exercises/shoulder-circles", labelEn: "Shoulder circles — the blades' full path", labelAr: "دوائر الكتفين — مسار اللوحين الكامل" },
+      { hrefEn: "/exercises/barbell-shrug", hrefAr: "/ar/exercises/barbell-shrug", labelEn: "Barbell shrug: the loaded version", labelAr: "هزّ الكتفين بالبار: النسخة المثقلة" },
+      { hrefEn: "/exercises/shoulder-circles", hrefAr: "/ar/exercises/shoulder-circles", labelEn: "Shoulder circles: the blades' full path", labelAr: "دوائر الكتفين: مسار اللوحين الكامل" },
       { hrefEn: "/programs/gym-beginner-fullbody", hrefAr: "/ar/programs/gym-beginner-fullbody", labelEn: "Gym beginner full-body program", labelAr: "برنامج الجسم الكامل للمبتدئين بالصالة" },
     ],
   },
 
   "shoulder-stretch": {
     intro: {
-      en: "A single line in the library holds the whole exercise: reach the left arm across the body and keep it straight. Everything else on this page is the coaching that has grown around that line — where the free hand goes, how long to stay, and what the shoulder being stretched should be doing while its arm travels across the chest. The stretch lands on the back of the shoulder, the part that pressing and desk-sitting rarely reach, and it needs no equipment, no floor, and no flexibility to start. Switching arms is the only other instruction the movement will ever ask of you.",
-      ar: "سطر واحد في الدليل يحمل التمرين كله: مدّ ذراعك اليسرى عبر جسمك وحافظ عليها مستقيمة. كل ما في هذه الصفحة بعد ذلك هو التدريب الذي نما حول ذلك السطر — أين تضع اليد الحرة، وكم تبقى، وماذا يفعل الكتف المتمدد بينما تنتقل ذراعه عبر الصدر. يحط التمدد على مؤخرة الكتف، وهي المنطقة التي يقل ما يصلها الضغط والجلوس إلى المكتب، ولا يحتاج عتادًا ولا أرضية ولا مرونة سابقة للبدء. وتبديل الذراعين هو التعليم الآخر الوحيد الذي يطلبه منك التمرين.",
+      en: "A single line in the library holds the whole exercise: reach the left arm across the body and keep it straight. Everything else on this page is the coaching that has grown around that line — where the free hand goes, how long to stay, and what the shoulder being stretched should be doing while its arm travels across the chest. The stretch lands on the back of the shoulder, the part that pressing and desk-sitting rarely reach, and anyone can start it anywhere, whatever their flexibility. Switching arms is the only other instruction the movement will ever ask of you.",
+      ar: "سطر واحد في الدليل يحمل التمرين كله: مدّ ذراعك اليسرى عبر جسمك وحافظ عليها مستقيمة. كل ما في هذه الصفحة بعد ذلك هو التدريب الذي نما حول ذلك السطر — أين تضع اليد الحرة، وكم تبقى، وماذا يفعل الكتف المتمدد بينما تنتقل ذراعه عبر الصدر. يحط التمدد على مؤخرة الكتف، وهي المنطقة التي يقل ما يصلها الضغط والجلوس إلى المكتب، ويمكن لأي أحد البدء به في أي مكان مهما كانت مرونته. وتبديل الذراعين هو التعليم الآخر الوحيد الذي يطلبه منك التمرين.",
     },
     sections: {
       en: {
@@ -301,7 +301,7 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
         safety: "Gentleness is the whole safety note. Pull with the free hand only until a stretch is felt — never to the point of a sharp pinch at the front or the top of the shoulder, which means the arm is too high or the pull too strong. Keep the elbow of the stretching arm soft rather than locked hard, and stop if the fingers tingle. Anyone recovering from a shoulder injury should clear this movement with a clinician before pulling across the body.",
       },
       ar: {
-        muscles: "يصنف الدليل الكتفين وحدهما، والجزء الذي يتمدد من الكتف هنا هو نصفه الخلفي: الدالية الخلفية والعضلات والمحفظة خلف المفصل، وهي التي تشتد حين تُنقل الذراع عبر الصدر. وذراع التمدد تبقى مستقيمة، فلا تدخل للعضلة ذات الرأسين ولا يمكن تزييف الشد بثني المرفق. وعلى الجانب الآخر تعمل اليد التي تجذب الذراع إلى الداخل عملًا خفيفًا، ويُمسك لوح كتف الذراع المتمدة ثابتًا بالعضلات المحيطة به — فإن تحرك مع الذراع تسرّب التمدد من الكتف إلى اللوح.",
+        muscles: "يصنف الدليل الكتفين وحدهما، والجزء الذي يتمدد من الكتف هنا هو نصفه الخلفي: الدالية الخلفية والعضلات والمحفظة خلف المفصل، وهي التي تشتد حين تُنقل الذراع عبر الصدر. وذراع التمدد تبقى مستقيمة، فلا تدخل العضلة ذات الرأسين ولا يمكن تزييف الشد بثني المرفق. وعلى الجانب الآخر تعمل اليد التي تجذب الذراع إلى الداخل عملًا خفيفًا، ويُمسك لوح كتف الذراع المتمدة ثابتًا بالعضلات المحيطة به — فإن تحرك مع الذراع تسرّب التمدد من الكتف إلى اللوح.",
         mistakes: [
           { error: "السحب على اليد أو الرسغ.", fix: "ضع اليد الحرة فوق المرفق على أعلى الذراع واجذبها بلطف نحو الصدر — فسحب الساعد يثني المرفق ويخرج التمدد من الكتف." },
           { error: "ترك الكتف المتمدد يصعد نحو الأذن.", fix: "أبقِ ذلك الكتف نازلًا بعيدًا عن الأذن والذراع تعبر؛ فالكتف المرفوع كتف متحفظ، والتحفظ نقيض التمدد." },
@@ -309,9 +309,9 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
           { error: "ارتداد الذراع داخل الوضع وخارجه.", fix: "اثبت. فالتمدد عبر مؤخرة الكتف يستجيب للزمن لا للإيقاع — وارتد فتشدد العضلة لتحمي نفسها." },
         ],
         alternatives: "عدة صفحات في الدليل تفتح الزاوية نفسها من اتجاهات أخرى. إطالة الترايسبس الجانبية تحمل الذراع أعلى، فوق الكتف المقابل، فيجري الشد على طول مؤخرة الذراع؛ وإطالة الكتف الدائرية تستعمل عصا لتنقل الذراعين من خلف الوركين إلى خلف الرأس؛ وسحب الوجه يحمل عضلات مؤخرة الكتف نفسها بدل تمديدها. ومطاط خفيف في اليد الحرة يلتف حول الذراع المتمدة يمنح من يحدّ مده مقبضًا يجذب منه.",
-        progression: "العمق هنا معتدل عن قصد. ابدأ والذراع عند ارتفاع الصدر وتثبيت عشرين إلى ثلاثين ثانية والتنفس منتظم؛ وتقدم بتحريك الذراع بضعة سنتيمترات أعلى عبر الصدر — لا تتجاوز الكتف المقابل فتنتقل الإطالة إلى الترايسبس — أو بإطالة التثبيت إلى نحو خمس وأربعين ثانية. ومن لا يستطيع الوصول عبر الجسم بارتياح يلتف منشفة حول أعلى الذراع ويسحب طرفيها باليد الحرة، فيقصر المسافة التي تقطعها اليد. لا يحتاج التمدد أن يصعب؛ يحتاج أن يسهل، وهذا ما يمنحه التدريب المنتظم.",
+        progression: "العمق هنا معتدل عن قصد. ابدأ والذراع عند ارتفاع الصدر وتثبيت عشرين إلى ثلاثين ثانية والتنفس منتظم؛ وتقدم بتحريك الذراع بضعة سنتيمترات أعلى عبر الصدر — لا تتجاوز الكتف المقابل فتنتقل الإطالة إلى الترايسبس — أو بإطالة التثبيت إلى نحو خمس وأربعين ثانية. ومن لا يستطيع الوصول عبر الجسم بارتياح يلفّ منشفة حول أعلى الذراع ويسحب طرفيها باليد الحرة، فيقصر المسافة التي تقطعها اليد. لا يحتاج التمدد أن يصعب؛ يحتاج أن يسهل، وهذا ما يمنحه التدريب المنتظم.",
         programming: "ثبت عشرين إلى ثلاثين ثانية لكل جانب — وصفة شائعة لأن سطر الدليل لا يحدد زمنًا — وكرر مرتين أو ثلاثًا لكل ذراع. وقبل الضغط استعمل تثبيتات أقصر من عشر إلى خمس عشرة ثانية كي يكون الكتف دافئًا لا ناعسًا؛ وبعد التدريب تنتمي التثبيتات الأطول إلى التهدئة. ويلائم أيضًا يوم العمل تصحيحًا لدقيقة بين المهام. وطابق الجانبين في الزمن دائمًا، ودع الجانب الأكثر تيبسًا يحدد العمق لكليهما.",
-        safety: "اللطف هو ملاحظة السلامة كلها. اسحب باليد الحرة حتى تشعر بالتمدد فقط — لا إلى حد قرصة حادة في مقدمة الكتف أو أعلاه، فتلك تعني أن الذراع أعلى من اللازم أو السحب أقوى منه. وأبقِ مرفق الذراع المتمدة لينًا لا مقفولًا بقوة، وتوقف إذا تنميلت الأصابع. ومن يتعافى من إصابة كتف عليه أن يستأذن مختصًا قبل الجذب عبر الجسم.",
+        safety: "اللطف هو ملاحظة السلامة كلها. اسحب باليد الحرة حتى تشعر بالتمدد فقط — لا إلى حد قرصة حادة في مقدمة الكتف أو أعلاه، فتلك تعني أن الذراع أعلى من اللازم أو السحب أقوى منه. وأبقِ مرفق الذراع المتمدة لينًا لا مقفولًا بقوة، وتوقف إذا تنمّلت الأصابع. ومن يتعافى من إصابة كتف عليه أن يستأذن مختصًا قبل الجذب عبر الجسم.",
       },
     },
     faq: {
@@ -328,8 +328,8 @@ export const BATCH_23: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/tricep-side-stretch", hrefAr: "/ar/exercises/tricep-side-stretch", labelEn: "Tricep side stretch — the higher cross-body reach", labelAr: "إطالة الترايسبس الجانبية — الوصول الأعلى عبر الجسم" },
-      { hrefEn: "/exercises/round-the-world-shoulder-stretch", hrefAr: "/ar/exercises/round-the-world-shoulder-stretch", labelEn: "Round-the-world shoulder stretch — with a stick", labelAr: "إطالة الكتف الدائرية — بالعصا" },
+      { hrefEn: "/exercises/tricep-side-stretch", hrefAr: "/ar/exercises/tricep-side-stretch", labelEn: "Tricep side stretch: the higher cross-body reach", labelAr: "إطالة الترايسبس الجانبية: الوصول الأعلى عبر الجسم" },
+      { hrefEn: "/exercises/round-the-world-shoulder-stretch", hrefAr: "/ar/exercises/round-the-world-shoulder-stretch", labelEn: "Round-the-world shoulder stretch: with a stick", labelAr: "إطالة الكتف الدائرية: بالعصا" },
       { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "The five-minute warm-up routine", labelAr: "الإحماء الديناميكي قبل الصالة" },
     ],
   },

@@ -26,7 +26,7 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
   "upward-stretch": {
     intro: {
       en: "Palms together, both hands straight overhead, and a slow push upward and backward with the back held straight — those two lines from the library are the entire upward stretch. What the simple setup produces is a long line of lengthening from the armpits down the sides of the torso and across the chest, which is why the library bills the shoulders primary with the chest and lats as seconds. It is the reach you do instinctively after a long sit, done properly: deliberately, with the ribs kept down, and held long enough for the tissues to actually give. No equipment, beginner level, and it travels anywhere your arms do.",
-      ar: "راحتان متلامستان، ويدان مستقيمتان فوق الرأس، ودفع بطيء إلى الأعلى وإلى الخلف والظهر مستقيم — هذان السطران من الدليل هما الإطالة الصاعدة كاملة. وما ينتجه هذا الإعداد البسيط خط طويل من التمدد من الإبطين على جانبي الجذع وعبر الصدر، ولهذا يصنف الدليل الكتفين أساسًا والصدر وعضلة أوسع الظهر مساعدين. إنها المدّة التي تؤديها غريزيًا بعد جلوس طويل، لكن بأداء سليم: عن قصد، والأضلاع مسحوبة إلى الأسفل، وتثبيت طويل بما يكفي لاستجابة الأنسجة فعلًا. بلا عتاد، وبمستوى مبتدئ، وتذهب حيث تذهب ذراعاك.",
+      ar: "راحتان متلامستان، ويدان مستقيمتان فوق الرأس، ودفع بطيء إلى الأعلى وإلى الخلف والظهر مستقيم — هذان السطران من الدليل هما الإطالة الصاعدة كاملة. وما ينتجه هذا الإعداد البسيط خط طويل من التمدد من الإبطين على جانبي الجذع وعبر الصدر، ولهذا يصنف الدليل الكتفين أساسًا والصدر وعضلة أوسع الظهر مساعدين. إنها المدّ الذي تؤديه غريزيًا بعد جلوس طويل، لكن بأداء سليم: عن قصد، والأضلاع مسحوبة إلى الأسفل، وتثبيت طويل بما يكفي لاستجابة الأنسجة فعلًا. بلا عتاد، وبمستوى مبتدئ، وتذهب حيث تذهب ذراعاك.",
     },
     sections: {
       en: {
@@ -48,9 +48,9 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
           { error: "تقويس أسفل الظهر للوصول إلى أعلى.", fix: "أبقِ الظهر مستقيمًا كما يوجه الدليل واسحب الأضلاع إلى الأسفل؛ فالارتفاع الإضافي من التقوّس يأتي من العمود الفقري لا من الكتفين، وينقل التمدد إلى موضع لا ينتمي إليه." },
           { error: "ثني المرفقين مع صعود اليدين.", fix: "مدّ الذراعين كاملتين والراحتان متلامستان — فالمرفقان المثنيان يقصران الخط عبر الإبط ويخرجان أوسع الظهر من التمدد." },
           { error: "الدفع إلى الخلف حتى تتقدم الرقبة.", fix: "الدفع إلى الأعلى وإلى الخلف قليلًا؛ أبقِ الرقبة ممتدة والذقن مستويًا كي تنتهي اليدان فوق الرأس لا خلفه." },
-          { error: "حبس النفس أثناء التمدد.", fix: "تنفس ببطء — كل زفير يُسكن الأضلاع وينمّي المدّة قليلًا؛ والنَفَس المحبوس يحوّل الإطالة إلى إجهاد." },
+          { error: "حبس النفس أثناء التمدد.", fix: "تنفس ببطء — كل زفير يُسكن الأضلاع وينمّي المدّ قليلًا؛ والنَفَس المحبوس يحوّل الإطالة إلى إجهاد." },
         ],
-        alternatives: "للمدّة فوق الرأس عدة نسخ في هذا الدليل. الإطالة فوق الرأس تشابك الأصابع وتفتح الراحتين للسقف لنسخة الجذع كاملًا، والإطالة فوق الرأس جالسًا تميل الجذع إلى جانب لأوسع الظهر على تلك الخاصرة، وإطالة الصدر خلف الرأس تستعين بشريك يمسك المرفقين لفتح الصدر وحده. وبلا شريك تفتح إطالة الجزء العلوي بالكرسي الخط نفسه في مقدمة الكتف وأنت جالس. ومن لا يستطيع المدّ فوق الرأس بارتياح يبدأ بإطالة البايسبس واقفًا التي تفتح الخط والذراعان خلف الجسم.",
+        alternatives: "للمدّ فوق الرأس عدة نسخ في هذا الدليل. الإطالة فوق الرأس تشابك الأصابع وتفتح الراحتين للسقف لنسخة الجذع كاملًا، والإطالة فوق الرأس جالسًا تميل الجذع إلى جانب لأوسع الظهر على تلك الخاصرة، وإطالة الصدر خلف الرأس تستعين بشريك يمسك المرفقين لفتح الصدر وحده. وبلا شريك تفتح إطالة الجزء العلوي بالكرسي الخط نفسه في مقدمة الكتف وأنت جالس. ومن لا يستطيع المدّ فوق الرأس بارتياح يبدأ بإطالة البايسبس واقفًا التي تفتح الخط والذراعان خلف الجسم.",
         progression: "يأتي التقدم من زمن التثبيت ومن الوضع لا من القوة. ابدأ بتثبيت عشرين إلى ثلاثين ثانية ودفع خلفي معتدل؛ وأضف الوقت حتى يصبح التثبيت خمس وأربعين ثانية مريحًا، ثم جرّب الإطالة جالسًا على الأرض والساقان متقاطعتان حيث يكون الوركان ثابتين ويأتي المدّ من الكتفين وحدهما. وميل لطيف إلى جانب — ذراع تمتد فوق الرأس واليد الأخرى على الورك — ينقل التمدد إلى أوسع الظهر على ذلك الجانب وهو الخطوة التالية الطبيعية. ومن لا يستطيع تلامس الراحتين يمسك منشفة صغيرة بين اليدين.",
         programming: "تثبيتان أو ثلاثة من عشرين إلى ثلاثين ثانية، والتنفس بطيء في كل منها، وصفة شائعة. وفي الإحماء توضع قبل البرس فوق الرأس وبعد دقائق من الحركة العامة بتثبيتات أقصر؛ وفي التهدئة وفي نهاية يوم على المكتب تطول التثبيتات. وهي أيضًا إطالة الصباح الأولى الطبيعية قبل أن تستقر الكتفان في يومها. وأنهِ بإنزال الذراعين ببطء بدل إسقاطهما.",
         safety: "أسفل الظهر والكتفان يتقاسمان المراقبة. فإن بدأ الظهر يتقوّس فقد ذهب الدفع أبعد من اللازم — أعِد اليدين إلى الأمام حتى يستقيم العمود الفقري من جديد. والكتفان اللذان يقرصان والذراعان فوق الرأس يقللان الجزء الخلفي من الدفع ويبقيان اليدين أمام الأذنين؛ والإطالة التي تُحدث دوارًا أو تنميلًا في اليدين إشارة لإنزال الذراعين والتنفس.",
@@ -70,8 +70,8 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/overhead-stretch", hrefAr: "/ar/exercises/overhead-stretch", labelEn: "Overhead stretch — the full-torso version", labelAr: "الإطالة فوق الرأس — نسخة الجذع الكامل" },
-      { hrefEn: "/exercises/chair-upper-body-stretch", hrefAr: "/ar/exercises/chair-upper-body-stretch", labelEn: "Chair upper body stretch — the seated opening", labelAr: "إطالة الجزء العلوي بالكرسي — الانفتاح وأنت جالس" },
+      { hrefEn: "/exercises/overhead-stretch", hrefAr: "/ar/exercises/overhead-stretch", labelEn: "Overhead stretch: the full-torso version", labelAr: "الإطالة فوق الرأس: نسخة الجذع الكامل" },
+      { hrefEn: "/exercises/chair-upper-body-stretch", hrefAr: "/ar/exercises/chair-upper-body-stretch", labelEn: "Chair upper body stretch: the seated opening", labelAr: "إطالة الجزء العلوي بالكرسي: الانفتاح وأنت جالس" },
       { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "The five-minute warm-up routine", labelAr: "الإحماء الديناميكي قبل الصالة" },
     ],
   },
@@ -113,18 +113,18 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "What is the brachialis and why roll it?", a: "It is the muscle beneath the biceps that lifts the forearm regardless of grip; rolling the outer upper arm targets it and the biceps' outer edge with body-weight pressure when the area feels tight after training." },
         { q: "Should I roll back and forth or hold still?", a: "The library's instruction is a hold of ten to thirty seconds on one spot. Small slow shifts along the muscle are a common addition once the spot has settled; fast back-and-forth rolling is not what this page teaches." },
-        { q: "Does the foam roller replace stretching?", a: "No — pressure and lengthening are different jobs. Pair this page with the kneeling forearm stretch or the standing biceps stretch so the same muscle is both pressed and lengthened." },
+        { q: "Does the foam roller replace stretching?", a: "No. Pressure and lengthening are different jobs. Pair this page with the kneeling forearm stretch or the standing biceps stretch so the same muscle is both pressed and lengthened." },
       ],
       ar: [
         { q: "ما العضدية ولماذا أدحرجها؟", a: "هي العضلة تحت ذات الرأسين التي ترفع الساعد أيا كانت القبضة؛ وتدحرج أعلى الذراع الخارجي يستهدفها والحافة الخارجية لذات الرأسين بضغط وزن الجسم حين تشعر المنطقة بالتيبس بعد التدريب." },
         { q: "هل أدحرج ذهابًا وإيابًا أم أثبت؟", a: "تعليم الدليل تثبيت عشر إلى ثلاثين ثانية على نقطة واحدة. والتحولات الصغيرة البطيئة على طول العضلة إضافة شائعة بعد أن تستقر النقطة؛ أما التدحرج السريع ذهابًا وإيابًا فليس ما تعلمه هذه الصفحة." },
-        { q: "هل تعوض الأسطوانة الإطالة؟", a: "لا — فالضغط والتمديد وظيفتان مختلفتان. اقترن هذه الصفحة بإطالة الساعد راكعًا أو إطالة البايسبس واقفًا لتُضغط العضلة نفسها وتُمدّ معًا." },
+        { q: "هل تعوض الأسطوانة الإطالة؟", a: "لا، فالضغط والتمديد وظيفتان مختلفتان. اقترن هذه الصفحة بإطالة الساعد راكعًا أو إطالة البايسبس واقفًا لتُضغط العضلة نفسها وتُمدّ معًا." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/kneeling-forearm-stretch", hrefAr: "/ar/exercises/kneeling-forearm-stretch", labelEn: "Kneeling forearm stretch — lengthen the same line", labelAr: "إطالة الساعد راكعًا — مدّ الخط نفسه" },
-      { hrefEn: "/exercises/alternate-hammer-curl", hrefAr: "/ar/exercises/alternate-hammer-curl", labelEn: "Hammer curl — the loaded brachialis builder", labelAr: "كيرل المطرقة — بنّاء العضدية المثقل" },
-      { hrefEn: "/blog/foam-roller-recovery-4-week-guide", hrefAr: "/ar/blog/deload-week-guide", labelEn: "Foam roller recovery — the four-week guide", labelAr: "أسبوع التفريغ — راحة العضلات" },
+      { hrefEn: "/exercises/kneeling-forearm-stretch", hrefAr: "/ar/exercises/kneeling-forearm-stretch", labelEn: "Kneeling forearm stretch: lengthen the same line", labelAr: "إطالة الساعد راكعًا: مدّ الخط نفسه" },
+      { hrefEn: "/exercises/alternate-hammer-curl", hrefAr: "/ar/exercises/alternate-hammer-curl", labelEn: "Hammer curl: the loaded brachialis builder", labelAr: "كيرل المطرقة: بنّاء العضدية المثقل" },
+      { hrefEn: "/blog/foam-roller-recovery-4-week-guide", hrefAr: "/ar/blog/deload-week-guide", labelEn: "Foam roller recovery: the four-week guide", labelAr: "أسبوع التفريغ: راحة العضلات" },
     ],
   },
   "kneeling-forearm-stretch": {
@@ -170,20 +170,20 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
         { q: "أين أشعر بإطالة الساعد راكعًا؟", a: "في الراحتين وقابضات الساعد على الجانب المواجه للأرض — الساعد الداخلي من المرفق إلى الرسغ. والألم في مفصل الرسغ نفسه يعني أن الميل عميق جدًا أو أن اليدين أبعد من اللازم عن الركبتين." },
         { q: "لماذا تتجه الأصابع إلى الخلف؟", a: "عكس اليدين يضع قابضات الرسغ في تمدد لحظة تسطيح الراحتين؛ ثم يضيف الميل إلى الخلف طولًا عبر الساعدين. وبالأصابع إلى الأمام يكون الوضع نفسه مجرد استراحة على الركبتين." },
         { q: "هل هي آمنة للرسغين المتألمين؟", a: "بلطف فقط. ابدأ واليدان قريبتان من الركبتين ودون ميل، وتقدم بالملليمترات، وتوقف عند التنميل. والألم المستمر يجب أن يفحصه مختص قبل أن تحمل الرسغين من جديد." },
-        { q: "هل يلزم أن تكون الأصابع عند الوركين؟", a: "في البداية لا — ضع اليدين أمام الركبتين بمقدار شبر أو أكثر والأصابع ما زالت متجهة إليهما، فتكون زاوية الرسغ ألطف عند الميل نفسه. وكلما اقتربت الأصابع من الوركين مع الأسابيع ازدادت الزاوية، وهذا هو سلم التقدم الطبيعي لهذه الإطالة." },
+        { q: "هل يلزم أن تكون الأصابع عند الوركين؟", a: "في البداية لا، ضع اليدين أمام الركبتين بمقدار شبر أو أكثر والأصابع ما زالت متجهة إليهما، فتكون زاوية الرسغ ألطف عند الميل نفسه. وكلما اقتربت الأصابع من الوركين مع الأسابيع ازدادت الزاوية، وهذا هو سلم التقدم الطبيعي لهذه الإطالة." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/wrist-circles", hrefAr: "/ar/exercises/wrist-circles", labelEn: "Wrist circles — mobility instead of a hold", labelAr: "دوائر الرسغين — مرونة بدل التثبيت" },
-      { hrefEn: "/exercises/standing-biceps-stretch", hrefAr: "/ar/exercises/standing-biceps-stretch", labelEn: "Standing biceps stretch — the front of the arm, standing", labelAr: "إطالة البايسبس واقفًا — مقدمة الذراع من وقوف" },
+      { hrefEn: "/exercises/wrist-circles", hrefAr: "/ar/exercises/wrist-circles", labelEn: "Wrist circles: mobility instead of a hold", labelAr: "دوائر الرسغين: مرونة بدل التثبيت" },
+      { hrefEn: "/exercises/standing-biceps-stretch", hrefAr: "/ar/exercises/standing-biceps-stretch", labelEn: "Standing biceps stretch: the front of the arm, standing", labelAr: "إطالة البايسبس واقفًا: مقدمة الذراع من وقوف" },
       { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "The five-minute warm-up routine", labelAr: "الإحماء الديناميكي قبل الصالة" },
     ],
   },
 
   "standing-biceps-stretch": {
     intro: {
-      en: "Clasp the hands behind the back with the palms together, straighten the arms, turn them so the palms face down, then lift the arms and hold until the biceps stretch — that is the library's entire recipe, and the order matters. Palms together before the lift keeps the wrists honest; the turn to palms-down is what aims the stretch at the front of the arm rather than the chest alone; and the lift, done with straight arms, takes the biceps from its top end at the shoulder. The library bills the biceps primary with the chest and shoulders as seconds, which describes exactly where a patient hold will be felt. No equipment, no floor, and it works in a queue as well as in a gym.",
-      ar: "ضم يديك خلف ظهرك والراحتان معًا، ومدّ ذراعيك، ثم أدرهما حتى تواجه الراحتان الأسفل، وارفع ذراعيك وثبت حتى تتمدد ذات الرأسين — هذه وصفة الدليل كاملة، والترتيب مهم. فالتقاء الراحتين قبل الرفع يحفظ للرسغين أمانته؛ والتدوير إلى الأسفل هو ما يوجه التمدد إلى مقدمة الذراع بدل الصدر وحده؛ والرفع بذراعين مستقيمتين يمدّ ذات الرأسين من طرفها العلوي عند الكتف. ويصنف الدليل ذات الرأسين أساسًا والصدر والكتفين مساعدين، وهو وصف دقيق لموضع الشد في تثبيت صبور. بلا عتاد ولا أرضية، وتصلح في طابور كما في صالة.",
+      en: "Clasp the hands behind the back with the palms together, straighten the arms, turn them so the palms face down, then lift the arms and hold until the biceps stretch — that is the library's entire recipe, and the order matters. Palms together before the lift keeps the wrists honest; the turn to palms-down is what aims the stretch at the front of the arm rather than the chest alone; and the lift, done with straight arms, takes the biceps from its top end at the shoulder. The library bills the biceps primary with the chest and shoulders as seconds, which describes exactly where a patient hold will be felt. It needs nothing beyond the space you stand in, and it works in a queue as well as in a gym.",
+      ar: "ضم يديك خلف ظهرك والراحتان معًا، ومدّ ذراعيك، ثم أدرهما حتى تواجه الراحتان الأسفل، وارفع ذراعيك وثبت حتى تتمدد ذات الرأسين — هذه وصفة الدليل كاملة، والترتيب مهم. فالتقاء الراحتين قبل الرفع يحفظ للرسغين أمانته؛ والتدوير إلى الأسفل هو ما يوجه التمدد إلى مقدمة الذراع بدل الصدر وحده؛ والرفع بذراعين مستقيمتين يمدّ ذات الرأسين من طرفها العلوي عند الكتف. ويصنف الدليل ذات الرأسين أساسًا والصدر والكتفين مساعدين، وهو وصف دقيق لموضع الشد في تثبيت صبور. لا تحتاج شيئًا غير المكان الذي تقف فيه، وتصلح في طابور كما في صالة.",
     },
     sections: {
       en: {
@@ -209,7 +209,7 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
         ],
         alternatives: "الخط نفسه يُفتح من عدة زوايا في هذا الدليل. إطالة البايسبس جالسًا — نسخة الدليل الجالسة مع شريك يمسك الرسغين — تمدد العضلة والذراعان مستقيمتان خلف الجسم على الأرض؛ وإطالة الجزء العلوي بالكرسي تؤدي الوظيفة نفسها وحدها من كرسي؛ والإطالة الصاعدة تنقل الذراعين فوق الرأس بدلًا من ذلك. ولتدليك العضلة نفسها بدل تمديدها تضغط صفحة العضدية بالأسطوانة على أعلى الذراع الخارجي. ومن لا يستطيع ضم يديه يمسك منشفة بينهما ويقرّب اليدين مع الوقت.",
         progression: "الارتفاع والزمن هما مقبضا الضبط. ابدأ واليدان متضممتان والرفع صغيرًا والتثبيت عشرين إلى ثلاثين ثانية؛ وتقدم برفع الذراعين بضعة سنتيمترات كل أسبوع حتى يصبح التمدد واضحًا على طول مقدمة الذراعين، وبإطالة التثبيت نحو خمس وأربعين ثانية. ومن يريد أكثر يقف خلف درابزين منخفض أو رخامة ويستريح اليدين عليها ويخطو إلى الأمام، أو ينتقل إلى النسخة الجالسة مع شريك لمدى أطول. ومن لا تحتمل كتفاه الوضعية يبدأ بإطالة الكرسي حيث يحدد الكرسي الارتفاع.",
-        programming: "تثبيتان أو ثلاثة من عشرين إلى ثلاثين ثانية في الجلسة وصفة شائعة — فسطر الدليل لا يحدد زمنًا. وأفضل موضع بعد تدريب الذراعين حين تكون ذات الرأسين ممتلئة ومقدمة الكتف دافئة؛ وينفع أيضًا قبل الضغط أو الكيرل بتثبيت أقصر وألطف من عشر إلى خمس عشرة ثانية. وعلى المكتب يضاعف نفسه فاتحًا للصدر — تثبيت واحد كل ساعتين يعكس وضعية الانحناء إلى الأمام. وتنفس في الإطالة؛ كل زفير يتيح للذراعين الارتفاع أعلى قليلًا.",
+        programming: "تثبيتان أو ثلاثة من عشرين إلى ثلاثين ثانية في الجلسة وصفة شائعة — فسطر الدليل لا يحدد زمنًا. وأفضل موضع بعد تدريب الذراعين حين تكون ذات الرأسين ممتلئة ومقدمة الكتف دافئة؛ ويفيد أيضًا قبل الضغط أو الكيرل بتثبيت أقصر وألطف من عشر إلى خمس عشرة ثانية. وعلى المكتب يضاعف نفسه فاتحًا للصدر — تثبيت واحد كل ساعتين يعكس وضعية الانحناء إلى الأمام. وتنفس في الإطالة؛ كل زفير يتيح للذراعين الارتفاع أعلى قليلًا.",
         safety: "مقدمة الكتف هي البنية التي يجب احترامها. ارفع فقط إلى حد تمدد على طول ذات الرأسين؛ والقرصة في مقدمة الكتف تعني أن الذراعين أعلى من اللازم أو أن تدوير الراحتين إلى الأسفل أشد من اللازم — قلل الرفع قبل أن تقلل التثبيت. وأبقِ الرقبة ممتدة والأضلاع مسحوبة إلى الأسفل بدل تقويس الظهر لمساعدة الذراعين. ومن لديه إصابة كتف، خصوصًا في مقدمة المفصل، عليه أن يستأذن مختصًا أولًا. وإن شعرت بتنميل في اليدين فأنزل الذراعين فورًا — فالتنميل إشارة إلى أن الارتفاع أو تدوير الراحتين أكبر من وسع الكتف اليوم، وليس جزءًا من التمدد.",
       },
     },
@@ -217,17 +217,17 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "Where should I feel the standing biceps stretch?", a: "Along the front of the upper arms and across the chest, with a reaching sensation at the front of the shoulders. A feeling in the elbows or wrists means the arms are bending or the hands are not clasped correctly." },
         { q: "Why do the palms face down?", a: "The turn positions the forearms so the stretch lands on the biceps rather than spreading only through the chest; it is part of the library's sequence — palms together, then rotated down, then lifted." },
-        { q: "I cannot clasp my hands behind my back — what now?", a: "Hold a towel or a strap between the hands instead; it widens the grip until the shoulders adapt. Over weeks the hands walk closer together along the towel until the palms meet." },
+        { q: "I cannot clasp my hands behind my back. What now?", a: "Hold a towel or a strap between the hands instead; it widens the grip until the shoulders adapt. Over weeks the hands walk closer together along the towel until the palms meet." },
       ],
       ar: [
         { q: "أين أشعر بإطالة البايسبس واقفًا؟", a: "على طول مقدمة أعلى الذراعين وعبر الصدر، مع إحساس بالمدّ في مقدمة الكتفين. والإحساس في المرفقين أو الرسغين يعني أن الذراعين تنثنيان أو أن اليدين غير مضبوطتين." },
         { q: "لماذا تواجه الراحتان الأسفل؟", a: "التدوير يضع الساعدين في وضع يجعل التمدد يحط على ذات الرأسين بدل أن ينتشر في الصدر وحده؛ وهو جزء من تسلسل الدليل — راحتان معًا، ثم تدوير إلى الأسفل، ثم رفع." },
-        { q: "لا أستطيع ضم يديّ خلف ظهري — ما الحل؟", a: "أمسك منشفة أو حزامًا بين اليدين؛ فهو يوسع القبضة حتى تتأقلم الكتفان. وعلى مدى أسابيع تتقارب اليدان على المنشفة حتى تلتقيا الراحتان." },
+        { q: "لا أستطيع ضم يديّ خلف ظهري. ما الحل؟", a: "أمسك منشفة أو حزامًا بين اليدين؛ فهو يوسع القبضة حتى تتأقلم الكتفان. وعلى مدى أسابيع تتقارب اليدان على المنشفة حتى تلتقيا الراحتان." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/seated-biceps", hrefAr: "/ar/exercises/seated-biceps", labelEn: "Seated biceps stretch — the partner version", labelAr: "إطالة البايسبس جالسًا — نسخة الشريك" },
-      { hrefEn: "/exercises/brachialis-smr", hrefAr: "/ar/exercises/brachialis-smr", labelEn: "Brachialis foam rolling — press the same muscle", labelAr: "تدحرج العضدية بالأسطوانة — اضغط العضلة نفسها" },
+      { hrefEn: "/exercises/seated-biceps", hrefAr: "/ar/exercises/seated-biceps", labelEn: "Seated biceps stretch: the partner version", labelAr: "إطالة البايسبس جالسًا: نسخة الشريك" },
+      { hrefEn: "/exercises/brachialis-smr", hrefAr: "/ar/exercises/brachialis-smr", labelEn: "Brachialis foam rolling: press the same muscle", labelAr: "تدحرج العضدية بالأسطوانة: اضغط العضلة نفسها" },
       { hrefEn: "/programs/home-dumbbell-ppl", hrefAr: "/ar/programs/home-dumbbell-ppl", labelEn: "Home dumbbell push-pull-legs program", labelAr: "برنامج الدفع والسحب والأرجل المنزلي بالدمبل" },
     ],
   },
@@ -260,7 +260,7 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
         ],
         alternatives: "صفحات الدليل الأخرى للعضلة نفسها تأتي من اتجاهات مختلفة. إطالة الترايسبس تصل اليد خلف الرأس وتجذب المرفق — النسخة فوق الرأس؛ وصفحة الترايسبس فوق الرأس تستعين بشريك لنسخة ثابتة؛ ومد الترايسبس بالمنشفة واقفًا يعمل العضلة نفسها فوق الرأس بمقاومة يبذلها شريك عبر منشفة. وللنسخة الأبسط عبر الجسم التي تتوقف عند مؤخرة الكتف تبقي إطالة الكتف الذراع عند ارتفاع الصدر. وكلها تصلح على المكتب وفي الإحماء وبين مجموعات الضغط.",
         progression: "الزاوية هي مقبض الضبط، وتتحرك بخطوات صغيرة. ابدأ واليد مستريحة على الكتف واليد الحرة خفيفة على المرفق؛ وثبت عشرين إلى ثلاثين ثانية وتنفس. وتقدم بمشي الأصابع أبعد قليلًا فوق الكتف نحو الخلف، أو بجذب المرفق بضعة سنتيمترات أبعد إلى الداخل، أو بإطالة التثبيت حتى نحو خمس وأربعين ثانية. ومن لا يصل إلى الكتف يمسك منشفة بين اليدين ويجذب بلطف؛ ومن يريد الخط الأعمق فوق الرأس ينتقل إلى صفحة إطالة الترايسبس.",
-        programming: "ثبت عشرين إلى ثلاثين ثانية لكل ذراع — وصفة شائعة لأن الدليل لا يحدد زمنًا — وكرر مرتين أو ثلاثًا لكل جانب مع تكافؤ الجانبين. وقبل الضغط أو الدفع للأسفل يهيئ تثبيت أقصر من عشر إلى خمس عشرة ثانية الرأس الطويل؛ وبعد جلسة ذراعين تساعد التثبيتات الأطول العضلة على الاستقرار. وهو تمدد معقول بين المجموعات في يوم الدفع تؤديه والذراع الأخرى ترتاح. وأدِ الذراعين معًا دائمًا حتى لو كان واحد فقط متيبسًا.",
+        programming: "ثبت عشرين إلى ثلاثين ثانية لكل ذراع — وصفة شائعة لأن الدليل لا يحدد زمنًا — وكرر مرتين أو ثلاثًا لكل جانب مع تكافؤ الجانبين. وقبل الضغط أو الدفع للأسفل يهيئ تثبيت أقصر من عشر إلى خمس عشرة ثانية الرأس الطويل؛ وبعد جلسة ذراعين تساعد التثبيتات الأطول العضلة على الاستقرار. وهو تمدد معقول بين المجموعات في يوم الدفع تؤديه والذراع الأخرى ترتاح. وأدِ الذراعين معًا دائمًا حتى لو كانت واحدة فقط متيبسة.",
         safety: "المرفق هو البنية التي يجب احترامها: أمسكه دون ضغط على رأسه، ولا تفرض عليه العبور أبدًا — فالتمدد يُحس في مؤخرة أعلى الذراع لا في المفصل أو مقدمة الكتف. وتوقف عند تنميل اليد أو قرصة حادة؛ وكلاهما يعني أن الزاوية أشد من اللازم. ومن لديه إصابة مرفق أو كتف عليه أن يحصل على موافقة مختص قبل الجذب عبر الجسم.",
       },
     },
@@ -278,8 +278,8 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/triceps-stretch", hrefAr: "/ar/exercises/triceps-stretch", labelEn: "Triceps stretch — the overhead version", labelAr: "إطالة الترايسبس — النسخة فوق الرأس" },
-      { hrefEn: "/exercises/shoulder-stretch", hrefAr: "/ar/exercises/shoulder-stretch", labelEn: "Shoulder stretch — the chest-height cross-body reach", labelAr: "إطالة الكتف — الوصول عبر الجسم عند ارتفاع الصدر" },
+      { hrefEn: "/exercises/triceps-stretch", hrefAr: "/ar/exercises/triceps-stretch", labelEn: "Triceps stretch: the overhead version", labelAr: "إطالة الترايسبس: النسخة فوق الرأس" },
+      { hrefEn: "/exercises/shoulder-stretch", hrefAr: "/ar/exercises/shoulder-stretch", labelEn: "Shoulder stretch: the chest-height cross-body reach", labelAr: "إطالة الكتف: الوصول عبر الجسم عند ارتفاع الصدر" },
       { hrefEn: "/blog/warm-up-before-lifting-5min-routine", hrefAr: "/ar/blog/best-dynamic-stretching-before-gym", labelEn: "The five-minute warm-up routine", labelAr: "الإحماء الديناميكي قبل الصالة" },
     ],
   },
@@ -287,7 +287,7 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
   "triceps-stretch": {
     intro: {
       en: "Hand behind the head, other hand on the elbow, a gentle pull, ten to twenty seconds, then switch — the library's single sentence is the classic overhead triceps stretch, and it is short because the movement needs nothing more. Reaching the hand down the back places the long head of the triceps on stretch from the shoulder end while the pull on the elbow adds length from the elbow end; the lats, the library's secondary, lengthen along with it because they share the line up the back of the armpit. It is the stretch to reach for after push-ups and pressing, before overhead work, and at any desk where the elbows have spent the day bent.",
-      ar: "اليد خلف الرأس، واليد الأخرى على المرفق، وجذب لطيف، عشر إلى عشرين ثانية، ثم تبديل الجانب — جملة الدليل الوحيدة هي إطالة الترايسبس الكلاسيكية فوق الرأس، وهي قصيرة لأن الحركة لا تحتاج أكثر. فوصول اليد إلى أسفل الظهر يضع الرأس الطويل للترايسبس في تمدد من طرفه عند الكتف، بينما يضيف الجذب على المرفق طولًا من طرفه عند المرفق؛ وعضلة أوسع الظهر، مساعدة الدليل، تتمدد معه لأنها تشترك في الخط الصاعد خلف الإبط. وهي الإطالة التي تمدها بعد الضغط والبرس، وقبل العمل فوق الرأس، وعلى أي مكتب قضى المرفقان فيه اليوم منثنيين.",
+      ar: "اليد خلف الرأس، واليد الأخرى على المرفق، وجذب لطيف، عشر إلى عشرين ثانية، ثم تبديل الجانب — جملة الدليل الوحيدة هي إطالة الترايسبس الكلاسيكية فوق الرأس، وهي قصيرة لأن الحركة لا تحتاج أكثر. فوصول اليد إلى أسفل الظهر يضع الرأس الطويل للترايسبس في تمدد من طرفه عند الكتف، بينما يضيف الجذب على المرفق طولًا من طرفه عند المرفق؛ وعضلة أوسع الظهر، مساعدة الدليل، تتمدد معه لأنها تشترك في الخط الصاعد خلف الإبط. وهي الإطالة التي تؤديها بعد الضغط والبرس، وقبل العمل فوق الرأس، وعلى أي مكتب قضى المرفقان فيه اليوم منثنيين.",
     },
     sections: {
       en: {
@@ -304,7 +304,7 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
         safety: "The pull is meant to be gentle — the library's word — and the stretch should sit along the back of the upper arm. A sharp sensation at the inner elbow or the front of the shoulder means the pull is too strong or the elbow has drifted; ease off before extending the hold. Anyone with an elbow that locks or clicks painfully, or a shoulder that will not go overhead, should get a clinician's opinion before working on the range.",
       },
       ar: {
-        muscles: "الرأس الطويل للترايسبس هو الجزء الذي يجعل هذه الإطالة تستحق: فهو يرتكز أسفل تجويف الكتف مباشرة كما يرتكز على المرفق، فلا يتمدد كاملًا إلا والذراع فوق الرأس — وهذا بالضبط ما ترتبه وضعية اليد خلف الرأس. والرأسان الوحشي والإنسي، اللذان يعبران المرفق وحده، يتمددان مع ثني المرفق كاملًا. وعضلة أوسع الظهر، المساعدة المذكورة، تمتد من أعلى الذراع إلى أسفل الظهر وتشتد مع رفع الذراع فوق الرأس، ولهذا يغيّر الوقوف المنتصب موضع الشعور بالتمدد. واليد الحرة لا تفعل شيئًا سوى ضبط الزاوية.",
+        muscles: "الرأس الطويل للترايسبس هو الجزء الذي يجعل هذه الإطالة تستحق الأداء: فهو يرتكز أسفل تجويف الكتف مباشرة كما يرتكز على المرفق، فلا يتمدد كاملًا إلا والذراع فوق الرأس — وهذا بالضبط ما ترتبه وضعية اليد خلف الرأس. والرأسان الوحشي والإنسي، اللذان يعبران المرفق وحده، يتمددان مع ثني المرفق كاملًا. وعضلة أوسع الظهر، المساعدة المذكورة، تمتد من أعلى الذراع إلى أسفل الظهر وتشتد مع رفع الذراع فوق الرأس، ولهذا يغيّر الوقوف المنتصب موضع الشعور بالتمدد. واليد الحرة لا تفعل شيئًا سوى ضبط الزاوية.",
         mistakes: [
           { error: "خطف المرفق لتسريع النتيجة.", fix: "يقول الدليل اسحب بلطف؛ أعِد المرفق إلى الخلف حتى يظهر التمدد ودع تثبيت العشر إلى العشرين ثانية يقوم بالعمل — فالخطف يجعل العضلة تتحفظ." },
           { error: "توجيه المرفق إلى الأمام بدل الأعلى.", fix: "أبقِ المرفق متجهًا إلى السقف كي تبقى الذراع في المستوى فوق الرأس؛ فالمرفق المتقدم إلى الأمام يخرج الرأس الطويل من التمدد." },
@@ -312,28 +312,28 @@ export const BATCH_24: Record<string, ExerciseEnrichment> = {
           { error: "إسقاط الذقن ودفع الرأس للأمام.", fix: "أبقِ الرأس مرفوعًا والرقبة ممتدة؛ فاليد هي التي خلف الرأس لا الرأس أمام اليد." },
         ],
         alternatives: "لعائلة ما فوق الرأس عدة أبواب. إطالة الترايسبس الجانبية تنقل الذراع عبر الجسم وفوق الكتف المقابل بدل أن تصل مباشرة خلف الرأس، وهي نسخة لمن لا يحبذ كتفاه الوضع فوق الرأس؛ ومد الترايسبس بالمنشفة واقفًا يعمل العضلة نفسها فوق الرأس بمقاومة شريك عبر منشفة؛ وصفحة الترايسبس فوق الرأس تستعين بشريك لنسخة ثابتة. والخيارات المثقلة للعضلة نفسها — مد الترايسبس بالدمبل واقفًا والدفع للأسفل بالكيبل — هي وجه القوة في العائلة. وتغطي إطالة الكتف مؤخرة الكتف إن كان التيبس هناك.",
-        progression: "ابدأ حيث تصل الذراع اليوم — فقد لا تصل اليد إلا إلى الأذن — وثبت عشر إلى عشرين ثانية كما عند الدليل. وتقدم بمشي اليد إلى أسفل الظهر عرض إصبع في المرة، وبإطالة التثبيت نحو ثلاثين ثانية، ثم بإضافة المنشفة: ألقِ منشفة على الكتف، وأمسك طرفها باليد العليا، اوصِل طرفها الآخر خلف الظهر باليد السفلى، واسحب بلطف. ومن لا يستطيع الوصول خلف الرأس يبدأ بإطالة الترايسبس الجانبية حيث تنتقل الذراع عبر الصدر بدلًا من ذلك.",
+        progression: "ابدأ حيث تصل الذراع اليوم — فقد لا تصل اليد إلا إلى الأذن — وثبت عشر إلى عشرين ثانية كما عند الدليل. وتقدم بمشي اليد إلى أسفل الظهر عرض إصبع في المرة، وبإطالة التثبيت نحو ثلاثين ثانية، ثم بإضافة المنشفة: ألقِ منشفة على الكتف، وأمسك طرفها باليد العليا، أوصِل طرفها الآخر خلف الظهر باليد السفلى، واسحب بلطف. ومن لا يستطيع الوصول خلف الرأس يبدأ بإطالة الترايسبس الجانبية حيث تنتقل الذراع عبر الصدر بدلًا من ذلك.",
         programming: "جرعة الدليل نفسها — عشر إلى عشرين ثانية ثم تبديل الجانبين — مكررة مرتين أو ثلاثًا لكل ذراع هي الوصفة الأولى، والتثبيتات الأطول حتى ثلاثين ثانية تقدم شائع. ضعها بعد الضغط والدفع للأسفل في التهدئة، وقبل الرفع فوق الرأس كتثبيت إحماء قصير، وعلى المكتب بين ساعات الكتابة الطويلة. طابق الذراعين في الزمن والعمق؛ ويمكن للذراع الأكثر تيبسًا أن تأخذ تثبيتًا إضافيًا. وازفر مع عودة المرفق إلى الخلف.",
-        safety: "الجذب يُفترض أن يكون لطيفًا — كلمة الدليل — والتمدد ينبغي أن يجلس على طول مؤخرة أعلى الذراع. والإحساس الحاد في باطن المرفق أو مقدمة الكتف يعني أن الجذب أقوى من اللازم أو أن المرفق انحرف؛ فخفف قبل أن تطيل التثبيت. ومن لديه مرفق ينغلق أو يُطلق طقطقة مؤلمة أو كتف لا يرتفع فوق الرأس عليه أن يأخذ رأي مختص قبل العمل على المدى.",
+        safety: "الجذب يُفترض أن يكون لطيفًا — كلمة الدليل — والتمدد ينبغي أن يجلس على طول مؤخرة أعلى الذراع. والإحساس الحاد في باطن المرفق أو مقدمة الكتف يعني أن الجذب أقوى من اللازم أو أن المرفق انحرف؛ فخفف قبل أن تطيل التثبيت. ومن لديه مرفق ينغلق أو يُطلق طقطقة مؤلمة أو كتف لا يرتفع فوق الرأس عليه أن يأخذ رأي مختص قبل أن يتمرن على هذا المدى.",
       },
     },
     faq: {
       en: [
         { q: "Where should I feel the triceps stretch?", a: "Along the back of the upper arm, often high toward the armpit where the long head attaches. A feeling in the shoulder joint itself or the neck usually means the elbow has drifted forward or the head has dropped." },
-        { q: "My hand cannot reach behind my head — what can I do?", a: "Use a towel: drape it over the shoulder, hold one end with the upper hand and reach the other end behind the back with the lower hand, then pull gently. Over weeks the hands close the gap." },
+        { q: "My hand cannot reach behind my head. What can I do?", a: "Use a towel: drape it over the shoulder, hold one end with the upper hand and reach the other end behind the back with the lower hand, then pull gently. Over weeks the hands close the gap." },
         { q: "How long and how often?", a: "The library prescribes ten to twenty seconds per side; repeat two or three times, daily if the arms are tight, and extend the hold toward thirty seconds as the range improves." },
         { q: "Does it stretch the lats too?", a: "Yes — the lats are the library's secondary here; with the arm overhead and the posture tall, the stretch often runs from the armpit down the side of the ribs." },
       ],
       ar: [
         { q: "أين أشعر بإطالة الترايسبس؟", a: "على طول مؤخرة أعلى الذراع، وغالبًا في الأعلى نحو الإبط حيث يرتكز الرأس الطويل. والإحساس في مفصل الكتف نفسه أو الرقبة يعني غالبًا أن المرفق تقدم إلى الأمام أو أن الرأس هبط." },
-        { q: "لا تصل يدي خلف رأسي — ماذا أفعل؟", a: "استعمل منشفة: ألقِها على الكتف، وأمسك طرفًا باليد العليا واوصِل الطرف الآخر خلف الظهر باليد السفلى، ثم اسحب بلطف. وعلى مدى أسابيع تُغلق اليدان المسافة." },
+        { q: "لا تصل يدي خلف رأسي. ماذا أفعل؟", a: "استعمل منشفة: ألقِها على الكتف، وأمسك طرفًا باليد العليا وأوصِل الطرف الآخر خلف الظهر باليد السفلى، ثم اسحب بلطف. وعلى مدى أسابيع تُغلق اليدان المسافة." },
         { q: "كم أثبت وكم مرة؟", a: "يصف الدليل عشرًا إلى عشرين ثانية لكل جانب؛ كرر مرتين أو ثلاثًا، ويوميًا إن كانت الذراعان متيبستين، وأطِل التثبيت نحو ثلاثين ثانية مع تحسن المدى." },
         { q: "هل تمدد أوسع الظهر أيضًا؟", a: "نعم — فأوسع الظهر هي مساعدة الدليل هنا؛ ومع الذراع فوق الرأس والوقفة المنتصبة يجري التمدد غالبًا من الإبط على جانب الأضلاع." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/tricep-side-stretch", hrefAr: "/ar/exercises/tricep-side-stretch", labelEn: "Tricep side stretch — the across-the-shoulder version", labelAr: "إطالة الترايسبس الجانبية — نسخة فوق الكتف" },
-      { hrefEn: "/exercises/standing-towel-triceps-extension", hrefAr: "/ar/exercises/standing-towel-triceps-extension", labelEn: "Standing towel triceps extension — partner-resisted overhead version", labelAr: "مد الترايسبس بالمنشفة واقفًا — النسخة فوق الرأس بمقاومة شريك" },
+      { hrefEn: "/exercises/tricep-side-stretch", hrefAr: "/ar/exercises/tricep-side-stretch", labelEn: "Tricep side stretch: the across-the-shoulder version", labelAr: "إطالة الترايسبس الجانبية: نسخة فوق الكتف" },
+      { hrefEn: "/exercises/standing-towel-triceps-extension", hrefAr: "/ar/exercises/standing-towel-triceps-extension", labelEn: "Standing towel triceps extension: partner-resisted overhead version", labelAr: "مد الترايسبس بالمنشفة واقفًا: النسخة فوق الرأس بمقاومة شريك" },
       { hrefEn: "/programs/gym-ppl-intermediate", hrefAr: "/ar/programs/gym-ppl-intermediate", labelEn: "Intermediate push-pull-legs program", labelAr: "برنامج الدفع والسحب والأرجل للمتوسطين" },
     ],
   },

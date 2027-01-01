@@ -22,9 +22,9 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "- At least 48 hours between chest sessions for recovery",
     guideAr:
       "عضلات الصدر (الصدرية) تحرّك الذراع أفقيًا نحو منتصف الجسم وتقود كل حركة دفع — من دفع باب إلى تثبيت البار في بنش بريس. ولأنها تمتد من عظمة القص إلى عضد الذراع، تستجيب لنمطين متكاملين: الدفع (إبعاد الحمل عن الجذع) والتقارب بنمط الذبابة (ضم الذراعين تحت حمل). الخطة الكاملة للصدر تجمع النمطين معًا.\n\n" +
-      "تغطي مكتبتنا العضلة من كل الزوايا وبكل الأدوات: الدفع بالبار (بنش بريس بالبار، بنش مائل)، العمل بالدمبل (تمارين الذبابة لمدى الحركة المطّاطي)، الشد المستمر بالكابل (ضغط الصدر بالكابل)، وتمارين وزن الجسم (الضغط المتدرّج، والضغط الانفجاري) التي تتدرّج من أول تمرين دفع حتى المستويات المتقدمة.\n\n" +
+      "تغطي مكتبتنا العضلة من كل الزوايا وبكل الأدوات: الدفع بالبار (بنش بريس بالبار، بنش مائل)، العمل بالدمبل (تمارين الذبابة لوضعية التمدد)، الشد المستمر بالكابل (ضغط الصدر بالكابل)، وتمارين وزن الجسم (الضغط المائل للأسفل، والضغط الانفجاري) التي تتدرّج من أول تمرين دفع حتى المستويات المتقدمة.\n\n" +
       "خطة تدريبية مجرّبة:\n" +
-      "- من 10 إلى 20 مجموعة مكثفة أسبوعيًا موزّعة على جلسين غير متتاليين\n" +
+      "- من 10 إلى 20 مجموعة مكثفة أسبوعيًا موزّعة على جلستين غير متتاليتين\n" +
       "- 6–12 تكرارًا في الدفع، و10–15 في الذبابة، مع التوقف على بُعد 1–3 تكرارات من الفشل\n" +
       "- زيادة تدريجية: ارفع التكرارات أو الوزن حين يصير أعلى المدى سلسًا\n" +
       "- 48 ساعة فاصلة على الأقل بين جلستي الصدر للاستشفاء",
@@ -35,7 +35,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Start with a compound press — Barbell Bench Press or Incline Bench Press — as your primary lift, then add a flye pattern like Dumbbell Flyes or Cable Chest Press to load the muscle in its stretched position. For bodyweight training, Push-Up variations (Decline Push-Up for the upper chest bias, Plyo Push-Up for power) carry you a long way. Combine one press plus one flye per session and progress them over months.",
         qAr: "ما أفضل تمارين الصدر؟",
         aAr:
-          "ابدأ بتمرين دفع مركّب — بنش بريس بالبار أو البنش المائل — كرفعك الأساسي، ثم أضف نمط ذبابة مثل تمارين الذبابة بالدمبل أو ضغط الصدر بالكابل لتحميل العضلة في وضعية التمدد. وفي تدريب وزن الجسم تكفيك تحارب الضغط (الضغط المتدرّج لميول أعلى للصدر، والانفجاري للقوة). اجمع تمرين دفع وتمرين ذبابة في كل جلسة وطوّرهما شهورًا.",
+          "ابدأ بتمرين دفع مركّب — بنش بريس بالبار أو البنش المائل — كرفعك الأساسي، ثم أضف نمط ذبابة مثل تمارين الذبابة بالدمبل أو ضغط الصدر بالكابل لتحميل العضلة في وضعية التمدد. وفي تدريب وزن الجسم تكفيك تنويعات الضغط (الضغط المائل للأسفل لميل أعلى للصدر، والانفجاري للقوة). اجمع تمرين دفع وتمرين ذبابة في كل جلسة وطوّرهما شهورًا.",
       },
       {
         qEn: "How often should I train chest per week?",
@@ -51,7 +51,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "For building chest muscle, yes — as long as the set is hard enough. Research consistently shows comparable hypertrophy between push-ups and bench press when effort and volume are matched. The bench press wins for convenient small-increment loading at heavy weights; push-ups win for accessibility and shoulder-friendly scaling through leverage (elevate the feet for Decline Push-Up as loads grow). Many lifters get the best of both: press heavy once a week, push-ups as a second session.",
         qAr: "هل تمارين الضغط بنفس فعالية البنش؟",
         aAr:
-          "لبناء عضلة الصدر، نعم — بشرط أن تكون المجموعة صعبة بما يكفي. تُظهر الدراسات باستمرار تكافؤ النمو بين الضغط والبنش عند تساوي الجهد والحجم. يتفوق البنش في زيادة الوزن بزيادات صغيرة على الأوزان الثقيلة، ويتفوق الضغط في سهولة الوصول وتدرّجه اللطيف على المفاصل عبر تغيير زاوية الجسم (ارفع القدمين للضغط المتدرّج مع تقدم الأحمال). الجمع بينهما أفضل: دفع ثقيل مرة أسبوعيًا وضغط في جلسة ثانية.",
+          "لبناء عضلة الصدر، نعم — بشرط أن تكون المجموعة صعبة بما يكفي. تُظهر الدراسات باستمرار تكافؤ النمو بين الضغط والبنش عند تساوي الجهد والحجم. يتفوق البنش في زيادة الوزن بزيادات صغيرة على الأوزان الثقيلة، ويتفوق الضغط في سهولة الوصول وتدرّجه اللطيف على المفاصل عبر تغيير زاوية الجسم (ارفع القدمين للضغط المائل للأسفل مع تقدم الأحمال). الجمع بينهما أفضل: دفع ثقيل مرة أسبوعيًا وضغط في جلسة ثانية.",
       },
       {
         qEn: "How long does it take to see chest growth?",
@@ -72,10 +72,10 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "Can I train chest every day?",
         aEn:
-          "No — daily pressing works against you. A hard chest session creates muscle damage that needs about 48 hours to repair; training the same muscle daily keeps it in a permanently broken-down state, so strength stalls and joints complain. Two to three focused sessions per week build more chest in a year than six fatigued ones. If you love pressing often, rotate intensities: heavy day, technique day, pump day — with rest days between.",
+          "No. Daily pressing works against you. A hard chest session creates muscle damage that needs about 48 hours to repair; training the same muscle daily keeps it in a permanently broken-down state, so strength stalls and joints complain. Two to three focused sessions per week build more chest in a year than six fatigued ones. If you love pressing often, rotate intensities: heavy day, technique day, pump day — with rest days between.",
         qAr: "هل أستطيع تدريب الصدر يوميًا؟",
         aAr:
-          "لا — الدفع اليومي يعمل ضدك. جلسة الصدر المكثفة تخلق تلفًا عضليًا يحتاج نحو 48 ساعة للترميم؛ وتدريب العضلة نفسها يوميًا يُبقيها في حالة تكسّر دائم، فتتوقف القوة وتشتكي المفاصل. جلستان إلى ثلاث مركّزات أسبوعيًا تبني صدرًا أكثر خلال سنة من ست جلسات منهكة. إن أحببت الدفع المتكرر، نوّع الشدة: يوم ثقيل، ويوم تقنية، ويوم تضخيم (Pump) بينها أيام راحة.",
+          "لا، فالدفع اليومي يعمل ضدك. جلسة الصدر المكثفة تخلق تلفًا عضليًا يحتاج نحو 48 ساعة للترميم؛ وتدريب العضلة نفسها يوميًا يُبقيها في حالة تكسّر دائم، فتتوقف القوة وتشتكي المفاصل. من جلستين إلى ثلاث مركّزات أسبوعيًا تبني صدرًا أكثر خلال سنة من ست جلسات منهكة. إن أحببت الدفع المتكرر، نوّع الشدة: يوم ثقيل، ويوم تقنية، ويوم تضخيم (Pump) بينها أيام راحة.",
       },
     ],
   },
@@ -87,7 +87,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "A weekly structure that works:\n" +
       "- One vertical-pull focus and one row focus per session, 2 sessions per week\n" +
       "- 10–20 total hard sets across the patterns, 6–12 reps on rows, 8–15 on pulldowns\n" +
-      "- Full stretch at the bottom of every pull — the stretched position drives growth\n" +
+      "- Full stretch at the bottom of every pull: the stretched position drives growth\n" +
       "- Neck, traps and erectors get indirect work; add shrugs only if they lag",
     guideAr:
       "الظهر ليس عضلة واحدة بل فريق متكامل: العضلة الجناحية (العرض والقوة الساحبة)، ومعينات الوسط وشبه المنحرفة (القوام والتحكم بلوحَي الكتف)، والناصبات التي تُقيم عمودك الفقري تحت الحمل. ولتنوّع الأدوار، يحتاج الظهر نمطين مختلفين — السحب الرأسي (نحو البار) والتجديف الأفقي (المرفقان خلف الجذع) — إضافة إلى حركة المفصلية لتحميل أسفل الظهر بأمانة.\n\n" +
@@ -95,7 +95,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "بنية أسبوعية فعالة:\n" +
       "- تركيز سحب رأسي وتركيز تجديف في كل جلسة، بجلستين أسبوعيًا\n" +
       "- 10–20 مجموعة مكثفة إجمالًا، بـ6–12 تكرارًا للتجديف و8–15 للسحب الرأسي\n" +
-      "- تمدد كامل أسفل كل سحبة — وضعية الاستطالة هي محرك النمو\n" +
+      "- تمدد كامل أسفل كل سحبة: وضعية الاستطالة هي محرك النمو\n" +
       "- الرقبة والناصبات تحصل على عمل غير مباشر؛ أضف تمارين شبه المنحرفة (Shrugs) فقط إن كانت متأخرة",
     faq: [
       {
@@ -123,10 +123,10 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "الرفعة الميتة ممتازة للناصبات وشبه المنحرفة والسلسلة الخلفية كلها، لكنها حركة مفصلية — لا سحب. تحصل الجناحية على عمل ثابت لإمساك البار قريبًا، لكنها لا تقصر ولا تتمدد عبر مدى كما يتطلب النمو. اعتبر الرفعة أساسًا ثم ابنِ فوقها التجديف والسحب الرأسي. ظهر مبني على الرفعة وحدها ينتهي سميكًا أسفل وضيقًا أعلى.",
       },
       {
-        qEn: "Pull-ups or lat pulldowns — which is better?",
+        qEn: "Pull-ups or lat pulldowns: which is better?",
         aEn:
           "They are the same movement with different loading tools. Pull-Ups load you with bodyweight and build serious strength; the Lat Pulldown lets you choose any load, which makes it ideal for beginners and for extra volume when you are already fatigued. If you cannot do full pull-ups yet, work through the Band-Assisted Pull-Up and pulldowns. Most good programs use both: pull-ups for strength, pulldowns for controlled volume.",
-        qAr: "العلق أم السحب بالكابل — أيهما أفضل؟",
+        qAr: "العلق أم السحب بالكابل: أيهما أفضل؟",
         aAr:
           "هي الحركة نفسها بأدوات حمل مختلفة. العلق يحملك بوزن جسمك ويبني قوة حقيقية؛ والسحب يتيح لك اختيار أي وزن، وهذا مثالي للمبتدئين وللحجم الإضافي حين تكون مُتعَبًا أصلًا. إن لم تستطع العلق الكامل بعد، فتدرّج عبر العلق بمساعدة المطاط والسحب بالكابل. أغلب البرامج الجيدة تجمعهما: علق للقوة وسحب لحجم متحكَّم به.",
       },
@@ -144,7 +144,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Twice weekly suits most people: enough frequency to practice the patterns and accumulate 10–20 quality sets, with 2–3 days between sessions for recovery. If your back is a priority, a third lighter session (pulldowns and machine rows only) beats stacking more volume into two heavy days. Count indirect work too — deadlifts and heavy carries on leg day still load the back and belong in your weekly picture.",
         qAr: "كم مرة أدرّب الظهر أسبوعيًا؟",
         aAr:
-          "مرتان أسبوعيًا تناسب أغلب الناس: تكرار كافٍ لإتقان الأنماط وجمع 10–20 مجموعة جيدة، مع 2–3 أيام بين الجلسات للاستشفاء. إن كان ظهرك أولوية، فجلسة ثالثة خفيفة (سحب كابل وتجديف آلات فقط) أفضل من حشو حجم إضافي في يومين ثقيلين. واحسب العمل غير المباشر — الرفعات والتجديفات الثقيلة يوم الأرجل تُحمّل الظهر أيضًا وتدخل في حصيلتك الأسبوعية.",
+          "مرتان أسبوعيًا تناسب أغلب الناس: تكرار كافٍ لإتقان الأنماط وجمع 10–20 مجموعة جيدة، مع 2–3 أيام بين الجلسات للاستشفاء. إن كان ظهرك أولوية، فجلسة ثالثة خفيفة (سحب كابل وتجديف آلات فقط) أفضل من حشو حجم إضافي في يومين ثقيلين. واحسب العمل غير المباشر — الرفعات والحملات الثقيلة يوم الأرجل تُحمّل الظهر أيضًا وتدخل في حصيلتك الأسبوعية.",
       },
     ],
   },
@@ -156,7 +156,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "Programming guide:\n" +
       "- 1–2 overhead presses per week for strength, 2–3 direct raise movements for shape\n" +
       "- 12–20 hard sets weekly across all three heads; rear delts get at least a quarter of them\n" +
-      "- 8–12 reps on presses, 12–20 on raises — light raise work needs high reps to grow\n" +
+      "- 8–12 reps on presses, 12–20 on raises; light raise work needs high reps to grow\n" +
       "- Count pressing days: chest day's presses already tax the front delts",
     guideAr:
       "الكتف ثلاث عضلات في قبعة واحدة: الأمامية (تعمل في كل دفعة)، والجانبية (القبعة الجانبية التي تصنع العرض البصري)، والخلفية (الأكثر إهمالًا والأكثر مسؤولية عن صحة ميكانيكا الكتف). الدفعات تبني الأمامية والقوة العامة؛ أما الرفوف المباشرة فهي ما يُنمّي الجانبية والخلفية فعلًا.\n\n" +
@@ -164,7 +164,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "دليل التنظيم:\n" +
       "- دفعة واحدة أو اثنتان فوق الرأس أسبوعيًا للقوة، وحركتا رفع مباشرتان للشكل\n" +
       "- 12–20 مجموعة مكثفة أسبوعيًا موزعة على الرؤوس الثلاثة؛ والخلفية تأخذ ربعها على الأقل\n" +
-      "- 8–12 تكرارًا في الدفعات و12–20 في الرفوف — عمل الرفوف الخفيف ينمو بالتكرارات العالية\n" +
+      "- 8–12 تكرارًا في الدفعات و12–20 في الرفوف؛ عمل الرفوف الخفيف ينمو بالتكرارات العالية\n" +
       "- احسب أيام الدفع: بنش الصدر يُتعب الكتف الأمامي أصلًا",
     faq: [
       {
@@ -189,7 +189,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Commonly it is a volume and balance problem, not a damaged joint: months of pressing with zero rear-delt and rotator work lets the front of the shoulder overpower everything behind it. Cut pressing volume by a third for two weeks, add Face Pulls and rear-delt flyes twice a week, warm up with controlled circular motions before pressing, and stop every set 2–3 reps short of failure. Pain that persists beyond that warrants a professional assessment.",
         qAr: "لماذا يؤلمني كتفي عند الدفع فوق الرأس؟",
         aAr:
-          "السبب الشائع مشكلة حجم وتوازن لا مفصل متضرر: أشهر من الدفع بلا أي عمل للكتف الخلفي والكُفة المدورة تجعل أمام الكتف يتفوق على كل ما خلفه. قلّل حجم الدفع للثلث لأسبوعين، وأضف شبك الوجه والذبابة الخلفية مرتين أسبوعيًا، وسخّن بحركات دائرية متحكَّمة قبل الدفع، وتوقف عن كل مجموعة قبل الفشل بمقدار 2–3 تكرار. والألم المستمر بعدها يستحق تقييمًا من مختص.",
+          "السبب الشائع مشكلة حجم وتوازن لا مفصل متضرر: أشهر من الدفع بلا أي عمل للكتف الخلفي والكُفة المدورة تجعل أمام الكتف يتفوق على كل ما خلفه. قلّل حجم الدفع للثلث لأسبوعين، وأضف شبك الوجه والذبابة الخلفية مرتين أسبوعيًا، وسخّن بحركات دائرية متحكَّمة قبل الدفع، وتوقف في كل مجموعة قبل الفشل بمقدار 2–3 تكرار. والألم المستمر بعدها يستحق تقييمًا من مختص.",
       },
       {
         qEn: "How many sets should I do for shoulders each week?",
@@ -205,15 +205,15 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Both work; they differ in feel and limit. The barbell lets you load the heaviest and progress in small increments — best for pure strength. Dumbbells offer a longer range of motion, force each arm to pull its own weight (fixing left-right gaps), and are easier on cranky shoulders because you can angle the path. A simple rule: barbell press as your main strength lift, dumbbell press as your second movement of the week.",
         qAr: "الدمبل أم البار لضغط الكتف؟",
         aAr:
-          "كلاهما ينجح؛ والفرق في الإحصاء والحد. البار يتيح أعلى الأحمال وزيادات صغيرة — الأفضل للقوة الصافية. والدمبل يمنح مدى أطول ويُلزم كل ذراع بحمل ثقلها (يصلح الفوارق بين الجانبين)، وألطف على الأكتاف المتحسسة لأنك تستطيع ميلان المسار. قاعدة بسيطة: ضغط البار تمرين القوة الرئيسي، وضغط الدمبل الحركة الثانية في الأسبوع.",
+          "كلاهما ينجح؛ والفرق في الإحساس والحد. البار يتيح أعلى الأحمال وزيادات صغيرة — الأفضل للقوة الصافية. والدمبل يمنح مدى أطول ويُلزم كل ذراع بحمل ثقلها (يصلح الفوارق بين الجانبين)، وألطف على الأكتاف المتحسسة لأنك تستطيع ميلان المسار. قاعدة بسيطة: ضغط البار تمرين القوة الرئيسي، وضغط الدمبل الحركة الثانية في الأسبوع.",
       },
       {
         qEn: "Are behind-the-neck presses necessary?",
         aEn:
-          "No — and for most people they are not worth the risk. Pressing behind the neck puts the shoulder in extreme external rotation under load, which demands exceptional mobility to do safely. Everything the front press offers — strength, front and side delt development, triceps work — is available with a safer bar path in front of the head. If your overhead mechanics are healthy and coached, it is optional history, not a requirement.",
+          "No, and for most people they are not worth the risk. Pressing behind the neck puts the shoulder in extreme external rotation under load, which demands exceptional mobility to do safely. Everything the front press offers — strength, front and side delt development, triceps work — is available with a safer bar path in front of the head. If your overhead mechanics are healthy and coached, it is optional history, not a requirement.",
         qAr: "هل الدفع خلف الرقبة ضروري؟",
         aAr:
-          "لا — ولأغلب الناس لا يستحق المخاطرة. الدفع خلف الرقبة يضع الكتف في دوران خارجي أقصى تحت الحمل، وهذا يتطلب مرونة استثنائية ليكون آمنًا. وكل ما يقدمه الدفع الأمامي — القوة وبناء الأمامية والجانبية وعمل الترايسبس — متاح بمسار بار أكثر أمانًا أمام الرأس. إن كانت ميكانيكا كتفك سليمة وبتوجيه، فهو تاريخ اختياري لا شرط.",
+          "لا، ولأغلب الناس لا يستحق المخاطرة. الدفع خلف الرقبة يضع الكتف في دوران خارجي أقصى تحت الحمل، وهذا يتطلب مرونة استثنائية ليكون آمنًا. وكل ما يقدمه الدفع الأمامي — القوة وبناء الأمامية والجانبية وعمل الترايسبس — متاح بمسار بار أكثر أمانًا أمام الرأس. إن كانت ميكانيكا كتفك سليمة وبتوجيه، فهو تاريخ اختياري لا شرط.",
       },
     ],
   },
@@ -258,7 +258,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Squats build glutes, but they are a knee-dominant lift — the glutes share the work with the quads. Hip-dominant moves bias the glutes directly: the Barbell Hip Thrust loads them hardest at full contraction, and Romanian Deadlifts load them at full stretch. The strongest glute programs pair a squat pattern with a thrust or hinge pattern. Add lunges for the single-leg stability that keeps both heavy lifts progressing.",
         qAr: "هل السكوات كافٍ لبناء المؤخرة؟",
         aAr:
-          "السكوات يبني المؤخرة لكنه حركة ركبة أولًا — المؤخرة تشارك العمل مع الفخذ الأمامي. أما الحركات الوركية فتميل للمؤخرة مباشرة: دفع الورك بالبار يحملها بأقصى انقباض، والرفعة الرومانية بأقصى تمدد. أقوى برامج المؤخرة تجمع نمط سكوات مع نمط دفع أو مفصلية. وأضف الطعنات لثبات الساق الواحد الذي يُبقي الرفّين الثقيلين يتقدمان.",
+          "السكوات يبني المؤخرة لكنه حركة ركبة أولًا — المؤخرة تشارك العمل مع الفخذ الأمامي. أما الحركات الوركية فتميل للمؤخرة مباشرة: دفع الورك بالبار يحملها بأقصى انقباض، والرفعة الرومانية بأقصى تمدد. أقوى برامج المؤخرة تجمع نمط سكوات مع نمط دفع أو مفصلية. وأضف الطعنات لثبات الساق الواحد الذي يُبقي الرفعتين الثقيلتين تتقدمان.",
       },
       {
         qEn: "Can I build legs with bodyweight exercises only?",
@@ -272,7 +272,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
         qEn: "Why is leg day so exhausting compared to other days?",
         aEn:
           "Because the legs are your largest muscle group — a hard squat or leg-press session recruits enormous muscle mass at once, which raises heart rate, oxygen demand and the after-session recovery cost far above an arm or shoulder day. Work with it, not against it: schedule leg days before rest days or lighter sessions, sleep well, keep leg-session volume in the 10–20 hard-set range, and eat enough around training.",
-        qAr: "لماذا يوم الأرجل مُنهك مقارنة ببقية الأيام؟",
+        qAr: "لماذا يوم الأرجل مُنهِك مقارنة ببقية الأيام؟",
         aAr:
           "لأن الأرجل أكبر مجموعة عضلية — جلسة السكوات أو ضغط الأرجل المكثفة تستشرك كتلة عضلية هائلة دفعة واحدة، فيرتفع النبض والطلب الأكسجيني وتكلفة الاستشفاء بعدها فوق أي يوم ذراع أو كتف بمراحل. تعامل مع الواقع لا ضده: جدول يوم الأرجل قبل يوم راحة أو جلسة خفيفة، نام جيدًا، وأبقِ حجم الجلسة بين 10–20 مجموعة مكثفة، وكُل بما يكفي حول التدريب.",
       },
@@ -289,19 +289,19 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
 
   biceps: {
     guideEn:
-      "The biceps crosses two joints — it flexes the elbow and supinates the forearm (turning the palm up) — so curls that combine both actions train it most completely. Its neighbor, the brachialis, sits underneath and pushes the biceps up visually; hammer-grip curls bias it. That is why a biceps plan is really a curl-family plan, not a single exercise.\n\n" +
+      "The biceps crosses two joints — it flexes the elbow and supinates the forearm (turning the palm up) — so curls that combine both actions train it most completely. Its neighbor, the brachialis, sits underneath and pushes the biceps up visually; hammer-grip curls bias it. That is why a biceps plan is a curl-family plan, not a single exercise.\n\n" +
       "The library holds 78 arm-flexor exercises: barbell work (Barbell Curl, Close-Grip Standing Barbell Curl), dumbbells (Hammer Curls, Concentration Curls, Incline Hammer Curls for the stretched long head), cable tension (Cable Preacher Curl), and machine isolation (Machine Preacher Curls).\n\n" +
       "Programming guide:\n" +
       "- 8–14 hard sets per week across 2–3 sessions; small muscles need less volume than you think\n" +
-      "- 8–12 reps, full range, strict form — momentum steals the stimulus from the biceps\n" +
+      "- 8–12 reps, full range, strict form; momentum steals the stimulus from the biceps\n" +
       "- One supinated curl plus one hammer/neutral curl weekly covers biceps and brachialis\n" +
       "- Chin-ups and heavy rows count as indirect biceps work; program direct curls around them",
     guideAr:
-      "عضلة البايسبس تعبر مفصلين — تثني الكوع وتقلب الساعد (رفع الكف للأعلى) — لذا فإن التمارين التي تجمع الفعلين تدرّبها أكمل تدريب. وجارتها العضلة العضدية تجلس تحتها وتدفع البايسبس بصريًا للأعلى؛ وقبضة المطرقة تميل لها. ولهذا فإن خطة البايسبس هي فعلًا خطة عائلة الثني لا تمرين واحد.\n\n" +
+      "عضلة البايسبس تعبر مفصلين — تثني الكوع وتقلب الساعد (رفع الكف للأعلى) — لذا فإن التمارين التي تجمع الفعلين تدرّبها أكمل تدريب. وجارتها العضلة العضدية تجلس تحتها وتدفع البايسبس بصريًا للأعلى؛ وقبضة المطرقة تميل إليها. ولهذا فإن خطة البايسبس هي خطة عائلة الثني لا تمرين واحد.\n\n" +
       "تضم المكتبة 78 تمرينًا لثنيات الذراع: عمل البار (ثني بالبار، ثني واقف قبضة ضيقة)، والدمبل (ثني مطرقة، ثني تركيز، ثني مائل مطرقة للرأس الطويل الممدود)، وشد الكابل (ثني كاهلي بالكابل)، وعزل الآلة.\n\n" +
       "دليل التنظيم:\n" +
       "- 8–14 مجموعة مكثفة أسبوعيًا عبر 2–3 جلسات؛ العضلة الصغيرة تحتاج حجمًا أقل مما تتصور\n" +
-      "- 8–12 تكرارًا، مدى كامل، تقنية صارمة — الزخم يسرق الحافز من البايسبس\n" +
+      "- 8–12 تكرارًا، مدى كامل، تقنية صارمة؛ فالزخم يسرق الحافز من البايسبس\n" +
       "- ثني بقبضة مقلوبة وآخر بمطرقة أسبوعيًا يغطيان البايسبس والعضدية\n" +
       "- العلق والتجديف الثقيل عمل غير مباشر للبايسبس؛ برمج الثني المباشر حولهما",
     faq: [
@@ -319,7 +319,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Two to three short sessions weekly with 8–14 total hard sets is plenty — the biceps is a small muscle that also works hard in every pull-up, row and deadlift you do. One dedicated slot after back day plus one or two curl movements at the end of other sessions covers it. More than that mostly produces soreness, not growth.",
         qAr: "كم مرة أدرّب البايسبس؟",
         aAr:
-          "جلستان إلى ثلاث قصيرة أسبوعيًا بإجمالي 8–14 مجموعة مكثفة تكفي تمامًا — البايسبس عضلة صغيرة تعمل بجد أيضًا في كل علقة وتجديف ورفعة. موعد مخصص بعد يوم الظهر وحركة أو حركتا ثني نهاية جلسات أخرى تغطيان الحاجة. أكثر من ذلك ينتج تعبًا أكثر منه نموًا.",
+          "من جلستين إلى ثلاث قصيرة أسبوعيًا بإجمالي 8–14 مجموعة مكثفة تكفي تمامًا — البايسبس عضلة صغيرة تعمل بجد أيضًا في كل علقة وتجديف ورفعة. موعد مخصص بعد يوم الظهر وحركة أو حركتا ثني نهاية جلسات أخرى تغطيان الحاجة. أكثر من ذلك ينتج تعبًا أكثر منه نموًا.",
       },
       {
         qEn: "Why aren't my biceps growing?",
@@ -348,10 +348,10 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       {
         qEn: "How long until my arms look bigger?",
         aEn:
-          "Arms are measured in months, not weeks. With consistent progressive training and enough protein, most trainees notice firmer sleeves at 8–12 weeks and a clear tape-measure difference around the 6-month mark. The upper arm also grows indirectly — triceps make up most of its mass, so pressing and overhead work quietly contribute. Track circumference monthly and let the log, not the mirror, tell the story.",
+          "Arms are measured in months, not weeks. With consistent progressive training and enough protein, most trainees notice firmer sleeves at 8–12 weeks and a clear tape-measure difference around the 6-month mark. The upper arm also grows indirectly — triceps make up most of its mass, so pressing and overhead work contribute. Track circumference monthly and let the log, not the mirror, tell the story.",
         qAr: "متى تبدو ذراعاي أكبر؟",
         aAr:
-          "الذراعان تُقاسان بالأشهر لا بالأسابيع. بتدريب تدريجي ثابت وبروتين كافٍ، يلاحظ أغلب المتدربين ثباتًا أكبر في الكمّ عند 8–12 أسبوعًا وفرقًا واضحًا بالشريط عند علامة الستة أشهر. والذراع تنمو غير مباشر أيضًا — الترايسبس يشكل أغلب كتلتها، فالضغط والعمل فوق الرأس يساهمان بهدوء. قِس المحيط شهريًا ودع السجل لا المرآة يحكي القصة.",
+          "الذراعان تُقاسان بالأشهر لا بالأسابيع. بتدريب تدريجي ثابت وبروتين كافٍ، يلاحظ أغلب المتدربين ثباتًا أكبر في الكمّ عند 8–12 أسبوعًا وفرقًا واضحًا بالشريط عند علامة الستة أشهر. والذراع تنمو غير مباشر أيضًا — الترايسبس يشكل أغلب كتلتها، فالضغط والعمل فوق الرأس يساهمان. قِس المحيط شهريًا ودع السجل لا المرآة يحكي القصة.",
       },
     ],
   },
@@ -364,7 +364,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "- 8–14 hard sets per week on top of pressing days, split across 2–3 sessions\n" +
       "- 8–12 reps on compounds and pushdowns, 10–15 on stretch-biased movements\n" +
       "- One press, one pushdown, one overhead/stretch movement weekly covers all three heads\n" +
-      "- Elbows stay tucked and move only at the joint — flaring shifts work away from the triceps",
+      "- Elbows stay tucked and move only at the joint; flaring shifts work away from the triceps",
     guideAr:
       "الترايسبس ثلاثة رؤوس ويشكل نحو ثلثي كتلة الذراع العلوية — أي أن أغلب «تكبير الذراع» هو فعلًا عمل ترايسبس. الرؤوس الثلاثة تبسط الكوع؛ والرأس الطويل يرتبط إضافيًا بالكتف، فيتدرّب أفضل حين يتحرك الذراع فوق الرأس أو خلف الجسم حيث يمتد تحت الحمل.\n\n" +
       "تضم عائلة المكتبة (71 تمرينًا) الدفع المركّب (بنش ضيق بالبار)، والبسط بوزن الجسم (غطس على المقعد)، وعمل الكابل (دفع الترايسبس بالحبل لشد ثابت، والبسط فوق الرأس بالحبل للرأس الطويل)، والتمدد المحمّل (التمدد بمطاط المقاومة، والضغط الضيق ببار EZ).\n\n" +
@@ -372,7 +372,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "- 8–14 مجموعة مكثفة أسبوعيًا فوق أيام الدفع، موزعة على 2–3 جلسات\n" +
       "- 8–12 تكرارًا للمركّبات والدفع، و10–15 للحركات المائلة للتمدد\n" +
       "- دفعة ودفع متمدد وحركة فوق الرأس أسبوعيًا تغطي الرؤوس الثلاثة\n" +
-      "- المرفقان قريبان ولا يتحركان إلا عند المفصل — التباعد ينقل العمل بعيدًا عن الترايسبس",
+      "- المرفقان قريبان ولا يتحركان إلا عند المفصل؛ فالتباعد ينقل العمل بعيدًا عن الترايسبس",
     faq: [
       {
         qEn: "What are the best triceps exercises?",
@@ -380,7 +380,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Cover all three heads with three movements: Close-Grip Barbell Bench Press as the heavy compound, Triceps Pushdown (rope or V-bar attachment) for constant-tension extension, and a stretch-position move like Band Skull Crusher for the long head. Bench Dips are an excellent bodyweight addition. Progress these four over months and the back of your arm has no choice but to grow.",
         qAr: "ما أفضل تمارين الترايسبس؟",
         aAr:
-          "غطِّ الرؤوس الثلاثة بثلاث حركات: بنش ضيق بالبار كمركّب ثقيل، ودفع الترايسبس بالحبل أو بمقبض V لبسط بشد ثابت، وحركة من وضعية التمدد كالتمزيق بالمطاط للرأس الطويل. والغطس على المقعد إضافة ممتازة بوزن الجسم. طوّر هذه الأربعة شهورًا ولن يكون خلف ذراعك أمام النمو إلا النمو.",
+          "غطِّ الرؤوس الثلاثة بثلاث حركات: بنش ضيق بالبار كمركّب ثقيل، ودفع الترايسبس بالحبل أو بمقبض V لبسط بشد ثابت، وحركة من وضعية التمدد كالتمزيق بالمطاط للرأس الطويل. والغطس على المقعد إضافة ممتازة بوزن الجسم. طوّر هذه الأربعة شهورًا ولن يملك خلف ذراعك إلا النمو.",
       },
       {
         qEn: "Why are triceps so important for bigger arms?",
@@ -404,7 +404,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Two to three sessions weekly, with 8–14 direct hard sets, remembering that every chest and shoulder press already loads the triceps hard. Space sessions at least 48 hours apart and keep the last set of each movement within 1–3 reps of failure. If your elbows start complaining, drop to two sessions and replace one pushdown movement with a band variation for a week.",
         qAr: "كم مرة أدرّب الترايسبس؟",
         aAr:
-          "جلستان إلى ثلاث أسبوعيًا بإجمالي 8–14 مجموعة مكثفة مباشرة، مع تذكّر أن كل دفعة صدر أو كتف تُحمّل الترايسبس بقوة أصلًا. فصّل الجلسات بـ48 ساعة على الأقل وأبقِ آخر مجموعة كل حركة ضمن 1–3 تكرارات من الفشل. وإن بدأ الكوعان بالشكوى، انزل لجلستين واستبدل حركة دفع بتنويع مطاط أسبوعًا.",
+          "من جلستين إلى ثلاث أسبوعيًا بإجمالي 8–14 مجموعة مكثفة مباشرة، مع تذكّر أن كل دفعة صدر أو كتف تُحمّل الترايسبس بقوة أصلًا. فصّل الجلسات بـ48 ساعة على الأقل وأبقِ آخر مجموعة كل حركة ضمن 1–3 تكرارات من الفشل. وإن بدأ الكوعان بالشكوى، انزل لجلستين واستبدل حركة دفع بتنويع مطاط أسبوعًا.",
       },
       {
         qEn: "Why do my elbows hurt during triceps pushdowns?",
@@ -412,7 +412,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Elbow discomfort at pushdowns usually traces to three things: snapping the arm violently straight at lockout, letting the elbows drift forward and flare during the rep, and stacking pushdowns right after heavy close-grip pressing. Keep the elbows pinned to your ribs, control both halves of the rep, stop short of grinding lockouts, and warm the elbows with light band extensions first. Persistent or sharp pain — especially with gripping — needs professional assessment.",
         qAr: "لماذا يؤلمني الكوع أثناء دفع الترايسبس؟",
         aAr:
-          "انزعاج الكوع عند الدفع يعود عادة لثلاثة أمور: فرد الذراع بعنف عند القفل، وانحراف المرفقين أمامًا وتباعدهم أثناء التكرار، وتراص الدفع مباشرة بعد بنش ضيق ثقيل. ثبّت المرفقين قرب ضلوعك، وتحكّم في نصفي التكرار، وتوقف قبل قفل شاق، وسخّن الكوعين ببسط مطاط خفيف أولًا. والألم المستمر أو الحاد — خصوصًا مع الإمساك — يحتاج تقييم مختص.",
+          "انزعاج الكوع عند الدفع يعود عادة لثلاثة أمور: فرد الذراع بعنف عند القفل، وانحراف المرفقين أمامًا وتباعدهما أثناء التكرار، وتراص الدفع مباشرة بعد بنش ضيق ثقيل. ثبّت المرفقين قرب ضلوعك، وتحكّم في نصفي التكرار، وتوقف قبل قفل شاق، وسخّن الكوعين ببسط مطاط خفيف أولًا. والألم المستمر أو الحاد — خصوصًا مع الإمساك — يحتاج تقييم مختص.",
       },
       {
         qEn: "How do I target the long head of the triceps?",
@@ -436,11 +436,11 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
       "- Visible abs come from body-fat level, not from rep counts — train the core, manage the kitchen",
     guideAr:
       "الكور أكثر من عضلات الست باك: إنه المائلات التي تُدير الجذع وتقاوم الدوران، والطبقة العميقة التي تُشدّ الجذع، والمستقيمة التي تثني الجذع، ومثبتات أسفل الظهر التي تحمي العمود الفقري تحت الحمل. تدريب الثني وحده يدرب وظيفة واحدة من أربع على الأقل — والوظائف المتروكة هي ما يجعل السكوات والرفعات والحياة اليومية أقوى وأأمن.\n\n" +
-      "تغطي عائلة الكور في المكتبة (99 تمرينًا) كل الوظائف: مقاومة البسط (بلانك، عجلة البطن)، والثني (عضلات البطن، ثني الكابل)، والدوران ومقاومته (لف روسي، لف روسي بالكابل)، وعمل أسفل البطن بالساقين (رفع الأرجل معلقًا)، واللياقة (الدراجة الهوائية).\n\n" +
+      "تغطي عائلة الكور في المكتبة (99 تمرينًا) كل الوظائف: مقاومة البسط (بلانك، عجلة البطن)، والثني (كرانش، ثني الكابل)، والدوران ومقاومته (لف روسي، لف روسي بالكابل)، وعمل أسفل البطن بالساقين (رفع الأرجل معلقًا)، واللياقة (الدراجة الهوائية).\n\n" +
       "دليل التنظيم:\n" +
       "- درّب الكور 2–4 مرات أسبوعيًا نهاية الجلسات، 5–10 دقائق لكل جلسة\n" +
       "- نوّع حركة شدّ وحركة ثني وحركة دوران عبر الأسبوع\n" +
-      "- 2–3 مجموعات من 30–60 ثانية للحفظ، و10–20 تكرارًا للحركات الديناميكية\n" +
+      "- 2–3 مجموعات من 30–60 ثانية لوضعيات الثبات، و10–20 تكرارًا للحركات الديناميكية\n" +
       "- ظهور عضلات البطن من مستوى الدهون لا من عدد التكرارات — درّب الكور وأدر المطبخ",
     faq: [
       {
@@ -465,7 +465,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Two to four short sessions weekly is ideal — the core recovers faster than large muscles, but it also works isometrically in every squat, deadlift and carry. Ten minutes at the end of a session, rotating between a brace, a flexion and a rotation movement, beats one long weekly ab marathon. If your lower back feels chronically tight, reduce flexion volume and prioritize bracing and hip-hinge quality.",
         qAr: "كم مرة أدرّب الكور؟",
         aAr:
-          "جلستان إلى أربع قصيرة أسبوعيًا هي المثالية — الكور يستشف أسرع من العضلات الكبيرة، لكنه يعمل أيضًا بشكل ثابت في كل سكوات ورفعة وحمل. عشر دقائق نهاية الجلسة بالتنويع بين شدّ وثني ودوران تتفوق على ماراثون بطن أسبوعي طويل. وإن كان أسفل ظهرك مشدودًا مزمنًا، قلّل حجم الثني وأولِ الشدّ وجودة المفصلية.",
+          "من جلستين إلى أربع قصيرة أسبوعيًا هي المثالية — الكور يستشف أسرع من العضلات الكبيرة، لكنه يعمل أيضًا بشكل ثابت في كل سكوات ورفعة وحمل. عشر دقائق نهاية الجلسة بالتنويع بين شدّ وثني ودوران تتفوق على ماراثون بطن أسبوعي طويل. وإن كان أسفل ظهرك مشدودًا مزمنًا، قلّل حجم الثني وأولِ الشدّ وجودة المفصلية.",
       },
       {
         qEn: "Do I need direct core work if I squat and deadlift?",
@@ -481,7 +481,7 @@ export const MUSCLE_DEPTH: Record<string, HubDepthContent> = {
           "Excellent — it is one of the strongest anti-extension progressions available: as the wheel rolls out, your core must resist arching under growing leverage. Start from the knees with a short rollout range, progress the distance session by session, and only move to standing rollouts once you can keep the lower back flat throughout. Stop the set the moment your hips begin to sag — that is fatigue, not weakness.",
         qAr: "هل عجلة البطن تمرين جيد؟",
         aAr:
-          "ممتازة — إنها من أقوى تدرجات مقاومة البسط المتاحة: كلما تدحرجت العجلة، يجب أن يقاوم كورك التقوس تحت زخم متزايد. ابدأ على الركبتين بمدى دحرجة قصير، وطوّر المسافة جلسة بعد جلسة، ولا تنتقل للوقوف إلا حين تحافظ على استواء أسفل الظهر كاملًا. أوقف المجموعة لحظة بدء هبوط الوركين — هذه تعب لا ضعف.",
+          "ممتازة — إنها من أقوى تدرجات مقاومة البسط المتاحة: كلما تدحرجت العجلة، يجب أن يقاوم كورك التقوس تحت رافعة متزايدة. ابدأ على الركبتين بمدى دحرجة قصير، وطوّر المسافة جلسة بعد جلسة، ولا تنتقل للوقوف إلا حين تحافظ على استواء أسفل الظهر كاملًا. أوقف المجموعة لحظة بدء هبوط الوركين — هذه تعب لا ضعف.",
       },
       {
         qEn: "How do I get visible abs?",

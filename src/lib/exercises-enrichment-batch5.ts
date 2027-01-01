@@ -14,7 +14,7 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
   "wide-grip-lat-pulldown": {
     intro: {
       en: "The wide-grip lat pulldown is the pull-up's adjustable alter ego: the same pulling geometry — palms forward, torso leaned back some thirty degrees, bar drawn to the upper chest — with the load dialed to whatever today requires instead of whatever gravity insists. The instructions carry the full grip law this library teaches, from wide beyond the shoulders down to close inside them, and the wide setting this page is named for makes the lats do the work at their longest, most horizontal line. It is the exercise every first pull-up chases and every advanced back day still books: the machine that lets the back train at any strength, on any day, at any rep count the program demands.",
-      ar: "السحب الأمامي الواسع هو التوأم القابل للضبط للعقلة: نفس هندسة السحب — راحتان للأمام وجذع مائل للخلف نحو ثلاثين درجة وبار يُسحب إلى الصدر العلوي — لكن الحمل مضبوط على ما يطلبه اليوم بدل ما تصر عليه الجاذبية. تحمل التعليمات قانون القبضة الكامل الذي تعلمه هذه المكتبة، من الواسعة خارج الكتفين إلى الضيقة داخلها، والوضع الواسع الذي تحمل الصفحة اسمه يجعل اللات تعمل على أطول خط لها وأفقّه. إنه التمرين الذي يطارد به كل مبتدئ أول عقلة وما يزال يحجزه كل يوم ظهر متقدم: ماكينة تتيح للظهر التدرب بأي قوة وفي أي يوم وبأي عدد تكرارات تطلبه البرنامج.",
+      ar: "السحب الأمامي الواسع هو التوأم القابل للضبط للعقلة: نفس هندسة السحب — راحتان للأمام وجذع مائل للخلف نحو ثلاثين درجة وبار يُسحب إلى الصدر العلوي — لكن الحمل مضبوط على ما يطلبه اليوم بدل ما تصر عليه الجاذبية. تحمل التعليمات قانون القبضة الكامل الذي تعلمه هذه المكتبة، من الواسعة خارج الكتفين إلى الضيقة داخلها، والوضع الواسع الذي تحمل الصفحة اسمه يجعل اللات تعمل على أطول خط لها وأفقّه. إنه التمرين الذي يطارد به كل مبتدئ أول عقلة وما يزال يحجزه كل يوم ظهر متقدم: ماكينة تتيح للظهر التدرب بأي قوة وفي أي يوم وبأي عدد تكرارات يطلبه البرنامج.",
     },
     sections: {
       en: {
@@ -34,14 +34,14 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
         muscles: "اللات تشغل السحب الواسع — فإشارة التعليمات بشدّ الكتفين والذراعين العلويين للأسفل والخلف هي خط السحب الخاص باللات نفسه، مجسدًا بالماكينة. ومعينات الظهر تجمع لوحي الكتف مع وصول البار، والعضلة ذات الرأسين تثني المرفقين عند العقد، والأكتاف تحمل القبضة الواسعة مفتوحة، وهي وظيفة تسجلها المكتبة بين مساعديها. ووسادة الركبة أهم مما تبدو: إنها تدسّ الجسم أرضًا كي تسحب اللات البار، لا ليسحب البار الجسم — وهذا الفرق بين تمرين ظهر ورحلة.",
         mistakes: [
           { error: "الانحناء بعيدًا للخلف وتجديف البار إلى الترقوة بمكر الجسد.", fix: "تحدد التعليمات نحو ثلاثين درجة من الميل ثابتة — فالجذع منحدر لا قارب تجديف؛ وكل شبر ميل إضافي تكرار لم تسحبه اللات أبدًا." },
-          { error: "السحب بالذراعين والساعدين والمرفقان يقودان أمامًا.", fix: "قِد بالمرفقين وفكر كتفان-أسفل-وخلف — تقولها نصائح الصفحة نفسها: ابدأ من لوحي الكتف، والساعدان خطاطيف لا محركات." },
+          { error: "السحب بالذراعين والساعدين والمرفقان يقودان أمامًا.", fix: "قُد بالمرفقين وفكر كتفان-أسفل-وخلف — تقولها نصائح الصفحة نفسها: ابدأ من لوحي الكتف، والساعدان خطاطيف لا محركات." },
           { error: "ترك الرصة تقتلع الذراعين صاعدًا بين التكرارات.", fix: "اضبط العودة حتى تتمدد اللات كاملة كما تجهز التعليمات؛ فالوضع الممدود حيث تدفع القبضة الواسعة إيجارها، والعودة الساقطة تتخطى الدفع." },
           { error: "أنصاف تكرارات لا تصل بالبار إلى الصدر العلوي أبدًا.", fix: "نقطة اللمس أعلى الصدر لا الذقن — وحين يتوقف البار عن الصعود ينتهي المدى الأمين للمجموعة؛ عُدّ السحبات الكاملة أو انزل بالوتد." },
         ],
         alternatives: "العقلة — صفحتها في مكتبتنا — هي النمط نفسه بوزن الجسم، والوجهة التي يدربك لها السحب. والوضعان الضيق والمتوسط ينقلان العمل نحو منتصف الظهر والذراعين، والسحب بذراع واحدة يكشف الفروق بين الجهتين ويصلحها. وعلى أرض العائلة نفسها، تجديف الكابل جالسًا — صفحته في مكان آخر من هذه المكتبة — يسحب أفقيًا لسماكة منتصف الظهر، فتصبح المحطتان ثنائي العرض والسماكة الكلاسيكي الذي يحجزه كل برنامج ظهر.",
-        progression: "وتد الماكينة يجعل السلم أمينًا على نحو غير معتاد: ابدأ بحمل يسمح بثلاث مجموعات نظيفة من عشرة مع بقاء ميل الثلاثين درجة سالمًا، واصعد قرصًا حين تظل تكرارية المجموعة الأخيرة تلامس الصدر. والتدرجات الأغنى فنية — عصرة ثانيتين عند الوضع المنقبض، وتمدد ثلاث ثوان في الأعلى، وتوقف ثانية والبار على بوصة من الصدر — وكل منها يساوي أكثر من الوتد التالي. وأشرف التدرجات يجري خارج الماكينة: كلما صعد السحب نحو وزن الجسم اقتربت أول عقلة، وجار هذه الصفحة في الأسئلة يرسم ذلك الطريق.",
+        progression: "وتد الماكينة يجعل السلم أمينًا على نحو غير معتاد: ابدأ بحمل يسمح بثلاث مجموعات نظيفة من عشرة مع بقاء ميل الثلاثين درجة سالمًا، واصعد قرصًا حين يظل آخر تكرار في المجموعة الأخيرة يلامس الصدر. والتدرجات الأغنى فنية — عصرة ثانيتين عند الوضع المنقبض، وتمدد ثلاث ثوان في الأعلى، وتوقف ثانية والبار على بوصة من الصدر — وكل منها يساوي أكثر من الوتد التالي. وأشرف التدرجات يجري خارج الماكينة: كلما صعد السحب نحو وزن الجسم اقتربت أول عقلة، وجار هذه الصفحة في الأسئلة يرسم ذلك الطريق.",
         programming: "برمجه كسحبة اليوم الرئيسية لجلسة ظهر أو تمرينًا ثانيًا بعد العقلة: 3-4 مجموعات من 8-12 تكرارًا براحة 90-120 ثانية، مرة أو مرتين أسبوعيًا. وفي برامج المبتدئين يحمل خانة السحب العمودي كاملة بينما تنضج العقلة؛ وفي تقسيمات الوسط يتناوب مع العقلة عبر الأسبوع — يوم سحب ثقيل بالماكينة ويوم عقلة بوزن الجسم. ويقترن طبيعيًا قبل التجديف الأفقي: العرض أولًا والسماكة بعده، وهو الترتيب الذي ترثه أغلب جلسات الظهر.",
-        safety: "الكتف هو المفصل الذي يتفاوض معه الوضع الواسع: فالقبضة المدفوعة أبعد من عرضك الطبيعي توخز مقدمة المفصل عند التمدد. الواسع تعني خارج الكتفين بيد لا أطراف الترقوة. ووسادة الركبة ميزة أمان لا مخدة — اضبطها محكمة، وإلا صار الحمل الذي تسحبه حملًا يسحبك. وأنصاف التكرارات الثقيلة برصة مغتصبة ضريبة الكفة الدوارة الكلاسيكية للماكينة؛ الوتد قابل للضبط والكفة لا.",
+        safety: "الكتف هو المفصل الذي يتفاوض معه الوضع الواسع: فالقبضة المدفوعة أبعد من عرضك الطبيعي توخز مقدمة المفصل عند التمدد. القبضة الواسعة تعني خارج الكتفين بيد لا أطراف الترقوة. ووسادة الركبة ميزة أمان لا مخدة — اضبطها محكمة، وإلا صار الحمل الذي تسحبه حملًا يسحبك. وأنصاف التكرارات الثقيلة برصة مغتصبة ضريبة الكفة الدوارة الكلاسيكية للماكينة؛ الوتد قابل للضبط والكفة لا.",
       },
     },
     faq: {
@@ -57,8 +57,8 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
       ],
     },
     links: [
-      { hrefEn: "/exercises/pullups", hrefAr: "/ar/exercises/pullups", labelEn: "Pullups — the bodyweight destination", labelAr: "العقلة — وجهة وزن الجسم" },
-      { hrefEn: "/exercises/seated-cable-rows", hrefAr: "/ar/exercises/seated-cable-rows", labelEn: "Seated cable rows — the thickness half", labelAr: "تجديف الكابل جالسًا — نصف السماكة" },
+      { hrefEn: "/exercises/pullups", hrefAr: "/ar/exercises/pullups", labelEn: "Pullups: the bodyweight destination", labelAr: "العقلة: وجهة وزن الجسم" },
+      { hrefEn: "/exercises/seated-cable-rows", hrefAr: "/ar/exercises/seated-cable-rows", labelEn: "Seated cable rows: the thickness half", labelAr: "تجديف الكابل جالسًا: نصف السماكة" },
       { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "How often should you train back?", labelAr: "كم مرة تدرب الظهر أسبوعيًا؟" },
     ],
   },
@@ -66,7 +66,7 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
   "bent-over-barbell-row": {
     intro: {
       en: "The bent-over barbell row is the back's barbell bench: one bar, one hinge, one honest measure of how much weight you can row with your torso locked at almost parallel to the floor — the position the instructions demand, head up, back straight, knees softly bent. It is the old-school thickness builder, the movement that piles load onto the mid-back, lats and traps at once, and it hides a second exercise inside it: the isometric hinge your posterior chain holds for every rep of the set. It is the row most lifters meet first and the one serious back training never retires.",
-      ar: "التجديف بالبار منحنيًا هو بنش الظهر بالبار: بار واحد ومفصلة واحدة ومقياس أمين واحد لكم وزنًا تستطيع تجديفه وجذعك مقفول عند شبه موازاة للأرض — الوضع الذي تطلبه التعليمات: رأس مرفوع وظهر مستقيم وركبتان مثنيتان برفق. إنه باني السماكة القديم، الحركة التي تكدس الحمل على منتصف الظهر واللات والترابيس معًا، وتخفي تمرينًا ثانيًا داخلها: المفصلة الثابتة التي يحملها سلسلة ظهرك الخلفية طوال كل تكرار في المجموعة. وهو التجديف الذي يلتقي به أغلب المتدربين أولًا والذي لا تقاعدنه أبدًا برامج الظهر الجادة.",
+      ar: "التجديف بالبار منحنيًا هو بنش الظهر بالبار: بار واحد ومفصلة واحدة ومقياس أمين واحد لكم وزنًا تستطيع تجديفه وجذعك مقفول عند شبه موازاة للأرض — الوضع الذي تطلبه التعليمات: رأس مرفوع وظهر مستقيم وركبتان مثنيتان برفق. إنه باني السماكة القديم، الحركة التي تكدس الحمل على منتصف الظهر واللات والترابيس معًا، وتخفي تمرينًا ثانيًا داخلها: المفصلة الثابتة التي يحملها سلسلة ظهرك الخلفية طوال كل تكرار في المجموعة. وهو التجديف الذي يلتقي به أغلب المتدربين أولًا والذي لا تقاعده أبدًا برامج الظهر الجادة.",
     },
     sections: {
       en: {
@@ -83,7 +83,7 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
         safety: "The lower back is the row's whole risk ledger: the bent-over position under load is where spine discipline pays or injures. The instructions' setup law — head up, back straight, knees soft — is the insurance policy, and any set that cannot hold it is too heavy regardless of the bar's opinion. Lifters with a cranky lower back should let the supported versions carry the load while the hinge retrains, and everyone should treat the row as the technical lift it is rather than the ego canvas it is not.",
       },
       ar: {
-        muscles: "منتصف الظهر يقود — الفاتورة الأساسية للمكتبة — والمعينات والترابيس الوسطى تسحبان البار إلى الجذع، واللات تنضم من أليافها السفلى حين تجتاز المرفقان الأضلاع. والذراعان والكتفان تملآن مقعديهما المساعدين، لكن كشف أجور الخفي في التجديف هو المفصلة: فأوتار الفخذ والألويات وباسطات العمود تحمل وضع الانحناء ثباتيًا طوال المجموعة، ولهذا تبدو الصفوف الثقيلة تمرينين يحدثان لجسد واحد. الساعدان تمسكان والظهر يسحب وسلسلة الظهر الخلفية تدفع إيجار الوضع الذي يجعل كليهما ممكنًا.",
+        muscles: "منتصف الظهر يقود — الفاتورة الأساسية للمكتبة — والمعينات والترابيس الوسطى تسحبان البار إلى الجذع، واللات تنضم من أليافها السفلى حين تجتاز المرفقان الأضلاع. والذراعان والكتفان تملآن مقعديهما المساعدين، لكن كشف الأجور الخفي في التجديف هو المفصلة: فأوتار الفخذ والألويات وباسطات العمود تحمل وضع الانحناء ثباتيًا طوال المجموعة، ولهذا تبدو التجديفات الثقيلة تمرينين يحدثان لجسد واحد. الساعدان تمسكان والظهر يسحب وسلسلة الظهر الخلفية تدفع إيجار الوضع الذي يجعل كليهما ممكنًا.",
         mistakes: [
           { error: "النهوض تكرارًا بعد تكرار حتى يصير التجديف هزًّا للكتفين.", fix: "زاوية الجذع شحنة ثابتة — اضبط المفصلة عند شبه الموازاة كما تنص التعليمات، وإذا شدّك الحمل واقفًا فالحمل يكذب عليك بأنه قابل للتجديف." },
           { error: "انتزاع البار بحركة جذع متدافعة طلبًا للزخم.", fix: "نصائح الصفحة صريحة — ثبّت الجذع: اللات ومنتصف الظهر يسحبان البار بينما يبقى الجذع تمثالًا؛ فالتجديفات بالزخم تطعم الأنا لا شيء غيرها." },
@@ -91,8 +91,8 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
           { error: "التجديف إلى الصدر بمرفقين متفتحين.", fix: "يسافر المرفقان قريبين من الأضلاع والبار إلى الجذع الأسفل — فالمرفقان المتفتحان يسلمان التكرار للكتف الخلفية وعضلات الهز، ومنتصف الظهر يتفرج على البنش." },
         ],
         alternatives: "تجديف الدمبل بذراع واحدة — صفحته في هذه المكتبة نفسها — يدرّب كل جهة وحدها مع بنش يسند المفصلة، وهو المدخل الألطف والتشخيص الدائم. وتجديف الكابل جالسًا يثبت الجذع بالتصميم ويحمل منتصف الظهر عبر قوس شد أطول. وتجديف الصدر المسنود يخرج أسفل الظهر من كشف الأجور كليًا. وتجديفات بندلي (من الأرض كل تكرار) تقايض بعض الحمل بالصرامة، وماكينات التي-بار تعطي القوس نفسه مع تولي التوازن — كل تنويع يحفظ وعد العائلة: بار يُسحب إلى الجذع بالظهر.",
-        progression: "اكسب الوضع قبل الأقراص: أسبوعان من صفوف خفيفة عند مفصلة شبه الموازاة تبنيان الثبات الذي تقف عليه الحركة. ثم يصعد الحمل بقفزات صغيرة مع بقاء الزاوية — فمقياس التجديف الحقيقي ليس الوزن المحرك بل الوزن المحرك بنفس الزاوية. ويدور المتوسطون بقانون القبضة الذي ترثه هذه الصفحة من المكتبة: علوية لمنتصف الظهر، وسفلية لدعوة اللات، فيصبح البار نفسه تمرينين. وحين تبدأ المفصلة بالفشل تحت المجموعات الثقيلة يستحق الحزام مكانه.",
-        programming: "احجزه كتجديف يوم الظهر الرئيسي: 3-4 مجموعات من 6-12 تكرارًا براحة دقيقتين إلى ثلاث، مرة أو مرتين أسبوعيًا — فالصفوف الثقيلة باهظة على أسفل الظهر، فباعد بين أيام التجديف الثقيل وأيام الديدلفت ثمانٍ وأربعين ساعة على الأقل. ويستقر طبيعيًا بعد السحب العمودي: سحب أو عقلة للعرض وتجديف بالبار للسماكة، التسلسل الذي ترثه أغلب جلسات الظهر. وفي خطط الجسم الكامل يتناوب غالبًا مع الديدلفت عبر الأسبوع — مفصلة واحدة لكل جلسة ووظيفتان منقسمتان بأمانة.",
+        progression: "اكسب الوضع قبل الأقراص: أسبوعان من تجديفات خفيفة عند مفصلة شبه الموازاة تبنيان الثبات الذي تقف عليه الحركة. ثم يصعد الحمل بقفزات صغيرة مع بقاء الزاوية — فمقياس التجديف الحقيقي ليس الوزن المحرك بل الوزن المحرك بنفس الزاوية. ويدور المتوسطون بقانون القبضة الذي ترثه هذه الصفحة من المكتبة: علوية لمنتصف الظهر، وسفلية لدعوة اللات، فيصبح البار نفسه تمرينين. وحين تبدأ المفصلة بالفشل تحت المجموعات الثقيلة يستحق الحزام مكانه.",
+        programming: "احجزه كتجديف يوم الظهر الرئيسي: 3-4 مجموعات من 6-12 تكرارًا براحة دقيقتين إلى ثلاث، مرة أو مرتين أسبوعيًا — فالتجديفات الثقيلة باهظة على أسفل الظهر، فباعد بين أيام التجديف الثقيل وأيام الديدلفت ثمانٍ وأربعين ساعة على الأقل. ويستقر طبيعيًا بعد السحب العمودي: سحب أو عقلة للعرض وتجديف بالبار للسماكة، التسلسل الذي ترثه أغلب جلسات الظهر. وفي خطط الجسم الكامل يتناوب غالبًا مع الديدلفت عبر الأسبوع — مفصلة واحدة لكل جلسة ووظيفتان منقسمتان بأمانة.",
         safety: "أسفل الظهر هو دفتر مخاطر التجديف كله: فوضع الانحناء تحت الحمل هو المكان الذي يدفع فيه انضباط العمود أرباحه أو إصاباته. وقانون الإعداد في التعليمات — رأس مرفوع وظهر مستقيم وركبتان لينتان — هو بوليصة التأمين، وأي مجموعة لا تحفظه ثقيلة أكثر من اللازم مهما كان رأي البار. ومن لديه أسفل ظهر متعب فليدع النسخ المسنودة تحمل الحمل بينما تعاد المفصلة تدريبًا، وعلى الجميع معاملة التجديف كرفعة تقنية هي، لا كلية أنانية ليست.",
       },
     },
@@ -100,18 +100,18 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
       en: [
         { q: "How far should I bend over?", a: "The instructions set the honest target — torso almost parallel to the floor, back straight, head up. That full hinge maximizes the mid-back's job and is the standard this page teaches; a 45-degree cheat-lean is a legitimate heavier variation some programs rotate in, but it should be a choice, never the accidental default the load decides for you." },
         { q: "Overhand or underhand grip?", a: "Overhand, as this page's instructions stage it, keeps the mid-back and traps the focus and the elbows tracking the ribs. Underhand invites the lats and biceps to pull more and lets most lifters row heavier — a different exercise at the same bar. Run overhand in thickness blocks, underhand in lat blocks, and log them separately." },
-        { q: "My lower back gives out before my upper back — fix?", a: "The hinge is undertrained relative to the pull, the classic case in desk-bound athletes. Two weeks of lighter rows with the position locked, plus a few sets of back extensions on off days, usually rebalance the ledger; if the back still rounds under modest loads, the chest-supported row carries your thickness work while the hinge catches up." },
+        { q: "My lower back gives out before my upper back. How do I fix it?", a: "The hinge is undertrained relative to the pull, the classic case in desk-bound athletes. Two weeks of lighter rows with the position locked, plus a few sets of back extensions on off days, usually rebalance the ledger; if the back still rounds under modest loads, the chest-supported row carries your thickness work while the hinge catches up." },
       ],
       ar: [
-        { q: "كم أنحني؟", a: "تضع التعليمات الهدف الأمين — جذع شبه موازٍ للأرض بظهر مستقيم ورأس مرفوع. فتلك المفصلة الكاملة تعظم وظيفة منتصف الظهر وهي المعيار الذي تعلمه هذه الصفحة؛ وميل الخمس وأربعين درقة الغشّاش تنويع أثقل مشروع تدور به بعض البرامج، لكن يجب أن يكون اختيارًا لا افتراضيًا عرضيًا يقرره الحمل عنك." },
+        { q: "كم أنحني؟", a: "تضع التعليمات الهدف الأمين — جذع شبه موازٍ للأرض بظهر مستقيم ورأس مرفوع. فتلك المفصلة الكاملة تعظم وظيفة منتصف الظهر وهي المعيار الذي تعلمه هذه الصفحة؛ وميل الخمس وأربعين درجة الغشّاش تنويع أثقل مشروع تدور به بعض البرامج، لكن يجب أن يكون اختيارًا لا افتراضيًا عرضيًا يقرره الحمل عنك." },
         { q: "قبضة علوية أم سفلية؟", a: "العلوية كما تجهز تعليمات هذه الصفحة تحفظ تركيز منتصف الظهر والترابيس ومسار المرفقين على الأضلاع. والسفلية تدعو اللات والذراعين للسحب أكثر وتتيح لأغلب المتدربين تجديفًا أثقل — تمرين مختلف على البار نفسه. شغّل العلوية في كتل السماكة والسفلية في كتل اللات وسجّلهما منفصلين." },
-        { q: "أسفل ظهري ينفد قبل ظهري العلوي — ما الحل؟", a: "المفصلة أقل تدريبًا من السحب، وهي الحالة الكلاسيكية لدى الرياضيين المكتبين. أسبوعان من صفوف أخف بوضع مقفول، مع بضع مجموعات تمديد ظهر في أيام الراحة، يعيدان الدفتر لتوازنه غالبًا؛ وإن استمر التقوس تحت أحمال متواضعة فليحمل تجديف الصدر المسنود عمل سماكتك حتى تلتحق المفصلة." },
+        { q: "أسفل ظهري ينفد قبل ظهري العلوي. ما الحل؟", a: "المفصلة أقل تدريبًا من السحب، وهي الحالة الكلاسيكية لدى الرياضيين المكتبين. أسبوعان من تجديفات أخف بوضع مقفول، مع بضع مجموعات تمديد ظهر في أيام الراحة، يعيدان الدفتر لتوازنه غالبًا؛ وإن استمر التقوس تحت أحمال متواضعة فليحمل تجديف الصدر المسنود عمل سماكتك حتى تلتحق المفصلة." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/one-arm-dumbbell-row", hrefAr: "/ar/exercises/one-arm-dumbbell-row", labelEn: "One-arm dumbbell row — the supported version", labelAr: "تجديف الدمبل بذراع واحدة — النسخة المسنودة" },
-      { hrefEn: "/exercises/barbell-deadlift", hrefAr: "/ar/exercises/barbell-deadlift", labelEn: "Barbell deadlift — the other hinge", labelAr: "الديدلفت — المفصلة الأخرى" },
-      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Training frequency — how often per muscle", labelAr: "تكرار تدريب كل مجموعة عضلية" },
+      { hrefEn: "/exercises/one-arm-dumbbell-row", hrefAr: "/ar/exercises/one-arm-dumbbell-row", labelEn: "One-arm dumbbell row: the supported version", labelAr: "تجديف الدمبل بذراع واحدة: النسخة المسنودة" },
+      { hrefEn: "/exercises/barbell-deadlift", hrefAr: "/ar/exercises/barbell-deadlift", labelEn: "Barbell deadlift: the other hinge", labelAr: "الديدلفت: المفصلة الأخرى" },
+      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Training frequency: how often per muscle", labelAr: "تكرار تدريب كل مجموعة عضلية" },
     ],
   },
 
@@ -143,9 +143,9 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
           { error: "تقويس ظهر السند في هيئة أرجوحة.", fix: "تبقى ذراع السند طويلة والظهر مسطحًا موازيًا كما يضبطه الإعداد — فالعمود المتدلي من جهة البنش يحول بانيًا للظهر إلى حانٍ للعمود." },
         ],
         alternatives: "التجديف بالبار — صفحته تجاورها — يحمل الجهتين معًا ويفرض ضريبة على المفصلة، وتجديف الصدر المسنود يزيل وظيفة شد الجذع كليًا لتركيز علوي خالص. وتجديف الكابل جالسًا يعطي الفكرة الأحادية نفسها عبر مقبض وشد دائم. ومنزليًا، تجديف بمطاط مرتكز على باب أو تجديف حقيبة ظهر من حافة سرير يبقيان النمط حيًا بلا معدات — وهبة العائلة الحقيقية هي قلة مطالبها.",
-        progression: "يبدأ السلم أخف مما توحي به التناظرية: ابدأ بجرس تستطيع الجهة الأضعف تجديفها عشر تكرارات صارمة، ودع تلك الجهة تحدد الشروط للاثنتين. اصعد بقفزات كيلوجرامين حين تظل التكرارية الأخيرة تبلغ الصدر بلا لفّ جذع. وتتبع التدرجات الفنية نفس قانون كل تجديف — عصرة ثانيتين في القمة، ونزول ثلاث ثوان، وتوقف والجرس على بوصة من الأرض عند التمدد — وزيادة تملكها هذه الحركة وحدها: نسخة التوقف الميت، الجرس يرتاح على الأرض بين التكرارات، تقتل كل أونصة ارتداد.",
+        progression: "يبدأ السلم أخف مما توحي به التناظرية: ابدأ بجرس تستطيع الجهة الأضعف تجديفها عشر تكرارات صارمة، ودع تلك الجهة تحدد الشروط للاثنتين. اصعد بقفزات كيلوجرامين حين يظل آخر تكرار يبلغ الصدر بلا لفّ جذع. وتتبع التدرجات الفنية نفس قانون كل تجديف — عصرة ثانيتين في القمة، ونزول ثلاث ثوان، وتوقف والجرس على بوصة من الأرض عند التمدد — وزيادة تملكها هذه الحركة وحدها: نسخة التوقف الميت، الجرس يرتاح على الأرض بين التكرارات، تقتل كل أونصة ارتداد.",
         programming: "احجزه كتجديف جلسة ظهر المبتدئ الرئيسي أو التجديف الثاني للمتقدم: 3-4 مجموعات من 8-12 تكرارًا لكل جهة براحة 60-90 ثانية، مرة أو مرتين أسبوعيًا. التجديف الأحادي يناسب كل برنامج لأن البنش يتولى الشد: أيام ثقيلة وأيام تعب وأيام ظهر حساس — تجديف الدمبل مفتوح دائمًا. اقرنه بسحب عمودي فيكون عمل ظهر اليوم مكملًا بنيويًا؛ وبرنامج الدمبل المنزلي لدينا يحجز هذا الاقتران بالضبط في أيام السحب.",
-        safety: "كتف جهة السند تحمل أكثر مما يلاحظ المتدربون — أبقِ ذراع السند طويلة غير مقفلة، وأزح اليد للداخل إن تألمت. والكتف العاملة آمنة بالهندسة ما بقي الجذع مربعًا؛ فالدوران تحت الحمل هو الآلية التي تفسدها. ومسار عودة الجرس يمر بحافة البنش: أبقِ الأرض خالية، لأن سقوط الجرس في النزول هو الحادث الشائع الوحيد لهذا التمرين، وهو قابل للمنع كليًا بالنزول المتحكم.",
+        safety: "كتف جهة السند يحمل أكثر مما يلاحظ المتدربون — أبقِ ذراع السند طويلة غير مقفلة، وأزح اليد للداخل إن تألمت. والكتف العاملة آمنة بالهندسة ما بقي الجذع مربعًا؛ فالدوران تحت الحمل هو الآلية التي تفسدها. ومسار عودة الجرس يمر بحافة البنش: أبقِ الأرض خالية، لأن سقوط الجرس في النزول هو الحادث الشائع الوحيد لهذا التمرين، وهو قابل للمنع كليًا بالنزول المتحكم.",
       },
     },
     faq: {
@@ -155,15 +155,15 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
         { q: "Why do I feel this in my triceps of all places?", a: "Grip death-grip — squeezing the handle for dear life recruits the forearm and its neighbors before the back ever pulls. Hook the hand, focus the squeeze on the shoulder blade at the top, and the triceps goes back to being a bystander within a session or two." },
       ],
       ar: [
-        { q: "هل تبقى الركبة على البنش؟", a: "الوقفة ثلاثية النقاط التي تعلمها هذه الصفحة — اليد والركبة من نفس الجهة على البنش — هي الكلاسيكية الأثبت. ونسخة النقطتين — القدمان على الأرض واليد وحدها على البنش — ترفع مطلب مقاومة الدوران وتناسب المتدربين المتمرنين؛ وكلاهما صحيح، والاختيار قرص صعوبة لا حكم على الوضعية." },
-        { q: "كم وزن الدمبل المناسب؟", a: "الجهة الأضعف تقرر: اختر الجرس التي تجديفه عشر تكرارات نظيفة بجذع مربع، ودرب الجهتين بهذا الوزن — فالفجوة تلتئم أسرع تحت هذه القاعدة. والجرس تحبه القوية وتتأرجح بها الضعيفة ليست أداة تدريب؛ إنها نتيجة تشخيص كنت تعرفها أصلًا." },
+        { q: "هل تبقى الركبة على البنش؟", a: "الوقفة ثلاثية النقاط التي تعلمها هذه الصفحة — اليد والركبة من نفس الجهة على البنش — هي الكلاسيكية الأثبت. ونسخة النقطتين — القدمان على الأرض واليد وحدها على البنش — ترفع مطلب مقاومة الدوران وتناسب المتدربين المتمرنين؛ وكلاهما صحيح، والاختيار مفتاح صعوبة لا حكم على الوضعية." },
+        { q: "كم وزن الدمبل المناسب؟", a: "الجهة الأضعف تقرر: اختر الجرس الذي تجديفه عشر تكرارات نظيفة بجذع مربع، ودرب الجهتين بهذا الوزن — فالفجوة تلتئم أسرع تحت هذه القاعدة. والجرس الذي تحبه الجهة القوية وتتأرجح به الجهة الضعيفة ليس أداة تدريب؛ إنه نتيجة تشخيص كنت تعرفها أصلًا." },
         { q: "لماذا أشعر بهذه الحركة في ترايسبسي من كل الأماكن؟", a: "قبضة الموت — فالشد على المقبض بكل قوة الحياة يجند الساعد وجيرانه قبل أن يسحب الظهر أصلًا. علّق اليد، وركّز العصرة على لوح الكتف في القمة، فتعود العضلة ثلاثية الرؤوس متفرجة خلال جلسة أو اثنتين." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/bent-over-barbell-row", hrefAr: "/ar/exercises/bent-over-barbell-row", labelEn: "Bent-over barbell row — the barbell version", labelAr: "التجديف بالبار — النسخة بالبار" },
+      { hrefEn: "/exercises/bent-over-barbell-row", hrefAr: "/ar/exercises/bent-over-barbell-row", labelEn: "Bent-over barbell row: the barbell version", labelAr: "التجديف بالبار: النسخة بالبار" },
       { hrefEn: "/blog/12-week-dumbbell-band-muscle-plan", hrefAr: "/ar/blog/home-muscle-building-guide-simple-weights", labelEn: "12-week dumbbell & band muscle plan", labelAr: "بناء العضلات في المنزل بأوزان بسيطة" },
-      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track each side separately — free tracker", labelAr: "سجل كل جهة على حدة — المتتبع المجاني" },
+      { hrefEn: "/workout-tracker", hrefAr: "/ar/workout-tracker", labelEn: "Track each side separately in the free tracker", labelAr: "سجل كل جهة على حدة في المتتبع المجاني" },
     ],
   },
 
@@ -184,7 +184,7 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
         alternatives: "The Romanian deadlift — its page sits in this same library — holds the top position and loads the hamstrings through a longer arc; the trap bar trades the straight bar's technique tax for a friendlier center of gravity. Rack pulls shorten the range for overload blocks; sumo widens the stance for lifters whose hips prefer it. At home, the pattern lives in the hip thrust family and heavy backpack lifts — the hinge is portable even when the barbell is not.",
         progression: "Earn the pattern with the empty bar before the plates: five sets of five at a load where the back stays visibly flat, filmed from the side — the camera is the deadlift's most honest coach. Load climbs in 5-10 kilo jumps while the positions hold, and the intermediate lifter's ladder is the classic three-step: five sets of five for volume, three reps for load, singles at 85 percent and up for peaking. Between blocks, the Romanian deadlift keeps the hinge honest while the full lift rests.",
         programming: "Program it as the main lift of a lower or full-body day: 3-5 work sets of 3-6 reps with 3-5 minutes of rest, once a week for most lifters — the deadlift's systemic cost is the highest in the gym, and twice-weekly pulling is a specialist's schedule. It pairs with squats across the week rather than inside one session; our 5×5 program alternates them on opposite days. After the top set, back-off sets at 80-90 percent build volume without another maximal exposure.",
-        safety: "The lower back is the whole safety conversation, and its protection is positional, not optional: a flat back under a modest load out-trains a rounded back under any load. Belts help trained lifters brace at heavy percentages; they do not fix a broken setup. And the deadlift punishes fatigue accumulations quietly — the rep that feels fine and rounds anyway is the one that ends quarters, so end sessions while the position is still sharp, not when the arms are empty.",
+        safety: "The lower back is the whole safety conversation, and its protection is positional, not optional: a flat back under a modest load out-trains a rounded back under any load. Belts help trained lifters brace at heavy percentages; they do not fix a broken setup. And the deadlift punishes fatigue accumulations — the rep that feels fine and rounds anyway is the one that ends quarters, so end sessions while the position is still sharp, not when the arms are empty.",
       },
       ar: {
         muscles: "السلسلة الخلفية تتولى الرفع وتقرأ فاتورة المكتبة كجولة تشريح: أسفل الظهر أساسيًا، والألويات وأوتار الفخذ تمدّان الوركين، والفخذ الأمامي يقود البار عن الأرض، واللات تحزمه إلى الجسم، والترابيس والساعدان يحملان كل ما يتدلى. وسحر الرفعة الحقيقي مكاني: فكل عضلة من تلك تعمل عند أقوى طول لها في وقت واحد، ولهذا يحرك الديدلفت وزنًا أكثر من أي تمرين آخر ولهذا تقنيته دراسة دوام كامل. والقبضة باب الحركة — وملاحظة التعليمات عن القبضة المتبادلة والأحزمة هي سياسة الباب.",
@@ -197,7 +197,7 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
         alternatives: "الديدلفت الروماني — صفحته في هذه المكتبة نفسها — يحفظ الوضع العلوي ويحمل أوتار الفخذ عبر قوس أطول، وبار المصيدة يقايض ضريبة تقنية البار المستقيم بمركز ثقل ألطف. والرفعات من الرف تقصّر المدى لكتل التحميل، والسومو يوسع الوقفة لمن تناسب وركيه. ومنزليًا يعيش النمط في عائلة دفع الورك ورفعات الحقيبة الثقيلة — فالمفصلة قابلة للنقل حتى حين لا يكون البار كذلك.",
         progression: "اكسب النمط ببار فارغ قبل الأقراص: خمس مجموعات من خمس بحمل يبقى فيه الظهر مستويًا مرئيًا، مصورًا من الجانب — فالكاميرا أصدق مدرب للديدلفت. يصعد الحمل بقفزات 5-10 كيلوجرامات مع ثبات المواضع، وسلم المتوسط هو الثلاثية الكلاسيكية: خمس×خمس للحجم، وثلاثيات للحمل، وفرديات عند 85 بالمئة فأعلى للذروة. وبين الكتل يحفظ الروماني أمانة المفصلة بينما ترتاح الرفعة الكاملة.",
         programming: "برمجه كرفعة اليوم الرئيسية لجلسة سفلية أو جسم كامل: 3-5 مجموعات عمل من 3-6 تكرارات براحة 3-5 دقائق، مرة أسبوعيًا لأغلب المتدربين — فكلفة الديدلفت الجهازية أعلى ما في الصالة، والسحب مرتين أسبوعيًا جدول اختصاصي. يقترن بالسكوات عبر الأسبوع لا داخل جلسة واحدة؛ وبرنامج 5×5 لدينا يناوبهما في أيام متقابلة. وبعد المجموعة القصوى تبني مجموعات التراجع عند 80-90 بالمئة حجمًا بلا تعرض أقصى آخر.",
-        safety: "أسفل الظهر هو محادثة السلامة كلها، وحمايته موضعية لا اختيارية: فالظهر المستوي تحت حمل متواضع يتدرب أفضل من الظهر المقوس تحت أي حمل. والأحزمة تساعد المتدربين المتمرنين على الشد عند النسب الثقيلة، ولا تصلح إعدادًا مكسورًا. والديدلفت يعاقب تراكمات التعب بصمت — فالتكرار الذي يبدو سليمًا ويتقوس رغم ذلك هو الذي يُنهي الأرباع، فاختم الجلسات والوضعية ما تزال حادة لا حين تفرغ الذراعان.",
+        safety: "أسفل الظهر هو محادثة السلامة كلها، وحمايته موضعية لا اختيارية: فالظهر المستوي تحت حمل متواضع يتدرب أفضل من الظهر المقوس تحت أي حمل. والأحزمة تساعد المتدربين المتمرنين على الشد عند النسب الثقيلة، ولا تصلح إعدادًا مكسورًا. والديدلفت يعاقب تراكمات التعب — فالتكرار الذي يبدو سليمًا ويتقوس رغم ذلك هو الذي يُنهي الأرباع، فاختم الجلسات والوضعية ما تزال حادة لا حين تفرغ الذراعان.",
       },
     },
     faq: {
@@ -209,20 +209,20 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
       ar: [
         { q: "قبضة مختلطة أم أحزمة أم علوية مزدوجة؟", a: "العلوية المزدوجة افتراضيًا — فهي تدرب القبضة التي تعتمد عليها الرفعة كما تجهز تعليمات هذه الصفحة. والقبضة المختلطة (يد معكوسة) حين يبدأ البار بالدوران خارج اليدين تحت الأحمال الثقيلة، والأحزمة حين يكون الهدف السلسلة الخلفية والقبضة أضعف الحاضرين في الاجتماع. كل خيار أداة، والسجل يجب أن يذكر أيّها يخص الرقم." },
         { q: "هل يبني الديدلفت الظهر كله؟", a: "يحمّله: قائمة المكتبة المساعدة تمتد من اللات والترابيس إلى منتصف الظهر — ثباتيًا وتحت حمل مطلق أكبر مما يقدمه أي تجديف. وعمل التجديف المباشر يبني شكل سحب الظهر عبر الحركة، والديدلفت يبني قدرته على حمل الأشياء الثقيلة واقفًا. والبرامج التي تريد الاثنين تحجز الاثنين." },
-        { q: "هل يلامس البار ساقيّ؟", a: "يبدأ ملاصقًا لهما ويبقى قريبًا طوال الطريق — فتسلق البار الخط العمودي للساقين هو الهندسة التي تحفظ الحمل تحت الكتفين والظهر مستويًا. والبنطلونات الطويلة أو الجوارب العالية زي لاعب الديدلفت لهذا السبب بالضبط؛ فالبار المنحرف أمام منتصف القدم تسريب لزاوية الظهر، والساقان أول مكان تشعر فيه بذلك." },
+        { q: "هل يلامس البار ساقيّ؟", a: "يبدأ ملاصقًا لهما ويبقى قريبًا طوال الطريق — فتسلق البار الخط العمودي للساقين هو الهندسة التي تحفظ الحمل تحت الكتفين والظهر مستويًا. والبنطلونات الطويلة أو الجوارب العالية كلاعب الديدلفت لهذا السبب بالضبط؛ فالبار المنحرف أمام منتصف القدم تسريب لزاوية الظهر، والساقان أول مكان تشعر فيه بذلك." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/romanian-deadlift", hrefAr: "/ar/exercises/romanian-deadlift", labelEn: "Romanian deadlift — the hinge companion", labelAr: "الديدلفت الروماني — رفيق المفصلة" },
-      { hrefEn: "/programs/gym-strength-5x5", hrefAr: "/ar/programs/gym-strength-5x5", labelEn: "5×5 strength program — deadlift day included", labelAr: "برنامج القوة 5×5 — يشمل يوم الديدلفت" },
-      { hrefEn: "/blog/deload-week-rest-training-guide", hrefAr: "/ar/blog/optimal-rest-periods-resistance-training", labelEn: "Deload and rest — the recovery side of pulling", labelAr: "فترات الراحة للرفعات الثقيلة" },
+      { hrefEn: "/exercises/romanian-deadlift", hrefAr: "/ar/exercises/romanian-deadlift", labelEn: "Romanian deadlift: the hinge companion", labelAr: "الديدلفت الروماني: رفيق المفصلة" },
+      { hrefEn: "/programs/gym-strength-5x5", hrefAr: "/ar/programs/gym-strength-5x5", labelEn: "5×5 strength program: deadlift day included", labelAr: "برنامج القوة 5×5: يشمل يوم الديدلفت" },
+      { hrefEn: "/blog/deload-week-rest-training-guide", hrefAr: "/ar/blog/optimal-rest-periods-resistance-training", labelEn: "Deload and rest: the recovery side of pulling", labelAr: "فترات الراحة للرفعات الثقيلة" },
     ],
   },
 
   "seated-cable-rows": {
     intro: {
       en: "The seated cable row is the back's thickness station: a V-handle on a low pulley, feet planted, torso at ninety degrees to the legs, and the instructions' full-length law — arms extended, a stretch felt in the lats, then the handles pulled to the abdominals with a hard squeeze. Where the pulldown builds the wings' width from above, the cable row builds the back's density from the front of you, and the stack keeps the tension honest through every millimeter of the pull. It is the row most programs actually run: joint-friendly, endlessly loadable, and honest about the squeeze most freestyle rows fake.",
-      ar: "تجديف الكابل جالسًا هو محطة سماكة الظهر: مقبض مزدوج على بكرة سفلية وقدمان مغروستان وجذع بتسعين درجة من الساقين، وقانون الطول الكامل في التعليمات — ذراعان ممدودتان وتمدد يُحسّ في اللات ثم سحب المقابض إلى البطن بعصرة شديدة. فحيث يبني السحب الأمامي عرض الأجنحة من الأعلى، يبني تجديف الكابل كثافة الظهر من أمامه، وتحفظ الرصة الشد أمينًا عبر كل ملليمتر من السحب. وهو التجديف الذي تؤديه البرامج فعلًا: لطيفًا على المفاصل وقابلًا للتحميل بلا نهاية وصادقًا بشأن العصرة التي تزيّفها أغلب التجديفات الحرة.",
+      ar: "تجديف الكابل جالسًا هو محطة سماكة الظهر: مقبض مزدوج على بكرة سفلية وقدمان مغروستان وجذع بتسعين درجة من الساقين، وقانون الطول الكامل في التعليمات — ذراعان ممدودتان وتمدد يُحسّ في اللات ثم سحب المقابض إلى البطن بعصرة شديدة. فحيث يبني السحب الأمامي عرض الأجنحة من الأعلى، يبني تجديف الكابل كثافة الظهر من أمامه، وتحفظ الرصة الشد أمينًا عبر كل ملليمتر من السحب. وهو التجديف الذي تؤديه البرامج فعلًا: لطيف على المفاصل وقابل للتحميل بلا نهاية وصادق بشأن العصرة التي تزيّفها أغلب التجديفات الحرة.",
     },
     sections: {
       en: {
@@ -247,7 +247,7 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
           { error: "ترك المقبض يقتلع الجسم أمامًا بين التكرارات.", fix: "اضبط العودة والجذع مشدود — فشدّ الرصة في طريق الخروج نصف التجديف الآخر لا مجانية نحو مدى أقصر." },
         ],
         alternatives: "التجديف بالبار يحمل أثقل ويفرض ضريبة على المفصلة، وتجديف الدمبل بذراع واحدة يشخّص الجهتين، وماكينة التجديف المسنودة تزيل الجذع كليًا. والمقبض الضيق الذي تعلمه هذه الصفحة يركز منتصف الظهر، بينما ينقل بار واسع على البكرة نفسها العمل خارجًا إلى اللات — فالمحطة خزانة ملابس. ومنزليًا، تجديف المطاط المرتكز منخفضًا حول عماد يعيد إنتاج النمط، وبرامجنا المنزلية تشغّله كنائب عن التجديف الجالس بالضبط.",
-        progression: "الوتد هو السلم الأمين: ابدأ بحمل يسمح بثلاث مجموعات من عشر وقانون الصارية سالم، واصعد حين تظل التكرارية الأخيرة تبلغ البطن بلا تأرجح جذع. والتدرج الأهم هو المدى: تمدد كامل في المقدمة وعصرة ثانيتين في المؤخرة، والانضباط برفض القرص التالي حين يقصر أي الطرفين. ويضيف المتقدمون الإيقاع — ثلاث ثوان خروجًا عبر التمدد — فتحول وتدًا متواضعًا إلى عمل ظهر جاد.",
+        progression: "الوتد هو السلم الأمين: ابدأ بحمل يسمح بثلاث مجموعات من عشر وقانون الصارية سالم، واصعد حين يظل آخر تكرار يبلغ البطن بلا تأرجح جذع. والتدرج الأهم هو المدى: تمدد كامل في المقدمة وعصرة ثانيتين في المؤخرة، والانضباط برفض القرص التالي حين يقصر أي الطرفين. ويضيف المتقدمون الإيقاع — ثلاث ثوان خروجًا عبر التمدد — فتحول وتدًا متواضعًا إلى عمل ظهر جاد.",
         programming: "احجزه كسحبة أفقية ليوم ظهر بعد السحب العمودي: 3-4 مجموعات من 10-12 تكرارًا براحة تسعين ثانية، مرة أو مرتين أسبوعيًا. يناسب كل خانة في الخريطة الأسبوعية — يوم ثقيل ويوم حجم ويوم تعب — لأن الجلوس لا ينفق شيئًا على التوازن والرصة تنفق كل شيء على الظهر. وفي دفع-سحب-أرجل يرسو في نصف السماكة ليوم السحب؛ وفي علوي-سفلي يركب الأيام العلوية، وقوالب برامجنا تضعه هناك بدقة.",
         safety: "تجديف الكابل من ألطف أفراد عائلة الظهر — مسار الحمل ثابت والوزن وتد والمقعد يزيل المفصلة كليًا. والتحذيران الأمينان يسكنان طرفي التكرار: اضبط التمدد كي لا تقتلع الرصة الكتفين أمامًا بسرعة، وحافظ على التقوس الخفيف لأسفل الظهر بدل التقوس لملاقاة المقبض — فقانون التسعين درجة بصدر مبروز في التعليمات موجود لهذا بالضبط. وإنزعاج الركبة يعني أن المقعد قريب جدًا؛ انزلق للخلف حتى تصبح الساقان راكبتين هادئتين.",
       },
@@ -260,14 +260,14 @@ export const BATCH_5: Record<string, ExerciseEnrichment> = {
       ],
       ar: [
         { q: "هل أميل للخلف أثناء السحب؟", a: "ميل خفيف مع السحبة طبيعي وسليم — فإطار التسعين درجة في التعليمات يسمح للجذع بالسفر درجات قليلة مع التكرار. أما الاستلقاء الكبير الذي يقلب الرصة فهو السرقة التي تحذر منها نصائح هذه الصفحة: فالظهر يُبنى حين يسحب المقبض لا حين يجدف الجذع الرصة." },
-        { q: "لماذا لا أشعر بتجديف الكابل في ظهري؟", a: "السبب دائمًا تقريبًا الذراعان: امسك كخطاطيف وقِد بالمرفقين واعصر اللوحين معًا ثانية كاملة عند البطن. والمتهم الثاني مدى مقصوص — فلا تمدد في المقدمة يعني لا لات محملة في البداية. جلستان بوتد أخف مع هاتين الإشارتين تنقلان الاحتراق عادة." },
-        { q: "المقبض الضيق أم البار الواسع على المحطة نفسها؟", a: "الضيق كما تعلم هذه الصفحة لسماكة منتصف الظهر — مرفقان للأسفل ولوحان يعصران. والبار الواسع بقبضة علوية يحول المحطة إلى تمرين لات أفقي بمرفقين متفتحين قليلًا. صفّان مختلفان على ماكينة واحدة؛ وأغلب البرامج تدور عليهما عبر الكتلة بدل الدفاع عن أحدهما." },
+        { q: "لماذا لا أشعر بتجديف الكابل في ظهري؟", a: "السبب دائمًا تقريبًا الذراعان: امسك كخطاطيف وقُد بالمرفقين واعصر اللوحين معًا ثانية كاملة عند البطن. والمتهم الثاني مدى مقصوص — فلا تمدد في المقدمة يعني لا لات محملة في البداية. جلستان بوتد أخف مع هاتين الإشارتين تنقلان الاحتراق عادة." },
+        { q: "المقبض الضيق أم البار الواسع على المحطة نفسها؟", a: "الضيق كما تعلم هذه الصفحة لسماكة منتصف الظهر — مرفقان للأسفل ولوحان يعصران. والبار الواسع بقبضة علوية يحول المحطة إلى تمرين لات أفقي بمرفقين متفتحين قليلًا. تجديفان مختلفان على ماكينة واحدة؛ وأغلب البرامج تدور عليهما عبر الكتلة بدل الدفاع عن أحدهما." },
       ],
     },
     links: [
-      { hrefEn: "/exercises/wide-grip-lat-pulldown", hrefAr: "/ar/exercises/wide-grip-lat-pulldown", labelEn: "Wide-grip lat pulldown — the width half", labelAr: "السحب الأمامي الواسع — نصف العرض" },
-      { hrefEn: "/exercises/one-arm-dumbbell-row", hrefAr: "/ar/exercises/one-arm-dumbbell-row", labelEn: "One-arm dumbbell row — the diagnostic", labelAr: "تجديف الدمبل بذراع واحدة — التشخيص" },
-      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Training frequency — how often per muscle", labelAr: "تكرار تدريب كل مجموعة عضلية" },
+      { hrefEn: "/exercises/wide-grip-lat-pulldown", hrefAr: "/ar/exercises/wide-grip-lat-pulldown", labelEn: "Wide-grip lat pulldown: the width half", labelAr: "السحب الأمامي الواسع: نصف العرض" },
+      { hrefEn: "/exercises/one-arm-dumbbell-row", hrefAr: "/ar/exercises/one-arm-dumbbell-row", labelEn: "One-arm dumbbell row: the diagnostic", labelAr: "تجديف الدمبل بذراع واحدة: التشخيص" },
+      { hrefEn: "/blog/train-muscle-group-frequency-fixes", hrefAr: "/ar/blog/muscle-group-frequency-optimal", labelEn: "Training frequency: how often per muscle", labelAr: "تكرار تدريب كل مجموعة عضلية" },
     ],
   },
 };

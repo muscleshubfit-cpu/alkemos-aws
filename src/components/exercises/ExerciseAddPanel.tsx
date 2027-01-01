@@ -150,11 +150,11 @@ export function ExerciseAddPanel({
             <p className="text-sm font-semibold">
               {isAr
                 ? inLibrary
-                  ? "أضِف إلى خطة التمرين — دون مغادرة المكتبة"
-                  : "أضِف إلى خطة التمرين — دون مغادرة الصفحة"
+                  ? "أضِف إلى خطة التمرين دون مغادرة المكتبة"
+                  : "أضِف إلى خطة التمرين دون مغادرة الصفحة"
                 : inLibrary
-                  ? "Add to your workout plan — without leaving the library"
-                  : "Add to your workout plan — without leaving the page"}
+                  ? "Add to your workout plan without leaving the library"
+                  : "Add to your workout plan without leaving the page"}
             </p>
             <button
               type="button"
@@ -239,11 +239,11 @@ export function ExerciseAddPanel({
             <span className="text-[11px] text-[var(--muted-foreground)]">
               {isAr
                 ? inLibrary
-                  ? "ستبقى في المكتبة — أضِف تمارين أخرى ثم راجعها من الشريط أعلى القائمة."
-                  : "ستبقى في الصفحة — أضِف ما تشاء ثم راجعه من الروابط أعلاه."
+                  ? "ستبقى في المكتبة. أضِف تمارين أخرى ثم راجعها من الشريط أعلى القائمة."
+                  : "ستبقى في الصفحة. أضِف ما تشاء ثم راجعه من الروابط أعلاه."
                 : inLibrary
-                  ? "You'll stay right here — add more exercises, then review them from the strip above the list."
-                  : "You'll stay on this page — add what you want, then review it from the links above."}
+                  ? "You'll stay right here. Add more exercises, then review them from the strip above the list."
+                  : "You'll stay on this page. Add what you want, then review it from the links above."}
             </span>
           </div>
         </div>

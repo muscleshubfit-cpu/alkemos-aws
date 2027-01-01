@@ -190,8 +190,8 @@ export default function ExerciseDetailClient({
                   aria-expanded={adding}
                   title={
                     isAr
-                      ? "أضِف هذا التمرين إلى خطة التمرين هنا — دون مغادرة الصفحة"
-                      : "Add this exercise to your workout plan right here — without leaving the page"
+                      ? "أضِف هذا التمرين إلى خطة التمرين هنا دون مغادرة الصفحة"
+                      : "Add this exercise to your workout plan right here without leaving the page"
                   }
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
                 >
@@ -386,7 +386,7 @@ export default function ExerciseDetailClient({
         {enrichment && (
           <section className="mt-10">
             <h2 className="text-xl font-semibold tracking-tight">
-              {isAr ? `أسئلة شائعة عن ${exercise.nameAr}` : `${exercise.nameEn} — frequently asked questions`}
+              {isAr ? `أسئلة شائعة عن ${exercise.nameAr}` : `Frequently asked questions about ${exercise.nameEn}`}
             </h2>
             <div className="mt-4 divide-y divide-[#d2d2d7]">
               {(isAr ? enrichment.faq.ar : enrichment.faq.en).map((item) => (

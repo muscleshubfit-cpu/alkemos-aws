@@ -148,8 +148,8 @@ export function ExerciseCard({
             aria-expanded={adding}
             title={
               isAr
-                ? "أضِف هذا التمرين إلى خطة التمرين هنا — دون مغادرة المكتبة"
-                : "Add this exercise to your workout plan right here — without leaving the library"
+                ? "أضِف هذا التمرين إلى خطة التمرين هنا دون مغادرة المكتبة"
+                : "Add this exercise to your workout plan right here without leaving the library"
             }
             className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
           >
