@@ -18,7 +18,7 @@ Work Log:
 
 Stage Summary:
 - البنود 1–5 مغلقة بالدليل؛ البند 6 (محطة التحقق في سير الرقع) في الكوميت اللاحق للمهمة نفسها
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة ca852a8 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = ca852a8 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2027-01-02 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
 ---
 Task ID: FOODS-EDITORIAL-2027-01-01
