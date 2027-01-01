@@ -324,7 +324,7 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
         pitch:
           "Two markets work for you from one link: a 20% commission on your audience's eligible subscriptions " +
           `(${commEn(commissionOf(planMonthly("premium")))} from a Premium membership · ` +
-          `${commEn(commissionOf(planMonthly("coaching")))} from Personal Coaching), ` +
+          `${commEn(commissionOf(planMonthly("coaching")))} from Coaching), ` +
           "plus 20% of every client-activation fee paid by any coach who signs up through your link " +
           `(${commEn(commissionOf(COACH_PKG_MONTH.priceUsd))} on the 1-month package ` +
           `(${priceEn(COACH_PKG_MONTH.priceUsd)}) and ` +
@@ -351,7 +351,7 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
           "Your audience follows you to do what you do. The ready-made promo templates (a long post · a WhatsApp message · a short story caption) and the banners ship in Arabic and English — all carrying your link with a clear disclosure inside the text itself.",
         share:
           "Start with your genuine experience of the free tools, then state clearly what a subscription adds — the disclosure is part of the template, not an add-on.",
-        link: { kind: "coaching", label: "Personal Coaching: the highest commission of the plans" },
+        link: { kind: "coaching", label: "Coaching: the highest commission of the plans" },
       },
       {
         id: "communities",
