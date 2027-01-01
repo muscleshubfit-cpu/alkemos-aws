@@ -206,8 +206,8 @@ export function AffiliateStoreAutomationView() {
         title={isAr ? "أتمتة المتجر والربط الداخلي" : "Store Automation & Internal Linking"}
         sub={
           isAr
-            ? "منظومة جلب المنتجات من واجهة Amazon Creators الرسمية + الربط الذكي بالمحتوى الإنجليزي + التتبع والتحليلات — كل التحكم من هنا."
-            : "The official Amazon Creators API fetch pipeline + smart EN-content linking + tracking & analytics — fully controlled from here."
+            ? "منظومة جلب المنتجات من واجهة Amazon Creators الرسمية + الربط الذكي بالمحتوى الإنجليزي + التتبع والتحليلات، وكل التحكم من هنا."
+            : "The official Amazon Creators API fetch pipeline + smart EN-content linking + tracking & analytics, all controlled from here."
         }
         actions={
           <Button variant="outline" asChild>

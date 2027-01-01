@@ -36,8 +36,8 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
       ar: "اختر تقسيمًا أسبوعيًا يستوعبه جدولك (من ثلاثة إلى ستة أيام)، ودرّب كل عضلة رئيسية جلستين أسبوعيًا بنحو 10-20 مجموعة شاقة، وأضف كل تمرين عند 3×8-12 بوزن معتدل تتحكم فيه تمامًا. ابنِ الخطة يومًا بعد يوم في المخطط أدناه، وفي معظم الأسابيع التي تعيد فيها الخطة أضف تكرارًا واحدًا أو زد الوزن زيادة صغيرة.",
     },
     sources: {
-      en: "Sources: Alkemos 868-exercise library · ACSM guidance of 2-3 weekly sessions per muscle · 10-20 weekly sets per muscle (training-science consensus).",
-      ar: "المصادر: مكتبة التمارين (868 تمرينًا) في هذا الموقع · توصيات الكلية الأمريكية لطب الرياضة بتدريب كل عضلة جلستين إلى ثلاث في الأسبوع · 10-20 مجموعة أسبوعية لكل عضلة (إجماع علم التدريب).",
+      en: "Sources: Alkemos 868-exercise library · ACSM guidance of 2-3 weekly sessions per muscle · 10-20 weekly sets per muscle (training-science consensus) · Bickel, Cross and Bamman 2011 on keeping muscle with a reduced training volume.",
+      ar: "المصادر: مكتبة تمارين Alkemos (868 تمرينًا) · توصيات الكلية الأمريكية لطب الرياضة بتدريب كل عضلة جلستين إلى ثلاث في الأسبوع · 10-20 مجموعة أسبوعية لكل عضلة (إجماع علم التدريب) · بيكل وكروس وبامان 2011 عن الحفاظ على العضل بحجم تدريب مخفّض.",
     },
   },
   sections: [
@@ -207,7 +207,7 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
           kind: "p",
           text: {
             en: "Progress does not follow a straight line, and the plan should reflect that. Adding a repetition every week for months on end is a fantasy of the calendar. Real progress comes in steps: a run of weekly gains, then a flat stretch, then a jump once the flat stretch has been given its due rather than forced. When a lift stalls at the same numbers for two or three weeks of genuine effort, repeat the week with slightly lighter loads (a deload; see the recovery section), or keep the load and rebuild the volume across the band. Forcing the load up through a stall is the fastest documented route to the two outcomes lifters fear most, injury and burnout.",
-            ar: "التقدم لا يسير في خط مستقيم، والخطة الجيدة تعترف بذلك. فإضافة تكرار كل أسبوع على مدى شهور متوالية حلم بعيد المنال؛ أما التقدم الحقيقي فيأتي على شكل درجات: فترة من المكاسب الأسبوعية، ثم فترة ثبات، ثم قفزة بعد أن تُترك فترة الثبات وقتها دون فرض. وإذا توقف تمرين عند الأرقام نفسها أسبوعين أو ثلاثة رغم الجهد الحقيقي، فأعد الأسبوع نفسه بأوزان أخف قليلًا (وهو أسبوع تفريغ الحمل، انظر قسم الاستشفاء)، أو أبقِ الوزن وأعد بناء الحجم التدريبي عبر النطاق. ورفع الوزن بالقوة خلال فترة التوقف هو أسرع طريق موثق إلى ما يخشاه المتدربون أكثر من غيره: الإصابة والاحتراق.",
+            ar: "التقدم لا يسير في خط مستقيم، والخطة الجيدة تعترف بذلك. فإضافة تكرار كل أسبوع على مدى شهور متوالية حلم بعيد المنال؛ أما التقدم الحقيقي فيأتي على شكل درجات: فترة من المكاسب الأسبوعية، ثم فترة ثبات، ثم قفزة بعد أن تُترك فترة الثبات وقتها دون فرض. وإذا توقف تمرين عند الأرقام نفسها أسبوعين أو ثلاثة رغم الجهد الحقيقي، فأعد الأسبوع نفسه بأوزان أخف قليلًا (وهو أسبوع تفريغ الحمل، انظر قسم الاستشفاء)، أو أبقِ الوزن وأعد بناء الحجم التدريبي عبر النطاق. ورفع الوزن بالقوة خلال فترة التوقف هو أسرع طريق موثق إلى ما يخشاه المتدربون أكثر من غيره: الإصابة والإرهاق المزمن.",
           },
         },
       ],
@@ -458,8 +458,8 @@ export const WORKOUT_PLANNER_CONTENT: ToolReference = {
         ar: "كم مجموعة لكل مجموعة عضلية في الأسبوع كافية؟",
       },
       a: {
-        en: "The practical range most training literature settles on is ten to twenty hard sets per muscle per week: near the bottom works for beginners and works for maintenance at the top of it; beyond twenty, recovery rather than stimulus usually becomes the bottleneck for most people. The planner's per-day set totals let you see where each muscle's week really sits.",
-        ar: "النطاق العملي الذي تستقر عنده أغلب أدبيات التدريب هو عشر إلى عشرين مجموعة شاقة لكل عضلة أسبوعيًا: قرب الحد الأدنى يكفي المبتدئين، وحدُّه الأعلى يكفي للصيانة؛ وما تجاوز العشرين مجموعة يصبح العائق عند أغلب الناس هو الاستشفاء لا التنبيه. وإجماليات المجموعات لكل يوم في المخطط تريك أين يقع أسبوع كل عضلة بالضبط.",
+        en: "The practical range most training literature settles on is ten to twenty hard sets per muscle per week. Beginners do well near the bottom of that range. Maintenance takes less volume than building: in one trial, young adults who had trained for sixteen weeks kept the muscle they had gained when they cut their weekly volume to a third, and even to a ninth, of what they had been doing. The older adults in the same trial did not keep their gains on those reduced doses and needed a higher weekly dose, so past middle age it is wiser not to cut volume as far. Beyond twenty sets, recovery rather than stimulus usually becomes the bottleneck for most people. The planner's per-day set totals let you see where each muscle's week really sits.",
+        ar: "النطاق العملي الذي تستقر عنده أغلب أدبيات التدريب هو عشر إلى عشرين مجموعة شاقة لكل عضلة أسبوعيًا. يكفي المبتدئون بقرب الحد الأدنى من هذا النطاق. أما الحفاظ على العضلات فيحتاج حجمًا أقل من بنائها: ففي إحدى التجارب، حافظ الشباب الذين تدرّبوا ستة عشر أسبوعًا على العضل الذي كسبوه حين خفّضوا حجمهم الأسبوعي إلى ثلث ما كانوا يفعلون، بل وإلى تُسعه. أما كبار السن في التجربة نفسها فلم يحتفظوا بمكاسبهم بتلك الجرعات المخفّضة واحتاجوا جرعة أسبوعية أعلى، فمن تجاوز منتصف العمر يُستحب ألا يخفّض حجمه بالقدر نفسه. وما تجاوز العشرين مجموعة يصبح العائق عند أغلب الناس هو الاستشفاء لا التنبيه. وإجماليات المجموعات لكل يوم في المخطط تريك أين يقع أسبوع كل عضلة بالضبط.",
       },
     },
     {

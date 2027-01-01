@@ -121,7 +121,7 @@ export default async function AffiliateStoreProductPage({
   // ItemList, matching the category template.
   const itemList = getItemListSchema({
     name: `${product.title} — related picks`,
-    description: `Editorially reviewed products related to ${product.title}.`,
+    description: `Products related to ${product.title}, checked by Alkemos' automated listing rules.`,
     items: related.map((p) => ({
       name: p.title,
       url: `https://alkemos.com/affiliate-store/${p.categorySlug}/${p.slug}`,
@@ -246,7 +246,7 @@ export default async function AffiliateStoreProductPage({
                 </div>
               )}
               <div>
-                <dt className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Reviewed</dt>
+                <dt className="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">Updated</dt>
                 <dd className="mt-0.5">{new Date(product.updatedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</dd>
               </div>
             </dl>

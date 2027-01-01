@@ -590,7 +590,7 @@ export function AffiliateStoreEditorView({ mode, productId }: { mode: "new" | "e
             />
           </label>
           <label className="grid gap-1 text-sm md:col-span-2 xl:col-span-1">
-            <span>{isAr ? "المحتوى التحريري (إنجليزي فريد — لا نسخ أمازون؛ الأرضية الإرشادية 300 كلمة)" : "Editorial content (unique EN — no Amazon copy; 300-word advisory floor)"}</span>
+            <span>{isAr ? "المحتوى التحريري (إنجليزي فريد — لا نسخ أمازون؛ الحد الأدنى الإرشادي 300 كلمة)" : "Editorial content (unique EN — no Amazon copy; 300-word advisory floor)"}</span>
             <textarea
               className="min-h-64 rounded-md border bg-background px-3 py-2"
               value={form.content}

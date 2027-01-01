@@ -205,7 +205,7 @@ export const WATER_TRACKER_CONTENT: ToolReference = {
               { en: ["Boiled potato", "77%"], ar: ["بطاطس مسلوقة", "77%"] },
               { en: ["Cooked rice", "69%"], ar: ["أرز مطبوخ", "69%"] },
               { en: ["Greek yogurt", "85%"], ar: ["زبادي يوناني", "85%"] },
-              { en: ["Whole milk", "88%"], ar: ["لبن كامل", "88%"] },
+              { en: ["Whole milk", "88%"], ar: ["حليب كامل الدسم", "88%"] },
             ],
           },
         },

@@ -32,8 +32,8 @@ export const MEAL_PLANNER_CONTENT: ToolReference = {
         {
           kind: "p",
           text: {
-            en: "The benefits show up in ways you can measure. Portions become accurate, because the planner works in grams while memory works in \"a bowl\". Protein gets spread across the day, and the planner makes a lopsided day obvious at a glance. Shopping becomes precise: you buy what the plan contains and waste less. There is also a psychological benefit to having the plan in writing; in behavior-change research, written plans are followed roughly twice as often as intentions. None of this depends on perfection. It depends on the plan existing before the meal does.",
-            ar: "وتظهر فائدة التخطيط في أشياء يمكن قياسها. فالحصص تصبح أدق، لأن المخطط يتعامل بالغرامات بينما تتعامل الذاكرة بـ«طبق». والبروتين يتوزع على اليوم، ويُظهر المخطط اليومَ المائل إلى جهةٍ بنظرة واحدة. ويصبح التسوق أدق، إذ تشتري ما تحتويه الخطة وتهدر أقل. وهناك أيضًا فائدة نفسية في أن تكون الخطة مكتوبة؛ ففي أبحاث تغيير السلوك يُتبَع المكتوبُ منها نحوَ ضعفِ ما تُتبع النوايا. ولا شيء من هذا يحتاج إلى الكمال؛ كل ما يحتاجه أن توجد الخطة قبل الوجبة.",
+            en: "The benefits show up in ways you can measure. Portions become accurate, because the planner works in grams while memory works in \"a bowl\". Protein gets spread across the day, and the planner makes a lopsided day obvious at a glance. Shopping becomes precise: you buy what the plan contains and waste less. There is also value in having the plan in writing. None of this depends on perfection. It depends on the plan existing before the meal does.",
+            ar: "وتظهر فائدة التخطيط في أشياء يمكن قياسها. فالحصص تصبح أدق، لأن المخطط يتعامل بالغرامات بينما تتعامل الذاكرة بـ«طبق». والبروتين يتوزع على اليوم، ويُظهر المخطط اليومَ المائل إلى جهةٍ بنظرة واحدة. ويصبح التسوق أدق، إذ تشتري ما تحتويه الخطة وتهدر أقل. وهناك أيضًا قيمة في أن تكون الخطة مكتوبة. ولا شيء من هذا يحتاج إلى الكمال؛ كل ما يحتاجه أن توجد الخطة قبل الوجبة.",
           },
         },
       ],

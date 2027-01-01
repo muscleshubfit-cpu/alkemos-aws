@@ -199,7 +199,7 @@ export function ReferralView() {
         </h1>
         <p className="mt-2 text-base font-normal text-[#6e6e73] md:text-lg">
           {isAr
-            ? `اكسب ${(COMMISSION_RATE * 100).toFixed(0)}% عمولة من كل صديق يشترك. العمولة بتتضاف لرصيدك لما الدفع يتأكد، وبتتاح للسحب بعد فترة أمان 7 أيام (احتمال إلغاء الاشتراك واسترداد المبلغ).`
+            ? `اكسب ${(COMMISSION_RATE * 100).toFixed(0)}% عمولة من كل صديق يشترك. تُضاف العمولة إلى رصيدك عند تأكيد الدفع، وتصبح متاحة للسحب بعد انقضاء مهلة الأمان البالغة 7 أيام (تحسبًا لإلغاء الاشتراك واسترداد المبلغ).`
             : `Earn ${(COMMISSION_RATE * 100).toFixed(0)}% commission for each friend who subscribes. Commission is added when payment is confirmed, and becomes withdrawable after the 7-day safety window (in case the subscription is cancelled/refunded).`}
         </p>
       </div>
@@ -218,7 +218,7 @@ export function ReferralView() {
         {(stats?.onHoldBalance || 0) > 0 && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-normal text-gray-300">
             {isAr
-              ? `قيد فترة الأمان (7 أيام): $${stats?.onHoldBalance.toFixed(2)} — بتتاح للسحب بعد مرور مدة استرداد اشتراك صاحبك`
+              ? `قيد فترة الأمان (7 أيام): $${stats?.onHoldBalance.toFixed(2)} — تصبح متاحة للسحب بعد انقضاء مهلة استرداد اشتراك صديقك`
               : `On hold (7-day window): $${stats?.onHoldBalance.toFixed(2)} — available after your referral's refund window passes`}
           </p>
         )}
@@ -398,7 +398,7 @@ export function ReferralView() {
               </p>
               <p className="mt-1 text-xs font-normal text-[#6e6e73]">
                 {isAr
-                  ? "كل تفعيل عميل بيدفعه مدرب دعوته بيولد لك 20% من رسوم الموقع."
+                  ? "كل تفعيل عميل يدفعه مدرب دعوته يمنحك 20% من رسوم الموقع."
                   : "Every client activation a coach you invited pays earns you 20% of the site fee."}
               </p>
             </div>
@@ -412,12 +412,12 @@ export function ReferralView() {
           <SectionHeader
             id="sec-coaches"
             icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
-            title={isAr ? "مدربين دعّيتهم" : "COACHES YOU INVITED"}
+            title={isAr ? "المدربون الذين دعوتهم" : "COACHES YOU INVITED"}
           />
           <div className="rounded-3xl bg-[#f5f5f7] p-8">
             <p className="text-sm font-normal text-[#6e6e73]">
               {isAr
-                ? `كل تفعيل عميل بيدفعه المدرب للموقع بيولد لك ${(COMMISSION_RATE * 100).toFixed(0)}% عمولة تلقائيًا.`
+                ? `كل تفعيل عميل يدفعه المدرب للموقع يمنحك ${(COMMISSION_RATE * 100).toFixed(0)}% عمولة تلقائيًا.`
                 : `Every client activation a referred coach pays the site earns you ${(COMMISSION_RATE * 100).toFixed(0)}% commission automatically.`}
             </p>
             <div className="mt-6 space-y-3">
@@ -609,7 +609,7 @@ export function ReferralView() {
               {payoutMethod === "subscription_discount" && (
                 <p className="rounded-2xl bg-[#f5f5f7] p-4 text-sm font-normal text-[#6e6e73]">
                   {isAr
-                    ? "هيتم خصم المبلغ من اشتراكك القادم. سيتم التواصل معاك للتأكيد."
+                    ? "سيُخصم المبلغ من اشتراكك القادم، وسنتواصل معك للتأكيد."
                     : "Amount will be deducted from your next subscription. We'll contact you to confirm."}
                 </p>
               )}

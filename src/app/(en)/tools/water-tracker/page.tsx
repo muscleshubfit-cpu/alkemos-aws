@@ -545,7 +545,7 @@ export default function WaterTrackerPage() {
             className="inline-flex items-center gap-2 rounded-full border border-[var(--edge)] bg-[var(--card)] px-5 py-2.5 text-sm font-normal text-[var(--text)] transition-colors hover:bg-[var(--tint)]"
           >
             <Download className="h-4 w-4" />
-            {isAr ? "تحميل JSON" : "JSON"}
+            {isAr ? "تحميل JSON" : "Download JSON"}
           </button>
         </div>
 

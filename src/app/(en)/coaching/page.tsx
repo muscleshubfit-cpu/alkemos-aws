@@ -674,7 +674,7 @@ export default function CoachingPage() {
                         so explicitly, same numbers, copy-only): */}
                     {[isAr ? "كل مميزات برو (8 خطط ذكاء اصطناعي شهريًا، 16 تبديلًا شهريًا، بلا إعلانات)" : "All Pro features (8 AI plans/month, 16 swaps/month, ad-free)",
                       isAr ? "خطط تغذية وتمارين من مدرب خاص" : "Nutrition + workout plans from a personal coach",
-                      isAr ? "EVO: محادثة غير محدودة وذاكرة دائمة" : "EVO: unlimited chat + cross-session memory",
+                      isAr ? "EVO: محادثة غير محدودة وذاكرة دائمة" : "EVO: unlimited chat + persistent memory",
                       isAr ? "متابعة أسبوعية بتذكير تلقائي" : "Weekly check-in reminders",
                       isAr ? "تبديلات يدوية من المدرب" : "Manual swaps by the coach",
                       isAr ? "دعم أولوية" : "Priority support",

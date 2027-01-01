@@ -12849,3 +12849,21 @@ Stage Summary:
 - المتبقي الموثق بقيوده: 44 خلية (سلم محتوى) · 78 صفحة تمارين (فريم محتوى + إشارة تعافٍ) · GEO يدوي وصوت مؤلف (فعل مالك) · جسم 404 لon-demand (proxy §7) · النقاط المستقبلية بمواعيدها.
 - Push status: pushed — كوميت المهمة 6e6ecd5 على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 6e6ecd5 مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2026-12-28 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 
+
+<!-- rotated 2027-01-01 by scripts/worklog_rotate.py (Phase 288, ARCH-REMEDIATION): 1 entries moved verbatim from worklog.md -->
+---
+Task ID: TOOLS-REDIRECT-LOOP-HOTFIX-2026-12-28
+Agent: Main (Z User)
+Task: فحص إغلاق SEO/GEO المستقل (أمر المالك 2026-12-28) — إصلاح عاجل: حلقة التوجيه اللانهائية على /tools و/ar/tools في الإنتاج (انحدار من كوميت 6e6ecd5).
+
+Work Log:
+- (القياس الحي أولًا) https://alkemos.com/tools ‏→ 301 ‏→ /tools ‏→ 301 … (توقف curl عند 50 توجيه؛ /ar/tools مطابقة) — لكل أنواع agent؛ صفحة مركز الأدوات غير قابلة للوصول منذ نشر 6e6ecd5 (2026-12-28 ~17:30Z).
+- (السبب الجذري من مصدر الإطار) القاعدتان الحرفيتان { source: "/TOOLS", destination: "/tools" } والتوأم العربي شُحنتا على فرضية أن Next يطابق مصادر التوجيه حساسًا لحالة الأحرف — وهذا خطأ: Next يترجم كل مصدر بعلم path-to-regexp الافتراضي i (node_modules/next/dist/compiled/path-to-regexp: flags() ترجع "i" ما لم يُمرَّر sensitive، وNext لا يمرره أبدًا للتوجيهات؛ experimental.caseSensitiveRoutes يقلب كل المسارات لا مسارين). فالتقطت القاعدة /tools نفسها وأعادته إلى نفسه.
+- (الإصلاح) حذف القاعدتين من next.config.ts مع تعليق موثق بالقياس — /tools و/ar/tools يعودان إلى 200 و/TOOLS إلى 404 كما قبل 6e6ecd5. الإصلاح الحقيقي لـP3-18 يحتاج توجيهًا حساسًا للحالة على الحافة (قاعدة Cloudflare — بنية المالك) أو proxy.ts المحمي §7 — كلاهما قرار مالك.
+- (الحارس) src/lib/__tests__/next-config-redirects.test.ts الجديد (5 اختبارات: لا مصدر يساوي وجهته حالة-الأحرف · لا وجهة تساوي مصدرًا آخر · لا قاعدة /TOOLS · أكواد 3xx) — مثبت: يفشل على إعدادات 6e6ecd5 (اختباران حمراوان) ويجتاز على الإصلاح.
+- (الحدود) صفر مساس بproxy.ts/middleware · صفر تغيير على أي توجيه قائم آخر (16 قاعدة سليمة) · tsc=0 · eslint=0 · بوابات التوثيق خضراء.
+
+Stage Summary:
+- انحدار إنتاجي حقيقي كشفه الفحص المستقل بعد الدفع (الجلسة السابقة قاست /TOOLS→/tools ولم تتحقق أن الوجهة تُعرض) — أُصلح بحارس يمنع تكرار الصنف.
+- Push status: pushed — كوميت الإصلاح على main — التحقق بعد النشر (build-info + /tools=200 حيًا) يُسجل بالمدخل الموافق (§12.5.1 pending-push).
+

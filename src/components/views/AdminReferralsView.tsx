@@ -198,7 +198,7 @@ export function AdminReferralsView() {
               <p className="text-xl font-semibold tracking-tight text-[#0071e3]">
                 ${coachTotals.total.toFixed(2)}
               </p>
-              <p className="text-xs font-normal text-[#6e6e73]">{isAr ? "إجمالي العمولات" : "Total paid out"}</p>
+              <p className="text-xs font-normal text-[#6e6e73]">{isAr ? "إجمالي عمولات التفعيل" : "Total activation commissions"}</p>
             </div>
           </div>
         </div>

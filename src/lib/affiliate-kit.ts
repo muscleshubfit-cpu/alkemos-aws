@@ -194,7 +194,7 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
   ar: {
     segmentsTitle: "شرائح الشركاء الأعلى قيمة",
     segmentsSubtitle:
-      "البرنامج مفتوح للجميع، وهذه الشرائح الأربع التي يخدمها أفضل من غيرها — لكل شريحة قصتها مع المنصة وما تشاركه بأمانة.",
+      "البرنامج مفتوح للجميع، وهذه الشرائح الأربع التي يخدمها أفضل من غيرها. لكل شريحة قصتها مع المنصة وما تشاركه بأمانة.",
     segments: [
       {
         id: "coaches",
@@ -217,7 +217,7 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
         id: "nutrition",
         title: "أخصائيو التغذية",
         pitch:
-          "جمهورك يسألك يوميًا عن خطط وجبات وأرقام سعرات. أدوات المنصة المجانية تجيب عن هذه الأسئلة (حاسبات دقيقة ومخطط وجبات ومكتبة خطط جاهزة)، والاشتراك المؤهل عبر رابطك يحسب لك عمولة 20%.",
+          "جمهورك يسألك يوميًا عن خطط وجبات وأرقام سعرات. أدوات المنصة المجانية تجيب عن هذه الأسئلة (حاسبات دقيقة ومخطط وجبات ومكتبة خطط جاهزة)، ويُحتسب لك عمولة 20% على كل اشتراك مؤهل عبر رابطك.",
         share:
           "شارك الأدوات المجانية مع متابعيك أولًا ثم وضّح ما يضيفه الاشتراك — الأدوات مجانية بالكامل والتوصية الصادقة هي ما يبني الثقة.",
         link: { kind: "memberships", label: "شاهد باقات العضوية" },
@@ -229,7 +229,7 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
           "جمهورك يتابعك ليقتدي بك. القوالب الترويجية الجاهزة (منشور طويل · رسالة واتساب · ستوري قصير) والبانرات متاحة بالعربية والإنجليزية — كلها تحمل رابطك مع إفصاح واضح داخل النص نفسه.",
         share:
           "ابدأ بتجربتك الحقيقية للأدوات المجانية ثم اذكر ما يضيفه الاشتراك بوضوح — الإفصاح جزء من القالب لا إضافة عليه.",
-        link: { kind: "coaching", label: "التدريب الأونلاين — العمولة الأعلى بين الباقات" },
+        link: { kind: "coaching", label: "التدريب الأونلاين: العمولة الأعلى بين الباقات" },
       },
       {
         id: "communities",
@@ -243,9 +243,9 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
     ],
     kitTitle: "كيت التوظيف — قوالب رسائل جاهزة",
     kitSubtitle:
-      "قوالب جاهزة للتواصل مع المدربين وصنّاع المحتوى لدعوتهم إلى البرنامج. انسخ القالب، واكتب الاسم، وضع رابطك الشخصي — وإن كنت من فريق Alkemos فضع رابط الموقع. الشريك الذي يدعو مدربًا يحصل على عمولة على كل رسم تفعيل عملائه لأن ربط الإحالة دائم.",
+      "قوالب جاهزة للتواصل مع المدربين وصنّاع المحتوى لدعوتهم إلى البرنامج. انسخ القالب، واكتب الاسم، وضع رابطك الشخصي، وإن كنت من فريق Alkemos فضع رابط الموقع. الشريك الذي يدعو مدربًا يحصل على عمولة على كل رسم تفعيل عملائه لأن ربط الإحالة دائم.",
     kitNote:
-      "تذكير الأمانة: لا تُضف وعودًا بأرقام دخل أو أي ضمانات — العمولات تُحتسب على عمليات الشراء المؤهلة فقط وتُسجَّل عند تأكيد الدفع.",
+      "تذكير الأمانة: لا تُضف وعودًا بأرقام دخل أو أي ضمانات. العمولات تُحتسب على عمليات الشراء المؤهلة فقط وتُسجَّل عند تأكيد الدفع.",
     outreach: [
       {
         id: "instagram_dm",
@@ -316,7 +316,7 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
   en: {
     segmentsTitle: "The highest-value partner segments",
     segmentsSubtitle:
-      "The program is open to everyone — these are the four segments it serves best, each with its own story with the platform and what it honestly shares.",
+      "The program is open to everyone. These four segments are the ones it serves best, each with its own story with the platform and what it honestly shares.",
     segments: [
       {
         id: "coaches",
@@ -351,7 +351,7 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
           "Your audience follows you to do what you do. The ready-made promo templates (a long post · a WhatsApp message · a short story caption) and the banners ship in Arabic and English — all carrying your link with a clear disclosure inside the text itself.",
         share:
           "Start with your genuine experience of the free tools, then state clearly what a subscription adds — the disclosure is part of the template, not an add-on.",
-        link: { kind: "coaching", label: "Personal Coaching — the highest commission of the plans" },
+        link: { kind: "coaching", label: "Personal Coaching: the highest commission of the plans" },
       },
       {
         id: "communities",
@@ -365,9 +365,9 @@ export const AFFILIATE_KIT: Record<"en" | "ar", AffiliateKitCopy> = {
     ],
     kitTitle: "The recruitment kit — ready outreach messages",
     kitSubtitle:
-      "Ready templates for reaching out to coaches and content creators and inviting them to the program. Copy the template, write the name, and paste YOUR personal link — if you are on the Alkemos team, paste the site link. A partner who invites a coach earns a commission on every client-activation fee that coach pays, because referral attribution is permanent.",
+      "Ready templates for reaching out to coaches and content creators and inviting them to the program. Copy the template, write the name, and paste your personal link. If you are on the Alkemos team, paste the site link. A partner who invites a coach earns a commission on every client-activation fee that coach pays, because referral attribution is permanent.",
     kitNote:
-      "Honesty reminder: never add income promises or guarantees — commissions apply to eligible purchases only and are recorded once payment is confirmed.",
+      "Honesty reminder: never add income promises or guarantees. Commissions apply to eligible purchases only and are recorded once payment is confirmed.",
     outreach: [
       {
         id: "instagram_dm",

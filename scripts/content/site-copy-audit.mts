@@ -101,6 +101,22 @@ export interface CopyString {
 export interface FileCopy {
   file: string;
   strings: CopyString[];
+  /** raw-source guards, captured AT EXTRACTION TIME so a before/after compare
+   *  checks the two snapshots — not the current working file against itself
+   *  (the 2027-01-01 fix: the compare mode used to re-read the live file for
+   *  both sides, so these two guards could never fire). Optional for
+   *  extractions made before the fix; compare reports those as unverified. */
+  tags?: Record<string, number>;
+  i18nKeys?: Record<string, number>;
+}
+
+const tagRe = /(<\/?)([A-Za-z][A-Za-z0-9.]*)/g;
+const i18nRe = /\bt\(\s*["'`]([^"'`]+)["'`]\s*\)/g;
+function rawSourceGuards(src: string) {
+  return {
+    tags: multiset((src.match(tagRe) ?? []).map((t) => t.replace(/\s+/g, ""))),
+    i18nKeys: multiset((src.match(i18nRe) ?? []).map((k) => k.replace(/\s+/g, ""))),
+  };
 }
 
 const AR_RE = /[\u0621-\u0652]/;
@@ -227,7 +243,7 @@ export function extractCopy(filePath: string): FileCopy {
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  return { file: filePath, strings: out };
+  return { file: filePath, strings: out, ...rawSourceGuards(sf.text) };
 }
 
 // ---------------------------------------------------------------------------
@@ -428,8 +444,8 @@ function main() {
     const violations: Violation[] = [];
     const changed: Array<{ file: string; line: number; before: string; after: string }> = [];
     const skipped: string[] = [];
-    const i18nRe = /\bt\(\s*["'`]([^"'`]+)["'`]\s*\)/g;
-    const tagRe = /(<\/?)([A-Za-z][A-Za-z0-9.]*)/g;
+    /** files whose before/after extraction predates the raw-source guards */
+    const unverified: string[] = [];
     const numRe = /\d+(?:[.,]\d+)*/g;
     const pathRe = /^(?:https?:\/\/|\/|#|mailto:|tel:)[^\s]*$/;
     let compared = 0;
@@ -454,15 +470,17 @@ function main() {
       if (!multisetsEqual(paths(A), paths(B))) {
         violations.push({ guard: "path-multiset", file: f, detail: "path-like strings differ" });
       }
-      const srcA = readFileSync(f, "utf8");
-      // raw-source guards: JSX tags + i18n keys (source text identical apart from copy)
-      const tags = (s: string) => multiset((s.match(tagRe) ?? []).map((t) => t.replace(/\s+/g, "")));
-      const keys = (s: string) => multiset((s.match(i18nRe) ?? []).map((k) => k.replace(/\s+/g, "")));
-      if (!multisetsEqual(tags(srcA), tags(readFileSync(f, "utf8")))) {
-        violations.push({ guard: "jsx-tag-multiset", file: f, detail: "JSX tag counts differ" });
-      }
-      if (!multisetsEqual(keys(srcA), keys(readFileSync(f, "utf8")))) {
-        violations.push({ guard: "i18n-key-multiset", file: f, detail: "t(\"…\") keys differ" });
+      // raw-source guards: JSX tags + i18n keys (source text identical apart from copy) —
+      // compared between the TWO EXTRACTIONS (each captured at its own extraction time).
+      if (!A.tags || !B.tags || !A.i18nKeys || !B.i18nKeys) {
+        unverified.push(f);
+      } else {
+        if (!multisetsEqual(A.tags, B.tags)) {
+          violations.push({ guard: "jsx-tag-multiset", file: f, detail: "JSX tag counts differ" });
+        }
+        if (!multisetsEqual(A.i18nKeys, B.i18nKeys)) {
+          violations.push({ guard: "i18n-key-multiset", file: f, detail: "t(\"…\") keys differ" });
+        }
       }
       const n = Math.min(A.strings.length, B.strings.length);
       for (let i = 0; i < n; i++) {
@@ -471,9 +489,12 @@ function main() {
         }
       }
     }
-    const result = { compared, skipped: skipped.length, violations, changed };
+    const result = { compared, skipped: skipped.length, rawSourceUnverified: unverified.length, violations, changed };
     console.log(JSON.stringify(result, null, 1));
     console.error(`[compare] files=${compared} changed=${changed.length} violations=${violations.length}`);
+    if (unverified.length) {
+      console.error(`  UNVERIFIED raw-source guards (legacy extraction without tags/i18nKeys): ${unverified.length} file(s) — re-extract both sides to verify`);
+    }
     if (violations.length) {
       for (const v of violations) console.error(`  VIOLATION ${v.guard} ${v.file}: ${v.detail.slice(0, 160)}`);
       process.exit(1);

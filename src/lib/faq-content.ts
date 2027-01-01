@@ -16,8 +16,8 @@
  */
 
 export const FAQS_EN = [
-  { q: "What is Alkemos?", a: "A bilingual fitness and nutrition platform: the EVO AI engine plus a large exercise library and food database for personalized plans and smart tracking.", links: [{ label: "Try the free tools", href: "/tools" }] },
-  { q: "What is EVO?", a: "EVO is the AI performance engine. It reads your data and goal, builds personalized nutrition and workout plans, and suggests smart meal and exercise swaps. Chat is free for everyone (10 messages a day); plan generation and swaps are subscriber features with monthly quotas.", links: [{ label: "Meet EVO", href: "/evo" }] },
+  { q: "What is Alkemos?", a: "A bilingual, all-in-one fitness and nutrition platform: the EVO AI engine plus an exercise library and a food database for personalized plans and smart tracking.", links: [{ label: "Try the free tools", href: "/tools" }] },
+  { q: "What is EVO?", a: "EVO is the platform's intelligent performance engine. It reads your data and goal, builds personalized nutrition and workout plans, and suggests smart meal and exercise swaps. Chat is free for everyone (10 messages a day); plan generation and swaps are subscriber features with monthly quotas.", links: [{ label: "Meet EVO", href: "/evo" }] },
   { q: "Is there a personal coach?", a: "EVO is an AI coach. If you want human supervision, there's a separate personal coaching subscription you can join via the coaching page.", links: [{ label: "Online coaching", href: "/coaching" }] },
   { q: "How many AI plans per month?", a: "A single monthly quota covers nutrition and workout plans together. It's a subscriber feature (Premium and above): Premium 4, Pro 8, and Coaching 8 successful generations per month. Free members keep every free tool and EVO chat. Failed generations never count, and the quota renews with your subscription cycle.", links: [{ label: "AI Meal Planner", href: "/ai-meal-planner" }, { label: "AI Workout Planner", href: "/ai-workout-planner" }] },
   { q: "What are swaps and how many do I get?", a: "Swaps replace individual meals or exercises within your plan and never regenerate the whole plan. They are a subscriber feature with a single monthly quota for both: Premium 8 per month and Pro/Coaching 16 per month (a meal swap or an exercise swap each uses one unit). The quota renews with your subscription cycle.", links: [{ label: "EVO swaps", href: "/evo" }] },
@@ -29,7 +29,7 @@ export const FAQS_EN = [
   // stated by their implemented quotas (tier-limits.ts).
   {
     q: "Does Alkemos have a food diary and meal scanning?",
-    a: "Yes. Signed-in members get a daily food diary with barcode scanning (free accounts included) and can search an 8,162-food curated library plus a 148,042-row open catalog. Paid memberships add AI meal-photo scanning and nutrition-label OCR, with a daily budget of 2 scans that is separate from the quotas for plan generation and swaps.",
+    a: "Yes. Signed-in members get a daily food diary with barcode scanning (free accounts included) and can search an 8,162-food curated library plus a 148,042-row open catalog. Paid memberships add AI meal-photo scanning and nutrition-label OCR, which share a daily budget of 2 scans, separate from the quotas for plan generation and swaps.",
     links: [{ label: "See the tiers", href: "/memberships" }],
   },
   {
@@ -53,7 +53,7 @@ export const FAQS_AR = [
   // SITE-CONTENT-SYNC 2026-12-05: مرايا أسطح الموجة بحصصها المنفذة.
   {
     q: "هل لدى Alkemos يوميات طعام ومسح للوجبات؟",
-    a: "نعم. الأعضاء المسجّلون يحصلون على يومية طعام لكل يوم بمسح الباركود (المجانيون مشمولون)، وببحث يشمل مكتبة منسّقة من 8,162 صنف وكتالوجًا مفتوحًا من 148,042 صفًا. والعضويات المدفوعة تضيف مسح صورة الوجبة بالذكاء الاصطناعي وقراءة ملصق التغذية (OCR)، بميزانية يومية قدرها حصتان مستقلة عن ميزانية توليد الخطط والتبديلات.",
+    a: "نعم. الأعضاء المسجّلون يحصلون على يومية طعام لكل يوم بمسح الباركود (المجانيون مشمولون)، وببحث يشمل مكتبة منسّقة من 8,162 صنف وكتالوجًا مفتوحًا من 148,042 صفًا. والعضويات المدفوعة تضيف مسح صورة الوجبة بالذكاء الاصطناعي وقراءة ملصق التغذية (OCR)، بميزانية يومية مشتركة قدرها مسحان لصور الوجبات وملصقات التغذية معًا، وهي مستقلة عن ميزانية توليد الخطط والتبديلات.",
     links: [{ label: "اطّلع على الباقات", href: "/ar/memberships" }],
   },
   {

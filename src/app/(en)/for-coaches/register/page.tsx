@@ -150,8 +150,8 @@ export default function CoachRegisterPage() {
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0071e3]/10 text-xs font-bold text-[#0071e3]">3</span>
               <span>
                 {isAr
-                  ? "تحصّل رسومك بنفسك: تعبّئ محفظتك مسبقًا ثم تفعّل اشتراك العميل وتحدد مدته — والمنصة تسجل كل حركة لأطرافها الثلاثة."
-                  : "You collect your fees yourself: top up your wallet, then activate the client's subscription and set its length — the platform records every move for all three parties."}
+                  ? "تحصّل رسومك بنفسك: تعبّئ محفظتك مسبقًا ثم تفعّل اشتراك العميل وتحدد مدته — والمنصة تسجل تعبئة المحفظة وخصمها وتفعيل الاشتراك."
+                  : "You collect your fees yourself: top up your wallet, then activate the client's subscription and set its length — the platform records the top-up, the debit and the activation."}
               </span>
             </li>
           </ol>

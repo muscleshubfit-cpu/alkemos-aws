@@ -535,7 +535,7 @@ export default function WorkoutPlannerPage() {
             className="btn-outline inline-flex items-center gap-2 px-5 py-2.5 text-sm"
           >
             <Download className="h-4 w-4" />
-            {isAr ? "تحميل JSON" : "JSON"}
+            {isAr ? "تحميل JSON" : "Download JSON"}
           </button>
         </div>
 

@@ -508,8 +508,8 @@ export function AffiliateProgramView() {
             </h2>
             <p className="mt-4 max-w-2xl text-base font-normal text-[var(--muted-foreground)] sm:text-lg">
               {isAr
-                ? "قوالب جاهزة للنشر وبانرات بكود HTML جاهز للنسخ — كلها برابط الأفلييت الشخصي الخاص بك."
-                : "Ready-to-publish templates and website banners with copy-ready HTML embed codes — all carrying your personal affiliate link."}
+                ? "قوالب جاهزة للنشر وبانرات للموقع مع كود HTML يمكنك نسخه، وكلها تحمل رابط الأفلييت الشخصي الخاص بك."
+                : "Ready-to-publish templates and website banners with HTML embed codes ready to copy. Every one carries your personal affiliate link."}
             </p>
             {profile ? (
               <div className="mt-10">
@@ -524,14 +524,14 @@ export function AffiliateProgramView() {
                 </p>
                 <p className="mx-auto mt-2 max-w-md text-sm font-normal text-[var(--muted-foreground)]">
                   {isAr
-                    ? "القوالب والبانرات والرابط الشخصي كلها جاهزة لك بعد التسجيل — خلال دقائق."
+                    ? "القوالب والبانرات والرابط الشخصي كلها جاهزة لك خلال دقائق من التسجيل."
                     : "Templates, banners and your personal link are all ready minutes after you sign up."}
                 </p>
                 <Link
                   href="/auth?mode=signup"
                   className="btn-chrome mt-6 inline-flex items-center gap-2 px-8 py-3 text-sm font-medium"
                 >
-                  {isAr ? "ابدأ الآن مجانًا" : "START NOW — FREE"}
+                  {isAr ? "ابدأ الآن مجانًا" : "START NOW FOR FREE"}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
               </div>
@@ -885,7 +885,7 @@ function getCopy(isAr: boolean): Copy {
           "عشاق اللياقة ذوو جمهور نشط",
         ],
         note:
-          "نشجّع التوصية لجمهور حقيقي مهتم باللياقة والتغذية . وأي ممارسات سبام أو إرسال جماعي غير مرغوب فيه يعرّض الحساب للإيقاف.",
+          "نشجّع التوصية لجمهور حقيقي مهتم باللياقة والتغذية. وأي ممارسات سبام أو إرسال جماعي غير مرغوب فيه يعرّض الحساب للإيقاف.",
       },
       commission: {
         title: "العمولات",
@@ -896,9 +896,9 @@ function getCopy(isAr: boolean): Copy {
           title: "عمولة على الاشتراكات",
           rateSuffix: "من عمليات شراء الاشتراك المؤهلة",
           body:
-            "تكسب 20% من قيمة أي اشتراك مؤهل يُسجَّل عبر رابطك ويجري تأكيد دفعه — وتُسجَّل العمولة لحظة تأكيد الدفع، لا قبل ذلك.",
+            "تكسب 20% من قيمة أي اشتراك مؤهل يُسجَّل عبر رابطك ويجري تأكيد دفعه، وتُسجَّل العمولة لحظة تأكيد الدفع لا قبل ذلك.",
           renewalNote:
-            "عند وجود تجديدات اشتراك حقيقية متكررة (recurring payments)، تبقى الإحالات المؤهلة للاشتراك محفوظة على الخادم لتُحسب العمولات المستقبلية من التجديدات المؤهلة.",
+            "حاليًا تُحتسب العمولة مرة واحدة لكل اشتراك مؤهل، عند تأكيد الدفع. وإذا أُدخلت التجديدات المتكررة مستقبلًا، فالإحالات المؤهلة محفوظة أصلًا على الخادم، ويمكن أن تُحتسب عمولات التجديدات المؤهلة تلقائيًا. التجديدات التلقائية غير متوفرة اليوم.",
           examplesTitle: "أمثلة حقيقية على عمولتك:",
           examples: [
             { label: "عضوية بريميوم", price: "14.99$ شهريًا", earn: "$3.00" },
@@ -911,7 +911,7 @@ function getCopy(isAr: boolean): Copy {
           title: "منتجات وخدمات لمرة واحدة",
           cookieSuffix: "آلية تتبع للكوكيز",
           body:
-            "أي منتج أو خدمة مدفوعة مؤهلة مستقبلًا يمكن أن تنضم إلى برنامج الأفلييت (الشركاء)، وتستخدم عمليات الشراء لمرة واحدة آلية تتبع الكوكيز لمدة 30 يومًا القائمة حاليًا.",
+            "أي منتج أو خدمة مدفوعة مؤهلة مستقبلًا يمكن أن تنضم إلى برنامج الأفلييت (الشركاء)، وتعتمد عمليات الشراء لمرة واحدة على آلية تتبع الكوكيز القائمة حاليًا ومدتها 30 يومًا.",
           futureNote:
             "نرحّب بإضافة أي منتجات مؤهلة مستقبلًا. لا توجد قاعدة دائمة بأن منتجات اليوم هي حدود البرنامج.",
         },
@@ -926,32 +926,32 @@ function getCopy(isAr: boolean): Copy {
           {
             title: "شارك رابطك",
             body:
-              "انشره على وسائل التواصل الاجتماعي، أو في محتواك، أو داخل المجموعات، أو في الرسائل، أو على موقعك — أي وسيلة تناسبك.",
+              "انشره على وسائل التواصل الاجتماعي، أو في محتواك، أو داخل المجموعات، أو في الرسائل، أو على موقعك، حسب ما يناسبك.",
           },
           {
             title: "يفتح الزائر رابطك",
             body:
-              "يُتتبَّع كل زائر يفتح رابطك تلقائيًا لمدة 30 يومًا؛ حتى لو غادر الموقع وعاد لاحقًا يبقى التتبع محتسبًا لك.",
+              "يُتتبَّع كل زائر يفتح رابطك تلقائيًا لمدة 30 يومًا؛ فإذا غادر الموقع وعاد لاحقًا بقي محسوبًا لك.",
           },
           {
             title: "يسجّل الزائر حسابًا",
             body:
-              "عندما يسجّل الزائر حسابًا دون أي دفع، يُربط حسابه بإحالتك، والربط دائم (النقرة الأولى تحسم الإحالة).",
+              "عندما يسجّل الزائر حسابًا دون أي دفع، يُربط حسابه بإحالتك، والربط دائم (آخر رابط يتبعه قبل التسجيل هو الذي يُحتسب).",
           },
           {
             title: "يدفع الزائر اشتراكًا مؤهلًا",
             body:
-              "عندما يشترك في أي اشتراك مؤهل ويجري تأكيد الدفع، تُسجَّل العمولة في تلك اللحظة — لا قبلها.",
+              "عندما يشترك في أي اشتراك مؤهل ويجري تأكيد الدفع، تُسجَّل العمولة في تلك اللحظة لا قبلها.",
           },
           {
-            title: "تكسب 20% فورًا",
+            title: "تكسب 20% من كل عملية مؤهلة",
             body:
               "تكسب 3.00$ من عضوية بريميوم (14.99$)، و6.00$ من عضوية برو (29.99$)، و8.00$ من اشتراك التدريب الأونلاين (39.99$). وتظهر كل عمولة في لوحة أرباحك لحظة بلحظة.",
           },
           {
             title: "اطلب صرف أرباحك",
             body:
-              "بمجرد أن يصل رصيدك إلى 10$ اطلب الصرف من لوحتك — محفظة نقدية، أو خصم من اشتراكك، أو تحويل بنكي — ويراجع المشرف الطلب ويصرفه.",
+              "بمجرد أن يصل رصيدك إلى 10$، اطلب الصرف من لوحتك (محفظة كاش، أو خصم اشتراك، أو تحويل بنكي)، ويراجع المشرف الطلب ويصرفه.",
           },
         ],
       },
@@ -984,7 +984,7 @@ function getCopy(isAr: boolean): Copy {
         body:
           "أنشئ حسابك في Alkemos، وتوجّه إلى قسم الأفلييت في لوحتك، وابدأ المشاركة خلال دقائق.",
         disclosure:
-          "تخضع المشاركة في برنامج الأفلييت (الشركاء) لشروط الاستخدام — ونحتفظ بحق إيقاف أي حساب يخالف سياسات السبام أو الإساءة.",
+          "تخضع المشاركة في برنامج الأفلييت (الشركاء) لشروط الاستخدام، ونحتفظ بحق إيقاف أي حساب يخالف سياسات السبام أو الإساءة.",
       },
     };
   }
@@ -993,7 +993,7 @@ function getCopy(isAr: boolean): Copy {
     hero: {
       headline: "Turn your influence into income.",
       supporting:
-        "Share Alkemos with people who trust your recommendations. Help them train smarter, eat better, and make meaningful progress — while earning commissions from eligible purchases made through your Affiliate link.",
+        "Share Alkemos with people who trust your recommendations. Help them train smarter, eat better and make real progress, and earn a commission on every eligible purchase made through your affiliate link.",
       ctaPrimary: "Get your affiliate link",
       ctaSecondary: "Start sharing",
     },
@@ -1044,7 +1044,7 @@ function getCopy(isAr: boolean): Copy {
         "Fitness enthusiasts with engaged audiences",
       ],
       note:
-        "We encourage recommending to a genuine audience interested in fitness and nutrition. Any spam practice or unsolicited mass-messaging will result in account suspension.",
+        "We encourage recommending to a genuine audience interested in fitness and nutrition. Any spam practice or unsolicited mass-messaging puts the account at risk of suspension.",
     },
     commission: {
       title: "Commissions",
@@ -1053,21 +1053,21 @@ function getCopy(isAr: boolean): Copy {
       subs: {
         badge: "Subscriptions",
         title: "Subscription Commission",
-        rateSuffix: "on qualifying subscription purchases",
+        rateSuffix: "on eligible subscription purchases",
         body:
-          "You earn 20% of any qualifying subscription purchased through your link and verified. The commission is recorded the moment payment is confirmed — never earlier.",
+          "You earn 20% of any eligible subscription registered through your link and verified. The commission is recorded the moment payment is confirmed, not before.",
         renewalNote:
           // CONTENT-AUDIT 5.2 (2026-09-28, audit §5.2): the old sentence
           // ("When real recurring subscription renewals exist…") read as
           // near-unintelligible legalese and implied a renewal system that
           // does not exist. Plain-English rewrite: what happens today, and
           // what would happen IF renewals ever ship.
-          "Today every qualifying subscription pays its commission once, when payment is confirmed. If recurring renewals are ever introduced, qualifying referrals are already tracked server-side, so renewals could earn additional commissions automatically . Automatic renewals do not exist today.",
+          "Today every eligible subscription pays its commission once, when payment is confirmed. If recurring renewals are ever introduced, eligible referrals are already tracked server-side, so renewals could earn additional commissions automatically. Automatic renewals do not exist today.",
         examplesTitle: "What your commission looks like:",
         examples: [
           { label: "Premium membership", price: "$14.99/mo", earn: "$3.00" },
           { label: "Pro membership", price: "$29.99/mo", earn: "$6.00" },
-          { label: "Personal coaching", price: "$39.99/mo", earn: "$8.00" },
+          { label: "Coaching", price: "$39.99/mo", earn: "$8.00" },
         ],
       },
       prods: {
@@ -1077,7 +1077,7 @@ function getCopy(isAr: boolean): Copy {
         body:
           "Any future eligible paid product or service can participate in the Affiliate Program. One-time purchases use the existing 30-day cookie attribution system.",
         futureNote:
-          "We may extend to any eligible future products. Today's products are not the permanent Affiliate rule — the program is designed to grow with the platform.",
+          "We may extend to any eligible future products. Today's products are not the permanent scope of the program.",
       },
     },
     how: {
@@ -1101,22 +1101,22 @@ function getCopy(isAr: boolean): Copy {
         {
           title: "The visitor signs up",
           body:
-            "When they create a free account, their signup is recorded under your referral, and the bond is permanent (first click wins).",
+            "When they create a free account, their signup is recorded under your referral, and that link is permanent (the last link they followed before signing up is the one that counts).",
         },
         {
           title: "The visitor pays an eligible subscription",
           body:
-            "When they subscribe to an eligible plan and payment is verified, the commission is recorded at that exact moment — never earlier.",
+            "When they subscribe to an eligible plan and payment is verified, the commission is recorded at that exact moment, not before.",
         },
         {
-          title: "You earn 20% instantly",
+          title: "You earn 20% on every eligible payment",
           body:
-            "That's $3.00 from a $14.99 Premium membership, $6.00 from a $29.99 Pro membership, and $8.00 from a $39.99 Personal Coaching subscription. Every commission appears in your dashboard in real time.",
+            "That's $3.00 from a $14.99 Premium membership, $6.00 from a $29.99 Pro membership, and $8.00 from a $39.99 Coaching subscription. Every commission appears in your dashboard in real time.",
         },
         {
           title: "Request your payout",
           body:
-            "Once your balance reaches $10, request a payout from your dashboard — cash wallet, subscription discount, or bank transfer — and the admin reviews and pays it.",
+            "Once your balance reaches $10, request a payout from your dashboard (cash wallet, subscription discount, or bank transfer), and the admin reviews and pays it.",
         },
       ],
     },

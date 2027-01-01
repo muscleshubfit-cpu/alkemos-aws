@@ -3105,7 +3105,7 @@ function PlanViewerModal({
  />
  <p className="text-xs text-muted-foreground">
  {isAr
- ? "من صف الصنف المختار — عرض فقط ولا يُخزَّن بالخطة (خطة التدريب تحفظ الماكروز)."
+ ? "من الصنف المختار — عرض فقط، ولا يُخزَّن شيء في بند الخطة."
  : "From the picked row — display only, nothing persists into the plan item."}
  </p>
  </>

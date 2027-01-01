@@ -137,8 +137,8 @@ export function DietPlanDayActions({
             </button>
             <span className="text-[11px] text-[var(--muted-foreground)]">
               {isAr
-                ? "ستبقى في الصفحة — راجع الخطة من الرابط بعد الإضافة."
-                : "You'll stay on this page — review the plan from the link after adding."}
+                ? "راجع الخطة من الرابط بعد الإضافة."
+                : "Review the plan from the link after adding."}
             </span>
           </div>
         </div>

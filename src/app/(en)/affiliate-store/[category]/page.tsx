@@ -48,7 +48,7 @@ export async function generateMetadata({
     title: `${page.category.name} — Alkemos Affiliate Store`,
     description:
       page.category.description ??
-      `${page.category.name} picks, editorially reviewed by Alkemos and linked to Amazon.`,
+      `${page.category.name} picks, checked by Alkemos' automated listing rules and linked to Amazon.`,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
@@ -89,7 +89,7 @@ export default async function AffiliateStoreCategoryPage({
   const { category: cat, sections, products } = page;
   const itemList = getItemListSchema({
     name: `${cat.name} — Alkemos Affiliate Store`,
-    description: cat.description ?? `${cat.name} picks, editorially reviewed by Alkemos.`,
+    description: cat.description ?? `${cat.name} picks, checked by Alkemos' automated listing rules.`,
     items: products.map((p) => ({
       name: p.title,
       url: `https://alkemos.com/affiliate-store/${p.categorySlug}/${p.slug}`,

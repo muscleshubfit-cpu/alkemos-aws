@@ -530,7 +530,7 @@ export default function MealPlannerPage() {
       // ORGANIC-GROWTH-P0-G (08-§4): save_result — ONLY after the server
       // confirmed the plan row (res.ok). tool + lang only (zero PII).
       trackGa4Event("save_result", { tool: "meal-planner", lang });
-      toast.success(isAr ? "تم حفظ الجدول ✅" : "Plan saved ✅");
+      toast.success(isAr ? "تم حفظ الخطة ✅" : "Plan saved ✅");
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
       toast.error(
@@ -618,7 +618,7 @@ export default function MealPlannerPage() {
           <input
             value={planTitle}
             onChange={(e) => setPlanTitle(e.target.value)}
-            placeholder={isAr ? "اسم الجدول (اختياري)" : "Plan name (optional)"}
+            placeholder={isAr ? "اسم الخطة (اختياري)" : "Plan name (optional)"}
             className="flex-1 min-w-[200px] rounded-full border border-[var(--edge)] bg-[var(--card)] px-5 py-2.5 text-sm font-normal outline-none focus:border-[var(--chrome-edge)]"
           />
           <button
@@ -709,7 +709,7 @@ export default function MealPlannerPage() {
             )}
             {saved
               ? isAr ? "تم الحفظ" : "Saved"
-              : isAr ? "حفظ الجدول" : "Save plan"}
+              : isAr ? "حفظ الخطة" : "Save plan"}
           </button>
           <button
             onClick={handleDownloadJson}

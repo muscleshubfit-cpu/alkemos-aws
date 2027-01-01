@@ -137,7 +137,7 @@ export function BlogMembershipCard({ lang }: { lang: "en" | "ar" }) {
  </h3>
  <p className="mx-auto mt-2 max-w-md text-sm font-normal text-[var(--muted-foreground)]">
  {isAr
- ? "شارك Alkemos مع جمهورك واكسب 20% عمولة من كل اشتراك مؤهل. كوكيز 30 يوم."
+ ? "شارك Alkemos مع جمهورك واكسب 20% عمولة من كل اشتراك مؤهل، مع تتبع بالكوكيز لمدة 30 يومًا."
  : "Share Alkemos with your audience and earn 20% commission on every eligible subscription. 30-day cookie."}
  </p>
  <a

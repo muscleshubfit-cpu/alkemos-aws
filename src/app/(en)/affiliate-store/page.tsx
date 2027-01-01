@@ -60,14 +60,14 @@ export async function generateMetadata(): Promise<Metadata> {
     // chars — same categories, same reviewed-by/Amazon facts, now inside
     // the SERP snippet window.
     description:
-      "Curated fitness and nutrition products — supplements, healthy food, equipment, accessories, recovery gear, and books — reviewed by Alkemos, linked to Amazon.",
+      "Curated fitness and nutrition products — supplements, healthy food, equipment, accessories, recovery gear, and books — picked by Alkemos, linked to Amazon.",
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       url,
       title: "Alkemos Affiliate Store",
       description:
-        "Curated fitness and nutrition gear — reviewed by Alkemos, linked to Amazon.",
+        "Curated fitness and nutrition gear — selected by Alkemos and checked by automated listing rules, linked to Amazon.",
       siteName: "Alkemos",
       locale: "en_US",
       images: [
@@ -83,7 +83,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: "Alkemos Affiliate Store",
       description:
-        "Curated fitness and nutrition gear — reviewed by Alkemos, linked to Amazon.",
+        "Curated fitness and nutrition gear — selected by Alkemos and checked by automated listing rules, linked to Amazon.",
       images: ["/images/og/og-home-en.png?v=4"],
     },
   };
@@ -129,12 +129,12 @@ export default async function AffiliateStoreHubPage({
             Alkemos Store
           </p>
           <h1 className="mt-2 text-3xl font-semibold leading-[1.1] tracking-tight md:text-4xl">
-            Fitness &amp; nutrition gear, picked by coaches
+            Fitness &amp; nutrition gear, selected by Alkemos
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--muted-foreground)] md:text-base">
             Supplements, healthy food and sports nutrition, strength and cardio equipment, workout
-            accessories, recovery gear, fitness tech and training media — every pick is
-            editorially reviewed by the Alkemos team and links straight to Amazon.
+            accessories, recovery gear, fitness tech and training media — every listing passes
+            Alkemos&rsquo; automated checks before it goes live, and links straight to Amazon.
           </p>
           {/* د-2 — the short disclosure near the top of the shopping surface */}
           <ShortDisclosureLine className="mt-3" />
