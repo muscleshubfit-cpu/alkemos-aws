@@ -168,7 +168,7 @@ export default function CatalogFoodDetailClient({
             )}
             {otherAliases.length > 0 && (
               <p className="mt-2 text-xs text-[#6e6e73]" dir="auto">
-                {isAr ? "يعرف أيضًا باسم: " : "Also known as: "}
+                {isAr ? "يُعرف أيضًا باسم: " : "Also known as: "}
                 {otherAliases.slice(0, 4).join(" · ")}
               </p>
             )}
@@ -246,8 +246,8 @@ export default function CatalogFoodDetailClient({
           </h2>
           <p className="mt-1 text-sm font-normal text-[#6e6e73]">
             {isAr
-              ? "أدخل أي كمية بالجرام — من 1 جم فأكثر — فتُحسب السعرات والماكروز والألياف للكمية التي أدخلتها (قيم كل 100 جم أعلاه مرجع القياس)."
-              : "Enter any gram amount — from 1 g up — and calories, macros and fiber are computed for the amount you entered (the per-100g values above are the measuring reference)."}
+              ? "أدخل أي كمية بالجرام، من 1 جم فأكثر، فتُحسب السعرات والماكروز والألياف للكمية التي أدخلتها (قيم كل 100 جم أعلاه مرجع القياس)."
+              : "Enter any gram amount, from 1 g up, and calories, macros and fiber are computed for the amount you entered (the per-100g values above are the measuring reference)."}
           </p>
 
           <div className="mt-6">
@@ -262,11 +262,11 @@ export default function CatalogFoodDetailClient({
             <p className="mt-1 text-xs text-[#6e6e73]">
               {food.defaultGrams != null
                 ? isAr
-                  ? `الحصة الموثقة في المصدر: ${food.defaultGrams} جم — نقطة البدء.`
-                  : `Documented serving in the source: ${food.defaultGrams}g — the starting point.`
+                  ? `الحصة الموثقة في المصدر: ${food.defaultGrams} جم (نقطة البدء).`
+                  : `Documented serving in the source: ${food.defaultGrams}g (the starting point).`
                 : isAr
-                  ? "لا حصة موثقة في المصدر — الكمية المبدئية 100 جم أساس حسابي فقط (القيم لكل 100 جم)؛ أدخل كميتك."
-                  : "No documented serving in the source — the starting 100g is a calculation basis only (values are per 100g); enter your amount."}
+                  ? "لا حصة موثقة في المصدر. الكمية المبدئية 100 جم أساس حسابي فقط (القيم لكل 100 جم)؛ أدخل كميتك."
+                  : "No documented serving in the source. The starting 100g is a calculation basis only (values are per 100g); enter your amount."}
             </p>
             <div className="mt-2 flex items-center gap-3">
               <input
@@ -374,8 +374,8 @@ export default function CatalogFoodDetailClient({
               </p>
               <p className="mt-1 text-xs text-[#6e6e73]">
                 {isAr
-                  ? `الطبقة ${food.accuracyTier} من 4 — كل مصادر الكتالوج وتراخيصها مُسندة في صفحة مصادر البيانات.`
-                  : `Tier ${food.accuracyTier} of 4 — every catalog source and its license is credited on the data-credits page.`}
+                  ? `الطبقة ${food.accuracyTier} من 4. كل مصادر الكتالوج وتراخيصها مُسندة في صفحة مصادر البيانات.`
+                  : `Tier ${food.accuracyTier} of 4. Every catalog source and its license is credited on the data-credits page.`}
               </p>
             </div>
           </div>
@@ -409,8 +409,8 @@ export default function CatalogFoodDetailClient({
             </h2>
             <p className="mt-1 text-sm text-[#6e6e73]">
               {isAr
-                ? "قيم هذا الطبق محسوبة وليست مكتوبة يدويًا: مجموع (قيمة كل مكوّن لكل 100 جم × جراماته) على المخرج المطبوخ — الشفافية الكاملة."
-                : "This dish's values are computed, never hand-written: the sum of (each ingredient's per-100g value × its grams) over the cooked yield — full transparency."}
+                ? "قيم هذا الطبق محسوبة وليست مكتوبة يدويًا: مجموع (قيمة كل مكوّن لكل 100 جم × جراماته) على المخرج المطبوخ، بشفافية كاملة."
+                : "This dish's values are computed, never hand-written: the sum of (each ingredient's per-100g value × its grams) over the cooked yield, with full transparency."}
             </p>
             <button
               type="button"
@@ -459,8 +459,8 @@ export default function CatalogFoodDetailClient({
             </div>
             <p className="mt-4 text-xs text-[#6e6e73]">
               {isAr
-                ? "تُعرض القيم الموثقة فقط — الغائب يعني غير موثق في المصدر، لا صفرًا."
-                : "Only documented values are shown — an absent value means the source did not record it, not zero."}
+                ? "تُعرض القيم الموثقة فقط. الغائب يعني غير موثق في المصدر، لا صفرًا."
+                : "Only documented values are shown. An absent value means the source did not record it, not zero."}
             </p>
           </section>
         )}
@@ -518,8 +518,8 @@ export default function CatalogFoodDetailClient({
                 servings» claim (a g-only row documents a weight basis,
                 not a serving). */}
             {isAr
-              ? "الإضافة هنا دون مغادرة الصفحة — حصته الموثقة تعبّئ الكمية إن وثّقها المصدر، وإلا فتُطلب منك. بناء الوجبة لا يتطلب حسابًا، والتسجيل في اليومية يتطلب حسابًا مجانيًا (الصنف يبقى محفوظًا في رابط الدخول)."
-              : "Adds right here without leaving the page — a documented serving fills the amount when the source records one, otherwise you'll be asked. Building a meal needs no account; logging to the diary needs a free one (the item rides the sign-in link)."}
+              ? "الإضافة هنا دون مغادرة الصفحة. حصته الموثقة تعبّئ الكمية إن وثّقها المصدر، وإلا فتُطلب منك. بناء الوجبة لا يتطلب حسابًا، والتسجيل في اليومية يتطلب حسابًا مجانيًا (الصنف يبقى محفوظًا في رابط الدخول)."
+              : "Adds right here without leaving the page. A documented serving fills the amount when the source records one; otherwise you'll be asked. Building a meal needs no account; logging to the diary needs a free one (the item is saved in the sign-in link)."}
           </p>
           {adding && (
             <InPlaceAddPanel

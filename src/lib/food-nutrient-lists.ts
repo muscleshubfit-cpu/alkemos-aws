@@ -461,7 +461,7 @@ export const NUTRIENT_LISTS: NutrientList[] = [
     introEn: `Numbers first: ${PROTEIN_LEADER.nameEn} tops this ranking at ${PROTEIN_LEADER.value}g of protein per 100g, followed by ${PROTEIN_RUNNER_UP.nameEn} (${PROTEIN_RUNNER_UP.value}g) and the strongest slow-braised lean cuts (up to ${PROTEIN_BRAISED.value}g). That is the honest story of any per-100g table: removing water and fat pushes a food up the chart. The table below ranks all twenty leaders, and the sections after it translate the raw numbers into what you actually put on a plate.`,
     introAr: `بالأرقام قبل أي شيء: يتصدر ${PROTEIN_LEADER.nameAr} هذا الترتيب بـ${PROTEIN_LEADER.value} جرام بروتين لكل 100 جرام، يليه ${PROTEIN_RUNNER_UP.nameAr} (بـ${PROTEIN_RUNNER_UP.value} جرام) وأقوى قطع اللحم الخالية المطهوة ببطء (حتى ${PROTEIN_BRAISED.value} جرامًا). هذه هي الحكاية الصادقة لأي جدول يقيس لكل 100 جرام: نزع الماء والدهون يرفع الصنف للأعلى. الجدول أدناه يعرض العشرين الأوائل، والفقرات بعده تحوّل الأرقام الخام إلى ما تضعه فعلًا في الطبق.`,
     criterionEn: `Every value is the protein-gram column of the Alkemos food database (the same rows each food's own page shows), sorted high-to-low per 100g. Three scope rules keep the table honest: only foods with a real Arabic-market name enter; spices are left out because nobody eats 100g of them; and dried/powder/flour forms are excluded since their 100g serving is never actually eaten. One food can appear in more than one form (raw, cooked) because each database row is its own measurement.`,
-    criterionAr: `كل قيمة هي عمود البروتين في قاعدة بيانات أطعمة Alkemos (نفس الصفوف التي تعرضها صفحة كل صنف)، مرتبة تنازليًا لكل 100 جرام. تحرس الجدول ثلاث قواعد معلنة: لا يدخل القائمة إلا صنف باسم عربي حقيقي في القاعدة؛ والتوابل مستبعدة لأن أحدًا لا يأكل 100 جرام منها؛ والأشكال المجففة والمساحيق والدقيق خارج الترتيب لأن حصة الـ100 جرام منها لا تُؤكل فعلًا. وقد يظهر الصنف الواحد بأكثر من صورة (نيء ومطهو) لأن كل صف في القاعدة قياس مستقل بذاته.`,
+    criterionAr: `كل قيمة مأخوذة من عمود البروتين في قاعدة بيانات أطعمة Alkemos (نفس الصفوف التي تعرضها صفحة كل صنف)، مرتبة تنازليًا لكل 100 جرام. تحرس الجدول ثلاث قواعد معلنة: لا يدخل القائمة إلا صنف باسم عربي حقيقي في القاعدة؛ والتوابل مستبعدة لأن أحدًا لا يأكل 100 جرام منها؛ والأشكال المجففة والمساحيق والدقيق خارج الترتيب لأن حصة الـ100 جرام منها لا تُؤكل فعلًا. وقد يظهر الصنف الواحد بأكثر من صورة (نيء ومطهو) لأن كل صف في القاعدة قياس مستقل بذاته.`,
     metricEn: "Protein (g / 100g)",
     metricAr: "البروتين (جم / 100 جرام)",
     verdicts: [
@@ -535,7 +535,7 @@ export const NUTRIENT_LISTS: NutrientList[] = [
     introEn: `Efficiency, not size, is the question here: for every 100 calories you spend, which food returns the most protein grams? The name-based scope lets two soy-protein-isolate rows through, and they top the division — the potassium type returns ${PPC_SOY.value}g per 100 kcal — but they are spoon ingredients, not meals. Among the foods you actually cook, the white-fish sweep is total: Alaska pollock returns ${PPC_POLLOCK.value}g per 100 kcal, shrimp ${PPC_SHRIMP.value}g, water-packed tuna ${PPC_TUNA.value}g, and turkey breast ${PPC_TURKEY}g. When your calorie budget is tight, this single column is worth more than any protein-per-100g chart.`,
     introAr: `السؤال هنا عن الكفاءة لا الحجم: مقابل كل 100 سعرة تدفعها، أي صنف يعيد إليك أكبر عدد من جرامات البروتين؟ قواعد النطاق المستندة إلى الأسماء سمحت لصفّي بروتين الصويا المعزول بالمرور، وهما يتصدران الترتيب — النوع البوتاسيومي يعيد ${PPC_SOY.value} جرامًا لكل 100 سعرة — لكنهما مكوّنان بالملعقة لا وجبتان. أما بين الأطعمة التي تُطهى فعلًا فالأسماك البيضاء تكتسح الميدان: البولاك يعيد ${PPC_POLLOCK.value} جرامًا، والجمبري ${PPC_SHRIMP.value} جرامًا، والتونة المعلبة بالماء ${PPC_TUNA.value} جرامًا، وصدر الديك الرومي ${PPC_TURKEY} جرامًا. حين تكون ميزانية سعراتك ضيقة، هذا العمود وحده أنفع من أي جدول بروتين لكل 100 جرام.`,
     criterionEn: `The metric is simple division: protein grams × 100 ÷ calories, both from the same database row. Foods with zero calories drop out, and the shared scope rules apply (real Arabic names, no spices, concentrates excluded BY NAME — which is why two soy-isolate rows ride through; read them as supplements, not meals). A high score means lean protein: you can eat a large portion before the calories bite.`,
-    criterionAr: `المقياس قسمة بسيطة: جرامات البروتين × 100 ÷ السعرات، وكلاهما من صف القاعدة نفسه. تسقط الأصناف الصفرية السعرات، وتنطبق قواعد النطاق المعلنة (أسماء عربية حقيقية، بلا توابل، والمركزات مستبعدة بالاسم — ولهذا عبر صفّا بروتين الصويا المعزول؛ اقرأهما كمكمّلَين لا كوجبتين). الدرجة العالية تعني بروتينًا قليل الدهن: تستطيع أكل حصة كبيرة قبل أن تعضّك السعرات.`,
+    criterionAr: `المقياس قسمة بسيطة: جرامات البروتين × 100 ÷ السعرات، وكلاهما من صف القاعدة نفسه. تسقط الأصناف ذات السعرات الصفرية، وتنطبق قواعد النطاق المعلنة (أسماء عربية حقيقية، بلا توابل، والمركزات مستبعدة بالاسم — ولهذا عبر صفّا بروتين الصويا المعزول؛ اقرأهما كمكمّلَين لا كوجبتين). الدرجة العالية تعني بروتينًا قليل الدهن: تستطيع أكل حصة كبيرة قبل أن تصبح السعرات عبئًا.`,
     metricEn: "Protein (g / 100 kcal)",
     metricAr: "البروتين (جم / 100 سعرة)",
     verdicts: [
@@ -550,7 +550,7 @@ export const NUTRIENT_LISTS: NutrientList[] = [
         heading: { en: "The pantry workhorses", ar: "أساسيات خزانة المطبخ" },
         body: {
           en: `Water-packed tuna and shrimp are the shelf-stable and freezer-stable ways to stay at the top of this table without smelling like a fish market. The canned light-tuna row sits at ${PPC_TUNA.value}g per 100 kcal — two grams behind the fresh pollock fillet, at a fraction of the price and prep.`,
-          ar: `التونة المعلبة بالماء والجمبري هما الحلان الصالحان للتخزين الطويل — على الرف وفي الفريزر — لتبقى في أعلى هذا الجدول دون أن تفوح رائحة سوق السمك من مطبخك. صف التونة الفاتحة المعلبة يستقر عند ${PPC_TUNA.value} جرامًا لكل 100 سعرة — خلف فيليه البولاك الطازج بجرامين، مقابل جزء يسير من السعر والتحضير.`,
+          ar: `التونة المعلبة بالماء والجمبري هما الحلان الصالحان للتخزين الطويل — على الرف وفي المجمد — لتبقى في أعلى هذا الجدول دون أن تفوح رائحة سوق السمك من مطبخك. صف التونة الفاتحة المعلبة يستقر عند ${PPC_TUNA.value} جرامًا لكل 100 سعرة — خلف فيليه البولاك الطازج بجرامين، مقابل جزء يسير من السعر والتحضير.`,
         },
       },
       {
@@ -578,8 +578,8 @@ export const NUTRIENT_LISTS: NutrientList[] = [
           ar: "لماذا تتقدم الأسماك البيضاء على الدجاج هنا؟",
         },
         a: {
-          en: `Lean white fish carry almost no fat, so nearly every calorie is protein. Chicken breast is still excellent — turkey breast posts ${PPC_TURKEY}g per 100 kcal in this database — but the fish rows simply run leaner, at ${PPC_POLLOCK.calories}–90 kcal per 100g.`,
-          ar: `الأسماك البيضاء قليلة الدهن لا تحمل دهونًا تقريبًا، فكل سعرة فيها بروتين تقريبًا. صدر الدجاج ممتاز أيضًا — صدور الديك الرومي تسجل ${PPC_TURKEY} جرامًا لكل 100 سعرة في هذه القاعدة — لكن صفوف السمك أنحف ببساطة، عند ${PPC_POLLOCK.calories}–90 سعرة لكل 100 جرام.`,
+          en: `Lean white fish carry almost no fat, so nearly every calorie is protein. Chicken breast is still excellent — turkey breast posts ${PPC_TURKEY}g per 100 kcal in this database — but the fish rows run leaner, at ${PPC_POLLOCK.calories}–90 kcal per 100g.`,
+          ar: `الأسماك البيضاء قليلة الدهن لا تحمل دهونًا تقريبًا، فكل سعرة فيها بروتين تقريبًا. صدر الدجاج ممتاز أيضًا — صدور الديك الرومي تسجل ${PPC_TURKEY} جرامًا لكل 100 سعرة في هذه القاعدة — لكن صفوف السمك أنحف، عند ${PPC_POLLOCK.calories}–90 سعرة لكل 100 جرام.`,
         },
       },
       {
@@ -588,8 +588,8 @@ export const NUTRIENT_LISTS: NutrientList[] = [
           ar: "هل النسبة العالية هي الشيء الوحيد المهم؟",
         },
         a: {
-          en: `No — fats carry vitamins and keep hormones and joints happy, and a plate of nothing-but-white-fish is a sad plate. Use this ranking to pick your protein anchor for the meal, then let the rest of the plate carry flavour and fats. The macro calculator on this site splits the whole day, not just the protein line.`,
-          ar: `لا — الدهون تحمل الفيتامينات وتحفظ توازن الهرمونات والمفاصل، وطبق من السمك الأبيض وحده طبق بائس. استخدم هذا الترتيب لاختيار مصدر البروتين الأساسي في الوجبة، ثم اترك بقية الطبق يحمل النكهة والدهون. حاسبة الماكروز بالموقع تقسم اليوم كله، لا سطر البروتين وحده.`,
+          en: `No. Fats carry vitamins and keep hormones and joints happy, and a plate of nothing-but-white-fish is a sad plate. Use this ranking to pick your protein anchor for the meal, then let the rest of the plate carry flavour and fats. The macro calculator on this site splits the whole day, not just the protein line.`,
+          ar: `لا. الدهون تحمل الفيتامينات وتحفظ توازن الهرمونات والمفاصل، وطبق من السمك الأبيض وحده طبق بائس. استخدم هذا الترتيب لاختيار مصدر البروتين الأساسي في الوجبة، ثم اترك بقية الطبق يحمل النكهة والدهون. حاسبة الماكروز بالموقع تقسم اليوم كله، لا سطر البروتين وحده.`,
         },
       },
     ],
@@ -607,9 +607,9 @@ export const NUTRIENT_LISTS: NutrientList[] = [
     descriptionEn: `Corn bran tops the Alkemos fiber ranking at ${FIBER_BRAN.value}g per 100g; chia and flaxseed lead the seed shelf — the honest ranking, every value verified.`,
     descriptionAr: `نخالة الذرة تتصدر ترتيب الألياف بـ${FIBER_BRAN.value} جم لكل 100 جرام، والشيا وبذر الكتان يقودان رف البذور — الترتيب الصادق بقيم متحققة.`,
     introEn: `Raw brans own the top of the fiber column: corn bran measures ${FIBER_BRAN.value}g per 100g, and a seed-gums row follows at ${FIBER_GUMS.value}g — texturizing agents dosed a spoon at a time. The seed drawer still wins the food story — chia at ${FIBER_CHIA.value}g and flaxseed at ${FIBER_FLAX.value}g — but the deeper lesson is the legume shelf: French beans, fava beans and kidney beans cluster at ${FIBER_FRENCH.value}–${FIBER_KIDNEY.value}g, in the cheap, bulk-cookable form Arab kitchens have used for centuries. Twenty rows, one column, zero guessing.`,
-    introAr: `النخالات الخام تملك قمة عمود الألياف: نخالة الذرة تسجل ${FIBER_BRAN.value} جرامًا لكل 100 جرام، ويليها صف صمغ البذور عند ${FIBER_GUMS.value} جرام — مواد تثبيت تُقاس ملعقةً ملعقة. ورف البذور ما يزال يفوز بحكاية الطعام — الشيا عند ${FIBER_CHIA.value} جرامًا وبذر الكتان عند ${FIBER_FLAX.value} — لكن الدرس الأعمق في رف البقوليات: الفاصوليا الفرنسية والفول والفاصوليا الحمراء تتكدس عند ${FIBER_FRENCH.value}–${FIBER_KIDNEY.value} جرام، بالشكل الرخيص القابل للطبخ بالجملة الذي عرفته المطابخ العربية قرونًا. عشرون صفًا وعمود واحد ولا تخمين.`,
+    introAr: `النخالات الخام تملك قمة عمود الألياف: نخالة الذرة تسجل ${FIBER_BRAN.value} جرامًا لكل 100 جرام، ويليها صف صمغ البذور عند ${FIBER_GUMS.value} جرام — مواد تمنح القوام تُقاس ملعقةً ملعقة. أما الأطعمة التي تُؤكل فما يزال رف البذور في مقدمتها — الشيا عند ${FIBER_CHIA.value} جرامًا وبذر الكتان عند ${FIBER_FLAX.value} — لكن الدرس الأعمق في رف البقوليات: الفاصوليا الفرنسية والفول والفاصوليا الحمراء تتكدس عند ${FIBER_FRENCH.value}–${FIBER_KIDNEY.value} جرام، بالشكل الرخيص القابل للطبخ بكميات كبيرة الذي عرفته المطابخ العربية قرونًا. عشرون صفًا وعمود واحد ولا تخمين.`,
     criterionEn: `Ranked by the fiber column of the Alkemos database, per 100g, high to low. Spices are excluded from the whole family (curry powder and cinnamon technically tower over everything, but nobody spoons 100g of curry onto dinner); dried and powdered forms are out for the same reason. Seeds, legumes and whole grains are the honest fibre heavyweights that survive those rules.`,
-    criterionAr: `الترتيب بعمود الألياف في قاعدة بيانات Alkemos، لكل 100 جرام، من الأعلى للأدنى. التوابل مستبعدة من العائلة كلها (بودرة الكاري والقرفة تتفرقان تقنيًا على الجميع، لكن أحدًا لا يغرف 100 جرام كاري على العشاء)؛ والأشكال المجففة والمسحوقة خارجة للسبب نفسه. البذور والبقوليات والحبوب الكاملة هي الأبطال الحقيقيون الذين ينجون من هذه القواعد.`,
+    criterionAr: `الترتيب بعمود الألياف في قاعدة بيانات Alkemos، لكل 100 جرام، من الأعلى للأدنى. التوابل مستبعدة من العائلة كلها (بودرة الكاري والقرفة تتفوقان في الأرقام على كل شيء، لكن أحدًا لا يغرف 100 جرام كاري على العشاء)؛ والأشكال المجففة والمسحوقة خارجة للسبب نفسه. البذور والبقوليات والحبوب الكاملة هي الأبطال الحقيقيون الذين ينجون من هذه القواعد.`,
     metricEn: "Fiber (g / 100g)",
     metricAr: "الألياف (جم / 100 جرام)",
     verdicts: [
@@ -624,7 +624,7 @@ export const NUTRIENT_LISTS: NutrientList[] = [
         heading: { en: "Seeds as a topping, not a plate", ar: "البذور رشّة فوق الطبق لا الطبق" },
         body: {
           en: `A tablespoon of chia is about 12g — roughly ${Math.round((FIBER_CHIA.value * 12) / 100)}g of fiber for a spoonful. That is a legitimate boost on yogurt or salad, but the legume rows are where fiber arrives in meal-sized quantities. Treat seeds as the multiplier, legumes as the base.`,
-          ar: `ملعقة الشيا تزن نحو 12 جرامًا — أي ${Math.round((FIBER_CHIA.value * 12) / 100)} جرام ألياف للمغرفة الواحدة. دفعة مشروعة فوق الزبادي أو السلطة، لكن صفوف البقوليات هي حيث تصل الألياف بمقاسات الوجبة. اعتبر البذور مضاعفًا والبقوليات أساسًا.`,
+          ar: `ملعقة الشيا تزن نحو 12 جرامًا — أي ${Math.round((FIBER_CHIA.value * 12) / 100)} جرام ألياف للملعقة الواحدة. دفعة مشروعة فوق الزبادي أو السلطة، لكن صفوف البقوليات هي حيث تصل الألياف بمقاسات الوجبة. اعتبر البذور مضاعفًا والبقوليات أساسًا.`,
         },
       },
       {
@@ -652,8 +652,8 @@ export const NUTRIENT_LISTS: NutrientList[] = [
           ar: "هل يجب أكل الصفوف العليا للوصول لهدف الألياف؟",
         },
         a: {
-          en: `No — the top of the chart is density, not a prescription. Cooked lentils and beans sit lower per 100g raw yet arrive in 200–300g portions, so a normal bowl of legumes out-delivers a sprinkle of seeds. Build the base from the legume rows, then let seeds and whole grains close the gap.`,
-          ar: `لا — قمة الجدول كثافة لا وصفة. العدس والفاصوليا المطبوخان يقفان أدنى لكل 100 جرام نيء لكنهما يصلان بحصص 200–300 جرام، فطبق البقول العادي يتفوق على رشة بذور. ابنِ الأساس من صفوف البقوليات ثم دع البذور والحبوب الكاملة تسد الفجوة.`,
+          en: `No. The top of the chart is density, not a prescription. Cooked lentils and beans sit lower per 100g raw yet arrive in 200–300g portions, so a normal bowl of legumes out-delivers a sprinkle of seeds. Build the base from the legume rows, then let seeds and whole grains close the gap.`,
+          ar: `لا. قمة الجدول كثافة لا وصفة. العدس والفاصوليا المطبوخان يقفان أدنى لكل 100 جرام نيء لكنهما يصلان بحصص 200–300 جرام، فطبق البقول العادي يتفوق على رشة بذور. ابنِ الأساس من صفوف البقوليات ثم دع البذور والحبوب الكاملة تسد الفجوة.`,
         },
       },
       {
@@ -681,24 +681,24 @@ export const NUTRIENT_LISTS: NutrientList[] = [
 descriptionEn: `A transparent satiety score (protein + fiber per calorie): raw corn bran tops it, greens and soy-isolate rows follow — real values from the Alkemos database.`,
 descriptionAr: `مؤشر شبع معلن (البروتين والألياف لكل سعرة): نخالة الذرة الخام تتصدره، وتتبعها الورقيات وصفوف بروتين الصويا — قيم حقيقية من قاعدة بيانات Alkemos.`,
     introEn: `Hunger is the real enemy of a diet, so we ranked foods by what fills you per calorie spent. The formula is on the table: each food scores (protein×4 + fiber×4) ÷ calories. Raw corn bran tops the division at ${SATIETY_BRAN.value} — a spoon-measured grain outer layer — and then the greens wall takes over: mustard greens at ${SATIETY_MUSTARD.value} and ${SATIETY_MUSTARD.calories} kcal, beet greens at ${SATIETY_BEET.value}, pumpkin leaves and watercress right behind. Pure protein holds its own too: the soy-isolate rows post ${SATIETY_SOY.value}. A high-satiety plate, in other words, is leaves first, with bran and protein as the seasoning.`,
-    introAr: `الجوع هو عدو الحمية الحقيقي، لذلك رتبنا الأطعمة بمدى ما تملؤك مقابل كل سعرة تنفقها. المعادلة مكشوفة على الطاولة: لكل صنف درجة تُحسب هكذا: (البروتين×4 + الألياف×4) ÷ السعرات. نخالة الذرة الخام تتصدر الترتيب عند ${SATIETY_BRAN.value} — طبقة الحبة الخارجية تُقاس بالملعقة — ثم يخلفها سور الورقيات: أوراق الخردل عند ${SATIETY_MUSTARD.value} و${SATIETY_MUSTARD.calories} سعرة، وأوراق البنجر عند ${SATIETY_BEET.value}، وأوراق القرق والجرجير خلفهما مباشرة. والبروتين الصافي يحفظ مكانه أيضًا: صفوف بروتين الصويا المعزول تسجل ${SATIETY_SOY.value}. طبق الشبع العالي، بعبارة أخرى، ورقيات أولًا ثم النخالة والبروتين تابلًا.`,
-    criterionEn: `The score is deliberately simple and printed beside every row: grams of protein and fiber (the two satiety-heavy nutrients), converted to their calorie weight of 4 each, divided by the food's calories per 100g. Zero-calorie foods drop out; the shared scope rules (real Arabic names, no spices, no concentrates) apply. A score near 1.0 means the food is essentially "free" — its filling nutrients nearly pay its own calorie bill.`,
-    criterionAr: `الدرجة بسيطة عمدًا ومطبوعة بجوار كل صف: جرامات البروتين والألياف (أثقل مغذيين في الشبع)، محوّلة إلى وزنها السعري بواقع 4 لكل منهما، مقسومة على سعرات الصنف لكل 100 جرام. الأصناف الصفرية السعرات تسقط؛ وقواعد النطاق المعلنة تنطبق (أسماء عربية حقيقية، بلا توابل، بلا مركزات). الدرجة قرب 1.0 تعني أن الصنف «مجاني» تقريبًا — مغذياته المالئة تسدد فاتورة سعراته بنفسها.`,
+    introAr: `الجوع هو عدو الحمية الحقيقي، لذلك رتبنا الأطعمة بمدى ما تملؤك مقابل كل سعرة تنفقها. المعادلة مكشوفة على الطاولة: لكل صنف درجة تُحسب هكذا: (البروتين×4 + الألياف×4) ÷ السعرات. نخالة الذرة الخام تتصدر الترتيب عند ${SATIETY_BRAN.value} — طبقة الحبة الخارجية تُقاس بالملعقة — ثم تتوالى بعدها الورقيات: أوراق الخردل عند ${SATIETY_MUSTARD.value} و${SATIETY_MUSTARD.calories} سعرة، وأوراق البنجر عند ${SATIETY_BEET.value}، وأوراق القرق والجرجير خلفهما مباشرة. والبروتين الصافي يحفظ مكانه أيضًا: صفوف بروتين الصويا المعزول تسجل ${SATIETY_SOY.value}. طبق الشبع العالي، بعبارة أخرى، ورقيات أولًا ثم النخالة والبروتين تابلًا.`,
+    criterionEn: `The score is deliberately simple and printed beside every row: grams of protein and fiber (the two satiety-heavy nutrients), converted to their calorie weight of 4 each, divided by the food's calories per 100g. Zero-calorie foods drop out; the shared scope rules (real Arabic names, with spices and concentrates excluded) apply. A score near 1.0 means the food is essentially "free" — its filling nutrients nearly pay its own calorie bill.`,
+    criterionAr: `الدرجة بسيطة عمدًا ومطبوعة بجوار كل صف: جرامات البروتين والألياف (أثقل مغذيين في الشبع)، محوّلة إلى وزنها السعري بواقع 4 لكل منهما، مقسومة على سعرات الصنف لكل 100 جرام. الأصناف ذات السعرات الصفرية تسقط؛ وقواعد النطاق المعلنة تنطبق (أسماء عربية حقيقية، مع استبعاد التوابل والمركزات). الدرجة قرب 1.0 تعني أن الصنف «مجاني» تقريبًا — مغذياته المالئة تسدد فاتورة سعراته بنفسها.`,
     metricEn: "Satiety score (/100 kcal)",
     metricAr: "درجة الشبع (/100 سعرة)",
     verdicts: [
       {
         heading: { en: "The leafy-green engine", ar: "محرك الخضار الورقية" },
         body: {
-          en: `Mustard greens, beet greens and pumpkin leaves all clear 1.03+ while sitting at ${SATIETY_MUSTARD.calories}–${SATIETY_BEET.calories} calories per 100g. In plain terms: 300g of these greens — a genuinely large bowl — costs ${Math.round((SATIETY_MUSTARD.calories * 300) / 100)}–${Math.round((SATIETY_BEET.calories * 300) / 100)} calories while loading the stomach with volume, fiber and water.`,
-          ar: `أوراق الخردل وأوراق البنجر وأوراق القرق تتخطى كلها 1.03+ وهي عند ${SATIETY_MUSTARD.calories}–${SATIETY_BEET.calories} سعرة لكل 100 جرام. بعبارة مباشرة: 300 جرام من هذه الورقيات — طبق ضخم حقًا — تكلف ${Math.round((SATIETY_MUSTARD.calories * 300) / 100)}–${Math.round((SATIETY_BEET.calories * 300) / 100)} سعرة بينما تملأ المعدة حجمًا وأليافًا وماءً.`,
+          en: `Mustard greens, beet greens and pumpkin leaves all clear 1.03+ while sitting at ${SATIETY_MUSTARD.calories}–${SATIETY_BEET.calories} calories per 100g. In plain terms: 300g of these greens — a large bowl — costs ${Math.round((SATIETY_MUSTARD.calories * 300) / 100)}–${Math.round((SATIETY_BEET.calories * 300) / 100)} calories while loading the stomach with volume, fiber and water.`,
+          ar: `أوراق الخردل وأوراق البنجر وأوراق القرق تتخطى كلها 1.03+ وهي عند ${SATIETY_MUSTARD.calories}–${SATIETY_BEET.calories} سعرة لكل 100 جرام. بعبارة مباشرة: 300 جرام من هذه الورقيات — طبق ضخم — تكلف ${Math.round((SATIETY_MUSTARD.calories * 300) / 100)}–${Math.round((SATIETY_BEET.calories * 300) / 100)} سعرة بينما تملأ المعدة حجمًا وأليافًا وماءً.`,
         },
       },
       {
         heading: { en: "The protein flank", ar: "الجناح البروتيني" },
         body: {
           en: `White fish and shrimp miss this twenty by a hair — Alaska pollock scores ${r2(satietyPer100kcal(SATIETY_POLLOCK_FOOD))} and shrimp ${r2(satietyPer100kcal(SATIETY_SHRIMP_FOOD))}, computed from their own database rows — because the twenty is packed with greens and bran. Pure protein still holds the flank inside the table: the soy-isolate rows post ${SATIETY_SOY.value} at ${SATIETY_SOY.calories} kcal. Pair a white-fish fillet with the greens above and you have the architectural drawing of a cutting meal anyway.`,
-          ar: `الأسماك البيضاء والجمبري يفوتان هذا العشرين بفارق شعرة — البولاك يسجل ${r2(satietyPer100kcal(SATIETY_POLLOCK_FOOD))} والجمبري ${r2(satietyPer100kcal(SATIETY_SHRIMP_FOOD))} بحسابٍ من صفّيهما في القاعدة — لأن العشرين محشو بالورقيات والنخالة. ومع ذلك يحفظ البروتين الصافي جناحه داخل الجدول: صفوف بروتين الصويا المعزول تسجل ${SATIETY_SOY.value} عند ${SATIETY_SOY.calories} سعرة. اقرن فيليه سمك أبيض بالورقيات أعلاه تحصل على المخطط الهندسي لوجبة تخسيس كاملة رغم كل شيء.`,
+          ar: `الأسماك البيضاء والجمبري يفوتان هذا العشرين بفارق شعرة — البولاك يسجل ${r2(satietyPer100kcal(SATIETY_POLLOCK_FOOD))} والجمبري ${r2(satietyPer100kcal(SATIETY_SHRIMP_FOOD))} بحسابٍ من صفّيهما في القاعدة — لأن العشرين محشو بالورقيات والنخالة. ومع ذلك يحفظ البروتين الصافي جناحه داخل الجدول: صفوف بروتين الصويا المعزول تسجل ${SATIETY_SOY.value} عند ${SATIETY_SOY.calories} سعرة. اقرن فيليه سمك أبيض بالورقيات أعلاه فتحصل على المخطط الهندسي لوجبة تخسيس كاملة رغم كل شيء.`,
         },
       },
       {
@@ -727,7 +727,7 @@ descriptionAr: `مؤشر شبع معلن (البروتين والألياف لك
         },
         a: {
           en: `Because their calories are almost entirely made of the two nutrients in the formula. A green at ${SATIETY_MUSTARD.calories} kcal per 100g has nowhere to hide fat or starch — what remains is protein, fiber and water, which is precisely what the score rewards. Above them sits only raw bran — the same protein-plus-fiber arithmetic in a denser spoon. It is less that greens are magical and more that the maths favours their composition.`,
-          ar: `لأن سعراتها تتكون بالكامل تقريبًا من المغذيين اللذين في المعادلة. ورقية عند ${SATIETY_MUSTARD.calories} سعرة لكل 100 جرام لا مكان فيها لدهون أو نشويات خفية — ما بقي بروتين وألياف وماء، وهذا بالضبط ما تكافئه الدرجة. ولا يجلس فوقها سوى النخالة الخام — الحساب نفسه ببروتين وألياف أكثف في الملعقة. الأمر أقل كون الورقيات سحرية وأكثر أن الحساب ينحاز لتركيبها.`,
+          ar: `لأن سعراتها تتكون بالكامل تقريبًا من المغذيين اللذين في المعادلة. ورقية عند ${SATIETY_MUSTARD.calories} سعرة لكل 100 جرام لا مكان فيها لدهون أو نشويات خفية — ما بقي بروتين وألياف وماء، وهذا بالضبط ما تكافئه الدرجة. ولا يجلس فوقها سوى النخالة الخام — الحساب نفسه ببروتين وألياف أكثف في الملعقة. الورقيات ليست سحرية؛ الحساب ينحاز لتركيبها.`,
         },
       },
       {
@@ -737,7 +737,7 @@ descriptionAr: `مؤشر شبع معلن (البروتين والألياف لك
         },
         a: {
           en: `You could fill up on it, but filling up is not feeding: fats and energy-dense foods carry essential roles and the score says nothing about vitamins, minerals or essential fatty acids. Build meals around the top rows on hungry days; keep the rest of the diet balanced. The calorie calculator on the site keeps the overall budget honest.`,
-          ar: `يمكنك أن تشبع منه، لكن الإشباع ليس تغذية: الدهون والأطعمة الكثيفة الطاقة أدوار أساسية، والدرجة لا تقول شيئًا عن الفيتامينات والمعادن والأحماض الدهنية الأساسية. ابنِ وجبات أيام الجوع الشديد حول الصفوف العليا؛ وحافظ على توازن بقية النظام. حاسبة السعرات بالموقع تحفظ صدق الميزانية الكلية.`,
+          ar: `يمكنك أن تشبع منه، لكن الإشباع ليس تغذية: الدهون والأطعمة الكثيفة الطاقة لها أدوار أساسية، والدرجة لا تقول شيئًا عن الفيتامينات والمعادن والأحماض الدهنية الأساسية. ابنِ وجبات أيام الجوع الشديد حول الصفوف العليا؛ وحافظ على توازن بقية النظام. حاسبة السعرات بالموقع تحفظ صدق الميزانية الكلية.`,
         },
       },
     ],
@@ -754,10 +754,10 @@ descriptionAr: `مؤشر شبع معلن (البروتين والألياف لك
     h1Ar: "ما أقل الأطعمة سعرات؟",
     descriptionEn: `The honest low-calorie table: a Native herbal-tea row and broth rows open at ${LOWKCAL_TUNDRA.value}–${LOWKCAL_BEEF_READY.value} kcal; bamboo shoots and sour pickles are the first chewable rows.`,
     descriptionAr: `جدول السعرات المنخفضة الصادق: صف شاي أعشاب موطني وصفوف مرقة تفتتح عند ${LOWKCAL_TUNDRA.value}–${LOWKCAL_BEEF_READY.value} سعرة، وجذوع الخيزران والمخللات أول الصفوف القابلة للمضغ.`,
-    introEn: `Plain arithmetic: sort every solid food in the database by calories per 100g and the bottom of the table becomes a lesson in what a calorie is. An Alaskan herbal-combination tea row opens at ${LOWKCAL_TUNDRA.value} kcal — a Native infusion recorded as a food, so read it as a sip, not a plate — then comes a wall of broth rows at ${LOWKCAL_BROTH_CUBED.value}–${LOWKCAL_BEEF_READY.value} kcal, and the first rows you can genuinely chew are bamboo shoots and sour pickles at ${LOWKCAL_BAMBOO.value} and ${LOWKCAL_PICKLES.value} kcal. The drink filter is category-based and disclosed here; the infusion rows ride other categories into the table.`,
-    introAr: `حساب صريح: رتب كل الأطعمة الصلبة في القاعدة بالسعرات لكل 100 جرام يصبح قاع الجدول درسًا في معنى السعرة. صف شاي أعشاب ألاسكي يفتتح عند ${LOWKCAL_TUNDRA.value} سعرة — نقيع موطني مسجل كطعام، فاقرأه رشفة لا طبقًا — ثم جدار من صفوف المرقة عند ${LOWKCAL_BROTH_CUBED.value}–${LOWKCAL_BEEF_READY.value} سعرة، وأول ما يمكن مضغه فعلًا جذوع الخيزران والمخللات الحامضة عند ${LOWKCAL_BAMBOO.value} و${LOWKCAL_PICKLES.value} سعرة. مرشح المشروبات قائم على الفئات ومعلن هنا؛ وصفوف النقيع تركب فئات أخرى إلى الجدول.`,
-    criterionEn: `Sorted by the calorie column per 100g, low to high, from the Alkemos database rows. The scope keeps solid foods only (drinks excluded) and applies the family rules — real Arabic names, no spices, no concentrates. Ties are common at the bottom of the calorie range, so the order within equal values follows the database's own slug order, which keeps the table reproducible.`,
-    criterionAr: `مرتبة بعمود السعرات لكل 100 جرام، من الأدنى للأعلى، من صفوف قاعدة بيانات Alkemos. النطاق يبقي الأطعمة الصلبة فقط (المشروبات خارجة) ويطبق قواعد العائلة — أسماء عربية حقيقية، بلا توابل، بلا مركزات. التعادل شائع في قاع مدى السعرات، فترتيب القيم المتساوية يتبع ترتيب المعرفات في القاعدة نفسها، وهذا ما يجعل الجدول قابلًا لإعادة الإنتاج.`,
+    introEn: `Plain arithmetic: sort every solid food in the database by calories per 100g and the bottom of the table becomes a lesson in what a calorie is. An Alaskan herbal-combination tea row opens at ${LOWKCAL_TUNDRA.value} kcal — a Native infusion recorded as a food, so read it as a sip, not a plate — then comes a wall of broth rows at ${LOWKCAL_BROTH_CUBED.value}–${LOWKCAL_BEEF_READY.value} kcal, and the first rows you can chew are bamboo shoots and sour pickles at ${LOWKCAL_BAMBOO.value} and ${LOWKCAL_PICKLES.value} kcal. The drink filter is category-based and disclosed here; the infusion rows ride other categories into the table.`,
+    introAr: `حساب صريح: رتب كل الأطعمة الصلبة في القاعدة بالسعرات لكل 100 جرام يصبح قاع الجدول درسًا في معنى السعرة. صف شاي أعشاب ألاسكي يفتتح عند ${LOWKCAL_TUNDRA.value} سعرة — نقيع موطني مسجل كطعام، فاقرأه رشفة لا طبقًا — ثم جدار من صفوف المرقة عند ${LOWKCAL_BROTH_CUBED.value}–${LOWKCAL_BEEF_READY.value} سعرة، وأول ما يمكن مضغه فعلًا جذوع الخيزران والمخللات الحامضة عند ${LOWKCAL_BAMBOO.value} و${LOWKCAL_PICKLES.value} سعرة. مرشح المشروبات قائم على الفئات ومعلن هنا؛ وتدخل صفوف النقيع الجدول عبر فئات أخرى.`,
+    criterionEn: `Sorted by the calorie column per 100g, low to high, from the Alkemos database rows. The scope keeps solid foods only (drinks excluded) and applies the family rules — real Arabic names, with spices and concentrates excluded. Ties are common at the bottom of the calorie range, so the order within equal values follows the database's own slug order, which keeps the table reproducible.`,
+    criterionAr: `مرتبة بعمود السعرات لكل 100 جرام، من الأدنى للأعلى، من صفوف قاعدة بيانات Alkemos. النطاق يبقي الأطعمة الصلبة فقط (المشروبات خارجة) ويطبق قواعد العائلة — أسماء عربية حقيقية، مع استبعاد التوابل والمركزات. التعادل شائع في قاع مدى السعرات، فترتيب القيم المتساوية يتبع ترتيب المعرفات في القاعدة نفسها، وهذا ما يجعل الجدول قابلًا لإعادة الإنتاج.`,
     metricEn: "Calories (kcal / 100g)",
     metricAr: "السعرات (سعرة / 100 جرام)",
     verdicts: [
@@ -791,17 +791,17 @@ descriptionAr: `مؤشر شبع معلن (البروتين والألياف لك
         },
         a: {
           en: `Because the question this page answers is about food you chew and plate. The filter is category-based, and a few Native infusion rows recorded outside the drink category still ride the very top — the tundra-tea row at ${LOWKCAL_TUNDRA.value} kcal — so read them as sips, not plates. Black coffee and plain tea keep their own pages, with their own values.`,
-          ar: `لأن السؤال الذي تجيب عنه هذه الصفحة يدور حول طعام تمضغه وتضعه في طبق. المرشح قائم على الفئات، وبعض صفوف النقيع الموطنية المسجلة خارج فئة المشروبات ما زالت تركب القمة — صف شاي التندرا عند ${LOWKCAL_TUNDRA.value} سعرة — فاقرأها رشفات لا أطباقًا. القهوة السادة والشاي الصافي يحتفظان بصفحتيهما وقيمهما الخاصة.`,
+          ar: `لأن السؤال الذي تجيب عنه هذه الصفحة يدور حول طعام تمضغه وتضعه في طبق. المرشح قائم على الفئات، وبعض صفوف النقيع الموطنية المسجلة خارج فئة المشروبات ما زالت تحتل القمة — صف شاي التندرا عند ${LOWKCAL_TUNDRA.value} سعرة — فاقرأها رشفات لا أطباقًا. القهوة السادة والشاي الصافي يحتفظان بصفحتيهما وقيمهما الخاصة.`,
         },
       },
       {
         q: {
           en: "Does 'lowest calorie' mean 'best for weight loss'?",
-          ar: "هل «أقل سعرات» تعني «الأفضل للنزول»؟",
+          ar: "هل «أقل سعرات» تعني «الأفضل لإنقاص الوزن»؟",
         },
         a: {
           en: `It means cheapest per gram, nothing more. Weight loss lives in the total day's balance, and a plate built only from this table would be huge but under-fed — too little protein to protect muscle. The satiety ranking and the protein-per-calorie ranking on this site cover the other half of that question.`,
-          ar: `تعني الأرخص لكل جرام، لا أكثر. النزول يعيش في ميزان اليوم الكلي، وطبق مبني من هذا الجدول وحده سيكون ضخمًا ناقص التغذية — بروتين أقل من أن يحمي العضلات. ترتيب الشبع وترتيب البروتين لكل سعرة في هذا الموقع يغطيان النصف الآخر من السؤال.`,
+          ar: `تعني الأرخص لكل جرام، لا أكثر. إنقاص الوزن يعيش في ميزان اليوم الكلي، وطبق مبني من هذا الجدول وحده سيكون ضخمًا ناقص التغذية — بروتين أقل من أن يحمي العضلات. ترتيب الشبع وترتيب البروتين لكل سعرة في هذا الموقع يغطيان النصف الآخر من السؤال.`,
         },
       },
       {
@@ -810,8 +810,8 @@ descriptionAr: `مؤشر شبع معلن (البروتين والألياف لك
           ar: "هل القيم نيئة أم مطهوة؟",
         },
         a: {
-          en: `Both appear — the database keeps raw and cooked measurements as separate rows, and this ranking shows whichever form the row records. The food's own page always states its state in the name, so you always know which measurement you are reading.`,
-          ar: `كلاهما حاضر — القاعدة تحفظ قياسات النيء والمطهو كصفوف منفصلة، وهذا الترتيب يعرض أي صورة يسجلها الصف. صفحة الصنف نفسها تذكر حالته في الاسم دائمًا، فتعرف دائمًا أي قياس تقرأ.`,
+          en: `Both appear — the database keeps raw and cooked measurements as separate rows, and this ranking shows whichever form the row records. The food's own page always states its state in the name, so you know which measurement you are reading.`,
+          ar: `كلاهما حاضر — القاعدة تحفظ قياسات النيء والمطهو كصفوف منفصلة، وهذا الترتيب يعرض أي صورة يسجلها الصف. صفحة الصنف نفسها تذكر حالته في الاسم دائمًا، فتعرف أي قياس تقرأ.`,
         },
       },
     ],
@@ -823,15 +823,15 @@ descriptionAr: `مؤشر شبع معلن (البروتين والألياف لك
     slug: "highest-fat-foods",
     publishedAt: PUBLISHED_AT,
     titleEn: "Highest Fat Foods (No Oils) — Real Database Ranking | Alkemos",
-    titleAr: "ما أكثر الأطعمة دهنًا بدون زيوت؟ الترتيب الحقيقي",
+    titleAr: "ما أكثر الأطعمة دهنًا دون زيوت؟ الترتيب الحقيقي",
     h1En: "Highest Fat Whole Foods (No Oils)",
-    h1Ar: "ما أكثر الأطعمة دهنًا بدون زيوت؟",
+    h1Ar: "ما أكثر الأطعمة دهنًا دون زيوت؟",
 descriptionEn: `Alaska Native marine oils top the no-bottles fat table at ${FAT_WHALE_OIL.value}g per 100g; butter leads the everyday kitchen at ${FAT_BUTTER.value}g.`,
-descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول الدهون بلا زجاجات عند ${FAT_WHALE_OIL.value} جم لكل 100 جرام، والزبدة تقود المطبخ اليومي عند ${FAT_BUTTER.value} جم — قيم من قاعدة بيانات Alkemos.`,
+descriptionAr: `زيوت بحرية موطنية مستخرجة تتصدر جدول الدهون بلا زجاجات عند ${FAT_WHALE_OIL.value} جم لكل 100 جرام، والزبدة تقود المطبخ اليومي عند ${FAT_BUTTER.value} جم — قيم من قاعدة بيانات Alkemos.`,
     introEn: `Remove the bottles and the chart turns Alaskan before it turns delicious: rendered beluga-whale oil tops the division at ${FAT_WHALE_OIL.value}g per 100g, blubber and seal-oil rows follow in the nineties, and bone marrow sits at ${FAT_MARROW.value}g — the traditional rendered fats of the Native tables, honest rows with a spoon-sized reality. The everyday kitchen starts lower: butter leads it at ${FAT_BUTTER.value}g, then macadamia at ${FAT_MACADAMIA.value}g and pecans at ${FAT_PECANS.value}–${FAT_PECANS_OIL.value}g, with nut butters packing the midfield. For keto readers this is the shopping map; for everyone else it is the honest price list of every delicious thing.`,
-    introAr: `أنزل الزجاجات من الطاولة يتحول الجدول ألاسكيًا قبل أن يتحول شهيًا: زيت الحوت الأبيض المسال يتصدر عند ${FAT_WHALE_OIL.value} جرامًا لكل 100 جرام، وتتبعه صفوف الشحم وزيت الفقمة في التسعينات، ونخاع العظام عند ${FAT_MARROW.value} جرام — الدهون المسالة التقليدية لموائد ألاسكا الأصلية، صفوف صادقة بواقع بحجم الملعقة. والمطبخ اليومي يبدأ أسفل: الزبدة تقوده عند ${FAT_BUTTER.value} جرامًا، ثم الماكاديميا عند ${FAT_MACADAMIA.value} جرامًا والبيكان عند ${FAT_PECANS.value}–${FAT_PECANS_OIL.value} جرام، وتملأ زبدات المكسرات خط الوسط. لقراء الكيتو هذه خريطة التسوق؛ ولغيرهم قائمة الأسعار الصادقة لكل شيء لذيذ.`,
-    criterionEn: `Ranked by the fat column per 100g, descending. Two scope rules shape this table specifically: the fat-category rows and the named rendered fats (anhydrous, tallow, suet, lard, separable fat) are excluded — the question is foods as eaten, not cooking mediums — and the family rules (real Arabic names, no spices, no concentrates) apply throughout. The name filter is honest about words, not chemistry: a few Alaska Native marine-oil and blubber rows ride other categories into the top — rendered fats by any other name, and their rows say so. Nut butters count because they are eaten as foods, not poured as mediums.`,
-    criterionAr: `الترتيب بعمود الدهون لكل 100 جرام تنازليًا. قاعدتان تشكلان هذا الجدول تحديدًا: صفوف فئة الدهون والدهون المسالة المسماة (اللادهنية والشحم والسمن) مستبعدة — فالسؤال عن الأطعمة كما تُؤكل لا عن وسائط الطهي — وقواعد العائلة (أسماء عربية حقيقية، بلا توابل، بلا مركزات) مطبقة طوال الوقت. مرشح الأسماء صادق مع الكلمات لا مع الكيمياء: بعض صفوف الزيوت البحرية والشحوم الموطنية الألاسكية تركب فئات أخرى إلى القمة — وهي دهون مسالة باسم آخر وصفوفها تصرح بذلك. زبدات المكسرات محسوبة لأنها تُؤكل كطعام لا تُصب كوسيط.`,
+    introAr: `أنزل الزجاجات من الطاولة يتحول الجدول ألاسكيًا قبل أن يتحول شهيًا: زيت الحوت الأبيض المستخرج يتصدر عند ${FAT_WHALE_OIL.value} جرامًا لكل 100 جرام، وتتبعه صفوف الشحم وزيت الفقمة في التسعينات، ونخاع العظام عند ${FAT_MARROW.value} جرام — الدهون المستخرجة التقليدية لموائد ألاسكا الأصلية، صفوف صادقة بواقع بحجم الملعقة. والمطبخ اليومي يبدأ أسفل: الزبدة تقوده عند ${FAT_BUTTER.value} جرامًا، ثم الماكاديميا عند ${FAT_MACADAMIA.value} جرامًا والبيكان عند ${FAT_PECANS.value}–${FAT_PECANS_OIL.value} جرام، وتملأ زبدات المكسرات خط الوسط. لقراء الكيتو هذه خريطة التسوق؛ ولغيرهم قائمة الأسعار الصادقة لكل شيء لذيذ.`,
+    criterionEn: `Ranked by the fat column per 100g, descending. Two scope rules shape this table specifically: the fat-category rows and the named rendered fats (anhydrous, tallow, suet, lard, separable fat) are excluded — the question is foods as eaten, not cooking mediums — and the family rules (real Arabic names, with spices and concentrates excluded) apply throughout. The name filter is honest about words, not chemistry: a few Alaska Native marine-oil and blubber rows ride other categories into the top — rendered fats by any other name, and their rows say so. Nut butters count because they are eaten as foods, not poured as mediums.`,
+    criterionAr: `الترتيب بعمود الدهون لكل 100 جرام تنازليًا. قاعدتان تشكلان هذا الجدول تحديدًا: صفوف فئة الدهون والدهون المستخرجة المسماة (زيت الزبدة الصافي والدهن البقري والشحم الصلب والدهن الحيواني المذاب والدهن المنفصل) مستبعدة — فالسؤال عن الأطعمة كما تُؤكل لا عن وسائط الطهي — وقواعد العائلة (أسماء عربية حقيقية، مع استبعاد التوابل والمركزات) مطبقة طوال الوقت. مرشح الأسماء صادق مع الكلمات لا مع الكيمياء: بعض صفوف الزيوت البحرية والشحوم الموطنية الألاسكية تدخل القمة عبر فئات أخرى — وهي دهون مستخرجة باسم آخر وصفوفها تصرح بذلك. زبدات المكسرات محسوبة لأنها تُؤكل كطعام لا تُصب كوسيط.`,
     metricEn: "Fat (g / 100g)",
     metricAr: "الدهون (جم / 100 جرام)",
     verdicts: [
@@ -853,7 +853,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         heading: { en: "Beyond the macros", ar: "خلف الماكروز" },
         body: {
           en: `The fat number says nothing about fat quality. Nuts carry their fat mostly unsaturated, butter mostly saturated, and the site's food pages and methodology guide carry the fuller composition story for every row. Use this ranking to shortlist, then read the individual page before building a staple.`,
-          ar: `رقم الدهون لا يقول شيئًا عن نوعية الدهون. المكسرات تحمل دهونها غير مشبعة في معظمها، والزبدة مشبعة في معظمها، وصفحات الأطعمة ودليل المنهجية بالموقع يحملان القصة التركيبية الأكمل لكل صف. استخدم هذا الترتيب للإعداد، ثم اقرأ صفحة الصنف قبل أن تجعله أساسًا.`,
+          ar: `رقم الدهون لا يقول شيئًا عن نوعية الدهون. المكسرات تحمل دهونها غير مشبعة في معظمها، والزبدة مشبعة في معظمها، وصفحات الأطعمة ودليل المنهجية بالموقع يحملان القصة التركيبية الأكمل لكل صف. استخدم هذا الترتيب لانتقاء المرشحين، ثم اقرأ صفحة الصنف قبل أن تجعله أساسًا.`,
         },
       },
     ],
@@ -865,7 +865,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `Because a fat ranking that includes oils is a list of bottles — every cooking oil is 100% fat by definition and would crowd out every actual food. Excluding them (mechanically: the fat-category rows plus the named rendered fats) leaves the foods you chew, which is the useful question. A few Alaska Native marine-oil rows reach the table through other categories — tradition's own rendered fats — and the intro names them for what they are. Olive oil keeps its own celebrated page in the library.`,
-          ar: `لأن ترتيب الدهون الذي يشمل الزيوت يصبح قائمة زجاجات — كل زيت طبخ دهن 100% بالتعريف وسيدفع كل طعام حقيقي خارج الجدول. استبعادها (ميكانيكيًا: صفوف فئة الدهون والدهون المسالة المسماة) يُبقي الأطعمة التي تمضغها، وهو السؤال المفيد. وبعض صفوف الزيوت البحرية الموطنية تصل الجدول عبر فئات أخرى — دهون مسالة تقليدية بذاتها — والمقدمة تسميها بما هي عليه. زيت الزيتون تحتفظ صفحته المحتفى بها في المكتبة.`,
+          ar: `لأن ترتيب الدهون الذي يشمل الزيوت يصبح قائمة زجاجات — كل زيت طبخ دهن 100% بالتعريف وسيدفع كل طعام حقيقي خارج الجدول. استبعادها (ميكانيكيًا: صفوف فئة الدهون والدهون المستخرجة المسماة) يُبقي الأطعمة التي تمضغها، وهو السؤال المفيد. وبعض صفوف الزيوت البحرية الموطنية تصل الجدول عبر فئات أخرى — دهون مستخرجة تقليدية بذاتها — والمقدمة تسميها بما هي عليه. زيت الزيتون له صفحة مميزة خاصة به في المكتبة.`,
         },
       },
       {
@@ -885,7 +885,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `They sit below the nuts here because muscle food carries water and protein alongside the fat — salmon lands around 13g per 100g. That is not a demotion; fatty fish brings protein and its own composition story, which is why the seafood-protein ranking exists separately on this site.`,
-          ar: `تقف أسفل المكسرات هنا لأن طعام العضلات يحمل ماءً وبروتينًا جنبًا إلى جنب مع الدهن — السلمون يهبط نحو 13 جرامًا لكل 100 جرام. وهذه ليست إهانة؛ السمك الدهني يجلب البروتين وقصته التركيبية الخاصة، ولهذا وُجد ترتيب بروتين المأكولات البحرية منفصلًا في هذا الموقع.`,
+          ar: `تقف أسفل المكسرات هنا لأن لحم الحيوان يحمل ماءً وبروتينًا جنبًا إلى جنب مع الدهن — السلمون يأتي عند نحو 13 جرامًا لكل 100 جرام. وهذه ليست إهانة؛ السمك الدهني يجلب البروتين وقصته التركيبية الخاصة، ولهذا وُجد ترتيب بروتين المأكولات البحرية منفصلًا في هذا الموقع.`,
         },
       },
     ],
@@ -897,30 +897,30 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     slug: "highest-calorie-foods",
     publishedAt: PUBLISHED_AT,
     titleEn: "Highest Calorie Foods for Bulking (No Oils) — Ranked | Alkemos",
-    titleAr: "ما أعلى الأطعمة سعرات للتضخيم؟ الترتيب بدون زيوت",
+    titleAr: "ما أعلى الأطعمة سعرات للتضخيم؟ الترتيب دون زيوت",
     h1En: "Highest Calorie Foods for Bulking (No Oils)",
     h1Ar: "ما أعلى الأطعمة سعرات للتضخيم؟",
     descriptionEn: `Bulking density from the Alkemos database: Native marine-oil rows open near ${HIGHKCAL_WHALE_OIL.value} kcal per 100g; whipped butter and macadamia lead the chewable rows at ${HIGHKCAL_WHIPPED.value} kcal.`,
     descriptionAr: `كثافة التضخيم: صفوف الزيوت البحرية الموطنية تفتتح قرب ${HIGHKCAL_WHALE_OIL.value} سعرة لكل 100 جرام، والزبدة المخفوقة والماكاديميا تقودان صفوف المضغ عند ${HIGHKCAL_WHIPPED.value} سعرة.`,
     introEn: `Some appetites cannot chew their way to a surplus, and this table is their shortcut. The very top belongs to Alaska's traditional rendered marine oils at ${HIGHKCAL_WHALE_OIL.value} kcal per 100g, with bone marrow at ${HIGHKCAL_MARROW.value}; the chewable story starts with whipped butter at ${HIGHKCAL_WHIPPED.value} kcal, macadamia at ${HIGHKCAL_MACADAMIA.value}, salted butter at ${HIGHKCAL_BUTTER.value}, and pecans at ${HIGHKCAL_PECANS.value}. The render-and-butter band runs down to ${HIGHKCAL_WALNUTS.value} kcal, where walnuts close the twenty. Calories per bite is the entire game when volume is the enemy.`,
-    introAr: `بعض الشهيات لا تستطيع أن تمضغ طريقها إلى الفائض، وهذا الجدول اختصارها. القمة للزيوت البحرية المسالة التقليدية في ألاسكا عند ${HIGHKCAL_WHALE_OIL.value} سعرة لكل 100 جرام، ونخاع العظام عند ${HIGHKCAL_MARROW.value}؛ وحكاية المضغ تبدأ بالزبدة المخفوقة عند ${HIGHKCAL_WHIPPED.value} سعرة، والماكاديميا عند ${HIGHKCAL_MACADAMIA.value}، والزبدة المملحة عند ${HIGHKCAL_BUTTER.value}، والبيكان عند ${HIGHKCAL_PECANS.value}. ويمتد نطاق الدهون المسالة والزبدات نزولًا إلى ${HIGHKCAL_WALNUTS.value} سعرة حيث يختم عين الجمل صفوف العشرين. السعرات لكل قضمة هي اللعبة كلها حين يكون الحجم هو العدو.`,
+    introAr: `بعض الشهيات لا تستطيع أن تمضغ طريقها إلى الفائض، وهذا الجدول اختصارها. القمة للزيوت البحرية المستخرجة التقليدية في ألاسكا عند ${HIGHKCAL_WHALE_OIL.value} سعرة لكل 100 جرام، ونخاع العظام عند ${HIGHKCAL_MARROW.value}؛ وبين الأطعمة القابلة للمضغ تتقدم الزبدة المخفوقة عند ${HIGHKCAL_WHIPPED.value} سعرة، والماكاديميا عند ${HIGHKCAL_MACADAMIA.value}، والزبدة المملحة عند ${HIGHKCAL_BUTTER.value}، والبيكان عند ${HIGHKCAL_PECANS.value}. ويمتد نطاق الدهون المستخرجة والزبدات نزولًا إلى ${HIGHKCAL_WALNUTS.value} سعرة حيث يختم عين الجمل صفوف العشرين. السعرات لكل قضمة هي اللعبة كلها حين يكون الحجم هو العدو.`,
     criterionEn: `Sorted by calories per 100g, descending, from the Alkemos database rows. The fat-category rows and named rendered fats are excluded — spooning oil is a supplement trick, not a food — along with the family rules on spices and concentrates. The exclusion is category- and name-based, so Alaska Native marine-oil rows ride other categories into the top; the intro prices them for what they are. What survives is food you can actually serve: butters, nuts and seeds.`,
-    criterionAr: `مرتبة بالسعرات لكل 100 جرام تنازليًا من صفوف قاعدة بيانات Alkemos. صفوف فئة الدهون والدهون المسالة المسماة مستبعدة — غرف الزيت حيلة مكمّلات لا طعام — مع قواعد العائلة في التوابل والمركزات. الاستبعاد قائم على الفئات والأسماء، لذا تركب صفوف الزيوت البحرية الموطنية فئات أخرى إلى القمة؛ والمقدمة تسعّرها بما هي عليه. ما ينجو هو طعام تستطيع فعلًا تقديمه: الزبدات والمكسرات والبذور.`,
+    criterionAr: `مرتبة بالسعرات لكل 100 جرام تنازليًا من صفوف قاعدة بيانات Alkemos. صفوف فئة الدهون والدهون المستخرجة المسماة مستبعدة — غرف الزيت حيلة مكمّلات لا طعام — مع قواعد العائلة في التوابل والمركزات. الاستبعاد قائم على الفئات والأسماء، لذا تدخل صفوف الزيوت البحرية الموطنية القمة عبر فئات أخرى؛ والمقدمة تسعّرها بما هي عليه. ما ينجو هو طعام تستطيع فعلًا تقديمه: الزبدات والمكسرات والبذور.`,
     metricEn: "Calories (kcal / 100g)",
     metricAr: "السعرات (سعرة / 100 جرام)",
     verdicts: [
       {
         heading: { en: "The surplus arithmetic", ar: "حساب الفائض" },
         body: {
-          en: `A 300-calorie surplus that would take 900g of chicken is about 43g of pecans — less than a handful and a half. Two nut portions, a nut-butter sandwich and a bar of baking chocolate can quietly close a lean gainer's daily gap without a second dinner.`,
-          ar: `فائض الـ300 سعرة الذي يحتاج 900 جرام من الدجاج يكفيه نحو 43 جرامًا من البيكان — أقل من حفنة ونصف. حصتا مكسرات وشطيرة زبدة مكسرات وقطعة شوكولاتة خبز تسد فجوة صاحب الزيادة الصعبة بهدوء دون عشاء ثانٍ.`,
+          en: `A 300-calorie surplus that would take 900g of chicken is about 43g of pecans — less than a handful and a half. Two nut portions, a nut-butter sandwich and a bar of baking chocolate can close a lean gainer's daily gap without a second dinner.`,
+          ar: `فائض الـ300 سعرة الذي يحتاج 900 جرام من الدجاج يكفيه نحو 43 جرامًا من البيكان — أقل من حفنة ونصف. حصتا مكسرات وشطيرة زبدة مكسرات وقطعة شوكولاتة الخبز تسد الفجوة اليومية لمن يجد صعوبة في زيادة وزنه دون عشاء ثانٍ.`,
         },
       },
       {
         heading: { en: "Density is not nutrition", ar: "الكثافة ليست تغذية" },
         body: {
           en: `The top of this table is energy, not a micronutrient plan: the rendered-fat rows are close to pure calories, and even the nut rows carry most of their energy as fat. A smart bulk leans on the nut and seed rows for their mineral story and treats the pure-fat rows as cooking mediums, not meals — the bulking collection on this site stages the full plate.`,
-          ar: `قمة هذا الجدول طاقة لا خطة مغذيات دقيقة: صفوف الدهون المسالة قريبة من سعرات صرفة، وحتى صفوف المكسرات تحمل معظم طاقتها دهونًا. التضخيم الذكي يستند إلى صفوف المكسرات والبذور لقصة معادنها ويعامل صفوف الدهون الصرفة كوسائط طهي لا كوجبات — ومجموعة التضخيم بالموقع ترتّب الطبق كاملًا.`,
+          ar: `قمة هذا الجدول طاقة لا خطة مغذيات دقيقة: صفوف الدهون المستخرجة قريبة من سعرات صرفة، وحتى صفوف المكسرات تحمل معظم طاقتها دهونًا. التضخيم الذكي يستند إلى صفوف المكسرات والبذور لقصة معادنها ويعامل صفوف الدهون الصرفة كوسائط طهي لا كوجبات — ومجموعة التضخيم بالموقع ترتّب الطبق كاملًا.`,
         },
       },
       {
@@ -938,7 +938,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
           ar: "لماذا استبعاد الزيوت والهدف سعرات؟",
         },
         a: {
-          en: `Because this page ranks foods, and a tablespoon of oil — while a legitimate surplus tool — is a supplement pattern, not a meal. Every oil is 884+ kcal per 100g and would simply be a list of bottles. The nut-butter rows give you a spreadable, servable version of nearly the same density.`,
+          en: `Because this page ranks foods, and a tablespoon of oil — while a legitimate surplus tool — is a supplement pattern, not a meal. Every oil is 884+ kcal per 100g and the table would be a list of bottles. The nut-butter rows give you a spreadable, servable version of nearly the same density.`,
           ar: `لأن هذه الصفحة ترتب الأطعمة، وملعقة الزيت — أداة فائض مشروعة — نمط مكمّلات لا وجبة. كل زيت عند 884 سعرة أو أكثر لكل 100 جرام وكان الجدول سيصبح قائمة زجاجات. صفوف زبدة المكسرات تمنحك نسخة قابلة للدهن والتقديم من الكثافة نفسها تقريبًا.`,
         },
       },
@@ -1033,7 +1033,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `Eggs, cheese and cottage cheese carry the vegetarian flag under this ceiling; the plant proteins — lentils, chickpeas, beans — sit well above 5g of carbs per 100g and belong to the fiber ranking's side of the database instead. That trade-off between plant protein and carbs is exactly what low-carb vegetarian planning navigates.`,
-          ar: `البيض والجبن والجبن القريش يحملون راية النباتيين تحت هذا السقف؛ أما بروتينات النبات — العدس والحمص والفاصوليا — فوق 5 جم كربوهيدرات لكل 100 جرام بفارق كبير وتنتمي إلى جانب الألياف في القاعدة. وهذه المقايضة بين بروتين النبات والكربوهيدرات هي بالضبط ما يتفاوض عليه تخطيط الكيتو النباتي.`,
+          ar: `البيض والجبن والجبن القريش تحمل راية النباتيين تحت هذا السقف؛ أما بروتينات النبات — العدس والحمص والفاصوليا — فوق 5 جم كربوهيدرات لكل 100 جرام بفارق كبير وتنتمي إلى جانب الألياف في القاعدة. وهذه المقايضة بين بروتين النبات والكربوهيدرات هي بالضبط ما يتفاوض عليه التخطيط النباتي قليل الكربوهيدرات.`,
         },
       },
     ],
@@ -1072,7 +1072,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
       },
       {
-        heading: { en: "And the famous sweet ones?", ar: "وماذا عن الحلويات المشهورة؟",
+        heading: { en: "And the famous sweet ones?", ar: "وماذا عن الفواكه الحلوة المشهورة؟",
         },
         body: {
           en: `Dates run near ${getFoodSugar("dates")}g of sugar per 100g and bananas near ${getFoodSugar("banana")}g in this database — not forbidden, just expensive for a sugar budget. The honest pattern: enjoy them as deliberate portions, and let the top of this table carry the casual snacking.`,
@@ -1087,7 +1087,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
           ar: "لماذا استبعدتم الفواكه المعلبة والمجففة؟",
         },
         a: {
-          en: `Because the question is about fruit as picked, and processing rewrites the sugar column: syrup packs add it, drying concentrates it, and many canned rows in source databases simply never had their sugars measured. Fresh-only scope keeps every number comparable and every claim checkable.`,
+          en: `Because the question is about fruit as picked, and processing rewrites the sugar column: syrup packs add it, drying concentrates it, and many canned rows in source databases never had their sugars measured. Fresh-only scope keeps every number comparable and every claim checkable.`,
           ar: `لأن السؤال عن الفاكهة كما تُقطف، والتصنيع يعيد كتابة عمود السكر: الشراب يضيفه، والتجفيف يركزه، وكثير من صفوف المعلبات في القواعد المصدر لم يقس سكرها أصلًا. نطاق الطازج فقط يبقي كل رقم قابلًا للمقارنة وكل ادعاء قابلًا للتحقق.`,
         },
       },
@@ -1127,8 +1127,8 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     descriptionAr: `القوقع البحري المطهو يقود جدول المأكولات البحرية بـ${SEA_WHELK.value} جم بروتين لكل 100 جرام، أمام صفوف السلمون المدخن والسبيط والأخطبوط — من قاعدة بيانات Alkemos.`,
     introEn: `The sea's own protein chart: cooked whelk — a sea snail — opens at ${SEA_WHELK.value}g per 100g, the smoked and canned salmon rows of the Alaska Native tables hold the podium at ${SEA_SALMON_KING.value}g and ${SEA_SOCKEYE.value}g, cuttlefish and smoked sturgeon follow at ${SEA_CUTTLEFISH.value}g and ${SEA_STURGEON.value}g, and cooked octopus posts ${SEA_OCTOPUS.value}g. The tuna family fills the middle — oil-packed light tuna at ${SEA_TUNA_OIL.value}g down to the water-packed rows at ${SEA_TUNA_WATER.value}g — with European canned anchovies proving the cheap shelf competes at ${SEA_ANCHOVY.value}g.`,
     introAr: `جدول البروتين من البحر مباشرة: القوقع البحري المطهو — حلزون بحر — يفتتح بـ${SEA_WHELK.value} جرامًا لكل 100 جرام، وصفوف السلمون المدخن والمعلب من موائد ألاسكا الأصلية تحرس المنصة بـ${SEA_SALMON_KING.value} و${SEA_SOCKEYE.value} جرام، ويليها السبيط والحفش المدخن بـ${SEA_CUTTLEFISH.value} و${SEA_STURGEON.value} جرام، والأخطبوط المطهو يسجل ${SEA_OCTOPUS.value} جرام. وعائلة التونة تملأ الوسط — الفاتحة المعلبة بالزيت عند ${SEA_TUNA_OIL.value} جرامًا نزولًا إلى صفوف المعلبة بالماء عند ${SEA_TUNA_WATER.value} جرام — والأنشوجة الأوروبية المعلبة تثبت أن الرف الرخيص ينافس عند ${SEA_ANCHOVY.value} جرام.`,
-    criterionEn: `Every fish, crustacean and mollusc row in the database with a real Arabic name enters, ranked by protein per 100g, descending — with the family scope rules (no spice rows, no dried/powder forms, which is why salted-dried fish stay out). Raw and cooked rows are both present because both are eaten; each linked page states its own state.`,
-    criterionAr: `كل صف أسماك وقشريات ورخويات في القاعدة باسم عربي حقيقي يدخل، مرتبًا بالبروتين لكل 100 جرام تنازليًا — مع قواعد نطاق العائلة (لا صفوف توابل، ولا أشكال مجففة ومسحوقة، ولهذا يبقى السمك المملح المجفف خارجًا). وصفوف النيء والمطهو حاضرة معًا لأن كليهما يُؤكل؛ وكل صفحة مربوط تصرح بحالتها.`,
+    criterionEn: `Every fish, crustacean and mollusc row in the database with a real Arabic name enters, ranked by protein per 100g, descending — with the family scope rules (spice rows and dried/powder forms excluded, which is why salted-dried fish stay out). Raw and cooked rows are both present because both are eaten; each linked page states its own state.`,
+    criterionAr: `كل صف أسماك وقشريات ورخويات في القاعدة باسم عربي حقيقي يدخل، مرتبًا بالبروتين لكل 100 جرام تنازليًا — مع قواعد نطاق العائلة (صفوف التوابل والأشكال المجففة والمسحوقة مستبعدة، ولهذا يبقى السمك المملح المجفف خارجًا). وصفوف النيء والمطهو حاضرة معًا لأن كليهما يُؤكل؛ وكل صفحة مربوط تصرح بحالتها.`,
     metricEn: "Protein (g / 100g)",
     metricAr: "البروتين (جم / 100 جرام)",
     verdicts: [
@@ -1150,7 +1150,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         heading: { en: "Fresh versus canned", ar: "الطازج مقابل المعلب" },
         body: {
           en: `The table shows both honestly: oil-packed tuna rows (${SEA_TUNA_OIL.value}g) sit above the water-packed rows (${SEA_TUNA_WATER.value}g) because oil-drenched solids drain denser. Neither is cheating — pick by shelf life and budget, and let the calorie column tag along.`,
-          ar: `الجدول يعرض الاثنين بأمانة: صفوف التونة المعلبة بالزيت (${SEA_TUNA_OIL.value} جرامًا) فوق صفوف المعلبة بالماء (${SEA_TUNA_WATER.value} جرامًا) لأن المصفاة بالزيت تترك المواد الصلبة أكثف. ولا أحد منهما يغش — اختر بعمر التخزين والميزانية، ودع عمود السعرات يرافقك.`,
+          ar: `الجدول يعرض الاثنين بأمانة: صفوف التونة المعلبة بالزيت (${SEA_TUNA_OIL.value} جرامًا) فوق صفوف المعلبة بالماء (${SEA_TUNA_WATER.value} جرامًا) لأن المواد الصلبة المعلبة بالزيت تصبح أكثف بعد تصفيتها. ولا أحد منهما يغش — اختر بعمر التخزين والميزانية، ودع عمود السعرات يرافقك.`,
         },
       },
     ],
@@ -1172,7 +1172,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `Salmon rows ride the table from the podium — king smoked at ${SEA_SALMON_KING.value}g and wild coho cooked at ${SEA_COHO.value}g — carrying their celebrated oils alongside the protein. In the efficiency ranking (protein per calorie) the lean white fish pass them; in omega-3 terms they pass nearly everything. Different tables answer different questions.`,
-          ar: `صفوف السلمون تركب الجدول من المنصة — الملك المدخن عند ${SEA_SALMON_KING.value} جرام والكوهو البري المطهو عند ${SEA_COHO.value} جرام — محملة زيوتها المحتفى بها مع البروتين. في ترتيب الكفاءة (البروتين لكل سعرة) تتجاوزها الأسماك البيضاء الخالية؛ وفي لغة أوميغا-3 هي تتجاوز الجميع تقريبًا. جداول مختلفة تجيب عن أسئلة مختلفة.`,
+          ar: `تحتل صفوف السلمون قمة الجدول — الملك المدخن عند ${SEA_SALMON_KING.value} جرام والكوهو البري المطهو عند ${SEA_COHO.value} جرام — محملة زيوتها المميزة مع البروتين. في ترتيب الكفاءة (البروتين لكل سعرة) تتجاوزها الأسماك البيضاء الخالية؛ وفي لغة أوميغا-3 هي تتجاوز الجميع تقريبًا. جداول مختلفة تجيب عن أسئلة مختلفة.`,
         },
       },
       {
@@ -1200,9 +1200,9 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     descriptionEn: `Parmesan tops the dairy table at ${DAIRY_PARM_LOW.value}g protein per 100g — and nonfat cheddar delivers ${DAIRY_CHEDDAR_NONFAT.value}g at ${DAIRY_CHEDDAR_NONFAT.calories} kcal. Real ranking from the Alkemos database.`,
     descriptionAr: `البارميزان يتصدر الألبان بـ${DAIRY_PARM_LOW.value} جم بروتين لكل 100 جرام، والشيدر الخالي من الدسم يمنح ${DAIRY_CHEDDAR_NONFAT.value} جم عند ${DAIRY_CHEDDAR_NONFAT.calories} سعرة فقط — ترتيب حقيقي من قاعدة بيانات Alkemos.`,
     introEn: `Aged cheese is the dairy aisle's protein champion: three parmesan rows open the table at ${DAIRY_PARM_LOW.value}–${DAIRY_PARM_SHREDDED.value}g per 100g (the fat-free topping row carries ${DAIRY_PARM_TOPFREE.value}g), romano and hard goat cheese follow at ${DAIRY_ROMANO.value} and ${DAIRY_GOAT.value}g, and the whole top twenty stays above ${DAIRY_SWISS.value}g. The quiet star is the nonfat cheddar row: ${DAIRY_CHEDDAR_NONFAT.value}g of protein at ${DAIRY_CHEDDAR_NONFAT.calories} kcal and 0g fat — a protein density most meats cannot match. Nonfat mozzarella sits mid-table at ${DAIRY_MOZZ_NONFAT.value}g, low-fat Swiss at ${DAIRY_SWISS_LOW.value}g.`,
-    introAr: `الجبن المعتّق هو بطل البروتين في رف الألبان: ثلاثة صفوف بارميزان تفتتح الجدول بـ${DAIRY_PARM_LOW.value}–${DAIRY_PARM_SHREDDED.value} جرامًا لكل 100 جرام (صف التغطية الخالي من الدسم يحمل ${DAIRY_PARM_TOPFREE.value} جرام)، وتتبعه جبنة الرومانو وجبن الماعز القاسي بـ${DAIRY_ROMANO.value} و${DAIRY_GOAT.value} جرام، ويبقى العشرون الأوائل كلها فوق ${DAIRY_SWISS.value} جرامًا. والنجم الصامت هو صف الشيدر الخالي من الدسم: ${DAIRY_CHEDDAR_NONFAT.value} جرام بروتين عند ${DAIRY_CHEDDAR_NONFAT.calories} سعرة وصفر دهون — كثافة بروتين تعجز عنها معظم اللحوم. والموزاريلا الخالية من الدسم في منتصف الجدول بـ${DAIRY_MOZZ_NONFAT.value} جرام والسويسرية قليلة الدسم بـ${DAIRY_SWISS_LOW.value} جرام.`,
-    criterionEn: `Every dairy-category row in the database with a real Arabic name enters, ranked by protein per 100g, descending. The family scope rules apply (no spice rows, no dried/powder forms); fresh milk, yogurt and cottage cheese rank below the top twenty on their own pages — their water content dilutes the per-100g figure, which is exactly what hard cheese removes.`,
-    criterionAr: `كل صف من فئة الألبان في القاعدة باسم عربي حقيقي يدخل، مرتبًا بالبروتين لكل 100 جرام تنازليًا، مع قواعد نطاق العائلة (لا توابل ولا أشكال مجففة أو مسحوقة). والحليب والزبادي والجبن القريش يقعون أسفل العشرين في صفحاتهم — فالماء في تركيبها يخفف رقم المائة جرام، وهو بالضبط ما ينزعه الجبن القاسي.`,
+    introAr: `الجبن المعتّق هو بطل البروتين في رف الألبان: ثلاثة صفوف بارميزان تفتتح الجدول بـ${DAIRY_PARM_LOW.value}–${DAIRY_PARM_SHREDDED.value} جرامًا لكل 100 جرام (صف التغطية الخالي من الدسم يحمل ${DAIRY_PARM_TOPFREE.value} جرام)، وتتبعه جبنة الرومانو وجبن الماعز القاسي بـ${DAIRY_ROMANO.value} و${DAIRY_GOAT.value} جرام، ويبقى العشرون الأوائل كلهم فوق ${DAIRY_SWISS.value} جرامًا. والنجم الصامت هو صف الشيدر الخالي من الدسم: ${DAIRY_CHEDDAR_NONFAT.value} جرام بروتين عند ${DAIRY_CHEDDAR_NONFAT.calories} سعرة وصفر دهون — كثافة بروتين تعجز عنها معظم اللحوم. والموزاريلا الخالية من الدسم في منتصف الجدول بـ${DAIRY_MOZZ_NONFAT.value} جرام والسويسرية قليلة الدسم بـ${DAIRY_SWISS_LOW.value} جرام.`,
+    criterionEn: `Every dairy-category row in the database with a real Arabic name enters, ranked by protein per 100g, descending. The family scope rules apply (spice rows and dried/powder forms excluded); fresh milk, yogurt and cottage cheese rank below the top twenty on their own pages — their water content dilutes the per-100g figure, which is exactly what hard cheese removes.`,
+    criterionAr: `كل صف من فئة الألبان في القاعدة باسم عربي حقيقي يدخل، مرتبًا بالبروتين لكل 100 جرام تنازليًا، مع قواعد نطاق العائلة (صفوف التوابل والأشكال المجففة أو المسحوقة مستبعدة). والحليب والزبادي والجبن القريش تقع أسفل العشرين في صفحاتها — فالماء في تركيبها يخفف رقم المائة جرام، وهو بالضبط ما ينزعه الجبن القاسي.`,
     metricEn: "Protein (g / 100g)",
     metricAr: "البروتين (جم / 100 جرام)",
     verdicts: [
@@ -1217,14 +1217,14 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         heading: { en: "The nonfat cheddar anomaly", ar: "مفارقة الشيدر الخالي من الدسم" },
         body: {
           en: `The nonfat cheddar row is the diet hack the table surfaces on its own: ${DAIRY_CHEDDAR_NONFAT.value}g protein, ${DAIRY_CHEDDAR_NONFAT.calories} kcal, zero fat. In protein-per-calorie terms it outperforms every other row here including the parmesan podium — the trade is texture and melt behavior, which the food page documents honestly.`,
-          ar: `صف الشيدر الخالي من الدسم هو الحل الذي يكشفه الجدول بنفسه: ${DAIRY_CHEDDAR_NONFAT.value} جرام بروتين و${DAIRY_CHEDDAR_NONFAT.calories} سعرة وصفر دهون. وبمقياس البروتين لكل سعرة يتفوق على كل صفوف هذا الجدول بمن فيهم منصة البارميزان — والثمن هو الملمس وسلوك الذوبان الذي توثقه صفحة الصنف بأمانة.`,
+          ar: `صف الشيدر الخالي من الدسم هو الحل الذي يكشفه الجدول بنفسه: ${DAIRY_CHEDDAR_NONFAT.value} جرام بروتين و${DAIRY_CHEDDAR_NONFAT.calories} سعرة وصفر دهون. وبمقياس البروتين لكل سعرة يتفوق على كل صفوف هذا الجدول بما فيها منصة البارميزان — والثمن هو الملمس وسلوك الذوبان الذي توثقه صفحة الصنف بأمانة.`,
         },
       },
       {
         heading: { en: "Where your daily glass ranks", ar: "أين يقع كوب الحليب اليومي" },
         body: {
           en: `Milk sits near 3g per 100g — far below this table — because it is mostly water. That is not a flaw; it is a different serving reality. The table answers "which dairy packs the most protein per bite"; a glass answers hydration, calcium and routine. Both pages carry their own numbers.`,
-          ar: `يقع الحليب قرب 3 جرامات لكل 100 جرام — بعيدًا أسفل هذا الجدول — لأن معظمه ماء. وهذه ليست عيوبًا بل واقع حصة مختلف: الجدول يجيب عن سؤال «أي الألبان أكثف بروتينًا في اللقمة»، والكوب يجيب عن الترطيب والكالسيوم والروتين. وكلتا الصفحتين تحملان أرقامهما الخاصة.`,
+          ar: `يقع الحليب قرب 3 جرامات لكل 100 جرام — بعيدًا أسفل هذا الجدول — لأن معظمه ماء. وهذا ليس عيبًا بل واقع حصة مختلف: الجدول يجيب عن سؤال «أي الألبان أكثف بروتينًا في اللقمة»، والكوب يجيب عن الترطيب والكالسيوم والروتين. وكلتا الصفحتين تحملان أرقامهما الخاصة.`,
         },
       },
     ],
@@ -1256,7 +1256,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `They are the per-calorie winners of dairy but sit under the 100g bar this table measures — around 10-12g — because they keep far more water. If your goal is maximum protein per calorie rather than per bite, the efficiency ranking answers it better than this one.`,
-          ar: `هما الفائزان بلغة البروتين لكل سعرة في عائلة الألبان، لكنهما يقعان دون عتبة هذا الجدول — قرب 10-12 جرامًا — لأنهما يحتفظان بماء أكثر بكثير. إن كان هدفك أقصى بروتين لكل سعرة لا لكل لقمة فترتيب الكفاءة يجيبك أفضل من هذا الجدول.`,
+          ar: `هما الفائزان بلغة البروتين لكل سعرة في عائلة الألبان، لكنهما يقعان دون عتبة هذا الجدول — قرب 10-12 جرامًا — لأنهما يحتفظان بماء أكثر بكثير. إن كان هدفك أقصى بروتين لكل سعرة لا لكل لقمة فترتيب الكفاءة يجيب عنه أفضل من هذا الجدول.`,
         },
       },
     ],
@@ -1275,8 +1275,8 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     descriptionAr: `صف دقيق بذرة القطن منزوع الدهن يتصدر الترتيب بـ${NUTS_COTTON_MEAL.value} جم، وبذور القنب تقود رف التسالي بـ${NUTS_HEMP.value} جم — ترتيب حقيقي من قاعدة أطعمة Alkemos.`,
     introEn: `The shelf's quiet protein stack opens with a processing row: partially defatted cottonseed meal at ${NUTS_COTTON_MEAL.value}g per 100g — a protein flour, not a snack. The snack story starts at hemp: hulled hemp seeds open at ${NUTS_HEMP.value}g, roasted pumpkin kernels follow at ${NUTS_PUMPKIN.value}g, and peanuts — technically a legume that eats like a nut — hold ${NUTS_PEANUTS.value}g. Almonds in their many forms occupy the ${NUTS_ALMOND_BLANCHED.value}–${NUTS_ALMOND.value}g belt, pistachios hold the ${NUTS_PISTACHIO.value}g mark, and mixed roasted nuts close at ${NUTS_MIXED.value}g.`,
     introAr: `رَفُّ البروتين الصامت في متاجر البقالة يفتتح بصف معالجة: دقيق بذرة القطن منزوع الدهن جزئيًا عند ${NUTS_COTTON_MEAL.value} جرامًا لكل 100 جرام — دقيق بروتيني لا تسالي. وحكاية التسالي تبدأ من القنب: بذور القنب المقشورة تفتتح بـ${NUTS_HEMP.value} جرام، ولب بذور القرع المحمص يتبع بـ${NUTS_PUMPKIN.value} جرام، والفول السوداني — بقوليا عمليًا تأكلها كمكسرات — يحمل ${NUTS_PEANUTS.value} جرام. ويشغل اللوز بصوره المتعددة حزام ${NUTS_ALMOND_BLANCHED.value}–${NUTS_ALMOND.value} جرام، ويحرس الفستق علامة ${NUTS_PISTACHIO.value} جرام، وتختم المكسرات المحمصة المختلطة عند ${NUTS_MIXED.value} جرام.`,
-    criterionEn: `Every nut and seed row in the database with a real Arabic name enters, ranked by protein per 100g, descending, under the family scope rules (no spice rows, no dried/powder forms). Salted, roasted and raw versions of the same seed are separate measured rows — the sodium belongs to the roasting pan, not the seed.`,
-    criterionAr: `كل صف مكسرات وبذور في القاعدة باسم عربي حقيقي يدخل، مرتبًا بالبروتين لكل 100 جرام تنازليًا، تحت قواعد نطاق العائلة (لا توابل ولا أشكال مجففة أو مسحوقة). والنسخ المملحة والمحمصة والنيئة من البذرة نفسها صفوف مقاسة مستقلة — فالملح ملك لمقلاة التحميص لا للبذرة.`,
+    criterionEn: `Every nut and seed row in the database with a real Arabic name enters, ranked by protein per 100g, descending, under the family scope rules (spice rows and dried/powder forms excluded). Salted, roasted and raw versions of the same seed are separate measured rows — the sodium belongs to the roasting pan, not the seed.`,
+    criterionAr: `كل صف مكسرات وبذور في القاعدة باسم عربي حقيقي يدخل، مرتبًا بالبروتين لكل 100 جرام تنازليًا، تحت قواعد نطاق العائلة (صفوف التوابل والأشكال المجففة أو المسحوقة مستبعدة). والنسخ المملحة والمحمصة والنيئة من البذرة نفسها صفوف مقاسة مستقلة — فالملح ملك لمقلاة التحميص لا للبذرة.`,
     metricEn: "Protein (g / 100g)",
     metricAr: "البروتين (جم / 100 جرام)",
     verdicts: [
@@ -1290,8 +1290,8 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
       {
         heading: { en: "The calorie column is the deal", ar: "عمود السعرات هو العقد" },
         body: {
-          en: `The rows run ${NUTS_MIXED.calories}–${NUTS_ALMOND_BUTTER.calories} kcal per 100g — half a day's budget for many diets. A 30g handful of hemp seeds delivers about ${Math.round(NUTS_HEMP.value * 0.3)}g of protein for about ${Math.round(NUTS_HEMP.calories * 0.3)} kcal. Useful? Yes. Free? Never — the table says so plainly.`,
-          ar: `تتراوح الصفوف بين ${NUTS_MIXED.calories} و${NUTS_ALMOND_BUTTER.calories} سعرة لكل 100 جرام — نصف ميزانية يوم كامل لدى كثير من الأنظمة. وملء اليد (30 جرامًا) من بذور القنب يمنح نحو ${Math.round(NUTS_HEMP.value * 0.3)} جرام بروتين مقابل نحو ${Math.round(NUTS_HEMP.calories * 0.3)} سعرة. مفيد؟ نعم. مجاني؟ أبدًا — والجدول يقولها بوضوح.`,
+          en: `The rows run ${NUTS_MIXED.calories}–${NUTS_ALMOND_BUTTER.calories} kcal per 100g — half a day's budget for many diets. A 30g handful of hemp seeds delivers about ${Math.round(NUTS_HEMP.value * 0.3)}g of protein for about ${Math.round(NUTS_HEMP.calories * 0.3)} kcal. They are useful, but never free, and the table says so plainly.`,
+          ar: `تتراوح الصفوف بين ${NUTS_MIXED.calories} و${NUTS_ALMOND_BUTTER.calories} سعرة لكل 100 جرام — نصف ميزانية يوم كامل لدى كثير من الأنظمة. وملء اليد (30 جرامًا) من بذور القنب يمنح نحو ${Math.round(NUTS_HEMP.value * 0.3)} جرام بروتين مقابل نحو ${Math.round(NUTS_HEMP.calories * 0.3)} سعرة. نافعة، لكنها ليست مجانية أبدًا، والجدول يقول ذلك بوضوح.`,
         },
       },
       {
@@ -1310,7 +1310,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `As a base, the math fights you: reaching 120g of protein from almonds alone means roughly ${Math.round((12000 / NUTS_ALMOND.protein)) * 100 / 100}g of them — over ${Math.round(((12000 / NUTS_ALMOND.protein) * NUTS_ALMOND.calories) / 100) - 0} kcal before anything else on the plate. As a contributor — ${Math.round(NUTS_PEANUTS.value * 0.3)}g per peanut handful — they are excellent; pair them with the legume and dairy tables for the heavy lifting.`,
-          ar: `كأساس، تحاربك الحسابات: الوصول إلى 120 جرام بروتين من اللوز وحده يعني نحو ${Math.round(12000 / NUTS_ALMOND.protein)} جرامًا منه — أكثر من ${Math.round(((12000 / NUTS_ALMOND.protein) * NUTS_ALMOND.calories) / 100)} سعرة قبل أي شيء آخر بالطبق. كمساهم — ${Math.round(NUTS_PEANUTS.value * 0.3)} جرامًا لكل حفنة فول سوداني — ممتازة؛ اقترنها بجدولي البقول والألبان لتحمل الأثقال.`,
+          ar: `كأساس، تحاربك الحسابات: الوصول إلى 120 جرام بروتين من اللوز وحده يعني نحو ${Math.round(12000 / NUTS_ALMOND.protein)} جرامًا منه — أكثر من ${Math.round(((12000 / NUTS_ALMOND.protein) * NUTS_ALMOND.calories) / 100)} سعرة قبل أي شيء آخر بالطبق. كمساهم — ${Math.round(NUTS_PEANUTS.value * 0.3)} جرامًا لكل حفنة فول سوداني — ممتازة؛ اقرنها بجدولي البقول والألبان لتحمل الأثقال.`,
         },
       },
       {
@@ -1372,7 +1372,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         heading: { en: "Where the famous greens actually sit", ar: "أين تجلس الورقيات المشهورة فعلًا" },
         body: {
           en: `Spinach's celebrated protein lives at ${r1(SPINACH.per100g.protein)}g per 100g — a fraction of the podium — because a leaf is mostly water and air. This table does not diminish greens; it prices them honestly: eat them for micronutrients and volume, and let the soy and pod rows carry the protein load.`,
-          ar: `بروتين السبانخ المحتفى به يعيش عند ${r1(SPINACH.per100g.protein)} جرام لكل 100 جرام — كسر من المنصة — لأن الورقة ماء وهواء في معظمها. وهذا الجدول لا ينتقص من الورقيات؛ بل يسعّرها بصدق: كُلها من أجل المغذيات الدقيقة والحجم، ودع صفوف الصويا والقرون تحمل عبء البروتين.`,
+          ar: `بروتين السبانخ المشهور يعيش عند ${r1(SPINACH.per100g.protein)} جرام لكل 100 جرام — كسر من المنصة — لأن الورقة ماء وهواء في معظمها. وهذا الجدول لا ينتقص من الورقيات؛ بل يسعّرها بصدق: كُلها من أجل المغذيات الدقيقة والحجم، ودع صفوف الصويا والقرون تحمل عبء البروتين.`,
         },
       },
     ],
@@ -1420,33 +1420,33 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     h1En: "Leanest High-Protein Foods",
     h1Ar: "ما أقل مصادر البروتين دهونًا؟",
     descriptionEn: `Zero-fat nonfat cheese rows anchor the leanest-proteins table, Pacific cod follows at ${LEAN_COD.value}g fat with 20g+ protein each — ranked from the Alkemos database.`,
-    descriptionAr: `صفوف الجبن منزوع الدسم صفر الدهون ترسّ جدول البروتينات الأقل دهنًا، ويتبعها القدّاك عند ${LEAN_COD.value} جم دهون مع بروتين يتجاوز 20 جم — مرتبة من قاعدة بيانات Alkemos.`,
+    descriptionAr: `صفوف الجبن منزوع الدسم صفر الدهون ترسّ جدول البروتينات الأقل دهنًا، ويتبعها سمك القدّ عند ${LEAN_COD.value} جم دهون مع بروتين يتجاوز 20 جم — مرتبة من قاعدة بيانات Alkemos.`,
     introEn: `The cutting-phase shortlist: every food here clears the 20g-protein bar per 100g, then ranks by fat, ascending. The zero-fat band opens with an oddity — an instant decaffeinated tea powder at ${LEAN_INSTANT_TEA.calories} kcal, a spoon product — then four nonfat cheese rows at a true 0g. Pacific cod follows at ${LEAN_COD.value}g of fat, shrimp at ${LEAN_SHRIMP.value}g, raw yellowfin tuna at ${LEAN_TUNA_YELLOWFIN.value}g, and the sub-1g band also carries Alaska Native seal and whale rows, emu, and the soy isolates. The table's last row — moose meat — carries ${LEAN_MOOSE.value}g of fat with ${LEAN_MOOSE.protein}g of protein.`,
-    introAr: `القائمة المختصرة لمرحلة التنشيف: كل صنف هنا يتجاوز عتبة 20 جرام بروتين لكل 100 جرام، ثم يُرتب بالدهون تصاعديًا. نطاق الصفر يفتتحه غريب — مسحوق شاي فوري منزوع الكافيين عند ${LEAN_INSTANT_TEA.calories} سعرة، منتج ملعقة لا وجبة — ثم أربعة صفوف جبن منزوع الدسم عند صفر حقيقي. ويتبعها القدّاك المحيط الهادئ عند ${LEAN_COD.value} جرام دهون، والجمبري عند ${LEAN_SHRIMP.value} جرام، والتونة الصفراء النيئة عند ${LEAN_TUNA_YELLOWFIN.value} جرام، ويضم نطاق ما دون الجرام أيضًا صفوف الفقمة والحوت الموطنية والإيمو وبروتين الصويا المعزول. والصف الأخير بالجدول — لحم الأيل — لا يحمل سوى ${LEAN_MOOSE.value} جرام دهون مع ${LEAN_MOOSE.protein} جرام بروتين.`,
+    introAr: `القائمة المختصرة لمرحلة التخسيس: كل صنف هنا يتجاوز عتبة 20 جرام بروتين لكل 100 جرام، ثم يُرتب بالدهون تصاعديًا. نطاق الصفر يفتتحه غريب — مسحوق شاي فوري منزوع الكافيين عند ${LEAN_INSTANT_TEA.calories} سعرة، منتج ملعقة لا وجبة — ثم أربعة صفوف جبن منزوع الدسم عند صفر حقيقي. ويتبعها قدّ المحيط الهادئ عند ${LEAN_COD.value} جرام دهون، والجمبري عند ${LEAN_SHRIMP.value} جرام، والتونة الصفراء النيئة عند ${LEAN_TUNA_YELLOWFIN.value} جرام، ويضم نطاق ما دون الجرام أيضًا صفوف الفقمة والحوت الموطنية والإيمو وبروتين الصويا المعزول. والصف الأخير بالجدول — لحم الأيل — لا يحمل سوى ${LEAN_MOOSE.value} جرام دهون مع ${LEAN_MOOSE.protein} جرام بروتين.`,
     criterionEn: `The bar: protein ≥ 20g per 100g — the classic "protein food" threshold. The sort: fat per 100g, ascending, ties broken deterministically. Raw dry-legume rows are excluded (nobody eats raw kidney beans, and their per-100g numbers are triple the cooked plate). Raw fish and meat rows stay — they are standard ingredient states, and each linked page declares its own.`,
     criterionAr: `العتبة: بروتين ≥ 20 جرامًا لكل 100 جرام — حد «الصنف البروتيني» الكلاسيكي. والترتيب: الدهون لكل 100 جرام تصاعديًا، والتعادل يُحسم حتميًا. واستُبعدت صفوف البقوليات الجافة النيئة (لا أحد يأكل الفاصوليا الحمراء نيئة، وأرقامها لكل 100 جرام ثلاثة أمثال الطبق المطهو). وبقيت صفوف السمك واللحم النيئة — فهي حالات مكونات معيارية، وكل صفحة مربوطة تصرح بحالتها.`,
     metricEn: "Fat (g / 100g)",
     metricAr: "الدهون (جم / 100 جرام)",
     verdicts: [
       {
-        heading: { en: "White fish is the cut's best friend", ar: "السمك الأبيض صديق التنشيف الأول" },
+        heading: { en: "White fish is the cut's best friend", ar: "السمك الأبيض صديق التخسيس الأول" },
         body: {
           en: `Cod at ${LEAN_COD.value}g fat and ${LEAN_COD.protein}g protein for ${LEAN_COD.calories} kcal, shrimp at ${LEAN_SHRIMP.value}g, raw yellowfin tuna at ${LEAN_TUNA_YELLOWFIN.value}g: the ocean's lean filets give meat-portion protein at vegetable-adjacent calorie costs. If your deficit budget is tight, this column is where you shop.`,
-          ar: `القدّاك عند ${LEAN_COD.value} جرام دهون و${LEAN_COD.protein} جرام بروتين مقابل ${LEAN_COD.calories} سعرة، والجمبري عند ${LEAN_SHRIMP.value} جرام، والتونة الصفراء النيئة عند ${LEAN_TUNA_YELLOWFIN.value} جرام: فيليه البحر الرشيق يمنح بروتينًا بحجم اللحم بكلفة سعرات تقارب الخضروات. إن كانت ميزانية العجز ضيقة فهذا العمود سوقك.`,
+          ar: `سمك القدّ عند ${LEAN_COD.value} جرام دهون و${LEAN_COD.protein} جرام بروتين مقابل ${LEAN_COD.calories} سعرة، والجمبري عند ${LEAN_SHRIMP.value} جرام، والتونة الصفراء النيئة عند ${LEAN_TUNA_YELLOWFIN.value} جرام: فيليه البحر الرشيق يمنح بروتينًا بحجم اللحم بكلفة سعرات تقارب الخضروات. إن كانت ميزانية العجز ضيقة فهذا العمود سوقك.`,
         },
       },
       {
         heading: { en: "Why chicken and turkey miss this table", ar: "لماذا يغيب الدجاج والرومي عن هذا الجدول" },
         body: {
           en: `The default lean birds sit just outside: turkey breast carries ${TURKEY_BREAST.per100g.fat}g of fat per 100g in our library and chicken breast ${CHICKEN_BREAST.per100g.fat}g — above every row here (the floor is ${LEAN_MOOSE.value}g). That is the ocean's advantage, not a demotion of poultry; both birds keep their own excellent pages in the library.`,
-          ar: `طائرا التنشيف الافتراضيان يجلسان خارج الجدول مباشرة: صدر الديك الرومي يحمل ${TURKEY_BREAST.per100g.fat} جرام دهون لكل 100 جرام في مكتبتنا وصدر الدجاج ${CHICKEN_BREAST.per100g.fat} جرامات — فوق كل صف هنا (القاع عند ${LEAN_MOOSE.value} جرام). هذه ميزة المحيط لا إهانة للدواجن؛ وكلا الطائرين يحتفظ بصفحتين ممتازتين في المكتبة.`,
+          ar: `طائرا التخسيس الافتراضيان يجلسان خارج الجدول مباشرة: صدر الديك الرومي يحمل ${TURKEY_BREAST.per100g.fat} جرام دهون لكل 100 جرام في مكتبتنا وصدر الدجاج ${CHICKEN_BREAST.per100g.fat} جرام — فوق كل صف هنا (القاع عند ${LEAN_MOOSE.value} جرام). هذه ميزة المحيط لا إهانة للدواجن؛ وكلا الطائرين يحتفظ بصفحتين ممتازتين في المكتبة.`,
         },
       },
       {
         heading: { en: "The zero-fat cheese trade", ar: "صفقة الجبن صفر الدسم" },
         body: {
           en: `Nonfat cheddar's row — ${LEAN_CHEDDAR_NONFAT.protein}g protein, zero fat, ${LEAN_CHEDDAR_NONFAT.calories} kcal — is the most extreme protein-per-calorie object in the database. The honest trade: nonfat cheese melts differently and tastes sharper; it is a tool for the last weeks of a cut, not a way of eating.`,
-          ar: `صف الشيدر الخالي من الدسم — ${LEAN_CHEDDAR_NONFAT.protein} جرام بروتين وصفر دهون و${LEAN_CHEDDAR_NONFAT.calories} سعرة — أكثر أغراض القاعدة تطرفًا في البروتين لكل سعرة عبر القاعدة كلها. والصفقة الصادقة: الجبن منزوع الدسم يذوب بشكل مختلف وطعمه أكثر حدّة؛ هو أداة لأسابيع التنشيف الأخيرة لا أسلوب حياة.`,
+          ar: `صف الشيدر الخالي من الدسم — ${LEAN_CHEDDAR_NONFAT.protein} جرام بروتين وصفر دهون و${LEAN_CHEDDAR_NONFAT.calories} سعرة — أكثر أغراض القاعدة تطرفًا في البروتين لكل سعرة عبر القاعدة كلها. والصفقة الصادقة: الجبن منزوع الدسم يذوب بشكل مختلف وطعمه أكثر حدّة؛ هو أداة لأسابيع التخسيس الأخيرة لا أسلوب حياة.`,
         },
       },
     ],
@@ -1457,8 +1457,8 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
           ar: "هل أكل البروتين قليل الدهن يذيب دهون الجسم تلقائيًا؟",
         },
         a: {
-          en: `No — fat loss is the calorie deficit, and these rows simply make building one easier: high protein at minimal fat cost keeps portions large and muscle protected. The calorie column here is the working number; the deficit itself is set outside any single food, in your daily total.`,
-          ar: `لا — خسارة الدهون هي عجز السعرات، وهذه الصفوف تجعل بناءه أسهل فحسب: بروتين عالٍ بأقل كلفة دهنية يبقي الحصص كبيرة والعضلات محمية. عمود السعرات هنا هو رقم العمل؛ أما العجز نفسه فيُضبط خارج أي صنف منفرد، في مجموعك اليومي.`,
+          en: `No. Fat loss is the calorie deficit, and these rows simply make building one easier: high protein at minimal fat cost keeps portions large and muscle protected. The calorie column here is the working number; the deficit itself is set outside any single food, in your daily total.`,
+          ar: `لا. خسارة الدهون هي عجز السعرات، وهذه الصفوف تجعل بناءه أسهل فحسب: بروتين عالٍ بأقل كلفة دهنية يبقي الحصص كبيرة والعضلات محمية. عمود السعرات هنا هو رقم العمل؛ أما العجز نفسه فيُضبط خارج أي صنف منفرد، في مجموعك اليومي.`,
         },
       },
       {
@@ -1494,7 +1494,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
     h1En: "Highest Carb Staple Foods",
     h1Ar: "ما أعلى الأطعمة في الكربوهيدرات؟",
     descriptionEn: `Sugar-turbinado and chewing-gum rows ride the name filters to the top; puffed rice leads the honest staple rows at ${CARBS_RICE_PUFFED.value}g.`,
-    descriptionAr: `صفوف سكر التوربينادو والعلكة تركب مرشحات الأسماء إلى قمة جدول الكربوهيدرات، والأرز المنفوخ يقود صفوف الأساسيات عند ${CARBS_RICE_PUFFED.value} جم — قيم من قاعدة بيانات Alkemos.`,
+    descriptionAr: `تجتاز صفوف سكر التوربينادو والعلكة مرشحات الأسماء إلى قمة جدول الكربوهيدرات، والأرز المنفوخ يقود صفوف الأساسيات عند ${CARBS_RICE_PUFFED.value} جم — قيم من قاعدة بيانات Alkemos.`,
     introEn: `The carb-loading shelf, weighed as you buy it — and the name-based filters let some odd rows through. Turbinado sugar tops the division at ${CARBS_TURBINADO.value}g per 100g — a spoon ingredient, not a staple — and the chewing-gum rows post ${CARBS_GUM.value}g and ${CARBS_GUM_SUGARLESS.value}g (chewed gum never reaches your macros). The honest staple story is the cereal shelf: the sweetened ready-to-eat rows cluster at 88–91g, with plain puffed rice at ${CARBS_RICE_PUFFED.value}g and corn flakes closing at ${CARBS_CORN_FLAKES.value}g. Read this table as a density map, and buy from the grains it points to.`,
     introAr: `رفُّ تحميل الكربوهيدرات، موزونًا كما تشتريه — ومرشحات الأسماء تُدخل بعض الصفوف الغريبة. سكر التوربينادو يتصدر عند ${CARBS_TURBINADO.value} جرامًا لكل 100 جرام — مكوّن ملعقة لا أساسي — وصفوف العلكة تسجل ${CARBS_GUM.value} و${CARBS_GUM_SUGARLESS.value} جرامًا (والعلكة الممضوغة لا تصل ماكروزك أبدًا). وحكاية الأساسيات الصادقة على رف الحبوب: صفوف رقائق الإفطار المحلاة تتكدس عند 88–91 جرامًا، والأرز المنفوخ الصافي عند ${CARBS_RICE_PUFFED.value} جرام ورقائق الذرة تختم عند ${CARBS_CORN_FLAKES.value} جرام. اقرأ هذا الجدول خريطة كثافة، واشترِ من الحبوب التي يشير إليها.`,
     criterionEn: `Staple carbohydrates ranked by carbs per 100g, descending, at DRY weight — the weight on the package you buy. The sweets class is out by the mechanical filters (the sugars/candies/sweeteners slug families and the syrup–honey–jam–cookie name patterns — which is why a sugar row spelled "turbinado" and chewing-gum rows still ride through), as are pure starch ingredients, pure fats and drinks, and dehydrated or dried-fruit forms. Cooked weights differ — rice roughly triples — so compare at the bag, not the plate.`,
@@ -1520,7 +1520,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         heading: { en: "Where the fiber went", ar: "أين ذهبت الألياف" },
         body: {
           en: `The refined rows here carry a few grams of fiber at most against carb figures near 90 — the miller took the fiber with the bran. Whole-grain rows sit lower on the carb column precisely because fiber is not digestible starch; their pages carry the honest numbers. This table ranks carb density, and density alone.`,
-          ar: `الصفوف المكررة هنا تحمل بضعة جرامات من الألياف على الأكثر مقابل أرقام كربوهيدرات قرب 90 — أخذ الطحان الألياف مع النخالة. وصفوف الحبوب الكاملة تجلس أدنى في عمود الكربوهيدرات تحديدًا لأن الألياف ليست نشًا مهضومًا؛ وصفحاتها تحمل الأرقام الصادقة. هذا الجدول يرتب كثافة الكربوهيدرات وحدها لا غير.`,
+          ar: `الصفوف المكررة هنا تحمل بضعة جرامات من الألياف على الأكثر مقابل أرقام كربوهيدرات قرب 90 — أخذ الطحان الألياف مع النخالة. وصفوف الحبوب الكاملة تجلس أدنى في عمود الكربوهيدرات تحديدًا لأن الألياف ليست نشًا قابلًا للهضم؛ وصفحاتها تحمل الأرقام الصادقة. هذا الجدول يرتب كثافة الكربوهيدرات وحدها لا غير.`,
         },
       },
     ],
@@ -1532,7 +1532,7 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
         },
         a: {
           en: `Because the bag is where the number is honest and identical every time: 100g of dry rice is 100g of rice. Cooked weight depends on your pot, water and time — the same rice lands anywhere from doubled to tripled. The dry column is the only version you can plan a macro day around.`,
-          ar: `لأن العبوة هي المكان الذي يكون فيه الرقم أمينًا ومتطابقًا في كل مرة: 100 جرام أرز جاف هي 100 جرام أرز. أما الوزن المطبوخ فيعتمد على قِدرَك وماءك ووقتك — الأرز نفسه يهبط في أي نقطة بين الضعف والثلاثة أضعاف. والعمود الجاف هو النسخة الوحيدة التي تستطيع تخطيط يوم ماكرو حولها.`,
+          ar: `لأن العبوة هي المكان الذي يكون فيه الرقم أمينًا ومتطابقًا في كل مرة: 100 جرام أرز جاف هي 100 جرام أرز. أما الوزن المطبوخ فيعتمد على قِدرَك وماءك ووقتك — الأرز نفسه يتراوح بين الضعف والثلاثة أضعاف. والعمود الجاف هو النسخة الوحيدة التي تستطيع تخطيط يوم ماكرو حولها.`,
         },
       },
       {
@@ -1548,11 +1548,11 @@ descriptionAr: `زيوت بحرية موطنية مسالة تتصدر جدول 
       {
         q: {
           en: "Is a high-carb list against low-carb diets?",
-          ar: "هل جدول الكربوهيدرات العالية ضد الأنظمة قليلة الكارب؟",
+          ar: "هل جدول الكربوهيدرات العالية ضد الأنظمة قليلة الكربوهيدرات؟",
         },
         a: {
           en: `It answers the opposite goal, stated openly: carb loading, gaining weight, and endurance fueling all need these exact foods. The library keeps both doors — a low-carb, high-protein ranking exists for the keto side — and neither table judges the other's diet.`,
-          ar: `هو يجيب عن الهدف المعاكس، معلنًا بوضوح: تحميل الكربوهيدرات وكسب الوزن ووقود التحمّل كلها تحتاج هذه الأطعمة بالذات. والمكتبة تُبقي البابين مفتوحين — يوجد ترتيب قليل الكارب عالي البروتين للجهة الكيتونية — ولا يحكم أي جدول على حمية الآخر.`,
+          ar: `هو يجيب عن الهدف المعاكس، معلنًا بوضوح: تحميل الكربوهيدرات وكسب الوزن ووقود التحمّل كلها تحتاج هذه الأطعمة بالذات. والمكتبة تُبقي البابين مفتوحين — يوجد ترتيب قليل الكربوهيدرات عالي البروتين للجهة الكيتونية — ولا يحكم أي جدول على حمية الآخر.`,
         },
       },
     ],

@@ -238,7 +238,7 @@ export default async function FoodComparisonPage({
             </table>
           </div>
           <p className="mt-2 text-xs font-normal text-[var(--muted-foreground)]">
-            Source: the Alkemos food database — the same rows each food&rsquo;s page shows
+            Source: the Alkemos food database, the same rows each food&rsquo;s page shows
             (per-100g values; serving values derive from each food&rsquo;s default serving).
           </p>
         </section>
@@ -288,7 +288,7 @@ export default async function FoodComparisonPage({
               <Link href={toolHref} className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                 {comparison.toolSlug === "macro-calculator" ? "Macro Calculator" : "Calorie Calculator"}
               </Link>{" "}
-              splits your daily budget into grams — free, no account needed.
+              splits your daily budget into grams, free and without an account.
             </p>
           </div>
         </section>

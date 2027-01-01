@@ -294,18 +294,18 @@ export function InPlaceAddPanel({
               {mode === "diary"
                 ? isAr
                   ? inLibrary
-                    ? "أضِف إلى يوميتك — دون مغادرة المكتبة"
-                    : "أضِف إلى يوميتك — دون مغادرة الصفحة"
+                    ? "أضِف إلى يوميتك دون مغادرة المكتبة"
+                    : "أضِف إلى يوميتك دون مغادرة الصفحة"
                   : inLibrary
-                    ? "Add to your diary — without leaving the library"
-                    : "Add to your diary — without leaving the page"
+                    ? "Add to your diary without leaving the library"
+                    : "Add to your diary without leaving the page"
                 : isAr
                   ? inLibrary
-                    ? "أضِف إلى بناء الوجبة — دون مغادرة المكتبة"
-                    : "أضِف إلى بناء الوجبة — دون مغادرة الصفحة"
+                    ? "أضِف إلى بناء الوجبة دون مغادرة المكتبة"
+                    : "أضِف إلى بناء الوجبة دون مغادرة الصفحة"
                   : inLibrary
-                    ? "Add to your meal — without leaving the library"
-                    : "Add to your meal — without leaving the page"}
+                    ? "Add to your meal without leaving the library"
+                    : "Add to your meal without leaving the page"}
             </p>
             <button
               type="button"
@@ -375,8 +375,8 @@ export function InPlaceAddPanel({
           {docGrams === null && !gramsText && (
             <p className="text-[11px] font-medium text-[#8a6116]">
               {isAr
-                ? "المصدر لا يوثّق حصة — أدخل الكمية بالجرام"
-                : "The source documents no serving — enter the amount in grams"}
+                ? "المصدر لا يوثّق حصة. أدخل الكمية بالجرام"
+                : "The source documents no serving. Enter the amount in grams"}
             </p>
           )}
 
@@ -389,7 +389,7 @@ export function InPlaceAddPanel({
               <span className="font-semibold text-[#34c759]">{n1(preview.protein)}</span>{" "}
               {isAr ? "بروتين" : "protein"} ·{" "}
               <span className="font-semibold text-[#ff9500]">{n1(preview.carbs)}</span>{" "}
-              {isAr ? "كارب" : "carbs"} ·{" "}
+              {isAr ? "كربوهيدرات" : "carbs"} ·{" "}
               <span className="font-semibold text-[#ff3b30]">{n1(preview.fat)}</span>{" "}
               {isAr ? "دهون" : "fat"}
             </p>
@@ -427,11 +427,11 @@ export function InPlaceAddPanel({
               <span className="text-[11px] text-[var(--muted-foreground)]">
                 {isAr
                   ? inLibrary
-                    ? "ستبقى في المكتبة — أضِف أصنافًا أخرى ثم راجعها من الشريط أعلى القائمة."
-                    : "ستبقى في الصفحة — أضِف ما تشاء ثم راجعه من الروابط أعلاه."
+                    ? "ستبقى في المكتبة. أضِف أصنافًا أخرى ثم راجعها من الشريط أعلى القائمة."
+                    : "ستبقى في الصفحة. أضِف ما تشاء ثم راجعه من الروابط أعلاه."
                   : inLibrary
-                    ? "You'll stay right here — add more items, then review them from the strip above the list."
-                    : "You'll stay on this page — review it from the links above."}
+                    ? "You'll stay right here. Add more items, then review them from the strip above the list."
+                    : "You'll stay on this page. Review it from the links above."}
               </span>
             </div>
           ) : authLoading ? (
@@ -446,8 +446,8 @@ export function InPlaceAddPanel({
             <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--card)] p-2.5 ring-1 ring-[var(--edge)]">
               <p className="text-xs text-[var(--muted-foreground)]">
                 {isAr
-                  ? "تسجيل الأصناف في يوميتك يحتاج حسابًا مجانيًا — الصنف محفوظ في الرابط:"
-                  : "Logging to your diary needs a free account — the item rides the link:"}
+                  ? "تسجيل الأصناف في يوميتك يحتاج حسابًا مجانيًا. الصنف محفوظ في الرابط:"
+                  : "Logging to your diary needs a free account. The item is saved in the link:"}
               </p>
               <Link
                 href={

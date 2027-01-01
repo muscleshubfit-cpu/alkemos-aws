@@ -206,15 +206,15 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         heading: { en: `The sugar question`, ar: `مسألة السكر` },
         body: {
           en: `Neither fruit's sugar disqualifies it from a diet: banana ${banana.per100g.sugar}g/100g, apple ${apple.per100g.sugar}g/100g — both arrive inside a whole-food matrix with fiber, water, and micronutrients, not as free sugar. The WHO free-sugar guidance does not count whole fruit. What disqualifies a cut is the total calorie line, not the fruit bowl.`,
-          ar: `سكر أيًا من الثمرتين لا يخرجه من الحمية: الموز ${banana.per100g.sugar} جرام لكل 100، والتفاح ${apple.per100g.sugar} جرام لكل 100 — وكلاهما يأتي داخل مصفوفة طعام كامل بألياف وماء ومغذيات دقيقة، لا كسكر حر. وإرشادات منظمة الصحة العالمية للسكر الحر لا تحسب الثمار الكاملة. الذي يُفسد الخسارة هو سطر إجمالي السعرات، لا سلّة الفاكهة.`,
+          ar: `سكر أيٍّ من الثمرتين لا يخرجه من الحمية: الموز ${banana.per100g.sugar} جرام لكل 100، والتفاح ${apple.per100g.sugar} جرام لكل 100 — وكلاهما يأتي داخل مصفوفة طعام كامل بألياف وماء ومغذيات دقيقة، لا كسكر حر. وإرشادات منظمة الصحة العالمية للسكر الحر لا تحسب الثمار الكاملة. الذي يُفسد الخسارة هو سطر إجمالي السعرات، لا سلّة الفاكهة.`,
         },
       },
     ],
     faqs: [
       {
         q: {
-          en: `Which has fewer calories — banana or apple?`,
-          ar: `أيهما أقل سعرات — الموز أم التفاح؟`,
+          en: `Which has fewer calories, banana or apple?`,
+          ar: `أيهما أقل سعرات: الموز أم التفاح؟`,
         },
         a: {
           en: `Per 100g the apple: ${appleN.kcalPer100g} kcal vs ${bananaN.kcalPer100g} kcal. Per their real default servings the gap narrows but holds: a ${appleN.servingGrams}g apple ≈ ${appleN.serving.calories} kcal while a ${bananaN.servingGrams}g banana ≈ ${bananaN.serving.calories} kcal. Both numbers come from the same database rows this site's food pages use.`,
@@ -227,8 +227,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
           ar: `هل آكل موزة كل يوم أثناء التخسيس؟`,
         },
         a: {
-          en: `Yes — one banana is ≈${bananaN.serving.calories} kcal inside a ${bananaN.servingGrams}g serving with ${bananaN.serving.fiber}g of fiber and potassium; a cut that cannot afford a banana was cut too tight. The practical rule: count it in the day's budget like any food, and keep fruit as fruit (whole), not as juice or dried pieces where the calories concentrate and the satiety disappears.`,
-          ar: `نعم — الموزة الواحدة ≈${bananaN.serving.calories} سعرة داخل حصة ${bananaN.servingGrams} جرامًا مع ${bananaN.serving.fiber} جرام ألياف وبوتاسيوم؛ والتخسيس الذي لا يجد مكانًا لموزة كان مشدودًا أكثر من اللازم. والقاعدة العملية: احسبها في ميزانية اليوم كأي طعام، وأبقِ الفاكهة فاكهة كاملة، لا عصيرًا أو قطعًا مجففة حيث تتكدس السعرات ويختفي الشبع.`,
+          en: `Yes. One banana is ≈${bananaN.serving.calories} kcal inside a ${bananaN.servingGrams}g serving with ${bananaN.serving.fiber}g of fiber and potassium; a cut that cannot afford a banana was cut too tight. The practical rule: count it in the day's budget like any food, and keep fruit as fruit (whole), not as juice or dried pieces where the calories concentrate and the satiety disappears.`,
+          ar: `نعم. الموزة الواحدة ≈${bananaN.serving.calories} سعرة داخل حصة ${bananaN.servingGrams} جرامًا مع ${bananaN.serving.fiber} جرام ألياف وبوتاسيوم؛ والتخسيس الذي لا يجد مكانًا لموزة كان مشدودًا أكثر من اللازم. والقاعدة العملية: احسبها في ميزانية اليوم كأي طعام، وأبقِ الفاكهة فاكهة كاملة، لا عصيرًا أو قطعًا مجففة حيث تتكدس السعرات ويختفي الشبع.`,
         },
       },
       {
@@ -238,7 +238,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         },
         a: {
           en: `The apple, for most people: bigger default serving (${appleN.servingGrams}g vs ${bananaN.servingGrams}g), more chewing, comparable fiber (${apple.per100g.fiber} vs ${banana.per100g.fiber} g/100g) at ${Math.round((1 - appleN.kcalPer100g / bananaN.kcalPer100g) * 100)}% fewer calories per 100g. Satiety research ranks whole fruit high exactly because of this volume + fiber + chewing combination — the banana's edge is energy delivery, not fullness per calorie.`,
-          ar: `التفاح، عند معظم الناس: حصة افتراضية أكبر (${appleN.servingGrams} مقابل ${bananaN.servingGrams} جرامًا)، ومضغ أكثر، وألياف مقاربة (${apple.per100g.fiber} مقابل ${banana.per100g.fiber} جرام لكل 100) بسعرات أقل بنحو ${Math.round((1 - appleN.kcalPer100g / bananaN.kcalPer100g) * 100)}% لكل 100 جرام. وأبحاث الشبع تضع الثمار الكاملة عاليًا تحديدًا بسبب تركيبة الحجم + الألياف + المضغ — وتميز الموز هو تسليم الطاقة لا الشبع لكل سعرة.`,
+          ar: `التفاح، عند معظم الناس: حصة افتراضية أكبر (${appleN.servingGrams} مقابل ${bananaN.servingGrams} جرامًا)، ومضغ أكثر، وألياف مقاربة (${apple.per100g.fiber} مقابل ${banana.per100g.fiber} جرام لكل 100) بسعرات أقل بنحو ${Math.round((1 - appleN.kcalPer100g / bananaN.kcalPer100g) * 100)}% لكل 100 جرام. وأبحاث الشبع تضع الثمار الكاملة في مرتبة عالية تحديدًا بسبب تركيبة الحجم + الألياف + المضغ — وتميز الموز هو تسليم الطاقة لا الشبع لكل سعرة.`,
         },
       },
     ],
@@ -261,17 +261,17 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     b: nutritionFor(chicken),
     verdicts: [
       {
-        heading: { en: `For cutting`, ar: `لتخسيرة الدهون` },
+        heading: { en: `For cutting`, ar: `لتخسيس الدهون` },
         body: {
           en: `Tuna by a nose on the math: ${tunaN.proteinPer100kcal}g protein per 100 kcal means its default ${tunaN.servingGrams}g serving delivers ${tunaN.serving.protein}g protein for ≈${tunaN.serving.calories} kcal — protein density that guards muscle inside a tight deficit. Practicality matters as much as arithmetic: tuna needs zero cooking and stores for months, which is exactly what a busy cut requires.`,
-          ar: `التونة بفارق ضئيل في الحساب: ${tunaN.proteinPer100kcal} جرام بروتين لكل 100 سعرة تعني أن حصتها الافتراضية (${tunaN.servingGrams} جرامًا) تقدم ${tunaN.serving.protein} جرام بروتين مقابل ≈${tunaN.serving.calories} سعرة — كثافة بروتينية تحمي العضلات داخل عزيمة ضيقة. والعملية لا تقل عن الحساب: التونة بلا طهي وتخزن شهورًا، وهذا بالضبط ما يحتاجه تخسيس مشغول.`,
+          ar: `التونة بفارق ضئيل في الحساب: ${tunaN.proteinPer100kcal} جرام بروتين لكل 100 سعرة تعني أن حصتها الافتراضية (${tunaN.servingGrams} جرامًا) تقدم ${tunaN.serving.protein} جرام بروتين مقابل ≈${tunaN.serving.calories} سعرة — كثافة بروتينية تحمي العضلات داخل عجز ضيق. والعملية لا تقل عن الحساب: التونة بلا طهي وتخزن شهورًا، وهذا بالضبط ما يحتاجه تخسيس مشغول.`,
         },
       },
       {
         heading: { en: `For muscle gain`, ar: `لبناء العضلات` },
         body: {
           en: `Chicken breast, mostly because volume adds up: a ${chickenN.servingGrams}g serving carries ${chickenN.serving.protein}g protein and ${chickenN.serving.calories} kcal — the larger, hot, versatile plate a gaining phase builds meals around. Tuna works too (stack two cans for ≈${tunaN.serving.protein * 2}g protein), but a chicken portion's higher calorie load (${chickenN.serving.calories} vs ${tunaN.serving.calories} kcal per serving) fits a surplus more naturally.`,
-          ar: `صدر الدجاج، لأن الحجم يتراكم: حصة ${chickenN.servingGrams} جرامًا تحمل ${chickenN.serving.protein} جرام بروتين و${chickenN.serving.calories} سعرة — الطبق الأكبر والأكثر مرونة الذي تبني حوله مرحلة الزيادة وجباتها. التونة تصلح أيضًا (علبتان ≈ ${tunaN.serving.protein * 2} جرام بروتين)، لكن حمل السعرات الأعلى لحصة الدجاج (${chickenN.serving.calories} مقابل ${tunaN.serving.calories} سعرة للحصة) يناسب الفائض أكثر طبيعيًا.`,
+          ar: `صدر الدجاج، لأن الحجم يتراكم: حصة ${chickenN.servingGrams} جرامًا تحمل ${chickenN.serving.protein} جرام بروتين و${chickenN.serving.calories} سعرة — الطبق الأكبر والأكثر مرونة الذي تبني حوله مرحلة الزيادة وجباتها. التونة تصلح أيضًا (علبتان ≈ ${tunaN.serving.protein * 2} جرام بروتين)، لكن حمل السعرات الأعلى لحصة الدجاج (${chickenN.serving.calories} مقابل ${tunaN.serving.calories} سعرة للحصة) يناسب الفائض بصورة أكثر طبيعية.`,
         },
       },
       {
@@ -328,7 +328,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     descriptionEn: `White vs brown rice (cooked): ${whiteRice.per100g.calories} vs ${brownRice.per100g.calories} kcal per 100g — the real differences are fiber, satiety, and timing around training.`,
     descriptionAr: `أرز أبيض أم بني؟ الفرق الحقيقي في الألياف والشبع والتوقيت حول التمرين — جدول السعرات والماكروز لكل 100 جرام مع حكم لكل هدف.`,
     introEn: `Straight answer: cooked white and brown rice are nearly tied on calories (${whiteRice.per100g.calories} vs ${brownRice.per100g.calories} kcal per 100g — a ${Math.abs(whiteRice.per100g.calories - brownRice.per100g.calories)}-kcal gap nobody's deficit ever noticed), so the choice is NOT about calories. It is about fiber (${brownRice.per100g.fiber}g vs ${whiteRice.per100g.fiber}g per 100g — brown carries ${Math.round(brownRice.per100g.fiber / Math.max(whiteRice.per100g.fiber, 0.1))}× more), digestion speed, and what the rest of your plate needs. Both servings below use the same ${brownRiceN.servingGrams}g cooked serving.`,
-    introAr: `الإجابة المباشرة: الأرز الأبيض والبني المطبوخان متعادلان تقريبًا في السعرات (${whiteRice.per100g.calories} مقابل ${brownRice.per100g.calories} سعرة لكل 100 جرام — فارق ${Math.abs(whiteRice.per100g.calories - brownRice.per100g.calories)} سعرة لم تلحظه أي عزيمة في التاريخ)، فالاختيار ليس عن السعرات إذًا. هو عن الألياف (${brownRice.per100g.fiber} جرام مقابل ${whiteRice.per100g.fiber} جرام لكل 100 — البني يحمل ${Math.round(brownRice.per100g.fiber / Math.max(whiteRice.per100g.fiber, 0.1))} أضعافًا تقريبًا) وسرعة الهضم وما يحتاجه باقي طبقك. والحصتان أدناه بحجم الحصة المطبوخة نفسه (${brownRiceN.servingGrams} جرامًا).`,
+    introAr: `الإجابة المباشرة: الأرز الأبيض والبني المطبوخان متعادلان تقريبًا في السعرات (${whiteRice.per100g.calories} مقابل ${brownRice.per100g.calories} سعرة لكل 100 جرام — فارق ${Math.abs(whiteRice.per100g.calories - brownRice.per100g.calories)} سعرة لم يلحظه أي عجز سعراتي في التاريخ)، فالاختيار ليس عن السعرات إذًا. هو عن الألياف (${brownRice.per100g.fiber} جرام مقابل ${whiteRice.per100g.fiber} جرام لكل 100 — البني يحمل ${Math.round(brownRice.per100g.fiber / Math.max(whiteRice.per100g.fiber, 0.1))} أضعافًا تقريبًا) وسرعة الهضم وما يحتاجه باقي طبقك. والحصتان أدناه بحجم الحصة المطبوخة نفسه (${brownRiceN.servingGrams} جرامًا).`,
     a: nutritionFor(whiteRice),
     b: nutritionFor(brownRice),
     verdicts: [
@@ -336,7 +336,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         heading: { en: `For fat loss`, ar: `لخسارة الدهون` },
         body: {
           en: `Brown rice, but for the satiety reason, not the calorie myth: ${brownRice.per100g.fiber}g of fiber per 100g slows the digestion and steadies the appetite curve, and the intact bran layer means you eat the whole grain's structure. If your daily rice is one ${brownRiceN.servingGrams}g serving inside a protein-anchored meal, the difference is real but modest — the deficit still does the losing.`,
-          ar: `الأرز البني، لكن لسبب الشبع لا لخرافة السعرات: ${brownRice.per100g.fiber} جرام ألياف لكل 100 جرام تُبطئ الهضم وتثبّت منحنى الشهية، وبقاء النخالة يعني أنك تأكل بنية الحبة كاملة. إن كان أرز اليومي حصة واحدة (${brownRiceN.servingGrams} جرامًا) داخل وجبة يرسّخها البروتين، فالفرق حقيقي لكنه معتدل — والعزيمة هي التي تخسر، لا النخالة.`,
+          ar: `الأرز البني، لكن لسبب الشبع لا لخرافة السعرات: ${brownRice.per100g.fiber} جرام ألياف لكل 100 جرام تُبطئ الهضم وتثبّت منحنى الشهية، وبقاء النخالة يعني أنك تأكل بنية الحبة كاملة. إن كان أرز اليومي حصة واحدة (${brownRiceN.servingGrams} جرامًا) داخل وجبة يرسّخها البروتين، فالفرق حقيقي لكنه معتدل — والعجز هو الذي يُنقص الوزن، لا النخالة.`,
         },
       },
       {
@@ -362,7 +362,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         },
         a: {
           en: `Better by a small margin and for one mechanism: fiber (${brownRice.per100g.fiber} vs ${whiteRice.per100g.fiber} g/100g) and the intact grain structure improve satiety per serving — while calories are a practical tie (${brownRice.per100g.calories} vs ${whiteRice.per100g.calories} per 100g). No controlled deficit in the world is made or broken by a ${Math.abs(whiteRice.per100g.calories - brownRice.per100g.calories)}-kcal/100g difference; hunger management is where brown earns its place.`,
-          ar: `أفضل بهامش صغير ولمؤثر واحد: الألياف (${brownRice.per100g.fiber} مقابل ${whiteRice.per100g.fiber} جرام لكل 100) وبنية الحبة الكاملة تحسّنان الشبع لكل حصة — بينما السعرات تعادل عملي (${brownRice.per100g.calories} مقابل ${whiteRice.per100g.calories} لكل 100). لا عزيمة مضبوطة في العالم تُصنع أو تُكسر بفارق ${Math.abs(whiteRice.per100g.calories - brownRice.per100g.calories)} سعرة لكل 100 جرام؛ وإدارة الجوع هي حيث يستحق البني مكانه.`,
+          ar: `أفضل بهامش صغير ولمؤثر واحد: الألياف (${brownRice.per100g.fiber} مقابل ${whiteRice.per100g.fiber} جرام لكل 100) وبنية الحبة الكاملة تحسّنان الشبع لكل حصة — بينما السعرات تعادل عملي (${brownRice.per100g.calories} مقابل ${whiteRice.per100g.calories} لكل 100). لا عجز مضبوط في العالم يُصنع أو يُكسر بفارق ${Math.abs(whiteRice.per100g.calories - brownRice.per100g.calories)} سعرة لكل 100 جرام؛ وإدارة الجوع هي حيث يستحق البني مكانه.`,
         },
       },
       {
@@ -381,8 +381,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
           ar: `هل أتخلى عن الأرز لأنقص وزني؟`,
         },
         a: {
-          en: `No — rice is not the problem; the deficit is the mechanism. A ${brownRiceN.servingGrams}g cooked serving is ≈${brownRiceN.serving.calories} kcal, which fits comfortably inside a standard cut when the rest of the plate is built around protein and vegetables. Diets fail when they evict a culture's staple food — they succeed when they budget it.`,
-          ar: `لا — الأرز ليس المشكلة؛ والعجز هو الآلية. حصة مطبوخة (${brownRiceN.servingGrams} جرامًا) ≈${brownRiceN.serving.calories} سعرة، وتتسع بارتياح داخل تخسيس قياسي حين يُبنى باقي الطبق حول البروتين والخضروات. الحميات تفشل حين تطرد طعام ثقافة أساسيًا — وتنجح حين تضع له ميزانية.`,
+          en: `No. Rice is not the problem; the deficit is the mechanism. A ${brownRiceN.servingGrams}g cooked serving is ≈${brownRiceN.serving.calories} kcal, which fits comfortably inside a standard cut when the rest of the plate is built around protein and vegetables. Diets fail when they evict a culture's staple food — they succeed when they budget it.`,
+          ar: `لا. الأرز ليس المشكلة؛ والعجز هو الآلية. حصة مطبوخة (${brownRiceN.servingGrams} جرامًا) ≈${brownRiceN.serving.calories} سعرة، وتتسع بارتياح داخل تخسيس قياسي حين يُبنى باقي الطبق حول البروتين والخضروات. الحميات تفشل حين تطرد طعامًا أساسيًا في ثقافةٍ ما — وتنجح حين تضع له ميزانية.`,
         },
       },
     ],
@@ -400,22 +400,22 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     descriptionEn: `Greek yogurt vs cottage cheese: ${greekYogurt.per100g.protein}g vs ${cottageCheese.per100g.protein}g protein per 100g — the per-calorie gap decides the cut. Full table + verdict.`,
     descriptionAr: `زبادي يوناني أم جبن قريش؟ جدول البروتين والسعرات لكل 100 جرام وللحصة، وفارق كثافة البروتين الذي يحسم مسألة التخسيس.`,
     introEn: `Straight answer: per 100g the two are close on protein (${greekYogurt.per100g.protein}g vs ${cottageCheese.per100g.protein}g), but per calorie Greek yogurt pulls away — ${greekYogurtN.proteinPer100kcal}g of protein per 100 kcal versus cottage cheese's ${cottageCheeseN.proteinPer100kcal}g — because its default tub (${greekYogurtN.servingGrams}g) is bigger, wetter, and leaner. Cottage cheese answers with texture, sodium-adjusted flavor, and a slower-eating bowl. The table shows both per 100g and per their real servings; the verdicts split by goal.`,
-    introAr: `الإجابة المباشرة: لكل 100 جرام يقترب الصنفان في البروتين (${greekYogurt.per100g.protein} مقابل ${cottageCheese.per100g.protein} جرامًا)، لكن لكل سعرة يبتعد الزبادي اليوناني — ${greekYogurtN.proteinPer100kcal} جرام بروتين لكل 100 سعرة مقابل ${cottageCheeseN.proteinPer100kcal} جرامًا للجبن القريش — لأن علبته الافتراضية (${greekYogurtN.servingGrams} جرامًا) أكبر وأرطب وأقل دهنًا. ويرد الجبن القريش بقوامه ومذاقه القابل للتعديل وطبقته التي تُؤكل أبطأ. الجدول يعرض كليهما لكل 100 جرام ولبحصتيهما الحقيقيتين؛ والأحكام تتوزع على الهدف.`,
+    introAr: `الإجابة المباشرة: لكل 100 جرام يقترب الصنفان في البروتين (${greekYogurt.per100g.protein} مقابل ${cottageCheese.per100g.protein} جرامًا)، لكن لكل سعرة يبتعد الزبادي اليوناني — ${greekYogurtN.proteinPer100kcal} جرام بروتين لكل 100 سعرة مقابل ${cottageCheeseN.proteinPer100kcal} جرامًا للجبن القريش — لأن علبته الافتراضية (${greekYogurtN.servingGrams} جرامًا) أكبر وأرطب وأقل دهنًا. ويرد الجبن القريش بقوامه ومذاقه القابل للتعديل وطبقته التي تُؤكل أبطأ. الجدول يعرض كليهما لكل 100 جرام ولحصتيهما الحقيقيتين؛ والأحكام تتوزع على الهدف.`,
     a: nutritionFor(greekYogurt),
     b: nutritionFor(cottageCheese),
     verdicts: [
       {
-        heading: { en: `For cutting`, ar: `لتخسيرة الدهون` },
+        heading: { en: `For cutting`, ar: `لتخسيس الدهون` },
         body: {
           en: `Greek yogurt on the numbers: a ${greekYogurtN.servingGrams}g serving delivers ${greekYogurtN.serving.protein}g protein for ≈${greekYogurtN.serving.calories} kcal, and its ${greekYogurtN.proteinPer100kcal}g-per-100-kcal density is the number a deficit respects. Add the practical edge — it spoons into a snack with zero cooking and pairs with fruit instead of replacing it.`,
-          ar: `الزبادي اليوناني بالأرقام: حصة ${greekYogurtN.servingGrams} جرامًا تقدم ${greekYogurtN.serving.protein} جرام بروتين مقابل ≈${greekYogurtN.serving.calories} سعرة، وكثافته ${greekYogurtN.proteinPer100kcal} جرام لكل 100 سعرة هي الرقم الذي تحترمه العزيمة. أضف الميزة العملية — يُغرف كسناك بلا أي طهي ويقرن بالفاكهة بدل أن يحل محلها.`,
+          ar: `الزبادي اليوناني بالأرقام: حصة ${greekYogurtN.servingGrams} جرامًا تقدم ${greekYogurtN.serving.protein} جرام بروتين مقابل ≈${greekYogurtN.serving.calories} سعرة، وكثافته ${greekYogurtN.proteinPer100kcal} جرام لكل 100 سعرة هي الرقم الذي يحترمه العجز. أضف الميزة العملية — يُغرف كسناك بلا أي طهي ويقرن بالفاكهة بدل أن يحل محلها.`,
         },
       },
       {
         heading: { en: `For a savory, slower meal`, ar: `لوجبة مالحة أبطأ` },
         body: {
-          en: `Cottage cheese: a ${cottageCheeseN.servingGrams}g serving brings ${cottageCheeseN.serving.protein}g protein with a chewy, savory texture that eats like food rather than a snack — genuinely useful at night or in savory bowls where yogurt's tang does not belong. Watch the sodium line on the label; brands differ more than the base food does.`,
-          ar: `الجبن القريش: حصة ${cottageCheeseN.servingGrams} جرامًا تجلب ${cottageCheeseN.serving.protein} جرام بروتين بقوام مالٍ يمضغ كطعام لا كسناك — نافع فعلًا ليلًا أو في الأطباق المالحة حيث لا مكان لحموضة الزبادي. وراقب سطر الصوديوم على العلبة؛ فالعلامات تختلف أكثر مما يختلف الطعام الأساسي نفسه.`,
+          en: `Cottage cheese: a ${cottageCheeseN.servingGrams}g serving brings ${cottageCheeseN.serving.protein}g protein with a chewy, savory texture that eats like food rather than a snack — useful at night or in savory bowls where yogurt's tang does not belong. Watch the sodium line on the label; brands differ more than the base food does.`,
+          ar: `الجبن القريش: حصة ${cottageCheeseN.servingGrams} جرامًا تجلب ${cottageCheeseN.serving.protein} جرام بروتين بقوام مالٍ يمضغ كطعام لا كسناك — نافع ليلًا أو في الأطباق المالحة حيث لا مكان لحموضة الزبادي. وراقب سطر الصوديوم على العلبة؛ فالعلامات تختلف أكثر مما يختلف الطعام الأساسي نفسه.`,
         },
       },
       {
@@ -429,8 +429,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     faqs: [
       {
         q: {
-          en: `Which has more protein — Greek yogurt or cottage cheese?`,
-          ar: `أيهما بروتينه أكثر — الزبادي اليوناني أم الجبن القريش؟`,
+          en: `Which has more protein, Greek yogurt or cottage cheese?`,
+          ar: `أيهما بروتينه أكثر: الزبادي اليوناني أم الجبن القريش؟`,
         },
         a: {
           en: `Per 100g they are close — ${greekYogurt.per100g.protein}g vs ${cottageCheese.per100g.protein}g — but per real serving Greek yogurt's bigger tub wins: ${greekYogurtN.serving.protein}g vs ${cottageCheeseN.serving.protein}g. Per 100 kcal the gap widens decisively: ${greekYogurtN.proteinPer100kcal}g vs ${cottageCheeseN.proteinPer100kcal}g. Pick your denominator before you pick your winner.`,
@@ -538,8 +538,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
           ar: `هل أُبقي الاثنين في خطة خسارة الدهون؟`,
         },
         a: {
-          en: `Yes — and it often works better than banning either: oats for the slow morning, rice around training when speed matters, each counted at its real serving. The plan fails on the untracked extras, not on having two carb sources in the kitchen.`,
-          ar: `نعم — وكثيرًا ما يعمل ذلك أفضل من حظر أحدهما: الشوفان لصباح بطيء الاشتعال، والأرز حول التمرين حين تصبح السرعة مهمة، وكلٌّ محسوب بحصته الحقيقية. الخطط تفشل على الإضافات غير المتتبعة لا على وجود مصدري كربوهيدرات في المطبخ.`,
+          en: `Yes. It often works better than banning either: oats for the slow morning, rice around training when speed matters, each counted at its real serving. The plan fails on the untracked extras, not on having two carb sources in the kitchen.`,
+          ar: `نعم. وكثيرًا ما يعمل ذلك أفضل من حظر أحدهما: الشوفان لصباح بطيء الاشتعال، والأرز حول التمرين حين تصبح السرعة مهمة، وكلٌّ محسوب بحصته الحقيقية. الخطط تفشل على الإضافات غير المتتبعة لا على وجود مصدري كربوهيدرات في المطبخ.`,
         },
       },
     ],
@@ -557,7 +557,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     descriptionEn: `Whole eggs vs egg whites: ${eggs.per100g.protein}g vs ${eggWhites.per100g.protein}g protein per 100g — but the serving math and the yolk question decide the cut.`,
     descriptionAr: `بيض كامل أم بياض البيض؟ جدول البروتين والسعرات لكل 100 جرام وللحصة، وحساب الحصة الحقيقية الذي يحسم مسألة التخسيس والصفار.`,
     introEn: `Straight answer: on paper a whole egg carries ${eggs.per100g.protein}g of protein per 100g against the white's ${eggWhites.per100g.protein}g — but the white delivers it at ${eggWhites.per100g.calories} kcal per 100g while the whole egg pays ${eggs.per100g.calories}. The serving math is the honest lens: four whites (${eggWhitesN.servingGrams}g) deliver ${eggWhitesN.serving.protein}g of protein for ${eggWhitesN.serving.calories} kcal, while two whole eggs (${eggsN.servingGrams}g) deliver ${eggsN.serving.protein}g for ${eggsN.serving.calories} kcal — near-identical protein at roughly two-and-a-half times the energy. What that extra energy buys is the yolk: its fats, the fat-soluble micronutrients inside them, and the flavor that makes the plate taste like food. The verdicts below pick per goal.`,
-    introAr: `الإجابة المباشرة: على الورق يحمل البيض الكامل ${eggs.per100g.protein} جرام بروتين لكل 100 جرام مقابل ${eggWhites.per100g.protein} جرام للبياض — لكن البياض يؤديها عند ${eggWhites.per100g.calories} سعرة لكل 100 جرام بينما تدفع البيضة الكاملة ${eggs.per100g.calories}. وحساب الحصة هو العدسة الصادقة: أربعة بياضات (${eggWhitesN.servingGrams} جرامًا) تقدم ${eggWhitesN.serving.protein} جرام بروتين مقابل ${eggWhitesN.serving.calories} سعرة فقط، وبيضتان كاملتان (${eggsN.servingGrams} جرامًا) تقدمان ${eggsN.serving.protein} جرامًا مقابل ${eggsN.serving.calories} سعرة — بروتين متطابق تقريبًا وطاقة أعلى بنحو مرتين ونصف. وما تشتريه بهذه الطاقة هو الصفار: دهونه ومغذياته الذائبة فيها ومذاقه الذي يجعل الطبق طعامًا. والأحكام أدناه تختار على الهدف.`,
+    introAr: `الإجابة المباشرة: على الورق يحمل البيض الكامل ${eggs.per100g.protein} جرام بروتين لكل 100 جرام مقابل ${eggWhites.per100g.protein} جرام للبياض — لكن البياض يقدمه عند ${eggWhites.per100g.calories} سعرة لكل 100 جرام بينما تدفع البيضة الكاملة ${eggs.per100g.calories}. وحساب الحصة هو العدسة الصادقة: أربعة بياضات (${eggWhitesN.servingGrams} جرامًا) تقدم ${eggWhitesN.serving.protein} جرام بروتين مقابل ${eggWhitesN.serving.calories} سعرة فقط، وبيضتان كاملتان (${eggsN.servingGrams} جرامًا) تقدمان ${eggsN.serving.protein} جرامًا مقابل ${eggsN.serving.calories} سعرة — بروتين متطابق تقريبًا وطاقة أعلى بنحو مرتين ونصف. وما تشتريه بهذه الطاقة هو الصفار: دهونه ومغذياته الذائبة فيها ومذاقه الذي يجعل الطبق طعامًا. والأحكام أدناه تختار على الهدف.`,
     a: nutritionFor(eggs),
     b: nutritionFor(eggWhites),
     verdicts: [
@@ -591,7 +591,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         },
         a: {
           en: `Four whites (${eggWhitesN.servingGrams}g) deliver ${eggWhitesN.serving.protein}g of protein against two whole eggs' ${eggsN.serving.protein}g (${eggsN.servingGrams}g) — a near-exact match in protein with a sharp calorie gap: ${eggWhitesN.serving.calories} vs ${eggsN.serving.calories} kcal. If protein is the only target, whites get you there; if you want the full meal, the whole egg spends its extra calories on more nutrition.`,
-          ar: `أربع حبات بياض (${eggWhitesN.servingGrams} جرامًا) تقدم ${eggWhitesN.serving.protein} جرامًا مقابل ${eggsN.serving.protein} جرامًا لبيضتين (${eggsN.servingGrams} جرامًا) — تكافؤ شبه تام في البروتين بفارق سعرات حاد: ${eggWhitesN.serving.calories} مقابل ${eggsN.serving.calories} سعرة. إن كان البروتين هو الهدف وحده فالبياض يوصلك؛ وإن أردت الوجبة كاملة فالبيضة تدفع فرق السعرات وتعيد لك مغذيات أعظم.`,
+          ar: `أربع بياضات (${eggWhitesN.servingGrams} جرامًا) تقدم ${eggWhitesN.serving.protein} جرامًا مقابل ${eggsN.serving.protein} جرامًا لبيضتين (${eggsN.servingGrams} جرامًا) — تكافؤ شبه تام في البروتين بفارق سعرات حاد: ${eggWhitesN.serving.calories} مقابل ${eggsN.serving.calories} سعرة. إن كان البروتين هو الهدف وحده فالبياض يوصلك؛ وإن أردت الوجبة كاملة فالبيضة تدفع فرق السعرات وتعيد لك مغذيات أعظم.`,
         },
       },
       {
@@ -600,8 +600,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
           ar: `هل صفار البيضة ضار بالصحة؟`,
         },
         a: {
-          en: `No — it is the nutrient-dense half, not the guilty one: it carries the egg's fat (${eggs.per100g.fat}g per 100g) along with the fat-soluble vitamins. The old strict limits were built on dietary-cholesterol fears that later guidance relaxed for most people. Documented high cholesterol or a doctor's specific instruction outranks any general table.`,
-          ar: `لا — الصفار هو النصف الغني بالمغذيات لا المتهم: يحمل دهن البيضة (${eggs.per100g.fat} جرام لكل 100 جرام) ومعه الفيتامينات الذائبة في الدهن. التقييدات القديمة بُنيت على مخاوف الكوليسترول الغذائي التي خففتها الإرشادات اللاحقة لمعظم الناس. وارتفاع الكوليسترول الموثق أو تعليمات طبيب محددة تتفوق على أي جدول عام.`,
+          en: `No. It is the nutrient-dense half, not the guilty one: it carries the egg's fat (${eggs.per100g.fat}g per 100g) along with the fat-soluble vitamins. The old strict limits were built on dietary-cholesterol fears that later guidance relaxed for most people. Documented high cholesterol or a doctor's specific instruction outranks any general table.`,
+          ar: `لا. الصفار هو النصف الغني بالمغذيات لا المتهم: يحمل دهن البيضة (${eggs.per100g.fat} جرام لكل 100 جرام) ومعه الفيتامينات الذائبة في الدهن. التقييدات القديمة بُنيت على مخاوف الكوليسترول الغذائي التي خففتها الإرشادات اللاحقة لمعظم الناس. وارتفاع الكوليسترول الموثق أو تعليمات طبيب محددة تتفوق على أي جدول عام.`,
         },
       },
       {
@@ -629,7 +629,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     descriptionEn: `Tofu vs chicken breast: ${tofu.per100g.protein}g vs ${chicken.per100g.protein}g protein per 100g — and ${tofuN.proteinPer100kcal}g vs ${chickenN.proteinPer100kcal}g per 100 kcal. Numbers, then the plant-based verdict.`,
     descriptionAr: `توفو أم صدور دجاج؟ جدول البروتين والسعرات لكل 100 جرام وللحصة، وكثافة البروتين لكل سعرة — مع حكم صريح للمطبخ النباتي وغيره.`,
     introEn: `Straight answer: chicken breast wins both protein lenses. Per 100g it carries ${chicken.per100g.protein}g against tofu's ${tofu.per100g.protein}g, and per 100 kcal it still leads — ${chickenN.proteinPer100kcal}g versus ${tofuN.proteinPer100kcal}g — because its fat line (${chicken.per100g.fat}g vs ${tofu.per100g.fat}g per 100g) stays lower. Per real servings the same order holds: one ${chickenN.servingGrams}g breast hands you ${chickenN.serving.protein}g of protein, a ${tofuN.servingGrams}g tofu block ${tofuN.serving.protein}g. But "wins the table" is not "wins your kitchen": tofu is one of the rare plant proteins that is complete, carries no cholesterol by origin, and absorbs whatever sauce you commit to it. The verdicts below split the rest.`,
-    introAr: `الإجابة المباشرة: صدر الدجاج يفوز بعدستَي البروتين معًا. لكل 100 جرام يحمل ${chicken.per100g.protein} جرامًا مقابل ${tofu.per100g.protein} جرامًا للتوفو، ولكل 100 سعرة يظل متقدمًا — ${chickenN.proteinPer100kcal} جرامًا مقابل ${tofuN.proteinPer100kcal} — لأن خط دهنه (${chicken.per100g.fat} مقابل ${tofu.per100g.fat} جرام لكل 100) يبقى أدنى. وبالحصص الحقيقية يتكرر الترتيب نفسه: صدر ${chickenN.servingGrams} جرامًا يناولك ${chickenN.serving.protein} جرام بروتين، وقطعة توفو ${tofuN.servingGrams} جرامًا تناولك ${tofuN.serving.protein} جرامًا. لكن «يفوز بالجدول» ليست «يفوز بمطبخك»: التوفو من البروتينات النباتية النادرة الكاملة، بلا كوليسترول من أصله، ويشرب أي صوص تسقيه إياه. والأحكام أدناه توزع الباقي.`,
+    introAr: `الإجابة المباشرة: صدر الدجاج يفوز بعدستَي البروتين معًا. لكل 100 جرام يحمل ${chicken.per100g.protein} جرامًا مقابل ${tofu.per100g.protein} جرامًا للتوفو، ولكل 100 سعرة يظل متقدمًا — ${chickenN.proteinPer100kcal} جرامًا مقابل ${tofuN.proteinPer100kcal} — لأن خط دهنه (${chicken.per100g.fat} مقابل ${tofu.per100g.fat} جرام لكل 100) يبقى أدنى. وبالحصص الحقيقية يتكرر الترتيب نفسه: صدر ${chickenN.servingGrams} جرامًا يناولك ${chickenN.serving.protein} جرام بروتين، وقطعة توفو ${tofuN.servingGrams} جرامًا تناولك ${tofuN.serving.protein} جرامًا. لكن «يفوز بالجدول» ليس «يفوز بمطبخك»: التوفو من البروتينات النباتية النادرة الكاملة، بلا كوليسترول من أصله، ويشرب أي صوص تسقيه إياه. والأحكام أدناه توزع الباقي.`,
     a: nutritionFor(tofu),
     b: nutritionFor(chicken),
     verdicts: [
@@ -651,7 +651,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         heading: { en: `The mixed-plate reality`, ar: `واقع الطبق المختلط` },
         body: {
           en: `Both, most weeks. Tofu soaks up the stir-fry on meatless days; chicken anchors the rest of the calendar. What decides muscle is the day's total protein line, not the citizenship of its source — a plate that hits its grams from two sources beats a plate that misses them from one "optimal" one.`,
-          ar: `كلاهما في أغلب الأسابيع. التوفو يشرب صوص القلاية في الأيام الخالية من اللحم، والدجاج يرتكز في بقية التقويم. وما يبني العضلات هو سطر بروتين اليوم كله لا جنسية مصدره — طبق يبلغ غراماته من مصدرين أفضل من طبق يخطئها من مصدر «أمثل» واحد.`,
+          ar: `كلاهما في أغلب الأسابيع. التوفو يشرب صوص القلاية في الأيام الخالية من اللحم، والدجاج أساس بقية الأيام. وما يبني العضلات هو سطر بروتين اليوم كله لا جنسية مصدره — طبق يبلغ غراماته من مصدرين أفضل من طبق يخطئها من مصدر «أمثل» واحد.`,
         },
       },
     ],
@@ -662,8 +662,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
           ar: `هل التوفو بروتين كامل؟`,
         },
         a: {
-          en: `Yes — soy protein contains the essential amino acids, which is what makes tofu the anchor case among plant proteins (most legumes need a grain pairing to complete the set). "Complete" does not mean "higher": it still carries ${tofu.per100g.protein}g per 100g against chicken's ${chicken.per100g.protein}g; it means self-sufficient.`,
-          ar: `نعم — بروتين الصويا يحوي الأحماض الأمينية الأساسية، وهذا ما يجعل التوفو الحالة المرجعية بين البروتينات النباتية (أغلب البقوليات تحتاج قرين حبوب لتكتمل). و«كامل» لا تعني «أعلى»: يظل يحمل ${tofu.per100g.protein} جرامًا لكل 100 مقابل ${chicken.per100g.protein} جرامًا للدجاج؛ تعني مكتفية بذاتها.`,
+          en: `Yes. Soy protein contains the essential amino acids, which is what makes tofu the anchor case among plant proteins (most legumes need a grain pairing to complete the set). "Complete" does not mean "higher": it still carries ${tofu.per100g.protein}g per 100g against chicken's ${chicken.per100g.protein}g; it means self-sufficient.`,
+          ar: `نعم. بروتين الصويا يحوي الأحماض الأمينية الأساسية، وهذا ما يجعل التوفو الحالة المرجعية بين البروتينات النباتية (أغلب البقوليات تحتاج قرين حبوب لتكتمل). و«كامل» لا يعني «أعلى»: يظل يحمل ${tofu.per100g.protein} جرامًا لكل 100 مقابل ${chicken.per100g.protein} جرامًا للدجاج؛ يعني مكتفيًا بذاته.`,
         },
       },
       {
@@ -700,7 +700,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     h1Ar: `زيت زيتون أم زيت جوز الهند؟`,
     descriptionEn: `Olive oil vs coconut oil: ${oliveOil.per100g.calories} vs ${coconutOil.per100g.calories} kcal per 100g — both pure fat. The real choice is composition and use, not calories.`,
     descriptionAr: `زيت زيتون أم زيت جوز الهند؟ السعرات متعادلة تقريبًا والدهن كامل في كليهما — والفرق الحقيقي في التركيب والاستخدام. جدول وأحكام صريحة.`,
-    introEn: `Straight answer: on calories there is nothing to argue about — olive oil ${oliveOil.per100g.calories} kcal per 100g against coconut oil's ${coconutOil.per100g.calories}, a ${oliveOil.per100g.calories - coconutOil.per100g.calories}-kcal gap that turns to noise inside one spoon (a ${oliveOilN.servingGrams}g tablespoon: ${oliveOilN.serving.calories} vs ${coconutOilN.serving.calories} kcal). Both oils are pure fat — zero protein, zero carbs — so neither is "light" and neither cuts anything alone. The real decision sits in fat composition and in what you are cooking: olive oil is predominantly monounsaturated, coconut oil mostly saturated, and the standing official pattern keeps favoring unsaturated fats for everyday use. The verdicts below turn that into kitchen practice.`,
+    introEn: `Straight answer: on calories there is nothing to argue about — olive oil ${oliveOil.per100g.calories} kcal per 100g against coconut oil's ${coconutOil.per100g.calories}, a ${oliveOil.per100g.calories - coconutOil.per100g.calories}-kcal gap that turns to noise inside one spoon (a ${oliveOilN.servingGrams}g tablespoon: ${oliveOilN.serving.calories} vs ${coconutOilN.serving.calories} kcal). Both oils are pure fat, with zero protein and zero carbs, so neither is "light" and neither cuts anything alone. The real decision sits in fat composition and in what you are cooking: olive oil is predominantly monounsaturated, coconut oil mostly saturated, and the standing official pattern keeps favoring unsaturated fats for everyday use. The verdicts below turn that into kitchen practice.`,
     introAr: `الإجابة المباشرة: على السعرات لا شيء يستحق الجدل — زيت الزيتون ${oliveOil.per100g.calories} سعرة لكل 100 جرام مقابل ${coconutOil.per100g.calories} لزيت جوز الهند، بفارق ${oliveOil.per100g.calories - coconutOil.per100g.calories} سعرة يتحول إلى ضجيج بلا معنى داخل ملعقة واحدة (ملعقة ${oliveOilN.servingGrams} جرامًا: ${oliveOilN.serving.calories} مقابل ${coconutOilN.serving.calories} سعرة). والزيتان دهن خالص — صفر بروتين وصفر كربوهيدرات — فلا أحدهما «خفيف» ولا أحدهما يخسّر شيئًا منفردًا. القرار الحقيقي يسكن تركيب الدهن وفيما تطبخه: زيت الزيتون أحادي عدم التشبع في غالبه، وجوز الهند مشبع في أغلبه، والنمط الرسمي القائم يظل يرجح غير المشبع للاستعمال اليومي. والأحكام أدناه تحول ذلك إلى ممارسة مطبخية.`,
     a: nutritionFor(oliveOil),
     b: nutritionFor(coconutOil),
@@ -723,7 +723,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         heading: { en: `Where coconut earns its shelf`, ar: `حيث يستحق جوز الهند مكانه` },
         body: {
           en: `Texture and specific jobs: coconut oil is solid at cool room temperature, which suits certain baked goods and particular flavor profiles — treats and some Asian dishes where its aroma is the point. A specialty tool with real uses; just not the daily driver, and the honest shelf treats it that way.`,
-          ar: `القوام والمهام النوعية: زيت جوز الهند صلب في حرارة الغرفة الباردة، وهذا يناسب أصنافًا من المخبوزات وملامح نكهة بعينها — حلويات وأطباق آسيوية تكون رائحته هي المقصود. أداة تخصص لها استخدامات حقيقية؛ لكنها ليست القوة اليومية، والرف الصادق يعاملها كذلك.`,
+          ar: `القوام والمهام النوعية: زيت جوز الهند صلب في حرارة الغرفة الباردة، وهذا يناسب أصنافًا من المخبوزات وملامح نكهة بعينها — حلويات وأطباق آسيوية تكون رائحته هي المقصود. أداة متخصصة لها استخدامات حقيقية؛ لكنها ليست الخيار اليومي الأساسي، والرف الصادق يعاملها كذلك.`,
         },
       },
     ],
@@ -745,7 +745,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         },
         a: {
           en: `The honest framing: it is mostly saturated fat, and guidance recommends keeping saturated fat limited — but "limited" is not "banned." Occasional use in a dish that needs its texture or aroma is a different decision from making it the household default. A doctor's saturated-fat target for a heart condition decides the shelf, not a trend.`,
-          ar: `الصياغة الصادقة: معظمه دهن مشبع، والإرشادات توصي بإبقاء المشبع محدودًا — لكن «محدودًا» ليست «محظورًا». والاستعمال العرضي في طبق يحتاج قوامه أو رائحته قرار مختلف عن جعله خيار البيت الدائم. وحدُّ الدهون المشبعة الذي يضعه طبيب لحالة قلبية هو الذي يرتب الرف، لا موجة من الموجات.`,
+          ar: `الصياغة الصادقة: معظمه دهن مشبع، والإرشادات توصي بإبقاء المشبع محدودًا — لكن «محدودًا» ليس «محظورًا». والاستعمال العرضي في طبق يحتاج قوامه أو رائحته قرار مختلف عن جعله خيار البيت الدائم. وحدُّ الدهون المشبعة الذي يضعه طبيب لحالة قلبية هو الذي يرتب الرف، لا موجة من الموجات.`,
         },
       },
       {
@@ -754,8 +754,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
           ar: `أي زيت أطبخ به في الحمية؟`,
         },
         a: {
-          en: `Whichever one you measure. A tablespoon of either is ${oliveOilN.servingGrams}g of fat and roughly ${Math.round(oliveOilN.serving.calories)} kcal; olive oil as the daily default for its composition, coconut oil when the recipe genuinely calls for it. The deficit comes from the day's total line — never from the oil's brand war.`,
-          ar: `ما تقيسه منهما. الملعقة من أيٍّ كان ${oliveOilN.servingGrams} جرام دهن ونحو ${Math.round(oliveOilN.serving.calories)} سعرة؛ زيت الزيتون خيارًا يوميًا لتركيبه، وجوز الهند حين يطلبه الطبق فعلًا. والعجز يأتي من سطر إجمالي اليوم — لا من حرب علامات الزيت.`,
+          en: `Whichever one you measure. A tablespoon of either is ${oliveOilN.servingGrams}g of fat and roughly ${Math.round(oliveOilN.serving.calories)} kcal; olive oil as the daily default for its composition, coconut oil when the recipe calls for it. The deficit comes from the day's total line — never from the oil's brand war.`,
+          ar: `ما تقيسه منهما. الملعقة من أيٍّ كان ${oliveOilN.servingGrams} جرام دهن ونحو ${Math.round(oliveOilN.serving.calories)} سعرة؛ زيت الزيتون خيارًا يوميًا لتركيبه، وجوز الهند حين يطلبه الطبق. والعجز يأتي من سطر إجمالي اليوم — لا من حرب علامات الزيت.`,
         },
       },
     ],
@@ -773,7 +773,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     descriptionEn: `Dates vs banana: ${dates.per100g.calories} vs ${banana.per100g.calories} kcal per 100g — concentrated fuel vs everyday fruit volume, with the sugar math.`,
     descriptionAr: `تمر أم موز؟ كثافة الطاقة مقابل حجم الفاكهة اليومية — جدول السعرات والسكر للحصة الحقيقية، وحكم صريح للطاقة السريعة والتخسيس.`,
     introEn: `Direct answer: these are two different energy strategies. Dates are concentration itself — ${dates.per100g.calories} kcal per 100g — so the customary ${datesN.servingGrams}g portion (about five of them) delivers ${datesN.serving.calories} kcal plus ${datesN.serving.carbs}g of carbohydrates and ${((dates.per100g.sugar * datesN.servingGrams) / 100).toFixed(1)}g of sugars: compact, pocketable, no prep required — precisely why Ramadan tables break their fast on them. The banana works the opposite way: a single medium specimen (${bananaN.servingGrams}g) holds just ${bananaN.serving.calories} kcal and ${bananaN.serving.carbs}g of carbohydrates inside a watery structure the jaw has to work through. Each has its place — the numbers below map it.`,
-    introAr: `الإجابة المباشرة: هذان نظامان للوقود لا نظام واحد. التمر هو المركّز — ${dates.per100g.calories} سعرة لكل 100 جرام — فحصته الشائعة (${datesN.servingGrams} جرامًا ≈ خمس تمرات) تجلب ${datesN.serving.calories} سعرة مع ${datesN.serving.carbs} جرام كربوهيدرات و${((dates.per100g.sugar * datesN.servingGrams) / 100).toFixed(1)} جرام سكريات: كثيف ومحمول وبلا أي تجهيز — ولهذا بالضبط يرتكز على مائدة الإفطار في رمضان. والموز هو نظام الحجم اليومي: ثمرة متوسطة (${bananaN.servingGrams} جرامًا) تحمل ${bananaN.serving.calories} سعرة و${bananaN.serving.carbs} جرام كربوهيدرات داخل غلاف غني بالماء تمضغه فعلًا. ولا أحد منهما خطأ — الجدول والأحكام أدناه يكشفان أين يربح كل منهما.`,
+    introAr: `الإجابة المباشرة: هذان نظامان للوقود لا نظام واحد. التمر هو المركّز — ${dates.per100g.calories} سعرة لكل 100 جرام — فحصّته الشائعة (${datesN.servingGrams} جرامًا ≈ خمس تمرات) تجلب ${datesN.serving.calories} سعرة مع ${datesN.serving.carbs} جرام كربوهيدرات و${((dates.per100g.sugar * datesN.servingGrams) / 100).toFixed(1)} جرام سكريات: كثيف ومحمول وبلا أي تجهيز — ولهذا بالضبط يرتكز على مائدة الإفطار في رمضان. والموز هو نظام الحجم اليومي: ثمرة متوسطة (${bananaN.servingGrams} جرامًا) تحمل ${bananaN.serving.calories} سعرة و${bananaN.serving.carbs} جرام كربوهيدرات داخل غلاف غني بالماء تمضغه فعلًا. ولا أحد منهما خطأ — الجدول والأحكام أدناه يكشفان أين يربح كل منهما.`,
     a: nutritionFor(dates),
     b: nutritionFor(banana),
     verdicts: [
@@ -781,7 +781,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         heading: { en: `For quick energy`, ar: `للوقود السريع` },
         body: {
           en: `Dates: ${datesN.serving.calories} kcal inside ${datesN.servingGrams}g requiring no washing, peeling, or delay — rapid carbohydrate compressed by generations of habit into the Ramadan iftar. The workable rule is counting, not weighing: five form a budgeted portion; an open tray is another matter entirely.`,
-          ar: `التمر: ${datesN.serving.calories} سعرة داخل ${datesN.servingGrams} جرامًا لا تحتاج غسلًا ولا تقشيرًا ولا وقتًا — كثافة الكربوهيدرات العاجلة التي وضعتها أجيال من العادة على مائدة الإفطار. والقاعدة العملية العدّ لا الوزن: خمس تمرات حصة محسوبة، والطبق المفتوح قصة أخرى.`,
+          ar: `التمر: ${datesN.serving.calories} سعرة داخل ${datesN.servingGrams} جرامًا بلا غسل أو تقشير أو انتظار — كثافة الكربوهيدرات العاجلة التي وضعتها أجيال من العادة على مائدة الإفطار. والقاعدة العملية العدّ لا الوزن: خمس تمرات حصة محسوبة، والطبق المفتوح قصة أخرى.`,
         },
       },
       {
@@ -802,8 +802,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
     faqs: [
       {
         q: {
-          en: `Which has more sugar — dates or banana?`,
-          ar: `أيهما أكثر سكرًا — التمر أم الموز؟`,
+          en: `Which has more sugar, dates or banana?`,
+          ar: `أيهما أكثر سكرًا: التمر أم الموز؟`,
         },
         a: {
           en: `Per 100g: dates ${dates.per100g.sugar}g against the banana's ${banana.per100g.sugar}g; per actual portion ${((dates.per100g.sugar * datesN.servingGrams) / 100).toFixed(1)}g vs ${((banana.per100g.sugar * bananaN.servingGrams) / 100).toFixed(1)}g — nearly double for dates. But each comes inside an intact plant food with fiber and moisture and micronutrients, never as loose added sugar; manage the difference by counting them instead of banning anything.`,
@@ -817,7 +817,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         },
         a: {
           en: `Yes, as fast-acting energy: ${datesN.serving.carbs}g of easy carbohydrates in the ${datesN.servingGrams}g portion, digestible on the move — the compression that serves the iftar serves the pre-session top-up just as well. Hold it to a counted amount (five) and book it inside the carbohydrate allowance.`,
-          ar: `نعم كوقود عاجل: ${datesN.serving.carbs} جرام كربوهيدرات سهلة في حصة ${datesN.servingGrams} جرامًا تُهضم في الطريق — الكثافة ذاتها التي تخدم فطر الصيام تخدم تعبئة ما قبل الجلسة. اجعلها حصة معدودة (نحو خمس) واحجزها داخل ميزانية الكربوهيدرات لليوم.`,
+          ar: `نعم كوقود عاجل: ${datesN.serving.carbs} جرام كربوهيدرات سهلة في حصة ${datesN.servingGrams} جرامًا تُهضم في الطريق — الكثافة ذاتها التي تخدم الإفطار تخدم تعبئة ما قبل الجلسة. اجعلها حصة معدودة (نحو خمس) واحجزها داخل ميزانية الكربوهيدرات لليوم.`,
         },
       },
       {
@@ -852,8 +852,8 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
       {
         heading: { en: `For a leaner plate`, ar: `لطبق أخف` },
         body: {
-          en: `Lentils: ${lentils.per100g.calories} kcal per 100g against chickpeas' ${chickpeas.per100g.calories}, with the same ${lentils.per100g.protein}g of protein — which is why the protein-per-100-kcal column reads ${lentilsN.proteinPer100kcal}g vs ${chickpeasN.proteinPer100kcal}g. Add ${lentilsN.serving.fiber}g of fiber per cup and you have the soup base that fills a plate without creeping the day's total.`,
-          ar: `العدس: ${lentils.per100g.calories} سعرة لكل 100 جرام مقابل ${chickpeas.per100g.calories} للحمص، وبالبروتين نفسه (${lentils.per100g.protein} جرام) — ولهذا يقرأ عمود البروتين لكل 100 سعرة ${lentilsN.proteinPer100kcal} جرامًا مقابل ${chickpeasN.proteinPer100kcal}. أضف ${lentilsN.serving.fiber} جرام ألياف للكوب تحصل على قاعدة شوربة تملأ الطبق دون أن تزحف على إجمالي اليوم.`,
+          en: `Lentils: ${lentils.per100g.calories} kcal per 100g against chickpeas' ${chickpeas.per100g.calories}, with the same ${lentils.per100g.protein}g of protein — which is why the protein-per-100-kcal column reads ${lentilsN.proteinPer100kcal}g vs ${chickpeasN.proteinPer100kcal}g. Add ${lentilsN.serving.fiber}g of fiber per cup and you have the soup base that fills a plate without inflating the day's total.`,
+          ar: `العدس: ${lentils.per100g.calories} سعرة لكل 100 جرام مقابل ${chickpeas.per100g.calories} للحمص، وبالبروتين نفسه (${lentils.per100g.protein} جرام) — ولهذا يقرأ عمود البروتين لكل 100 سعرة ${lentilsN.proteinPer100kcal} جرامًا مقابل ${chickpeasN.proteinPer100kcal}. أضف ${lentilsN.serving.fiber} جرام ألياف للكوب تحصل على قاعدة شوربة تملأ الطبق دون أن ترفع إجمالي اليوم.`,
         },
       },
       {
@@ -867,15 +867,15 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         heading: { en: `The protein honesty`, ar: `صدق البروتين` },
         body: {
           en: `Both are supporting acts, not the headline: ${lentilsN.serving.protein}g and ${chickpeasN.serving.protein}g per cup is real protein, but a single ${chickenN.servingGrams}g chicken-breast serving carries ${chickenN.serving.protein}g. Anchor the meal around a primary protein and let the legume carry the fiber-and-slow-carbs side — or plan noticeably bigger portions on fully plant-based days.`,
-          ar: `كلاهما دور مساند لا عنوان رئيس: ${lentilsN.serving.protein} و${chickpeasN.serving.protein} جرامًا للكوب بروتين حقيقي، لكن حصة صدر دجاج واحدة (${chickenN.servingGrams} جرامًا) تحمل ${chickenN.serving.protein} جرامًا. ارتكز الوجبة على بروتين أساسي ودع البقول يقود جانب الألياف والكربوهيدرات البطيئة — أو خطّط حصصًا أكبر بوضوح في الأيام النباتية الكاملة.`,
+          ar: `كلاهما دور مساند لا عنوان رئيس: ${lentilsN.serving.protein} و${chickpeasN.serving.protein} جرامًا للكوب بروتين حقيقي، لكن حصة صدر دجاج واحدة (${chickenN.servingGrams} جرامًا) تحمل ${chickenN.serving.protein} جرامًا. اجعل الوجبة ترتكز على بروتين أساسي ودع البقول يقود جانب الألياف والكربوهيدرات البطيئة — أو خطّط حصصًا أكبر بوضوح في الأيام النباتية الكاملة.`,
         },
       },
     ],
     faqs: [
       {
         q: {
-          en: `Which has more protein — lentils or chickpeas?`,
-          ar: `أيهما أكثر بروتينًا — العدس أم الحمص؟`,
+          en: `Which has more protein, lentils or chickpeas?`,
+          ar: `أيهما أكثر بروتينًا: العدس أم الحمص؟`,
         },
         a: {
           en: `Per 100g they are the same food on that line: ${lentils.per100g.protein}g each. Per real serving the lentil cup (bigger at ${lentilsN.servingGrams}g) delivers ${lentilsN.serving.protein}g against the chickpea cup's ${chickpeasN.serving.protein}g. Per 100 kcal lentils lead clearly: ${lentilsN.proteinPer100kcal}g vs ${chickpeasN.proteinPer100kcal}g. Pick your denominator before you pick your winner.`,
@@ -899,7 +899,7 @@ export const FOOD_COMPARISONS: FoodComparison[] = [
         },
         a: {
           en: `Only with planning: a cup of lentils is ${lentilsN.serving.protein}g, and an active adult's daily target takes several cups or stacked sources (tofu, dairy, eggs). Legumes anchor the fiber and slow-carb side of the plate; a primary protein usually tops it — the two jobs are different jobs.`,
-          ar: `بالتخطيط فقط: كوب العدس ${lentilsN.serving.protein} جرامًا، وهدف اليوم لشخص نشط يحتاج أكوابًا عدة أو مصادر متراكبة (توفو وألبان وبيض). البقوليات ترتكز جانب الألياف والكربوهيدرات البطيئة في الطبق؛ وبروتين أساسي يتوجه عادة — الوظيفتان وظيفتان مختلفتان.`,
+          ar: `بالتخطيط فقط: كوب العدس ${lentilsN.serving.protein} جرامًا، وهدف اليوم لشخص نشط يحتاج أكوابًا عدة أو مصادر متراكبة (توفو وألبان وبيض). تشكّل البقوليات أساس جانب الألياف والكربوهيدرات البطيئة في الطبق؛ ويأتي بروتين أساسي عادة في مقدمة الطبق — الوظيفتان وظيفتان مختلفتان.`,
         },
       },
     ],

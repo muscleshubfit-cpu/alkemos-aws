@@ -238,7 +238,7 @@ export default function FoodDetailClient({
                   body: isAr ? enrichment.context.ar.plan : enrichment.context.en.plan,
                 },
                 {
-                  title: isAr ? "انتبه لـ" : "Watch out for",
+                  title: isAr ? "تنبيه" : "Watch out for",
                   body: isAr ? enrichment.context.ar.caution : enrichment.context.en.caution,
                 },
               ] as const).map((block) => (
@@ -259,8 +259,8 @@ export default function FoodDetailClient({
           </h2>
           <p className="mt-1 text-sm font-normal text-[#6e6e73]">
             {isAr
-              ? "أدخل أي كمية بالجرام — من 1 جم فأكثر — فتتحدّث السعرات والماكروز تلقائيًا وفق الكمية التي أدخلتها (قيم كل 100 جم أعلاه مرجع القياس لا وحدة الحساب)."
-              : "Enter any gram amount — from 1 g up — and calories + macros update automatically for the amount you entered (the per-100g values above are the measuring reference, not the calculation unit)."}
+              ? "أدخل أي كمية بالجرام، من 1 جم فأكثر، فتتحدّث السعرات والماكروز تلقائيًا وفق الكمية التي أدخلتها (قيم كل 100 جم أعلاه مرجع القياس لا وحدة الحساب)."
+              : "Enter any gram amount, from 1 g up, and calories + macros update automatically for the amount you entered (the per-100g values above are the measuring reference, not the calculation unit)."}
           </p>
 
           {/* Gram input */}
@@ -350,14 +350,14 @@ export default function FoodDetailClient({
             </h3>
             <p className="mt-1 text-xs font-normal text-[#6e6e73]">
               {isAr
-                ? "اكتب هدفك أو اختر قيمة جاهزة — وتُحسب الجرامات تلقائيًا."
-                : "Enter your target or click a preset — grams will be calculated automatically."}
+                ? "اكتب هدفك أو اختر قيمة جاهزة. تُحسب الجرامات تلقائيًا."
+                : "Enter your target or click a preset. Grams will be calculated automatically."}
             </p>
 
             {/* Macro type selector + custom input */}
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {([
-                { macro: "calories", labelAr: "سعرات", labelEn: "Calories", color: "#0071e3", unit: "kcal", unitAr: "كالوري" },
+                { macro: "calories", labelAr: "سعرات", labelEn: "Calories", color: "#0071e3", unit: "kcal", unitAr: "سعرة" },
                 { macro: "protein", labelAr: "بروتين", labelEn: "Protein", color: "#34c759", unit: "g", unitAr: "جم" },
                 { macro: "carbs", labelAr: "كربوهيدرات", labelEn: "Carbs", color: "#ff9500", unit: "g", unitAr: "جم" },
                 { macro: "fat", labelAr: "دهون", labelEn: "Fat", color: "#ff3b30", unit: "g", unitAr: "جم" },
@@ -418,8 +418,8 @@ export default function FoodDetailClient({
                   { macro: "carbs", label: "50g carbs", labelAr: "50 جم كربوهيدرات", target: 50 },
                   { macro: "carbs", label: "100g carbs", labelAr: "100 جم كربوهيدرات", target: 100 },
                   { macro: "fat", label: "20g fat", labelAr: "20 جم دهون", target: 20 },
-                  { macro: "calories", label: "300 kcal", labelAr: "300 كالوري", target: 300 },
-                  { macro: "calories", label: "500 kcal", labelAr: "500 كالوري", target: 500 },
+                  { macro: "calories", label: "300 kcal", labelAr: "300 سعرة", target: 300 },
+                  { macro: "calories", label: "500 kcal", labelAr: "500 سعرة", target: 500 },
                 ].map((preset) => {
                   const per100 = food.per100g[preset.macro as keyof typeof food.per100g];
                   const gramsNeeded = per100 > 0 ? Math.round((preset.target / per100) * 100) : 0;
@@ -536,7 +536,7 @@ export default function FoodDetailClient({
         {enrichment && (
           <section className="mt-10">
             <h2 className="text-xl font-semibold tracking-tight">
-              {isAr ? `أسئلة شائعة عن ${food.nameAr}` : `${food.nameEn} — frequently asked questions`}
+              {isAr ? `أسئلة شائعة عن ${food.nameAr}` : `${food.nameEn}: frequently asked questions`}
             </h2>
             <div className="mt-4 divide-y divide-[#d2d2d7]">
               {(isAr ? enrichment.faq.ar : enrichment.faq.en).map((item) => (
@@ -615,8 +615,8 @@ export default function FoodDetailClient({
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#6e6e73]">
                   {isAr
-                    ? "الإضافة هنا دون مغادرة الصفحة — حصته الموثقة تعبّئ الكمية، وبعد الإضافة يظهر خيارا مراجعة اليومية والوجبة، ويمكنك إضافة كميات أخرى لنفس الصنف."
-                    : "Adds right here without leaving the page — its documented serving fills the amount, after the add both review options appear, and you can add more of it."}
+                    ? "الإضافة هنا دون مغادرة الصفحة. حصته الموثقة تعبّئ الكمية، وبعد الإضافة يظهر خيارا مراجعة اليومية والوجبة، ويمكنك إضافة كميات أخرى لنفس الصنف."
+                    : "Adds right here without leaving the page. Its documented serving fills the amount; after the add, both review options appear, and you can add more of it."}
                 </p>
                 {adding && (
                   <InPlaceAddPanel

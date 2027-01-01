@@ -179,8 +179,8 @@ export default async function ArabicNutrientListPage({
             </table>
           </div>
           <p className="mt-2 text-xs font-normal text-[var(--muted-foreground)]">
-            المصدر: قاعدة بيانات أطعمة Alkemos — نفس الصفوف التي تعرضها صفحة كل صنف (قيم لكل
-            100 جرام؛ كل اسم يوصل لصفحة الصنف كاملة).
+            المصدر: قاعدة بيانات أطعمة Alkemos، وهي نفس الصفوف التي تعرضها صفحة كل صنف (قيم لكل
+            100 جرام؛ كل اسم يؤدي إلى صفحة الصنف كاملة).
           </p>
         </section>
 
@@ -220,7 +220,7 @@ export default async function ArabicNutrientListPage({
               <Link href={toolHref} className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                 {list.toolSlug === "macro-calculator" ? "حاسبة الماكروز" : "حاسبة السعرات"}
               </Link>{" "}
-              تقسّم ميزانيتك اليومية إلى جرامات — مجانًا وبلا حساب.
+              تقسّم ميزانيتك اليومية إلى جرامات، مجانًا وبلا حساب.
             </p>
           </div>
         </section>
@@ -234,7 +234,7 @@ export default async function ArabicNutrientListPage({
                 <Link href={`/ar/collections/${collection.slug}`} className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                   {collection.h1Ar}
                 </Link>{" "}
-                المنتقاة — الأساسيات المختارة يدويًا — ثم عد للترتيب الكامل.
+                المنتقاة (الأساسيات المختارة يدويًا) ثم عُد إلى الترتيب الكامل.
               </p>
             </div>
           </section>

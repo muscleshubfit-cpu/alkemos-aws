@@ -138,7 +138,7 @@ export function FoodsFilters({
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]" htmlFor="food-max-calories">
-              {isAr ? "حد أقصى للسعرات (كالوري/100 جم)" : "Max calories (kcal/100g)"}
+              {isAr ? "حد أقصى للسعرات (سعرة/100 جم)" : "Max calories (kcal/100g)"}
             </label>
             <input
               id="food-max-calories"

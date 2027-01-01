@@ -186,7 +186,7 @@ export default async function NutrientListPage({
             </table>
           </div>
           <p className="mt-2 text-xs font-normal text-[var(--muted-foreground)]">
-            Source: the Alkemos food database — the same rows each food&rsquo;s page shows
+            Source: the Alkemos food database, the same rows each food&rsquo;s page shows
             (per-100g values; every name links to that food&rsquo;s full page).
           </p>
         </section>
@@ -227,7 +227,7 @@ export default async function NutrientListPage({
               <Link href={toolHref} className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                 {list.toolSlug === "macro-calculator" ? "Macro Calculator" : "Calorie Calculator"}
               </Link>{" "}
-              splits your daily budget into grams — free, no account needed.
+              splits your daily budget into grams, free and without an account.
             </p>
           </div>
         </section>
@@ -241,7 +241,7 @@ export default async function NutrientListPage({
                 <Link href={`/collections/${collection.slug}`} className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                   {collection.h1En}
                 </Link>{" "}
-                collection — the hand-picked staples — then come back for the full ranking.
+                collection (the hand-picked staples), then come back for the full ranking.
               </p>
             </div>
           </section>

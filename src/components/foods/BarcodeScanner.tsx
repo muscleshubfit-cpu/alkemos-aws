@@ -159,8 +159,8 @@ export function BarcodeScanner({
     if (!normalized) {
       toast.error(
         isAr
-          ? "رقم غير صالح — الباركود من 8 إلى 14 رقمًا"
-          : "Invalid code — a barcode is 8 to 14 digits",
+          ? "رقم غير صالح. الباركود من 8 إلى 14 رقمًا"
+          : "Invalid code. A barcode is 8 to 14 digits",
       );
       return;
     }
@@ -193,8 +193,8 @@ export function BarcodeScanner({
             {cameraFailed && (
               <p className="mt-2 text-xs text-[#b4451c]">
                 {isAr
-                  ? "تعذّر تشغيل الكاميرا — تأكد من إذن الكاميرا للمتصفح، أو اكتب الرقم يدويًا."
-                  : "Could not start the camera — check the browser camera permission, or type the code manually."}
+                  ? "تعذّر تشغيل الكاميرا. تأكد من إذن الكاميرا للمتصفح، أو اكتب الرقم يدويًا."
+                  : "Could not start the camera. Check the browser camera permission, or type the code manually."}
               </p>
             )}
           </div>
@@ -203,8 +203,8 @@ export function BarcodeScanner({
             <p className="flex items-start gap-2 text-sm text-[var(--muted-foreground)]">
               <CameraOff className="mt-0.5 h-4 w-4 shrink-0" />
               {isAr
-                ? "الكاميرا تتطلب اتصالًا آمنًا (HTTPS) — اكتب رقم الباركود يدويًا بالأسفل."
-                : "The camera requires a secure (HTTPS) connection — type the barcode digits manually below."}
+                ? "الكاميرا تتطلب اتصالًا آمنًا (HTTPS). اكتب رقم الباركود يدويًا بالأسفل."
+                : "The camera requires a secure (HTTPS) connection. Type the barcode digits manually below."}
             </p>
           </div>
         )}
@@ -234,8 +234,8 @@ export function BarcodeScanner({
 
         <p className="text-xs text-[var(--muted-foreground)]">
           {isAr
-            ? "يُبحث في مكتبة Alkemos ثم كتالوج الأغذية المفتوح ثم منتجات OFF الحية — وإن لم يوجد، تُكمل القيم بنفسك وتُحفظ لمسحاتك القادمة."
-            : "We look in the Alkemos library, then the open food catalog, then live product data — and if nothing is found, you complete the values yourself and they are saved for your next scans."}
+            ? "يُبحث في مكتبة Alkemos ثم كتالوج الأغذية المفتوح ثم بيانات المنتجات الحية. وإن لم يوجد، تُكمل القيم بنفسك وتُحفظ لمسحاتك القادمة."
+            : "We look in the Alkemos library, then the open food catalog, then live product data. If nothing is found, you complete the values yourself and they are saved for your next scans."}
         </p>
       </DialogContent>
     </Dialog>

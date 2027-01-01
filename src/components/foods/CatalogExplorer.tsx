@@ -404,8 +404,8 @@ export function CatalogExplorer({
         <div className="mt-3 rounded-2xl border border-[var(--edge)] bg-[var(--tint)] p-3">
           <p className="text-xs font-medium text-[var(--muted-foreground)]">
             {isAr
-              ? `من المكتبة المنسقة (${libraryMatches.length}+) — أسماء عربية وإنجليزية:`
-              : `From the curated library (${libraryMatches.length}+) — Arabic & English names:`}
+              ? `من المكتبة المنسقة (${libraryMatches.length}+)، بأسماء عربية وإنجليزية:`
+              : `From the curated library (${libraryMatches.length}+), with Arabic & English names:`}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {libraryMatches.slice(0, 6).map((m) => (
@@ -521,8 +521,8 @@ export function CatalogExplorer({
       >
         {failed
           ? isAr
-            ? "تعذر الوصول إلى الكتالوج — حاول مرة أخرى"
-            : "Could not reach the catalog — try again"
+            ? "تعذر الوصول إلى الكتالوج. حاول مرة أخرى"
+            : "Could not reach the catalog. Try again"
           : total !== null
             ? isAr
               ? `${fmt(total)} سجلًا مطابقًا`
@@ -546,8 +546,8 @@ export function CatalogExplorer({
           </h3>
           <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--muted-foreground)]">
             {isAr
-              ? "انقطع الاتصال بمصدر البيانات. لا يعني ذلك عدم وجود نتائج — أعد المحاولة."
-              : "The data source could not be reached. That does not mean no results — try again."}
+              ? "انقطع الاتصال بمصدر البيانات. لا يعني ذلك عدم وجود نتائج. أعد المحاولة."
+              : "The data source could not be reached. That does not mean there are no results. Try again."}
           </p>
           <button
             type="button"
@@ -575,8 +575,8 @@ export function CatalogExplorer({
           <p className="mx-auto mt-2 max-w-md text-sm text-[var(--muted-foreground)]">
             {isEgypt
               ? isAr
-                ? "هذه المكتبة 303 أصناف مصرية وعربية موثقة — جرّب كلمة أبسط أو ابحث بالإنجليزية، أو انتقل إلى المكتبات الأوسع."
-                : "This library carries 303 documented Egyptian & Arabic foods — try a simpler word or the English spelling, or switch to the wider libraries."
+                ? "تضم هذه المكتبة 303 أصناف مصرية وعربية موثقة. جرّب كلمة أبسط أو ابحث بالإنجليزية، أو انتقل إلى المكتبات الأوسع."
+                : "This library carries 303 documented Egyptian & Arabic foods. Try a simpler word or the English spelling, or switch to the wider libraries."
               : isAr
                 ? "الكتالوج المفتوح أسماؤه لاتينية في الغالب (منتجات وUSDA)؛ البحث العربي يعمل على الأسماء العربية الموثقة في الحزم المنسّقة. جرّب الكلمة بالإنجليزية، أو ابحث في المكتبة المنسقة ذات الأسماء العربية."
                 : "The open catalog carries mostly Latin names (products + USDA); Arabic-script search matches the documented Arabic names in the curated packs. Try the English word, or search the curated library with Arabic names."}
@@ -798,8 +798,8 @@ export function CatalogExplorer({
                       aria-expanded={addingThis?.mode === "diary"}
                       title={
                         isAr
-                          ? "أضِف هذا الصنف إلى يوميتك هنا — دون مغادرة المكتبة"
-                          : "Add this food to your diary right here — without leaving the library"
+                          ? "أضِف هذا الصنف إلى يوميتك هنا دون مغادرة المكتبة"
+                          : "Add this food to your diary right here without leaving the library"
                       }
                       className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                     >
@@ -818,8 +818,8 @@ export function CatalogExplorer({
                       aria-expanded={addingThis?.mode === "meal"}
                       title={
                         isAr
-                          ? "أضِف هذا الصنف إلى بناء الوجبة هنا — دون مغادرة المكتبة"
-                          : "Add this food to your meal build right here — without leaving the library"
+                          ? "أضِف هذا الصنف إلى بناء الوجبة هنا دون مغادرة المكتبة"
+                          : "Add this food to your meal build right here without leaving the library"
                       }
                       className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                     >
@@ -912,8 +912,8 @@ export function CatalogExplorer({
                       )}
                       <p className="mt-2 text-[10px] text-[var(--muted-foreground)] opacity-80">
                         {isAr
-                          ? "القيم لكل 100 جم كما وثّقها المصدر — تجميد القيم يحدث لحظة التسجيل في اليومية."
-                          : "Values per 100g as documented by the source — freezing happens at diary logging time."}
+                          ? "القيم لكل 100 جم كما وثّقها المصدر. تجميد القيم يحدث لحظة التسجيل في اليومية."
+                          : "Values per 100g as documented by the source. Freezing happens at diary logging time."}
                       </p>
                     </div>
                   )}
@@ -955,14 +955,14 @@ export function CatalogExplorer({
         {isEgypt ? (
           isAr ? (
             <>
-              الأطعمة المصرية والعربية: {fmt(EGYPT_ARAB_PACK_COUNT)} صنفًا موثقًا — ألّفها فريق Alkemos من مصادر موثقة وأُصدرت برخصة النطاق العام (CC0) —{" "}
+              الأطعمة المصرية والعربية: {fmt(EGYPT_ARAB_PACK_COUNT)} صنفًا موثقًا، ألّفها فريق Alkemos من مصادر موثقة وأُصدرت برخصة النطاق العام (CC0). انظر{" "}
               <Link href="/ar/data-credits" className="underline underline-offset-2 hover:opacity-80">
                 مصادر البيانات والإسناد
               </Link>
             </>
           ) : (
             <>
-              Egyptian & Arabic foods: {fmt(EGYPT_ARAB_PACK_COUNT)} documented foods — authored by the Alkemos team from documented sources, released CC0 —{" "}
+              Egyptian & Arabic foods: {fmt(EGYPT_ARAB_PACK_COUNT)} documented foods, authored by the Alkemos team from documented sources and released CC0. See{" "}
               <Link href="/data-credits" className="underline underline-offset-2 hover:opacity-80">
                 data sources &amp; credits
               </Link>
@@ -971,7 +971,7 @@ export function CatalogExplorer({
         ) : isAr ? (
           <>
             الكتالوج المفتوح: {fmt(CATALOG_TOTAL_ROWS)} سجلًا غذائيًا ·{" "}
-            {fmt(CATALOG_UNIQUE_NAMES)} اسمًا فريدًا —{" "}
+            {fmt(CATALOG_UNIQUE_NAMES)} اسمًا فريدًا ·{" "}
             <Link href="/ar/data-credits" className="underline underline-offset-2 hover:opacity-80">
               مصادر البيانات والإسناد
             </Link>
@@ -979,7 +979,7 @@ export function CatalogExplorer({
         ) : (
           <>
             Open catalog: {fmt(CATALOG_TOTAL_ROWS)} records ·{" "}
-            {fmt(CATALOG_UNIQUE_NAMES)} unique names —{" "}
+            {fmt(CATALOG_UNIQUE_NAMES)} unique names ·{" "}
             <Link href="/data-credits" className="underline underline-offset-2 hover:opacity-80">
               data sources &amp; credits
             </Link>

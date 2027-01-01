@@ -278,7 +278,7 @@ export default function FoodsMethodologyPage() {
           <h2 className="text-2xl font-semibold tracking-tight">Cite it, link it</h2>
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)]">
             The {FOODS_COUNT.toLocaleString("en-US")}-food reference is free to browse in English and
-            Arabic — cite the page you use with the format above.
+            Arabic. Cite the page you use with the format above.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link href="/foods" className="btn-chrome px-6 py-2.5 text-sm">Browse the database</Link>

@@ -265,7 +265,7 @@ export default function FoodsMethodologyArPage() {
         <section className="marble-card mt-4 p-8 text-center">
           <h2 className="text-2xl font-semibold tracking-tight">استشهد به واربطه</h2>
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)]">
-            المرجع بـ{AR_NUM(FOODS_COUNT)} صنفًا متاح للتصفح مجانًا بالعربية والإنجليزية —
+            المرجع بـ{AR_NUM(FOODS_COUNT)} صنفًا متاح للتصفح مجانًا بالعربية والإنجليزية.
             استشهد بالصفحة التي تستخدمها بالصيغة أعلاه.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">

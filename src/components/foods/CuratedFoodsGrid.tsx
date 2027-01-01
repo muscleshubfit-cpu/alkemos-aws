@@ -177,8 +177,8 @@ export function CuratedFoodsGrid({
                     aria-expanded={addingThis?.mode === "diary"}
                     title={
                       isAr
-                        ? "أضِف هذا الصنف إلى يوميتك هنا — دون مغادرة المكتبة"
-                        : "Add this food to your diary right here — without leaving the library"
+                        ? "أضِف هذا الصنف إلى يوميتك هنا دون مغادرة المكتبة"
+                        : "Add this food to your diary right here without leaving the library"
                     }
                     className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                   >
@@ -195,8 +195,8 @@ export function CuratedFoodsGrid({
                     aria-expanded={addingThis?.mode === "meal"}
                     title={
                       isAr
-                        ? "أضِف هذا الصنف إلى بناء الوجبة هنا — دون مغادرة المكتبة"
-                        : "Add this food to your meal build right here — without leaving the library"
+                        ? "أضِف هذا الصنف إلى بناء الوجبة هنا دون مغادرة المكتبة"
+                        : "Add this food to your meal build right here without leaving the library"
                     }
                     className="inline-flex items-center gap-1 rounded-full bg-[var(--tint)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--text)]"
                   >

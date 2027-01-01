@@ -219,7 +219,7 @@ export default async function ArabicFoodComparisonPage({
             </table>
           </div>
           <p className="mt-2 text-xs font-normal text-[var(--muted-foreground)]">
-            المصدر: قاعدة أطعمة Alkemos — الصفوف نفسها التي تعرضها صفحة كل صنف (قيم لكل 100 جرام؛ وقيم الحصص مشتقة من الحصة الافتراضية لكل صنف).
+            المصدر: قاعدة أطعمة Alkemos، وهي الصفوف نفسها التي تعرضها صفحة كل صنف (قيم لكل 100 جرام؛ وقيم الحصص مشتقة من الحصة الافتراضية لكل صنف).
           </p>
         </section>
 
@@ -268,7 +268,7 @@ export default async function ArabicFoodComparisonPage({
               <Link href={toolHref} className="font-medium underline underline-offset-4 hover:text-[var(--text)]">
                 {comparison.toolSlug === "macro-calculator" ? "حاسبة الماكروز" : "حاسبة السعرات"}
               </Link>{" "}
-              توزّع ميزانيتك اليومية إلى غرامات — مجانًا وبلا حساب.
+              توزّع ميزانيتك اليومية إلى جرامات، مجانًا وبلا حساب.
             </p>
           </div>
         </section>

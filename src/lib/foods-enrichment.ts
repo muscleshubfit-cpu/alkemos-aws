@@ -70,7 +70,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: {
         alternatives: "Turkey breast mirrors the profile almost exactly; canned tuna is the no-cook swap at 26 g protein per 100 g; tofu works if you want a plant base for the same meal slot.",
         plan: "On a cut, grill 150 g and pair it with a large volume of broccoli or spinach to fill the plate for almost no calories. On a lean bulk, the same breast sits naturally beside 150 g of white rice and a teaspoon of olive oil.",
-        caution: "The 165 kcal belongs to cooked skinless meat — breading, deep frying, or creamy sauces can quietly triple the calorie load of the same portion.",
+        caution: "The 165 kcal belongs to cooked skinless meat — breading, deep frying, or creamy sauces can triple the calorie load of the same portion.",
       },
       ar: {
         alternatives: "صدور الديك الرومي تطابق هذا الملف الغذائي تقريبًا، والتونة المعلبة بديل جاهز بلا طبخ بواقع 26 جم بروتين لكل 100 جم، والتوفو خيار نباتي لنفس موقع الوجبة.",
@@ -81,7 +81,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How much protein is in one medium chicken breast?", a: "A 150 g cooked breast delivers about 46 g of protein — roughly 37% of what a 90 kg trainee needs for the whole day, from one food." },
-        { q: "Is chicken breast good for fat loss?", a: "Yes — at 165 kcal and 31 g protein per 100 g it gives the highest satiety-per-calorie in the protein family on this site, which is why our cutting plans lean on it heavily." },
+        { q: "Is chicken breast good for fat loss?", a: "Yes. At 165 kcal and 31 g protein per 100 g it gives the highest satiety-per-calorie in the protein family on this site, which is why our cutting plans lean on it heavily." },
         { q: "Can I eat chicken breast every day?", a: "You can, but rotating with tuna, eggs, and Greek yogurt keeps your fat and micronutrient intake more balanced — variety is the safer habit." },
       ],
       ar: [
@@ -149,7 +149,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "كم بروتين في بيضتين؟", a: "بيضتان متوسطتان (نحو 100 جم) تمنحان 13 جم بروتين مكتامل مع 11 جم دهون مقابل 155 سعرة؛ والصفار يحمل نصف البروتين فلا ترمه إن كان هدفك العضلات." },
         { q: "هل البيض مناسب للتنشيف؟", a: "نعم بعدد مضبوط؛ محتوى الدهن يجعله مشبعًا للشبع، فبيضتان مع خضار تكتم الجوع أفضل بكثير من فطور كربوهيدرات بنفس السعرات." },
-        { q: "بيض كامل أم بياض فقط في الرجيم؟", a: "أبقِ نصف بيضك كاملًا على الأقل فالصفار يحمل المغذيات الدقيقة، وأضف البياض فقط عندما تحتاج بروتينًا أكثر بلا سعرات إضافية." },
+        { q: "بيض كامل أم بياض فقط في الحمية؟", a: "أبقِ نصف بيضك كاملًا على الأقل فالصفار يحمل المغذيات الدقيقة، وأضف البياض فقط عندما تحتاج بروتينًا أكثر بلا سعرات إضافية." },
       ],
     },
   },
@@ -157,7 +157,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   salmon: {
     intro: {
       en: "Salmon is the protein source that solves two problems at once: 20 g of protein per 100 g for muscle, wrapped in 13 g of the omega-3-heavy fat that most lifting diets badly lack. At 208 kcal per 100 g it is denser than chicken breast, which is exactly what you want in a gaining phase and what you budget carefully in a cut. A 150 g fillet covers a full meal's protein and does most of your weekly omega-3 job in one sitting. It is the fish people actually look forward to eating, which matters for consistency.",
-      ar: "السلمون مصدر بروتين يحل مشكلتين معًا: 20 جم بروتين لكل 100 جم للعضلات، ملفوفة في 13 جم من الدهون الغنية بأوميغا-3 التي تفتقدها أغلب حميات الملاكمة. بواقع 208 سعرات لكل 100 جم هو أكثف من صدور الدجاج، وهذا بالضبط ما تريده في مرحلة التضخيم وما تحسب له حسابك في التنشيف. فيليه بوزن 150 جم يغطي بروتين وجبة كاملة وينجز معظم مهمتك الأسبوعية من أوميغا-3 في جلسة واحدة. وهو السمك الذي يتشوق الناس لأكله فعلًا، وهذا مهم للالتزام.",
+      ar: "السلمون مصدر بروتين يحل مشكلتين معًا: 20 جم بروتين لكل 100 جم للعضلات، ملفوفة في 13 جم من الدهون الغنية بأوميغا-3 التي تفتقدها أغلب حميات رفع الأثقال. بواقع 208 سعرات لكل 100 جم هو أكثف من صدور الدجاج، وهذا بالضبط ما تريده في مرحلة التضخيم وما تحسب له حسابك في التنشيف. فيليه بوزن 150 جم يغطي بروتين وجبة كاملة وينجز معظم مهمتك الأسبوعية من أوميغا-3 في جلسة واحدة. وهو السمك الذي يتشوق الناس لأكله فعلًا، وهذا مهم للالتزام.",
     },
     context: {
       en: {
@@ -167,7 +167,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       },
       ar: {
         alternatives: "البلطي بديل يومي أقل دهنًا عندما لا يدخل السلمون في ميزانية الدهون، والتونة المعلبة تحفظ فترة بلا طبخ، والسردين يمنح أوميغا-3 نفسه بعبوة أرخص.",
-        plan: "في التضخيم: فيليه 150 جم مع كينوا وأفوكادو طبق 750 سعرة لبناء العضلات. وفي التنشيف أنزل الفيليه إلى 75 جم وابحث عن زيت الزيتون للخضار بدلًا منه؛ فأوميغا-3 يبقى في الكمية الأصغر.",
+        plan: "في التضخيم: فيليه 150 جم مع كينوا وأفوكادو طبق 750 سعرة لبناء العضلات. وفي التنشيف أنزل الفيليه إلى 75 جم واحتفظ بزيت الزيتون للخضار بدلًا منه؛ فأوميغا-3 يبقى في الكمية الأصغر.",
         caution: "المستزرع والبري يختلفان في سعرات الدهون أكثر مما توحي الملصقات؛ زن الفيليه مطبوخًا أو نيئًا بثبات، فـ208 سعرة تحتسب لكل 100 جم في الحالتين.",
       },
     },
@@ -206,12 +206,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in a cup of cooked white rice?", a: "One cup (150 g cooked) comes to about 195 kcal, essentially all from its 42 g of carbohydrate — the 130 kcal figure is the per-100 g reference." },
         { q: "White or brown rice for muscle gain?", a: "Both build muscle identically; white wins around workouts for faster digestion, brown wins at dinner for fiber. Total calories decide the outcome, not the color." },
-        { q: "Is rice good for cutting?", a: "In weighed portions it is fine and keeps meals enjoyable; the risk is unmeasured servings — a heaping scoop can quietly erase a 300 kcal deficit." },
+        { q: "Is rice good for cutting?", a: "In weighed portions it is fine and keeps meals enjoyable; the risk is unmeasured servings — a heaping scoop can erase a 300 kcal deficit." },
       ],
       ar: [
         { q: "كم سعرة في كوب أرز أبيض مطبوخ؟", a: "الكوب (150 جم مطبوخ) يبلغ نحو 195 سعرة، كلها تقريبًا من 42 جم كربوهيدرات؛ فرقم 130 سعرة هو المرجع لكل 100 جم." },
         { q: "أبيض أم بني لبناء العضلات؟", a: "كلاهما يبني العضلات بالتساوي؛ الأبيض يفوز حول التمرين بهضم أسرع والبني يفوز في العشاء بالألياف. إجمالي السعرات هو ما يحسم النتيجة لا اللون." },
-        { q: "هل الأرز مناسب للتنشيف؟", a: "بحصص موزونة جيد ولا بأس به ويحفظ الوجبات ممتعة؛ الخطر في التقديم بلا قياس، فغرفة متراكمة قد تمحو عجزًا حراريًا قدره 300 سعرة بصمت." },
+        { q: "هل الأرز مناسب للتنشيف؟", a: "بحصص موزونة جيد ولا بأس به ويحفظ الوجبات ممتعة؛ الخطر في التقديم بلا قياس، فغرفة متراكمة قد تمحو عجزًا حراريًا قدره 300 سعرة." },
       ],
     },
   },
@@ -235,13 +235,13 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     },
     faq: {
       en: [
-        { q: "How many calories in a bowl of oatmeal?", a: "A standard half-cup dry serving (40 g) cooks into a big bowl at about 156 kcal before toppings — milk, nut butters, and honey are where bowls quietly reach 500." },
-        { q: "Is oatmeal good for muscle gain?", a: "Very — the 17 g protein per 100 g dry beats most grains, and paired with milk or Greek yogurt it becomes a genuinely anabolic breakfast carbohydrate." },
+        { q: "How many calories in a bowl of oatmeal?", a: "A standard half-cup dry serving (40 g) cooks into a big bowl at about 156 kcal before toppings — milk, nut butters, and honey are where bowls reach 500." },
+        { q: "Is oatmeal good for muscle gain?", a: "Very — the 17 g protein per 100 g dry beats most grains, and paired with milk or Greek yogurt it becomes an anabolic breakfast carbohydrate." },
         { q: "Oats before or after workout?", a: "Both work: 60-90 minutes before training they digest into steady fuel; after training they refill glycogen cheaply. The fiber only becomes a problem right before hard running." },
       ],
       ar: [
-        { q: "كم سعرة في طبق شوفان؟", a: "الحصة القياسية نصف كوب جاف (40 جم) تُطبخ في طبق كبير بنحو 156 سعرة قبل الإضافات؛ فالحليب وزبدات المكسرات والعسل هي ما يرفع الطبق بهدوء إلى 500." },
-        { q: "هل الشوفان جيد لبناء العضلات؟", a: "جدًا؛ 17 جم بروتين لكل 100 جم جاف تتفوق على أغلب الحبوب، ومع الحليب أو الزبادي اليوناني يصبح كربوهيدرات فطور مولّدة للعضلات فعلًا." },
+        { q: "كم سعرة في طبق شوفان؟", a: "الحصة القياسية نصف كوب جاف (40 جم) تُطبخ في طبق كبير بنحو 156 سعرة قبل الإضافات؛ فالحليب وزبدات المكسرات والعسل هي ما يرفع الطبق إلى 500." },
+        { q: "هل الشوفان جيد لبناء العضلات؟", a: "جدًا؛ 17 جم بروتين لكل 100 جم جاف تتفوق على أغلب الحبوب، ومع الحليب أو الزبادي اليوناني يصبح كربوهيدرات فطور مولّدة للعضلات." },
         { q: "الشوفان قبل التمرين أم بعده؟", a: "كلاهما يعمل: قبل التمرين بـ60-90 دقيقة يتحول لوقود ثابت، وبعده يعيد ملء الجلايكوجين بتكلفة منخفضة. الألياف تصبح مشكلة فقط قبل الجري العنيف مباشرة." },
       ],
     },
@@ -272,7 +272,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "كم سعرة في حبة بطاطا حلوة متوسطة؟", a: "حبة متوسطة بوزن 150 جم تبلغ نحو 129 سعرة مع 30 جم كربوهيدرات و4.5 جم ألياف؛ فمرجع 86 سعرة لكل 100 جم والأحجام تتفاوت كثيرًا." },
-        { q: "البطاطا الحلوة أم البيضاء للتنشيف؟", a: "سعرة بسعرة متقاربتان تقريبًا؛ الحلوة تفوز بالألياف والمغذيات الدقيقة والبيضاء تفوز بأبحاث الإشعار. اختر ما ستستمر على أكله فعلًا." },
+        { q: "البطاطا الحلوة أم البيضاء للتنشيف؟", a: "سعرة بسعرة متقاربتان تقريبًا؛ الحلوة تفوز بالألياف والمغذيات الدقيقة والبيضاء تفوز بأبحاث الإشباع. اختر ما ستستمر على أكله فعلًا." },
         { q: "لماذا يأكل لاعبو كمال الأجسام البطاطا الحلوة؟", a: "كربوهيدرات بطيئة الهضم تدخل ميزانيات سعرية بمستوى التحضير وتبقي الوجبات شهية لأسابيع؛ 86 سعرة لكل 100 جم تشتري حجمًا كبيرًا في الطبق." },
       ],
     },
@@ -281,7 +281,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   dates: {
     intro: {
       en: "Dates are the most concentrated whole-food energy source in this library: 282 kcal per 100 g, 75 g of carbohydrate, and 8 g of fiber — sugar with structure around it. That density makes them wrong for mindless snacking and perfect for deliberate fueling: five dates (about 50 g) deliver 141 kcal of fast carbs that sit beautifully before a heavy session or break a fasting window. In the Arab kitchen they are also the default gesture of hospitality, which is why a halal-conscious fitness plan needs them handled honestly rather than banned.",
-      ar: "التمر أكبر مصدر طاقة من طعام كامل في هذه المكتبة: 282 سعرة لكل 100 جم و75 جم كربوهيدرات و8 جم ألياف — سكر محاط ببنية. هذه الكثافة تجعله خاطئًا كسناك عشوائي ومثاليًا كوقود مقصود: خمس تمرات (نحو 50 جم) تقدم 141 سعرة من الكربوهيدرات السريعة التي تجلس بجمال قبل جلسة ثقيلة أو تكسر نافذة الصيام. وفي المطبخ العربي هو أيضًا رمز الضيافة المعتاد، ولهذا تحتاج أي خطة لياقة واعية ثقافيًا أن تتعامل معه بصدق لا أن تحظره.",
+      ar: "التمر أكبر مصدر طاقة من طعام كامل في هذه المكتبة: 282 سعرة لكل 100 جم و75 جم كربوهيدرات و8 جم ألياف — سكر محاط ببنية. هذه الكثافة تجعله خاطئًا كسناك عشوائي ومثاليًا كوقود مقصود: خمس تمرات (نحو 50 جم) تقدم 141 سعرة من الكربوهيدرات السريعة التي تناسب ما قبل جلسة شاقة أو تكسر نافذة الصيام. وفي المطبخ العربي هو أيضًا رمز الضيافة المعتاد، ولهذا تحتاج أي خطة لياقة واعية ثقافيًا أن تتعامل معه بصدق لا أن تحظره.",
     },
     context: {
       en: {
@@ -290,9 +290,9 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "The 63 g of sugar per 100 g is natural but real — a full 500 g box eaten across an evening is over 1,400 kcal that no one remembers eating.",
       },
       ar: {
-        alternatives: "الموز الفاكهة الأفتح للمهمة نفسها بواقع 89 سعرة لكل 100 جم، وكيك الأرز يحمل كربوهيدرات أكثر حجمًا، وتمرة مع زبدة فول سوداني تستبدل بار الطاقة التجاري بالكامل.",
+        alternatives: "الموز الفاكهة الأخف للمهمة نفسها بواقع 89 سعرة لكل 100 جم، وكيك الأرز يحمل كربوهيدرات أكثر حجمًا، وتمرة مع زبدة فول سوداني تستبدل بار الطاقة التجاري بالكامل.",
         plan: "ثلاث تمرات مع القهوة قبل التمرين بـ45 دقيقة هي أرخص مكمّل ما قبل التمرين في المنطقة. وفي صيام رمضاني: افطر بتمرتين وماء ثم تناول وجبة البروتين بعد عشرين دقيقة.",
-        caution: "الـ63 جم سكر لكل 100 جم طبيعية لكنها حقيقية؛ علبة 500 جم كاملة تُأكل على مساء واحد تعني أكثر من 1400 سعرة لا يتذكرها أحد.",
+        caution: "الـ63 جم سكر لكل 100 جم طبيعية لكنها حقيقية؛ علبة 500 جم كاملة تُأكل في مساء واحد تعني أكثر من 1400 سعرة لا يتذكرها أحد.",
       },
     },
     faq: {
@@ -311,19 +311,19 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   "olive-oil": {
     intro: {
-      en: "Olive oil is the only food in this library that is 100% fat by design — 884 kcal per 100 g, zero protein, zero carbs — and buying it by the tablespoon (14 g, 124 kcal) is the only sane way to use it. What you are actually buying is flavor and fat quality: mostly monounsaturated fat, the cornerstone of Mediterranean eating patterns that every major health body keeps endorsing. On this site it exists to make vegetables eatable at scale: a salad that would be punishment dry becomes a real meal with one measured spoon.",
+      en: "Olive oil is the only food in this library that is 100% fat by design — 884 kcal per 100 g, with neither protein nor carbs — and buying it by the tablespoon (14 g, 124 kcal) is the only sane way to use it. What you are actually buying is flavor and fat quality: mostly monounsaturated fat, the cornerstone of Mediterranean eating patterns that every major health body keeps endorsing. On this site it exists to make vegetables eatable at scale: a salad that would be punishment dry becomes a real meal with one measured spoon.",
       ar: "زيت الزيتون هو الطعام الوحيد في هذه المكتبة الذي هو 100% دهن بالتصميم — 884 سعرة لكل 100 جم، صفر بروتين وصفر كربوهيدرات — وشراؤه بالملعقة (14 جم، 124 سعرة) هي الطريقة العاقبة الوحيدة لاستخدامه. ما تشتريه فعلًا هو النكهة وجودة الدهن: دهون أحادية غير مشبعة في معظمها، حجر الأساس في أنماط الغذاء المتوسطي الذي توصي به كل الهيئات الصحية الكبرى باستمرار. في هذا الموقع وجوده ليجعل الخضار قابلة للأكل بكميات: سلطة كانت عقابًا جافة تصبح وجبة حقيقية بملعقة واحدة مقيسة.",
     },
     context: {
       en: {
         alternatives: "Avocado delivers the same fat class wrapped in fiber and water for far fewer calories per volume; peanut butter is the protein-carrying fat for the same budget slot; coconut oil is the high-heat cooking alternative with a different fat profile.",
         plan: "On a cut, one tablespoon over a two-cup spinach-and-cucumber salad makes the vegetables disappear for 124 kcal. On a bulk, two tablespoons drizzled over rice and chicken adds 248 clean kcal nobody has to chew.",
-        caution: "The classic error is pouring, not spooning — a two-second pour from the bottle is typically 2-3 tablespoons, quietly adding 300+ kcal to a meal you logged as light.",
+        caution: "The classic error is pouring, not spooning — a two-second pour from the bottle is typically 2-3 tablespoons, adding 300+ kcal to a meal you logged as light.",
       },
       ar: {
         alternatives: "الأفوكادو يمنح صنف الدهن نفسه ملفوفًا بالألياف والماء بسعرات أقل بكثير لكل حجم، وزبدة الفول السوداني هي الدهن الحامل للبروتين لنفس خانة الميزانية، وزيت جوز الهند بديل الطبخ عالي الحرارة بملف دهني مختلف.",
         plan: "في التنشيف: ملعقة كبيرة فوق سلطة سبانخ وخيار بحجم كوبين تجعل الخضار تختفي مقابل 124 سعرة. وفي التضخيم: ملعقتان فوق الأرز والدجاج تضيفان 248 سعرة نظيفة لا يحتاج أحد لمضغها.",
-        caution: "الخطأ الكلاسيكي هو الصب لا الغرف؛ فصبة ثانيتين من الزجاجة تعادل عادة ملعقتين إلى ثلاث، مضافة بلا صوت أكثر من 300 سعرة لوجبة سجلتها خفيفة.",
+        caution: "الخطأ الكلاسيكي هو الصب لا الغرف؛ فصبة ثانيتين من الزجاجة تعادل عادة ملعقتين إلى ثلاث، مضافة إليها أكثر من 300 سعرة لوجبة سجلتها خفيفة.",
       },
     },
     faq: {
@@ -354,7 +354,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "زيت الزيتون يغطي صنف الدهن نفسه بكثافة سعرات أعلى بكثير، وزبدة الفول السوداني تجلب البروتين مع الدهن، والحمص المتبل هو الطريق الشرقي القابل للدهن لنفس الموقع على الخبز.",
         plan: "في الكيتو أو التنشيف: نصف حبة مع بيضتين وسبانخ طبق 400 سعرة يمسك الجوع خمس ساعات. وفي التضخيم: الحبة كاملة مع أرز ودجاج تدفع نحو 800 سعرة من طاقة أطعمة كاملة في معظمها.",
-        caution: "النضج نافذة يومين؛ فالحبة الصلبة كالصخرة والبنية الداكنة طعام واحد ضائع، وعصير الليمون على النصف المقطوع يبطئ الاسمراد الذي ستأكل حوله وإلا.",
+        caution: "النضج نافذة يومين؛ فالحبة الصلبة كالصخرة والبنية الداكنة طعام واحد ضائع، وعصير الليمون على النصف المقطوع يبطئ الاسمرار الذي ستأكل حوله وإلا.",
       },
     },
     faq: {
@@ -365,7 +365,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "كم سعرة في نصف حبة أفوكادو؟", a: "نصف حبة متوسطة (نحو 100 جم من اللحم) يساوي 160 سعرة — 15 جم دهون و9 جم كربوهيدرات، 7 جم منها ألياف، ما يجعل صافي الكربوهيدرات ضئيلًا." },
-        { q: "هل الأفوكادو جيد لخسارة الوزن؟", a: "بحصص نصف حبة نعم؛ فملف الألياف مع الدهن استثنائي في الإشعار، أما نسخة زيادة الوزن فهي الأفوكادو نفسه غواكامولي يؤكل مع رقائق مقلية." },
+        { q: "هل الأفوكادو جيد لخسارة الوزن؟", a: "بحصص نصف حبة نعم؛ فملف الألياف مع الدهن استثنائي في الإشباع، أما نسخة زيادة الوزن فهي الأفوكادو نفسه على هيئة غواكامولي يؤكل مع رقائق مقلية." },
         { q: "هل آكل أفوكادو يوميًا؟", a: "نصف حبة يوميًا يدخل أغلب الميزانيات براحة — 160 سعرة مقابل مغذيات تفتقدها أغلب الحميات؛ وحبة كاملة يوميًا تناسب الخطط قليلة الكربوهيدرات وتحتاج تقليصًا في مكان آخر." },
       ],
     },
@@ -373,8 +373,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   "peanut-butter": {
     intro: {
-      en: "Peanut butter is the most useful 200-kcal tablespoon in a gaining kitchen: 25 g protein per 100 g alongside 50 g fat, so a single tablespoon (16 g) quietly adds 94 kcal, 4 g protein, and 8 g fat to whatever it lands on. It is the food that makes weight gain easy — spread it on bread, stir it into oats, blend it into shakes — and the same property is exactly why cutting plans measure it by the spoon and never by the jar. Two-spoon discipline is the entire skill.",
-      ar: "زبدة الفول السوداني هي أنفع ملعقة من 200 سعرة في مطبخ التضخيم: 25 جم بروتين لكل 100 جم مع 50 جم دهون، فملعقة واحدة (16 جم) تضيف بهدوء 94 سعرة و4 جم بروتين و8 جم دهون على أي شيء تهبط عليه. هي الطعام الذي يجعل زيادة الوزن سهلة — ادهنها على الخبز أو حركها في الشوفان أو اخلطها في الشيك — والخاصية نفسها هي سبب قياس خطط التنشيف لها بالملعقة لا بالبرطمان. الانضباط بملعقتين هو المهارة كلها.",
+      en: "Peanut butter is the most useful 200-kcal tablespoon in a gaining kitchen: 25 g protein per 100 g alongside 50 g fat, so a single tablespoon (16 g) adds 94 kcal, 4 g protein, and 8 g fat to whatever it lands on. It is the food that makes weight gain easy — spread it on bread, stir it into oats, blend it into shakes — and the same property is exactly why cutting plans measure it by the spoon and never by the jar. Two-spoon discipline is the entire skill.",
+      ar: "زبدة الفول السوداني هي أنفع ملعقة من 200 سعرة في مطبخ التضخيم: 25 جم بروتين لكل 100 جم مع 50 جم دهون، فملعقة واحدة (16 جم) تضيف 94 سعرة و4 جم بروتين و8 جم دهون على أي شيء تهبط عليه. هي الطعام الذي يجعل زيادة الوزن سهلة — ادهنها على الخبز أو حركها في الشوفان أو اخلطها في الشيك — والخاصية نفسها هي سبب قياس خطط التنشيف لها بالملعقة لا بالبرطمان. الانضباط بملعقتين هو المهارة كلها.",
     },
     context: {
       en: {
@@ -385,7 +385,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "زبدة اللوز هي النسخة الفاخرة بفيتامين هـ أعلى قليلًا، والفول السوداني الكامل يمنح الماكروز نفسها مع مضغ مدمج (أصعب في الإفراط)، والحمص البديل المالح لنفس خانة الدهن.",
         plan: "في التضخيم: ملعقتان محركتان في الشوفان مع موزة يحولان فطور 300 سعرة إلى 550. وفي التنشيف: ملعقة واحدة مقيسة على كيك الأرز بعد التمرين مكافأة عاقلة بـ130 سعرة.",
-        caution: "اقرأ الملصق: مرجع 588 سعرة هو الفول السوداني الصافي؛ فالعلامات بسكر وزيت نخيل مضافين تدفعه فوق 620 واسمون الفرق «نكهة».",
+        caution: "اقرأ الملصق: مرجع 588 سعرة هو الفول السوداني الصافي؛ فالعلامات بسكر وزيت نخيل مضافين تدفعه فوق 620 ويسمّون الفرق «نكهة».",
       },
     },
     faq: {
@@ -397,7 +397,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "كم بروتين في ملعقة زبدة فول سوداني؟", a: "الملعقة (16 جم) تحمل نحو 4 جم بروتين و94 سعرة — مؤثرة كإضافة وعديمة القيمة كمصدر بروتين أساسي؛ فرقم 25 جم لكل 100 جم يحتاج ربع برطمان ليحسب." },
         { q: "هل زبدة الفول السوداني جيدة للتضخيم؟", a: "هي أسهل رافعة تضخيم نظيف على الإطلاق: ملعقتان يوميًا تضيفان نحو 190 سعرة من دهن وبروتين أطعمة كاملة بلا أي تحضير وجبات إضافي." },
-        { q: "هل آكلها أثناء التنشيف؟", a: "نعم بملعقة مقيسة؛ الدهن مشبع، أما نمط الفشل فهو ثنائية البرطمان والملعقة بعد العشاء، التي تمحو عجز يوم كامل بروتينية معتادة." },
+        { q: "هل آكلها أثناء التنشيف؟", a: "نعم بملعقة مقيسة؛ الدهن مشبع، أما نمط الفشل فهو ثنائية البرطمان والملعقة بعد العشاء، التي تمحو عجز يوم كامل بصورة روتينية." },
       ],
     },
   },
@@ -416,7 +416,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "القرنبيط هو التوأم محايد النكهة لنفس الوظيفة، والسبانخ بديله نيئًا في السلطات، والكوسا تشترك معه في نفس صينية الفرن بسعرات أقل منه أيضًا.",
         plan: "في تنشيف قاسٍ اجعل البروكلي نصف الطبق بالمساحة؛ فـ300 جم تكلف 102 سعرة وتزاحم فيزيائيًا المكان الذي كان سيمتلئ بالأرز. وفي التضخيم يتنحى للأطباق الأكثر كثافة كربوهيدراتية.",
-        caution: "السلق يذيب الفولات وفيتامين سي في الماء الذي ترميه — ابخره أو اشوه، وتوقف عن تسميته طعام رجيم وإلا لن تطبخه جيدًا أبدًا.",
+        caution: "السلق يذيب الفولات وفيتامين سي في الماء الذي ترميه — ابخره أو اشوه، وتوقف عن تسميته طعامًا للحمية وإلا لن تطبخه جيدًا أبدًا.",
       },
     },
     faq: {
@@ -452,7 +452,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     },
     faq: {
       en: [
-        { q: "How many calories in two cups of spinach?", a: "Two fresh cups (60 g) come to just 14 kcal — the per-100 g reference is 23 kcal, making it the lowest-calorie tagged food on this site." },
+        { q: "How many calories in two cups of spinach?", a: "Two fresh cups (60 g) come to just 14 kcal — the per-100 g reference is 23 kcal, the lowest-calorie tagged food on this site." },
         { q: "Does spinach have protein?", a: "About 2.9 g per 100 g — respectable for a leaf, but its job in a plan is volume and micronutrients, not protein; get the protein from whatever sits on top of it." },
         { q: "Fresh or frozen spinach for cooking?", a: "Nutritionally near-identical; frozen wins on waste (no three-day rot window) and price, fresh wins only in salads where texture carries the meal." },
       ],
@@ -466,8 +466,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   banana: {
     intro: {
-      en: "The banana is portable carbohydrate at its most practical: 89 kcal per 100 g, and one medium fruit (120 g) is 107 kcal of 27 g carbs with 2.6 g fiber, sealed in its own wrapper, needing nothing — no fridge, no spoon, no prep. That is why it owns the gym-bag slot worldwide: it digests fast enough to fuel a session, gentle enough to sit on a nervous pre-competition stomach, and sweet enough to end a meal without a dessert. It is the fruit you buy weekly and actually finish.",
-      ar: "الموز كربوهيدرات متنقلة في أكثر صورها عملية: 89 سعرة لكل 100 جم، وحبة متوسطة (120 جم) تساوي 107 سعرة من 27 جم كربوهيدرات مع 2.6 جم ألياف، مغلفة بغلافها الخاص، لا تحتاج شيئًا — لا ثلاجة ولا ملعقة ولا تحضير. لهذا تملك حصة حقيبة التدريب عالميًا: يُهضم بسرعة تكفي لتوقيد جلسة، ولطيف بما يكفي ليستقر على معدة متوترة قبل المنافسة، وحلو بما يكفي ليختم الوجبة بلا حلوى. إنها الفاكهة التي تشتريها أسبوعيًا وتنهيها فعلًا.",
+      en: "The banana is portable carbohydrate at its most practical: 89 kcal per 100 g, and one medium fruit (120 g) is 107 kcal of 27 g carbs with 2.6 g fiber, sealed in its own wrapper, needing no fridge, spoon or prep. That is why it owns the gym-bag slot worldwide: it digests fast enough to fuel a session, gentle enough to sit on a nervous pre-competition stomach, and sweet enough to end a meal without a dessert. It is the fruit you buy weekly and actually finish.",
+      ar: "الموز كربوهيدرات متنقلة في أكثر صورها عملية: 89 سعرة لكل 100 جم، وحبة متوسطة (120 جم) تساوي 107 سعرة من 27 جم كربوهيدرات مع 2.6 جم ألياف، مغلفة بغلافها الخاص، ولا تحتاج إلى ثلاجة أو ملعقة أو تحضير. لهذا تملك حصة حقيبة التدريب عالميًا: يُهضم بسرعة تكفي لتوقيد جلسة، ولطيف بما يكفي ليستقر على معدة متوترة قبل المنافسة، وحلو بما يكفي ليختم الوجبة بلا حلوى. إنها الفاكهة التي تشتريها أسبوعيًا وتنهيها فعلًا.",
     },
     context: {
       en: {
@@ -485,12 +485,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in one banana?", a: "A medium fruit (120 g) is about 107 kcal, essentially all from 27 g of carbohydrate — the per-100 g reference is 89 kcal, so size swings the total." },
         { q: "Is a banana good before a workout?", a: "It is the default choice: fast-digesting carbs in a self-packaged fruit with zero prep; 30-45 minutes out is the sweet spot for most trainees." },
-        { q: "Banana when cutting — yes or no?", a: "Yes as deliberate pre-training fuel; the mistake is treating fruit as «free» — three bananas across a day is 320 kcal that a deficit notices." },
+        { q: "Banana when cutting: yes or no?", a: "Yes as deliberate pre-training fuel; the mistake is treating fruit as «free» — three bananas across a day is 320 kcal that a deficit notices." },
       ],
       ar: [
         { q: "كم سعرة في موزة؟", a: "الحبة المتوسطة (120 جم) نحو 107 سعرة، كلها تقريبًا من 27 جم كربوهيدرات؛ فمرجع 89 سعرة لكل 100 جم والحجم يحرك الإجمالي." },
         { q: "هل الموز جيد قبل التمرين؟", a: "هو الخيار الافتراضي: كربوهيدرات سريعة الهضم في فاكهة ذات تغليف ذاتي بلا تحضير؛ و30-45 دقيقة قبل الجلسة هي البقعة المثالية لأغلب المتدربين." },
-        { q: "الموز أثناء التنشيف — نعم أم لا؟", a: "نعم كوقود مقصود قبل التمرين؛ والخطأ اعتبار الفاكهة «مجانية» — ثلاث موزات في اليوم 320 سعرة يشعر بها العجز الحراري." },
+        { q: "الموز أثناء التنشيف: نعم أم لا؟", a: "نعم كوقود مقصود قبل التمرين؛ والخطأ اعتبار الفاكهة «مجانية» — ثلاث موزات في اليوم 320 سعرة يشعر بها العجز الحراري." },
       ],
     },
   },
@@ -498,7 +498,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   apple: {
     intro: {
       en: "An apple is the most honest snack in the fruit bowl: 52 kcal per 100 g, so a medium one (150 g) is 78 kcal with 3.6 g of fiber that requires actual chewing — the mechanical satiety that liquid snacks never deliver. Its 10 g of sugar per 100 g comes packaged with water and pectin, giving it a slow, flat curve rather than a spike. On a cut it is the default sweet tooth settlement: crisp, portable, zero prep, and impossible to eat mindlessly because it takes five minutes.",
-      ar: "التفاحة أكثر سناك صادق في سلة الفاكهة: 52 سعرة لكل 100 جم، فالحبة المتوسطة (150 جم) تساوي 78 سعرة مع 3.6 جم ألياف تتطلب مضغًا حقيقيًا — الإشعار الميكانيكي الذي لا تقدمه السناكات السائلة أبدًا. سكرها البالغ 10 جم لكل 100 جم يأتي معبأً بالماء والبكتين، فيمنحها منحنى بطيئًا مستويًا لا ارتفاع حاد. في التنشيف هي التسوية المعتادة لأسنان الحلو: مقرمشة، متنقلة، بلا تحضير، ومستحيلة الأكل بلا وعي لأنها تستغرق خمس دقائق.",
+      ar: "التفاحة أكثر سناك صادق في سلة الفاكهة: 52 سعرة لكل 100 جم، فالحبة المتوسطة (150 جم) تساوي 78 سعرة مع 3.6 جم ألياف تتطلب مضغًا حقيقيًا — الإشباع الميكانيكي الذي لا تقدمه السناكات السائلة أبدًا. سكرها البالغ 10 جم لكل 100 جم يأتي معبأً بالماء والبكتين، فيمنحها منحنى بطيئًا مستويًا لا ارتفاع حاد. في التنشيف هي التسوية المعتادة لأسنان الحلو: مقرمشة، متنقلة، بلا تحضير، ومستحيلة الأكل بلا وعي لأنها تستغرق خمس دقائق.",
     },
     context: {
       en: {
@@ -520,7 +520,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "كم سعرة في تفاحة متوسطة؟", a: "نحو 78 سعرة لحبة بوزن 150 جم — 21 جم كربوهيدرات منها 3.6 جم ألياف، والمرجع لكل 100 جم هو 52 سعرة." },
-        { q: "هل التفاحة سناك جيد للتنشيف؟", a: "من الأفضل: تركيبة المضغ مع الألياف تقدم إشعارًا حقيقيًا لكل سعرة، وتزيح البسكويت الذي كانت ستستبدله في أغلب أدراج السناك." },
+        { q: "هل التفاحة سناك جيد للتنشيف؟", a: "من الأفضل: تركيبة المضغ مع الألياف تقدم إشباعًا حقيقيًا لكل سعرة، وتزيح البسكويت الذي كانت ستستبدله في أغلب أدراج السناك." },
         { q: "أي تفاح للتحضير المسبق؟", a: "فروق السعرات بين الأصناف هامشية — اختر بتفضيل الملمس؛ المهم أن تكون مغسولة ومرئية، فالتفاحة في الدرج تُنسى." },
       ],
     },
@@ -559,8 +559,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   "cottage-cheese": {
     intro: {
-      en: "Cottage cheese is the slow-night protein: 11 g per 100 g with a casein-dominant profile that digests for hours, which is why it earned its bedtime reputation — half a cup (110 g) before sleep feeds muscle 12 g of protein across the night for 108 kcal. The curd texture divides people, but blended into pancakes, folded into eggs, or simply topped with black pepper and olive oil, it quietly solves the hardest meal slot on a cut: the post-dinner hunger that ruins compliance.",
-      ar: "جبن القريش هو بروتين الليل البطيء: 11 جم لكل 100 جم بملف يغلب عليه الكازين يُهضم لساعات، ولهذا استحق سمعته قبل النوم — نصف كوب (110 جم) قبل النوم يغذي العضلات 12 جم بروتين على مدار الليل مقابل 108 سعرات. قوام الخثارة يفرّق الناس، لكنه مخلوطًا بالبانكيك أو مطويًا في البيض أو ببساطة مع فلفل أسود وزيت زيتون يحل بهدوء أصعب خانة وجبة في التنشيف: جوع ما بعد العشاء الذي يهدم الالتزام.",
+      en: "Cottage cheese is the slow-night protein: 11 g per 100 g with a casein-dominant profile that digests for hours, which is why it earned its bedtime reputation — half a cup (110 g) before sleep feeds muscle 12 g of protein across the night for 108 kcal. The curd texture divides people, but blended into pancakes, folded into eggs, or simply topped with black pepper and olive oil, it solves the hardest meal slot on a cut: the post-dinner hunger that ruins compliance.",
+      ar: "جبن القريش هو بروتين الليل البطيء: 11 جم لكل 100 جم بملف يغلب عليه الكازين يُهضم لساعات، ولهذا استحق سمعته قبل النوم — نصف كوب (110 جم) قبل النوم يغذي العضلات 12 جم بروتين على مدار الليل مقابل 108 سعرات. قوام الخثارة يفرّق الناس، لكنه مخلوطًا بالبانكيك أو مطويًا في البيض أو ببساطة مع فلفل أسود وزيت زيتون يحل أصعب خانة وجبة في التنشيف: جوع ما بعد العشاء الذي يهدم الالتزام.",
     },
     context: {
       en: {
@@ -582,7 +582,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "كم بروتين في نصف كوب جبن قريش؟", a: "نصف الكوب (110 جم) يمنح نحو 12 جم بروتين مقابل 108 سعرة؛ فمرجع كل 100 جم هو 11 جم بروتين و98 سعرة، وبكربوهيدرات تكاد تكون معدومة." },
-        { q: "لماذا يأكل الملاكمون القريش قبل النوم؟", a: "بروتينه غالبية كازين يُهضم ببطء لساعات — طريقة عملية لإبقاء الأحماض الأمينية متداولة طوال الليل دون الاستيقاظ للأكل." },
+        { q: "لماذا يأكل رافعو الأثقال القريش قبل النوم؟", a: "بروتينه غالبه كازين يُهضم ببطء لساعات — طريقة عملية لإبقاء الأحماض الأمينية متداولة طوال الليل دون الاستيقاظ للأكل." },
         { q: "كيف أجعل طعم القريش جيدًا؟", a: "فلفل أسود مع زيت زيتون للمالح، وتوت للحلو، أو مخلوطًا في البيض والبانكيك حيث تختفي الخثارات تمامًا؛ فالقوام هو الاعتراض الوحيد — أخفه." },
       ],
     },
@@ -602,7 +602,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "عين جمل يجلب دهون أوميغا-3 لنفس خانة ربع الكوب، والفول السوداني بديل الميزانية بماكروز مشابهة وسعر أرخص بكثير بالجرام، والفستق يبطئك بقشوره المدمجة.",
         plan: "في التنشيف عُدّ 15 لوزة (نحو 20 جم، 116 سعرة) كحصة المكسرات اليومية بدل الصب. وفي التضخيم اخلط اللوز في شيك بالحليب حيث تضيف حصة 50 جم نحو 290 سعرة بلا شعور.",
-        caution: "القمة العابرة من الكيس 30-40 جم — قرابة 200 سعرة تؤكل في تسعين ثانية بين مهمتين؛ هذا هو الطعام الذي يهدم فيه السناك غير المقيس الخطة كلها.",
+        caution: "القبضة العابرة من الكيس 30-40 جم — قرابة 200 سعرة تؤكل في تسعين ثانية بين مهمتين؛ هذا هو الطعام الذي يهدم فيه السناك غير المقيس الخطة كلها.",
       },
     },
     faq: {
@@ -614,7 +614,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "كم سعرة في ربع كوب لوز؟", a: "ربع الكوب (35 جم) نحو 203 سعرة مع 7.4 جم بروتين و4.2 جم ألياف؛ فمرجع كل 100 جم كثيف بواقع 579 سعرة." },
         { q: "هل اللوز جيد لخسارة الوزن؟", a: "بحصص معدودة يساعد — بروتين وألياف ودهون أحادية في معظمها؛ وبالقبضات فهو أسرع طرق محو العجز الحراري دون وجبة." },
-        { q: "كم لوزة آكل يوميًا؟", a: "15-20 لوزة كاملة (20-25 جم) هي الحصة العملية التي تستقر عليها أغلب الخطط — تكفي لحمل المغذيات وتظل صغيرة بما يمنع كثافة 579 سعرة من كمينك." },
+        { q: "كم لوزة آكل يوميًا؟", a: "15-20 لوزة كاملة (20-25 جم) هي الحصة العملية التي تستقر عليها أغلب الخطط — تكفي لحمل المغذيات وتظل صغيرة بما يمنع كثافة 579 سعرة من أن تكمن لك." },
       ],
     },
   },
@@ -640,12 +640,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in a quarter cup of walnuts?", a: "A quarter cup (30 g) is about 196 kcal — 4.5 g protein and 2 g fiber riding on 19.5 g of fat; the per-100 g reference is 654 kcal." },
         { q: "Why eat walnuts over cheaper nuts?", a: "The plant omega-3 content is the differentiator — the reason a small daily serving earns its slot; if that nutrient is not your goal, almonds or peanuts do the job for less." },
-        { q: "My walnuts taste bitter — bad luck?", a: "That is oxidation of the fragile omega-3 fats, not variety: store them cold in small quantities, and bitter ones are better discarded than baked into desserts." },
+        { q: "My walnuts taste bitter: bad luck?", a: "That is oxidation of the fragile omega-3 fats, not variety: store them cold in small quantities, and bitter ones are better discarded than baked into desserts." },
       ],
       ar: [
         { q: "كم سعرة في ربع كوب عين جمل؟", a: "ربع الكوب (30 جم) نحو 196 سعرة — 4.5 جم بروتين و2 جم ألياف راكبة على 19.5 جم دهون؛ ومرجع كل 100 جم هو 654 سعرة." },
         { q: "لماذا آكل الجوز بدل مكسرات أرخص؟", a: "محتوى أوميغا-3 النباتي هو الفارق — سبب استحقاق الحصة اليومية الصغيرة لمكانها؛ وإن لم يكن ذلك المغذي هدفك فاللوز أو الفول السوداني يقومان بالوظيفة بأقل." },
-        { q: "جوزي طعمه مر — هل هي حظ سيئ؟", a: "هذا أكسدة للدهون الهشة أوميغا-3 لا اختلاف صنف: خزّنها باردة بكميات صغيرة، والمر منها يُرمى أفضل من خبزه في الحلويات." },
+        { q: "جوزي طعمه مر: هل هي حظ سيئ؟", a: "هذا أكسدة للدهون الهشة أوميغا-3 لا اختلاف صنف: خزّنها باردة بكميات صغيرة، والمر منها يُرمى أفضل من خبزه في الحلويات." },
       ],
     },
   },
@@ -653,7 +653,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "green-tea": {
     intro: {
       en: "Green tea is the one entry in this library that is essentially calorie-free — 1 kcal per cup (240 g) — which means it earns its place through what it replaces, not what it adds: the sugary tea, the third coffee, the snack that was really just boredom. Its caffeine is gentler than coffee's, its catechins are the most-studied compounds in the beverage world, and served hot it slows your hands down at exactly the hours a cut feels hardest. Bottled sweetened versions are a different product entirely — the 1 kcal belongs to plain brewed leaves.",
-      ar: "الشاي الأخضر هو المدخل الوحيد في هذه المكتبة عديم السعرات فعليًا — سعرة واحدة للكوب (240 جم) — ومعنى ذلك أنه يستحق مكانه بما يستبدله لا بما يضيفه: الشاي بالسكر، أو القهوة الثالثة، أو السناك الذي كان في الحقيقة مجرد ملل. كافيينه ألطف من كافيين القهوة، وكاتيكيناته أكثر المركبات المدروسة في عالم المشروبات، ومقدمًا ساخنًا يبطئ يديك في الساعات التي يصعب فيها التنشيف بالضبط. النسخ المعبأة المحلاة منتج مختلف تمامًا — فالسعرة الواحدة تخص الأوراق المنقوعة السادة.",
+      ar: "الشاي الأخضر هو المدخل الوحيد في هذه المكتبة عديم السعرات عمليًا — سعرة واحدة للكوب (240 جم) — ومعنى ذلك أنه يستحق مكانه بما يستبدله لا بما يضيفه: الشاي بالسكر، أو القهوة الثالثة، أو السناك الذي كان في الحقيقة مجرد ملل. كافيينه ألطف من كافيين القهوة، وكاتيكيناته أكثر المركبات المدروسة في عالم المشروبات، ومقدمًا ساخنًا يبطئ يديك في الساعات التي يصعب فيها التنشيف بالضبط. النسخ المعبأة المحلاة منتج مختلف تمامًا — فالسعرة الواحدة تخص الأوراق المنقوعة السادة.",
     },
     context: {
       en: {
@@ -663,7 +663,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       },
       ar: {
         alternatives: "القهوة السوداء هي الكلاسيكية صفرية السعرات بضربة كافيين أقسى، والماء بالليمون حين يكون الهدف مجرد طقس اليد والفم، والصودا الدايت عندما تشتاق تحديدًا للحلاوة.",
-        plan: "في التنشيف جدوِل كوبًا ساخنًا في ساعتَي ضعفك (عادة منتصف العشاء وما بعد العشاء) — فيشغل خانة الطقس بسعرة واحدة بدل سناك 150 سعرة يملؤها عادة.",
+        plan: "في التنشيف جدوِل كوبًا ساخنًا في ساعتَي ضعفك (عادة منتصف بعد الظهيرة وما بعد العشاء) — فيشغل خانة الطقس بسعرة واحدة بدل سناك 150 سعرة يملؤها عادة.",
         caution: "مشروبات «الشاي الأخضر» المعبأة المحلاة تحمل غالبًا 20-30 جم سكرًا للزجاجة؛ فرقم السعرة الواحدة في هذه الصفحة يخص الشاي المنقوع السادة فقط.",
       },
     },
@@ -690,12 +690,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: {
         alternatives: "Chicken breast is the leaner daily driver; lean ground beef is the same muscle-building package in a form that absorbs sauces; salmon adds omega-3 fats when the budget allows.",
         plan: "In a gaining phase, 150 g beside 200 g of rice and vegetables turns the post-workout window into a full meal. On a cut it still fits — just trade the rice for a large salad and keep the searing fat minimal.",
-        caution: "The 217 kcal reference is for trimmed cooked meat; marbling, butter-based pan sauces, or restaurant cuts can quietly double the fat of the same plate.",
+        caution: "The 217 kcal reference is for trimmed cooked meat; marbling, butter-based pan sauces, or restaurant cuts can double the fat of the same plate.",
       },
       ar: {
         alternatives: "صدور الدجاج هي الحصان اليومي الأقل دهنًا، واللحم المفروم القليل الدهن الحزمة نفسها بصيغة تشرب الصوصات، والسلمون يضيف دهون أوميغا-3 حين تسمح الميزانية.",
         plan: "في مرحلة التضخيم اجعل 150 جم بجوار 200 جم أرز وخضار فتتحول نافذة ما بعد التمرين لوجبة كاملة. وفي التنشيف تبقى مناسبة — فقط استبدل الأرز بسلطة كبيرة وأبقِ دهن الطبخ عند حدها الأدنى.",
-        caution: "مرجع 217 سعرة يخص اللحم المطبوخ المُنظّف من الشحوم؛ الرخاوة المرمرية أو صوصات الزبدة أو قطع المطاعم قد تضاعف دهون الطبق نفسه خلسة.",
+        caution: "مرجع 217 سعرة يخص اللحم المطبوخ المُنظّف من الشحوم؛ الرخاوة المرمرية أو صوصات الزبدة أو قطع المطاعم قد تضاعف دهون الطبق نفسه.",
       },
     },
     faq: {
@@ -706,7 +706,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "كم بروتين في قطعة 150 جم من اللحم قليل الدهن؟", a: "نحو 39 جم — من طعام واحد، معها 326 سعرة و18 جم دهون؛ ورقم كل 100 جم هو 26 جم بروتين." },
-        { q: "هل اللحم البقري قليل الدهن مناسب للتنشيف؟", a: "يدخل ضمن الخطة لكنه ليس الخيار الأكفأ — فبـ12 جم دهون لكل 100 جم يحمل سعرات أكثر لكل جرام بروتين من صدور الرومي أو الجمبري؛ فاعتدل بالحصص واجعل المرافقات خفيفة." },
+        { q: "هل اللحم البقري قليل الدهن مناسب للتنشيف؟", a: "يدخل ضمن الخطة لكنه ليس الخيار الأكفأ — فبـ12 جم دهون لكل 100 جم يحمل سعرات أكثر لكل جرام بروتين من صدور الرومي أو الجمبري؛ فاعتدل في الحصص واجعل المرافقات خفيفة." },
         { q: "أي قطعة أشتري؟", a: "عين الروند والسرلوين وأعلى الروند هي الاختيارات القليلة الدهن الكلاسيكية؛ وأيًّا كانت القطعة، نزع الدهن الظاهر قبل الطبخ يُبقي الطبق قريبًا من أرقام هذه الصفحة." },
       ],
     },
@@ -738,7 +738,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "كم بروتين في أربعة بياضات؟", a: "نحو 13 جم عبر 120 جم مقابل 63 سعرة فقط — أعلى نسبة بروتين لكل سعرة بين كل الأطعمة الحيوانية المسجلة في هذه القاعدة." },
         { q: "هل بياض البيض أصح من البيض الكامل؟", a: "ليس أفضل، بل أميل للرشاقة فقط: الصفار يحمل الفيتامينات ونصف البروتين، فالبياض أداة لضبط ميزانية الدهون في التنشيف لا ترقية للأكل اليومي." },
-        { q: "هل أشرب بياض البيض السائل المُبستر؟", a: "العبوات الموسومة بالمُبستر آمنة للشرب وتتصرف بالوصفات تصرفًا مطابقًا؛ البيض الريفي النيء ليس كذلك، والطبخ لا يكلفك شيئًا من البروتين." },
+        { q: "هل أشرب بياض البيض السائل المُبستر؟", a: "العبوات الموسومة بالمُبستر آمنة للشرب وتتصرف في الوصفات تصرفًا مطابقًا؛ البيض الريفي النيء ليس كذلك، والطبخ لا يكلفك شيئًا من البروتين." },
       ],
     },
   },
@@ -762,14 +762,14 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     },
     faq: {
       en: [
-        { q: "Is turkey breast leaner than chicken?", a: "Yes — 1 g of fat per 100 g versus 3.6 g in chicken breast, at essentially the same 30 g protein level; the gap is small but real on deep cuts." },
+        { q: "Is turkey breast leaner than chicken?", a: "Yes. 1 g of fat per 100 g versus 3.6 g in chicken breast, at essentially the same 30 g protein level; the gap is small but real on deep cuts." },
         { q: "Why does my turkey always come out dry?", a: "It carries almost no fat to keep it moist, so it overcooks in minutes — pull it at the first sign of done, rest it covered, and slice against the grain." },
-        { q: "Is deli turkey the same food?", a: "No — this page's 135 kcal belongs to plain cooked breast; processed slices add sodium, sugars and sometimes oils that change the numbers." },
+        { q: "Is deli turkey the same food?", a: "No. This page's 135 kcal belongs to plain cooked breast; processed slices add sodium, sugars and sometimes oils that change the numbers." },
       ],
       ar: [
-        { q: "هل صدور الديك الرومي أقل دهنًا من الدجاج؟", a: "نعم — جرام دهن واحد لكل 100 جم مقابل 3.6 جم في صدور الدجاج، وعلى مستوى بروتين 30 جم نفسه تقريبًا؛ الفجوة صغيرة لكنها حقيقية في التنشيف العميق." },
+        { q: "هل صدور الديك الرومي أقل دهنًا من الدجاج؟", a: "نعم. جرام دهن واحد لكل 100 جم مقابل 3.6 جم في صدور الدجاج، وعلى مستوى بروتين 30 جم نفسه تقريبًا؛ الفجوة صغيرة لكنها حقيقية في التنشيف العميق." },
         { q: "لماذا يخرج الرومي جافًا دائمًا؟", a: "لا يحمل دهنًا يكفي لإبقائه رطبًا فيتجاوز الطبخ في دقائق — ارفعه عند أول علامة نضج، واتركه مغطى يرتاح، وقطّع عكس الليف." },
-        { q: "هل شرائح الرومي المعلبة الطعام نفسه؟", a: "لا — 135 سعرة بهذه الصفحة تخص الصدر المطبوخ السادة؛ الشرائح المصنعة تضيف صوديومًا وسكريات وأحيانًا زيوتًا تغير الأرقام." },
+        { q: "هل شرائح الرومي المعلبة الطعام نفسه؟", a: "لا. 135 سعرة بهذه الصفحة تخص الصدر المطبوخ السادة؛ الشرائح المصنعة تضيف صوديومًا وسكريات وأحيانًا زيوتًا تغير الأرقام." },
       ],
     },
   },
@@ -794,13 +794,13 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How much protein in a 150 g shrimp serving?", a: "36 g, arriving with just 148 kcal and under half a gram of fat — one of the strongest protein-per-calorie trades in the entire library." },
-        { q: "Is shrimp okay on keto?", a: "Yes — practically zero carbs, so it fits without adjustment; just watch what you cook it in, since butter and cream decide the meal's final macros." },
-        { q: "Fresh or frozen shrimp?", a: "Unless you live beside the dock, frozen is genuinely fresher — it was locked at the harbor; thaw under cold water ten minutes before cooking." },
+        { q: "Is shrimp okay on keto?", a: "Yes. Practically zero carbs, so it fits without adjustment; just watch what you cook it in, since butter and cream decide the meal's final macros." },
+        { q: "Fresh or frozen shrimp?", a: "Unless you live beside the dock, frozen is fresher — it was locked at the harbor; thaw under cold water ten minutes before cooking." },
       ],
       ar: [
         { q: "كم بروتين في حصة جمبري 150 جم؟", a: "36 جم تصل مع 148 سعرة فقط وأقل من نصف جرام دهون — من أقوى صفقات البروتين لكل سعرة في المكتبة كلها." },
-        { q: "هل الجمبري مسموح في الكيتو؟", a: "نعم — كربوهيدرات شبه معدومة فيدخل بلا تعديل؛ راقب فقط ما تطبخه به، فالزبدة والكريمة تحدد ماكرو الوجبة النهائي." },
-        { q: "جمبري طازج أم مجمد؟", a: "إن لم تكن تسكن بجوار الميناء فالمجمد أكثر حداثة فعلًا — حُبس عند المرفأ؛ وذوّبه تحت ماء بارد عشر دقائق قبل الطبخ." },
+        { q: "هل الجمبري مسموح في الكيتو؟", a: "نعم. كربوهيدرات شبه معدومة فيدخل بلا تعديل؛ راقب فقط ما تطبخه به، فالزبدة والكريمة تحدد ماكرو الوجبة النهائي." },
+        { q: "جمبري طازج أم مجمد؟", a: "إن لم تكن تسكن بجوار الميناء فالمجمد أطرأ — حُبس عند المرفأ؛ وذوّبه تحت ماء بارد عشر دقائق قبل الطبخ." },
       ],
     },
   },
@@ -808,7 +808,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "tilapia": {
     intro: {
       en: "Tilapia is the workhorse white fish for anyone eating on a budget: 26 g of protein for 128 kcal and 3 g of fat per 100 g, at a price per kilo that usually undercuts every other animal protein on the counter. A 150 g fillet lands 39 g of protein for 192 kcal and cooks from raw to plate in about ten minutes. Its mild — critics say blank — flavor is actually the feature: it carries whatever marinade, spice rub or sauce you give it, so it never gets boring if your seasoning shelf is alive.",
-      ar: "البلطي هو سمك أبيض الحصان العام لكل من يأكل بميزانية محدودة: 26 جم بروتين مقابل 128 سعرة و3 جم دهون لكل 100 جم، بسعر للكيلو يقلل عادة كل بروتين حيواني آخر على الطاولة. فيليه 150 جم يهبط بـ39 جم بروتين مقابل 192 سعرة ويُطهى من خام إلى طبق في نحو عشر دقائق. ونكهته المعتدلة — يقول النقاد الفارغة — هي الميزة فعلًا: يحمل أي تتبيلة أو بهارات جافة أو صوص تمنحه، فلا يمل أبدًا ما دام رفّ توابلك حيًا.",
+      ar: "البلطي هو السمك الأبيض الموثوق لكل من يأكل بميزانية محدودة: 26 جم بروتين مقابل 128 سعرة و3 جم دهون لكل 100 جم، بسعر للكيلو يقل عادة عن كل بروتين حيواني آخر على الطاولة. فيليه 150 جم يهبط بـ39 جم بروتين مقابل 192 سعرة ويُطهى من خام إلى طبق في نحو عشر دقائق. ونكهته المعتدلة — يقول النقاد الفارغة — هي الميزة فعلًا: يحمل أي تتبيلة أو بهارات جافة أو صوص تمنحه، فلا يمل أبدًا ما دام رفّ توابلك حيًا.",
     },
     context: {
       en: {
@@ -838,8 +838,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   "ground-beef-lean": {
     intro: {
-      en: "Lean ground beef is the shape-shifter of the protein shelf: 27 g of protein and 9 g of fat per 100 g at 193 kcal, in a form that becomes kebabs, pasta sauce, chili, stuffed peppers or burger patties within minutes. That versatility is worth real money on a repetitive diet — the number one reason people quit high-protein eating is boredom, and mince is the cheapest cure for it. The 150 g serving delivers 40 g of protein. Choose the 90-percent-lean packs; cheaper blends quietly add ten grams of fat you never taste but always pay for.",
-      ar: "اللحم المفروم قليل الدهن متحوّل رف البروتين: 27 جم بروتين و9 جم دهون لكل 100 جم عند 193 سعرة، بصيغة تصبح كفتة أو صوص باستا أو تشيلي أو فلفلًا محشيًا أو أقراص برجر خلال دقائق. هذه المرونة تساوي مالًا حقيقيًا في نظام متكرر — السبب الأول لهجر الأكل عالي البروتين هو الملل، والمفروم أرخص علاج له. حصة 150 جم تقدم 40 جم بروتين. اختر عبوات اللحم الأقل دهنًا بنسبة تسعين بالمئة؛ فالخلطات الأرخص تضيف خلسة عشرة جرامات دهن لن تتذوقها أبدًا وستدفع ثمنها دائمًا.",
+      en: "Lean ground beef is the shape-shifter of the protein shelf: 27 g of protein and 9 g of fat per 100 g at 193 kcal, in a form that becomes kebabs, pasta sauce, chili, stuffed peppers or burger patties within minutes. That versatility is worth real money on a repetitive diet — the number one reason people quit high-protein eating is boredom, and mince is the cheapest cure for it. The 150 g serving delivers 40 g of protein. Choose the 90-percent-lean packs; cheaper blends add ten grams of fat you never taste but always pay for.",
+      ar: "اللحم المفروم قليل الدهن متحوّل رف البروتين: 27 جم بروتين و9 جم دهون لكل 100 جم عند 193 سعرة، بصيغة تصبح كفتة أو صوص باستا أو تشيلي أو فلفلًا محشيًا أو أقراص برجر خلال دقائق. هذه المرونة تساوي مالًا حقيقيًا في نظام متكرر — السبب الأول لهجر الأكل عالي البروتين هو الملل، والمفروم أرخص علاج له. حصة 150 جم تقدم 40 جم بروتين. اختر عبوات اللحم الأقل دهنًا بنسبة تسعين بالمئة؛ فالخلطات الأرخص تضيف عشرة جرامات دهن لن تتذوقها أبدًا وستدفع ثمنها دائمًا.",
     },
     context: {
       en: {
@@ -848,7 +848,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "The 9 g of fat per 100 g assumes a drained lean pack; regular mince and restaurant grinds can double that, and sauces built on cream erase the leanness entirely.",
       },
       ar: {
-        alternatives: "شرائح سرلوين البقر لليالي الشواء؛ والرومي المفروم أميل للرشاقة بعيدًا؛ والعدس يمنح القوام الصوصي نفسه لعشائات نباتية.",
+        alternatives: "شرائح سرلوين البقر لليالي الشواء؛ والرومي المفروم أقل دهنًا منها؛ والعدس يمنح القوام الصوصي نفسه لعشائات نباتية.",
         plan: "اطبخ عبوة 500 جم دفعة واحدة وقسمها على ثلاث وجبات — ليلة التاكو وليلة الباستا وليلة الخضار المحشي كلها تتدفق من مقلاة واحدة. وفي التنشيف صفِّ الدهن المُنصهر قبل الصوص.",
         caution: "9 جم دهون لكل 100 جم تفترض عبوة قليلة الدهن مصفاة؛ المفروم العادي وخلطات المطاعم قد تضاعفها، والصوصات القائمة على الكريمة تمحو الرشاقة تمامًا.",
       },
@@ -871,7 +871,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "tofu": {
     intro: {
       en: "Tofu is the plant protein that behaves like food rather than a supplement: 17 g of protein, 9 g of fat and 3 g of carbs for 144 kcal per 100 g — a complete amino-acid profile from soy, the only common plant source that can claim that. Its magic is textural: press it firm and it sears into something meaty; crumble it and it becomes scramble; blend silken styles into sauces and desserts. Flavor-wise it arrives as a blank canvas that drinks up marinades within minutes. For mixed diets it is the cheapest way to skip the meat.",
-      ar: "التوفو هو البروتين النباتي الذي يتصرف كطعام لا كمكمل: 17 جم بروتين و9 جم دهون و3 جم كربوهيدرات مقابل 144 سعرة لكل 100 جم — بروفايل أحماض أمينية كامل من الصويا، المصدر النباتي الشائع الوحيد القادر على ذلك. سحره في القوام: اضغطه فيتشوى شيئًا يشبه اللحم، وفّته فيصبح بيضًا مقليًا نباتيًا، واخفق الأنواع الحريرية في الصوصات والحلويات. وفي النكهة يصل لوحة فارغة تشرب التتبيلات خلال دقائق. وللأنظمة المختلطة هو أرخص طريقة لتعليم ليلة اللحم تخطي اللحم.",
+      ar: "التوفو هو البروتين النباتي الذي يتصرف كطعام لا كمكمل: 17 جم بروتين و9 جم دهون و3 جم كربوهيدرات مقابل 144 سعرة لكل 100 جم — بروفايل أحماض أمينية كامل من الصويا، المصدر النباتي الشائع الوحيد القادر على ذلك. سحره في القوام: اضغطه فيتشوى شيئًا يشبه اللحم، وفّته فيصبح بيضًا مقليًا نباتيًا، واخفق الأنواع الحريرية في الصوصات والحلويات. وفي النكهة يصل لوحة فارغة تشرب التتبيلات خلال دقائق. وللأنظمة المختلطة هو أرخص طريقة لتخطي اللحم.",
     },
     context: {
       en: {
@@ -880,20 +880,20 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "The 144 kcal belongs to plain firm tofu; pre-marinated and fried varieties from the store can run double, and silken styles behave like a different food entirely.",
       },
       ar: {
-        alternatives: "العدس والحمص يحملان البروتين مع الألياف بلا اكتمال؛ والتيمبه الشقيق المخمر أميز جوزًا؛ ومغرفة بروتين الصويا أو البازلاء تسد الفجوة في المشروبات.",
+        alternatives: "العدس والحمص يحملان البروتين مع الألياف بلا اكتمال؛ والتيمبه الشقيق المخمر أغنى بنكهة الجوز؛ ومغرفة بروتين الصويا أو البازلاء تسد الفجوة في المشروبات.",
         plan: "اضغط التوفو الصلب عشرين دقيقة وقطّعه مكعبات وقِلِه بالخضار لطبق 200 جم عند 288 سعرة و34 جم بروتين. وفي أيام التضخيم غلف تلك المكعبات بالنشا قبل القلي لمقرمشية وسعرات إضافية.",
         caution: "144 سعرة تخص التوفو الصلب السادة؛ الأنواع المتبلة مسبقًا والمقلية من المتجر قد تصل للضعف، والأنواع الحريرية تتصرف كطعام مختلف كليًا.",
       },
     },
     faq: {
       en: [
-        { q: "Is tofu a complete protein?", a: "Yes — soy provides all essential amino acids, which is rare for plants; its 17 g per 100 g sits between meat and legumes." },
-        { q: "How do I make tofu taste like something?", a: "Press out the water, then marinate in something strong — soy, garlic, smoked paprika — for at least fifteen minutes before searing in a genuinely hot pan." },
+        { q: "Is tofu a complete protein?", a: "Yes. Soy provides all essential amino acids, which is rare for plants; its 17 g per 100 g sits between meat and legumes." },
+        { q: "How do I make tofu taste like something?", a: "Press out the water, then marinate in something strong — soy, garlic, smoked paprika — for at least fifteen minutes before searing in a hot pan." },
         { q: "How much tofu equals a chicken breast?", a: "Roughly 270 g of firm tofu matches the 46 g of protein in a 150 g cooked chicken breast — at about 389 kcal versus the breast's 248." },
       ],
       ar: [
-        { q: "هل التوفو بروتين كامل؟", a: "نعم — الصويا توفر كل الأحماض الأمينية الأساسية، وهي حالة نادرة بين النباتات؛ و17 جم لكل 100 جم تجلس بين اللحوم والبقوليات." },
-        { q: "كيف أجعل للتوفو طعمًا؟", a: "اعصر الماء منه ثم تبّله بشيء قوي — صويا أو ثومًا أو بابريكا مدخنة — خمس عشرة دقيقة على الأقل قبل تحميره في مقلاة ساخنة حقًا." },
+        { q: "هل التوفو بروتين كامل؟", a: "نعم. الصويا توفر كل الأحماض الأمينية الأساسية، وهي حالة نادرة بين النباتات؛ و17 جم لكل 100 جم تجلس بين اللحوم والبقوليات." },
+        { q: "كيف أجعل للتوفو طعمًا؟", a: "اعصر الماء منه ثم تبّله بشيء قوي — صويا أو ثومًا أو بابريكا مدخنة — خمس عشرة دقيقة على الأقل قبل تحميره في مقلاة ساخنة." },
         { q: "كم توفو يعادل صدر دجاج؟", a: "نحو 270 جم من التوفو الصلب تعادل 46 جم بروتين في صدر دجاج مطبوخ 150 جم — بنحو 389 سعرة مقابل 248 للصدر." },
       ],
     },
@@ -902,18 +902,18 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "brown-rice": {
     intro: {
       en: "Brown rice is white rice with its jacket still on: 123 kcal and 26 g of carbs per 100 g cooked, plus 1.8 g of fiber and a measurable magnesium dose that the polished grain loses in milling. The bran layer makes it chew nuttier, cook twenty minutes longer, and release its energy steadier through a long afternoon. A 150 g cup makes the quiet base under any stir-fry or stew. It is not magic — the calorie gap versus white rice is small — it is simply the whole version of the world's most eaten grain.",
-      ar: "الأرز البني هو الأرز الأبيض وما زالت سترته عليه: 123 سعرة و26 جم كربوهيدرات لكل 100 جم مطبوخ، مع 1.8 جم ألياف وجرعة مغنيسيوم ملموسة يفقدها الحب المصقول أثناء الطحن. طبقة النخاع سبب مضغه الجوزي، وسبب احتياجه عشرين دقيقة إضافية في الحلة، وسبب تثبيته طاقتك عبر ظهيرة طويلة بدل دفعها فجأة للأعلى. كوب 150 جم يشكل القاعدة الهادئة تحت أي طبخ مقلي أو يخنة. وهو ليس سحرًا — فجوة سعراته مقابل الأبيض صغيرة — إنه ببساطة النسخة الكاملة لأكثر حبوب الأرض أكلًا.",
+      ar: "الأرز البني هو الأرز الأبيض وما زالت سترته عليه: 123 سعرة و26 جم كربوهيدرات لكل 100 جم مطبوخ، مع 1.8 جم ألياف وجرعة مغنيسيوم ملموسة يفقدها الحب المصقول أثناء الطحن. طبقة النخالة سبب مضغه الجوزي، وسبب احتياجه عشرين دقيقة إضافية في الحلة، وسبب تثبيته طاقتك عبر ظهيرة طويلة بدل دفعها فجأة للأعلى. كوب 150 جم يشكل القاعدة الهادئة تحت أي طبخ مقلي أو يخنة. وهو ليس سحرًا — فجوة سعراته مقابل الأبيض صغيرة — إنه ببساطة النسخة الكاملة لأكثر حبوب الأرض أكلًا.",
     },
     context: {
       en: {
         alternatives: "White rice digests faster around hard training days; quinoa brings more protein per cup; riced cauliflower simulates the fork-feel at a fraction of the carbs.",
         plan: "Batch-cook one pot on Sunday — it holds four days refrigerated. Around training, 150 g under chicken and olive oil is the standard builder plate; on rest days keep the portion at half a cup.",
-        caution: "The chewier the better is not the rule — undercooked bran is genuinely hard to digest; and rice left warm for hours carries Bacillus risk, so cool leftovers fast.",
+        caution: "The chewier the better is not the rule — undercooked bran is hard to digest; and rice left warm for hours carries Bacillus risk, so cool leftovers fast.",
       },
       ar: {
         alternatives: "الأرز الأبيض يُهضم أسرع حول أيام التدريب الشاق؛ والكينوا تجلب بروتينًا أكثر لكل كوب؛ وقرنبيط المبروش يحاكي إحساس الشوكة بجزء يسير من الكربوهيدرات.",
         plan: "اطبخ حلة واحدة يوم الأحد — تصمد أربعة أيام بالثلاجة. حول التدريب، 150 جم تحت الدجاج وزيت الزيتون هي طبق البناء القياسي؛ وفي أيام الراحة اجعل الحصة نصف كوب.",
-        caution: "ليست القاعدة «كلما ازداد قسوة كان أفضل» — النخاع غير المطبوخ جيدًا عسر الهضم حقًا؛ والأرز المتروك دافئًا ساعات يحمل خطر الباسيلوس، فبرّد البقايا سريعًا.",
+        caution: "ليست القاعدة «كلما ازداد قسوة كان أفضل» — النخالة غير المطبوخة جيدًا عسر الهضم؛ والأرز المتروك دافئًا ساعات يحمل خطر الباسيلوس، فبرّد البقايا سريعًا.",
       },
     },
     faq: {
@@ -924,7 +924,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "هل الأرز البني أفضل بكثير من الأبيض لخسارة الدهون؟", a: "الفرق متواضع — 123 مقابل 130 سعرة لكل 100 جم مطبوخ — المكاسب الحقيقية 1.8 جم ألياف وجوع أثبت، لا معجزة سعرات." },
-        { q: "لماذا يحتاج الأرز البني وقتًا طويلًا للطبخ؟", a: "النخاع والجنين يبطئان دخول الماء — نحو 40 دقيقة على الموقد، أو 20 مع نقع مسبق؛ وإناء الضغط يقصها أكثر." },
+        { q: "لماذا يحتاج الأرز البني وقتًا طويلًا للطبخ؟", a: "النخالة والجنين يبطئان دخول الماء — نحو 40 دقيقة على الموقد، أو 20 مع نقع مسبق؛ وإناء الضغط يقصها أكثر." },
         { q: "كم سعرة في كوب أرز بني؟", a: "نحو 185 لكوب مطبوخ 150 جم، يحمل 40 جم كربوهيدرات و4 جم بروتين وبلا دهون تقريبًا." },
       ],
     },
@@ -933,7 +933,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "potato": {
     intro: {
       en: "The ordinary potato is the most underrated food in bodybuilding kitchens: 77 kcal, 17 g of carbs and 2.2 g of fiber per 100 g — an energy density so low that large, filling portions cost almost nothing. It also tops classic satiety research, beating rice, pasta and bread by a wide margin in how full people report feeling per calorie. A medium 150 g baked potato is 115 kcal; the same weight of cooked pasta is 237. What ruins its reputation is the company it keeps — oil, cheese and deep fryers — not the tuber itself.",
-      ar: "البطاطس العادية هي الطعام الأكثر بخسًا في مطابخ كمال الأجسام: 77 سعرة و17 جم كربوهيدرات و2.2 جم ألياف لكل 100 جم — كثافة طاقة منخفضة حد أن الحصص الكبيرة المُشبعة لا تكلف شيئًا تقريبًا. وهي أيضًا تتقدم أبحاث الشبع الكلاسيكية، متفوقة على الأرز والباستا والخبز بهامش واسع في إحساس الناس بالامتلاء لكل سعرة. حبة متوسطة 150 جم مشوية هي 115 سعرة؛ والوزن نفسه من الباستا المطبوخة 237. ما يدمّر سمعتها هو رفقاؤها — الزيت والجبن والمقالي — لا الدرنة نفسها.",
+      ar: "البطاطس العادية هي الطعام الأقل تقديرًا في مطابخ كمال الأجسام: 77 سعرة و17 جم كربوهيدرات و2.2 جم ألياف لكل 100 جم — كثافة طاقة منخفضة حد أن الحصص الكبيرة المُشبعة لا تكلف شيئًا تقريبًا. وهي أيضًا تتقدم أبحاث الشبع الكلاسيكية، متفوقة على الأرز والباستا والخبز بهامش واسع في إحساس الناس بالامتلاء لكل سعرة. حبة متوسطة 150 جم مشوية هي 115 سعرة؛ والوزن نفسه من الباستا المطبوخة 237. ما يدمّر سمعتها هو رفقاؤها — الزيت والجبن والمقالي — لا الدرنة نفسها.",
     },
     context: {
       en: {
@@ -963,8 +963,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   "whole-wheat-bread": {
     intro: {
-      en: "Whole wheat bread is the carb that keeps a normal life running: 247 kcal per 100 g sounds high until you remember a slice is 30 g — 74 kcal, 12 g of carbs and a genuine 2.1 g of fiber, with 3.9 g of protein from the wheat itself. That fiber-plus-protein pairing separates it from white loaves: steadier on hunger, gentler on blood sugar. Two slices with peanut butter is the training-day breakfast that needs no stove, no pan and no plan. Read labels anyway — «wheat bread» without the word whole is white flour in a tan coat.",
-      ar: "الخبز الأسمر هو الكربوهيدرات الذي يُبقي الحياة الطبيعية دائرة: 247 سعرة لكل 100 جم تبدو مرتفعة حتى تتذكر أن الشريحة 30 جم — 74 سعرة و12 جم كربوهيدرات و2.1 جم ألياف حقيقية، مع 3.9 جم بروتين من القمح نفسه. اقتران الألياف بالبروتين هذا هو ما يفصله عن أرغفة الساندويتش الأبيض: أثبت على الجوع وألطف على سكر الدم. شريحتان بزبدة الفول السوداني هما فطور يوم التدريب الذي لا يحتاج موقدًا ولا مقلاة ولا خطة. واقرأ الملصقات رغم ذلك — «خبز القمح» بلا كلمة الأسمر الكامل هو دقيق أبيض بمعطف أسمر.",
+      en: "Whole wheat bread is the carb that keeps a normal life running: 247 kcal per 100 g sounds high until you remember a slice is 30 g — 74 kcal, 12 g of carbs and a genuine 2.1 g of fiber, with 3.9 g of protein from the wheat itself. That fiber-plus-protein pairing separates it from white loaves: steadier on hunger, gentler on blood sugar. Two slices with peanut butter is the training-day breakfast that needs no stove, pan or plan. Read labels anyway — «wheat bread» without the word whole is white flour in a tan coat.",
+      ar: "الخبز الأسمر هو الكربوهيدرات الذي يُبقي الحياة الطبيعية دائرة: 247 سعرة لكل 100 جم تبدو مرتفعة حتى تتذكر أن الشريحة 30 جم — 74 سعرة و12 جم كربوهيدرات و2.1 جم ألياف حقيقية، مع 3.9 جم بروتين من القمح نفسه. اقتران الألياف بالبروتين هذا هو ما يفصله عن أرغفة الساندويتش الأبيض: أثبت على الجوع وألطف على سكر الدم. شريحتان بزبدة الفول السوداني هما فطور يوم التدريب الذي لا يحتاج إلى موقد أو مقلاة أو خطة. واقرأ الملصقات رغم ذلك — «خبز القمح» بلا كلمة الأسمر الكامل هو دقيق أبيض بمعطف أسمر.",
     },
     context: {
       en: {
@@ -987,7 +987,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "كم سعرة في شريحة خبز أسمر؟", a: "نحو 74 لشريحة 30 جم، مع 12 جم كربوهيدرات و2 جم ألياف و4 جم بروتين — أرقام تستحق التحقق لكل علامة، فأوزان الشرائح تترحل." },
         { q: "هل الخبز الأسمر مسموح في التنشيف؟", a: "نعم بشرائح معدودة — الألياف تُبقي الجوع مهذبًا؛ وطريقة الفشل هي الرعي غير المحسوب، لا كيمياء الخبز نفسها أبدًا." },
-        { q: "ماذا تعني كلمة «أسمر كامل» على الملصق؟", a: "أن الدقيق أبقى على النخاع والجنين؛ فإن قائمة المكونات تقول مُدعّم أو دقيق قمح فحسب، فالألياف طُحنت وأُعيد جزء منها فقط." },
+        { q: "ماذا تعني كلمة «أسمر كامل» على الملصق؟", a: "أن الدقيق أبقى على النخالة والجنين؛ فإن قائمة المكونات تقول مُدعّم أو دقيق قمح فحسب، فالألياف طُحنت وأُعيد جزء منها فقط." },
       ],
     },
   },
@@ -995,7 +995,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "pasta": {
     intro: {
       en: "Pasta is the reason Italian kitchens never feared carbs, and neither should you: 158 kcal and 31 g of carbohydrates per 100 g cooked — a figure that surprises everyone who assumed the plate was heavier. A one-cup 140 g serving is 221 kcal before sauce, and its dense chew makes it feel like far more. Cooked al dente it digests slowly enough to keep energy even through evening training. The calorie trouble never lived in the noodles; it lives in the cream, the parmesan snowfall and the garlic bread beside them.",
-      ar: "الباستا سبب ألا تخاف المطابخ الإيطالية الكربوهيدرات، وألا تخاف أنت: 158 سعرة و31 جم كربوهيدرات لكل 100 جم مطبوخ — رقم يفاجئ كل من ظن الطبق أثقل. حصة الكوب الواحد 140 جم هي 221 سعرة قبل الصوص، ومضغها الكثيف يجعلها تبدو أكثر بكثير. ومطبوخة سنجد تهضم ببطء يكفي لإبقاء الطاقة متساوية عبر تدريب المساء. مشكلة السعرات لم تسكن النودلز أبدًا؛ بل تسكن الكريمة وتساقط البارميزان الثلجي وخبز الثوم بجوارها.",
+      ar: "الباستا سبب ألا تخاف المطابخ الإيطالية الكربوهيدرات، وألا تخاف أنت: 158 سعرة و31 جم كربوهيدرات لكل 100 جم مطبوخ — رقم يفاجئ كل من ظن الطبق أثقل. حصة الكوب الواحد 140 جم هي 221 سعرة قبل الصوص، ومضغها الكثيف يجعلها تبدو أكثر بكثير. ومطبوخة حتى تبقى متماسكة تهضم ببطء يكفي لإبقاء الطاقة متساوية عبر تدريب المساء. مشكلة السعرات لم تسكن النودلز أبدًا؛ بل تسكن الكريمة وتساقط البارميزان الثلجي وخبز الثوم بجوارها.",
     },
     context: {
       en: {
@@ -1035,19 +1035,19 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "Unrinsed quinoa tastes soapy — the saponin coating must wash off before cooking; and its 120 kcal sits close to rice, so it is a quality upgrade, not a calorie cut.",
       },
       ar: {
-        alternatives: "الأرز البني يلعب دور الأساس نفسه بأرخص؛ والكسكس ابن العم الأسرع؛ والعدس يضاعف البروتين لكنه يتصرف كيخنة لا كفراش.",
+        alternatives: "الأرز البني يلعب دور الأساس نفسه بسعر أرخص؛ والكسكس ابن العم الأسرع؛ والعدس يضاعف البروتين لكنه يتصرف كيخنة لا كفراش.",
         plan: "اطبخ حلة كبيرة بمرق بدل الماء — نكهة بلا ثمن. كوب واحد تحت البقول والخضار عشاء نباتي كامل؛ ولاعبو مراحل التضخيم يخفقون فيه زيت زيتون وبذورًا.",
         caution: "الكينوا غير المغسولة طعمها صابوني — غلاف السابونين يجب أن يُغسل قبل الطبخ؛ و120 سعرة تجلس قرب الأرز، فهي ترقية جودة لا خفض سعرات.",
       },
     },
     faq: {
       en: [
-        { q: "Is quinoa a complete protein?", a: "Yes — it carries all nine essential amino acids, which no common grain does; with 4.4 g per cooked 100 g it supports, but never replaces, a protein scoop." },
+        { q: "Is quinoa a complete protein?", a: "Yes. It carries all nine essential amino acids, which no common grain does; with 4.4 g per cooked 100 g it supports, but never replaces, a protein scoop." },
         { q: "Quinoa or rice for meal prep?", a: "Quinoa if the pot feeds vegetarians or you want the amino profile; rice when calories-per-bite matter most — the two cost almost the same per cup." },
         { q: "How much cooked quinoa does one dry cup make?", a: "About three cups — 185 g each at 120 kcal, so one dry cup feeds a family dinner or four meal-prep boxes." },
       ],
       ar: [
-        { q: "هل الكينوا بروتين كامل؟", a: "نعم — تحمل الأحماض الأمينية الأساسية التسعة، ولا حبة شائعة تفعلها؛ وبـ4.4 جم لكل 100 جم مطبوخ تسند مغرفة البروتين ولا تحل محلها أبدًا." },
+        { q: "هل الكينوا بروتين كامل؟", a: "نعم. تحمل الأحماض الأمينية الأساسية التسعة، ولا حبة شائعة تفعلها؛ وبـ4.4 جم لكل 100 جم مطبوخ تسند مغرفة البروتين ولا تحل محلها أبدًا." },
         { q: "كينوا أم أرز لتحضير الوجبات؟", a: "الكينوا إن كانت الحلة تطعم نباتيين أو أردت البروفايل الأميني؛ والأرز حين تهم السعرات لكل لقمة — الاثنان يكلفان الشيء نفسه تقريبًا لكل كوب." },
         { q: "كم كوب كينوا مطبوخة يصنع كوب جاف واحد؟", a: "نحو ثلاثة أكواب — 185 جم لكل منها عند 120 سعرة، فكوب جاف واحد يطعم عشاء أسرة أو أربعة صناديق وجبات." },
       ],
@@ -1057,7 +1057,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "couscous": {
     intro: {
       en: "Couscous is the fastest starch in the pantry: pour boiling water over it, cover, five minutes, done — 112 kcal and 23 g of carbs per 100 g cooked, with 3.8 g of protein riding along. Technically a pasta — tiny durum semolina beads — it eats like a grain and takes seasoning beautifully: lemon, herbs and olive oil disappear into it instantly. A 157 g cup makes the bed under chickpea stews and grilled fish across an entire region of North Africa, for good reason. For meal prep in a hurry, nothing else fills the carb slot this fast.",
-      ar: "الكسكس أسرع نشويات في الخزانة: صب عليه ماءً مغليًا وغطِّه خمس دقائق وانتهى — 112 سعرة و23 جم كربوهيدرات لكل 100 جم مطبوخ، مع 3.8 جم بروتين مرافق. هو تقنيًا باستا — خرزات سيمولينا قمح قاسي دقيقة — لكنه يُؤكل كحبة ويستقبل التتبيل بالطريقة التي تتمناها الأرز: الليمون والأعشاب وزيت الزيتون تختفي فيه فورًا. كوب 157 جم يفرش الأساس تحت يخنات الحمص والسمك المشوي عبر إقليم كامل من شمال أفريقيا، لسبب وجيه. لتحضير الوجبات على عجل، لا شيء آخر يملأ خانة الكربوهيدرات بهذه السرعة.",
+      ar: "الكسكس أسرع نشويات في الخزانة: صب عليه ماءً مغليًا وغطِّه خمس دقائق وانتهى — 112 سعرة و23 جم كربوهيدرات لكل 100 جم مطبوخ، مع 3.8 جم بروتين مرافق. هو تقنيًا باستا — خرزات سيمولينا قمح قاسي دقيقة — لكنه يُؤكل كحبة ويستقبل التتبيل بإتقان: الليمون والأعشاب وزيت الزيتون تختفي فيه فورًا. كوب 157 جم يفرش الأساس تحت يخنات الحمص والسمك المشوي عبر إقليم كامل من شمال أفريقيا، لسبب وجيه. لتحضير الوجبات على عجل، لا شيء آخر يملأ خانة الكربوهيدرات بهذه السرعة.",
     },
     context: {
       en: {
@@ -1080,7 +1080,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "هل الكسكس أصح من الأرز؟", a: "يفترقان بسعرات قليلة؛ الكسكس يُطهى أسرع ويستقبل النكهة أفضل، والأرز البني يجلب أليافًا أكثر — اختر بحسب الطبق لا بهالة الصحة." },
         { q: "كم سعرة في كوب كسكس؟", a: "كوب 157 جم المطبوخ يجري نحو 176 سعرة مع 36 جم كربوهيدرات و6 جم بروتين — أخف قليلًا من الكوب نفسه من الأرز." },
-        { q: "هل الكسكس حبة كاملة؟", a: "توجد نسخ القمح الكامل التقليدية، لكن الشائع الفوري سيمولينا مصقولة — عاملوه ككربوهيدر سريع محايد لا مصدر ألياف." },
+        { q: "هل الكسكس حبة كاملة؟", a: "توجد نسخ القمح الكامل التقليدية، لكن الشائع الفوري سيمولينا مصقولة — عاملوه ككربوهيدرات سريعة محايدة لا مصدر ألياف." },
       ],
     },
   },
@@ -1105,13 +1105,13 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How much protein is in a cup of lentils?", a: "About 18 g per 198 g cooked cup, alongside 16 g of fiber and 230 kcal — the best protein-fiber bundle per calorie in this database." },
-        { q: "Do lentils count as protein or carbs?", a: "Both honestly — 20 g of carbs ride with the 9 g of protein per 100 g; treat them as a base layer that happens to carry protein, not a gram-for-gram meat replacement." },
-        { q: "Do I need to soak lentils?", a: "No — unlike most dried beans they cook straight from the bag in about 25 minutes; soaking only shaves a few minutes off." },
+        { q: "Do lentils count as protein or carbs?", a: "Both — 20 g of carbs ride with the 9 g of protein per 100 g; treat them as a base layer that happens to carry protein, not a gram-for-gram meat replacement." },
+        { q: "Do I need to soak lentils?", a: "No. Unlike most dried beans they cook straight from the bag in about 25 minutes; soaking only shaves a few minutes off." },
       ],
       ar: [
         { q: "كم بروتين في كوب عدس؟", a: "نحو 18 جم لكل كوب مطبوخ 198 جم، مع 16 جم ألياف و230 سعرة — أفضل حزمة بروتين وألياف لكل سعرة في هذه القاعدة." },
-        { q: "هل يُحسب العدس بروتينًا أم كربوهيدرات؟", a: "الاثنين بصدق — 20 جم كربوهيدرات تركب مع 9 جم بروتين لكل 100 جم؛ عاملوه كطبقة أساس تحمل بروتينًا بالصدفة، لا بديلًا للحم جرامًا بجرام." },
-        { q: "هل أحتاج نقع العدس؟", a: "لا — بخلاف أغلب البقول المجففة يُطهى من الكيس مباشرة في نحو 25 دقيقة؛ والنقص يحلق دقائق قليلة فقط." },
+        { q: "هل يُحسب العدس بروتينًا أم كربوهيدرات؟", a: "الاثنان — 20 جم كربوهيدرات تركب مع 9 جم بروتين لكل 100 جم؛ عاملوه كطبقة أساس تحمل بروتينًا بالصدفة، لا بديلًا للحم جرامًا بجرام." },
+        { q: "هل أحتاج نقع العدس؟", a: "لا. بخلاف أغلب البقول المجففة يُطهى من الكيس مباشرة في نحو 25 دقيقة؛ والنقع يحلق دقائق قليلة فقط." },
       ],
     },
   },
@@ -1124,12 +1124,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     context: {
       en: {
         alternatives: "Lentils cook faster with the same fiber story; black beans for the Latin direction; edamame if you want the protein doubled.",
-        plan: "Blend a can with tahini, lemon and garlic for a protein-rich dip that carries carrot sticks through a cut. Over rice, the combo quietly forms a complete amino profile.",
+        plan: "Blend a can with tahini, lemon and garlic for a protein-rich dip that carries carrot sticks through a cut. Over rice, the combo forms a complete amino profile.",
         caution: "Falafel is deep-fried chickpeas — delicious and caloric, a different entry entirely; and canned versions carry sodium worth rinsing off.",
       },
       ar: {
         alternatives: "العدس يُطهى أسرع بقصة الألياف نفسها؛ والفول الأسود للتوجه اللاتيني؛ والإيدامامي إن أردت مضاعفة البروتين.",
-        plan: "اخلط علبة مع الطحينة والليمون والثوم لغموس غني بالبروتين يحمل أعواد الجزر عبر التنشيف. وفوق الأرز، يشكل الثنائي بهدوء بروفايلًا أمينيًا كاملًا.",
+        plan: "اخلط علبة مع الطحينة والليمون والثوم لغموس غني بالبروتين يحمل أعواد الجزر عبر التنشيف. وفوق الأرز، يشكل الثنائي بروفايلًا أمينيًا كاملًا.",
         caution: "الفلافل حمص مقلي بالزيت الغزير — لذيذة وسعراتها عالية، ومدخل مختلف كليًا؛ والنسخ المعلبة تحمل صوديومًا يستحق الشطف.",
       },
     },
@@ -1155,24 +1155,24 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     context: {
       en: {
         alternatives: "Lentils skip the soak; chickpeas swing Middle Eastern; refried pintos are the traditional mash swap.",
-        plan: "A drained can over rice with lime and hot sauce is a 15-minute vegan dinner with a complete amino profile. During gaining phases, blend them into brownies — the internet recipe genuinely works.",
+        plan: "A drained can over rice with lime and hot sauce is a 15-minute vegan dinner with a complete amino profile. During gaining phases, blend them into brownies — the internet recipe works.",
         caution: "The canned sodium rinses off in a colander; the real trap is sugary baked-bean styles, which are a dessert wearing a bean costume.",
       },
       ar: {
         alternatives: "العدس يتخطى النقع؛ والحمص يميل شرق أوسطيًا؛ والبينتو المهروس البديل التقليدي للهرس.",
-        plan: "علبة مصفاة فوق الأرز مع الليمون الحامض والصوص الحار عشاء نباتي في 15 دقيقة ببروفايل أميني كامل. وفي مراحل التضخيم اخفقهم في كيك البراوني — وصفة الإنترنت تعمل حقًا.",
+        plan: "علبة مصفاة فوق الأرز مع الليمون الحامض والصوص الحار عشاء نباتي في 15 دقيقة ببروفايل أميني كامل. وفي مراحل التضخيم اخفقهم في كيك البراوني — وصفة الإنترنت تعمل.",
         caution: "صوديوم المعلب يُشطف في المصفاة؛ والفخ الحقيقي أنماط الفول المخبوز السكري، وهي حلوى بزيّ فول.",
       },
     },
     faq: {
       en: [
         { q: "How much fiber in a cup of black beans?", a: "15 g in a 172 g cup — half or more of a typical day's target from one food, with 15 g of protein arriving on the same spoon." },
-        { q: "Are black beans a complete protein?", a: "Not alone — they run low in methionine, which rice happens to supply; the beans-and-rice pairing is the classic fix and the reason the combo exists everywhere." },
+        { q: "Are black beans a complete protein?", a: "Not alone. They run low in methionine, which rice happens to supply; the beans-and-rice pairing is the classic fix and the reason the combo exists everywhere." },
         { q: "Why do beans upset my stomach?", a: "Their oligosaccharides feed gut bacteria noisily; rinsing canned beans thoroughly, starting with small portions, and cooking with cumin all soften the effect." },
       ],
       ar: [
         { q: "كم ألياف في كوب فول أسود؟", a: "15 جم في كوب 172 جم — نصف هدف يوم نموذجي أو أكثر من طعام واحد، مع 15 جم بروتين تصل بالملعقة نفسها." },
-        { q: "هل الفول الأسود بروتين كامل؟", a: "ليس وحده — ينخفض فيه الميثيونين، والأرز يوفره بالمصادفة؛ وثنائية الفول والأرز هي الإصلاح الكلاسيكي وسبب وجود التوليفة في كل مكان." },
+        { q: "هل الفول الأسود بروتين كامل؟", a: "ليس وحده. ينخفض فيه الميثيونين، والأرز يوفره بالمصادفة؛ وثنائية الفول والأرز هي الإصلاح الكلاسيكي وسبب وجود التوليفة في كل مكان." },
         { q: "لماذا يزعج الفول معدتي؟", a: "سكرياته القليلة التعدد تطعم بكتيريا الأمعاء بضجيج؛ وشطف المعلب جيدًا، والبدء بحصص صغيرة، والطبخ بالكمون، كلها تلطف الأثر." },
       ],
     },
@@ -1190,7 +1190,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "Butter and mayo-based street-corn dressings can double the calories; and popcorn is a different food entirely — this page's numbers belong to the fresh or frozen kernel.",
       },
       ar: {
-        alternatives: "ال بازلاء يملأ خانة الحلاوة الخضراء؛ والبطاطس تلعب الجانب النشوي بسعرات مشابهة؛ وقرّيبات القرنبيط تغطي أمسيات قلة الكربوهيدرات.",
+        alternatives: "البازلاء تملأ خانة الحلاوة الخضراء؛ والبطاطس تلعب الجانب النشوي بسعرات مشابهة؛ وقرّيبات القرنبيط تغطي أمسيات قلة الكربوهيدرات.",
         plan: "انزع حبوب كوزين في مقلاة مع الفلفل الملون والكمون — طبق جانبي بخمس دقائق فيه لون وألياف. وفي مشروبات التضخيم تُخفق الذرة جيدًا مع الموز والشوفان.",
         caution: "الزبدة وصلصات ذرة الباعة القائمة على المايونيز قد تضاعف السعرات؛ والفشار طعام آخر كليًا — أرقام هذه الصفحة تخص الحبة الطازجة أو المجمدة.",
       },
@@ -1204,7 +1204,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "هل الذرة خضار أم حبة؟", a: "نباتيًا حبة، وطبيخيًا كلاهما — عند 86 سعرة لكل 100 جم مع 2.7 جم ألياف تتصرف كنشويات معتدلة في الحالتين." },
         { q: "كم سعرة في كوز ذرة؟", a: "كوز متوسط 100 جم يجري نحو 86 سعرة و19 جم كربوهيدرات — واحسب الزبدة على حدة." },
-        { q: "هل الذرة سكرية أكثر من اللازم للدايت؟", a: "3.2 جم سكريات لكل 100 جم رقم متواضع — أقل من الجزر حصة بحصة؛ السمعة تأتي من الشراب السكري لا من الكوز." },
+        { q: "هل الذرة سكرية أكثر من اللازم للحمية؟", a: "3.2 جم سكريات لكل 100 جم رقم متواضع — أقل من الجزر حصة بحصة؛ السمعة تأتي من الشراب السكري لا من الكوز." },
       ],
     },
   },
@@ -1212,7 +1212,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "cereal": {
     intro: {
       en: "Corn flakes are the honest end of the cereal aisle: 357 kcal per 100 g dry sounds alarming, but the designed serving is a 28 g cup — 100 kcal and 24 g of carbs, before milk. As a quick pre-training carb or a six-a.m. child-compatible breakfast, nothing beats its zero-effort timeline. The nutrition story depends entirely on the box you grab: this plain version carries 10 g of sugar per 100 g, while the cartoon-character shelf next to it can triple that. Read the line that says sugars — it is the whole review.",
-      ar: "كورن فليكس هو الطرف الصادق من رف السيريال: 357 سعرة لكل 100 جم جاف تبدو مخيفة، لكن الحصة المصممة كوب 28 جم — 100 سعرة و24 جم كربوهيدرات، قبل الحليب. ككربوهيدر سريع قبل التدريب أو فطور السادسة صباحًا المتوافق مع الأطفال، لا شيء يضاهي جدوله الزمني صفر الجهد. والقصة الغذائية تعتمد كليًا على العلبة التي تمسكها: هذه النسخة السادة تحمل 10 جم سكر لكل 100 جم، بينما رف شخصيات الكرتون المجاور قد يضاعفها ثلاث مرات. اقرأ سطر السكريات — فهو المراجعة كلها.",
+      ar: "كورن فليكس هو الطرف الصادق من رف السيريال: 357 سعرة لكل 100 جم جاف تبدو مخيفة، لكن الحصة المصممة كوب 28 جم — 100 سعرة و24 جم كربوهيدرات، قبل الحليب. ككربوهيدرات سريعة قبل التدريب أو فطور السادسة صباحًا المتوافق مع الأطفال، لا شيء يضاهي جدوله الزمني صفر الجهد. والقصة الغذائية تعتمد كليًا على العلبة التي تمسكها: هذه النسخة السادة تحمل 10 جم سكر لكل 100 جم، بينما رف شخصيات الكرتون المجاور قد يضاعفها ثلاث مرات. اقرأ سطر السكريات — فهو المراجعة كلها.",
     },
     context: {
       en: {
@@ -1222,28 +1222,28 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       },
       ar: {
         alternatives: "الشوفان البديل أبطأ هضمًا بألياف أكثر؛ وكيك الأرز يلعب المقرمشية نفسها جافًا؛ والبيض هو الفطور الذي يمسكك حتى الغداء.",
-        plan: "استخدمه ككربوهيدر ما قبل التمرين السريع: كوب واحد بالحليب يجلس خفيفًا ويفرغ المعدة قبل الجلسات الثقيلة. وفي التنشيف استبدل الحليب بالخالي الدسم أو اسكب فوقه مشروب بروتين.",
-        caution: "فجوة الحصة-إلى-الوعاء هي حيث تموت حميات السيريال — وعاء عائلي من الرقائق يتجاوز 400 سعرة جافًا قبل نزول أي حليب.",
+        plan: "استخدمه ككربوهيدرات ما قبل التمرين السريعة: كوب واحد بالحليب يجلس خفيفًا ويفرغ المعدة قبل الجلسات الثقيلة. وفي التنشيف استبدل الحليب بالخالي الدسم أو اسكب فوقه مشروب بروتين.",
+        caution: "الفجوة بين الحصة والوعاء هي حيث تموت حميات السيريال — وعاء عائلي من الرقائق يتجاوز 400 سعرة جافًا قبل نزول أي حليب.",
       },
     },
     faq: {
       en: [
         { q: "How many calories in a cup of corn flakes?", a: "About 100 for the 28 g cup, with 24 g of carbs — plus 2 g of protein if you pour skim milk over it." },
         { q: "Is cereal good after a workout?", a: "As a fast carb it works fine alongside a real protein source; alone it is half a recovery meal waiting for the missing half." },
-        { q: "What should I check on the cereal box?", a: "The sugars line and the serving size — brands quietly shrink the printed serving to make numbers look tamer than your actual bowl." },
+        { q: "What should I check on the cereal box?", a: "The sugars line and the serving size — brands shrink the printed serving to make numbers look tamer than your actual bowl." },
       ],
       ar: [
         { q: "كم سعرة في كوب كورن فليكس؟", a: "نحو 100 لكوب 28 جم، مع 24 جم كربوهيدرات — وزيادة 2 جم بروتين إن سكبت فوقه حليبًا خالي الدسم." },
-        { q: "هل السيريال جيد بعد التمرين؟", a: "ككربوهيدر سريع يعمل جيدًا بجانب مصدر بروتين حقيقي؛ وحده نصف وجبة استشفاء تنتظر نصفها الغائب." },
-        { q: "ماذا أفحص على علبة السيريال؟", a: "سطر السكريات وحجم الحصة — العلامات تقلص الحصة المطبوعة خلسة لتُظهر أرقامًا أهدأ من وعائك الفعلي." },
+        { q: "هل السيريال جيد بعد التمرين؟", a: "ككربوهيدرات سريعة يعمل جيدًا بجانب مصدر بروتين حقيقي؛ وحده نصف وجبة استشفاء تنتظر نصفها الغائب." },
+        { q: "ماذا أفحص على علبة السيريال؟", a: "سطر السكريات وحجم الحصة — العلامات تقلص الحصة المطبوعة لتُظهر أرقامًا أهدأ من وعائك الفعلي." },
       ],
     },
   },
 
   "granola": {
     intro: {
-      en: "Granola is the most efficient calorie-delivery system disguised as health food in this library: 471 kcal, 64 g of carbs and 20 g of fat per 100 g — numbers a candy bar would not blush at. That density is precisely its value for hard gainers and endurance mornings: a 60 g half-cup pours 283 kcal of oats, nuts and oil into a bowl that feels like a responsible choice. The trap is equally efficient — pour it freely over yogurt and the «healthy breakfast» quietly clears 500 kcal. Weigh it once and the relationship stays honest.",
-      ar: "الجرانولا أكفأ منظومة توصيل سعرات متنكرة في زي الطعام الصحي داخل هذه المكتبة: 471 سعرة و64 جم كربوهيدرات و20 جم دهون لكل 100 جم — أرقام لا يخجل منها لوح الحلوى. وهذه الكثافة هي قيمتها بالضبط لمن يجدون صعوبة في زيادة الوزن وصباحات التحمّل: نصف كوب 60 جم يصب 283 سعرة من الشوفان والمكسرات والزيت في وعاء يشبه خيارًا مسؤولًا. والفخ بالكفاءة نفسها — اسكبه بحرية على الزبادي فيعبر «الفطور الصحي» 500 سعرة بهدوء. زنه مرة واحدة وتبقى العلاقة صادقة.",
+      en: "Granola is the most efficient calorie-delivery system disguised as health food in this library: 471 kcal, 64 g of carbs and 20 g of fat per 100 g — numbers a candy bar would not blush at. That density is precisely its value for hard gainers and endurance mornings: a 60 g half-cup pours 283 kcal of oats, nuts and oil into a bowl that feels like a responsible choice. The trap is equally efficient — pour it freely over yogurt and the «healthy breakfast» clears 500 kcal. Weigh it once and the relationship stays honest.",
+      ar: "الجرانولا أكفأ منظومة توصيل سعرات متنكرة في زي الطعام الصحي داخل هذه المكتبة: 471 سعرة و64 جم كربوهيدرات و20 جم دهون لكل 100 جم — أرقام لا يخجل منها لوح الحلوى. وهذه الكثافة هي قيمتها بالضبط لمن يجدون صعوبة في زيادة الوزن وصباحات التحمّل: نصف كوب 60 جم يصب 283 سعرة من الشوفان والمكسرات والزيت في وعاء يشبه خيارًا مسؤولًا. والفخ بالكفاءة نفسها — اسكبه بحرية على الزبادي فيعبر «الفطور الصحي» 500 سعرة. زنه مرة واحدة وتبقى العلاقة صادقة.",
     },
     context: {
       en: {
@@ -1291,13 +1291,13 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How many calories in a tablespoon of coconut oil?", a: "121 for the 14 g tablespoon — identical to olive oil spoon for spoon, since both are 100 percent fat; only the flavor and the melting behavior differ." },
-        { q: "Does coconut oil burn fat?", a: "No — its medium-chain triglycerides are metabolized a little differently than long-chain fats, but the effect is small and easily drowned by the 121 kcal each spoon brings along." },
-        { q: "Can I fry with coconut oil?", a: "Yes — it handles moderate frying heat and lends a sweetness that works for Asian-leaning dishes; for neutral searing, avocado oil is the cleaner tool." },
+        { q: "Does coconut oil burn fat?", a: "No. Its medium-chain triglycerides are metabolized a little differently than long-chain fats, but the effect is small and easily drowned by the 121 kcal each spoon brings along." },
+        { q: "Can I fry with coconut oil?", a: "Yes. It handles moderate frying heat and lends a sweetness that works for Asian-leaning dishes; for neutral searing, avocado oil is the cleaner tool." },
       ],
       ar: [
         { q: "كم سعرة في ملعقة كبيرة من زيت جوز الهند؟", a: "121 لملعقة 14 جم — مطابقة لزيت الزيتون ملعقة بملعقة، فكلاهما دهن مئة بالمئة؛ والفارق فقط في النكهة وسلوك الانصهار." },
-        { q: "هل زيت جوز الهند يحرق الدهون؟", a: "لا — ثلاثياته متوسطة السلسلة تستقلب باختلاف طفيف عن الدهون طويلة السلسلة، لكن الأثر صغير يغرقه بسهولة كل أكراه 121 سعرة المرافقة." },
-        { q: "هل أقلي بزيت جوز الهند؟", a: "نعم — يتحمل حرارة قلي معتدلة ويمنح حلاوة تناسب الأطباق الآسيوية؛ وللقلي المحايد يبقى زيت الأفوكادو الأداة الأنظف." },
+        { q: "هل زيت جوز الهند يحرق الدهون؟", a: "لا. ثلاثياته متوسطة السلسلة تستقلب باختلاف طفيف عن الدهون طويلة السلسلة، لكن الأثر صغير يغرقه بسهولة ما تحمله كل ملعقة من 121 سعرة." },
+        { q: "هل أقلي بزيت جوز الهند؟", a: "نعم. يتحمل حرارة قلي معتدلة ويمنح حلاوة تناسب الأطباق الآسيوية؛ وللقلي المحايد يبقى زيت الأفوكادو الأداة الأنظف." },
       ],
     },
   },
@@ -1305,7 +1305,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "butter": {
     intro: {
       en: "Butter is fat with a flavor no substitute fully copies: 717 kcal and 81 g of fat per 100 g, with a 14 g tablespoon landing 100 kcal. In a fitness kitchen it is a precision tool, not a base — the finish on vegetables, the reason restaurant eggs taste like restaurant eggs, the difference between a dry and an edible protein pancake. It was demonized for decades while its industrial trans-fat rival got a pass; current guidance treats it as simply a calorie-dense fat to count rather than fear.",
-      ar: "الزبدة دهن بنكهة لا ينسخها بديل كامل: 717 سعرة و81 جم دهون لكل 100 جم، وملعقة كبيرة 14 جم تهبط بمئة سعرة. في مطبخ اللياقة هي أداة دقيقة لا أساس — اللمسة الأخيرة على الخضار، وسبب أن بيض المطاعم يشبه بيض المطاعم، والفرق بين بان كيك بروتين جاف وآخر يؤكل. شيطنت لعقود بينما نال منافسها الصناعي المحمّل بالدهون المتحولة براءة؛ والإرشادات الحالية تعاملها ببساطة كدهن كثيف السعرات يُحسب لا يُخاف.",
+      ar: "الزبدة دهن بنكهة لا ينسخها بديل كامل: 717 سعرة و81 جم دهون لكل 100 جم، وملعقة كبيرة 14 جم تهبط بمئة سعرة. في مطبخ اللياقة هي أداة دقيقة لا أساس — اللمسة الأخيرة على الخضار، وسبب أن بيض المطاعم يشبه بيض المطاعم، والفرق بين بان كيك بروتين جاف وآخر يؤكل. وُصمت بالشر لعقود بينما نال منافسها الصناعي المحمّل بالدهون المتحولة براءة؛ والإرشادات الحالية تعاملها ببساطة كدهن كثيف السعرات يُحسب لا يُخاف.",
     },
     context: {
       en: {
@@ -1323,20 +1323,20 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in a tablespoon of butter?", a: "100 for 14 g — the same spoonful of fat as any oil; what changes is the flavor it brings, which is precisely why it is worth spending carefully." },
         { q: "Butter or olive oil for daily cooking?", a: "Olive oil for the everyday pan — its fat profile is the reason it anchors the Mediterranean pattern; keep butter for the finishes where its flavor is the whole point." },
-        { q: "Is butter allowed on keto?", a: "Yes — nearly zero carbs at 81 g of fat per 100 g, which is why it is a staple there; keto still counts calories when the goal is fat loss." },
+        { q: "Is butter allowed on keto?", a: "Yes. Nearly zero carbs at 81 g of fat per 100 g, which is why it is a staple there; keto still counts calories when the goal is fat loss." },
       ],
       ar: [
         { q: "كم سعرة في ملعقة كبيرة زبدة؟", a: "100 لكل 14 جم — الملعقة نفسها من الدهن كأي زيت؛ والمتغير هو النكهة التي تجلبها، وهذا بالضبط سبب استحقاقها إنفاقًا حذرًا." },
         { q: "زبدة أم زيت زيتون للطبخ اليومي؟", a: "زيت الزيتون للمقلاة اليومية — بروفايل دهونه سبب ترسيخه النمط المتوسطي؛ وأبقِ الزبدة للَّمسات الأخيرة حيث نكهتها هي القصة كلها." },
-        { q: "هل الزبدة مسموحة في الكيتو؟", a: "نعم — كربوهيدرات شبه معدومة عند 81 جم دهون لكل 100 جم، ولهذا هي ركن هناك؛ والكيتو نفسه يظل يحسب السعرات حين يكون الهدف حرق الدهون." },
+        { q: "هل الزبدة مسموحة في الكيتو؟", a: "نعم. كربوهيدرات شبه معدومة عند 81 جم دهون لكل 100 جم، ولهذا هي ركن هناك؛ والكيتو نفسه يظل يحسب السعرات حين يكون الهدف حرق الدهون." },
       ],
     },
   },
 
   "cheese-cheddar": {
     intro: {
-      en: "Cheddar is the cheese that makes high-protein eating livable: 25 g of protein and 33 g of fat for 403 kcal per 100 g — numbers that read like fatty meat until you remember a slice is 30 g. That slice (120 kcal, 7.5 g protein) melts over eggs, folds into a burger, or eats straight from the block when the protein target still has a gap. At 1.3 g of carbs per 100 g it is fully keto, and its calcium arrives in the most willing package on the dairy shelf. The challenge: stopping at one or two slices.",
-      ar: "الشيدر هو الجبن الذي يجعل الأكل عالي البروتين قابلًا للحياة: 25 جم بروتين و33 جم دهون مقابل 403 سعرة لكل 100 جم — أرقام تُقرأ كلحم دهني حتى تتذكر أن الشريحة 30 جم. تلك الشريحة (120 سعرة و7.5 جم بروتين) تذوب فوق البيض، أو تنطوي داخل البرجر، أو تُؤكل مباشرة من الكتلة حين لا يزال في هدف بروتين اليوم فجوة. وعند 1.3 جم كربوهيدرات لكل 100 جم هو كيتو بالكامل، وكالسيومه يصل في أكثر عبوة رغبة على رف الألبان. والتحدي الوحيد الحقيقي هو التوقف عند شريحة أو اثنتين.",
+      en: "Cheddar is the cheese that makes high-protein eating livable: 25 g of protein and 33 g of fat for 403 kcal per 100 g — numbers that read like fatty meat until you remember a slice is 30 g. That slice (120 kcal, 7.5 g protein) melts over eggs, folds into a burger, or eats straight from the block when the protein target has a gap. At 1.3 g of carbs per 100 g it is fully keto, and its calcium arrives in the most willing package on the dairy shelf. The challenge is stopping at one or two slices.",
+      ar: "الشيدر هو الجبن الذي يجعل الأكل عالي البروتين قابلًا للحياة: 25 جم بروتين و33 جم دهون مقابل 403 سعرة لكل 100 جم — أرقام تُقرأ كلحم دهني حتى تتذكر أن الشريحة 30 جم. تلك الشريحة (120 سعرة و7.5 جم بروتين) تذوب فوق البيض، أو تنطوي داخل البرجر، أو تُؤكل مباشرة من الكتلة حين لا يزال في هدف بروتين اليوم فجوة. وعند 1.3 جم كربوهيدرات لكل 100 جم هو كيتو بالكامل، وكالسيومه يصل في أكثر عبوة استساغة على رف الألبان. والتحدي الوحيد الحقيقي هو التوقف عند شريحة أو اثنتين.",
     },
     context: {
       en: {
@@ -1345,7 +1345,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "Aged versions concentrate flavor AND sodium — check the label if salt matters to you; and «cheese product» slices are a different industrial food with different numbers entirely.",
       },
       ar: {
-        alternatives: "الموزاريلا الشقيق الصديق للذوبان بدهون أقل؛ والفيتا يغطي الاتجاه المالح المتفتت؛ والبارميزان الخاتم الكثيف بروتينًا للبشر.",
+        alternatives: "الموزاريلا الشقيق الصديق للذوبان بدهون أقل؛ والفيتا يغطي الاتجاه المالح المتفتت؛ والبارميزان الخاتم الكثيف بروتينًا للبرش.",
         plan: "شريحتان فوق عجة أربع بيضات تحولان وجبة بروتين مملة إلى التي تنتظرها — 240 سعرة للاثنتين، ومعهما 15 جم بروتين. وفي التنشيف تنجو شريحة واحدة كخاتمة غالبًا من الميزانية.",
         caution: "النسخ المعقة تركز النكهة والصوديوم معًا — افحص الملصق إن كان الملح يهمك؛ وشرائح «منتج الجبن» صنف صناعي مختلف بأرقام مختلفة تمامًا.",
       },
@@ -1353,12 +1353,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How much protein is in a slice of cheddar?", a: "About 7.5 g for a 30 g slice, at 120 kcal — one of the few protein foods that needs zero preparation and survives any lunch bag." },
-        { q: "Is cheddar keto-friendly?", a: "Yes — 1.3 g of carbs per 100 g rounds to nearly nothing per slice; it is the fat and the calorie density that need counting, never the carbs." },
+        { q: "Is cheddar keto-friendly?", a: "Yes. 1.3 g of carbs per 100 g rounds to nearly nothing per slice; it is the fat and the calorie density that need counting, never the carbs." },
         { q: "How much cheddar is a serving?", a: "The designed serving here is one 30 g slice; two slices (240 kcal) still fit most plans as the flavor layer of a high-protein meal." },
       ],
       ar: [
         { q: "كم بروتين في شريحة شيدر؟", a: "نحو 7.5 جم لشريحة 30 جم، عند 120 سعرة — من أطعمة البروتين القليلة التي تحتاج صفر تحضير وتصمد في أي حقيبة غداء." },
-        { q: "هل الشيدر صديق للكيتو؟", a: "نعم — 1.3 جم كربوهيدرات لكل 100 جم تتقرب من الصفر لكل شريحة؛ الذي يحتاج الحساب هو الدهون وكثافة السعرات، لا الكربوهيدرات أبدًا." },
+        { q: "هل الشيدر صديق للكيتو؟", a: "نعم. 1.3 جم كربوهيدرات لكل 100 جم تتقرب من الصفر لكل شريحة؛ الذي يحتاج الحساب هو الدهون وكثافة السعرات، لا الكربوهيدرات أبدًا." },
         { q: "كم شيدر في الحصة؟", a: "الحصة المصممة هنا شريحة واحدة 30 جم؛ وشريحتان (240 سعرة) تدخلان أغلب الخطط كطبقة النكهة في وجبة عالية البروتين." },
       ],
     },
@@ -1388,8 +1388,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         { q: "Is parmesan worth the price?", a: "By serving it is cheaper than it looks: one wedge grates across a dozen plates at 9.5 g protein each, which no other seasoning delivers." },
       ],
       ar: [
-        { q: "كم بروتين في حصة بارميزان؟", a: "9.5 جم في ربع الكوب المبشور 25 جم، مقابل 108 سعرات — صفقة بروتين لكل سعرة تعجز تتبيلات قليلة عن مجاراتها." },
-        { q: "لماذا بروتين البارميزان مرتفع هكذا؟", a: "التعتيق يزيل الماء ويركز كل ما عداه — عام في العجلة يحول الحليب إلى شيء أقرب للحم منه للدهان." },
+        { q: "كم بروتين في حصة بارميزان؟", a: "9.5 جم في ربع الكوب المبشور 25 جم، مقابل 108 سعرات — صفقة بروتين لكل سعرة تعجز أغلب التتبيلات عن مجاراتها." },
+        { q: "لماذا بروتين البارميزان مرتفع هكذا؟", a: "التعتيق يزيل الماء ويركز كل ما عداه — عام في العجلة يحول الحليب إلى شيء أقرب إلى اللحم منه إلى الأطعمة القابلة للدهن." },
         { q: "هل يستحق البارميزان سعره؟", a: "بالحصة أرخص مما يبدو: قطعة واحدة تُبشر عبر عشرة أطباق بـ9.5 جم بروتين لكل منها، ولا تتبيلة أخرى تفعل ذلك." },
       ],
     },
@@ -1399,7 +1399,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "cucumber": {
     intro: {
       en: "Cucumber is water with structure: 15 kcal per 100 g — tied for the lowest-energy solid food in this library — with 3.6 g of carbs and 0.5 g of fiber. A whole medium cucumber (150 g) costs 23 kcal, which is why it appears wherever dieting humans need volume: sliced into snack jars with salt and chili, shredded into yogurt bowls, or doubling the apparent size of a chicken salad without moving the calorie needle. Its mild freshwater taste is the point — it is a carrier for salt, lemon, dill and dip, never the feature.",
-      ar: "الخيار ماء له بنية: 15 سعرة لكل 100 جم — بتعادل أدنى طاقة لطعام صلب بهذه المكتبة — مع 3.6 جم كربوهيدرات و0.5 جم ألياف. خيار متوسط كامل (150 جم) يكلف 23 سعرة، ولهذا يظهر حيثما احتاج البشر المتننفون حجمًا: مقطعًا في برطمانات السناك بالملح والفلفل، أو مبروشًا في أطباق الزبادي، أو مضاعفًا الحجم الظاهري لسلطة الدجاج دون تحريك إبرة السعرات. وطعمه العذب الخفيف هو المقصود — ناقل للملح والليمون والشبت والغموس، لا الحدث أبدًا.",
+      ar: "الخيار ماء له بنية: 15 سعرة لكل 100 جم — بتعادل أدنى طاقة لطعام صلب بهذه المكتبة — مع 3.6 جم كربوهيدرات و0.5 جم ألياف. خيار متوسط كامل (150 جم) يكلف 23 سعرة، ولهذا يظهر حيثما احتاج البشر المتبعون للحميات حجمًا: مقطعًا في برطمانات السناك بالملح والفلفل، أو مبروشًا في أطباق الزبادي، أو مضاعفًا الحجم الظاهري لسلطة الدجاج دون تحريك إبرة السعرات. وطعمه العذب الخفيف هو المقصود — ناقل للملح والليمون والشبت والغموس، لا الحدث أبدًا.",
     },
     context: {
       en: {
@@ -1417,12 +1417,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in a whole cucumber?", a: "About 23 for a medium 150 g one — you could eat four of them and still sit under a single banana at 89 kcal per 100 g." },
         { q: "Does cucumber have any protein?", a: "Around 1 g per medium cucumber — real but nutritionally decorative; cucumber solves volume and crunch, never protein." },
-        { q: "Should I peel cucumbers?", a: "No — the skin is where the fiber and much of the value lives; a quick scrub handles the wax, and the peel is what keeps spears rigid for dipping." },
+        { q: "Should I peel cucumbers?", a: "No. The skin is where the fiber and much of the value lives; a quick scrub handles the wax, and the peel is what keeps spears rigid for dipping." },
       ],
       ar: [
         { q: "كم سعرة في خيارة كاملة؟", a: "نحو 23 لمتوسطة 150 جم — يمكنك أكل أربعة منها وتبقى دون موزة واحدة عند 89 سعرة لكل 100 جم." },
         { q: "هل في الخيار بروتين؟", a: "حوالي 1 جم للخيارة المتوسطة — حقيقي لكنه زخرفي تغذويًا؛ الخيار يحل مشكلة الحجم والمقرمشية، لا البروتين أبدًا." },
-        { q: "هل أقشر الخيار؟", a: "لا — القشرة حيث تسكن الألياف وأغلب القيمة؛ فرك سريع يكفي للشمع، والقشرة ما يُبقي الأصابع صلبة للغموس." },
+        { q: "هل أقشر الخيار؟", a: "لا. القشرة حيث تسكن الألياف وأغلب القيمة؛ فرك سريع يكفي للشمع، والقشرة ما يُبقي الأصابع صلبة للغموس." },
       ],
     },
   },
@@ -1447,13 +1447,13 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How many calories in a medium tomato?", a: "About 22 for a 123 g specimen — the reason tomatoes appear in every cutting recipe ever written: flavor infrastructure at no cost." },
-        { q: "Is a tomato a fruit or a vegetable?", a: "Botanically a fruit, culinarily a vegetable, and for your macros neither — at 3.9 g of carbs per 100 g it simply never matters which label wins." },
+        { q: "Is a tomato a fruit or a vegetable?", a: "Botanically a fruit, culinarily a vegetable, and for your macros neither — at 3.9 g of carbs per 100 g it never matters which label wins." },
         { q: "Are canned tomatoes as good as fresh?", a: "For cooking, arguably better — they are picked at peak ripeness, and the canning heat boosts lycopene availability; keep fresh for eating raw." },
       ],
       ar: [
         { q: "كم سعرة في حبة طماطم متوسطة؟", a: "نحو 22 لحبة 123 جم — سبب ظهور الطماطم في كل وصفة تنشيف كُتبت: بنية تحتية للنكهة بلا كلفة." },
         { q: "هل الطماطم فاكهة أم خضار؟", a: "نباتيًا فاكهة، وطبيخيًا خضار، ولماكروزك لا هذا ولا ذاك — عند 3.9 جم كربوهيدرات لكل 100 جم لا يهم أبدًا أي لقب يفوز." },
-        { q: "هل الطماطم المعلبة جيدة كالطازجة؟", a: "للطبخ، أفضل حجةً — تُقطف في ذروة النضج، وحرارة التعليب ترفع توفر الليكوبين؛ أبقِ الطازجة للأكل نيئًا." },
+        { q: "هل الطماطم المعلبة جيدة كالطازجة؟", a: "للطبخ، يمكن القول إنها أفضل — تُقطف في ذروة النضج، وحرارة التعليب ترفع توفر الليكوبين؛ أبقِ الطازجة للأكل نيئًا." },
       ],
     },
   },
@@ -1461,7 +1461,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "carrot": {
     intro: {
       en: "A carrot is the sweetest vegetable most diets allow freely: 41 kcal and 10 g of carbs per 100 g, of which 4.7 g is natural sugar — still fewer calories per bite than an apple carries. The medium root (61 g) is 25 kcal, two of them make a snack bag that survives a gym bag, and their crunch does real psychological work replacing chip habits during a cut. The orange beta-carotene is a free bonus; the honest job is volume, fiber and sweetness at a price of nearly nothing.",
-      ar: "الجزر أحلى خضار تسمح به أغلب الحميات بحرية: 41 سعرة و10 جم كربوهيدرات لكل 100 جم، منها 4.7 جم سكر طبيعي — وما زال أقل سعرات للقمة مما تحمله تفاحة. والجذرة المتوسطة (61 جم) 25 سعرة، واثنتان منها تصنعان كيس سناك يصمد في حقيبة التدريب، ومقرشيتهما يقوم بعمل نفسي حقيقي باستبدال عادة الشيبسي في التنشيف. والبيتا كاروتين البرتقالي مكافأة مجانية؛ والوظيفة الصادقة هي الحجم والألياف والحلاوة بثمن شبه معدوم.",
+      ar: "الجزر أحلى خضار تسمح به أغلب الحميات بحرية: 41 سعرة و10 جم كربوهيدرات لكل 100 جم، منها 4.7 جم سكر طبيعي — وما زال أقل سعرات للقمة مما تحمله تفاحة. والجذرة المتوسطة (61 جم) 25 سعرة، واثنتان منها تصنعان كيس سناك يصمد في حقيبة التدريب، ومقرشيتهما يقوم بعمل نفسي حقيقي باستبدال عادة رقائق البطاطس في التنشيف. والبيتا كاروتين البرتقالي مكافأة مجانية؛ والوظيفة الصادقة هي الحجم والألياف والحلاوة بثمن شبه معدوم.",
     },
     context: {
       en: {
@@ -1482,7 +1482,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         { q: "Do baby carrots differ from regular ones?", a: "Same plant, peeled and shaped — you pay for convenience and lose the peel's fiber edge; a bag of whole carrots is the identical food for less." },
       ],
       ar: [
-        { q: "كم سعرة في جزرة واحدة؟", a: "نحو 25 لجذرة متوسطة 61 جم — الخيار الافتراضي الكلاسيكي للدايتر في ساعات اشتياق المقرمشية، بثمن لا يُحس أبدًا." },
+        { q: "كم سعرة في جزرة واحدة؟", a: "نحو 25 لجذرة متوسطة 61 جم — الخيار الافتراضي الكلاسيكي لمن يتبع الحمية في ساعات اشتياق المقرمشية، بثمن لا يُحس أبدًا." },
         { q: "هل الجزر حلو أكثر من اللازم للكيتو؟", a: "عند 10 جم كربوهيدرات لكل 100 جم هو الخضار الحدودي — نصف جزرة يدخل أغلب ميزانيات الكيتو؛ وكوب معصور منها لن يدخل أبدًا." },
         { q: "هل جزر الأطفال يختلف عن العادي؟", a: "النبتة نفسها، مقشر ومنحوت — تدفع ثمن الراحة وتخسر أفضلية ألياف القشرة؛ وكيس الجزر الكامل الطعام ذاته بأقل." },
       ],
@@ -1514,7 +1514,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "كم سعرة في فلفلة كاملة؟", a: "نحو 37 لمتوسطة 120 جم — من أرخص كميات اللون والمقرمشية وفيتامين سي تشتريها أسابيع التنشيف." },
-        { q: "فلفل أحمر أم أصفر أم أخضر؟", a: "النبتة نفسها بثلاثة أطوار نضج — الأخضر مر ورخيص، والأصفر بين بين، والأحمر الأحلى والأغنى بالصبغات؛ والسعر يقرر بصدق غالبًا." },
+        { q: "فلفل أحمر أم أصفر أم أخضر؟", a: "النبتة نفسها بثلاثة أطوار نضج — الأخضر مر ورخيص، والأصفر بينهما، والأحمر الأحلى والأغنى بالصبغات؛ والسعر يقرر بصدق غالبًا." },
         { q: "هل الفلفل الملون يدخل الكيتو؟", a: "نصف فلفلة عند 6 جم كربوهيدرات لكل 100 جم تدخل بارتياح؛ ووصفة الفلفل المحشي الكاملة هي حيث تبدأ ميزانيات الكيتو بطرح الأسئلة." },
       ],
     },
@@ -1541,12 +1541,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in a medium onion?", a: "About 44 for 110 g — and most recipes spread one onion across four servings, which is why onion barely registers in any food log." },
         { q: "Why do onions make you cry?", a: "Cutting ruptures cells that release a sulfur compound into the air; chilling the onion first slows the chemistry, and a sharp knife ruptures fewer cells to begin with." },
-        { q: "Do onions have carbs?", a: "9 g per 100 g — modest per slice, but a keto cook caramelizing three onions into one sauce has quietly added 27 g and should count them." },
+        { q: "Do onions have carbs?", a: "9 g per 100 g — modest per slice, but a keto cook caramelizing three onions into one sauce has added 27 g and should count them." },
       ],
       ar: [
         { q: "كم سعرة في بصلة متوسطة؟", a: "نحو 44 لكل 110 جم — وأغلب الوصفات توزع بصلة على أربع حصص، لهذا بالكاد يسجل البصل في أي سجل طعام." },
         { q: "لماذا يبكي البصل؟", a: "التقطيع يفجر خلايا تطلق مركب كبريتيًا في الهواء؛ وتبريد البصلة أولًا يبطئ الكيمياء، والسكين الحاد يفجر خلايا أقل من البداية." },
-        { q: "هل في البصل كربوهيدرات؟", a: "9 جم لكل 100 جم — متواضعة للشريحة، لكن طباخ كيتو يكرمل ثلاث بصلات في صوص واحد أضاف خلسة 27 جم وعليه حسابها." },
+        { q: "هل في البصل كربوهيدرات؟", a: "9 جم لكل 100 جم — متواضعة للشريحة، لكن طباخ كيتو يكرمل ثلاث بصلات في صوص واحد أضاف 27 جم وعليه حسابها." },
       ],
     },
   },
@@ -1570,12 +1570,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     },
     faq: {
       en: [
-        { q: "Zucchini noodles vs pasta — what do I save?", a: "About 153 kcal per plate: 400 g of zoodles run 68 kcal where 140 g of cooked pasta runs 221, with the same sauce riding on top." },
+        { q: "Zucchini noodles vs pasta: what do I save?", a: "About 153 kcal per plate: 400 g of zoodles run 68 kcal where 140 g of cooked pasta runs 221, with the same sauce riding on top." },
         { q: "Is zucchini keto?", a: "Comfortably — 3.1 g of carbs per 100 g means even a 400 g zoodle bowl stays under 13 g before the sauce; it is the pasta-shaped answer keto was waiting for." },
         { q: "Why is my zucchini bitter?", a: "Stress-grown fruit concentrates cucurbitacins — rare in store-bought, common in garden gluts; a bitter one should be discarded, not cooked through." },
       ],
       ar: [
-        { q: "نودلز الكوسة مقابل الباستا — ماذا أوفّر؟", a: "نحو 153 سعرة للطبق: 400 جم كوسة مبرومة تجري 68 سعرة حيث تجري 140 جم باستا مطبوخة 221، والصوص نفسه يركب فوقها." },
+        { q: "نودلز الكوسة مقابل الباستا: ماذا أوفّر؟", a: "نحو 153 سعرة للطبق: 400 جم كوسة مبرومة تجري 68 سعرة حيث تجري 140 جم باستا مطبوخة 221، والصوص نفسه يركب فوقها." },
         { q: "هل الكوسة كيتو؟", a: "بارتياح — 3.1 جم كربوهيدرات لكل 100 جم تعني أن وعاء 400 جم يبقى تحت 13 جم قبل الصوص؛ إنها إجابة الباستا التي انتظرها الكيتو." },
         { q: "لماذا كوستي مُرّة؟", a: "الثمار المنهكة نموًا تركز الكوكوربيتاسين — نادر بالمشتريات وشائع في وفنات الحدائق؛ والمرة تُرمى ولا تُطهى للنهاية." },
       ],
@@ -1596,7 +1596,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "البروكلي الشقيق الشجري الشكل ببروتين أكثر للكوب؛ والكوسة المبرومة حيث التقليد هدف؛ والكرنب يُبرش في دور الكول سلو نفسه بأرخص.",
         plan: "ابرش رأسًا يوم الأحد: الزهرات تُخفق في ثوانٍ والفتات يُعاد تسخينه الأسبوع كله تحت الكاري والقلي السريع عند 25 سعرة لكل 100 جم. وفي أيام التضخيم اشوهِه بملعقة كبيرة كاملة من زيت الزيتون.",
-        caution: "السلق يذيب فضائله في ماء لا يشربه أحد — اشوِ أو ابخّر أو اقلِ بالهواء بدلًا منه؛ وأكياس المبروش الجاهز تفسد أسرع بكثير مما يصمد رأس كامل.",
+        caution: "السلق يذيب مغذياته في ماء لا يشربه أحد — اشوِ أو ابخّر أو اقلِ بالهواء بدلًا منه؛ وأكياس المبروش الجاهز تفسد أسرع بكثير مما يصمد رأس كامل.",
       },
     },
     faq: {
@@ -1664,13 +1664,13 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How many calories in a medium orange?", a: "About 61 for 130 g of whole fruit — with 2.4 g of fiber riding along, which is exactly what the juiced version leaves behind." },
-        { q: "Orange or juice — which one?", a: "The fruit, on every count that matters: same vitamin, retained fiber, and a jaw that stops you at one; a juice glass makes three oranges disappear unnoticed." },
-        { q: "Can I eat an orange on a cut?", a: "Yes — it is one of the best sweet finishes a deficit allows: 61 kcal, real satiety from the chewing, and water volume that helps the evening feel finished." },
+        { q: "Orange or juice: which one?", a: "The fruit, on every count that matters: same vitamin, retained fiber, and a jaw that stops you at one; a juice glass makes three oranges disappear unnoticed." },
+        { q: "Can I eat an orange on a cut?", a: "Yes. It is one of the best sweet finishes a deficit allows: 61 kcal, real satiety from the chewing, and water volume that helps the evening feel finished." },
       ],
       ar: [
         { q: "كم سعرة في برتقالة متوسطة؟", a: "نحو 61 لكل 130 جم من الثمرة الكاملة — ومعها 2.4 جم ألياف، وهي بالضبط ما تتركه النسخة المعصورة خلفها." },
-        { q: "برتقال أم عصير — أيهما؟", a: "الثمرة، في كل عدّ مهم: الفيتامين نفسه، والألياف محفوظة، وفك يوقفك عند واحدة؛ وكوب العصير يجعل ثلاث برتقالات تختفي بلا انتباه." },
-        { q: "هل آكل برتقالة أثناء التنشيف؟", a: "نعم — من أفضل الخواتم الحلوة التي يسمح بها العجز: 61 سعرة، وإشباع حقيقي من المضغ، وحجم مائي يساعد المساء على الشعور بالاكتمال." },
+        { q: "برتقال أم عصير: أيهما؟", a: "الثمرة، في كل عدّ مهم: الفيتامين نفسه، والألياف محفوظة، وفك يوقفك عند واحدة؛ وكوب العصير يجعل ثلاث برتقالات تختفي بلا انتباه." },
+        { q: "هل آكل برتقالة أثناء التنشيف؟", a: "نعم. من أفضل الخواتم الحلوة التي يسمح بها العجز: 61 سعرة، وإشباع حقيقي من المضغ، وحجم مائي يساعد المساء على الشعور بالاكتمال." },
       ],
     },
   },
@@ -1678,7 +1678,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "mixed-berries": {
     intro: {
       en: "Mixed berries are dessert at produce pricing: 57 kcal and 14 g of carbs per 100 g with 3.6 g of fiber, deep color, and a sugar load (10 g) gentler than grapes' by a wide margin. A 150 g cup lands 86 kcal — the same mouthful of pleasure as a scoop of ice cream at a quarter of the energy. Frozen they are arguably better: cheaper, never moldy, and they turn a blender of yogurt and protein powder into something that eats like soft-serve. The mix is the strategy — each berry brings its own pigment family.",
-      ar: "التوت المشكل حلوى بأسعار الخضار: 57 سعرة و14 جم كربوهيدرات لكل 100 جم مع 3.6 جم ألياف، ولون غامق، وحمل سكر (10 جم) ألطف بكثير من العنب. كوب 150 جم يهبط بـ86 سعرة — اللقمة نفسها من المتعة ككرة آيس كريم بربع الطاقة. ومجمدة أفضل حجةً: أرخص، لا تعفن أبدًا، وتحول خلاط الزبادي ومسحوق البروتين إلى شيء يُؤكل كالآيس كريم الطري. والخلطة نفسها هي الاستراتيجية — كل حبة تجلب عائلة صبغتها الخاصة إلى الوعاء.",
+      ar: "التوت المشكل حلوى بأسعار الخضار: 57 سعرة و14 جم كربوهيدرات لكل 100 جم مع 3.6 جم ألياف، ولون غامق، وحمل سكر (10 جم) ألطف بكثير من العنب. كوب 150 جم يهبط بـ86 سعرة — اللقمة نفسها من المتعة ككرة آيس كريم بربع الطاقة. ومجمدة يمكن القول إنها أفضل: أرخص، لا تعفن أبدًا، وتحول خلاط الزبادي ومسحوق البروتين إلى شيء يُؤكل كالآيس كريم الطري. والخلطة نفسها هي الاستراتيجية — كل حبة تجلب عائلة صبغتها الخاصة إلى الوعاء.",
     },
     context: {
       en: {
@@ -1758,20 +1758,20 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in a cup of grapes?", a: "About 104 for 150 g — delicious and gone in seconds, which is the entire risk: the cup is a unit, not a suggestion." },
         { q: "Why don't grapes fill me up?", a: "Nearly zero fiber at 0.9 g per 100 g and a high sugar pace — they bypass every fullness signal on the way down; eat them as a planned portion, not an open bowl." },
-        { q: "Are frozen grapes a real trick?", a: "Yes — freezing turns the same 104 kcal cup into a twenty-minute, sorbet-paced snack; the temperature does the portion control you forgot to." },
+        { q: "Are frozen grapes a real trick?", a: "Yes. Freezing turns the same 104 kcal cup into a twenty-minute, sorbet-paced snack; the temperature does the portion control you forgot to." },
       ],
       ar: [
         { q: "كم سعرة في كوب عنب؟", a: "نحو 104 لكل 150 جم — لذيذ ومختفٍ في ثوان، وهذا هو الخطر كله: الكوب وحدة لا اقتراح." },
         { q: "لماذا لا يُشبعني العنب؟", a: "ألياف شبه معدومة عند 0.9 جم لكل 100 جم وسرعة سكر عالية — يتجاوز كل إشارات الشبع في طريقه للأسفل؛ كله كحصة مخططة لا وعاء مفتوح." },
-        { q: "هل العنب المجمد حيلة حقيقية؟", a: "نعم — التجميد يحول كوب 104 سعرة نفسه إلى سناك بوتيرة سوربيه لعشرين دقيقة؛ الحرارة تقوم بضبط الحصة الذي نسيته." },
+        { q: "هل العنب المجمد حيلة حقيقية؟", a: "نعم. التجميد يحول كوب 104 سعرة نفسه إلى سناك بوتيرة سوربيه لعشرين دقيقة؛ الحرارة تقوم بضبط الحصة الذي نسيته." },
       ],
     },
   },
 
   "watermelon": {
     intro: {
-      en: "Watermelon is the hydration fruit: 30 kcal and 8 g of carbs per 100 g, over ninety percent water by weight — a 280 g slice is 84 kcal of the most refreshing food a hot training day can offer. Its glycemic index is high and famously beside the point: the glycemic load of that whole slice stays modest because there is simply little sugar in each watery bite. Post-workout on a summer cut, cold watermelon competes with any engineered recovery snack for satisfaction — and wins on honesty.",
-      ar: "البطيخ فاكهة الترطيب: 30 سعرة و8 جم كربوهيدرات لكل 100 جم، وأكثر من تسعين بالمئة ماء بالوزن — شريحة 280 جم هي 84 سعرة من أكثر طعام منعش يمكن ليوم تدريب حار أن يقدمه. ودليله الجلايسيمي مرتفع ومشهور بوقوفه خارج الجدل: الحمل الجلايسيمي للشريحة كاملة يبقى متواضعًا لأن السكر قليل ببساطة في كل لقمة مائية. وبعد التمرين في تنشيف صيفي، البطيخ البارد ينافس أي سناك استشفاء هندسيًا في الرضا — ويفوز بالصدق.",
+      en: "Watermelon is the hydration fruit: 30 kcal and 8 g of carbs per 100 g, over ninety percent water by weight — a 280 g slice is 84 kcal of the most refreshing food a hot training day can offer. Its glycemic index is high and famously beside the point: the glycemic load of that whole slice stays modest because there is little sugar in each watery bite. Post-workout on a summer cut, cold watermelon competes with any engineered recovery snack for satisfaction — and wins on honesty.",
+      ar: "البطيخ فاكهة الترطيب: 30 سعرة و8 جم كربوهيدرات لكل 100 جم، وأكثر من تسعين بالمئة ماء بالوزن — شريحة 280 جم هي 84 سعرة من أكثر طعام منعش يمكن ليوم تدريب حار أن يقدمه. ودليله الجلايسيمي مرتفع ومشهور بوقوفه خارج الجدل: الحمل الجلايسيمي للشريحة كاملة يبقى متواضعًا لأن السكر قليل في كل لقمة مائية. وبعد التمرين في تنشيف صيفي، البطيخ البارد ينافس أي سناك استشفاء هندسيًا في الرضا — ويفوز بالصدق.",
     },
     context: {
       en: {
@@ -1788,12 +1788,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How many calories in a slice of watermelon?", a: "About 84 for a generous 280 g wedge — mostly water, 6 g of sugars per 100 g, and the closest thing to eating a cold drink." },
-        { q: "Is watermelon too sugary?", a: "No — 6 g per 100 g is under half of grapes' 16; the high glycemic index gets quoted a lot, but a watery fruit simply cannot deliver much sugar per bite." },
+        { q: "Is watermelon too sugary?", a: "No. 6 g per 100 g is under half of grapes' 16; the high glycemic index gets quoted a lot, but a watery fruit cannot deliver much sugar per bite." },
         { q: "Is watermelon good after a workout?", a: "As a summer recovery it works — water for rehydration and fast sugar for glycogen, at 84 kcal a slice; it replaces the urge, not the protein shake." },
       ],
       ar: [
         { q: "كم سعرة في شريحة بطيخ؟", a: "نحو 84 لوتد سخي 280 جم — ماء بالأغلب، و6 جم سكريات لكل 100 جم، وأقرب شيء لأكل مشروب بارد." },
-        { q: "هل البطيخ سكري أكثر من اللازم؟", a: "لا — 6 جم لكل 100 جم أقل من نصف الـ16 للعنب؛ ويُقتبس دليله الجلايسيمي المرتفع كثيرًا، لكن فاكهة مائية عاجزة ببساطة عن توصيل سكر كثير للقمة." },
+        { q: "هل البطيخ سكري أكثر من اللازم؟", a: "لا. 6 جم لكل 100 جم أقل من نصف الـ16 للعنب؛ ويُقتبس دليله الجلايسيمي المرتفع كثيرًا، لكن فاكهة مائية عاجزة عن توصيل سكر كثير للقمة." },
         { q: "هل البطيخ جيد بعد التمرين؟", a: "كاستشفاء صيفي يعمل — ماء لإعادة الترطيب وسكر سريع للجلايكوجين، عند 84 سعرة للشريحة؛ إنه يستبدل الرغبة لا مشروب البروتين." },
       ],
     },
@@ -1844,18 +1844,18 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "الأناناس يقدم الحموضة الاستوائية بسكر أقل؛ والفراولة تجري بنصف السعرات؛ وقطعات المانجو المجمدة تُبقي اتجاه السموذي صادقًا طوال العام.",
         plan: "في التنشيف، نصف ثمرة (100 جم و60 سعرة) فوق الزبادي هو الحلوى؛ وفي التضخيم، المانجو كاملة 200 جم تُخفق في الخلاط الكبير مع الشوفان والحليب لكوب استوائي 500 سعرة.",
-        caution: "14 جم سكريات لكل 100 جم سقف درج الفواكه — لذيذة، لكن مانجو كبيرة كاملة قد تصفّي 200 سعرة كما يفعل لوح الشوكولاتة، فقط والألياف عذر جزئي.",
+        caution: "14 جم سكريات لكل 100 جم سقف درج الفواكه — لذيذة، لكن مانجو كبيرة كاملة قد تبلغ 200 سعرة كما يفعل لوح الشوكولاتة، فقط والألياف عذر جزئي.",
       },
     },
     faq: {
       en: [
         { q: "How many calories in a whole mango?", a: "About 120 for a medium 200 g fruit — a candy bar's neighborhood, which is why the half-fruit portion is the cutting standard." },
-        { q: "Can I eat mango on a cut?", a: "Yes, in halves — 100 g costs 60 kcal and finishes a meal like nothing else at that price; the whole-fruit habit is where deficits quietly leak." },
+        { q: "Can I eat mango on a cut?", a: "Yes, in halves — 100 g costs 60 kcal and finishes a meal like nothing else at that price; the whole-fruit habit is where deficits leak." },
         { q: "Is mango high in sugar?", a: "At 14 g per 100 g it tops this library's fruit drawer alongside grapes — real fruit sugar with fiber attached, but still the first place a strict budget looks." },
       ],
       ar: [
         { q: "كم سعرة في مانجو كاملة؟", a: "نحو 120 لثمرة متوسطة 200 جم — حي لوح الشوكولاتة، ولهذا حصة نصف الثمرة معيار التنشيف." },
-        { q: "هل آكل مانجو أثناء التنشيف؟", a: "نعم، بأنصاف — 100 جم تكلف 60 سعرة وتختم وجبة كما لا يفعل شيء آخر بهذا الثمن؛ وعادة الثمرة الكاملة هي حيث تتسرب العجوز خلسة." },
+        { q: "هل آكل مانجو أثناء التنشيف؟", a: "نعم، بأنصاف — 100 جم تكلف 60 سعرة وتختم وجبة كما لا يفعل شيء آخر بهذا الثمن؛ وعادة الثمرة الكاملة هي حيث تتسرب العجوز." },
         { q: "هل المانجو عالية السكر؟", a: "عند 14 جم لكل 100 جم تتصدر درج فواكه هذه المكتبة مع العنب — سكر فاكهة حقيقي بألياف مرفقة، لكنها مع ذلك أول مكان تنظر إليه الميزانية الصارمة." },
       ],
     },
@@ -1869,12 +1869,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     context: {
       en: {
         alternatives: "Skim milk keeps the protein and calcium at roughly half the calories; soy milk is the plant closest to its profile; Greek yogurt eats the same nutrients with a spoon.",
-        plan: "On a bulk, two cups across the day quietly add 292 kcal and 15 g of protein. On a cut, whole milk survives as the morning cup only — measured, never refilled blindly.",
+        plan: "On a bulk, two cups across the day add 292 kcal and 15 g of protein. On a cut, whole milk survives as the morning cup only — measured, never refilled blindly.",
         caution: "The 5 g of sugars per 100 g is lactose, not added sugar — but a «glass with every meal» habit can pour 400+ kcal into a day nobody counted; measure the cup.",
       },
       ar: {
         alternatives: "الحليب الخالي يبقي البروتين والكالسيوم بنحو نصف السعرات؛ وحليب الصويا الأقرب نباتيًا لبروفايله؛ والزبادي اليوناني يأكل المغذيات نفسها بالملعقة.",
-        plan: "في التضخيم، كوبان عبر اليوم يضيفان بهدوء 292 سعرة و15 جم بروتين. وفي التنشيف ينجو الحليب الكامل ككوب الصباح فقط — مقيسًا لا يُعاد ملؤه عمياء.",
+        plan: "في التضخيم، كوبان عبر اليوم يضيفان 292 سعرة و15 جم بروتين. وفي التنشيف ينجو الحليب الكامل ككوب الصباح فقط — مقيسًا لا يُعاد ملؤه عمياء.",
         caution: "5 جم سكريات لكل 100 جم هي لاكتوز لا سكر مضاف — لكن عادة «كوب مع كل وجبة» قد تصب أكثر من 400 سعرة في يوم لم يحسبه أحد؛ زِن الكوب.",
       },
     },
@@ -1886,7 +1886,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ],
       ar: [
         { q: "كم سعرة في كوب حليب كامل؟", a: "نحو 146 لكل 240 جم، تدخل مع 7.7 جم بروتين و8 جم دهون — سبب حب خطط التضخيم له وقياس خطط التنشيف له." },
-        { q: "حليب كامل أم خالٍ لبناء العضل؟", a: "في التضخيم الكامل — الـ64 سعرة الإضافية للكوب هي المقصود. وفي التنشيف يقدم الخالي 8.2 جم بروتين بـ82 سعرة، وهي الصفقة أفضل." },
+        { q: "حليب كامل أم خالٍ لبناء العضل؟", a: "في التضخيم الكامل — الـ64 سعرة الإضافية للكوب هي المقصود. وفي التنشيف يقدم الخالي 8.2 جم بروتين بـ82 سعرة، وهي الصفقة الأفضل." },
         { q: "هل الحليب مصدر بروتين جيد؟", a: "لا بأس به لا أساسي — 7.7 جم للكوب تعني أن أربعة أكواب تعادل صدر دجاج واحدًا؛ عامله كمركبة سعرات وكالسيوم تحمل بروتينًا بالصدفة." },
       ],
     },
@@ -1980,7 +1980,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: [
         { q: "كم بروتين في حصة فيتا؟", a: "نحو 4.2 جم لفتات الـ30 جم، عند 79 سعرة — بروتين متواضع؛ أنت تشتري توصيل الملح والحموضة لا مصدر بروتين." },
         { q: "لماذا الفيتا مالح هكذا؟", a: "ينقع في محلول ملحي، وهو ما يحفظه ويُعرّفه — شطفة سريعة بماء بارد تزيل حصة مفيدة من صوديوم السطح." },
-        { q: "هل آكل فيتا أثناء التنشيف؟", a: "بسهولة — حصة 30 جم تكلف 79 سعرة وتقوم بعمل تتبيل تكلّف الصوصات ثلثه؛ فقط احسب الصوديوم في ميزانية اليوم." },
+        { q: "هل آكل فيتا أثناء التنشيف؟", a: "بسهولة — حصة 30 جم تكلف 79 سعرة وتقوم بعمل تتبيل تكلّف الصوصات ثلاثة أمثاله؛ فقط احسب الصوديوم في ميزانية اليوم." },
       ],
     },
   },
@@ -1988,7 +1988,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "labneh": {
     intro: {
       en: "Labneh is yogurt strained until it became a spread: 119 kcal, 7 g of protein and 8 g of fat per 100 g, tangy enough to stand in for cream cheese at less than half its calories. The two-tablespoon serving (60 g) runs 71 kcal with 4.2 g of protein — breakfast on whole-wheat bread with olive oil and za'atar, the Middle Eastern standard that needs no marketing. Strained means concentrated: the probiotic story of yogurt survives in reduced numbers, while the texture becomes something you can actually spread.",
-      ar: "اللبنة زبادي مُصفّى حتى صار دهنًا: 119 سعرة و7 جم بروتين و8 جم دهون لكل 100 جم، وحموضة تكفي ليحل محل جبن الكريمة بأقل من نصف سعراته. حصة الملعقتين الكبيرتين (60 جم) تجري بـ71 سعرة مع 4.2 جم بروتين — فطور على خبز أسمر بزيت زيتون وزعتر، المعيار الشرق أوسطي الذي لا يحتاج تسويقًا. والتصفية تعني التركيز: قصة البروبيوتيك في الزبادي تنجو بأعداد منقوصة، بينما يصبح القوام شيئًا يمكنك دهنه فعلًا.",
+      ar: "اللبنة زبادي مُصفّى حتى صار قابلًا للدهن: 119 سعرة و7 جم بروتين و8 جم دهون لكل 100 جم، وحموضة تكفي ليحل محل جبن الكريمة بأقل من نصف سعراته. حصة الملعقتين الكبيرتين (60 جم) تجري بـ71 سعرة مع 4.2 جم بروتين — فطور على خبز أسمر بزيت زيتون وزعتر، المعيار الشرق أوسطي الذي لا يحتاج تسويقًا. والتصفية تعني التركيز: قصة البروبيوتيك في الزبادي تنجو بأعداد منقوصة، بينما يصبح القوام شيئًا يمكنك دهنه فعلًا.",
     },
     context: {
       en: {
@@ -1999,27 +1999,27 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "الزبادي اليوناني الفكرة نفسها بخطوة تصفية متأخرة؛ وجبن الكريمة يطابق القابلية للدهن بثلاثة أضعاف الدهن؛ والحمص يغطي وظيفة الدهن المالح من الجهة النباتية.",
         plan: "مرساة الفطور في التنشيف: ملعقتان على شريحة خبز أسمر بخيار وننعناع — تحت 150 سعرة للطبق ويمسكك حتى الغداء.",
-        caution: "119 سعرة تخص اللبنة السادة — أكواب الدلي بالثوم والأعشاب والمعبأة بزيت الزيتون تحمل زيوتًا وسكرياتًا لم تقابلها الأرقام السادية.",
+        caution: "119 سعرة تخص اللبنة السادة — أكواب المتجر بالثوم والأعشاب والمعبأة بزيت الزيتون تحمل زيوتًا وسكرياتًا لم تقابلها الأرقام السادة.",
       },
     },
     faq: {
       en: [
         { q: "How much protein in two tablespoons of labneh?", a: "About 4.2 g for 60 g at 71 kcal — a respectable spread figure; it seasons the bread while contributing, unlike butter's pure 100 kcal spoon." },
         { q: "Is labneh healthier than cream cheese?", a: "For the same spreadability — roughly half the calories, live cultures instead of none, and a tang that carries the plate without sweetness." },
-        { q: "Can I make labneh at home?", a: "Yes — salt plain yogurt and strain it through cloth overnight; the process is the product, and store versions rarely beat the homemade economics." },
+        { q: "Can I make labneh at home?", a: "Yes. Salt plain yogurt and strain it through cloth overnight; the process is the product, and store versions rarely beat the homemade economics." },
       ],
       ar: [
         { q: "كم بروتين في ملعقتين كبيرتين لبنة؟", a: "نحو 4.2 جم لكل 60 جم عند 71 سعرة — رقم دهن محترم؛ تتبّل الخبز وتساهم معًا، بخلاف ملعقة الزبدة الصافية بمئة سعرة." },
-        { q: "هل اللبنة أصح من جبن الكريمة؟", a: "للدهن نفسه — قرابة نصف السعرات، وثقافات حية بدل لا شيء، وحموضة تحمل الطبق بلا حلاوة." },
-        { q: "هل أصنع اللبنة بالمنزل؟", a: "نعم — ملّح زباديًا ساديًا وصفّه بقماش طوال الليل؛ العملية هي المنتج، ونسخ المتجر قلما تتغلب على اقتصاد المنزل." },
+        { q: "هل اللبنة أصح من جبن الكريمة؟", a: "لقابلية الدهن نفسها — قرابة نصف السعرات، وثقافات حية بدل لا شيء، وحموضة تحمل الطبق بلا حلاوة." },
+        { q: "هل أصنع اللبنة بالمنزل؟", a: "نعم. ملّح زباديًا سادة وصفّه بقماش طوال الليل؛ العملية هي المنتج، ونسخ المتجر قلما تتغلب على اقتصاد المنزل." },
       ],
     },
   },
 
   "ricotta": {
     intro: {
-      en: "Ricotta is the whey cheese — literally built from the liquid other cheeses discard: 174 kcal, 11 g of protein and 13 g of fat per 100 g, with a sweet, grainy creaminess nothing else imitates. The half-cup serving (124 g) delivers 13.6 g of protein for 216 kcal, and because its profile leans whey, it earned a nighttime-meal reputation alongside cottage cheese. In the kitchen it is the friendly layer: lasagna's soft middle, cannoli's filling, pancakes' secret moisture. It sweetens and salts with equal grace.",
-      ar: "الريكوتا جبن المصل — مبنية حرفيًا من السائل الذي ترميه الأجبان الأخرى: 174 سعرة و11 جم بروتين و13 جم دهون لكل 100 جم، بقشدية حلوة محببة لا يقلدها شيء. حصة نصف الكوب (124 جم) تقدم 13.6 جم بروتين مقابل 216 سعرة، ولأن بروفايلها يميل للواي كسبت سمعة وجبة الليل بجوار الجبن القريش. وفي المطبخ هي الطبقة الودودة: وسط اللازانيا الناعم وحشوة الكانولي ورطوبة البان كيك السرية. تحلّي وتملّح بأناقة متساوية.",
+      en: "Ricotta is the whey cheese — built from the liquid other cheeses discard: 174 kcal, 11 g of protein and 13 g of fat per 100 g, with a sweet, grainy creaminess nothing else imitates. The half-cup serving (124 g) delivers 13.6 g of protein for 216 kcal, and because its profile leans whey, it earned a nighttime-meal reputation alongside cottage cheese. In the kitchen it is the friendly layer: lasagna's soft middle, cannoli's filling, pancakes' secret moisture. It sweetens and salts with equal grace.",
+      ar: "الريكوتا جبن المصل — مبنية من السائل الذي ترميه الأجبان الأخرى: 174 سعرة و11 جم بروتين و13 جم دهون لكل 100 جم، بقشدية حلوة محببة لا يقلدها شيء. حصة نصف الكوب (124 جم) تقدم 13.6 جم بروتين مقابل 216 سعرة، ولأن بروفايلها يميل للواي كسبت سمعة وجبة الليل بجوار الجبن القريش. وفي المطبخ هي الطبقة الودودة: وسط اللازانيا الناعم وحشوة الكانولي ورطوبة البان كيك السرية. تحلّي وتملّح بأناقة متساوية.",
     },
     context: {
       en: {
@@ -2067,12 +2067,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "How much protein in a handful of peanuts?", a: "About 9.1 g for the 35 g quarter-cup, at 198 kcal — the strongest protein figure in the snack aisle, which is why it anchors bulking pockets." },
-        { q: "Are peanuts good for weight loss?", a: "They are good for weight-loss maintenance — the protein and fiber genuinely blunt hunger, but the 567 kcal per 100 g means the portion, not the jar, is the unit." },
+        { q: "Are peanuts good for weight loss?", a: "They are good for weight-loss maintenance — the protein and fiber blunt hunger, but the 567 kcal per 100 g means the portion, not the jar, is the unit." },
         { q: "Are peanuts actually nuts?", a: "Botanically legumes that grow underground — nutritionally they sit closer to nuts than to beans, and for meal planning the nut shelf is the honest address." },
       ],
       ar: [
         { q: "كم بروتين في قبضة فول سوداني؟", a: "نحو 9.1 جم لربع الكوب 35 جم، عند 198 سعرة — أقوى رقم بروتين في ممر السناكات، ولهذا يرسي جيوب التضخيم." },
-        { q: "هل الفول السوداني جيد لخسارة الوزن؟", a: "جيد لصيانة الخسارة — البروتين والألياف يكتمان الجوع فعلًا، لكن 567 سعرة لكل 100 جم تعني أن الحصة لا البرطمان هي الوحدة." },
+        { q: "هل الفول السوداني جيد لخسارة الوزن؟", a: "جيد لصيانة الخسارة — البروتين والألياف يكتمان الجوع، لكن 567 سعرة لكل 100 جم تعني أن الحصة لا البرطمان هي الوحدة." },
         { q: "هل الفول السوداني مكسرات فعلًا؟", a: "بقوليًا نباتيًا ينمو تحت الأرض — تغذويًا يجلس أقرب للمكسرات منه للفول، ولتخطيط الوجبات رف المكسرات عنوانه الصادق." },
       ],
     },
@@ -2081,7 +2081,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "cashews": {
     intro: {
       en: "Cashews are the sweetest-acting nut on the shelf: 553 kcal, 18 g of protein and 44 g of fat per 100 g — with 30 g of carbs, the highest carbohydrate count of any true nut here, which is exactly why they taste like dessert and sauce at the same time. Soaked and blended they become the cream base of vegan curries; roasted and salted they vanish by the fistful. The quarter-cup (35 g) is 194 kcal and 6.3 g of protein — a topping, not a meal.",
-      ar: "الكاجو أكثر المكسرات تصرفًا حلوًا على الرف: 553 سعرة و18 جم بروتين و44 جم دهون لكل 100 جم — ومعها 30 جم كربوهيدرات، أعلى عدد كربوهيدرات لأي مكسرة حقيقية هنا، وهذا بالضبط سبب تذوقها كحلوى وصوص في آن. منقوعة ومخفوقة تصبح قاعدة الكريمة لكاري النباتيين؛ ومحمصة ومملحة تختفي بالقبضات. وربع الكوب (35 جم) هو 194 سعرة و6.3 جم بروتين — إضافة لا وجبة.",
+      ar: "الكاجو أحلى المكسرات مذاقًا على الرف: 553 سعرة و18 جم بروتين و44 جم دهون لكل 100 جم — ومعها 30 جم كربوهيدرات، أعلى عدد كربوهيدرات لأي مكسرة حقيقية هنا، وهذا بالضبط سبب تذوقها كحلوى وصوص في آن. منقوعة ومخفوقة تصبح قاعدة الكريمة لكاري النباتيين؛ ومحمصة ومملحة تختفي بالقبضات. وربع الكوب (35 جم) هو 194 سعرة و6.3 جم بروتين — إضافة لا وجبة.",
     },
     context: {
       en: {
@@ -2090,7 +2090,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "The 194 kcal quarter-cup disappears in under a minute — of all the nuts, cashews are the ones most eaten while standing in front of the pantry.",
       },
       ar: {
-        alternatives: "الفول السوداني يؤدي الوظيفة نفسها ببروتين أكثر للجرام؛ واللوز يقرمش أقوى بالكلفة نفسها؛ وبذور عبّاد الشمس المنقوعة تحاكي الخفق الكريمي بكسر من السعر.",
+        alternatives: "الفول السوداني يؤدي الوظيفة نفسها ببروتين أكثر للجرام؛ واللوز يقرمش أقوى بالكلفة نفسها؛ وبذور عبّاد الشمس المنقوعة تحاكي الخليط الكريمي بكسر من السعر.",
         plan: "القلي السريع والكريمات النباتية: نقع وخلط 35 جم يستبدل حليب جوز الهند المعلب في الكاري بسعرات مقاربة وثلاثة أضعاف البروتين. وفي التنشيف عدّها كالشوكولاتة لا كالخضار.",
         caution: "ربع كوب 194 سعرة يختفي في أقل من دقيقة — من بين المكسرات كلها، الكاجو الأكثر أكلًا واقفًا أمام الخزانة.",
       },
@@ -2099,12 +2099,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in a quarter cup of cashews?", a: "About 194 for 35 g, with 6.3 g of protein — the same handful-shape as peanuts but with more carbs and less protein per bite." },
         { q: "Why do cashews feel sweet?", a: "They carry 30 g of carbohydrates per 100 g — nut-shelf highs — which lands them halfway between a nut and a chestnut on the sweetness scale." },
-        { q: "Can cashews replace cream in cooking?", a: "Yes — soaked and blended they build a genuine cream base that carries curry sauce at a fraction of the fat of the coconut-milk standard." },
+        { q: "Can cashews replace cream in cooking?", a: "Yes. Soaked and blended they build a genuine cream base that carries curry sauce at a fraction of the fat of the coconut-milk standard." },
       ],
       ar: [
         { q: "كم سعرة في ربع كوب كاجو؟", a: "نحو 194 لكل 35 جم، مع 6.3 جم بروتين — شكل القبضة نفسه كالفول السوداني لكن بكربوهيدرات أكثر وبروتين أقل للقمة." },
-        { q: "لماذا يشعر الكاجو حلوًا؟", a: "يحمل 30 جم كربوهيدرات لكل 100 جم — قمم رف المكسرات — فتضعه الحلاوة في منتصف الطريق بين مكسرة وكستناء." },
-        { q: "هل يعوض الكاجو الكريمة في الطبخ؟", a: "نعم — منقوعًا ومخفوقًا يبني قاعدة كريمة حقيقية تحمل صوص الكاري بجزء يسير من دهن معيار حليب جوز الهند." },
+        { q: "لماذا يبدو طعم الكاجو حلوًا؟", a: "يحمل 30 جم كربوهيدرات لكل 100 جم — قمم رف المكسرات — فتضعه في منتصف الطريق بين مكسرة وكستناء على مقياس الحلاوة." },
+        { q: "هل يعوض الكاجو الكريمة في الطبخ؟", a: "نعم. منقوعًا ومخفوقًا يبني قاعدة كريمة حقيقية تحمل صوص الكاري بجزء يسير من دهن معيار حليب جوز الهند." },
       ],
     },
   },
@@ -2121,9 +2121,9 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "The 169 kcal figure assumes the standard roast — honey-glazed and chili-lime flavored versions add a sugar coat the plain number never carried.",
       },
       ar: {
-        alternatives: "الفول السوداني يقوم بعمل البروتين أرخص؛ واللوز يقرمش بصلابته؛ ولُب الفستق المقشر الطعام نفسه بفرملة مزالة — زِنه.",
+        alternatives: "الفول السوداني يقوم بعمل البروتين بسعر أرخص؛ واللوز يقرمش بصلابته؛ ولُب الفستق المقشر الطعام نفسه بفرملة مزالة — زِنه.",
         plan: "في التنشيف، القشور هي المقصود: 169 سعرة تشتري ربع ساعة من وتيرة سناك. وفي التضخيم قلب اللُب المقشر عبر الأرز والسلطات للون والمقرمشية وسعرات هادئة.",
-        caution: "رقم 169 سعرة يفترض التحميص القياسي — نسخ التغليف بالعسل والفلفل الحامض تضيف معطف سكر لم تحمله الأرقام السادية.",
+        caution: "رقم 169 سعرة يفترض التحميص القياسي — نسخ التغليف بالعسل والفلفل الحامض تضيف معطف سكر لم تحمله الأرقام السادة.",
       },
     },
     faq: {
@@ -2152,7 +2152,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         caution: "Dry spoonfuls are a genuine choking hazard — chia swells in liquid, so always soak first; and ramp fiber up gradually or the gut files complaints.",
       },
       ar: {
-        alternatives: "بذور الكتان المطحون تجري بالمثل بنكهة أميز جوزية؛ وقشور السيليوم ألياف صرفة بلا بودنغ؛ ومغرفة شوفان تضيف النقع والتثخين ذاته أرخص.",
+        alternatives: "بذور الكتان المطحون تجري بالمثل بنكهة أميز جوزية؛ وقشور السيليوم ألياف صرفة بلا بودنغ؛ ومغرفة شوفان تضيف النقع والتثخين ذاته بسعر أرخص.",
         plan: "المعيار الليلي: ملعقتان في كوب حليب بالكاكاو، مبرّد — بودنغ فطور 136 سعرة زائد الحليب و9.5 جم ألياف تقوم بعمل الإشباع حتى الغداء.",
         caution: "الملاعق الجافة خطر شرق حقيقي — الشيا تنتفخ في السائل فانقع أولًا دائمًا؛ وارفع الألياف تدريجيًا وإلا رفعت الأمعاء شكاوى.",
       },
@@ -2185,18 +2185,18 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "الزبادي اليوناني يحمل رقمًا مشابهًا للبروتين لكل سعرة قابلًا للمضغ؛ والحليب الخالي يقوم بالوظيفة السائلة بخُمس التركيز؛ والريكوتا يغطي خانة الليل بطيء الهضم.",
         plan: "المراسي القياسية: مشروب بعد التدريب حين تبعد الوجبة الحقيقية التالية أكثر من ساعتين، وواحد مخفوق بالموز والشوفان في صباحات زيادة الكتلة. وفي التنشيف، القاعدة المائية تُبقيه عند 120 سعرة.",
-        caution: "رقم 400 سعرة لكل 100 جم يخص المسحوق لا المشروب — مغرفة مزدوجة في حليب كامل بزبدة فول سوداني تعبر 500 سعرة وهي ما زالت «تشعر» كمشروب دايت.",
+        caution: "رقم 400 سعرة لكل 100 جم يخص المسحوق لا المشروب — مغرفة مزدوجة في حليب كامل بزبدة فول سوداني تعبر 500 سعرة وهي ما زالت «تشعر» كمشروب للحمية.",
       },
     },
     faq: {
       en: [
         { q: "How much protein in one scoop?", a: "About 24 g for a 30 g scoop of standard whey at 120 kcal — read your own label, since blends wander between roughly 18 and 27 g per scoop." },
-        { q: "Do I need a protein shake to build muscle?", a: "No — it is convenience, not chemistry: the same 24 g lives in a can of tuna or 100 g of chicken. What builds muscle is the daily total, wherever it came from." },
+        { q: "Do I need a protein shake to build muscle?", a: "No. It is convenience, not chemistry: the same 24 g lives in a can of tuna or 100 g of chicken. What builds muscle is the daily total, wherever it came from." },
         { q: "When should I drink it?", a: "The honest window is whenever your day has a protein gap — after training when the next meal is far, or blended into breakfast when appetite is the bottleneck." },
       ],
       ar: [
         { q: "كم بروتين في مغرفة واحدة؟", a: "نحو 24 جم لمغرفة 30 جم من واي قياسي عند 120 سعرة — اقرأ ملصقك أنت، فالخلطات تترحل بين 18 و27 جم تقريبًا للمغرفة." },
-        { q: "هل أحتاج مشروب بروتين لبناء العضل؟", a: "لا — هو راحة لا كيمياء: الـ24 جم نفسها تسكن علبة تونة أو 100 جم دجاج. ما يبني العضل هو الإجمالي اليومي من أينما جاء." },
+        { q: "هل أحتاج مشروب بروتين لبناء العضل؟", a: "لا. هو راحة لا كيمياء: الـ24 جم نفسها تسكن علبة تونة أو 100 جم دجاج. ما يبني العضل هو الإجمالي اليومي من أينما جاء." },
         { q: "متى أشربه؟", a: "النافذة الصادقة حين يكون في يومك فجوة بروتين — بعد التدريب إذا بعدت الوجبة التالية، أو مخفوقًا في الفطور حين تكون الشهية عنق الزجاجة." },
       ],
     },
@@ -2205,7 +2205,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "dark-chocolate": {
     intro: {
       en: "Dark chocolate at 70 percent is the dessert that survives serious diets: 598 kcal per 100 g is a number you never meet, because the designed serving is a single 10 g square — 60 kcal of actual flavor. What that square delivers is cocoa's bitterness plus enough fat to slow it, which is why one piece ends a meal where three cookies merely open one. The 11 g of fiber and 7.8 g of protein per 100 g are real but irrelevant at this serving size; the point is satisfaction density.",
-      ar: "الشوكولاتة الداكنة بسبعين بالمئة هي الحلوى التي تنجو من الحميات الجادة: 598 سعرة لكل 100 جم رقم لا تقابله أبدًا، لأن الحصة المصممة مربع واحد 10 جم — 60 سعرة من نكهة فعلية. ما يقدمه المربع مرارة الكاكاو ودهن يبطئها، ولهذا تنهي قطعة واحدة وجبة حيث تفتح ثلاث حلويات وجبة فقط. و11 جم ألياف و7.8 جم بروتين لكل 100 جم حقيقية لكنها غير ذات صلة بحجم الحصة؛ المقصود كثافة الرضا.",
+      ar: "الشوكولاتة الداكنة بسبعين بالمئة هي الحلوى التي تنجو من الحميات الجادة: 598 سعرة لكل 100 جم رقم لا تقابله أبدًا، لأن الحصة المصممة مربع واحد 10 جم — 60 سعرة من نكهة فعلية. ما يقدمه المربع مرارة الكاكاو ودهن يبطئها، ولهذا تنهي قطعة واحدة وجبة حيث تفتح ثلاث بسكويتات وجبة فقط. و11 جم ألياف و7.8 جم بروتين لكل 100 جم حقيقية لكنها غير ذات صلة بحجم الحصة؛ المقصود كثافة الرضا.",
     },
     context: {
       en: {
@@ -2226,7 +2226,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
         { q: "Which percentage should I buy?", a: "70 percent is the balance most people can enjoy plain; 85-plus trades the sweetness away entirely and suits coffee more than dessert duty." },
       ],
       ar: [
-        { q: "كم سعرة في قطعة شوكولاتة داكنة؟", a: "نحو 60 لمربع 10 جم من نسبة السبعين — الحالة الكاملة للداكن على الحليب: مربع واحد يُشبع حيث يجند البسكويتة التالية فقط." },
+        { q: "كم سعرة في قطعة شوكولاتة داكنة؟", a: "نحو 60 لمربع 10 جم من نسبة السبعين — الحجة الكاملة للداكن على الحليب: مربع واحد يُشبع حيث يجند البسكويتة التالية فقط." },
         { q: "هل الشوكولاتة الداكنة صحية؟", a: "بمربع واحد، حلوى قابلة للدفاع — مركبات الكاكاو والألياف تركب مع سكر متواضع؛ والهالة الصحية تنهار بمقياس لوح يوميًا." },
         { q: "أي نسبة أشتري؟", a: "السبعون هي التوازن الذي يستمتع به أغلب الناس سادة؛ وما فوق الخمسة والثمانين تقايض الحلاوة كليًا وتناسب القهوة أكثر من واجب الحلوى." },
       ],
@@ -2254,12 +2254,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       en: [
         { q: "How many calories in one rice cake?", a: "About 35 for a plain 9 g cake — among the cheapest crunch platforms sold; the jar you open next to it decides the snack's real number." },
         { q: "Are rice cakes good for weight loss?", a: "As a topping vehicle with a fixed 35 kcal floor, yes — the failure mode is treating them as food rather than as the plate they are." },
-        { q: "Why do rice cakes taste like nothing?", a: "Because they are almost literally puffed air and rice — the same neutrality that makes them diet-friendly makes them flavor-free; the spread is the flavor." },
+        { q: "Why do rice cakes taste like nothing?", a: "Because they are almost puffed air and rice — the same neutrality that makes them diet-friendly makes them flavor-free; the spread is the flavor." },
       ],
       ar: [
         { q: "كم سعرة في كيكة أرز واحدة؟", a: "نحو 35 لكيكة سادة 9 جم — من أرخص منصات المقرمشية مبيعًا؛ والبرطمان الذي تفتحه بجانبها يقرر الرقم الحقيقي للسناك." },
         { q: "هل كيك الأرز جيد لخسارة الوزن؟", a: "كمركبة إضافات بأرضية 35 سعرة ثابتة نعم — وطريقة الفشل معاملته كطعام لا كالطبق الذي هو عليه." },
-        { q: "لماذا طعم كيك الأرز لا شيء؟", a: "لأنها حرفيًا هواء وأرز منفوخ — الحيادية نفسها التي تجعلها صديقة للدايت تجعلها بلا نكهة؛ الدهن هو النكهة." },
+        { q: "لماذا طعم كيك الأرز لا شيء؟", a: "لأنها هواء وأرز منفوخ — الحيادية نفسها التي تجعلها مناسبة للحمية تجعلها بلا نكهة؛ ما تدهنه عليها هو النكهة." },
       ],
     },
   },
@@ -2277,19 +2277,19 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       },
       ar: {
         alternatives: "كيك الأرز يحمل الإضافات أفضل؛ والمكسرات تحمل البروتين؛ والحمص المشوي يقسم الفرق بمقرمشية وألياف معًا.",
-        plan: "ليلة فيلم في التنشيف: وعاء كبير من المفقع بالهواء بخميرة غذائية أو بابريكا مدخنة — أربعة أكواب بـ124 سعرة، لا تقترب منها كيس شيبسي. وفي التضخيم أذب زبدة حقيقية واحسبها بصدق.",
+        plan: "ليلة فيلم في التنشيف: وعاء كبير من المفقع بالهواء بخميرة غذائية أو بابريكا مدخنة — أربعة أكواب بـ124 سعرة، لا يقترب منها كيس رقائق البطاطس. وفي التضخيم أذب زبدة حقيقية واحسبها بصدق.",
         caution: "رقم 62 سعرة للكوبين يخص الفشار السادة المفقع — عبوات «الزبدة» للمايكروويف ودلاء السينما تجري بين 400 و1000 سعرة، طعام آخر بذات الاسم.",
       },
     },
     faq: {
       en: [
         { q: "How many calories in two cups of popcorn?", a: "About 62 for 16 g of plain popped corn — the volume-per-calorie champion of the entire snack shelf, four cups for 124 kcal." },
-        { q: "Is popcorn good for weight loss?", a: "Plain and air-popped, genuinely — it is mostly volume with 2.4 g of fiber per serving; the cinema bucket and the butter packs are separate conversations." },
+        { q: "Is popcorn good for weight loss?", a: "Plain and air-popped, yes — it is mostly volume with 2.4 g of fiber per serving; the cinema bucket and the butter packs are separate conversations." },
         { q: "Why is popped corn so light?", a: "The kernel's water flashes to steam and inflates the starch — you are eating mostly air held in a starch foam, which is precisely the trick." },
       ],
       ar: [
         { q: "كم سعرة في كوبين من الفشار؟", a: "نحو 62 لكل 16 جم من الفشار السادة المفقع — بطل الحجم لكل سعرة في رف السناكات كله، أربعة أكواب بـ124 سعرة." },
-        { q: "هل الفشار جيد لخسارة الوزن؟", a: "سادة ومفقع بالهواء، حقًا — حجم بالأساس مع 2.4 جم ألياف للحصة؛ ودلو السينما وعبوات الزبدة حديثان آخران." },
+        { q: "هل الفشار جيد لخسارة الوزن؟", a: "سادة ومفقع بالهواء، نعم — حجم بالأساس مع 2.4 جم ألياف للحصة؛ ودلو السينما وعبوات الزبدة حديثان آخران." },
         { q: "لماذا الفشار المفقع خفيف هكذا؟", a: "ماء الحبة يتحول بخارًا فينفخ النشا — أنت تأكل هواء محبوسًا في رغوة نشا بالأساس، وهي الحيلة بعينها." },
       ],
     },
@@ -2345,12 +2345,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     },
     faq: {
       en: [
-        { q: "How much protein in a quarter cup of hummus?", a: "About 4.8 g for 60 g at 100 kcal — decent for a dip, which is the frame that matters; it seasons vegetables while quietly contributing." },
+        { q: "How much protein in a quarter cup of hummus?", a: "About 4.8 g for 60 g at 100 kcal — decent for a dip, which is the frame that matters; it seasons vegetables while contributing." },
         { q: "Is hummus good for weight loss?", a: "As the vehicle that makes raw vegetables disappear, yes — the failure mode is the pita bread arithmetic, not the quarter-cup itself." },
         { q: "Hummus or labneh for the dip job?", a: "Labneh carries more protein per calorie; hummus brings the fiber and the iron from the chickpeas — the honest move is owning both tubs for different moods." },
       ],
       ar: [
-        { q: "كم بروتين في ربع كوب حمص متبل؟", a: "نحو 4.8 جم لكل 60 جم عند 100 سعرة — محترم لغموس، وهو الإطار المهم؛ ينكّه الخضار ويساهم بهدوء." },
+        { q: "كم بروتين في ربع كوب حمص متبل؟", a: "نحو 4.8 جم لكل 60 جم عند 100 سعرة — محترم لغموس، وهو الإطار المهم؛ ينكّه الخضار ويساهم." },
         { q: "هل الحمص المتبل جيد لخسارة الوزن؟", a: "كمركبة تجعل الخضار النيء تختفي نعم — وطريقة الفشل حسابات خبز البيتا لا ربع الكوب نفسه." },
         { q: "حمص متبل أم لبنة لوظيفة الغموس؟", a: "اللبنة تحمل بروتينًا أكثر لكل سعرة؛ والحمص يجلب الألياف والحديد من الحمص — الحركة الصادقة امتلاك البرطمانين لمزاجين مختلفين." },
       ],
@@ -2360,7 +2360,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
   "coffee": {
     intro: {
       en: "Black coffee is the performance drink that predates every gel and pre-workout on earth: 1 kcal per cup (240 g), a caffeine hit of roughly 80-100 mg in that same cup, and a ritual that carries entire mornings. On this page the numbers are almost comic — protein 0.1 g, everything else zero — because coffee's value was never nutritional: it is alertness, appetite structure and the pause between tasks. What turns it caloric is everything added to it; kept black, it is the most forgiving item in any food log.",
-      ar: "القهوة السادة مشروب الأداء الذي سبق كل جل ومعتمر تدريب على الأرض: سعرة واحدة للكوب (240 جم)، وضربة كافيين بنحو 80-100 ملجم في الكوب نفسه، وطقس يحمل صباحات كاملة. في هذه الصفحة الأرقام شبه هزلية — بروتين 0.1 جم وكل ما عدا ذلك صفر — لأن قيمة القهوة لم تكن تغذوية قط: إنها اليقظة وبنية الشهية والوقفة بين المهام. وما يجعلها سعرية هو كل ما يُضاف إليها؛ سادةً، هي أكثر بند تسامحًا في أي سجل طعام.",
+      ar: "القهوة السادة مشروب الأداء الذي سبق كل جل ومكمّل ما قبل التمرين على الأرض: سعرة واحدة للكوب (240 جم)، وضربة كافيين بنحو 80-100 ملجم في الكوب نفسه، وطقس يحمل صباحات كاملة. في هذه الصفحة الأرقام شبه هزلية — بروتين 0.1 جم وكل ما عدا ذلك صفر — لأن قيمة القهوة لم تكن تغذوية قط: إنها اليقظة وبنية الشهية والوقفة بين المهام. وما يجعلها سعرية هو كل ما يُضاف إليها؛ سادةً، هي أكثر بند تسامحًا في أي سجل طعام.",
     },
     context: {
       en: {
@@ -2377,12 +2377,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "Does black coffee have calories?", a: "Roughly one per 240 g cup — the food-log equivalent of zero; every calorie your coffee actually carries was added to it by a pump, a syrup or a creamer." },
-        { q: "Is coffee good before a workout?", a: "Yes — the caffeine it delivers is the most-studied legal performance aid there is; a cup timed 30-45 minutes ahead lands the peak inside the session." },
+        { q: "Is coffee good before a workout?", a: "Yes. The caffeine it delivers is the most-studied legal performance aid there is; a cup timed 30-45 minutes ahead lands the peak inside the session." },
         { q: "How much coffee is too much?", a: "The caffeine is the ceiling, not the calories — most guidance keeps healthy adults under about 400 mg a day, and afternoon cups steal from the night's recovery." },
       ],
       ar: [
         { q: "هل في القهوة السادة سعرات؟", a: "سعرة واحدة تقريبًا لكل كوب 240 جم — مكافئ الصفر بسجل الطعام؛ وكل سعرة تحملها قهوتك فعلًا أُضيفت إليها بمضخة أو شراب أو قشطة." },
-        { q: "هل القهوة جيدة قبل التمرين؟", a: "نعم — الكافيين الذي توصله أكثر مساعد أداء قانوني مدروس؛ وكوب مضبوط قبل 30-45 دقيقة يهبط بالذروة داخل الجلسة." },
+        { q: "هل القهوة جيدة قبل التمرين؟", a: "نعم. الكافيين الذي توصله أكثر مساعد أداء قانوني مدروس؛ وكوب مضبوط قبل 30-45 دقيقة يهبط بالذروة داخل الجلسة." },
         { q: "كم قهوة كثيرة أكثر من اللازم؟", a: "الكافيين هو السقف لا السعرات — أغلب الإرشادات تُبقي البالغين الأصحاء تحت نحو 400 ملجم يوميًا، وأكواب العصر تسرق من استشفاء الليل." },
       ],
     },
@@ -2421,8 +2421,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   "coconut-water": {
     intro: {
-      en: "Coconut water is the tropical sports drink that grew on a tree: 19 kcal and 3.7 g of carbs per 100 g — a cup (240 g) is 46 kcal with a natural potassium load that genuinely rivals the electrolyte drinks it sits beside. During long sweaty sessions or hot-country cuts, it is the one sweet drink that pulls its weight. For everyday sipping, though, it is still a 46 kcal decision repeated — water remains the default, and this is the upgrade with a purpose.",
-      ar: "ماء جوز الهند مشروب الرياضة الاستوائي الذي نبت على شجرة: 19 سعرة و3.7 جم كربوهيدرات لكل 100 جم — الكوب (240 جم) 46 سعرة مع حمل بوتاسيوم طبيعي ينافس فعلًا مشروبات الإلكتروليت التي يجاورها. في الجلسات الطويلة العرق أو تنشيف البلدان الحارة، هو المشروب الحلو الوحيد الذي يسحب وزنه. أما للرتش اليومي فهو ما يزال قرار 46 سعرة متكررًا — الماء يبقى الافتراضي، وهذا ترقية لها غرض.",
+      en: "Coconut water is the tropical sports drink that grew on a tree: 19 kcal and 3.7 g of carbs per 100 g — a cup (240 g) is 46 kcal with a natural potassium load that rivals the electrolyte drinks it sits beside. During long sweaty sessions or hot-country cuts, it is the one sweet drink that pulls its weight. For everyday sipping, though, it is still a 46 kcal decision repeated — water remains the default, and this is the upgrade with a purpose.",
+      ar: "ماء جوز الهند مشروب الرياضة الاستوائي الذي نبت على شجرة: 19 سعرة و3.7 جم كربوهيدرات لكل 100 جم — الكوب (240 جم) 46 سعرة مع حمل بوتاسيوم طبيعي ينافس مشروبات الإلكتروليت التي يجاورها. في الجلسات الطويلة العرق أو تنشيف البلدان الحارة، هو المشروب الحلو الوحيد الذي يسحب وزنه. أما للرتش اليومي فهو ما يزال قرار 46 سعرة متكررًا — الماء يبقى الافتراضي، وهذا ترقية لها غرض.",
     },
     context: {
       en: {
@@ -2433,7 +2433,7 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
       ar: {
         alternatives: "الماء برشة ملح يغطي أغلب احتياجات التدريب مجانًا؛ والصودا الدايت تغطي وظيفة المنكه صفر؛ وعصير البرتقال الشقيق الأسرع كربوهيدرات بثلاثة أضعاف السكريات.",
         plan: "الخانة الصادقة: كوب بعد كارديو طويل في حرارة، حيث تشتري الـ46 سعرة بوتاسيومًا وسوائل معًا. وفي أيام التضخيم يُخفق في الخلاط الاستوائي بجوار المانجو والموز.",
-        caution: "النسخ المنكهة «باللب» تضيف سكريات لم تحملها الأرقام السادية؛ والبوتاسيوم الذي يبررها يعني أيضًا أن مرضى الكلى يسألون طبيبهم أولًا.",
+        caution: "النسخ المنكهة «باللب» تضيف سكريات لم تحملها الأرقام السادة؛ والبوتاسيوم الذي يبررها يعني أيضًا أن مرضى الكلى يسألون طبيبهم أولًا.",
       },
     },
     faq: {
@@ -2452,8 +2452,8 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
 
   "diet-soda": {
     intro: {
-      en: "Diet soda is the negotiated settlement of the soda wars: the can (355 g) carries a flat zero — no calories, no sugar, no protein — just carbonation, caffeine on most formulas, and sweeteners that decades of research keep re-clearing at normal doses. In a fat-loss plan it is the closest thing to a free pleasure the drink aisle sells: the sweet ritual without the 140-kcal toll of the sugary version. Whether it belongs in a «clean» diet is a philosophy question; whether it breaks a deficit is an arithmetic one with a settled answer.",
-      ar: "الصودا الدايت التسوية التفاوضية لحروب الصودا: العلبة (355 جم) تحمل صفرًا مسطحًا — لا سعرات ولا سكر ولا بروتين — فقط فقاعات وكافيين في أغلب التركيبات ومُحليات يعيد البحث عقودًا تبرئها بالجرعات الطبيعية. في خطة حرق الدهون هي أقرب شيء إلى متعة مجانية يبيعها ممر المشروبات: الطقس الحلو بلا ضريبة 140 سعرة للنسخة السكرية. أما انتماؤها إلى نظام «نظيف» فسؤال فلسفي؛ وكسرها للعجز حسابي وجوابه محسوم.",
+      en: "Diet soda is the negotiated settlement of the soda wars: the can (355 g) carries a flat zero for calories, sugar and protein — just carbonation, caffeine on most formulas, and sweeteners that decades of research keep re-clearing at normal doses. In a fat-loss plan it is the closest thing to a free pleasure the drink aisle sells: the sweet ritual without the 140-kcal toll of the sugary version. Whether it belongs in a «clean» diet is a philosophy question; whether it breaks a deficit is an arithmetic one with a settled answer.",
+      ar: "الصودا الدايت التسوية التفاوضية لحروب الصودا: العلبة (355 جم) تحمل صفرًا مسطحًا للسعرات والسكر والبروتين — فقط فقاعات وكافيين في أغلب التركيبات ومُحليات يعيد البحث عقودًا تبرئها بالجرعات الطبيعية. في خطة حرق الدهون هي أقرب شيء إلى متعة مجانية يبيعها ممر المشروبات: الطقس الحلو بلا ضريبة 140 سعرة للنسخة السكرية. أما انتماؤها إلى نظام «نظيف» فسؤال فلسفي؛ وكسرها للعجز حسابي وجوابه محسوم.",
     },
     context: {
       en: {
@@ -2470,12 +2470,12 @@ export const FOODS_ENRICHMENT: Record<string, FoodEnrichment> = {
     faq: {
       en: [
         { q: "Does diet soda really have zero calories?", a: "The standard can prints zero and means it — the sweeteners it uses carry effectively no caloric load at the doses in a can." },
-        { q: "Will diet soda break my fast or my cut?", a: "Calorically, no — a zero is a zero; behaviorally, watch yourself: if the sweet taste wakes hunger rather than settling it, it is working against you." },
+        { q: "Will diet soda break my fast or my cut?", a: "Calorically, no. A zero is a zero; behaviorally, watch yourself: if the sweet taste wakes hunger rather than settling it, it is working against you." },
         { q: "Are the sweeteners in diet soda safe?", a: "At normal consumption, the weight of regulatory review keeps clearing them — the honest debate is about habits and appetite, not about acute toxicity." },
       ],
       ar: [
         { q: "هل الصودا الدايت صفر سعرات فعلًا؟", a: "العلبة القياسية تطبع صفرًا وتقصده — المُحليات التي تستخدمها لا تحمل حمولة سعرية تذكر بجرعات العلبة." },
-        { q: "هل تكسر الصودا الدايت صيامي أو تنشيفي؟", a: "سعريًا لا — الصفر صفر؛ وسلوكيًا راقب نفسك: إن أيقظ الطعم الحلو الجوع بدل تهدئته فهو يعمل ضدك." },
+        { q: "هل تكسر الصودا الدايت صيامي أو تنشيفي؟", a: "سعريًا لا. الصفر صفر؛ وسلوكيًا راقب نفسك: إن أيقظ الطعم الحلو الجوع بدل تهدئته فهو يعمل ضدك." },
         { q: "هل مُحليات الصودا الدايت آمنة؟", a: "بالاستهلاك الطبيعي، وزن المراجعة التنظيمية يواصل تبرئتها — النقاش الصادق عن العادات والشهية لا عن السمية الحادة." },
       ],
     },

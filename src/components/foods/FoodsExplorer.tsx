@@ -147,11 +147,11 @@ export function FoodsExplorer({
           <p className="mt-2 text-sm font-normal text-[var(--muted-foreground)] opacity-80">
             {isAr ? (
               <>
-                ثلاث مكتبات في صفحة واحدة — <strong className="font-semibold">المكتبة المنسّقة</strong>: {FOODS_COUNT.toLocaleString("en-US")} صنفًا مراجَعًا · <strong className="font-semibold">الأطعمة المصرية والعربية</strong>: {EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} صنفًا موثقًا · <strong className="font-semibold">الكتالوج المفتوح</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} اسمًا فريدًا)
+                ثلاث مكتبات في صفحة واحدة. <strong className="font-semibold">المكتبة المنسّقة</strong>: {FOODS_COUNT.toLocaleString("en-US")} صنفًا مراجَعًا · <strong className="font-semibold">الأطعمة المصرية والعربية</strong>: {EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} صنفًا موثقًا · <strong className="font-semibold">الكتالوج المفتوح</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} سجلًا غذائيًا ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} اسمًا فريدًا)
               </>
             ) : (
               <>
-                Three libraries on one page — the <strong className="font-semibold">curated library</strong>: {FOODS_COUNT.toLocaleString("en-US")} reviewed foods · <strong className="font-semibold">Egyptian &amp; Arabic foods</strong>: {EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} documented foods · the <strong className="font-semibold">open catalog</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food records ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} unique names)
+                Three libraries on one page. The <strong className="font-semibold">curated library</strong>: {FOODS_COUNT.toLocaleString("en-US")} reviewed foods · <strong className="font-semibold">Egyptian &amp; Arabic foods</strong>: {EGYPT_ARAB_PACK_COUNT.toLocaleString("en-US")} documented foods · the <strong className="font-semibold">open catalog</strong>: {CATALOG_TOTAL_ROWS.toLocaleString("en-US")} food records ({CATALOG_UNIQUE_NAMES.toLocaleString("en-US")} unique names)
               </>
             )}
           </p>
@@ -278,7 +278,7 @@ export function FoodsExplorer({
           <div className="mt-6">
             <p className="mb-4 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
               {isAr
-                ? "الكتالوج المفتوح: سجلات من USDA الأمريكي والمركز الكندي CNF ومنتجات Open Food Facts وحزم Alkemos المنسّقة — لكل سجل سعراته وماكروزه لكل 100 جم، وكثير منها يحمل المغذيات الدقيقة وخيارات التقديم والباركود. النتائج مرتّبة بجودة البيانات أولًا، وكل سجل يعرض مصدره ومستوى دقته. البحث بالعربية يعمل على الأسماء العربية الموثقة (حزمة الأطعمة المصرية/العربية في مقام أول)؛ بقية السجلات أسماؤها لاتينية."
+                ? "الكتالوج المفتوح: سجلات من USDA الأمريكي والملف الكندي للمغذيات (CNF) ومنتجات Open Food Facts وحزم Alkemos المنسّقة — لكل سجل سعراته وماكروزه لكل 100 جم، وكثير منها يحمل المغذيات الدقيقة وخيارات التقديم والباركود. النتائج مرتّبة بجودة البيانات أولًا، وكل سجل يعرض مصدره ومستوى دقته. البحث بالعربية يعمل على الأسماء العربية الموثقة (حزمة الأطعمة المصرية/العربية في المقام الأول)؛ بقية السجلات أسماؤها لاتينية."
                 : "The open food catalog: records from USDA FoodData, Health Canada CNF, Open Food Facts products, and Alkemos curated packs — every record with per-100g calories and macros, many with micronutrients, serving options, and barcodes. Results rank by data quality first, and every row shows its source and accuracy tier. Arabic-script search matches the documented Arabic names (the Egyptian/Arab pack first); the remaining records carry Latin names."}
             </p>
             <CatalogExplorer
@@ -491,8 +491,8 @@ export function FoodsExplorer({
             className="text-[var(--muted-foreground)] underline underline-offset-4 transition-opacity hover:opacity-80"
           >
             {isAr
-              ? "منهجية قاعدة الأطعمة — المصادر والأعراف وكيفية الاستشهاد"
-              : "Food database methodology — sources, conventions, and how to cite"}
+              ? "منهجية قاعدة الأطعمة: المصادر والأعراف وكيفية الاستشهاد"
+              : "Food database methodology: sources, conventions, and how to cite"}
           </Link>
         </div>
       </main>

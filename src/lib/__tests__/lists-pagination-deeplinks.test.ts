@@ -244,7 +244,7 @@ describe("D. the action buttons add IN PLACE (the library stays open)", () => {
   it("TOOL-SERVING-TRUTH holds in the panel: the documented serving prefills, absence asks (never a 100)", () => {
     expect(panel).toContain("documentedServingGrams");
     expect(panel).toContain('docGrams !== null ? String(docGrams) : ""');
-    expect(panel).toContain("المصدر لا يوثّق حصة — أدخل الكمية بالجرام");
+    expect(panel).toContain("المصدر لا يوثّق حصة. أدخل الكمية بالجرام");
   });
 
   it("the meal panel appends to the planner's OWN draft (the same MealItem shape, first meal)", () => {
