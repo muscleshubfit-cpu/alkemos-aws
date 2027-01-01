@@ -97,10 +97,12 @@ jobs:
           done
 
       # ── The only accepted evidence: the PUBLISHED PROSE itself ───────
-      # A direct content read through the public edge, prose-scoped
-      # (prose div → adsbygoogle boundary). Two fetches per page: the first
-      # warms any regeneration the flush armed; the second is the one
-      # measured. Stations cover every structural (non-mechanical) patch.
+      # A direct content read through the public edge. The measured region
+      # is the whole <body> (a patch may sit in the intro, in a later
+      # section, or in the FAQ block that renders after the article's ad
+      # slot — the first run measured exactly that scope gap). Because the
+      # flush ARMS regeneration, a station retries up to 5 times with a
+      # pause until the fresh render is what the edge serves.
       - name: Verify the corrected prose through the public edge
         if: github.event.inputs.dry_run == '0'
         env:
@@ -111,26 +113,29 @@ jobs:
           FAIL=0
           check() {
             p="$1"; want="$2"; notwant="$3"; keep="$4"; label="$5"
-            curl -sS --max-time 30 -o /dev/null "$SITE$p" || true   # warm fetch
-            sleep 2
-            html="$(curl -sS --max-time 30 "$SITE$p")"
-            body="$(printf '%s' "$html" | python3 -c 'import sys
-          h = sys.stdin.read()
-          i = h.find(chr(34) + "prose")
-          j = h.find("adsbygoogle", i) if i >= 0 else -1
-          print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
+            body=""
+            for attempt in 1 2 3 4 5; do
+              curl -sS --max-time 30 -o /dev/null "$SITE$p" || true   # warm fetch
+              sleep 3
+              html="$(curl -sS --max-time 30 "$SITE$p")"
+              body="$(printf '%s' "$html" | python3 -c 'import sys
+                h = sys.stdin.read()
+                i = h.find("<body")
+                j = h.find("</body>", i if i >= 0 else 0)
+                print(h[i:j if j > 0 else len(h)] if i >= 0 else "")')"
+              if [ -n "$body" ] && printf '%s' "$body" | grep -q "$want" \
+                 && ! printf '%s' "$body" | grep -q "$notwant" \
+                 && printf '%s' "$body" | grep -q "$keep"; then
+                echo "  OK   $label (attempt $attempt)"; return
+              fi
+              sleep 6
+            done
             if [ -z "$body" ]; then
-              echo "  FAIL $label — prose region not found in the response"
-              FAIL=1; return
-            fi
-            if printf '%s' "$body" | grep -q "$want" \
-               && ! printf '%s' "$body" | grep -q "$notwant" \
-               && printf '%s' "$body" | grep -q "$keep"; then
-              echo "  OK   $label"
+              echo "  FAIL $label — body region not found in the response"
             else
               echo "  FAIL $label — want:「$want」 keep:「$keep」 notwant:「$notwant」"
-              FAIL=1
             fi
+            FAIL=1
           }
           check "/blog/12-week-progressive-overload-home-workout" \
             "You need no gym and no barbell for this plan" \
