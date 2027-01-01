@@ -120,7 +120,7 @@ const TOOL_META: Record<
       rows: [
         [isAr ? "الفئة" : "Category", d.category || "—"],
         [isAr ? "كتلة الدهون" : "Fat mass", `${d.fatMass || "—"} kg`],
-        [isAr ? "الكتلة الصافية" : "Lean mass", `${d.leanMass || "—"} kg`],
+        [isAr ? "الكتلة الخالية من الدهون" : "Lean mass", `${d.leanMass || "—"} kg`],
         [isAr ? "الطريقة" : "Method", d.method || "—"],
       ],
     }),

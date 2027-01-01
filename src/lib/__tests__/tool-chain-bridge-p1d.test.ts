@@ -202,7 +202,7 @@ describe("ORGANIC-GROWTH-P1-D — the copy (byte pins + honesty law §12.50)", (
     );
     expect(model.subEn).toContain("according to your selected diet");
     expect(model.subAr).toContain("كمية مناسبة من البروتين يوميًا");
-    expect(model.subAr).toContain("الحفاظ على الكتلة الصافية");
+    expect(model.subAr).toContain("الحفاظ على الكتلة الخالية من الدهون");
     expect(model.subAr).toContain("حاسبة الماكروز");
     expect(model.subAr).toContain(
       "توزيع سعراتك اليومية على جرامات البروتين والكربوهيدرات والدهون",
@@ -258,7 +258,7 @@ describe("ORGANIC-GROWTH-P1-D — the copy (byte pins + honesty law §12.50)", (
       // description. (Language pass 2026-11-20: the macro anchor reads
       // «توزيع الماكروز» — the suffixed-loanword form is banned by the
       // language guard below.)
-      "يساعد تناول كمية مناسبة من البروتين يوميًا على الحفاظ على الكتلة الصافية",
+      "يساعد تناول كمية مناسبة من البروتين يوميًا على الحفاظ على الكتلة الخالية من الدهون",
       "احسب توزيع الماكروز من سعراتك اليومية",
     ]) {
       expect(lib).toContain(pinned);
@@ -342,7 +342,7 @@ describe("ORGANIC-GROWTH-P1-D — the honesty guard (owner review 2026-11-20)", 
     // Both cards carry the estimate qualifier in both languages.
     expect(src).toContain("كتلة دهون (تقديرية)");
     expect(src).toContain("Fat mass (est.)");
-    expect(src).toContain("كتلة صافية (تقديرية)");
+    expect(src).toContain("كتلة خالية من الدهون (تقديرية)");
     expect(src).toContain("Lean mass (est.)");
     // The note states the basis and denies a direct measurement.
     expect(src).toContain("تُحسب الكتلتان من وزن مقدَّر");
@@ -350,7 +350,7 @@ describe("ORGANIC-GROWTH-P1-D — the honesty guard (owner review 2026-11-20)", 
     expect(src).toContain("not a direct body measurement");
     // The lead-capture summary carries the same qualifiers and never
     // relapses to the wrong «muscle mass» label for lean mass.
-    expect(src).toContain("كتلة صافية (تقديرية): ${result.leanMass}");
+    expect(src).toContain("كتلة خالية من الدهون (تقديرية): ${result.leanMass}");
     expect(src).toContain("Lean mass (est.): ${result.leanMass}");
     expect(src).not.toContain("كتلة عضلية");
   });
@@ -403,7 +403,7 @@ describe("ORGANIC-GROWTH-P1-D — the language pass (owner orders 2026-11-20)", 
     expect(lib).toContain("احسب توزيع الماكروز من سعراتك اليومية");
     expect(lib).toContain("تحدد لك هدفك اليومي من السعرات");
     expect(lib).toContain("خططًا يومية جاهزة عند مستوى السعرات الأقرب إلى هذا الهدف");
-    expect(lib).toContain("يساعد تناول كمية مناسبة من البروتين يوميًا على الحفاظ على الكتلة الصافية");
+    expect(lib).toContain("يساعد تناول كمية مناسبة من البروتين يوميًا على الحفاظ على الكتلة الخالية من الدهون");
     expect(lib).toContain(
       "وتتيح لك حاسبة الماكروز توزيع سعراتك اليومية على جرامات البروتين والكربوهيدرات والدهون وفقًا لنظامك الغذائي",
     );

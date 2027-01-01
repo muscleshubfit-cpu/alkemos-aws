@@ -212,8 +212,8 @@ export default function WorkoutPlannerPage() {
       const failToast = () =>
         toast.error(
           isAr
-            ? "تعذّر جلب التمرين المحدد — جرّب مرة أخرى أو أضفه بالبحث داخل الصفحة"
-            : "Couldn't load the selected exercise — try again or add it via the search here",
+            ? "تعذّر جلب التمرين المحدد. جرّب مرة أخرى أو ابحث عنه داخل الصفحة وأضفه"
+            : "Couldn't load the selected exercise. Try again or add it through the search on this page",
         );
       try {
         const res = await fetch(
@@ -242,8 +242,8 @@ export default function WorkoutPlannerPage() {
         });
         toast.message(
           isAr
-            ? `أُضيف «${isAr ? row.nameAr : row.nameEn}» إلى «${day.name}» بنقطة بداية 3×8-12 — عدّل المجموعات والتكرارات كما تريد (المكتبة لا تفرض جرعات)`
-            : `Added "${row.nameEn}" to "${day.name}" at a 3×8-12 starting point — adjust sets/reps as you like (the library documents no prescription)`,
+            ? `أُضيف «${isAr ? row.nameAr : row.nameEn}» إلى «${day.name}» بنقطة بداية 3×8-12. عدّل المجموعات والتكرارات كما تريد (المكتبة لا تفرض جرعات)`
+            : `Added "${row.nameEn}" to "${day.name}" at a 3×8-12 starting point. Adjust sets and reps as you like (the library does not prescribe doses)`,
         );
       } catch {
         if (!cancelled) failToast();
@@ -350,7 +350,7 @@ export default function WorkoutPlannerPage() {
         if (data.error === "Limit reached") {
           toast.error(
             isAr
-              ? `وصلت حد الحفظ (${data.limit}). طوّر باقتك للمزيد.`
+              ? `وصلت إلى حد الحفظ (${data.limit}). طوّر باقتك للمزيد.`
               : `Save limit reached (${data.limit}). Upgrade for more.`,
           );
         } else if (data.error === "Too many days") {
@@ -394,8 +394,8 @@ export default function WorkoutPlannerPage() {
     if (!limits.workoutPlannerExport) {
       toast.error(
         isAr
-          ? "التصدير متاح مع باقات بريميوم وبرو وما فوق — طوّر باقتك للمتابعة."
-          : "Export is available on Premium and Pro — upgrade to continue.",
+          ? "التصدير متاح في باقات بريميوم وبرو وما فوقها. طوّر باقتك للمتابعة."
+          : "Export is available on Premium and Pro. Upgrade to continue.",
       );
       navigate("memberships");
       return;
@@ -431,8 +431,8 @@ export default function WorkoutPlannerPage() {
           </h1>
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
-              ? "ابنِ خطة تمارينك يومًا بيوم من مكتبة 868+ تمرينًا، أو ابدأ من برنامج جاهز بضغطة واحدة، وحدّد المجموعات والتكرارات بنفسك. ثم احفظ الخطة وراجعها في ملفك."
-              : "Build your workout plan day by day from the 868+ exercise library, or start from a ready program in one press, set your own sets and reps. Then save the plan and review it in your profile."}
+              ? "ابنِ خطة تمارينك يومًا بعد يوم من مكتبة تضم 868+ تمرينًا، أو ابدأ من برنامج جاهز بنقرة واحدة، وحدّد المجموعات والتكرارات بنفسك. ثم احفظ الخطة وارجع إليها في ملفك الشخصي."
+              : "Build your workout plan day by day from a library of 868+ exercises, or start from a ready-made program in one click and set your own sets and reps. Then save the plan and come back to it in your profile."}
           </p>
           {/* Tier badge (the meal-planner law) */}
           <div className="seal-chip mt-4 inline-flex items-center gap-2">
@@ -543,8 +543,8 @@ export default function WorkoutPlannerPage() {
         <div className="mt-6 rounded-3xl border border-[var(--edge)] bg-[var(--tint)] p-6 text-center">
           <p className="text-base font-normal text-[var(--text)]">
             {isAr
-              ? "خطتك المحفوظة تظهر في ملفك بجانب خطط وجباتك — ولتوليد خطة كاملة بالذكاء الاصطناعي في ثوانٍ فهو متاح لمشتركي بريميوم وأعلى."
-              : "Your saved plan appears in your profile next to your meal plans — and generating a full plan with AI in seconds is available to subscribers (Premium and above)."}
+              ? "تظهر خطتك المحفوظة في ملفك الشخصي بجانب خطط وجباتك. وتوليد خطة كاملة بالذكاء الاصطناعي في ثوانٍ متاح لمشتركي بريميوم وما فوقها."
+              : "Your saved plan appears in your profile next to your meal plans. Generating a full plan with AI in seconds is available to subscribers on Premium and above."}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -577,7 +577,7 @@ export default function WorkoutPlannerPage() {
             >
               {isAr ? "البرامج الجاهزة" : "Ready Programs"}
               <span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">
-                {isAr ? "«ابدأ هذا البرنامج» بزر واحد" : "start a whole program in one press"}
+                {isAr ? "«ابدأ هذا البرنامج» بزر واحد" : "start a whole program with one click"}
               </span>
             </a>
             <a
@@ -818,13 +818,13 @@ function DaySearch({ isAr, onAdd }: { isAr: boolean; onAdd: (item: WorkoutItem) 
       )}
       {searched && !loading && rows.length === 0 && q.trim().length >= 2 && (
         <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-          {isAr ? "لا نتائج — جرّب كلمة أخرى" : "No results — try another word"}
+          {isAr ? "لا توجد نتائج. جرّب كلمة أخرى" : "No results. Try another word"}
         </p>
       )}
       <p className="mt-2 text-[11px] font-normal text-[var(--muted-foreground)]">
         {isAr
-          ? "الإضافات تبدأ 3×8-12 كنقطة بداية — المكتبة لا تفرض جرعات؛ عدّل المجموعات والتكرارات لكل تمرين."
-          : "New additions start at 3×8-12 — the library documents no prescription; adjust sets/reps per exercise."}
+          ? "يُضاف كل تمرين جديد عند 3×8-12 بوصفها نقطة بداية. المكتبة لا تفرض جرعات؛ فعدّل المجموعات والتكرارات لكل تمرين."
+          : "New exercises start at 3×8-12. The library does not prescribe doses; adjust sets and reps for each exercise."}
       </p>
     </div>
   );

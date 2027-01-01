@@ -210,7 +210,7 @@ export function bodyFatChainLinks(isAr: boolean): ChainBridgeLink[] {
 const BODY_FAT_COPY = {
   titleAr: "حافظ على عضلاتك أثناء خسارة الدهون",
   titleEn: "Preserve muscle while losing fat",
-  subAr: "يساعد تناول كمية مناسبة من البروتين يوميًا على الحفاظ على الكتلة الصافية أثناء خسارة الدهون. وتتيح لك حاسبة الماكروز توزيع سعراتك اليومية على جرامات البروتين والكربوهيدرات والدهون وفقًا لنظامك الغذائي.",
+  subAr: "يساعد تناول كمية مناسبة من البروتين يوميًا على الحفاظ على الكتلة الخالية من الدهون أثناء خسارة الدهون. وتتيح لك حاسبة الماكروز توزيع سعراتك اليومية على جرامات البروتين والكربوهيدرات والدهون وفقًا لنظامك الغذائي.",
   subEn: "Adequate protein intake can help preserve lean mass during fat loss. The macro calculator distributes your daily calories among protein, carbohydrates, and fats according to your selected diet.",
   serviceLeadAr: "أو دع مدربًا خاصًا يرافقك خطوة بخطوة عبر",
   serviceLeadEn: "Or let a personal coach guide you step by step with",

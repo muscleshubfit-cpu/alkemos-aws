@@ -207,7 +207,7 @@ export default function BodyFatCalculatorPage() {
               </div>
               <div className="rounded-2xl bg-[var(--tint)] p-6 text-center">
                 <p className="text-2xl font-semibold text-[var(--success)]">{result.leanMass} kg</p>
-                <p className="mt-1 text-xs font-normal text-[var(--muted-foreground)]">{isAr ? "كتلة صافية (تقديرية)" : "Lean mass (est.)"}</p>
+                <p className="mt-1 text-xs font-normal text-[var(--muted-foreground)]">{isAr ? "كتلة خالية من الدهون (تقديرية)" : "Lean mass (est.)"}</p>
               </div>
             </div>
 
@@ -265,7 +265,7 @@ export default function BodyFatCalculatorPage() {
               toolSlug="body-fat-calculator"
               resultSummary={
                 isAr
-                  ? `نسبة الدهون: ${result.bf}% (${result.category}) · كتلة دهون (تقديرية): ${result.fatMass}kg · كتلة صافية (تقديرية): ${result.leanMass}kg`
+                  ? `نسبة الدهون: ${result.bf}% (${result.category}) · كتلة دهون (تقديرية): ${result.fatMass}kg · كتلة خالية من الدهون (تقديرية): ${result.leanMass}kg`
                   : `Body Fat: ${result.bf}% (${result.category}) · Fat mass (est.): ${result.fatMass}kg · Lean mass (est.): ${result.leanMass}kg`
               }
               resultJson={{ ...result, gender }}

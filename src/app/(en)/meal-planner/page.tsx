@@ -548,8 +548,8 @@ export default function MealPlannerPage() {
     if (!limits.mealPlannerExport) {
       toast.error(
         isAr
-          ? "التصدير متاح مع باقات بريميوم وبرو وما فوق — طوّر باقتك للمتابعة."
-          : "Export is available on Premium and Pro — upgrade to continue.",
+          ? "التصدير متاح في باقات بريميوم وبرو وما فوقها. طوّر باقتك للمتابعة."
+          : "Export is available on Premium, Pro and above. Upgrade to continue.",
       );
       navigate("memberships");
       return;
@@ -586,7 +586,7 @@ export default function MealPlannerPage() {
           <p className="mx-auto mt-3 max-w-md text-base font-normal text-[var(--muted-foreground)] md:text-lg">
             {isAr
               ? "ابنِ وجباتك من مكتبة منسّقة بـ8,162+ صنف غذائي فوقها كتالوج مفتوح بـ148,042 صفًا وبيانات منتجات حية، وتابع الماكروز لكل وجبة والإجمالي."
-              : "Build your meals from an 8,162+ curated library plus a 148,042-row open catalog and live product data, and see per-meal + total macros."}
+              : "Build your meals from a curated library of 8,162+ foods, a 148,042-row open catalog and live product data, and see the macros for each meal and for the whole day."}
           </p>
           {/* HEALTHY-RECIPES-PLATFORM (plan §9.4): «استبدل هذا الطبق
               بوصفة جاهزة» — ready recipes beside the builder; honest
@@ -595,7 +595,7 @@ export default function MealPlannerPage() {
             <RecipeSuggestStrip
               lang={lang}
               maxCalories={700}
-              title={isAr ? "أو استبدل طبقك بوصفة جاهزة محسوبة" : "Or swap the dish for a ready computed recipe"}
+              title={isAr ? "أو استبدل طبقك بوصفة جاهزة محسوبة" : "Or swap your dish for a ready-made recipe with the macros worked out"}
             />
           </div>
           {/* Tier badge */}
@@ -716,7 +716,7 @@ export default function MealPlannerPage() {
             className="btn-outline inline-flex items-center gap-2 px-5 py-2.5 text-sm"
           >
             <Download className="h-4 w-4" />
-            {isAr ? "تحميل JSON" : "JSON"}
+            {isAr ? "تحميل JSON" : "Download JSON"}
           </button>
         </div>
 
@@ -776,8 +776,8 @@ export default function MealPlannerPage() {
           </h3>
           <p className="mt-2 text-sm font-normal leading-relaxed text-[var(--muted-foreground)]">
             {isAr
-              ? "مكتبة الخطط الغذائية الجاهزة: ٢٤ خطة يوم كاملة (٦ مستويات سعرات × ٤ أنظمة) بالغرامات والسعرات لكل صنف — اختر رقمك وابدأ اليوم، ثم خصّصها هنا بالغرامات."
-              : "The Diet Plan Library: 24 complete daily plans (6 calorie levels × 4 systems) with grams and calories per item — pick your number, start today, then fine-tune it here."}
+              ? "مكتبة الخطط الغذائية الجاهزة: ٢٤ خطة يومية كاملة (٦ مستويات سعرات × ٤ أنظمة) بالغرامات والسعرات لكل صنف. اختر مستوى سعراتك وابدأ اليوم، ثم خصّصها هنا بالغرامات."
+              : "The Diet Plan Library: 24 complete daily plans (6 calorie levels × 4 systems) with grams and calories per item. Pick your calorie level, start today, then fine-tune it here."}
           </p>
           <a
             href={isAr ? "/ar/diet-plan" : "/diet-plan"}

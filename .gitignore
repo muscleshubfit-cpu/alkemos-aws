@@ -191,6 +191,8 @@ scripts/live-verify/**/__pycache__/
 !/scripts/seo-recovery/
 !/scripts/geo/
 #   scripts/cf/ → the edge 404-body Worker operator (deploy/status/verify/rollback of deploy/cloudflare/not-found-body.worker.js — SEO-GEO-FINAL-CLOSURE-5 2026-12-31; hit the same /scripts/* blanket trap as geo/ — the first push batch went red on the file-reading canary; exception added in the fixup frame)
+#   scripts/content/ → site-copy audit instrument (SITE-PAGES-REWRITING-PLAN 616, 2027-01-01 — read-only TS/TSX copy extractor + before/after guards; hit the same /scripts/* blanket trap: the registry row failed CI until this exception)
+!/scripts/content/
 !/scripts/cf/
 !/scripts/external-mirror/
 !/scripts/gdrive/

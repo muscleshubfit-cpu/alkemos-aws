@@ -583,7 +583,7 @@ const runAITool = async (tool: string) => {
  { ...entry, key: tool, label: aiResultLabel(tool), at, recovered: false, jobId: jobId || undefined },
  ...prev,
  ]);
- toast.success(isAr ? "تم التوليد من الطابور!" : "Generated from the queue!");
+ toast.success(isAr ? "تم التوليد من الطابور." : "Generated from the queue.");
  } catch (e) {
  toast.error(e instanceof Error ? e.message : (isAr ? "فشل التوليد" : "Generation failed"));
  } finally {

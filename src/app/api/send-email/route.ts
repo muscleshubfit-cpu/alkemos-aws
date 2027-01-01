@@ -112,7 +112,7 @@ const TOOL_FIELDS: Record<ToolSlug, FieldDef[]> = {
     { key: "bf", ar: "نسبة الدهون", en: "Body fat percentage", suffix: "%" },
     { key: "category", ar: "التصنيف", en: "Category" },
     { key: "fatMass", ar: "كتلة الدهون", en: "Fat mass", suffix: " kg" },
-    { key: "leanMass", ar: "الكتلة الصافية (العضلية)", en: "Lean mass", suffix: " kg" },
+    { key: "leanMass", ar: "الكتلة الخالية من الدهون", en: "Lean mass", suffix: " kg" },
   ],
   "water-tracker": [
     { key: "goal_ml", ar: "هدفك اليومي من الماء", en: "Daily water goal", suffix: " ml" },
