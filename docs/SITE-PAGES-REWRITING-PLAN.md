@@ -1730,4 +1730,10 @@
 - **`/profile`:** العربية: `/ar/memberships` · `/ar/tools` · `/ar/tools#…` · `/ar/tools/<slug>` ×5 · `/ar/workout-planner` · `/ar/meal-planner` — **ورابط واحد `/meal-planner` بقي بلا بادئة**: مدخل «الروابط السريعة» (كائن `href:`) — أُصلح بالكوميت التكميلي مع مسح منهجي وجد تذييل الدخول ومخرج الدفع (السطر أعلاه). الإنجليزية: كلها بلا بادطة كما يجب.
 - **حدود:** `/plans` و`/profile` سطحان ديناميكيان خارج كاش الحافة — لا تطهير لزم؛ صفحات التمارين العامة لم تتغير.
 
-**ملحق الكوميت التكميلي — PENDING (يُقاس بعد نشره).**
+**ملحق الكوميت التكميلي 3509e10 (قيس 2027-01-02 15:28→15:40 القاهرة):**
+- **CI:** guard 165071404817 · parity 165071404369 · state probes 165071404095 · quality 165071404424 · gate 165071404764 · db migrate 165073213920 · build-and-deploy 165073447675 · verify battery 165075383871 · close-on-green 165071404035 — كلها success؛ rollback drill مقضيض؛ **build-info الإنتاجي = 3509e10.**
+- **`/profile` بالعربية:** كل الروابط `/ar/…` — `/ar/memberships` · `/ar/tools` · `/ar/tools#…` · `/ar/tools/<slug>` ×5 · `/ar/workout-planner` · `/ar/meal-planner` — الرابط العاري `/meal-planner` اختفى؛ بالإنجليزية كلها بلا بادئة.
+- **تذييل صفحة الدخول (جلسة مجهولة):** بالعربية (`lang=ar dir=rtl`) «الأدوات المجانية» → `/ar/tools` و«المدونة» → `/ar/blog`؛ بالإنجليزية `/tools` و`/blog`.
+- **مخرج `/checkout?tier=bogus` (مسجّل):** بالعربية يهبط `/ar/memberships` (`lang=ar`) وبالإنجليزية `/memberships` (`lang=en`).
+- **`/plans` على البناء الأخير:** رابط التمرين بالعربية `/ar/exercises/barbell-bench-press-medium-grip` كما قيس على b65555d.
+- **البصمة:** نحو 80 طلبًا على الإنتاج بالجملة (≈30 تنقّل متصفح آلي · ≈45 طلب GitHub API · ≈10 HTML/build-info · 4 PostgREST لحساب الاختبار) بلا تطهير كاش (الأسطح الديناميكية خارج الحافة) وبلا مسح.

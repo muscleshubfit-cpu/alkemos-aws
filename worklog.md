@@ -19,11 +19,12 @@ Work Log:
 - (التحقق) `tsc --noEmit` 0 (41ث) · ESLint 0 على الملفات المتغيرة · المتجاور 24 ملفًا/498 اختبارًا · Vitest الكاملة: 401 ملفًا/9,357 اختبارًا كلها ناجحة (520ث، خروج 0) · docs_audit محليًا كلها خضراء إلا J/archive-freeze (أثر التاريخ الضحل — الملفان المتجمدان متطابقان مع HEAD؛ الحاكم CI) · docs_parity ✓.
 - (حسابات الاختبار) إنشاء `qa.postclosure@alkemos-test.com` (member) بالأداة المحروسة + إدراج صفّي خطتين له (تغذية · تمارين — استثناء §3.3) لغرض واحد: قراءة الروابط والتسميات على /plans قبل النشر وبعده. كلمة المرور لم تُسجّل.
 
+- (الكوميت التكميلي 3509e10 — بعد النشر 15:28 القاهرة) guard 165071404817 · parity 165071404369 · state probes 165071404095 · quality 165071404424 · gate 165071404764 · db migrate 165073213920 · build-and-deploy 165073447675 · verify battery 165075383871 · close-on-green 165071404035 — كلها success؛ build-info = 3509e10. **الحي:** `/profile` بالعربية كلها `/ar/…` والرابط العاري اختفى · تذييل الدخول `/ar/tools` و`/ar/blog` بالعربية و`/tools` و`/blog` بالإنجليزية · `/checkout?tier=bogus` يهبط `/ar/memberships` / `/memberships` حسب اللغة. بصمة الجلسة ≈80 طلبًا بلا تطهير كاش.
 Stage Summary:
 - روابط شجرة اللغة: PlansView + 10 مواضع في /profile + تذييل الدخول ×2 + مخرج الدفع أُصلحت بالصيغة السابقة ذاتها؛ زوج EN/AR في الأدمن مقصود وباقٍ.
 - «سناك» في المولّد: عقد متوافق لم يُمسّ؛ العرض العربي عولج بجسر عرض صرف على سطحي العضو.
 - تحت قرار مالك: فجوة كاشف المعرفة («الوجبة الخفيفة») · `MealScanPanel` الجدول الخامس.
-- Push status: pending-push (VERIFY-PUBLISHED due after push)
+- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
 ---
 Task ID: CONTENT-REVIEW-CLOSURE-2027-01-02
 Agent: Main (Z User)
