@@ -204,9 +204,10 @@ describe("B · the meal-title contract («سناك») is compatible and untouche
     expect(detectMealSlot("سناك")).toBe("snack");
     expect(detectMealSlot("وجبة خفيفة")).toBe("snack");
     // a plan re-saved with the INDEFINITE light-meal label keeps writing the
-    // contract value. (The DEFINITE «الوجبة الخفيفة» the surfaces DISPLAY is
-    // not a slot keyword — recorded for the owner, ai-local.ts untouched;
-    // the bridge never feeds display output back into a name.)
+    // contract value. The DEFINITE «الوجبة الخفيفة» the surfaces DISPLAY joined
+    // the same slot keyword in the 624 final closure — covered by
+    // post-closure-residuals-closure.test.ts; the bridge never feeds display
+    // output back into a name.
     expect(canonicalMealTitle("وجبة خفيفة", 2, 4)).toBe("سناك");
     expect(canonicalMealTitle("وجبة خفيفة صباحية", 1, 5)).toBe("سناك صباحي");
   });

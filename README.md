@@ -769,7 +769,8 @@ a 7-day conditional refund (no-features-used, ledger-based —
   in the member plan view, the coach editor and the print export; meal
   titles are a saved contract (the 2026-10-25 base-title set in
   `src/lib/ai-local.ts`, written by `canonicalizeMealTitles` and read back
-  by `detectMealSlot`) and the member surfaces show the snack slot as the
+  by `detectMealSlot`, which reads both the stored «سناك» and the MSA
+  light-meal label «الوجبة الخفيفة» as the same slot) and the member surfaces show the snack slot as the
   MSA «الوجبة الخفيفة» through the render-time-only presenter
   `src/lib/meal-title-display.ts` (never persisted; coach/admin editors
   keep the stored title); workout plans keep their AI-written overview /

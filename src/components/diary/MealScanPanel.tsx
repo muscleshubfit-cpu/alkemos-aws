@@ -74,9 +74,13 @@ import {
 type Phase = "capture" | "working" | "review" | "failed";
 
 const MEALS: MealKey[] = ["breakfast", "lunch", "dinner", "snack"];
+// LABEL-ONLY (2027-01-02, phase 624 closure): the Arabic chip reads the MSA
+// «الوجبة الخفيفة» the other diary label tables use (DiaryView · InPlaceAddPanel
+// · meal-ideas · MealIdeasPanel). The internal contract is the MealKey
+// ("snack") — unchanged — and the English label is untouched.
 const MEAL_TEXT = (m: MealKey, isAr: boolean) =>
   isAr
-    ? { breakfast: "الفطور", lunch: "الغداء", dinner: "العشاء", snack: "سناك" }[m]
+    ? { breakfast: "الفطور", lunch: "الغداء", dinner: "العشاء", snack: "الوجبة الخفيفة" }[m]
     : { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" }[m];
 
 /** A replace-flow search row (the diary's SearchResult shape, trimmed). */

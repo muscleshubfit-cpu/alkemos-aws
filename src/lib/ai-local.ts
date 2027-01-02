@@ -1190,7 +1190,14 @@ export function detectMealSlot(rawName: string | undefined | null): MealSlot | n
  if (!n.trim()) return null;
  // Snack first — «سناك صباحي» contains «صباح» which would otherwise read
  // as breakfast.
- if (/سناك|سناكس|وجبه خفيفه|وجبة خفيفة|خفيفه|snack|سندويتش/.test(n)) return "snack";
+ // 2027-01-02 (owner order, phase 624 closure): the DEFINITE light-meal
+ // phrase «وجبة الخفيفة»/«وجبه الخفيفه» is a snack keyword too — the member
+ // surfaces DISPLAY that label («الوجبة الخفيفة» and its qualified twins,
+ // see meal-title-display.ts), so a meal re-saved with it must keep landing
+ // on the snack slot and canonicalize onto the STORED contract value «سناك».
+ // Additive: every alternative below predates this change untouched, and
+ // BASE_MEAL_TITLES / the stored rows are not edited (owner order).
+ if (/سناك|سناكس|وجبه خفيفه|وجبة خفيفة|وجب[ةه]\s+الخفيف[ةه]|خفيفه|snack|سندويتش/.test(n)) return "snack";
  if (/افطار|إفطار|فطور|فطار|breakfast/.test(n)) return "breakfast";
  if (/غداء|غدا|lunch/.test(n)) return "lunch";
  if (/عشاء|عشا|dinner/.test(n)) return "dinner";
