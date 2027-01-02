@@ -24,7 +24,7 @@ Stage Summary:
 - روابط شجرة اللغة: PlansView + 10 مواضع في /profile + تذييل الدخول ×2 + مخرج الدفع أُصلحت بالصيغة السابقة ذاتها؛ زوج EN/AR في الأدمن مقصود وباقٍ.
 - «سناك» في المولّد: عقد متوافق لم يُمسّ؛ العرض العربي عولج بجسر عرض صرف على سطحي العضو.
 - تحت قرار مالك: فجوة كاشف المعرفة («الوجبة الخفيفة») · `MealScanPanel` الجدول الخامس.
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة b65555d على main وبواباته خضراء بالـAPI — أُغلق آليًا بGOV-CLOSURE-BOT بتاريخ 2027-01-02 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: CONTENT-REVIEW-CLOSURE-2027-01-02
 Agent: Main (Z User)
