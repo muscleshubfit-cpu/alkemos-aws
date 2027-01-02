@@ -460,7 +460,7 @@ export default function ProfilePage() {
                     </span>
                     {tier === "free" && (
                       <a
-                        href="/memberships"
+                        href={isAr ? "/ar/memberships" : "/memberships"}
                         className="text-xs font-medium text-[#0071e3] hover:underline"
                       >
                         {isAr ? "ترقية العضوية ›" : "Upgrade ›"}
@@ -695,7 +695,7 @@ export default function ProfilePage() {
                   never buy site memberships; the member «ترقية» CTA made the
                   page feel member-facing (owner complaint). */}
               {!isCoach && (
-                <a href="/memberships" className="text-xs font-medium text-[#0071e3] hover:underline">
+                <a href={isAr ? "/ar/memberships" : "/memberships"} className="text-xs font-medium text-[#0071e3] hover:underline">
                   {isAr ? "ترقية ›" : "Upgrade ›"}
                 </a>
               )}
@@ -972,7 +972,7 @@ function SavedResultsSection({ isAr, userId }: { isAr: boolean; userId?: string 
               : "No saved results yet. Use the tools and save your results."}
           </p>
           <a
-            href="/tools"
+            href={isAr ? "/ar/tools" : "/tools"}
             className="mt-3 inline-block text-sm font-medium text-[#0071e3] hover:underline"
           >
             {isAr ? "تصفح الأدوات ›" : "Browse tools ›"}
@@ -987,7 +987,7 @@ function SavedResultsSection({ isAr, userId }: { isAr: boolean; userId?: string 
             >
               <div className="min-w-0 flex-1">
                 <a
-                  href={`/tools/${r.tool_slug}`}
+                  href={`${isAr ? "/ar" : ""}/tools/${r.tool_slug}`}
                   className="block truncate text-sm font-medium text-[#1d1d1f] hover:text-[#0071e3]"
                   title={isAr ? "افتح الأداة" : "Open tool"}
                 >
@@ -1000,7 +1000,7 @@ function SavedResultsSection({ isAr, userId }: { isAr: boolean; userId?: string 
               </div>
               <div className="flex items-center gap-1">
                 <a
-                  href={`/tools/${r.tool_slug}`}
+                  href={`${isAr ? "/ar" : ""}/tools/${r.tool_slug}`}
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#0071e3] transition-colors hover:bg-[#0071e3]/5"
                   title={isAr ? "فتح الأداة" : "Open tool"}
                 >
@@ -1108,7 +1108,7 @@ function SavedMealPlansSection({ isAr, userId }: { isAr: boolean; userId?: strin
               : "No saved meal plans yet. Start building your meal plan."}
           </p>
           <a
-            href="/meal-planner"
+            href={isAr ? "/ar/meal-planner" : "/meal-planner"}
             className="mt-3 inline-block text-sm font-medium text-[#0071e3] hover:underline"
           >
             {isAr ? "افتح مخطط الوجبات ›" : "Open Meal Planner ›"}
@@ -1149,7 +1149,7 @@ function SavedMealPlansSection({ isAr, userId }: { isAr: boolean; userId?: strin
                   </button>
                   <div className="flex items-center gap-1">
                     <a
-                      href="/meal-planner"
+                      href={isAr ? "/ar/meal-planner" : "/meal-planner"}
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#0071e3] transition-colors hover:bg-[#0071e3]/5"
                       title={isAr ? "افتح المخطط" : "Open planner"}
                     >
@@ -1297,7 +1297,7 @@ function SavedWorkoutPlansSection({ isAr, userId }: { isAr: boolean; userId?: st
               : "No saved workout plans yet. Start building your workout plan."}
           </p>
           <a
-            href="/workout-planner"
+            href={isAr ? "/ar/workout-planner" : "/workout-planner"}
             className="mt-3 inline-block text-sm font-medium text-[#0071e3] hover:underline"
           >
             {isAr ? "افتح مخطط التمارين ›" : "Open Workout Planner ›"}
@@ -1331,7 +1331,7 @@ function SavedWorkoutPlansSection({ isAr, userId }: { isAr: boolean; userId?: st
                   </button>
                   <div className="flex items-center gap-1">
                     <a
-                      href="/workout-planner"
+                      href={isAr ? "/ar/workout-planner" : "/workout-planner"}
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#0071e3] transition-colors hover:bg-[#0071e3]/5"
                       title={isAr ? "افتح المخطط" : "Open planner"}
                     >

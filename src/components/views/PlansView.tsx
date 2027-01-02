@@ -16,6 +16,10 @@ import type { NutritionPlanContent, WorkoutPlanContent } from "@/lib/plan-genera
 import type { AiJobRow } from "@/lib/ai-jobs";
 import type { Plan, Json } from "@/lib/supabase/types";
 import { displayCalories } from "@/lib/nutrition-totals";
+// MEAL-TITLE DISPLAY BRIDGE (2027-01-02): the stored title contract
+// («سناك» — TITLES LAW P1-3) is never edited; the member-facing Arabic chrome
+// shows the MSA «الوجبة الخفيفة» the diary tables use. Render-time only.
+import { displayMealTitle } from "@/lib/meal-title-display";
 // PLAN-REGEN-CONSTRAINTS 2026-10-24: the member swap carries the OWNING
 // plan's committed diet (resolved from the plan content itself — the echo
 // label written at generation) plus the member's own questionnaire answers
@@ -833,7 +837,7 @@ export function PlansView() {
  if (content && "meals" in content && content.meals) {
  html += `<h2> النظام الغذائي</h2>`;
  for (const m of content.meals) {
- html += `<h3>${escapeHtml(m.name)}${m.time ? ` <span style="font-size:11px;color:#666;font-weight:400">${escapeHtml(m.time)}</span>` : ""}</h3>`;
+ html += `<h3>${escapeHtml(displayMealTitle(m.name))}${m.time ? ` <span style="font-size:11px;color:#666;font-weight:400">${escapeHtml(m.time)}</span>` : ""}</h3>`;
  html += `<table><tr><th style="width:30px">#</th><th>المكون</th><th>الكمية</th><th>السعرات</th><th>البدائل</th></tr>`;
  (m.items || []).forEach((it, i) => {
  html += `<tr><td>${i + 1}</td><td>${escapeHtml(it.food)}</td><td>${escapeHtml(it.amount)}</td><td>${escapeHtml(String(it.calories))}</td><td style="font-size:11px;color:#666">${escapeHtml(it.alternatives) || "—"}</td></tr>`;
@@ -1453,7 +1457,7 @@ function MealContent({ content, onSwap, swapLoading, planId, isSwapPending }: { 
  <div key={i} className="rounded-xl border border-border p-4">
  <div className="mb-2 flex items-center justify-between gap-2">
  <div>
- <h4 className="flex items-center gap-2 font-semibold"> {m.name}
+ <h4 className="flex items-center gap-2 font-semibold"> {displayMealTitle(m.name)}
  {isSwapPending("meal", planId, i) && (
  <span className="rounded-full bg-[#ff9500]/10 px-2 py-0.5 text-[10px] font-semibold text-[#ff9500]">
  ⏳ {isAr ? "جارٍ التبديل" : "Swapping"}
@@ -1573,7 +1577,14 @@ function WorkoutContent({ content, onSwap, swapLoading, planId, isSwapPending }:
  // Find exercise in library to get both images
  const exLib = EXERCISES.find((e) => e.slug === ex.exerciseSlug || e.nameEn === ex.name || e.nameEn.toLowerCase() === ex.name?.toLowerCase());
  const exImages = exLib ? getExerciseImages(exLib.imageKey) : (ex.image ? [ex.image] : []);
- const exHref = ex.exerciseSlug ? `/exercises/${ex.exerciseSlug}` : (exLib ? `/exercises/${exLib.slug}` : null);
+ // LANGUAGE-TREE LAW (450 — src/lib/surface-locale.ts): `/plans` is a SPECIAL
+ // surface with no `/ar` twin, so its chrome follows the recorded choice and a
+ // link into a PUBLIC tree must be emitted in that tree. The unprefixed EN path
+ // was a «latent stray link»: UrlLocaleSync's safety net replaced it only after
+ // an English first paint (2027-01-02 post-closure finding). Same idiom as the
+ // ai-workout-planner · ProgramDetail · Landing cards.
+ const exTree = isAr ? "/ar" : "";
+ const exHref = ex.exerciseSlug ? `${exTree}/exercises/${ex.exerciseSlug}` : (exLib ? `${exTree}/exercises/${exLib.slug}` : null);
  return (
  <div key={j} className="rounded-2xl border border-border/60 bg-card p-3">
  {/* Two images ABOVE the text — like exercise library */}

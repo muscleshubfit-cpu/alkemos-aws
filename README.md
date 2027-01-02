@@ -766,8 +766,14 @@ a 7-day conditional refund (no-features-used, ledger-based —
   `src/lib/diet-types.ts` is the shared contract. Every meal may carry up to
   two validated whole-meal alternatives (owner directive #2 — same item
   constraints and keto laws as the primary meal, recomputed totals), shown
-  in the member plan view, the coach editor and the print export; workout
-  plans keep their AI-written overview / weekly volume / progression, ship
+  in the member plan view, the coach editor and the print export; meal
+  titles are a saved contract (the 2026-10-25 base-title set in
+  `src/lib/ai-local.ts`, written by `canonicalizeMealTitles` and read back
+  by `detectMealSlot`) and the member surfaces show the snack slot as the
+  MSA «الوجبة الخفيفة» through the render-time-only presenter
+  `src/lib/meal-title-display.ts` (never persisted; coach/admin editors
+  keep the stored title); workout plans keep their AI-written overview /
+  weekly volume / progression, ship
   a deterministic multi-week training-intelligence stamp (WOR-7: a 4-week
   periodization wave — base / loading / peak / week-4 deload — per-muscle
   weekly volume bands, warm-up & cool-down contract, and a goal-keyed
@@ -981,10 +987,16 @@ alkemos/
   the chosen tree) and the `UrlLocaleSync` client safety net (a
   wrong-tree public URL — edge-cache HIT, external link — is replaced to
   its mirror; a first `/ar` visit is passively recorded so a first-time
-  Arabic reader gets an Arabic `/auth`). Choice-less visitors and
-  crawlers keep the 447 URL law byte-identical (zero redirects, public
-  cache untouched); single-language content (blog articles without a
-  linked twin) serves in its own language, both directions
+  Arabic reader gets an Arabic `/auth`). The safety net is a net, never
+  the emitter (2027-01-02, plan §12.7): a special surface emits its own
+  public links in the user's tree — the `/plans` exercise links and the
+  `/profile` tool/planner/membership links ride
+  `${isAr ? "/ar" : ""}/…` like every in-tree nav link (before: an
+  un-prefixed link painted the English page first and was replaced only
+  after hydration). Choice-less visitors and crawlers keep the 447 URL law
+  byte-identical (zero redirects, public cache untouched); single-language
+  content (blog articles without a linked twin) serves in its own
+  language, both directions
 - **Boundary Recorder (phase 451 — the choice handoff is
   generation-proof):** the 450 client enforcers ship in the PUBLIC
   pages' JS chunks, which the Cloudflare edge can serve up to 12h stale

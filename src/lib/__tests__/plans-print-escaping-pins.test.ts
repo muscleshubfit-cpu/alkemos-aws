@@ -93,7 +93,11 @@ describe("PlansView print builder — the pre-fix fields stay covered (no regres
     expect(src).toContain("${escapeHtml(plan.title)}");
     expect(src).toContain("${escapeHtml(content.overview)}");
     expect(src).toContain('white-space:pre-line">${escapeHtml(content.overview)}');
-    expect(src).toContain("${escapeHtml(m.name)}");
+    // 2027-01-02: the meal title now rides the display bridge (the stored
+    // «سناك» shown as «الوجبة الخفيفة») — the escapeHtml wrapper is intact
+    // and still receives a string.
+    expect(src).toContain("${escapeHtml(displayMealTitle(m.name))}");
+    expect(src).not.toContain("${escapeHtml(m.name)}");
     expect(src).toContain("${escapeHtml(m.time)}");
     expect(src).toContain("${escapeHtml(it.food)}");
     expect(src).toContain("${escapeHtml(it.amount)}");
