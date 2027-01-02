@@ -16,7 +16,7 @@ Work Log:
 Stage Summary:
 - كاشف المعرفة أُغلق بديل إضافي واحد وبتكافؤ مثبت على القديم؛ تسمية لوحة المسح موحّدة والعقد لم يُمسّ.
 - بيد المالك: حذف حساب QA وصفّيه وإسناده التلقائي بالSQL المحرّر (لم يُنفّذ) · مشاهدة الإنجليزية في الكاشف (خارج الأمر).
-- Push status: pending-push (VERIFY-PUBLISHED due after push — §12.2)
+- Push status: pushed — كوميت المهمة 4b954ec على main وبواباته خضراء بالـAPI وbuild-info الإنتاجي = 4b954ec مطابق — أُغلق آليًا CLOSE-ON-GREEN بGOV-CLOSURE-BOT بتاريخ 2027-01-02 من قيمة لحظة الكوميت pending-push (§12.5.1 · M4-3)
 ---
 Task ID: POST-CLOSURE-FINDINGS-2027-01-02
 Agent: Main (Z User)
