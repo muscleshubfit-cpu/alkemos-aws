@@ -12,8 +12,13 @@
  *      un-prefixed and the profile page carried nine unguarded public hrefs
  *      while its own recipes links were guarded — «latent stray links» the
  *      UrlLocaleSync safety net replaced only AFTER an English first paint.
- *      The actual source lines are EXECUTED here for both languages and the
- *      results must equal the central mirror resolver's answer.
+ *      The systematic scan of the special surfaces found the same class in
+ *      three forms: the JSX attribute (PlansView · profile sections), the
+ *      object-literal `href:` (the profile quick-links) and a
+ *      `router.replace` (checkout's invalid-tier exit) — plus the auth
+ *      footer's two links. All ride the tree now. The actual source lines are
+ *      EXECUTED here for both languages and the results must equal the
+ *      central mirror resolver's answer.
  *   B. MEAL-TITLE CONTRACT — the generator's snack title «سناك» is a
  *      COMPATIBLE CONTRACT (TITLES LAW, owner order P1-3 2026-10-25): the
  *      base-title constant, the canonicalizer's outputs, the slot detector
@@ -104,6 +109,10 @@ describe("A · language-tree links on the special member surfaces", () => {
       expect(profile, `un-prefixed /${path}`).not.toContain(`href="/${path}"`);
     }
     expect(profile).not.toContain("href={`/tools/${r.tool_slug}`}");
+    // the quick-links object literal (the tenth site — a `href:` entry, not a
+    // JSX attribute; the first scan missed it and the live AR read caught it)
+    expect(profile).not.toContain('href: "/meal-planner"');
+    expect(profile).toContain('href: isAr ? "/ar/meal-planner" : "/meal-planner"');
     // the guarded forms: literal ternaries per path (the recipes guard pre-dates
     // this frame — it was the page's own correct idiom) + two templated tool links
     const ternary = [...profile.matchAll(/href=\{(isAr \? "(\/ar\/[^"]+)" : "(\/[^"]+)")\}/g)];
@@ -127,6 +136,33 @@ describe("A · language-tree links on the special member surfaces", () => {
       expect(mirrorPath(en, "ar"), `${m[1]} en→ar`).toBe(ar);
       expect(mirrorPath(ar, "en"), `${m[1]} ar→en`).toBe(en);
     }
+  });
+
+  it("the auth footer links ride the tree (a special surface leaving into public trees)", () => {
+    const auth = src("src/components/views/AuthView.tsx");
+    expect(auth).not.toContain('href="/tools"');
+    expect(auth).not.toContain('href="/blog"');
+    const ternary = [...auth.matchAll(/href=\{(isAr \? "(\/ar\/[^"]+)" : "(\/[^"]+)")\}/g)];
+    expect(ternary.map((m) => m[3]).sort()).toEqual(["/blog", "/tools"]);
+    for (const m of ternary) {
+      expect(m[2]).toBe(`/ar${m[3]}`);
+      const en = evalHref(m[1], { isAr: false });
+      const ar = evalHref(m[1], { isAr: true });
+      expect(en.startsWith("/ar/")).toBe(false);
+      expect(ar.startsWith("/ar/")).toBe(true);
+      expect(mirrorPath(en, "ar")).toBe(ar);
+      expect(mirrorPath(ar, "en")).toBe(en);
+    }
+  });
+
+  it("the checkout invalid-tier exit replaces into the user's tree", () => {
+    const checkout = src("src/app/(app)/checkout/page.tsx");
+    expect(checkout).not.toContain('router.replace("/memberships")');
+    expect(checkout).toContain('router.replace(lang === "ar" ? "/ar/memberships" : "/memberships")');
+    // the page reads the recorded choice from the provider (in scope)
+    expect(checkout).toContain('const { lang } = useI18n();');
+    expect(checkout).toMatch(/\}, \[loading, profile, isValid, router, authHref, lang\]\);/);
+    expect(mirrorPath("/memberships", "ar")).toBe("/ar/memberships");
   });
 
   it("every tool slug the profile links to has an Arabic tool page", () => {

@@ -646,7 +646,7 @@ export default function ProfilePage() {
           {[
             { label: isAr ? "لوحة التحكم" : "Dashboard", href: "/dashboard", icon: Dumbbell },
             { label: isAr ? "خططي" : "My Plans", href: "/plans", icon: FileText },
-            { label: isAr ? "مخطط الوجبات" : "Meal Planner", href: "/meal-planner", icon: Utensils },
+            { label: isAr ? "مخطط الوجبات" : "Meal Planner", href: isAr ? "/ar/meal-planner" : "/meal-planner", icon: Utensils },
             { label: isAr ? "تقدمي" : "Progress", href: "/progress", icon: Calculator },
             // EVO CHAT SURFACE LAW: opens the floating widget — /chat is removed.
             { label: isAr ? "مدرب EVO" : "EVO Coach", href: "#evo-chat", icon: Bell, evoChat: true },

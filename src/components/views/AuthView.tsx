@@ -703,13 +703,13 @@ export function AuthView({ mode, next, coach }: { mode: "login" | "signup"; next
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                 <a
-                  href="/tools"
+                  href={isAr ? "/ar/tools" : "/tools"}
                   className="rounded-full border border-[var(--edge)] bg-[var(--tint)] px-5 py-2 text-sm font-normal text-[var(--text)] transition-opacity hover:opacity-90"
                 >
                   {isAr ? "الأدوات المجانية" : "Free Tools"}
                 </a>
                 <a
-                  href="/blog"
+                  href={isAr ? "/ar/blog" : "/blog"}
                   className="rounded-full border border-[var(--edge)] bg-[var(--tint)] px-5 py-2 text-sm font-normal text-[var(--text)] transition-opacity hover:opacity-90"
                 >
                   {isAr ? "المدونة" : "Blog"}

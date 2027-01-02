@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { CheckoutView } from "@/components/views/CheckoutView";
 import { type Duration, type TierId } from "@/lib/plans";
@@ -22,6 +23,7 @@ const VALID_TIERS: string[] = ["premium", "pro", "coaching", "starter", "elite"]
 function CheckoutPageInner() {
   const { profile, loading } = useAuth();
   const router = useRouter();
+  const { lang } = useI18n();
   const searchParams = useSearchParams();
 
   const tierParam = searchParams.get("tier") || "premium";
@@ -38,9 +40,10 @@ function CheckoutPageInner() {
     if (!loading && !profile) {
       router.replace(authHref);
     } else if (!loading && !isValid) {
-      router.replace("/memberships");
+      // LANGUAGE-TREE LAW (450): a special surface leaves into the user's tree
+      router.replace(lang === "ar" ? "/ar/memberships" : "/memberships");
     }
-  }, [loading, profile, isValid, router, authHref]);
+  }, [loading, profile, isValid, router, authHref, lang]);
 
   if (loading || !profile || !isValid) {
     return (

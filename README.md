@@ -989,11 +989,12 @@ alkemos/
   its mirror; a first `/ar` visit is passively recorded so a first-time
   Arabic reader gets an Arabic `/auth`). The safety net is a net, never
   the emitter (2027-01-02, plan §12.7): a special surface emits its own
-  public links in the user's tree — the `/plans` exercise links and the
-  `/profile` tool/planner/membership links ride
-  `${isAr ? "/ar" : ""}/…` like every in-tree nav link (before: an
-  un-prefixed link painted the English page first and was replaced only
-  after hydration). Choice-less visitors and crawlers keep the 447 URL law
+  public links in the user's tree — the `/plans` exercise links, the
+  `/profile` tool/planner/membership links (JSX attributes, the
+  quick-links object literal and a `router.replace` alike) and the auth
+  footer links ride `${isAr ? "/ar" : ""}/…` like every in-tree nav link
+  (before: an un-prefixed link painted the English page first and was
+  replaced only after hydration). Choice-less visitors and crawlers keep the 447 URL law
   byte-identical (zero redirects, public cache untouched); single-language
   content (blog articles without a linked twin) serves in its own
   language, both directions
